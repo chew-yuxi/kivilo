@@ -12,6 +12,8 @@
 	<string>Record property walkthroughs and photograph evidence or documents you choose to attach.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record narration alongside room walkthrough videos.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save a copy of a property photo to Photos when you choose.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos and videos for property evidence, document attachments and your agency logo.</string>
 	<key>CFBundleExecutable</key>

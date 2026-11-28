@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -7,6 +8,8 @@ import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
 import '../services/api_failure.dart';
+import '../services/photo_cache.dart';
+import '../ui/save_photo_copy.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
@@ -109,6 +112,23 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
         if (mounted) setState(() => _saveError = plainError(error));
       }
     });
+  }
+
+  Future<Uint8List> _photoBytes() async {
+    final source = widget.image;
+    if (source is MemoryImage) return source.bytes;
+    if (source is StoredNetworkImage) return PhotoCache.bytes(source.url);
+    if (source is FileImage) {
+      try {
+        return await source.file.readAsBytes();
+      } on FileSystemException {
+        // An upload can clear its file while the full photo is still open.
+      }
+    }
+    final fullImage = await _imageFuture!;
+    final png = await fullImage.toByteData(format: ui.ImageByteFormat.png);
+    if (png == null) throw StateError('Unable to copy photo');
+    return png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes);
   }
 
   Future<void> _saveAndClose() async {
@@ -593,8 +613,9 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
                         ),
                       ),
                     ),
+                    SavePhotoCopy(bytes: _photoBytes, onDark: true),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                       child: Text(
                         _hint,
                         textAlign: TextAlign.center,

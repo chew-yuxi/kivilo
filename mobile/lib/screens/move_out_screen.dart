@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import '../ui/save_photo_copy.dart';
+import '../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -36,6 +38,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
   late final owner = cache.ownerId;
   late final queue = widget.queue ?? CaptureQueue();
   final form = GlobalKey<FormState>();
+  late final supportDirectory = getApplicationSupportDirectory();
   late String visitId = newCaptureId();
   String? reportId, visitedAt;
   String step = 'address', address = '', term = '';
@@ -225,6 +228,28 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
     photos = await queue.forRoom(stage, owner!);
     pickerIntent = null;
     await _persist();
+  }
+
+  Future<void> _viewDraftPhoto(PendingCapture photo) async {
+    final root = await supportDirectory;
+    if (!mounted) return;
+    final file = File('${root.path}/${photo.relativePath}');
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(title: Text(t.photo)),
+          body: Center(
+            child: InteractiveViewer(
+              child: Image.file(file, fit: BoxFit.contain),
+            ),
+          ),
+          bottomNavigationBar: SafeArea(
+            child: SavePhotoCopy(bytes: file.readAsBytes, onDark: true),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _pick(ImageSource source) async {
@@ -539,6 +564,56 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                           Text(
                             "${photos.where((p) => p.itemId == issue['id']).length} photos saved on this device",
                           ),
+                          if (photos.any((p) => p.itemId == issue['id']))
+                            FutureBuilder<Directory>(
+                              future: supportDirectory,
+                              builder: (context, snapshot) {
+                                final root = snapshot.data;
+                                if (root == null) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final (index, photo)
+                                        in photos
+                                            .where(
+                                              (p) => p.itemId == issue['id'],
+                                            )
+                                            .indexed)
+                                      Semantics(
+                                        label: '${t.photo} ${index + 1}',
+                                        button: true,
+                                        child: InkWell(
+                                          onTap: () => _viewDraftPhoto(photo),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            child: Image.file(
+                                              File(
+                                                '${root.path}/${photo.relativePath}',
+                                              ),
+                                              width: 80,
+                                              height: 80,
+                                              fit: BoxFit.contain,
+                                              cacheWidth: 200,
+                                              errorBuilder: (_, _, _) =>
+                                                  const SizedBox.square(
+                                                    dimension: 80,
+                                                    child: Icon(
+                                                      Icons.image_outlined,
+                                                    ),
+                                                  ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                );
+                              },
+                            ),
                           FilledButton(
                             onPressed: () {
                               if (!_valid()) return;

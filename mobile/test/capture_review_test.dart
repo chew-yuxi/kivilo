@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:kivilo/models/inspection.dart';
 import 'package:kivilo/screens/capture_screen.dart';
 import 'package:kivilo/services/api.dart';
@@ -28,12 +29,14 @@ class _FakeApi extends Api {
     );
   }
 
+  bool canRecordVideo = false;
   final finished = <String>[];
   List<EvidenceCapture> captures = [];
 
   @override
   Future<RoomDetail> room(String inspectionId, String roomId) async =>
       RoomDetail(
+        canRecordVideo: canRecordVideo,
         id: 'kitchen',
         name: 'Kitchen',
         status: 'CAPTURING',
@@ -44,6 +47,23 @@ class _FakeApi extends Api {
   @override
   Future<void> finishRoom(String inspectionId, String roomId) async {
     finished.add(roomId);
+  }
+}
+
+class _VideoPicker extends ImagePicker {
+  _VideoPicker(this.file);
+
+  final XFile file;
+  ImageSource? selectedSource;
+
+  @override
+  Future<XFile?> pickVideo({
+    required ImageSource source,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    Duration? maxDuration,
+  }) async {
+    selectedSource = source;
+    return file;
   }
 }
 
@@ -77,7 +97,7 @@ void main() {
     ),
   );
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {ImagePicker? picker}) async {
     tester.view.physicalSize = const Size(1179, 4000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -93,6 +113,7 @@ void main() {
                   builder: (_) => CaptureScreen(
                     inspectionId: 'inspection-1',
                     roomId: 'kitchen',
+                    picker: picker,
                     api: api,
                     queue: queue,
                     ownerId: 'owner-a',
@@ -123,6 +144,66 @@ void main() {
     }
     expect(tester.widget<OutlinedButton>(choosePhotos).onPressed, isNotNull);
     await tester.pump(const Duration(milliseconds: 600));
+  }
+
+  for (final pro in [false, true]) {
+    testWidgets('room video recording and import match Pro access: $pro', (
+      tester,
+    ) async {
+      api.canRecordVideo = pro;
+      await open(tester);
+      expect(find.text('Add video'), pro ? findsOneWidget : findsNothing);
+      if (pro) {
+        await tester.ensureVisible(find.text('Add video'));
+        await tester.tap(find.text('Add video'));
+        await tester.pumpAndSettle();
+        expect(find.text('Record video'), findsOneWidget);
+        expect(find.text('Choose video'), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    });
+  }
+
+  for (final source in ImageSource.values) {
+    testWidgets('a Pro video from ${source.name} stays queued offline', (
+      tester,
+    ) async {
+      api.canRecordVideo = true;
+      final file = File('${root.path}/room.MOV')
+        ..writeAsBytesSync([10, 20, 30]);
+      final picker = _VideoPicker(XFile(file.path));
+      await open(tester, picker: picker);
+      await tester.ensureVisible(find.text('Add video'));
+      await tester.tap(find.text('Add video'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(
+          source == ImageSource.camera ? 'Record video' : 'Choose video',
+        ),
+      );
+      await tester.pump();
+      PendingCapture? saved;
+      for (var attempt = 0; attempt < 100 && saved == null; attempt++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+        saved = (await queue.forRoom('kitchen', 'owner-a')).firstOrNull;
+      }
+      expect(picker.selectedSource, source);
+      expect(saved?.kind, 'VIDEO');
+      expect(saved?.mimeType, 'video/quicktime');
+      expect(saved?.awaitingMarkup, false);
+      expect(File('${root.path}/${saved!.relativePath}').readAsBytesSync(), [
+        10,
+        20,
+        30,
+      ]);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    });
   }
 
   testWidgets(

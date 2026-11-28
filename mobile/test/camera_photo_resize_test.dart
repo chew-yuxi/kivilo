@@ -61,6 +61,34 @@ void main() {
     },
   );
 
+  for (final orientation in [6, 8]) {
+    test(
+      'sideways camera orientation $orientation keeps the full landscape frame',
+      () async {
+        final sensor = image.Image(width: 1200, height: 2400);
+        image.fill(sensor, color: image.ColorRgb8(0, 0, 255));
+        image.fillRect(
+          sensor,
+          x1: 0,
+          y1: 0,
+          x2: 1199,
+          y2: 1199,
+          color: image.ColorRgb8(255, 0, 0),
+        );
+        sensor.exif.imageIfd.orientation = orientation;
+        final row = await save(image.encodeJpg(sensor));
+        final result = image.decodeJpg(
+          await File('${root.path}/${row.relativePath}').readAsBytes(),
+        )!;
+        expect((result.width, result.height), (2048, 1024));
+        final left = result.getPixel(300, 500);
+        final right = result.getPixel(1750, 500);
+        expect(left.r > left.b, orientation == 8);
+        expect(right.r > right.b, orientation == 6);
+      },
+    );
+  }
+
   test('an EXIF portrait stays upright after shrinking', () async {
     final portrait = image.Image(width: 3000, height: 1500);
     image.fillRect(

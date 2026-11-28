@@ -9438,6 +9438,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My work'**
   String get myWork;
+
+  /// No description provided for @saveCopyPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Photos'**
+  String get saveCopyPhotos;
+
+  /// No description provided for @saveCopyGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to gallery'**
+  String get saveCopyGallery;
+
+  /// No description provided for @photoCopySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo copy saved'**
+  String get photoCopySaved;
+
+  /// No description provided for @photoCopyPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Kivilo to add photos in your phone settings, then try again.'**
+  String get photoCopyPermission;
+
+  /// No description provided for @photoCopyStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up space on your phone, then try again.'**
+  String get photoCopyStorage;
+
+  /// No description provided for @photoCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the copy. Your photo is still in Kivilo.'**
+  String get photoCopyFailed;
+
+  /// No description provided for @roomPhotosVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Room photos and videos'**
+  String get roomPhotosVideos;
+
+  /// No description provided for @addRoomVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add video'**
+  String get addRoomVideo;
 }
 
 class _AppLocalizationsDelegate
