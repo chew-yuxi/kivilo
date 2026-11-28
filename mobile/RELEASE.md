@@ -5,6 +5,14 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Tenancy dates and report photos on public Android · 28 November 2026
+
+Public Google Play build **1.0.0+25** now serves stable Shorebird **patch 72** (ID 853803). Patch 70 had the Properties footer and calendar but missed three changes that had reached iPhone and Android build 30. This update was compiled from the public Android source and delivered directly to build 25. [Release source](https://github.com/chew-yuxi/kivilo/commit/c25aa46) · [Matched Android screens](../docs/ux/android-tenancy-report.png)
+
+- New check-ins, renewals and tenancy details recalculate the last day for a selected one-, two- or three-year term. Two years from 19 November 2026 ends on 18 November 2028. An agent who selects a custom end date keeps it when the start date changes.
+- The in-app condition report labels the dates **Tenancy Period** and shows the whole portrait or landscape room photo in its preview.
+- Flutter analysis passed and all 414 tests passed on the build-25 source. All ten bundled Flutter assets matched patch 70 byte for byte. Requests from patch 70 downloaded the staged and stable updates on arm64, arm32 and x86_64. Each offered code hash matched the compiled artifact. Installation on a physical Android phone remains unverified.
+
 ## Circular press on Properties tabs · 28 November 2026 Singapore time
 
 On the preceding release a quick tap could fill the entire In progress tab before fading. The updated press stays circular through release and when held, including at the edges of the tab. Reduce Motion shows a fixed-size circle. [Matched app captures](../plans/design-system/native-tab-press.png) · [Offline replay](../plans/design-system/kivilo-design-preview.html)
