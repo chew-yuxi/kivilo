@@ -238,18 +238,17 @@ The report page is `noindex`, and an unknown or revoked token 404s exactly like 
 that never existed. Signed storage URLs are minted per render, so links keep working
 without any object becoming public.
 
-## Photos only
+## Photos and Pro room videos
 
-Capture is photos only since 18 November 2026: no real agent had recorded a video, video
-was most of the storage bill, and a phone video is compressed too hard to read a serial
-plate or meter dial anyway. The web and app capture screens no longer offer it. The
-server still accepts `VIDEO` captures, because installed builds from before the change
-still offer it and a queued capture must never be stranded; the app still saves a video
-recovered from an interrupted picker for the same reason. Existing videos still display
-and play, and the report and PDF never showed them, but `report-fingerprint.ts` hashes
-every stamped capture whatever its kind, so leave its query alone. `CaptureKind.VIDEO`,
-`durationSec`, video posters (`ffmpeg-static`), the bucket's video MIME types and the
-room API's `videos` count (released builds read it as `int`) stay until those builds retire.
+Photos are the default evidence. The native room capture screen offers video recording for
+the tenancy's Pro billing workspace. Room access still comes from the inspection's own
+authorization. Opening an editable room on Pro authorizes its queued videos to arrive
+after a downgrade. Rooms from before the rollout retain video intake for older installed
+clients. New Free rooms cannot start a video upload. Existing videos remain playable in
+the app. Printed reports use photos, and the fingerprint still includes reviewed videos.
+
+An agent can explicitly save an original inspection photo to their phone's photo library.
+This is independent of the offline upload queue and of any marks drawn on the photo.
 
 ## Two clients, one boundary
 

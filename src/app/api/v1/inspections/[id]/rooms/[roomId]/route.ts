@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { canRecordTenancyVideo } from '@/lib/plan'
 import { db } from '@/lib/db'
 import { authorizeInspection } from '@/lib/auth'
 import { createDownloadUrls } from '@/lib/storage'
@@ -14,11 +15,11 @@ export const dynamic = 'force-dynamic'
 /// URL each. The mobile review and agreement screens also read this route after capture
 /// closes, so all inspection states are readable. Mutations remain guarded by actions.
 export const GET = authed(async (agent, { id, roomId }: { id: string; roomId: string }) => {
-  await authorizeInspection(id, agent.id)
+  const inspection = await authorizeInspection(id, agent.id)
   const rooms = await db.room.findMany({
     where: { inspectionId: id },
     orderBy: { order: 'asc' },
-    select: { id: true, name: true, status: true },
+    select: { id: true, name: true, status: true, acceptsQueuedVideo: true },
   })
 
   const index = rooms.findIndex((room) => room.id === roomId)
@@ -26,7 +27,8 @@ export const GET = authed(async (agent, { id, roomId }: { id: string; roomId: st
   // that does not exist are one answer.
   if (index === -1) throw new Error('Room not found')
 
-  const [stored, items, checkIn] = await Promise.all([
+  const { acceptsQueuedVideo, ...room } = rooms[index]
+  const [stored, items, checkIn, canRecordVideo] = await Promise.all([
     db.capture.findMany({ where: { roomId }, orderBy: { createdAt: 'asc' } }),
     db.inspectionItem.findMany({
       where: { roomId },
@@ -34,13 +36,21 @@ export const GET = authed(async (agent, { id, roomId }: { id: string; roomId: st
       include: { evidence: { select: { captureId: true } } },
     }),
     signedCheckInReference(roomId, agent.id),
+    !['AWAITING_SIGNATURE', 'COMPLETED'].includes(inspection.status) &&
+      canRecordTenancyVideo(inspection.tenancyId),
   ])
+  // A phone may record from this cached response and reconnect after the plan
+  // changes. Authorize intake before advertising the recording control.
+  if (canRecordVideo && !acceptsQueuedVideo) {
+    await db.room.updateMany({ where: { id: roomId, inspectionId: id, acceptsQueuedVideo: false }, data: { acceptsQueuedVideo: true } })
+  }
   const urls = await createDownloadUrls(stored.flatMap((capture) =>
     capture.posterPath ? [capture.storagePath, capture.posterPath] : [capture.storagePath],
   ))
 
   return {
-    room: rooms[index],
+    room,
+    canRecordVideo,
     position: { index: index + 1, total: rooms.length },
     next: rooms[index + 1] ? { id: rooms[index + 1].id, name: rooms[index + 1].name } : null,
     items: items.map((item) => ({
