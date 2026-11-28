@@ -4,6 +4,7 @@ import '../services/api.dart';
 import '../services/product_events.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/tenancy_period.dart';
 
 class RenewalScreen extends StatefulWidget {
   const RenewalScreen({super.key, required this.tenancyId, this.api});
@@ -19,6 +20,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
   final _form = GlobalKey<FormState>();
   final _rent = TextEditingController();
   final _deposit = TextEditingController();
+  int _termYears = 2;
   DateTime? _start;
   DateTime? _end;
   DateTime? _earliestStart;
@@ -36,7 +38,8 @@ class _RenewalScreenState extends State<RenewalScreen> {
       previousEnd.day + 1,
     );
     _start = _earliestStart;
-    _end = DateTime(_start!.year + 2, _start!.month, _start!.day - 1);
+    _termYears = 2;
+    _end = tenancyEndDate(_start!, _termYears);
     _rent.text = data['monthlyRent'] as String;
     _deposit.text = data['deposit'] as String;
     return data;
@@ -53,14 +56,21 @@ class _RenewalScreenState extends State<RenewalScreen> {
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   Future<void> _date(bool start) async {
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: start ? _start! : _end!,
-      firstDate: _earliestStart!,
-      lastDate: DateTime(2100),
+    final selected = await pickTenancyDate(
+      context,
+      start ? _start! : _end!,
+      earliest: _earliestStart,
     );
     if (selected != null && mounted) {
-      setState(() => start ? _start = selected : _end = selected);
+      setState(() {
+        if (start) {
+          _start = selected;
+          if (_termYears > 0) _end = tenancyEndDate(selected, _termYears);
+        } else {
+          _termYears = 0;
+          _end = selected;
+        }
+      });
     }
   }
 
@@ -144,6 +154,14 @@ class _RenewalScreenState extends State<RenewalScreen> {
                     'Same landlord and tenant · ${snapshot.data!['tenant']}',
                   ),
                   const SizedBox(height: 24),
+                  TenancyLengthPicker(
+                    years: _termYears,
+                    onChanged: _busy ? null : (years) => setState(() {
+                      _termYears = years;
+                      if (years > 0) _end = tenancyEndDate(_start!, years);
+                    }),
+                  ),
+                  const SizedBox(height: 12),
                   OutlinedButton(
                     onPressed: _busy ? null : () => _date(true),
                     child: Text('Starts ${_iso(_start!)}'),

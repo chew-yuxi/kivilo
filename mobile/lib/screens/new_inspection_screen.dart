@@ -4,6 +4,7 @@ import '../services/api.dart';
 import '../models/agency.dart';
 import '../services/product_events.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/tenancy_period.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 
@@ -37,11 +38,8 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   String _propertyType = 'PRIVATE_NON_LANDED';
   String? _furnishingLevel;
   DateTime _startDate = DateTime.now();
-  late DateTime _endDate = DateTime(
-    _startDate.year + 2,
-    _startDate.month,
-    _startDate.day,
-  );
+  int _termYears = 2;
+  late DateTime _endDate = tenancyEndDate(_startDate, _termYears);
   bool _busy = false;
   String? _error;
 
@@ -57,17 +55,14 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   Future<void> _pickDate(bool start) async {
-    final selected = await showDatePicker(
-      context: context,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      initialDate: start ? _startDate : _endDate,
-    );
+    final selected = await pickTenancyDate(context, start ? _startDate : _endDate);
     if (selected != null && mounted) {
       setState(() {
         if (start) {
           _startDate = selected;
+          if (_termYears > 0) _endDate = tenancyEndDate(selected, _termYears);
         } else {
+          _termYears = 0;
           _endDate = selected;
         }
       });
@@ -357,6 +352,14 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
             subtitle: 'Dates and agreed amounts',
           ),
           const SizedBox(height: kiviloHeadingGap),
+          TenancyLengthPicker(
+            years: _termYears,
+            onChanged: _busy ? null : (years) => setState(() {
+              _termYears = years;
+              if (years > 0) _endDate = tenancyEndDate(_startDate, years);
+            }),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(

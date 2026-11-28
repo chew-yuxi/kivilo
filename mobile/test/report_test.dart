@@ -135,6 +135,31 @@ void main() {
     expect(event.reportId, 'inspection-1');
   });
 
+  testWidgets(
+    'labels the tenancy period and fits the whole room photo in its preview',
+    (tester) async {
+      final json = reportJson();
+      json['rooms'][0]['photos'][0].remove('annotations');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: ReportScreen(id: 'inspection-1', api: FakeReportApi(json)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('TENANCY PERIOD'), findsOneWidget);
+      final photo = find.byWidgetPredicate(
+        (widget) => widget is Image && widget.semanticLabel == 'Fridge door',
+      );
+      await tester.scrollUntilVisible(
+        photo,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.widget<Image>(photo).fit, BoxFit.contain);
+    },
+  );
+
   testWidgets('shows a report awaiting signature, marks and all', (
     tester,
   ) async {
