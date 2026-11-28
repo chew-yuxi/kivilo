@@ -15,7 +15,7 @@ import { reportPrefix } from '@/lib/report-pdf/model'
 import { annotationInputSchema } from '@/lib/annotations'
 import { templateRows } from '@/lib/room-templates'
 import { createStarterRooms } from '@/lib/starter-rooms'
-import { assertCanAddProperty } from '@/lib/plan'
+import { canRecordTenancyVideo, assertCanAddProperty } from '@/lib/plan'
 import { reportFingerprint } from '@/lib/report-fingerprint'
 import { queueSignatureRequests, queueSignedCopies, queueTenantHandover, signingParties } from '@/lib/report-email'
 import { currentState } from '@/lib/addenda'
@@ -467,6 +467,12 @@ export async function markRoomReviewed(
 // Captures
 // ---------------------------------------------------------------------------
 
+async function checkVideoIntake(room: { id: string; acceptsQueuedVideo: boolean }, tenancyId: string, tx: Prisma.TransactionClient) {
+  if (room.acceptsQueuedVideo) return
+  if (!await canRecordTenancyVideo(tenancyId, tx)) throw new Error('A Pro plan is needed to add room videos')
+  await tx.room.update({ where: { id: room.id }, data: { acceptsQueuedVideo: true } })
+}
+
 /// The browser PUTs media straight to storage with this. It never passes through a
 /// function, because a room's walkthrough is far past the serverless body limit.
 export async function requestUploadUrl(
@@ -516,7 +522,7 @@ export async function requestUploadUrl(
     assertNotCountersigned(await lockAgentInspection(tx, inspectionId, agent.id))
     const currentRoom = await tx.room.findFirst({
       where: { id: roomId, inspectionId },
-      select: { id: true },
+      select: { id: true, acceptsQueuedVideo: true },
     })
     if (!currentRoom) throw new Error('Room not found')
     if (await tx.storagePurge.findUnique({ where: { path: storagePath }, select: { id: true } })) {
@@ -525,6 +531,7 @@ export async function requestUploadUrl(
     if (clientId && await captureExists(storagePath)) {
       return { storagePath, signedUrl: null, token: null, alreadyUploaded: true }
     }
+    if (['mov', 'mp4', 'webm'].includes(extension)) await checkVideoIntake(currentRoom, room.inspection.tenancyId, tx)
     const { signedUrl, token } = await createUploadUrl(storagePath)
     return { storagePath, signedUrl, token, alreadyUploaded: false }
   })
@@ -591,9 +598,14 @@ export async function registerCapture(input: {
       assertNotCountersigned(inspection)
       const currentRoom = await tx.room.findFirst({
         where: { id: input.roomId, inspectionId: input.inspectionId },
-        select: { id: true },
+        select: { id: true, acceptsQueuedVideo: true },
       })
       if (!currentRoom) throw new Error('Room not found')
+      const videoPath = /\.(mp4|mov|webm)$/i.test(input.storagePath)
+      if (videoPath !== (input.kind === 'VIDEO') || (!videoPath && input.mimeType.toLowerCase().startsWith('video/'))) {
+        throw new Error('Capture type does not match its file')
+      }
+      if (videoPath) await checkVideoIntake(currentRoom, room.inspection.tenancyId, tx)
       if (input.itemId && inspection.status !== 'AWAITING_SIGNATURE') {
         const item = await tx.inspectionItem.findFirst({
           where: { id: input.itemId, roomId: input.roomId },

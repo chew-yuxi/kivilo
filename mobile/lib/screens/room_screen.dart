@@ -1011,7 +1011,11 @@ class _RoomScreenState extends State<RoomScreen> {
                       OutlinedButton.icon(
                         onPressed: _busy ? null : _capture,
                         icon: const Icon(Icons.photo_camera_outlined),
-                        label: Text(t.roomPhotos),
+                        label: Text(
+                          room.canRecordVideo
+                              ? t.roomPhotosVideos
+                              : t.roomPhotos,
+                        ),
                       ),
                       const SizedBox(height: kiviloHeadingGap),
                     ],

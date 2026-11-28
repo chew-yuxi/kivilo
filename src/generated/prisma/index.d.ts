@@ -36568,6 +36568,7 @@ export namespace Prisma {
   }
 
   export type RoomMinAggregateOutputType = {
+    acceptsQueuedVideo: boolean | null
     id: string | null
     inspectionId: string | null
     name: string | null
@@ -36581,6 +36582,7 @@ export namespace Prisma {
   }
 
   export type RoomMaxAggregateOutputType = {
+    acceptsQueuedVideo: boolean | null
     id: string | null
     inspectionId: string | null
     name: string | null
@@ -36595,6 +36597,7 @@ export namespace Prisma {
 
   export type RoomCountAggregateOutputType = {
     expectedWalkthroughPhotos: number
+    acceptsQueuedVideo: number
     id: number
     inspectionId: number
     name: number
@@ -36619,6 +36622,7 @@ export namespace Prisma {
   }
 
   export type RoomMinAggregateInputType = {
+    acceptsQueuedVideo?: true
     id?: true
     inspectionId?: true
     name?: true
@@ -36632,6 +36636,7 @@ export namespace Prisma {
   }
 
   export type RoomMaxAggregateInputType = {
+    acceptsQueuedVideo?: true
     id?: true
     inspectionId?: true
     name?: true
@@ -36646,6 +36651,7 @@ export namespace Prisma {
 
   export type RoomCountAggregateInputType = {
     expectedWalkthroughPhotos?: true
+    acceptsQueuedVideo?: true
     id?: true
     inspectionId?: true
     name?: true
@@ -36748,6 +36754,7 @@ export namespace Prisma {
 
   export type RoomGroupByOutputType = {
     expectedWalkthroughPhotos: string[]
+    acceptsQueuedVideo: boolean
     id: string
     inspectionId: string
     name: string
@@ -36782,6 +36789,7 @@ export namespace Prisma {
 
   export type RoomSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     expectedWalkthroughPhotos?: boolean
+    acceptsQueuedVideo?: boolean
     id?: boolean
     inspectionId?: boolean
     name?: boolean
@@ -36801,6 +36809,7 @@ export namespace Prisma {
 
   export type RoomSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     expectedWalkthroughPhotos?: boolean
+    acceptsQueuedVideo?: boolean
     id?: boolean
     inspectionId?: boolean
     name?: boolean
@@ -36817,6 +36826,7 @@ export namespace Prisma {
 
   export type RoomSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     expectedWalkthroughPhotos?: boolean
+    acceptsQueuedVideo?: boolean
     id?: boolean
     inspectionId?: boolean
     name?: boolean
@@ -36833,6 +36843,7 @@ export namespace Prisma {
 
   export type RoomSelectScalar = {
     expectedWalkthroughPhotos?: boolean
+    acceptsQueuedVideo?: boolean
     id?: boolean
     inspectionId?: boolean
     name?: boolean
@@ -36846,7 +36857,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type RoomOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"expectedWalkthroughPhotos" | "id" | "inspectionId" | "name" | "order" | "status" | "processingError" | "processingAttemptId" | "processingStartedAt" | "baseline" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
+  export type RoomOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"expectedWalkthroughPhotos" | "acceptsQueuedVideo" | "id" | "inspectionId" | "name" | "order" | "status" | "processingError" | "processingAttemptId" | "processingStartedAt" | "baseline" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
   export type RoomInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     inspection?: boolean | InspectionDefaultArgs<ExtArgs>
     captures?: boolean | Room$capturesArgs<ExtArgs>
@@ -36873,6 +36884,10 @@ export namespace Prisma {
        * for their registration or the inspector's explicit removal.
        */
       expectedWalkthroughPhotos: string[]
+      /**
+       * A Pro recording session or a pre-rollout room may finish uploading offline video.
+       */
+      acceptsQueuedVideo: boolean
       id: string
       inspectionId: string
       name: string
@@ -37317,6 +37332,7 @@ export namespace Prisma {
    */
   interface RoomFieldRefs {
     readonly expectedWalkthroughPhotos: FieldRef<"Room", 'String[]'>
+    readonly acceptsQueuedVideo: FieldRef<"Room", 'Boolean'>
     readonly id: FieldRef<"Room", 'String'>
     readonly inspectionId: FieldRef<"Room", 'String'>
     readonly name: FieldRef<"Room", 'String'>
@@ -85710,6 +85726,7 @@ export namespace Prisma {
 
   export const RoomScalarFieldEnum: {
     expectedWalkthroughPhotos: 'expectedWalkthroughPhotos',
+    acceptsQueuedVideo: 'acceptsQueuedVideo',
     id: 'id',
     inspectionId: 'inspectionId',
     name: 'name',
@@ -89242,6 +89259,7 @@ export namespace Prisma {
     OR?: RoomWhereInput[]
     NOT?: RoomWhereInput | RoomWhereInput[]
     expectedWalkthroughPhotos?: StringNullableListFilter<"Room">
+    acceptsQueuedVideo?: BoolFilter<"Room"> | boolean
     id?: StringFilter<"Room"> | string
     inspectionId?: StringFilter<"Room"> | string
     name?: StringFilter<"Room"> | string
@@ -89260,6 +89278,7 @@ export namespace Prisma {
 
   export type RoomOrderByWithRelationInput = {
     expectedWalkthroughPhotos?: SortOrder
+    acceptsQueuedVideo?: SortOrder
     id?: SortOrder
     inspectionId?: SortOrder
     name?: SortOrder
@@ -89282,6 +89301,7 @@ export namespace Prisma {
     OR?: RoomWhereInput[]
     NOT?: RoomWhereInput | RoomWhereInput[]
     expectedWalkthroughPhotos?: StringNullableListFilter<"Room">
+    acceptsQueuedVideo?: BoolFilter<"Room"> | boolean
     inspectionId?: StringFilter<"Room"> | string
     name?: StringFilter<"Room"> | string
     order?: IntFilter<"Room"> | number
@@ -89299,6 +89319,7 @@ export namespace Prisma {
 
   export type RoomOrderByWithAggregationInput = {
     expectedWalkthroughPhotos?: SortOrder
+    acceptsQueuedVideo?: SortOrder
     id?: SortOrder
     inspectionId?: SortOrder
     name?: SortOrder
@@ -89322,6 +89343,7 @@ export namespace Prisma {
     OR?: RoomScalarWhereWithAggregatesInput[]
     NOT?: RoomScalarWhereWithAggregatesInput | RoomScalarWhereWithAggregatesInput[]
     expectedWalkthroughPhotos?: StringNullableListFilter<"Room">
+    acceptsQueuedVideo?: BoolWithAggregatesFilter<"Room"> | boolean
     id?: StringWithAggregatesFilter<"Room"> | string
     inspectionId?: StringWithAggregatesFilter<"Room"> | string
     name?: StringWithAggregatesFilter<"Room"> | string
@@ -95167,6 +95189,7 @@ export namespace Prisma {
 
   export type RoomCreateInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     name: string
     order: number
@@ -95184,6 +95207,7 @@ export namespace Prisma {
 
   export type RoomUncheckedCreateInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     inspectionId: string
     name: string
@@ -95201,6 +95225,7 @@ export namespace Prisma {
 
   export type RoomUpdateInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
@@ -95218,6 +95243,7 @@ export namespace Prisma {
 
   export type RoomUncheckedUpdateInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     inspectionId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -95235,6 +95261,7 @@ export namespace Prisma {
 
   export type RoomCreateManyInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     inspectionId: string
     name: string
@@ -95250,6 +95277,7 @@ export namespace Prisma {
 
   export type RoomUpdateManyMutationInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
@@ -95264,6 +95292,7 @@ export namespace Prisma {
 
   export type RoomUncheckedUpdateManyInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     inspectionId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -101046,6 +101075,7 @@ export namespace Prisma {
 
   export type RoomCountOrderByAggregateInput = {
     expectedWalkthroughPhotos?: SortOrder
+    acceptsQueuedVideo?: SortOrder
     id?: SortOrder
     inspectionId?: SortOrder
     name?: SortOrder
@@ -101064,6 +101094,7 @@ export namespace Prisma {
   }
 
   export type RoomMaxOrderByAggregateInput = {
+    acceptsQueuedVideo?: SortOrder
     id?: SortOrder
     inspectionId?: SortOrder
     name?: SortOrder
@@ -101077,6 +101108,7 @@ export namespace Prisma {
   }
 
   export type RoomMinOrderByAggregateInput = {
+    acceptsQueuedVideo?: SortOrder
     id?: SortOrder
     inspectionId?: SortOrder
     name?: SortOrder
@@ -120902,6 +120934,7 @@ export namespace Prisma {
 
   export type RoomCreateWithoutInspectionInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     name: string
     order: number
@@ -120918,6 +120951,7 @@ export namespace Prisma {
 
   export type RoomUncheckedCreateWithoutInspectionInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     name: string
     order: number
@@ -121801,6 +121835,7 @@ export namespace Prisma {
     OR?: RoomScalarWhereInput[]
     NOT?: RoomScalarWhereInput | RoomScalarWhereInput[]
     expectedWalkthroughPhotos?: StringNullableListFilter<"Room">
+    acceptsQueuedVideo?: BoolFilter<"Room"> | boolean
     id?: StringFilter<"Room"> | string
     inspectionId?: StringFilter<"Room"> | string
     name?: StringFilter<"Room"> | string
@@ -122387,6 +122422,7 @@ export namespace Prisma {
 
   export type RoomCreateWithoutCapturesInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     name: string
     order: number
@@ -122403,6 +122439,7 @@ export namespace Prisma {
 
   export type RoomUncheckedCreateWithoutCapturesInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     inspectionId: string
     name: string
@@ -122509,6 +122546,7 @@ export namespace Prisma {
 
   export type RoomUpdateWithoutCapturesInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
@@ -122525,6 +122563,7 @@ export namespace Prisma {
 
   export type RoomUncheckedUpdateWithoutCapturesInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     inspectionId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -122920,6 +122959,7 @@ export namespace Prisma {
 
   export type RoomCreateWithoutItemsInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     name: string
     order: number
@@ -122936,6 +122976,7 @@ export namespace Prisma {
 
   export type RoomUncheckedCreateWithoutItemsInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     inspectionId: string
     name: string
@@ -123156,6 +123197,7 @@ export namespace Prisma {
 
   export type RoomUpdateWithoutItemsInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
@@ -123172,6 +123214,7 @@ export namespace Prisma {
 
   export type RoomUncheckedUpdateWithoutItemsInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     inspectionId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -139405,6 +139448,7 @@ export namespace Prisma {
 
   export type RoomCreateManyInspectionInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: boolean
     id?: string
     name: string
     order: number
@@ -139528,6 +139572,7 @@ export namespace Prisma {
 
   export type RoomUpdateWithoutInspectionInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
@@ -139544,6 +139589,7 @@ export namespace Prisma {
 
   export type RoomUncheckedUpdateWithoutInspectionInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
@@ -139560,6 +139606,7 @@ export namespace Prisma {
 
   export type RoomUncheckedUpdateManyWithoutInspectionInput = {
     expectedWalkthroughPhotos?: RoomUpdateexpectedWalkthroughPhotosInput | string[]
+    acceptsQueuedVideo?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number

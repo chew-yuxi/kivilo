@@ -1554,5 +1554,13 @@
   "customDates": "กำหนดวันที่เอง",
   "chooseWhatToShow": "เลือกสิ่งที่ต้องการดู",
   "yourHomesGroup": "บ้านของคุณ",
-  "myWork": "งานของฉัน"
+  "myWork": "งานของฉัน",
+  "saveCopyPhotos": "บันทึกไปยังรูปภาพ",
+  "saveCopyGallery": "บันทึกลงแกลเลอรี",
+  "photoCopySaved": "บันทึกสำเนารูปแล้ว",
+  "photoCopyPermission": "อนุญาตให้ Kivilo เพิ่มรูปในการตั้งค่าโทรศัพท์ แล้วลองอีกครั้ง",
+  "photoCopyStorage": "เพิ่มพื้นที่ว่างในโทรศัพท์ แล้วลองอีกครั้ง",
+  "photoCopyFailed": "บันทึกสำเนาไม่สำเร็จ รูปยังอยู่ใน Kivilo",
+  "roomPhotosVideos": "รูปและวิดีโอของห้อง",
+  "addRoomVideo": "เพิ่มวิดีโอ"
 }

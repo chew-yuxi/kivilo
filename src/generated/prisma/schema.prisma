@@ -674,6 +674,8 @@ model Room {
   /// The on-device visit named these photos before the report existed. Review waits
   /// for their registration or the inspector's explicit removal.
   expectedWalkthroughPhotos String[]   @default([])
+  /// A Pro recording session or a pre-rollout room may finish uploading offline video.
+  acceptsQueuedVideo        Boolean    @default(false)
   id                        String     @id @default(cuid())
   inspectionId              String
   name                      String

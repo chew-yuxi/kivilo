@@ -283,7 +283,37 @@ class _CaptureScreenState extends State<CaptureScreen> {
     }
   }
 
-  Future<void> _openSystemCamera() async {
+  Future<void> _addVideo() async {
+    if (_busy || _room?.canRecordVideo != true || widget.itemId != null) return;
+    final source = await showKiviloDrawer<ImageSource>(
+      context: context,
+      builder: (context) => KiviloDrawer(
+        title: Text(t.addRoomVideo),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.videocam_outlined),
+              title: Text(t.recordVideo),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.video_library_outlined),
+              title: Text(t.chooseVideo),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && source != null) await _openPicker(videoSource: source);
+  }
+
+  Future<void> _openPicker({ImageSource? videoSource}) async {
+    final video = videoSource != null;
+    if (video && (widget.itemId != null || _room?.canRecordVideo != true)) {
+      return;
+    }
     if (_busy || _leaving || _finishing || _root == null || _room == null) {
       return;
     }
@@ -293,18 +323,22 @@ class _CaptureScreenState extends State<CaptureScreen> {
     });
     try {
       await _beginPicker();
-      final picked = await _picker.pickImage(
-        source: ImageSource.camera,
-        maxWidth: evidencePhotoEdge,
-        maxHeight: evidencePhotoEdge,
-        imageQuality: evidencePhotoQuality,
-        requestFullMetadata: false,
-      );
-      await _saveSelection(picked == null ? [] : [picked], video: false);
+      final picked = video
+          ? await _picker.pickVideo(source: videoSource)
+          : await _picker.pickImage(
+              source: ImageSource.camera,
+              maxWidth: evidencePhotoEdge,
+              maxHeight: evidencePhotoEdge,
+              imageQuality: evidencePhotoQuality,
+              requestFullMetadata: false,
+            );
+      await _saveSelection(picked == null ? [] : [picked], video: video);
     } catch (error) {
       if (mounted) {
         setState(
-          () => _error = 'Could not save that photo. ${plainError(error)}',
+          () => _error = video
+              ? plainError(error)
+              : 'Could not save that photo. ${plainError(error)}',
         );
       }
     } finally {
@@ -486,9 +520,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
           itemId: intent['itemId'] as String?,
           kind: video ? 'VIDEO' : 'PHOTO',
           extension: extension,
-          mimeType:
-              entry['mimeType'] as String? ??
-              _mimeTypeFor(extension, video: video),
+          mimeType: video
+              ? _mimeTypeFor(extension, video: true)
+              : entry['mimeType'] as String? ??
+                    _mimeTypeFor(extension, video: false),
           clientId: clientId,
           awaitingMarkup: !video,
         ),
@@ -511,17 +546,23 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
   String _extensionFor(String path, {required bool video}) {
     const imageExtensions = ['jpeg', 'jpg', 'png', 'webp', 'heic', 'heif'];
-    const videoExtensions = ['mov', 'mp4', 'm4v'];
+    const videoExtensions = ['mov', 'mp4', 'm4v', 'webm'];
     final extensions = video ? videoExtensions : imageExtensions;
     for (final extension in extensions) {
-      if (path.endsWith('.$extension')) return extension;
+      if (path.toLowerCase().endsWith('.$extension')) {
+        return extension == 'm4v' ? 'mp4' : extension;
+      }
     }
     return video ? 'mp4' : 'jpg';
   }
 
   String _mimeTypeFor(String extension, {required bool video}) {
     if (video) {
-      return extension == 'mov' ? 'video/quicktime' : 'video/mp4';
+      return switch (extension) {
+        'mov' => 'video/quicktime',
+        'webm' => 'video/webm',
+        _ => 'video/mp4',
+      };
     }
     return switch (extension) {
       'png' => 'image/png',
@@ -1153,7 +1194,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                           (widget.itemId != null && item == null)
                       ? null
                       : widget.picker != null
-                      ? _openSystemCamera
+                      ? _openPicker
                       : _openMultiShotCamera,
                   icon: const Icon(Icons.camera_alt_outlined),
                   label: Text(
@@ -1175,6 +1216,14 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   icon: const Icon(Icons.image),
                   label: Text(t.choosePhotos),
                 ),
+                if (_room?.canRecordVideo == true)
+                  TextButton.icon(
+                    onPressed: _busy || _leaving || _finishing
+                        ? null
+                        : _addVideo,
+                    icon: const Icon(Icons.videocam_outlined),
+                    label: Text(t.addRoomVideo),
+                  ),
               ],
             ];
             final captures =
@@ -1322,7 +1371,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                             item == null
                         ? null
                         : widget.picker != null
-                        ? _openSystemCamera
+                        ? _openPicker
                         : _openMultiShotCamera,
                     icon: const Icon(Icons.camera_alt_outlined),
                     label: Text(

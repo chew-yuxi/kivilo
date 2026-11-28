@@ -418,6 +418,7 @@ exports.Prisma.PhotoPosterScalarFieldEnum = {
 
 exports.Prisma.RoomScalarFieldEnum = {
   expectedWalkthroughPhotos: 'expectedWalkthroughPhotos',
+  acceptsQueuedVideo: 'acceptsQueuedVideo',
   id: 'id',
   inspectionId: 'inspectionId',
   name: 'name',

@@ -1554,5 +1554,13 @@
   "customDates": "自选日期",
   "chooseWhatToShow": "选择要查看的内容",
   "yourHomesGroup": "您的房屋",
-  "myWork": "我的工作"
+  "myWork": "我的工作",
+  "saveCopyPhotos": "存入照片",
+  "saveCopyGallery": "保存到相册",
+  "photoCopySaved": "已保存照片副本",
+  "photoCopyPermission": "请在手机设置中允许 Kivilo 添加照片，然后重试。",
+  "photoCopyStorage": "请先释放手机存储空间，然后重试。",
+  "photoCopyFailed": "未能保存副本。照片仍在 Kivilo 中。",
+  "roomPhotosVideos": "房间照片和视频",
+  "addRoomVideo": "添加视频"
 }

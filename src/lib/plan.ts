@@ -133,6 +133,19 @@ export async function workspacePlan(
   }
 }
 
+/// Room evidence is billed to the tenancy's team or personal lead, including when
+/// a collaborator conducts the inspection.
+export async function canRecordTenancyVideo(tenancyId: string, client: Prisma.TransactionClient = db) {
+  const { agencyId, agent } = await client.tenancy.findUniqueOrThrow({
+    where: { id: tenancyId },
+    select: { agencyId: true, agent: { select: { id: true, teamId: true } } },
+  })
+  const where = agencyId ? { agencyId } : agent && workspaceKey(agent)
+  if (!where) return false
+  const subscription = await client.subscription.findUnique({ where })
+  return subscription !== null && subscriptionIsLive(subscription)
+}
+
 export async function assertCanAddProperty(
   agent: Pick<Stakeholder, 'id' | 'teamId'>,
   agencyId: string | null = null,

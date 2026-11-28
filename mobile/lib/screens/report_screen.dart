@@ -16,6 +16,7 @@ import '../ui/page_context_title.dart';
 import '../ui/tenant_handover.dart';
 import 'signature_screen.dart';
 import '../services/photo_cache.dart';
+import '../ui/save_photo_copy.dart';
 
 /// The signed report, read-only: what the landlord and tenant agreed, laid out for a
 /// phone. It shows exactly what the shared link shows, because the server loads both
@@ -767,6 +768,12 @@ class _ReportScreenState extends State<ReportScreen> {
     MaterialPageRoute(
       builder: (_) => Scaffold(
         appBar: AppBar(title: Text(photo.note ?? t.photo)),
+        bottomNavigationBar: SafeArea(
+          child: SavePhotoCopy(
+            bytes: () => PhotoCache.bytes(photo.url),
+            onDark: true,
+          ),
+        ),
         backgroundColor: Colors.black,
         body: Center(
           child: InteractiveViewer(

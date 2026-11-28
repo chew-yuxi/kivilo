@@ -259,6 +259,7 @@ class RoomDetail {
     required this.items,
     required this.captures,
     this.checkIn,
+    this.canRecordVideo = false,
   });
 
   final String id;
@@ -271,10 +272,12 @@ class RoomDetail {
   /// during the check-out, for an agent who conducts the check-out but may not see the
   /// check-in, and from a server older than the field.
   final CheckInReference? checkIn;
+  final bool canRecordVideo;
 
   factory RoomDetail.fromJson(Map<String, dynamic> json) {
     final room = json['room'] as Map<String, dynamic>;
     return RoomDetail(
+      canRecordVideo: json['canRecordVideo'] == true,
       id: room['id'] as String,
       name: room['name'] as String,
       status: room['status'] as String,

@@ -149,6 +149,26 @@ describe.each(['AWAITING_SIGNATURE', 'COMPLETED'] as const)(
 /// Bytes are the one exception, and only until countersignature. A capture taken before
 /// the agent tapped Send may still be draining out of the phone's queue, and refusing it
 /// would strand it there forever, which is the one thing the capture invariant forbids.
+describe('room video entitlement', () => {
+  it('admits Pro or previously queued room videos and declines a new Free room', async () => {
+    const { agent, inspection, room } = await deal('Video entitlement', 'CAPTURING')
+    const request = () => requestUploadUrl(room.id, inspection.id, 'walk.mp4')
+    await expect(request()).rejects.toThrow('Pro plan')
+    const file = { roomId: room.id, inspectionId: inspection.id, kind: 'VIDEO' as const,
+      storagePath: room.id + '/walk.mp4', mimeType: 'video/mp4', sizeBytes: 24, durationSec: null, note: null }
+    vi.mocked(captureExists).mockResolvedValue(true)
+    await expect(registerCapture(file)).rejects.toThrow('Pro plan')
+    const subscription = await db.subscription.create({ data: { stakeholderId: agent.id, plan: 'PRO', status: 'comped', seats: 1 } })
+    try {
+      await expect(request()).resolves.toHaveProperty('token', 'tok')
+      await db.subscription.update({ where: { id: subscription.id }, data: { status: 'canceled' } })
+      await expect(registerCapture(file)).resolves.toEqual(expect.any(String))
+    } finally {
+      await db.subscription.delete({ where: { id: subscription.id } })
+    }
+  })
+})
+
 describe('captures still in flight', () => {
   it('may still land while the report is awaiting signature', async () => {
     const d = await deal('H', 'AWAITING_SIGNATURE')

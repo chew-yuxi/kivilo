@@ -5141,4 +5141,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get myWork => '我的工作';
+
+  @override
+  String get saveCopyPhotos => '存入照片';
+
+  @override
+  String get saveCopyGallery => '保存到相册';
+
+  @override
+  String get photoCopySaved => '已保存照片副本';
+
+  @override
+  String get photoCopyPermission => '请在手机设置中允许 Kivilo 添加照片，然后重试。';
+
+  @override
+  String get photoCopyStorage => '请先释放手机存储空间，然后重试。';
+
+  @override
+  String get photoCopyFailed => '未能保存副本。照片仍在 Kivilo 中。';
+
+  @override
+  String get roomPhotosVideos => '房间照片和视频';
+
+  @override
+  String get addRoomVideo => '添加视频';
 }

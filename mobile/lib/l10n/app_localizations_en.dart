@@ -5630,4 +5630,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myWork => 'My work';
+
+  @override
+  String get saveCopyPhotos => 'Save to Photos';
+
+  @override
+  String get saveCopyGallery => 'Save to gallery';
+
+  @override
+  String get photoCopySaved => 'Photo copy saved';
+
+  @override
+  String get photoCopyPermission =>
+      'Allow Kivilo to add photos in your phone settings, then try again.';
+
+  @override
+  String get photoCopyStorage => 'Free up space on your phone, then try again.';
+
+  @override
+  String get photoCopyFailed =>
+      'Couldn’t save the copy. Your photo is still in Kivilo.';
+
+  @override
+  String get roomPhotosVideos => 'Room photos and videos';
+
+  @override
+  String get addRoomVideo => 'Add video';
 }

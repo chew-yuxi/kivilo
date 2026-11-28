@@ -5381,4 +5381,29 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get myWork => 'งานของฉัน';
+
+  @override
+  String get saveCopyPhotos => 'บันทึกไปยังรูปภาพ';
+
+  @override
+  String get saveCopyGallery => 'บันทึกลงแกลเลอรี';
+
+  @override
+  String get photoCopySaved => 'บันทึกสำเนารูปแล้ว';
+
+  @override
+  String get photoCopyPermission =>
+      'อนุญาตให้ Kivilo เพิ่มรูปในการตั้งค่าโทรศัพท์ แล้วลองอีกครั้ง';
+
+  @override
+  String get photoCopyStorage => 'เพิ่มพื้นที่ว่างในโทรศัพท์ แล้วลองอีกครั้ง';
+
+  @override
+  String get photoCopyFailed => 'บันทึกสำเนาไม่สำเร็จ รูปยังอยู่ใน Kivilo';
+
+  @override
+  String get roomPhotosVideos => 'รูปและวิดีโอของห้อง';
+
+  @override
+  String get addRoomVideo => 'เพิ่มวิดีโอ';
 }
