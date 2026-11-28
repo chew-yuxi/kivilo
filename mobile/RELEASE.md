@@ -5,6 +5,19 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Photo copies and Pro room videos in internal testing · 29 November 2026
+
+Kivilo **1.0.1 (31)** was signed from [main at 0a6030a](https://github.com/chew-yuxi/kivilo/commit/0a6030a) using Shorebird Flutter 3.47.2. Shorebird release `1022940` is active for both platforms. An agent can open a check-out issue photo, inspect it, and save an unmarked copy to Apple Photos or Android Gallery. For a Pro tenancy, **Room photos and videos → Add video** offers recording and import. Room photos use Kivilo’s existing multi-shot camera and videos use the system recorder. [Matched photo editor screens](../docs/ux/native-photo-copy.png)
+
+| Platform | Distribution evidence | Signed file SHA-256 |
+| --- | --- | --- |
+| Android | Google Play shows internal build 31 as published. Public build 25 is published and production candidate 30 is approved and held. | `20808e9a1a5a26b332a310b01bcec7a01107f935f5c698c6541f406174b3e623` |
+| iOS | Apple build `f3ae1b8b-038c-4fd5-86c8-db79b62628a3` is VALID and IN_BETA_TESTING. The **Kivilo Internal** group lists build 31. | `c403a5d766e25e7642a5badc5cff4c8b3359f7d66bdc076813dc0f78daba8d7b` |
+
+The Android signer matched build 30 and Play confirmed the AAB hash. The IPA passed strict deep signature verification with the production app identifier, APNs entitlement and gallery plugin. Apple accepted the iOS 26.1 SDK with a notice requiring iOS 27 SDK for uploads starting April 2027. Shorebird reported missing Dart crash symbols for Play Console.
+
+Physical verification remains open. On each phone, take a sideways photo during a visit, confirm the saved copy opens upright in the system library, then record a Pro room video offline and play it in Kivilo after reconnecting. At release, the paired iPhone was unavailable and no Android handset was attached.
+
 ## Tenancy dates and report photos on public Android · 28 November 2026
 
 Public Google Play build **1.0.0+25** now serves stable Shorebird **patch 72** (ID 853803). Patch 70 had the Properties footer and calendar but missed three changes that had reached iPhone and Android build 30. This update was compiled from the public Android source and delivered directly to build 25. [Release source](https://github.com/chew-yuxi/kivilo/commit/c25aa46) · [Matched Android screens](../docs/ux/android-tenancy-report.png)
