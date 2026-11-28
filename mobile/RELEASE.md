@@ -5,6 +5,15 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Singapore production submission for build 31 · 29 November 2026
+
+Kivilo **1.0.1 (31)** was submitted on both stores at the owner's direction, ahead of the physical camera checks below. Both listings retain Singapore-only availability. Production submission uses the same signed files verified in internal testing.
+
+| Platform | Verified production state |
+| --- | --- |
+| iOS | App Store version `b8704cb1-454b-4eb0-b968-ba9c166b17c6` selects build 31. Submission `9d2d8926-a163-4359-9134-3a0f139f6346` contains only that version and is waiting for review. The version is set to release automatically after approval. |
+| Android | Production edit `02259404442668413053` promotes the signed internal bundle. The Play releases API shows 31 in review, 30 approved and held, and 25 published. Managed publishing requires a final publish action once Google approves 31. Check Publishing overview for any other changes grouped with it. |
+
 ## Photo copies and Pro room videos in internal testing · 29 November 2026
 
 Kivilo **1.0.1 (31)** was signed from [main at 0a6030a](https://github.com/chew-yuxi/kivilo/commit/0a6030a) using Shorebird Flutter 3.47.2. Shorebird release `1022940` is active for both platforms. An agent can open a check-out issue photo, inspect it, and save an unmarked copy to Apple Photos or Android Gallery. For a Pro tenancy, **Room photos and videos → Add video** offers recording and import. Room photos use Kivilo’s existing multi-shot camera and videos use the system recorder. [Matched photo editor screens](../docs/ux/native-photo-copy.png)
