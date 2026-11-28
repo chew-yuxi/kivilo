@@ -7,7 +7,7 @@ import { AppDownloads } from '../components/app-downloads'
 import { FREE_ACTIVE_PROPERTIES } from '../../src/lib/plan-limits'
 import styles from './landing.module.css'
 const title = 'Rental Inspection App for Singapore Property Agents | Kivilo'
-const description = `Create room-by-room inventories with photos, collect signatures and compare check-in with check-out. Free for up to ${FREE_ACTIVE_PROPERTIES} active properties.`
+const description = `Create signed rental inventories, record move-in defects and track tenancy maintenance from check-in to check-out. Free for up to ${FREE_ACTIVE_PROPERTIES} active properties.`
 const socialTitle = 'Give every tenancy an upgrade. | Kivilo'
 const socialImage = '/opengraph-image.png?v=20261024-upgrade'
 export const metadata: Metadata = {
@@ -43,7 +43,7 @@ const structuredData = {
   '@graph': [
     { '@type': 'Organization', '@id': 'https://kivilo.app/#organization', name: 'Kivilo', url: 'https://kivilo.app', logo: 'https://kivilo.app/icon-512.png', parentOrganization: { '@type': 'Organization', name: 'NotTooSweetLabs Pte. Ltd.' } },
     { '@type': 'WebSite', '@id': 'https://kivilo.app/#website', name: 'Kivilo', url: 'https://kivilo.app', inLanguage: 'en', publisher: { '@id': 'https://kivilo.app/#organization' } },
-    { '@type': 'SoftwareApplication', name: 'Kivilo', url: 'https://kivilo.app', applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android, iOS', description, featureList: ['Photo markup with circles, freehand and arrows', 'Room-by-room property inventories', 'Photo evidence', 'Landlord and tenant signatures', 'Tenancy repair history', 'Check-in and check-out comparison', 'PDF condition reports'], publisher: { '@id': 'https://kivilo.app/#organization' } },
+    { '@type': 'SoftwareApplication', name: 'Kivilo', url: 'https://kivilo.app', applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android, iOS', description, featureList: ['Photo markup with circles, freehand and arrows', 'Room-by-room property inventories', 'Photo evidence', 'Landlord and tenant signatures', 'Move-in defect notices with photos', 'Tenancy maintenance log', 'Tenancy document repository', 'Check-in and check-out comparison', 'PDF condition reports'], publisher: { '@id': 'https://kivilo.app/#organization' } },
   ],
 }
 // Public, static and session-free. All examples are illustrative, never tenancy data.
@@ -69,7 +69,7 @@ export default function LandingPage() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroCopy}>
             <h1 id="hero-title">Give every tenancy<br />an upgrade.</h1>
-            <p className={styles.heroDescription}>A rental inspection app for Singapore agents. Photograph each room and collect both signatures at handover.</p>
+            <p className={styles.heroDescription}>A rental inspection app for Singapore agents. Photograph each room, collect signatures at handover and track tenancy maintenance through check-out.</p>
             <div className={styles.heroActions}>
               <Link href="https://my.kivilo.app/inspections" prefetch={false} className={styles.primaryButton}>Start your first handover</Link>
             </div>
@@ -95,8 +95,21 @@ export default function LandingPage() {
         <section id="whole-tenancy" className={styles.tenancy} aria-labelledby="tenancy-title">
           <div className={styles.tenancyLayout}>
             <div className={styles.tenancyIntro}>
-              <h2 id="tenancy-title">Every home<br />remembers.</h2>
-              <p>Repairs, replacements and reports stay with the property, from one tenancy to the next.</p>
+              <h2 id="tenancy-title">Tenancy maintenance</h2>
+              <div className={styles.tenancyRecords}>
+                <div>
+                  <h3>Defect liability report</h3>
+                  <p>Spotted a chipped basin after collecting the keys? During the agreed move-in period, the tenant can add a dated note and photo alongside the signed check-in.</p>
+                </div>
+                <div>
+                  <h3>Ongoing maintenance log</h3>
+                  <p>Keep before-and-after photos, visit notes and agreed repair costs. If there’s a dispute over the work or the bill, both sides can refer to this evidence log in mediation.</p>
+                </div>
+                <div>
+                  <h3>Tenancy document vault</h3>
+                  <p>Keep the tenancy agreement and supporting documents, such as repair receipts, together. The landlord, tenant and their agent can find them again at check-out.</p>
+                </div>
+              </div>
               <a href="#check-out" className={styles.textButton}>And when it’s time to move out?</a>
               <Image src="/art/repair-record.webp" alt="A technician services the aircon while the tenant photographs the repair." width={1500} height={1000}
                 sizes="(max-width: 700px) 90vw, 520px" className={styles.repairArt} unoptimized />
