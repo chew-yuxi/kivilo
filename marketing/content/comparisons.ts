@@ -484,7 +484,7 @@ export const comparisons: ResourceArticle[] = [
         },
         {
           topic: "Office and property visits",
-          kivilo: "Who is this property for?s and tenancy collaborators, with capture upload retries when connection returns.",
+          kivilo: "Agents can work together on a tenancy. Photos upload when the phone reconnects.",
           competitor: "Web, phone and tablet access with reports synchronized between devices.",
           source: inventoryHiveApp,
         },
