@@ -241,6 +241,20 @@ Future<void> _chip(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('shows the next step and open repairs before the tenant', (tester) async {
+    final property = PropertyWorkItem.fromJson({
+      'id': 'early', 'address': '1 Archive Walk', 'state': 'ACTIVE',
+      'tenant': 'Fay Goh', 'stage': 'ENDED', 'stageLabel': 'Ended',
+      'reports': 1, 'nextStep': 'Review the deposit statement',
+      'attention': {'openRepairs': 1},
+    });
+    await _open(tester, _LibraryApi(active: [property]));
+    double top(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(top('Review the deposit statement'), greaterThan(top('1 Archive Walk')));
+    expect(top('1 open repair'), greaterThan(top('Review the deposit statement')));
+    expect(top('Fay Goh · Personal'), greaterThan(top('1 open repair')));
+  });
+
   testWidgets(
     'per-term documents use their own permission before repairs are available',
     (tester) async {

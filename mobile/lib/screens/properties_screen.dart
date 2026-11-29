@@ -521,6 +521,27 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                     property.address,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
+                  const SizedBox(height: 4),
+                  PropertyStagePill(
+                    stage: property.stage,
+                    label: property.state == 'TRASHED'
+                        ? 'Recently deleted'
+                        : property.state == 'ARCHIVED'
+                        ? 'Archived · ${property.stageLabel}'
+                        : property.nextStep ?? property.stageLabel,
+                  ),
+                  if (property.openRepairs > 0) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      property.openRepairs == 1
+                          ? '1 open repair'
+                          : '${property.openRepairs} open repairs',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: KiviloColors.amber,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   Text(
                     '${property.tenant} · ${property.agencyName ?? 'Personal'}',
@@ -533,15 +554,6 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  PropertyStagePill(
-                    stage: property.stage,
-                    label: property.state == 'TRASHED'
-                        ? 'Recently deleted'
-                        : property.state == 'ARCHIVED'
-                        ? 'Archived · ${property.stageLabel}'
-                        : property.stageLabel,
-                  ),
                 ],
               ),
             ),

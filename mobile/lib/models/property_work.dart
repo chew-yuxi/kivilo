@@ -10,6 +10,8 @@ class PropertyWorkItem {
     required this.stage,
     required this.stageLabel,
     required this.reports,
+    this.nextStep,
+    this.openRepairs = 0,
     this.agencyName,
     this.leadAgentName,
     this.nextInspectionId,
@@ -22,6 +24,8 @@ class PropertyWorkItem {
   final String stage;
   final String stageLabel;
   final int reports;
+  final String? nextStep;
+  final int openRepairs;
   final String? agencyName;
   final String? leadAgentName;
   final String? nextInspectionId;
@@ -36,6 +40,8 @@ class PropertyWorkItem {
         stage: json['stage'] as String,
         stageLabel: json['stageLabel'] as String,
         reports: json['reports'] as int,
+        nextStep: json['nextStep'] as String?,
+        openRepairs: (json['attention'] as Map<String, dynamic>?)?['openRepairs'] as int? ?? 0,
         agencyName: json['agencyName'] as String?,
         leadAgentName: json['leadAgentName'] as String?,
         nextInspectionId: json['nextInspectionId'] as String?,
