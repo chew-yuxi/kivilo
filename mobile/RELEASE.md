@@ -5,6 +5,19 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Ready-to-apply patch notice on Home · 30 November 2026
+
+Shorebird downloads patches in the background. Once the download is ready, an agent on Home sees a dismissible notice explaining that the update takes effect next launch. The notice waits through camera, signing and inspection screens and open dialogs. Returning to Home or the foreground can check again after 30 minutes. An offline failure can retry on return. The installed version handles this transition using its previous update screen. [Matched Home screens](../docs/ux/home-patch-ready.png)
+
+| Distribution | Build | Delivery |
+| --- | --- | --- |
+| Google Play internal | 1.0.1+31 | [Stable patch 4](https://github.com/chew-yuxi/kivilo/commit/0ea8da4), Shorebird ID 856919. All three downloads matched. |
+| TestFlight and App Store review | 1.0.1+31 | [Stable patch 5](https://github.com/chew-yuxi/kivilo/commit/8fae897), ID 856925. The download matched. |
+| Public Google Play | 1.0.0+25 | [Patch 74](https://github.com/chew-yuxi/kivilo/commit/a23acb3) passed private download checks on all three architectures. Stable promotion awaits Shorebird sign-in. |
+| Public App Store | 1.0.0+26 | [Compiled candidate](https://github.com/chew-yuxi/kivilo/commit/6c92667). Shorebird returned an expired credential before creating the patch. |
+
+Main passed 612 Flutter tests, iPhone 26 passed 605 and Android 31 passed 606. On public Android 25, timing-sensitive photo tests failed intermittently during full-suite runs. All 13 cases in the two affected files passed when rerun in isolation. A separate Flutter process recovered the check-out draft and original queued photo bytes after a simulated ready notice. Shorebird reported 79.7% iOS code sharing on build 31 and 53.0% on build 26. Physical handset installation and performance remain unverified.
+
 ## Properties card and navigation labels · 30 November 2026
 
 Properties shows the next step and open repairs directly beneath the address. An ended tenancy no longer shows time remaining. The active navigation label has 6.04:1 contrast on white and the inactive labels have 4.83:1. The active icon retains its bright pink. [Matched Properties screens](../docs/ux/properties-card-hierarchy.png)
