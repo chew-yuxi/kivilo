@@ -3,14 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
-import '../services/api_failure.dart';
 import '../services/patch_update.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_theme.dart';
+import 'patch_ready_notice.dart';
 
-/// Covers every route when the store requires a release or Shorebird has a patch. The
-/// app stays mounted offstage rather than being replaced, so the capture retry in the
-/// root keeps draining the queue behind the wall: an update must never strand a capture.
+/// The capture queue stays mounted behind a required store update.
 class UpdateGate extends StatefulWidget {
   const UpdateGate({
     super.key,
@@ -29,7 +27,6 @@ class UpdateGate extends StatefulWidget {
 
 class _UpdateGateState extends State<UpdateGate> {
   String? _storeUrl;
-  PatchAvailability _patch = PatchAvailability.none;
 
   @override
   void initState() {
@@ -38,147 +35,22 @@ class _UpdateGateState extends State<UpdateGate> {
   }
 
   Future<void> _check() async {
-    final results = await Future.wait<Object?>([
-      widget.check(),
-      widget.patchUpdate.check(),
-    ]);
-    if (!mounted) return;
-    final storeUrl = results[0] as String?;
-    final patch = results[1] as PatchAvailability;
-    setState(() {
-      _storeUrl = storeUrl;
-      _patch = storeUrl == null ? patch : PatchAvailability.none;
-    });
+    final url = await widget.check();
+    if (mounted) setState(() => _storeUrl = url);
   }
 
   @override
   Widget build(BuildContext context) {
     final storeUrl = _storeUrl;
-    final patch = _patch;
-    final blocked = storeUrl != null || patch != PatchAvailability.none;
     return Stack(
       fit: StackFit.expand,
       children: [
-        Offstage(offstage: blocked, child: widget.child),
-        if (storeUrl != null) _UpdateRequired(storeUrl: storeUrl),
-        if (storeUrl == null && patch != PatchAvailability.none)
-          _PatchUpdateRequired(
-            patchUpdate: widget.patchUpdate,
-            restartOnly: patch == PatchAvailability.restartRequired,
-            onContinue: () => setState(() => _patch = PatchAvailability.none),
-          ),
-      ],
-    );
-  }
-}
-
-class _PatchUpdateRequired extends StatefulWidget {
-  const _PatchUpdateRequired({
-    required this.patchUpdate,
-    required this.restartOnly,
-    required this.onContinue,
-  });
-
-  final PatchUpdate patchUpdate;
-  final bool restartOnly;
-  final VoidCallback onContinue;
-
-  @override
-  State<_PatchUpdateRequired> createState() => _PatchUpdateRequiredState();
-}
-
-class _PatchUpdateRequiredState extends State<_PatchUpdateRequired> {
-  bool _installing = false;
-  late bool _ready = widget.restartOnly;
-  String? _error;
-
-  Future<void> _install() async {
-    setState(() {
-      _installing = true;
-      _error = null;
-    });
-    try {
-      await widget.patchUpdate.install();
-      if (mounted) {
-        setState(() {
-          _installing = false;
-          _ready = true;
-        });
-      }
-    } catch (error) {
-      debugPrint('Shorebird update install error: $error');
-      if (mounted) {
-        setState(() {
-          _installing = false;
-          _error = plainError(error);
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Center(child: KiviloMark(size: 68)),
-                  const SizedBox(height: 48),
-                  Text(
-                    _ready ? t.updateReady : t.updateKivilo,
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _ready
-                        ? t.theUpdateIsDownloadedAndWillTake
-                        : t.aKiviloUpdateIsAvailableDownloadIt,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 16),
-                    KiviloNotice(
-                      tone: KiviloTone.error,
-                      child: Text(
-                        _error!,
-                        style: const TextStyle(color: KiviloColors.red),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _installing
-                        ? null
-                        : _ready
-                        ? widget.onContinue
-                        : _install,
-                    child: _installing
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(_ready ? t.labelContinue : t.update),
-                  ),
-                  if (!_ready) ...[
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: _installing ? null : widget.onContinue,
-                      child: Text(t.notNow),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+        Offstage(
+          offstage: storeUrl != null,
+          child: PatchDownloads(updater: widget.patchUpdate, child: widget.child),
         ),
-      ),
+        if (storeUrl != null) _UpdateRequired(storeUrl: storeUrl),
+      ],
     );
   }
 }

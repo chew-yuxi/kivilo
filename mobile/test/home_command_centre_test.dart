@@ -502,7 +502,7 @@ void main() {
     await tester.drag(find.byType(ListView).first, const Offset(0, 300));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Checking for updates…'), findsOneWidget);
+    expect(find.text('Refreshing tasks…'), findsOneWidget);
     expect(find.text('Needs your action · 2'), findsOneWidget);
     api.pending!.complete(_work);
     await tester.pumpAndSettle();
@@ -510,7 +510,7 @@ void main() {
     // the test's fake clock does not run on its own.
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump();
-    expect(find.text('Checking for updates…'), findsNothing);
+    expect(find.text('Refreshing tasks…'), findsNothing);
   });
 
   testWidgets(
