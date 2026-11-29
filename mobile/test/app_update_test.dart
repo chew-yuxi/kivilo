@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kivilo/screens/update_gate.dart';
+import 'package:kivilo/screens/patch_ready_notice.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/app_update.dart';
 import 'package:kivilo/services/patch_update.dart';
@@ -26,18 +27,17 @@ class _FakeApi extends Api {
   Future<Map<String, dynamic>> appConfig() => _respond();
 }
 
+const _ready = 'Update ready. It will apply next time you open Kivilo.';
+
 class _FakePatchUpdate implements PatchUpdate {
-  _FakePatchUpdate([this.availability = PatchAvailability.none]);
-
-  final PatchAvailability availability;
-  int installs = 0;
-
-  @override
-  Future<PatchAvailability> check() async => availability;
+  _FakePatchUpdate([this.respond]);
+  final Future<bool> Function()? respond;
+  int checks = 0;
 
   @override
-  Future<void> installAndClose() async {
-    installs++;
+  Future<bool> prepare() async {
+    checks++;
+    return await respond?.call() ?? false;
   }
 }
 
@@ -159,38 +159,94 @@ void main() {
       expect(find.text('count 1', skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('requires a tap before downloading a Shorebird patch', (
+    testWidgets(
+      'keeps Home usable during download and shows a dismissible ready notice',
+      (tester) async {
+        final downloaded = Completer<bool>();
+        final patch = _FakePatchUpdate(() => downloaded.future);
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('count 0'));
+        await tester.pump();
+        expect(find.text(_ready), findsNothing);
+        expect(find.text('Update Kivilo'), findsNothing);
+        expect(patch.checks, 1);
+        downloaded.complete(true);
+        await tester.pumpAndSettle();
+        expect(find.text(_ready), findsOneWidget);
+        expect(find.text('count 1'), findsOneWidget);
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open inspection'));
+        await tester.pumpAndSettle();
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text(_ready), findsNothing);
+        expect(find.text('count 1'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a patch finishing during an inspection waits for Home', (
       tester,
     ) async {
-      final patch = _FakePatchUpdate(PatchAvailability.downloadRequired);
-      await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+      final downloaded = Completer<bool>();
+      await tester.pumpWidget(
+        app(
+          () async => null,
+          patchUpdate: _FakePatchUpdate(() => downloaded.future),
+        ),
+      );
+      await tester.tap(find.text('Open inspection'));
       await tester.pumpAndSettle();
-
-      expect(find.text('Update Kivilo'), findsOneWidget);
-      expect(find.text('Update'), findsOneWidget);
-      expect(find.text('count 0'), findsNothing);
-      expect(find.text('count 0', skipOffstage: false), findsOneWidget);
-
-      await tester.tap(find.text('Update'));
-      await tester.pump();
-      expect(patch.installs, 1);
+      downloaded.complete(true);
+      await tester.pumpAndSettle();
+      expect(find.text(_ready, skipOffstage: false), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text(_ready), findsOneWidget);
     });
 
-    testWidgets('asks to close when Shorebird already staged the patch', (
+    testWidgets('an offline failure is silent and retries on resume', (
       tester,
     ) async {
-      final patch = _FakePatchUpdate(PatchAvailability.restartRequired);
+      var online = false;
+      final patch = _FakePatchUpdate(() async {
+        if (!online) throw StateError('offline');
+        return true;
+      });
       await tester.pumpWidget(app(() async => null, patchUpdate: patch));
       await tester.pumpAndSettle();
+      expect(find.text(_ready), findsNothing);
+      online = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text(_ready), findsOneWidget);
+      expect(patch.checks, 2);
+    });
 
-      expect(find.text('Update ready'), findsOneWidget);
-      expect(find.text('Close and update'), findsOneWidget);
+    testWidgets('a long inspection triggers a fresh check on return', (
+      tester,
+    ) async {
+      var ready = false;
+      final patch = _FakePatchUpdate(() async => ready);
+      await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+      await tester.pumpAndSettle();
+      expect(find.text(_ready), findsNothing);
+      await tester.tap(find.text('Open inspection'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(minutes: 31));
+      ready = true;
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text(_ready), findsOneWidget);
+      expect(patch.checks, 2);
     });
 
     testWidgets('a required store release takes precedence over a patch', (
       tester,
     ) async {
-      final patch = _FakePatchUpdate(PatchAvailability.downloadRequired);
+      final patch = _FakePatchUpdate(() async => true);
       await tester.pumpWidget(app(() async => _play, patchUpdate: patch));
       await tester.pumpAndSettle();
 
@@ -212,11 +268,23 @@ class _CounterState extends State<_Counter> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: TextButton(
-        onPressed: () => setState(() => _count++),
-        child: Text('count $_count'),
-      ),
+    body: Column(
+      children: [
+        const HomePatchNotice(),
+        TextButton(
+          onPressed: () => setState(() => _count++),
+          child: Text('count $_count'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  Scaffold(appBar: AppBar(title: const Text('Inspection'))),
+            ),
+          ),
+          child: const Text('Open inspection'),
+        ),
+      ],
     ),
   );
 }

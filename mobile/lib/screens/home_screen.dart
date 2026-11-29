@@ -1,3 +1,4 @@
+import 'patch_ready_notice.dart';
 import 'package:flutter/material.dart';
 
 import '../models/inspection.dart';
@@ -494,6 +495,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             : 'A clear next step for every handover.',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
+                      if (!_partyOnly && _tab == 0) const HomePatchNotice(),
                       const SizedBox(height: 16),
                       if (!_partyOnly) ...[
                         WorkspacePicker(
