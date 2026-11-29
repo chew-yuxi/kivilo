@@ -159,9 +159,13 @@ ThemeData buildKiviloTheme() {
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: Colors.white,
       selectedItemColor: KiviloColors.pink,
-      unselectedItemColor: KiviloColors.subtle,
+      unselectedItemColor: KiviloColors.muted,
       type: BottomNavigationBarType.fixed,
-      selectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      selectedLabelStyle: TextStyle(
+        color: KiviloColors.pinkDark,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
       unselectedLabelStyle: TextStyle(fontSize: 12),
     ),
     cardTheme: CardThemeData(

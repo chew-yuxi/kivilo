@@ -414,6 +414,7 @@ class _HomeScreenState extends State<HomeScreen> {
           bottomNavigationBar: tablet
               ? null
               : BottomNavigationBar(
+                  useLegacyColorScheme: false,
                   currentIndex: _tab,
                   onTap: _selectTab,
                   items: [

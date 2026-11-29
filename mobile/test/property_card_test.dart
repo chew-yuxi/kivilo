@@ -68,6 +68,71 @@ void main() {
     expect(find.textContaining('open repair'), findsNothing);
   });
 
+  testWidgets(
+    'an early check-out shows repairs above the tenant without a countdown',
+    (tester) async {
+      await _show(
+        tester,
+        PropertyWorkItem.fromJson(
+          _json({
+            'stage': 'ENDED',
+            'stageLabel': 'Ended',
+            'startDate': '2026-01-01',
+            'endDate': '2028-01-01',
+            'attention': {'openRepairs': 1},
+          }),
+        ),
+      );
+      double top(String label) => tester.getTopLeft(find.text(label)).dy;
+      expect(
+        top('Ended'),
+        greaterThan(top('12 Marina Boulevard #23-01, 018982')),
+      );
+      expect(top('1 open repair'), lessThan(top('Tan Wei Ling · Personal')));
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    },
+  );
+
+  testWidgets('attention labels wrap on a narrow phone with large text', (
+    tester,
+  ) async {
+    final property = PropertyWorkItem.fromJson(
+      _json({
+        'nextStep': 'Waiting for the landlord and tenant to sign',
+        'attention': {
+          'openRepairs': 2,
+          'pendingUpdates': 1,
+          'depositAnswersMissing': 1,
+        },
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: Scaffold(
+          body: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: SingleChildScrollView(
+              child: SizedBox(
+                width: 320,
+                child: PropertyCard(property: property, onTap: () {}),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final tenant = tester.getTopLeft(find.text('Tan Wei Ling · Personal')).dy;
+    for (final label in [
+      '2 open repairs',
+      '1 update to acknowledge',
+      'Deposit: 1 answer pending',
+    ]) {
+      expect(tester.getBottomLeft(find.text(label)).dy, lessThan(tenant));
+    }
+  });
+
   testWidgets('words the lease by where today falls in it', (tester) async {
     Future<void> lease(String start, String end) => _show(
       tester,
