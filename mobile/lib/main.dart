@@ -136,6 +136,8 @@ class _KiviloAppState extends State<KiviloApp> with WidgetsBindingObserver {
       // Above the navigator, so a retired build cannot reach any route, signed in or not.
       builder: (context, child) => UpdateGate(
         check: () => requiredUpdateUrl(Api()),
+        checkStore: availableStoreUpdate,
+        canOfferStoreUpdate: () => navigatorKey.currentState?.canPop() == false,
         patchUpdate: _patchUpdate,
         child: child!,
       ),
