@@ -536,6 +536,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every room. Every detail. Ready when you need it.';
 
   @override
+  String get patchReadyNotice =>
+      'Update ready. It will apply next time you open Kivilo.';
+
+  @override
   String get updateReady => 'Update ready';
 
   @override
@@ -5455,7 +5459,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Offline. Showing tasks as they were last loaded; some may already be done.';
 
   @override
-  String get checkingForUpdates => 'Checking for updates…';
+  String get refreshingTasks => 'Refreshing tasks…';
 
   @override
   String get nothingNeedsYourActionRightNow =>

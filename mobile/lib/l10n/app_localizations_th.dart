@@ -506,6 +506,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get signInFooter => 'ทุกห้อง ทุกรายละเอียด พร้อมเมื่อคุณต้องการ';
 
   @override
+  String get patchReadyNotice =>
+      'อัปเดตพร้อมแล้ว จะมีผลเมื่อเปิด Kivilo ครั้งถัดไป';
+
+  @override
   String get updateReady => 'อัปเดตพร้อมแล้ว';
 
   @override
@@ -5208,7 +5212,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ออฟไลน์ กำลังแสดงงานที่โหลดไว้ล่าสุด บางงานอาจเสร็จแล้ว';
 
   @override
-  String get checkingForUpdates => 'กำลังตรวจหาอัปเดต…';
+  String get refreshingTasks => 'กำลังรีเฟรชงาน…';
 
   @override
   String get nothingNeedsYourActionRightNow => 'ขณะนี้ยังไม่มีงานที่คุณต้องทำ';
