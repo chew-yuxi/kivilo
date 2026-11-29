@@ -17,6 +17,7 @@ import 'country_screen.dart';
 import 'inspection_screen.dart';
 import 'home_tasks.dart';
 import 'party_homes_screen.dart';
+import 'patch_ready_notice.dart';
 import 'properties_screen.dart';
 import 'new_inspection_screen.dart';
 import 'move_out_screen.dart';
@@ -520,6 +521,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 'TENANT' => t.tasksForYourRentedHomes,
                 _ => t.yourTasksUpdatesAndUpcomingDeadlines,
               }, style: text.bodyMedium),
+              if (work && _tab == 0) const HomePatchNotice(),
               if (_workspace.showPicker) ...[
                 const SizedBox(height: 16),
                 WorkspacePicker(
@@ -538,7 +540,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 12),
                 Semantics(
                   liveRegion: true,
-                  child: Text(t.checkingForUpdates, style: text.bodySmall),
+                  child: Text(t.refreshingTasks, style: text.bodySmall),
                 ),
               ],
               if (work) ...[

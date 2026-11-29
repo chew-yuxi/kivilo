@@ -10,6 +10,5 @@ app_id: a0daf57d-bfa3-4ef5-8308-74e4167494e6
 # auto_update controls if Shorebird should automatically update in the background on launch.
 # If auto_update: false, you will need to use package:shorebird_code_push to trigger updates.
 # https://pub.dev/packages/shorebird_code_push
-# Updates are offered in-app so the inspector chooses when Kivilo downloads and
-# restarts. This also lets us finish the current local write before terminating.
+# Dart stages patches on launch and on return, and shows a ready notice on Home.
 auto_update: false

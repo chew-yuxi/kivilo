@@ -484,6 +484,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signInFooter => '每个房间，每个细节，需要时随时可查。';
 
   @override
+  String get patchReadyNotice => '更新已就绪，下次打开 Kivilo 时将生效。';
+
+  @override
   String get updateReady => '更新已就绪';
 
   @override
@@ -4975,7 +4978,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '当前离线，显示上次载入的待办事项。部分事项可能已经完成。';
 
   @override
-  String get checkingForUpdates => '正在检查更新…';
+  String get refreshingTasks => '正在刷新任务…';
 
   @override
   String get nothingNeedsYourActionRightNow => '目前没有需要您处理的事项。';
