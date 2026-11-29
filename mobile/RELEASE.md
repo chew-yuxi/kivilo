@@ -5,6 +5,18 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Optional store updates · 29 November 2026
+
+Google Play confirmed update prompt `4641268077775433150` is active for Android builds 29 and 30. Build 31 is published on internal testing. On a fresh launch, eligible testers can update or dismiss Google's prompt. This works with the copy already on their phone. [Google Play's update prompt](https://support.google.com/googleplay/android-developer/answer/13812041)
+
+Production still lists build 25 as published and 31 as approved for managed publication. Prompt `5933748015446615614` is a verified **draft** targeted only at build 25. When the Singapore production release is published, verify a newer compatible build has replaced 25 on the production track, deploy that saved prompt, and read it back as active. For the next release that replaces build 31, use the same Play prompt for older installations lacking the native Play availability check.
+
+[The app change](https://github.com/chew-yuxi/kivilo/commit/6ba07bf) checks on launch and on return from the background. Android's next store binary asks Play about availability for the account and device, including test tracks. App Store installations check Apple's public listing in their Singapore or Malaysia storefront and compare the version and minimum iOS requirement. TestFlight handles its own beta updates. **Not now** keeps the current screen and defers the reminder until the next launch. An open camera or pushed form stays in place. [Matched Android phone layouts](../docs/ux/store-update-prompt.png)
+
+Public iPhone build **1.0.0 (26)** receives [stable patch 15](https://github.com/chew-yuxi/kivilo/commit/2120b48), Shorebird ID 855155. The staged and stable downloads succeeded from patch 14 and matched the compiled code hash. All ten packaged assets matched the previous stable source, including the icon font. Flutter analysis passed on main and the public iPhone source, with 607 and 600 passing tests respectively. The Android debug APK and iOS simulator app compiled. Store responses and patch downloads were verified; the live prompts have not yet been observed on a physical phone.
+
+iPhone **1.0.1 (31)** receives stable patch 1, Shorebird ID 855169. Both staged and stable downloads matched the compiled hash, and all ten assets matched Apple's submitted binary. Version 1.0.1 remains in Apple review. The Singapore public listing returned 1.0.0 when checked.
+
 ## Singapore production submission for build 31 · 29 November 2026
 
 Kivilo **1.0.1 (31)** was submitted on both stores at the owner's direction, ahead of the physical camera checks below. Both listings retain Singapore-only availability. Production submission uses the same signed files verified in internal testing.
