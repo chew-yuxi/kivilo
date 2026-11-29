@@ -16,7 +16,7 @@ Shorebird downloads patches in the background. Once the download is ready, an ag
 | Public Google Play | 1.0.0+25 | [Patch 74](https://github.com/chew-yuxi/kivilo/commit/a23acb3) passed private download checks on all three architectures. Stable promotion awaits Shorebird sign-in. |
 | Public App Store | 1.0.0+26 | [Compiled candidate](https://github.com/chew-yuxi/kivilo/commit/6c92667). Shorebird returned an expired credential before creating the patch. |
 
-Main passed 612 Flutter tests, iPhone 26 passed 605 and Android 31 passed 606. On public Android 25, timing-sensitive photo tests failed intermittently during full-suite runs. All 13 cases in the two affected files passed when rerun in isolation. A separate Flutter process recovered the check-out draft and original queued photo bytes after a simulated ready notice. Shorebird reported 79.7% iOS code sharing on build 31 and 53.0% on build 26. Physical handset installation and performance remain unverified.
+Main passed 612 Flutter tests, iPhone 26 passed 605 and Android 31 passed 606. On public Android 25, timing-sensitive photo tests failed intermittently during full-suite runs. The complete public Android suite passed in two batches, with 13 cases in the two affected files run in isolation and all 409 remaining cases passing together. A separate Flutter process recovered the check-out draft and original queued photo bytes after a simulated ready notice. Shorebird reported 79.7% iOS code sharing on build 31 and 53.0% on build 26. Physical handset installation and performance remain unverified.
 
 ## Properties card and navigation labels · 30 November 2026
 
