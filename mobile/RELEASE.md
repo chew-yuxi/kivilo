@@ -5,6 +5,19 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Properties card and navigation labels · 30 November 2026
+
+Properties shows the next step and open repairs directly beneath the address. An ended tenancy no longer shows time remaining. The active navigation label has 6.04:1 contrast on white and the inactive labels have 4.83:1. The active icon retains its bright pink. [Matched Properties screens](../docs/ux/properties-card-hierarchy.png)
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Public Google Play | 1.0.0+25 | 73 | 856433 | [1cecb8f](https://github.com/chew-yuxi/kivilo/commit/1cecb8f) |
+| Public App Store | 1.0.0+26 | 16 | 856444 | [bc85cf7](https://github.com/chew-yuxi/kivilo/commit/bc85cf7) |
+| Google Play internal | 1.0.1+31 | 2 | 856341 | [7b0b30d](https://github.com/chew-yuxi/kivilo/commit/7b0b30d) |
+| TestFlight and App Store review | 1.0.1+31 | 3 | 856443 | [7a4dabc](https://github.com/chew-yuxi/kivilo/commit/7a4dabc) |
+
+All eight stable downloads and their eight private-track counterparts succeeded from the preceding installed patches or the base binary. Shorebird's offered code hashes matched the local builds for every architecture. All ten bundled assets matched each preceding build. Flutter analysis passed on main and both public compatibility sources. The suites passed 609 tests on main, 415 on public Android and 602 on public iPhone. Shorebird reported iOS code sharing of 53.0% on build 26 and 81.4% on build 31. Physical handset performance and installation remain unverified.
+
 ## Optional store updates · 29 November 2026
 
 Google Play confirmed update prompt `4641268077775433150` is active for Android builds 29 and 30. Build 31 is published on internal testing. On a fresh launch, eligible testers can update or dismiss Google's prompt. This works with the copy already on their phone. [Google Play's update prompt](https://support.google.com/googleplay/android-developer/answer/13812041)
