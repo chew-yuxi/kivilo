@@ -51,6 +51,12 @@ class PropertyCard extends StatelessWidget {
                       children: [
                         Text(property.address, style: text.titleMedium),
                         const SizedBox(height: 4),
+                        PropertyNextStep(
+                          stage: trashed ? 'ENDED' : property.stage,
+                          label: step,
+                          attention: property.attention,
+                        ),
+                        const SizedBox(height: 8),
                         Text(
                           '${property.tenant} · ${property.agencyName ?? 'Personal'}',
                           style: text.bodyMedium,
@@ -69,6 +75,7 @@ class PropertyCard extends StatelessWidget {
                 ],
               ),
               if (!trashed &&
+                  property.stage != 'ENDED' &&
                   property.startDate != null &&
                   property.endDate != null) ...[
                 const SizedBox(height: 14),
@@ -78,12 +85,6 @@ class PropertyCard extends StatelessWidget {
                   now: now ?? DateTime.now(),
                 ),
               ],
-              const SizedBox(height: 12),
-              PropertyNextStep(
-                stage: trashed ? 'ENDED' : property.stage,
-                label: step,
-                attention: property.attention,
-              ),
             ],
           ),
         ),
@@ -170,11 +171,13 @@ class PropertyNextStep extends StatelessWidget {
                   children: [
                     Icon(icon, size: 16, color: KiviloColors.amber),
                     const SizedBox(width: 4),
-                    Text(
-                      badge,
-                      style: text.bodySmall?.copyWith(
-                        color: KiviloColors.amber,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        badge,
+                        style: text.bodySmall?.copyWith(
+                          color: KiviloColors.amber,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
