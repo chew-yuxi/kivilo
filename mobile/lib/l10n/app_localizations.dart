@@ -932,6 +932,12 @@ abstract class AppLocalizations {
   /// **'Every room. Every detail. Ready when you need it.'**
   String get signInFooter;
 
+  /// No description provided for @patchReadyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready. It will apply next time you open Kivilo.'**
+  String get patchReadyNotice;
+
   /// No description provided for @updateReady.
   ///
   /// In en, this message translates to:
@@ -9127,11 +9133,11 @@ abstract class AppLocalizations {
   /// **'Offline. Showing tasks as they were last loaded; some may already be done.'**
   String get offlineShowingTasksAsTheyWereLast;
 
-  /// No description provided for @checkingForUpdates.
+  /// No description provided for @refreshingTasks.
   ///
   /// In en, this message translates to:
-  /// **'Checking for updates…'**
-  String get checkingForUpdates;
+  /// **'Refreshing tasks…'**
+  String get refreshingTasks;
 
   /// No description provided for @nothingNeedsYourActionRightNow.
   ///
