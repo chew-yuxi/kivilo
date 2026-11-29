@@ -16,25 +16,73 @@ class UpdateGate extends StatefulWidget {
     super.key,
     required this.check,
     required this.patchUpdate,
+    this.checkStore,
+    this.canOfferStoreUpdate,
     required this.child,
   });
 
   final Future<String?> Function() check;
   final PatchUpdate patchUpdate;
+  final Future<String?> Function()? checkStore;
+  final bool Function()? canOfferStoreUpdate;
   final Widget child;
 
   @override
   State<UpdateGate> createState() => _UpdateGateState();
 }
 
-class _UpdateGateState extends State<UpdateGate> {
+class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   String? _storeUrl;
+  String? _optionalUrl;
+  bool _checkingStore = false;
+  bool _deferred = false;
+  bool _wasPaused = false;
+  late final Future<void> _initialStoreCheck;
   PatchAvailability _patch = PatchAvailability.none;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _initialStoreCheck = _checkStore();
     _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _wasPaused = true;
+    if (state == AppLifecycleState.resumed && _wasPaused) {
+      _wasPaused = false;
+      _checkStore();
+    }
+  }
+
+  Future<void> _checkStore() async {
+    final check = widget.checkStore;
+    if (check == null || _checkingStore || _deferred) return;
+    _checkingStore = true;
+    try {
+      final url = await check().timeout(const Duration(seconds: 10));
+      if (!mounted ||
+          _deferred ||
+          _wasPaused ||
+          _storeUrl != null ||
+          _patch != PatchAvailability.none ||
+          widget.canOfferStoreUpdate?.call() == false) {
+        return;
+      }
+      setState(() => _optionalUrl = url);
+    } catch (error) {
+      debugPrint('Optional store update check: $error');
+    } finally {
+      _checkingStore = false;
+    }
   }
 
   Future<void> _check() async {
@@ -42,12 +90,17 @@ class _UpdateGateState extends State<UpdateGate> {
       widget.check(),
       widget.patchUpdate.check(),
     ]);
-    if (!mounted) return;
     final storeUrl = results[0] as String?;
     final patch = results[1] as PatchAvailability;
+    if (storeUrl == null && patch != PatchAvailability.none) {
+      await _initialStoreCheck;
+    }
+    if (!mounted) return;
     setState(() {
       _storeUrl = storeUrl;
-      _patch = storeUrl == null ? patch : PatchAvailability.none;
+      _patch = storeUrl == null && _optionalUrl == null && !_deferred
+          ? patch
+          : PatchAvailability.none;
     });
   }
 
@@ -55,13 +108,28 @@ class _UpdateGateState extends State<UpdateGate> {
   Widget build(BuildContext context) {
     final storeUrl = _storeUrl;
     final patch = _patch;
-    final blocked = storeUrl != null || patch != PatchAvailability.none;
+    final optionalUrl = _optionalUrl;
+    final blocked =
+        storeUrl != null ||
+        optionalUrl != null ||
+        patch != PatchAvailability.none;
     return Stack(
       fit: StackFit.expand,
       children: [
         Offstage(offstage: blocked, child: widget.child),
-        if (storeUrl != null) _UpdateRequired(storeUrl: storeUrl),
-        if (storeUrl == null && patch != PatchAvailability.none)
+        if (storeUrl != null || optionalUrl != null)
+          _UpdateRequired(
+            storeUrl: storeUrl ?? optionalUrl!,
+            onLater: storeUrl != null
+                ? null
+                : () => setState(() {
+                    _deferred = true;
+                    _optionalUrl = null;
+                  }),
+          ),
+        if (storeUrl == null &&
+            optionalUrl == null &&
+            patch != PatchAvailability.none)
           _PatchUpdateRequired(
             patchUpdate: widget.patchUpdate,
             restartOnly: patch == PatchAvailability.restartRequired,
@@ -184,9 +252,10 @@ class _PatchUpdateRequiredState extends State<_PatchUpdateRequired> {
 }
 
 class _UpdateRequired extends StatefulWidget {
-  const _UpdateRequired({required this.storeUrl});
+  const _UpdateRequired({required this.storeUrl, this.onLater});
 
   final String storeUrl;
+  final VoidCallback? onLater;
 
   @override
   State<_UpdateRequired> createState() => _UpdateRequiredState();
@@ -233,7 +302,9 @@ class _UpdateRequiredState extends State<_UpdateRequired> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    t.updateRequiredBody,
+                    widget.onLater == null
+                        ? t.updateRequiredBody
+                        : t.aKiviloUpdateIsAvailableDownloadIt,
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   if (_error != null) ...[
@@ -248,6 +319,13 @@ class _UpdateRequiredState extends State<_UpdateRequired> {
                   ],
                   const SizedBox(height: 24),
                   FilledButton(onPressed: _openStore, child: Text(openStore)),
+                  if (widget.onLater != null) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      onPressed: widget.onLater,
+                      child: Text(t.notNow),
+                    ),
+                  ],
                 ],
               ),
             ),
