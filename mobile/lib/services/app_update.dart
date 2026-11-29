@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
-import 'package:in_app_update/in_app_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'api.dart';
@@ -14,10 +14,11 @@ import 'api.dart';
 Future<String?> availableStoreUpdate() async {
   try {
     if (defaultTargetPlatform == TargetPlatform.android) {
-      final offer = await InAppUpdate.checkForUpdate().timeout(
-        const Duration(seconds: 8),
-      );
-      return offer.updateAvailability == UpdateAvailability.updateAvailable
+      const play = MethodChannel('one.kivilo.kivilo/store_update');
+      final available = await play
+          .invokeMethod<bool>('available')
+          .timeout(const Duration(seconds: 8));
+      return available == true
           ? 'https://play.google.com/store/apps/details?id=one.kivilo.kivilo'
           : null;
     }

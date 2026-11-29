@@ -47,25 +47,17 @@ void main() {
   test(
     'Google Play eligibility includes beta offers with the same version name',
     () async {
-      const channel = MethodChannel('de.ffuf.in_app_update/methods');
+      const channel = MethodChannel('one.kivilo.kivilo/store_update');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      var availability = 1;
+      var available = false;
       messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'checkForUpdate');
-        return {
-          'updateAvailability': availability,
-          'immediateAllowed': false,
-          'flexibleAllowed': false,
-          'availableVersionCode': 31,
-          'installStatus': 0,
-          'packageName': 'one.kivilo.kivilo',
-          'updatePriority': 0,
-        };
+        expect(call.method, 'available');
+        return available;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       expect(await availableStoreUpdate(), isNull);
-      availability = 2;
+      available = true;
       expect(await availableStoreUpdate(), _play);
       messenger.setMockMethodCallHandler(
         channel,
