@@ -5,6 +5,14 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Singapore Google Play release of build 31 · 30 November 2026
+
+Google Play published Kivilo 1.0.1 (31) at 9:14 pm Singapore time. The five approved changes were the full production rollout, the short and full English store descriptions, the privacy policy URL and the Data safety declaration. Play lists submission 7 as Published. The production releases API independently returned build 31 as the only published build. [Play submission 7](https://play.google.com/console/u/1/developers/8982183772541615481/app/4975629300074157006/publishing/submission-activity/7/details)
+
+After that verification, Google accepted deployment of the existing update prompt `5933748015446615614`. A separate API read returned `RECOVERY_STATUS_ACTIVE` with build 25 as its only target. Eligible users can update or dismiss the prompt. Physical handset verification is pending.
+
+App Store Connect still reported iPhone build 31 in review with automatic release after approval.
+
 ## Ready-to-apply patch notice on Home · 30 November 2026
 
 Shorebird downloads a compatible patch in the background. Once the updater confirms it is ready, an agent on Home sees a dismissible notice that it will apply the next time Kivilo opens. Inspections, camera screens, signing, other tabs and open dialogs stay clear. A return to Home or the foreground can check again after 30 minutes, and an offline failure can retry on return. Existing store-update prompts still follow store eligibility. [Matched Home screens](../docs/ux/home-patch-ready.png)
