@@ -5,6 +5,19 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Optional check-out signatures · 1 December 2026
+
+Agents can finish a reviewed check-out with the signatures received, including none. They can recall a request before anyone signs to edit the visit. Once a visit is finished, they can publish dated notes and photos. [Matched phone screens](../docs/ux/checkout-optional-signatures.png)
+
+The additive database migration and production API went live with [PR 14](https://github.com/chew-yuxi/kivilo/pull/14). Both app domains served the new authenticated route.
+
+| Android release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- |
+| 1.0.1+31 | 6 | 861326 | [335f175](https://github.com/chew-yuxi/kivilo/commit/335f175959e6d686a52d60ceba930f3007463898) |
+| 1.0.0+25 | 75 | 861327 | [cc1a11f](https://github.com/chew-yuxi/kivilo/commit/cc1a11fef9cbab7caf7ef1cb63b237468aa9d102) |
+
+All six Android stable downloads matched their compiled code hashes. Both iPhone releases are awaiting Shorebird sign-in to publish. Physical handset installation remains unverified.
+
 ## Singapore Google Play release of build 31 · 30 November 2026
 
 Google Play published Kivilo 1.0.1 (31) at 9:14 pm Singapore time. The five approved changes were the full production rollout, the short and full English store descriptions, the privacy policy URL and the Data safety declaration. Play lists submission 7 as Published. The production releases API independently returned build 31 as the only published build. [Play submission 7](https://play.google.com/console/u/1/developers/8982183772541615481/app/4975629300074157006/publishing/submission-activity/7/details)
