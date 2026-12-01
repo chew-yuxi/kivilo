@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5144,4 +5145,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get myWork => '我的工作';
+
+  @override
+  String get stepFinish => '完成';
+
+  @override
+  String get finishCheckOut => '完成退租验房';
+
+  @override
+  String get checkOutComplete => '退租验房已完成';
+
+  @override
+  String get finishCheckOutBody => '无需再索取签名即可完成。你可以分享报告，也可以稍后添加注明日期的更新。';
+
+  @override
+  String get recallAndEdit => '撤回并编辑';
+
+  @override
+  String get recallCheckOutBody => '撤回本次签名请求并返回验房记录。已保存的备注和照片都会保留。';
+
+  @override
+  String get optionalCheckOutSignatures => '签名为可选项。验房后仍可添加注明日期的更新。';
+
+  @override
+  String get noSignatureRecorded => '未签名';
+
+  @override
+  String get checkOutUpdates => '退租验房补充记录';
+
+  @override
+  String get checkOutSavedBody => '分享报告，或补充后来发现的情况。';
+
+  @override
+  String get checkOutReady => '可以完成验房';
+
+  @override
+  String get checkOutUpdateDetail => '可以为报告补充备注或照片。每次更新都会显示记录人和时间，无需签名。';
 }

@@ -3096,5 +3096,17 @@
       }
     }
   },
-  "myWork": "My work"
+  "myWork": "My work",
+  "stepFinish": "Finish",
+  "finishCheckOut": "Finish check-out",
+  "checkOutComplete": "Check-out complete",
+  "finishCheckOutBody": "Finish without asking for further signatures. You can share the report and add a dated update later.",
+  "recallAndEdit": "Recall and edit",
+  "recallCheckOutBody": "Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place.",
+  "optionalCheckOutSignatures": "Signatures are optional. You can add a dated update after the visit.",
+  "noSignatureRecorded": "No signature recorded",
+  "checkOutUpdates": "Dated check-out updates",
+  "checkOutSavedBody": "Share the report or record something you found later.",
+  "checkOutReady": "Ready to finish",
+  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional."
 }

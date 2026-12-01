@@ -1334,14 +1334,25 @@ class Api {
     await _dio.post('/api/v1/inspections/$inspectionId/review');
   });
 
-  /// The signed-in landlord or tenant signs their own report.
-  Future<void> signOwnReport(String inspectionId, String imageData) =>
+  Future<void> changeCheckOutSigning(String id, String action, int round) =>
       _call(() async {
         await _dio.post(
-          '/api/v1/inspections/$inspectionId/report/signature',
-          data: {'imageData': imageData},
+          '/api/v1/inspections/$id/checkout-signing',
+          data: {'action': action, 'round': round},
         );
       });
+
+  /// The signed-in landlord or tenant signs their own report.
+  Future<void> signOwnReport(
+    String inspectionId,
+    String imageData, {
+    int round = 0,
+  }) => _call(() async {
+    await _dio.post(
+      '/api/v1/inspections/$inspectionId/report/signature',
+      data: {'imageData': imageData, if (round != 0) 'round': round},
+    );
+  });
 
   /// The signed-in landlord or tenant acknowledges an update to their report. Like
   /// signing, the server takes the party from the token, not from the request.
@@ -1543,11 +1554,16 @@ class Api {
   Future<void> sign(
     String inspectionId,
     String stakeholderId,
-    String imageData,
-  ) => _call(() async {
+    String imageData, {
+    int round = 0,
+  }) => _call(() async {
     await _dio.post(
       '/api/v1/inspections/$inspectionId/signatures',
-      data: {'stakeholderId': stakeholderId, 'imageData': imageData},
+      data: {
+        'stakeholderId': stakeholderId,
+        'imageData': imageData,
+        if (round != 0) 'round': round,
+      },
     );
   });
 

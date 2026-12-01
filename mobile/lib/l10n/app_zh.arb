@@ -1555,5 +1555,17 @@
   "customDates": "自选日期",
   "chooseWhatToShow": "选择要查看的内容",
   "yourHomesGroup": "您的房屋",
-  "myWork": "我的工作"
+  "myWork": "我的工作",
+  "stepFinish": "完成",
+  "finishCheckOut": "完成退租验房",
+  "checkOutComplete": "退租验房已完成",
+  "finishCheckOutBody": "无需再索取签名即可完成。你可以分享报告，也可以稍后添加注明日期的更新。",
+  "recallAndEdit": "撤回并编辑",
+  "recallCheckOutBody": "撤回本次签名请求并返回验房记录。已保存的备注和照片都会保留。",
+  "optionalCheckOutSignatures": "签名为可选项。验房后仍可添加注明日期的更新。",
+  "noSignatureRecorded": "未签名",
+  "checkOutUpdates": "退租验房补充记录",
+  "checkOutSavedBody": "分享报告，或补充后来发现的情况。",
+  "checkOutReady": "可以完成验房",
+  "checkOutUpdateDetail": "可以为报告补充备注或照片。每次更新都会显示记录人和时间，无需签名。"
 }

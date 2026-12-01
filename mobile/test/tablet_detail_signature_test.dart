@@ -22,7 +22,11 @@ class _TabletApi extends Api {
   final signed = Completer<void>();
 
   @override
-  Future<void> signOwnReport(String inspectionId, String imageData) {
+  Future<void> signOwnReport(
+    String inspectionId,
+    String imageData, {
+    int round = 0,
+  }) {
     signatures.add(imageData);
     return signed.future;
   }

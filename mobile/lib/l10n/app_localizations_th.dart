@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5385,4 +5386,45 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get myWork => 'งานของฉัน';
+
+  @override
+  String get stepFinish => 'เสร็จสิ้น';
+
+  @override
+  String get finishCheckOut => 'เสร็จสิ้นการตรวจย้ายออก';
+
+  @override
+  String get checkOutComplete => 'ตรวจย้ายออกเสร็จแล้ว';
+
+  @override
+  String get finishCheckOutBody =>
+      'จบการตรวจได้โดยไม่ต้องขอลายเซ็นเพิ่ม คุณแชร์รายงานและเพิ่มบันทึกพร้อมวันที่ได้ในภายหลัง';
+
+  @override
+  String get recallAndEdit => 'เรียกคืนและแก้ไข';
+
+  @override
+  String get recallCheckOutBody =>
+      'ยกเลิกคำขอลงนามนี้และกลับไปแก้ไขการตรวจ บันทึกและรูปภาพจะยังอยู่ครบ';
+
+  @override
+  String get optionalCheckOutSignatures =>
+      'การลงนามเป็นทางเลือก คุณเพิ่มบันทึกพร้อมวันที่หลังการตรวจได้';
+
+  @override
+  String get noSignatureRecorded => 'ไม่มีลายเซ็น';
+
+  @override
+  String get checkOutUpdates => 'บันทึกเพิ่มเติมหลังตรวจย้ายออก';
+
+  @override
+  String get checkOutSavedBody =>
+      'แชร์รายงานหรือบันทึกสิ่งที่พบเพิ่มเติมภายหลังได้';
+
+  @override
+  String get checkOutReady => 'พร้อมจบการตรวจ';
+
+  @override
+  String get checkOutUpdateDetail =>
+      'เพิ่มบันทึกหรือรูปภาพในรายงานได้ โดยแต่ละบันทึกจะแสดงผู้เพิ่มและเวลา ไม่จำเป็นต้องลงนาม';
 }

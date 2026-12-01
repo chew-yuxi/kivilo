@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5634,4 +5635,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myWork => 'My work';
+
+  @override
+  String get stepFinish => 'Finish';
+
+  @override
+  String get finishCheckOut => 'Finish check-out';
+
+  @override
+  String get checkOutComplete => 'Check-out complete';
+
+  @override
+  String get finishCheckOutBody =>
+      'Finish without asking for further signatures. You can share the report and add a dated update later.';
+
+  @override
+  String get recallAndEdit => 'Recall and edit';
+
+  @override
+  String get recallCheckOutBody =>
+      'Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place.';
+
+  @override
+  String get optionalCheckOutSignatures =>
+      'Signatures are optional. You can add a dated update after the visit.';
+
+  @override
+  String get noSignatureRecorded => 'No signature recorded';
+
+  @override
+  String get checkOutUpdates => 'Dated check-out updates';
+
+  @override
+  String get checkOutSavedBody =>
+      'Share the report or record something you found later.';
+
+  @override
+  String get checkOutReady => 'Ready to finish';
+
+  @override
+  String get checkOutUpdateDetail =>
+      'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.';
 }
