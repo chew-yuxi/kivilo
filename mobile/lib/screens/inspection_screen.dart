@@ -841,7 +841,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                     ? Icons.add
                                     : inspection.allRoomsReviewed
                                     ? (optionalSigning
-                                          ? Icons.check
+                                          ? Icons.check_rounded
                                           : Icons.draw_outlined)
                                     : Icons.chevron_right,
                               ),
