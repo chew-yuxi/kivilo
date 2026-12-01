@@ -7,16 +7,18 @@ the native app is piloted. Build only against the production API and Supabase pr
 
 ## Optional check-out signatures · 1 December 2026
 
-Agents can finish a reviewed check-out with the signatures received, including none. They can recall a request before anyone signs to edit the visit. Once a visit is finished, they can publish dated notes and photos. [Matched phone screens](../docs/ux/checkout-optional-signatures.png)
+Agents can finish a reviewed check-out with zero, one or two signatures. An unsigned signing request can be recalled to edit the original visit. A finished visit accepts dated notes and photos. The report shows which parties signed the original visit. [PR 14](https://github.com/chew-yuxi/kivilo/pull/14) · [Phone comparison](../docs/ux/checkout-optional-signatures.png)
 
-The additive database migration and production API went live with [PR 14](https://github.com/chew-yuxi/kivilo/pull/14). Both app domains served the new authenticated route.
+The additive database migration and production API went live before the stable phone patches. Both app domains served the new authenticated route.
 
-| Android release | Stable patch | Shorebird ID | Source |
-| --- | --- | --- | --- |
-| 1.0.1+31 | 6 | 861326 | [335f175](https://github.com/chew-yuxi/kivilo/commit/335f175959e6d686a52d60ceba930f3007463898) |
-| 1.0.0+25 | 75 | 861327 | [cc1a11f](https://github.com/chew-yuxi/kivilo/commit/cc1a11fef9cbab7caf7ef1cb63b237468aa9d102) |
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 6 | 861326 | [335f175](https://github.com/chew-yuxi/kivilo/commit/335f175959e6d686a52d60ceba930f3007463898) |
+| iPhone build 31 | 1.0.1+31 | 7 | 863353 | [434379f](https://github.com/chew-yuxi/kivilo/commit/434379f1ce83e9e001053c6f9a77181a6a18df7b) |
+| iPhone build 26 | 1.0.0+26 | 18 | 863319 | [7877f82](https://github.com/chew-yuxi/kivilo/commit/7877f82d4ddc745eff8855f64f0cda114eef9854) |
+| Android build 25 | 1.0.0+25 | 75 | 861327 | [cc1a11f](https://github.com/chew-yuxi/kivilo/commit/cc1a11fef9cbab7caf7ef1cb63b237468aa9d102) |
 
-All six Android stable downloads matched their compiled code hashes. Both iPhone releases are awaiting Shorebird sign-in to publish. Physical handset installation remains unverified.
+The stable update service offered the locally compiled code hash on every architecture. All eight stable downloads completed. Shorebird reported 52.9% Dart code sharing on iPhone 26 and 79.4% on iPhone 31. Build 26 uses the check mark present in the installed font. Physical handset installation and performance remain unverified.
 
 ## Singapore Google Play release of build 31 · 30 November 2026
 
