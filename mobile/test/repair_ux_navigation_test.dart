@@ -151,7 +151,11 @@ class _Api extends Api {
       });
 
   @override
-  Future<void> signOwnReport(String inspectionId, String imageData) async {
+  Future<void> signOwnReport(
+    String inspectionId,
+    String imageData, {
+    int round = 0,
+  }) async {
     signed = true;
   }
 

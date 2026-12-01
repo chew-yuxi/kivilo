@@ -124,7 +124,7 @@ export function ReportDocument({ model, assets }: { model: ReportModel; assets: 
         <Page key={addendum.id} size="A4" style={s.page} bookmark={{ title: `Update ${addendum.number}` }}>
           <RunningHeader model={model} assets={assets} kind={kind} />
           <RunningFooter model={model} />
-          <Addendum addendum={addendum} assets={assets} />
+          <Addendum addendum={addendum} assets={assets} checkOut={model.kind === 'CHECK_OUT'} />
         </Page>
       ))}
     </Document>
@@ -210,7 +210,7 @@ function Cover({ model, assets, kind }: { model: ReportModel; assets: ReportAsse
         <Fact label="Landlord" value={model.landlord} verified={model.landlordVerifiedAt} />
         <Fact label="Tenant" value={model.tenant} verified={model.tenantVerifiedAt} />
         <Fact label="Tenancy Period" value={`${longDate.format(new Date(model.tenancyStart))} to ${longDate.format(new Date(model.tenancyEnd))}`} />
-        <Fact label="Signed" value={signedBy.length > 0 ? signedBy.join('\n') : 'Not yet signed'} />
+        <Fact label="Signed" value={signedBy.length > 0 ? signedBy.join('\n') : model.signingClosedByAgent ? 'Finished without signatures' : 'Not yet signed'} />
       </View>
 
       <View style={{ flexDirection: 'row', marginTop: 20, borderTopWidth: 0.5, borderTopColor: RULE, borderBottomWidth: 0.5, borderBottomColor: RULE, paddingVertical: 10 }}>
@@ -484,8 +484,9 @@ function Agreement({ model, assets }: { model: ReportModel; assets: ReportAssets
     <View id="agreement">
       <Text style={s.h2}>Agreement</Text>
       <Text style={{ marginTop: 6, marginBottom: 16, maxWidth: 420 }}>
-        The rooms, items and photographs in this report were agreed and signed by the
-        people below.
+        {model.signingClosedByAgent
+          ? 'The agent finished this check-out. Only signatures actually collected are listed here.'
+          : 'The rooms, items and photographs in this report were agreed and signed by the people below.'}
       </Text>
       <View style={{ flexDirection: 'row', gap: 24 }}>
         {model.signatures.map((signature, index) => (
@@ -505,7 +506,7 @@ function Agreement({ model, assets }: { model: ReportModel; assets: ReportAssets
       </View>
       <Text style={[s.small, { marginTop: 28, maxWidth: 440 }]}>
         Rooms and items in this report were written by the inspector from the photographs
-        taken at the property and agreed by the people named above. The photographs are
+        taken at the property{model.signingClosedByAgent ? '' : ' and agreed by the people named above'}. The photographs are
         retained as the underlying evidence. Where a photograph carries marks, the inspector
         drew them to point out a detail; they are recorded separately and nothing has been
         painted onto the photograph itself.
@@ -526,7 +527,7 @@ function Assessment({ model, assets }: { model: ReportModel; assets: ReportAsset
       <Text style={s.h2}>Check-out assessment</Text>
       <Text style={[s.small, { marginTop: 3 }]}>
         Version {assessment.version}, published {dateTime.format(new Date(assessment.publishedAt))}. This
-        assessment is separate from the signed inventory.
+        assessment is separate from the inventory.
       </Text>
       {assessment.summary && <Text style={{ marginTop: 10 }}>{assessment.summary}</Text>}
       {statement ? (
@@ -620,7 +621,7 @@ function Assessment({ model, assets }: { model: ReportModel; assets: ReportAsset
 
 /// One update since signing. The banner is the "Updated <date>" a reader looks for; the
 /// acknowledgements say whether it is part of what both parties agreed yet.
-function Addendum({ addendum, assets }: { addendum: AddendumView; assets: ReportAssets }) {
+function Addendum({ addendum, assets, checkOut }: { addendum: AddendumView; assets: ReportAssets; checkOut: boolean }) {
   return (
     <View id={`update-${addendum.number}`}>
       <View style={{ backgroundColor: '#fef3c7', paddingVertical: 6, paddingHorizontal: 8, marginBottom: 10 }}>
@@ -649,7 +650,7 @@ function Addendum({ addendum, assets }: { addendum: AddendumView; assets: Report
       )}
       <Text style={[s.small, { marginTop: 4, marginBottom: 12 }]}>
         Published by {addendum.publishedBy}, {dateTime.format(new Date(addendum.publishedAt))}. Recorded beside
-        the signed report, which it does not change.
+        {checkOut ? 'the original report.' : 'the signed report, which it does not change.'}
       </Text>
 
       {addendum.entries.map((entry) => (

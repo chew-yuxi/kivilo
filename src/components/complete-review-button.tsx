@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { completeReview } from '@/lib/actions'
+import { changeCheckOutSigning, completeReview } from '@/lib/actions'
 import { useUploadQueue } from '@/components/upload-queue'
 import { listPending } from '@/lib/offline-queue'
 import { usePwa } from '@/components/locale'
@@ -9,8 +9,13 @@ import { usePwa } from '@/components/locale'
 export function CompleteReviewButton({
   inspectionId,
   roomCount,
+  checkOut = false, round = 0, awaiting = false, canRecall = false,
 }: {
   inspectionId: string
+  checkOut?: boolean
+  round?: number
+  awaiting?: boolean
+  canRecall?: boolean
   roomCount: number
 }) {
   const w = usePwa()
@@ -19,17 +24,24 @@ export function CompleteReviewButton({
   const { pending: captures, online, flush } = useUploadQueue()
   const unsent = captures.filter((capture) => capture.inspectionId === inspectionId).length
 
-  async function send() {
+  async function apply(action: 'send' | 'finish' | 'close' | 'recall') {
     try {
       const queued = await listPending()
       // The IndexedDB snapshot loads after hydration. Check the durable store as
       // well so an immediate tap cannot freeze captures still on this phone.
-      if (queued.some((capture) => capture.inspectionId === inspectionId)) {
+      if (action !== 'recall' && queued.some((capture) => capture.inspectionId === inspectionId)) {
         flush()
         return
       }
       setQueueError(null)
-      startTransition(() => void completeReview(inspectionId))
+      startTransition(async () => {
+        try {
+          if (action === 'send') await completeReview(inspectionId, round)
+          else await changeCheckOutSigning(inspectionId, action, round)
+        } catch (error) {
+          setQueueError(error instanceof Error ? error.message : String(error))
+        }
+      })
     } catch (error) {
       setQueueError(w.checkCapturesFailed(error instanceof Error ? error.message : String(error)))
     }
@@ -40,7 +52,7 @@ export function CompleteReviewButton({
       <div className="flex-1 text-sm text-gray-600">
         <p>{unsent > 0
           ? w.capturesStillSaved(unsent)
-          : w.allRoomsReviewed(roomCount)}</p>
+          : checkOut ? w.optionalCheckOutSignatures : w.allRoomsReviewed(roomCount)}</p>
         {queueError && <p className="mt-1 text-red-700">{queueError}</p>}
       </div>
       {unsent > 0 && online && (
@@ -48,14 +60,9 @@ export function CompleteReviewButton({
           {w.retryUploads}
         </button>
       )}
-      <button
-        type="button"
-        disabled={pending || !online || unsent > 0}
-        onClick={() => void send()}
-        className="action-primary sm:w-auto sm:shrink-0"
-      >
-        {w.sendForSignature}
-      </button>
+      {canRecall && <button type="button" disabled={pending || !online} className="action-secondary" onClick={() => void apply('recall')}>{w.recallAndEdit}</button>}
+      {!awaiting && <button type="button" disabled={pending || !online || unsent > 0} onClick={() => void apply('send')} className={checkOut ? 'action-secondary' : 'action-primary'}>{w.sendForSignature}</button>}
+      {checkOut && <button type="button" disabled={pending || !online || unsent > 0} onClick={() => void apply(awaiting ? 'close' : 'finish')} className="action-primary">{w.finishCheckOut}</button>}
     </div>
   )
 }

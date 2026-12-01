@@ -14,11 +14,13 @@ export function SignaturePad({
   stakeholderName,
   role,
   signedAt,
+  round = 0,
 }: {
   inspectionId: string
   stakeholderId: string
   stakeholderName: string
   role: string
+  round?: number
   signedAt: Date | null
 }) {
   const contextLocale = useLocale()
@@ -55,7 +57,7 @@ export function SignaturePad({
           flush()
           throw new Error(w.uploadBeforeSigning)
         }
-        await signInspection(inspectionId, stakeholderId, imageData)
+        await signInspection(inspectionId, stakeholderId, imageData, round)
       }}
     />
   )

@@ -81,6 +81,7 @@ export const en = {
     agencyInvitationBody: (actor: string, agency: string) =>
       `${actor} invited you to join ${agency}. Review and accept this invitation within 7 days.`,
     reportUpdatedTitle: (address: string) => `The report for ${address} was updated`,
+    checkOutUpdatedBody: (number: number, title: string) => `Update ${number}: ${title}. Open the report to see what was added.`,
     reportUpdatedBody: (number: number, title: string) =>
       `Update ${number}: ${title}. Please review it and acknowledge it.`,
     depositTitle: (address: string) => `Deposit statement for ${address}`,

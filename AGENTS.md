@@ -324,6 +324,10 @@ The web reads the same two functions: `/properties` is the list (workspace, stag
 filters, search) and `/properties/[id]` the property page; the header's home link opens
 `/properties`, and `/inspections` stays as My work.
 
+## Finishing and revisiting a check-out
+
+A reviewed check-out can finish without either signature. An agent may also send it for signature, recall an unsigned request to continue editing, or finish with the signatures received so far. Recall invalidates previous signing links and the public share token. Signing checks the request round under the inspection lock. Completed check-outs accept dated, photo-backed updates regardless of signature count. They are visible when published and do not change the inventory or the signatures on the original visit. Check-in signing and the separate deposit agreement retain their existing rules.
+
 ## A signed report stops moving
 
 Sending for signature is the moment the report stops being a working document and becomes

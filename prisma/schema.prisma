@@ -525,6 +525,10 @@ enum FurnishingLevel {
 model Inspection {
   /// A walkthrough started without a signed Kivilo check-in.
   standaloneMoveOut Boolean @default(false)
+  // Increments when an unsigned request is recalled. A signature must match its request.
+  signingRound Int @default(0)
+  // This check-out was finished without collecting all signatures.
+  signingClosedByAgent Boolean @default(false)
   /// Pins the original submission across retries even after work on the report resumes.
   moveOutRequestHash String?
   id            String           @id @default(cuid())

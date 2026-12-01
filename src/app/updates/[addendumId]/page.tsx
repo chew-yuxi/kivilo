@@ -36,7 +36,7 @@ export default async function UpdatePage({ params }: PageProps<'/updates/[addend
       acknowledgements: true,
       inspection: {
         select: {
-          conductedAt: true,
+          kind: true, conductedAt: true,
           checkOut: { select: { status: true } },
           tenancy: { include: { property: true, landlord: true, tenant: true } },
         },
@@ -60,16 +60,16 @@ export default async function UpdatePage({ params }: PageProps<'/updates/[addend
       <header lang={locale} className="border-b border-gray-300 pb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">{words.eyebrow}</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-          {isMoveInDefect ? words.moveInTitle : words.updateTitle}
+          {row.inspection.kind === 'CHECK_OUT' ? w.checkOutUpdates : isMoveInDefect ? words.moveInTitle : words.updateTitle}
         </h1>
         <p className="mt-1 text-sm text-gray-600">{propertyLabel(tenancy.property)}</p>
         <p className="mt-3 text-sm text-gray-700">
-          {words.signedBy(
+          {row.inspection.kind === 'CHECK_OUT' ? w.checkOutUpdateDetail : <>{words.signedBy(
             conductedAt && formatDate(m, conductedAt, { dateStyle: 'long' }),
             tenancy.landlord.name,
             tenancy.tenant.name,
           )}{' '}
-          {isMoveInDefect ? words.moveInBody : words.updateBody}
+          {isMoveInDefect ? words.moveInBody : words.updateBody}</>}
         </p>
       </header>
 

@@ -261,7 +261,9 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
           if (shared) ...[
             row(
               report,
-              status == 'COMPLETED' ? 'Signed' : 'Waiting for signatures',
+              status == 'COMPLETED'
+                  ? (tenancy.latestReportKind == 'CHECK_OUT' ? t.statusCompleted : t.signed)
+                  : 'Waiting for signatures',
               ReportScreen(id: reportId, api: _api),
             ),
             const Divider(height: 1),

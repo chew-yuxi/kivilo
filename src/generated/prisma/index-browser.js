@@ -360,6 +360,8 @@ exports.Prisma.TenancyCollaboratorScalarFieldEnum = {
 
 exports.Prisma.InspectionScalarFieldEnum = {
   standaloneMoveOut: 'standaloneMoveOut',
+  signingRound: 'signingRound',
+  signingClosedByAgent: 'signingClosedByAgent',
   moveOutRequestHash: 'moveOutRequestHash',
   id: 'id',
   clientId: 'clientId',

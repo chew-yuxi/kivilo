@@ -281,23 +281,27 @@ export async function authorizeInspection(
 /// it is sent for signature, when `assertOpen` freezes it, alongside anyone
 /// `inspectionScope` admits. Nothing earlier: the working inspection, with its drafts,
 /// stays the agent's. Read-only: no mutation may authorize through this.
+export function reportScope(inspectionId: string, stakeholderId: string): Prisma.InspectionWhereInput {
+  return {
+    AND: [
+      { id: inspectionId },
+      { tenancy: { property: { trashedAt: null } } },
+      {
+        OR: [
+          inspectionScope(stakeholderId),
+          {
+            status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
+            tenancy: { OR: [{ landlordId: stakeholderId }, { tenantId: stakeholderId }] },
+          },
+        ],
+      },
+    ],
+  }
+}
+
 export async function authorizeReport(inspectionId: string, stakeholderId: string) {
   const inspection = await db.inspection.findFirst({
-    where: {
-      AND: [
-        { id: inspectionId },
-        { tenancy: { property: { trashedAt: null } } },
-        {
-          OR: [
-            inspectionScope(stakeholderId),
-            {
-              status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
-              tenancy: { OR: [{ landlordId: stakeholderId }, { tenantId: stakeholderId }] },
-            },
-          ],
-        },
-      ],
-    },
+    where: reportScope(inspectionId, stakeholderId),
     select: { id: true },
   })
   if (!inspection) throw new Error('Report not found')
@@ -325,13 +329,17 @@ export async function authorizeOwnSignature(inspectionId: string, stakeholderId:
 /// where it stands. Null for anyone else, the agent included, and for an id that does not
 /// exist, which the page shows identically. The signature itself still goes through
 /// `authorizeOwnSignature`.
+export function signingPartyScope(inspectionId: string, stakeholderId: string): Prisma.InspectionWhereInput {
+  return {
+    id: inspectionId,
+    status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
+    tenancy: { property: { trashedAt: null }, OR: [{ landlordId: stakeholderId }, { tenantId: stakeholderId }] },
+  }
+}
+
 export async function signingRole(inspectionId: string, stakeholderId: string) {
   const inspection = await db.inspection.findFirst({
-    where: {
-      id: inspectionId,
-      status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
-      tenancy: { property: { trashedAt: null }, OR: [{ landlordId: stakeholderId }, { tenantId: stakeholderId }] },
-    },
+    where: signingPartyScope(inspectionId, stakeholderId),
     select: { tenancy: { select: { landlordId: true } } },
   })
   if (!inspection) return null

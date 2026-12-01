@@ -52,6 +52,8 @@ class InspectionDetail {
     this.access,
     required this.kind,
     required this.status,
+    this.signingRound,
+    this.signingClosedByAgent = false,
     required this.property,
     required this.landlord,
     required this.tenant,
@@ -89,6 +91,8 @@ class InspectionDetail {
   final TenancyAccess? access;
   final String kind;
   final String status;
+  final int? signingRound;
+  final bool signingClosedByAgent;
   final String property;
   final String landlord;
   final String tenant;
@@ -130,6 +134,8 @@ class InspectionDetail {
             : TenancyAccess.fromJson(json['access'] as Map<String, dynamic>),
         kind: json['kind'] as String,
         status: json['status'] as String,
+        signingRound: json['signingRound'] as int?,
+        signingClosedByAgent: json['signingClosedByAgent'] == true,
         property: json['property'] as String,
         landlord: json['landlord'] as String,
         tenant: json['tenant'] as String,

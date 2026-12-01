@@ -69,6 +69,7 @@ export const th: Messages = {
     agencyInvitationTitle: (agency) => `เข้าร่วม ${agency} บน Kivilo`,
     agencyInvitationBody: (actor, agency) => `${actor} เชิญคุณเข้าร่วม ${agency} โปรดตรวจสอบและตอบรับคำเชิญภายใน 7 วัน`,
     reportUpdatedTitle: (address) => `รายงานของ ${address} มีการอัปเดต`,
+    checkOutUpdatedBody: (number: number, title: string) => `บันทึกเพิ่มเติมที่ ${number}: ${title} เปิดรายงานเพื่อดูสิ่งที่เพิ่มเข้ามา`,
     reportUpdatedBody: (number, title) => `บันทึกเพิ่มเติมที่ ${number}: ${title} โปรดตรวจสอบและรับทราบ`,
     depositTitle: (address) => `ใบสรุปเงินประกันของ ${address}`,
     depositBody: (deductions, deposit) => `การประเมินเช็กเอาต์เสนอให้หัก ${deductions} จากเงินประกัน ${deposit} โปรดยอมรับหรือโต้แย้ง`,

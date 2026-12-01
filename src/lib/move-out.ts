@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { markRoomReviewedInTransaction } from '@/lib/room-review'
 import { z } from 'zod'
-import type { Prisma } from '@/generated/prisma'
+import type { ChangeType, ItemCondition, Prisma } from '@/generated/prisma'
 import { inspectionPlace, recordEvent } from '@/lib/property-history'
 
 export const moveOutVisit = z
@@ -94,6 +94,8 @@ export async function createMoveOutRoom(
     await markRoomReviewedInTransaction(tx, inspectionId, room.id, actorId, visit.noIssues)
 }
 
+const moveOutChange: Partial<Record<ItemCondition, ChangeType>> = { DAMAGED: 'DAMAGE', WORN: 'WEAR', MISSING: 'MISSING' }
+
 /// Seed deposit decisions from exactly the observations that were sent for signature.
 /// An issue corrected or deleted during review must not survive as a draft deduction.
 export async function prepareMoveOutFindings(
@@ -105,12 +107,15 @@ export async function prepareMoveOutFindings(
     where: { room: { inspectionId }, condition: { in: ['DAMAGED', 'WORN', 'MISSING'] } },
     orderBy: [{ room: { order: 'asc' } }, { createdAt: 'asc' }],
   })
-  if (!items.length) return
+  const existing = await tx.finding.findMany({ where: { inspectionId }, select: { itemId: true } })
+  const recorded = new Set(existing.map((finding) => finding.itemId))
+  const missing = items.filter((item) => !recorded.has(item.id))
+  if (!missing.length) return
   await tx.finding.createMany({
-    data: items.map((item) => ({
+    data: missing.map((item) => ({
       inspectionId,
       itemId: item.id,
-      changeType: item.condition === 'MISSING' ? 'MISSING' : item.condition === 'WORN' ? 'WEAR' : 'DAMAGE',
+      changeType: moveOutChange[item.condition]!,
       verdict: 'UNDECIDED',
       rationale: item.notes || item.name,
       editedByHuman: true,
@@ -123,4 +128,22 @@ export async function prepareMoveOutFindings(
     kind: 'FINDING_ADDED',
     summary: 'opened the recorded move-out issues for deposit assessment',
   })
+}
+
+
+// Move-out seeds copy the inventory line's timestamp and text. Keep any
+// assessment the agent has worked on, including its evidence and costs.
+export async function recallMoveOutFindings(tx: Prisma.TransactionClient, inspectionId: string) {
+  const candidates = await tx.finding.findMany({
+    where: {
+      inspectionId, inspection: { standaloneMoveOut: true }, clientId: null, verdict: 'UNDECIDED',
+      estimatedCost: null, maintenanceCaseId: null, baselineItemId: null, photos: { none: {} },
+    },
+    select: { id: true, createdAt: true, changeType: true, rationale: true,
+      item: { select: { createdAt: true, condition: true, name: true, notes: true } } },
+  })
+  const untouched = candidates.filter(({ item, rationale, createdAt, changeType }) =>
+    item && createdAt.getTime() === item.createdAt.getTime() &&
+    rationale === (item.notes || item.name) && changeType === moveOutChange[item.condition])
+  await tx.finding.deleteMany({ where: { id: { in: untouched.map((finding) => finding.id) } } })
 }

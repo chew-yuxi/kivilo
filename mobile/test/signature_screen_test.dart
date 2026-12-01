@@ -26,7 +26,11 @@ class _FakeApi extends Api {
   final answer = Completer<void>();
 
   @override
-  Future<void> signOwnReport(String inspectionId, String imageData) {
+  Future<void> signOwnReport(
+    String inspectionId,
+    String imageData, {
+    int round = 0,
+  }) {
     sent.add(imageData);
     return answer.future;
   }

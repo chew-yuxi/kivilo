@@ -53,7 +53,7 @@ export async function AddendumSection({ addendum }: { addendum: AddendumView }) 
       )}
       <p className="mt-1 text-xs text-gray-500">
         Published by {addendum.publishedBy} on {dateTime.format(new Date(addendum.publishedAt))}. This update
-        is recorded beside the signed report above and does not change it.
+        is recorded beside the original report and does not change it.
       </p>
 
       <ul className="mt-4 space-y-4">

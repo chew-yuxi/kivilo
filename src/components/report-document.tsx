@@ -277,7 +277,7 @@ export async function ReportDocument({
 
       <section className="mt-10 break-inside-avoid border-t border-gray-300 pt-6">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-          Agreed and signed
+          {inspection.signingClosedByAgent ? 'Signatures recorded' : 'Agreed and signed'}
         </h2>
         <div className="mt-4 grid grid-cols-2 gap-6">
           {inspection.signatures.map((signature) => (
@@ -303,7 +303,7 @@ export async function ReportDocument({
             </div>
           ))}
           {inspection.signatures.length === 0 && (
-            <p className="text-sm text-gray-500">Not yet countersigned.</p>
+            <p className="text-sm text-gray-500">{inspection.signingClosedByAgent ? 'Finished without signatures.' : 'Not yet countersigned.'}</p>
           )}
         </div>
       </section>
@@ -311,7 +311,7 @@ export async function ReportDocument({
       {inspection.addenda.length > 0 && (
         <section className="mt-10">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-            Updates since signing
+            {inspection.kind === 'CHECK_OUT' ? 'Dated updates to this check-out' : 'Updates since signing'}
           </h2>
           <div className="mt-4 space-y-8">
             {inspection.addenda.map((row) => (
@@ -328,7 +328,7 @@ export async function ReportDocument({
           </h2>
           <p className="mt-2 text-xs text-gray-500">
             Reviewed and published {published.publishedAt.toLocaleString('en-SG')}.
-            This assessment is separate from the signed inventory above.
+            This assessment is separate from the inventory above.
           </p>
           {assessment.summary && (
             <p className="mt-4 text-sm leading-relaxed text-gray-700">{assessment.summary}</p>
@@ -415,7 +415,7 @@ export async function ReportDocument({
 
       <footer className="mt-8 border-t border-gray-200 pt-4 text-xs leading-relaxed text-gray-500">
         Rooms and items in this report were written by the inspector from the photographs
-        taken at the property and agreed by the people named above. The photographs are
+        taken at the property{inspection.signatures.length === 2 ? ' and agreed by the people named above' : ''}. The photographs are
         retained as the underlying evidence. Where a photograph carries
         marks, the inspector drew them to point out a detail; they are recorded
         separately and nothing has been painted onto the photograph itself.

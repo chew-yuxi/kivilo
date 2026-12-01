@@ -24,11 +24,13 @@ class AddendaScreen extends StatefulWidget {
   const AddendaScreen({
     super.key,
     required this.inspectionId,
+    this.checkOut = false,
     this.api,
     this.photos,
   });
 
   final String inspectionId;
+  final bool checkOut;
   final Api? api;
   final AddendumPhotos? photos;
 
@@ -233,7 +235,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
   Widget build(BuildContext context) => ProductScreen(
     screen: ProductScreenName.addenda,
     child: Scaffold(
-      appBar: AppBar(title: Text(t.updatesSinceSigning)),
+      appBar: AppBar(title: Text(widget.checkOut ? t.checkOutUpdates : t.updatesSinceSigning)),
       body: KiviloContent(
         maxWidth: 840,
         child: StreamBuilder<AddendaWorkspace>(
@@ -279,7 +281,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
     return ListView(
       padding: kiviloScreenPadding,
       children: [
-        Text(t.updatesIntro, style: text.bodyMedium),
+        Text(widget.checkOut ? t.checkOutUpdateDetail : t.updatesIntro, style: text.bodyMedium),
         if (workspace.published.isNotEmpty) ...[
           const SizedBox(height: kiviloSectionGap),
           KiviloSectionHeading(title: t.published, subtitle: t.publishedDetail),

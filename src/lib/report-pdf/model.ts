@@ -53,8 +53,7 @@ export function reportPrefix(inspectionId: string) {
   return `reports/${inspectionId}`
 }
 
-/// Only a countersigned report becomes a document. Before that it could be mistaken for
-/// the agreed one.
+/// Completed reports can be downloaded. The document lists any signatures collected.
 export function loadReportRow(inspectionId: string) {
   return db.inspection.findFirst({
     where: { id: inspectionId, status: 'COMPLETED' },
@@ -200,6 +199,7 @@ export function buildReportModel(row: ReportRow) {
     noted: rooms
       .map((room) => ({ room, entries: notedEntries(room) }))
       .filter(({ entries }) => entries.length > 0),
+    ...(row.signingClosedByAgent && { signingClosedByAgent: true }),
     signatures: row.signatures.map((signature) => ({
       name: signature.stakeholder.name,
       role: signature.stakeholderId === tenancy.landlordId

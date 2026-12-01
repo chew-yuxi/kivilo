@@ -78,7 +78,7 @@ test('a party signs from the emailed link, as themselves and nobody else', async
 
   // Back on the signing page, as the tenant named on the deal: the frozen report, the
   // fingerprint they are about to sign, and a pad, with none of the inspector's chrome.
-  await expect(tenant).toHaveURL(new RegExp(`/sign/${id}$`))
+  await expect(tenant).toHaveURL((url) => url.pathname === `/sign/${id}` && url.searchParams.get('round') === '0')
   await expect(tenant.getByText('Awaiting your signature.')).toBeVisible()
   await expect(tenant.getByText('Store room')).toBeVisible()
   await expect(tenant.getByText('Walls', { exact: true })).toBeVisible()

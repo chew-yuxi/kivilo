@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { authorizeReport } from '@/lib/auth'
+import { reportScope } from '@/lib/auth'
 import { createDownloadUrl } from '@/lib/storage'
 import { posterUrls } from '@/lib/poster-urls'
 import { propertyLabel } from '@/lib/format'
@@ -48,11 +48,11 @@ export const reportInclude = {
 /// The signed report as the app renders it. Signed URLs last an hour, like every other
 /// URL the app is handed; the screen fetches again rather than holding one.
 export async function signedReport(inspectionId: string, stakeholderId: string) {
-  await authorizeReport(inspectionId, stakeholderId)
-  const inspection = await db.inspection.findUniqueOrThrow({
-    where: { id: inspectionId },
+  const inspection = await db.inspection.findFirst({
+    where: reportScope(inspectionId, stakeholderId),
     include: reportInclude,
   })
+  if (!inspection) throw new Error('Report not found')
   const { tenancy } = inspection
   const party = tenancy.landlordId === stakeholderId
     ? 'LANDLORD' as const
@@ -66,6 +66,8 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
     kind: inspection.kind,
     standaloneMoveOut: inspection.standaloneMoveOut,
     status: inspection.status,
+    signingRound: inspection.signingRound,
+    signingClosedByAgent: inspection.signingClosedByAgent,
     // The role this viewer signs as, while the report still waits for their signature.
     signAs: inspection.status === 'AWAITING_SIGNATURE' && !signed ? party : null,
     property: propertyLabel(tenancy.property),
