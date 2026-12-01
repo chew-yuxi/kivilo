@@ -75,6 +75,9 @@ export function authed<P>(
       if (/^Client check limit reached/.test(message)) {
         return Response.json({ error: 'check_limit' }, { status: 403 })
       }
+      if (/^This signing request has changed|^Someone has signed|^The agent finished this check-out/.test(message)) {
+        return Response.json({ error: 'signing_changed', message }, { status: 409 })
+      }
       if (/no longer be changed/i.test(message)) {
         return Response.json({ error: 'report_frozen' }, { status: 409 })
       }
@@ -123,7 +126,7 @@ export function authed<P>(
       if (/Renewal dates must follow|Invalid maintenance status transition|Closing without action requires a reason|Only a completed visit can be verified|After evidence requires a completed visit|Only a human-reviewed inspection item can be linked/i.test(message)) {
         return Response.json({ error: 'invalid_state' }, { status: 409 })
       }
-      if (/Only a countersigned check-in can be updated|Only a resolved repair|Give the update a title|Add at least one change|Each item can change only once|no longer in the report/i.test(message)) {
+      if (/Only a completed report can be updated|Only a resolved repair|Give the update a title|Add at least one change|Each item can change only once|no longer in the report/i.test(message)) {
         return Response.json({ error: 'invalid_state' }, { status: 409 })
       }
       if (error instanceof MoveInDefectStaleTargetError) {

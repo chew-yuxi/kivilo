@@ -69,6 +69,7 @@ export const zh: Messages = {
     agencyInvitationTitle: (agency) => `加入 Kivilo 上的 ${agency}`,
     agencyInvitationBody: (actor, agency) => `${actor} 邀请您加入 ${agency}。请在 7 天内查看并接受邀请。`,
     reportUpdatedTitle: (address) => `${address} 的报告已更新`,
+    checkOutUpdatedBody: (number: number, title: string) => `更新 ${number}：${title}。打开报告即可查看新增内容。`,
     reportUpdatedBody: (number, title) => `更新记录 ${number}：${title}。请查看并确认。`,
     depositTitle: (address) => `${address} 的押金结算单`,
     depositBody: (deductions, deposit) => `退租评估提议从 ${deposit} 押金中扣除 ${deductions}。请同意或提出异议。`,

@@ -46,12 +46,13 @@ function message(error: unknown) {
 /// start one. The signed report itself is never edited here.
 export function AddendaPanel({
   inspectionId,
+  checkOut = false,
   published,
   draft,
   rooms,
   targets,
   resolvedCases,
-}: AddendaWorkspace & { inspectionId: string }) {
+}: AddendaWorkspace & { inspectionId: string; checkOut?: boolean }) {
   const w = usePwa()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -66,9 +67,9 @@ export function AddendaPanel({
 
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-medium">{w.updatesSinceSigning}</h2>
+      <h2 className="text-sm font-medium">{checkOut ? w.checkOutUpdates : w.updatesSinceSigning}</h2>
       <p className="text-sm text-gray-500">
-        {w.updatesIntro}
+        {checkOut ? w.checkOutUpdateDetail : w.updatesIntro}
       </p>
 
       {published.length > 0 && (

@@ -98,6 +98,7 @@ export async function deliverReportEmails(limit = 20) {
         const branding = reportBranding(inspection)
         const link = new URL(`/sign/${inspection.id}`, appUrl())
         link.searchParams.set('email', to)
+        if (inspection.signingRound) link.searchParams.set('round', String(inspection.signingRound))
         await sendSignatureRequest(to, {
           id: row.id,
           recipientName: recipient.name,

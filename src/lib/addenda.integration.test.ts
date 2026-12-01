@@ -21,6 +21,7 @@ vi.mock('@/lib/auth', async (importActual) => {
 })
 
 import { db } from '@/lib/db'
+import { buildReportModel, loadReportRow } from '@/lib/report-pdf/model'
 import { currentStakeholder, requireAgent, requireStakeholder } from '@/lib/auth'
 import { captureExists } from '@/lib/storage'
 import {
@@ -38,7 +39,7 @@ import {
   updateAddendum,
   updateAddendumEntry,
 } from '@/lib/addendum-actions'
-import { startCheckOut } from '@/lib/actions'
+import { startCheckOut, changeCheckOutSigning, completeReview, signInspection, updateFinding } from '@/lib/actions'
 import { updatePropertyLifecycle } from '@/lib/property-actions'
 import * as workspaceRoute from '@/app/api/v1/inspections/[id]/addenda/route'
 import * as addendumRoute from '@/app/api/v1/addenda/[id]/route'
@@ -161,6 +162,97 @@ afterAll(async () => {
 })
 
 describe('report addenda', () => {
+  it('recalls an unsigned check-out, rejects stale signatures after resend, and keeps the first signature when closed', async () => {
+    const { inspection, agent, landlord, tenant, stranger } = await deal('REVIEW')
+    const id = inspection.id
+    await db.signature.deleteMany({ where: { inspectionId: id } })
+    as(agent)
+    await expect(changeCheckOutSigning(id, 'finish', 0)).rejects.toThrow('Inspection not found')
+    await db.inspection.update({ where: { id }, data: { kind: 'CHECK_OUT' } })
+    as(stranger)
+    await expect(changeCheckOutSigning(id, 'finish', 0)).rejects.toThrow('Inspection not found')
+    as(agent)
+    await completeReview(id)
+    await changeCheckOutSigning(id, 'recall', 0)
+    await changeCheckOutSigning(id, 'recall', 0)
+    expect(await db.reportEmail.count({ where: { inspectionId: id, sentAt: null } })).toBe(0)
+    await completeReview(id, 1)
+    const png = 'data:image/png;base64,AA=='
+    await expect(signInspection(id, landlord.id, png, 0)).rejects.toThrow('signing request has changed')
+    await signInspection(id, landlord.id, png, 1)
+    await expect(changeCheckOutSigning(id, 'recall', 1)).rejects.toThrow('Someone has signed')
+    await changeCheckOutSigning(id, 'close', 1)
+    await expect(signInspection(id, tenant.id, png, 1)).rejects.toThrow()
+    const report = await signedReport(id, landlord.id)
+    expect(report.signingClosedByAgent).toBe(true)
+    expect(report.signatures).toHaveLength(1)
+    expect(report.signAs).toBeNull()
+    expect(await db.reportEmail.count({ where: { inspectionId: id, kind: 'SIGNED_COPY' } })).toBe(0)
+  })
+
+  it('recalls standalone observations without duplicating or losing an agent’s assessment work', async () => {
+    const { inspection, agent, hob, dryer } = await deal('REVIEW')
+    const id = inspection.id
+    await db.signature.deleteMany({ where: { inspectionId: id } })
+    await db.inspection.update({ where: { id }, data: { kind: 'CHECK_OUT', standaloneMoveOut: true } })
+    await db.inspectionItem.updateMany({ where: { id: { in: [hob.id, dryer.id] } }, data: { condition: 'DAMAGED' } })
+    as(agent)
+    await completeReview(id)
+    const cost = await db.finding.findFirstOrThrow({ where: { inspectionId: id, itemId: hob.id } })
+    await updateFinding(cost.id, id, { estimatedCost: '60', rationale: 'Replacement hinge quoted' })
+    await changeCheckOutSigning(id, 'recall', 0)
+    expect(await db.finding.count({ where: { inspectionId: id, itemId: dryer.id } })).toBe(0)
+    await changeCheckOutSigning(id, 'finish', 1)
+    expect(await db.finding.count({ where: { inspectionId: id, itemId: hob.id } })).toBe(1)
+    expect(await db.finding.findUniqueOrThrow({ where: { id: cost.id } })).toMatchObject({ rationale: 'Replacement hinge quoted' })
+    expect(await db.finding.count({ where: { inspectionId: id, itemId: dryer.id } })).toBe(1)
+  })
+
+  it('finishes without signatures and publishes a later observation without changing the original inventory or registered assets', async () => {
+    const { inspection, agent, landlord, dishwasher, asset } = await deal('REVIEW')
+    const id = inspection.id
+    await db.signature.deleteMany({ where: { inspectionId: id } })
+    await db.inspection.update({ where: { id }, data: { kind: 'CHECK_OUT' } })
+    as(agent)
+    await changeCheckOutSigning(id, 'finish', 0)
+    await changeCheckOutSigning(id, 'finish', 0)
+    expect(await db.reportEmail.count({ where: { inspectionId: id } })).toBe(0)
+    const before = await signedReport(id, landlord.id)
+    expect(before.signatures).toEqual([])
+    expect(before.status).toBe('COMPLETED')
+    const draft = await startAddendum(id)
+    await updateAddendum(draft, { title: 'Damage found behind the cupboard', reason: null, effectiveDate: '2026-12-01' })
+    const entryId = await addAddendumEntry(draft, replacement(`item:${dishwasher.id}`))
+    const clientId = randomUUID()
+    const photo = await requestAddendumPhotoUpload(entryId, draft, { clientId, mimeType: 'image/jpeg' })
+    await registerAddendumPhoto(entryId, draft, {
+      clientId, mimeType: 'image/jpeg', storagePath: photo.storagePath, sizeBytes: 1200, note: 'Cracked hinge',
+    })
+    await publishAddendum(draft)
+    const after = await signedReport(id, landlord.id)
+    expect(after.rooms).toEqual(before.rooms)
+    expect(after.addenda[0].entries[0].photos[0].note).toBe('Cracked hinge')
+    const pdf = buildReportModel((await loadReportRow(id))!)
+    expect(pdf.signatures).toHaveLength(0)
+    expect(pdf.signingClosedByAgent).toBe(true)
+    expect(pdf.addenda[0].entries[0].photos[0].storagePath).toBe(photo.storagePath)
+    expect(after.addenda).toHaveLength(1)
+    expect(after.addenda[0].acknowledgedAt).toBeNull()
+    expect(after.addenda[0].title).toBe('Damage found behind the cupboard')
+    expect(await db.propertyAsset.findUniqueOrThrow({ where: { id: asset.id } })).toMatchObject({ active: true })
+  })
+
+  it('adds an update after both parties have signed and preserves both signatures', async () => {
+    const { inspection, agent, landlord } = await deal()
+    await db.inspection.update({ where: { id: inspection.id }, data: { kind: 'CHECK_OUT' } })
+    const before = await signedReport(inspection.id, landlord.id)
+    await published(agent, inspection.id, 'Cupboard door', [{ change: 'ADDED', roomName: 'Kitchen', name: 'Cracked hinge', category: 'FIXTURE', condition: 'DAMAGED' }])
+    const after = await signedReport(inspection.id, landlord.id)
+    expect(after.signatures).toEqual(before.signatures)
+    expect(after.rooms).toEqual(before.rooms)
+    expect(after.addenda[0].title).toBe('Cupboard door')
+  })
+
   it('can archive a property while publishing an appliance replacement without losing its report or asset', async () => {
     const { agent, inspection, dishwasher, property } = await deal()
     as(agent)
@@ -277,10 +369,10 @@ describe('report addenda', () => {
     as(teammate)
     expect(await publishAddendum(id)).toMatchObject({ number: 1 })
 
-    // Only a countersigned check-in takes updates.
+    // The original report must be finished before a dated update can be published.
     const unsigned = await deal('AWAITING_SIGNATURE')
     as(unsigned.agent)
-    await expect(startAddendum(unsigned.inspection.id)).rejects.toThrow('Only a countersigned check-in can be updated')
+    await expect(startAddendum(unsigned.inspection.id)).rejects.toThrow('Only a completed report can be updated')
   })
 
   it('is acknowledged only by the landlord and tenant, as themselves, against the hash they saw', async () => {

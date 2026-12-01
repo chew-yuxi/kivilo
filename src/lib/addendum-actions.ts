@@ -35,10 +35,10 @@ function revalidate(inspectionId: string) {
   revalidatePath(`/inspections/${inspectionId}`)
 }
 
-async function assertSignedCheckIn(inspectionId: string, agentId: string) {
+async function assertCompletedReport(inspectionId: string, agentId: string) {
   const inspection = await authorizeInspection(inspectionId, agentId)
-  if (inspection.kind !== 'CHECK_IN' || inspection.status !== 'COMPLETED') {
-    throw new Error('Only a countersigned check-in can be updated')
+  if (inspection.status !== 'COMPLETED') {
+    throw new Error('Only a completed report can be updated')
   }
 }
 
@@ -85,7 +85,7 @@ async function openDraft(inspectionId: string, agentId: string, title = '') {
 
 export async function startAddendum(inspectionId: string) {
   const agent = await requireAgent()
-  await assertSignedCheckIn(inspectionId, agent.id)
+  await assertCompletedReport(inspectionId, agent.id)
   const id = await openDraft(inspectionId, agent.id)
   revalidate(inspectionId)
   return id
@@ -390,7 +390,7 @@ export async function addendumFromMaintenanceCase(caseId: string) {
 export async function publishAddendum(addendumId: string) {
   const agent = await requireAgent()
   const authorized = await authorizeAddendum(addendumId, agent.id)
-  await assertSignedCheckIn(authorized.inspectionId, agent.id)
+  await assertCompletedReport(authorized.inspectionId, agent.id)
 
   const published = await db.$transaction(async (tx) => {
     // The inspection lock orders numbering; the addendum lock orders it against edits.
@@ -407,7 +407,7 @@ export async function publishAddendum(addendumId: string) {
           orderBy: { createdAt: 'asc' },
           include: { photos: { orderBy: { createdAt: 'asc' } }, maintenanceCase: { select: { id: true, title: true } } },
         },
-        inspection: { select: { tenancy: { select: { id: true, propertyId: true, landlordId: true, tenantId: true, property: true } } } },
+        inspection: { select: { kind: true, tenancy: { select: { id: true, propertyId: true, landlordId: true, tenantId: true, property: true } } } },
       },
     })
     if (!addendum.title.trim()) throw new Error('Give the update a title before publishing')
@@ -428,14 +428,14 @@ export async function publishAddendum(addendumId: string) {
 
       // The asset register follows the report: a replaced or removed appliance is
       // retired, and an identified new one is registered.
-      if (target?.propertyAssetId) {
+      if (addendum.inspection.kind === 'CHECK_IN' && target?.propertyAssetId) {
         await tx.propertyAsset.updateMany({
           where: { id: target.propertyAssetId, propertyId: tenancy.propertyId },
           data: { active: false },
         })
       }
       let propertyAssetId: string | null = null
-      if (entry.change !== 'REMOVED' && entry.category === 'APPLIANCE' && entry.identifier) {
+      if (addendum.inspection.kind === 'CHECK_IN' && entry.change !== 'REMOVED' && entry.category === 'APPLIANCE' && entry.identifier) {
         const asset = await tx.propertyAsset.create({
           data: {
             propertyId: tenancy.propertyId,
@@ -519,7 +519,9 @@ export async function publishAddendum(addendumId: string) {
         kind: 'REPORT_UPDATED' as const,
         words: (m: Messages) => ({
           title: m.notification.reportUpdatedTitle(address),
-          body: m.notification.reportUpdatedBody(number, snapshot.title),
+          body: addendum.inspection.kind === 'CHECK_OUT'
+            ? m.notification.checkOutUpdatedBody(number, snapshot.title)
+            : m.notification.reportUpdatedBody(number, snapshot.title),
         }),
         href: `/updates/${addendumId}`,
         dedupeKey: `addendum:${addendumId}:${recipientId}`,

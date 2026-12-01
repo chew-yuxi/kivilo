@@ -151,8 +151,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
   })
 
   // Updates since signing, on a countersigned check-in only.
-  const signedCheckIn = status === 'COMPLETED' && kind === 'CHECK_IN'
-  const addenda = signedCheckIn ? await addendaWorkspace(id, agent.id) : null
+  const addenda = status === 'COMPLETED' ? await addendaWorkspace(id, agent.id) : null
   const tenantSigned = inspection.signatures.some((signature) => signature.stakeholderId === tenancy.tenantId)
   const handover = kind === 'CHECK_IN' && tenantSigned ? await inspectionHandover(id, agent.id) : null
   let defectWindow = null
@@ -202,7 +201,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
                 links: [{ href: '#comparison', label: w.goToStatement }],
               }
             : {
-                title: w.signedByBoth,
+                title: inspection.signingClosedByAgent ? w.checkOutComplete : w.signedByBoth,
                 body: w.recordWhatChanged,
                 links: [{ href: '#comparison', label: w.goToComparison }],
               }
@@ -280,7 +279,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
       {isCapturePhase && (
         <>
           <RoomCapture inspectionId={id} rooms={rooms} />
-          {allReviewed && <CompleteReviewButton inspectionId={id} roomCount={rooms.length} />}
+          {allReviewed && <CompleteReviewButton inspectionId={id} roomCount={rooms.length} checkOut={kind === 'CHECK_OUT'} round={inspection.signingRound} />}
         </>
       )}
 
@@ -312,6 +311,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
             </div>
           </details>
 
+          {status === 'AWAITING_SIGNATURE' && kind === 'CHECK_OUT' && <CompleteReviewButton inspectionId={id} roomCount={rooms.length} checkOut awaiting canRecall={signedCount === 0} round={inspection.signingRound} />}
           <section id="signatures" className="scroll-mt-4 space-y-3">
             <h2 className="text-sm font-medium">{w.signatures}</h2>
             {status === 'AWAITING_SIGNATURE' && (
@@ -322,14 +322,16 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
             <div className="grid gap-3 sm:grid-cols-2">
               {parties.map((party) => (
                 <div key={party.stakeholderId}>
-                  <SignaturePad
+                  {inspection.signingClosedByAgent && !party.signedAt
+                    ? <p>{party.name} · {w.noSignatureRecorded}</p>
+                    : <SignaturePad round={inspection.signingRound}
                     inspectionId={id}
                     stakeholderId={party.stakeholderId}
                     stakeholderName={party.name}
                     role={m.web.role[party.role]}
                     signedAt={party.signedAt}
-                  />
-                  {!party.signedAt && (
+                  />}
+                  {!party.signedAt && !inspection.signingClosedByAgent && (
                     <SigningEmail
                       inspectionId={id}
                       stakeholderId={party.stakeholderId}
@@ -352,7 +354,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
         </div>
       )}
 
-      {addenda && <AddendaPanel inspectionId={id} {...addenda} />}
+      {addenda && <AddendaPanel checkOut={kind === 'CHECK_OUT'} inspectionId={id} {...addenda} />}
 
       {status === 'COMPLETED' && kind === 'CHECK_IN' && (access.scope === 'TENANCY' || inspection.checkOut) && (
         <div id="check-out" className="scroll-mt-4">

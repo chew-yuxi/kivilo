@@ -10,8 +10,8 @@ import { addendumView, currentState } from '@/lib/addenda'
 /// and lines a change can name, and resolved repairs not yet in any update.
 export async function addendaWorkspace(inspectionId: string, agentId: string) {
   const inspection = await authorizeInspection(inspectionId, agentId)
-  if (inspection.kind !== 'CHECK_IN' || inspection.status !== 'COMPLETED') {
-    throw new Error('Only a countersigned check-in can be updated')
+  if (inspection.status !== 'COMPLETED') {
+    throw new Error('Only a completed report can be updated')
   }
   const tenancy = await db.tenancy.findUniqueOrThrow({
     where: { id: inspection.tenancyId },
@@ -31,7 +31,7 @@ export async function addendaWorkspace(inspectionId: string, agentId: string) {
   const draft = addenda.find((row) => !row.publishedAt)
   const state = await currentState(inspectionId, { acknowledgedOnly: false })
   const inUpdates = addenda.flatMap((row) => row.entries.flatMap((entry) => entry.maintenanceCaseId ?? []))
-  const resolvedCases = await db.maintenanceCase.findMany({
+  const resolvedCases = inspection.kind === 'CHECK_OUT' ? [] : await db.maintenanceCase.findMany({
     where: { tenancyId: inspection.tenancyId, status: 'RESOLVED', id: { notIn: inUpdates } },
     orderBy: { createdAt: 'desc' },
     select: { id: true, title: true },

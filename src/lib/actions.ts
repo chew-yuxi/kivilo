@@ -1,7 +1,7 @@
 'use server'
 
 import { markRoomReviewedInTransaction } from '@/lib/room-review'
-import { prepareMoveOutFindings, moveOutHash, moveOutVisit, createMoveOutRoom, type MoveOutVisit } from '@/lib/move-out'
+import { recallMoveOutFindings, prepareMoveOutFindings, moveOutHash, moveOutVisit, createMoveOutRoom, type MoveOutVisit } from '@/lib/move-out'
 import { amountEntered, optionalTenancyAmount } from '@/lib/tenancy-amounts'
 import { randomBytes } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
@@ -78,8 +78,8 @@ function assertNotCountersigned(inspection: WithStatus) {
 // unconditional item/caption update can race with Send and change what was signed.
 // The row lock makes those two operations occur in a definite order.
 async function lockInspection(tx: Prisma.TransactionClient, inspectionId: string) {
-  const rows = await tx.$queryRaw<{ status: InspectionStatus }[]>`
-    SELECT "status" FROM "Inspection" WHERE "id" = ${inspectionId} FOR UPDATE
+  const rows = await tx.$queryRaw<{ status: InspectionStatus; kind: string; signingRound: number; signingClosedByAgent: boolean }[]>`
+    SELECT "status", "kind", "signingRound", "signingClosedByAgent" FROM "Inspection" WHERE "id" = ${inspectionId} FOR UPDATE
   `
   if (rows.length !== 1) throw new Error('Inspection not found')
   // Recheck after the lock: a request authorized before deletion may have waited
@@ -993,45 +993,104 @@ export async function setItemsCondition(
 // Inspection lifecycle
 // ---------------------------------------------------------------------------
 
-export async function completeReview(inspectionId: string) {
+function checkSigningRound(current: { signingRound: number }, expected: number) {
+  if (current.signingRound !== expected) throw new Error('This signing request has changed. Reopen the report.')
+}
+
+async function freezeReview(tx: Prisma.TransactionClient, inspectionId: string, agentId: string, finish: boolean) {
+  const rooms = await tx.room.count({ where: { inspectionId } })
+  if (rooms === 0) throw new Error('Add and review at least one room before sending')
+
+  const unreviewed = await tx.room.count({
+    where: { inspectionId, status: { not: 'REVIEWED' } },
+  })
+  if (unreviewed > 0) {
+    throw new Error(`${unreviewed} rooms still need review`)
+  }
+
+  const unprocessed = await tx.capture.count({
+    where: { room: { inspectionId }, processedAt: null },
+  })
+  if (unprocessed > 0) {
+    throw new Error('Review every room with new captures before sending for signature')
+  }
+  const source = await tx.inspection.findUniqueOrThrow({
+    where: { id: inspectionId }, select: { standaloneMoveOut: true, tenancy: { select: { agentId: true, agencyId: true } } },
+  })
+  if (source.standaloneMoveOut) await prepareMoveOutFindings(tx, inspectionId, agentId)
+  return tx.inspection.update({
+    where: { id: inspectionId },
+    data: {
+      status: finish ? 'COMPLETED' : 'AWAITING_SIGNATURE',
+      signingClosedByAgent: finish,
+      reportAgentId: source.tenancy.agentId, reportAgencyId: source.tenancy.agencyId, reportAgentFrozen: true,
+    },
+    select: { tenancy: { select: { landlordId: true, tenantId: true } }, reportAgentId: true },
+  })
+}
+
+export async function completeReview(inspectionId: string, round = 0) {
   const agent = await requireAgent()
   assertOpen(await authorizeInspection(inspectionId, agent.id))
-
-  await editOpenInspection(inspectionId, agent.id, async (tx) => {
-    const rooms = await tx.room.count({ where: { inspectionId } })
-    if (rooms === 0) throw new Error('Add and review at least one room before sending')
-
-    const unreviewed = await tx.room.count({
-      where: { inspectionId, status: { not: 'REVIEWED' } },
-    })
-    if (unreviewed > 0) {
-      throw new Error(`${unreviewed} rooms still need review`)
-    }
-
-    const unprocessed = await tx.capture.count({
-      where: { room: { inspectionId }, processedAt: null },
-    })
-    if (unprocessed > 0) {
-      throw new Error('Review every room with new captures before sending for signature')
-    }
-
-    const source = await tx.inspection.findUniqueOrThrow({ where: { id: inspectionId }, select: { standaloneMoveOut: true, tenancy: { select: { agentId: true, agencyId: true } } } })
-    if (source.standaloneMoveOut) await prepareMoveOutFindings(tx, inspectionId, agent.id)
-    const { tenancy } = await tx.inspection.update({
-      where: { id: inspectionId },
-      data: {
-        status: 'AWAITING_SIGNATURE',
-        reportAgentId: source.tenancy.agentId,
-        reportAgencyId: source.tenancy.agencyId,
-        reportAgentFrozen: true,
-      },
-      select: { tenancy: { select: { landlordId: true, tenantId: true } } },
-    })
-    // In the same commit, so a report sent for signature always has its emails coming.
+  await db.$transaction(async (tx) => {
+    const current = await lockAgentInspection(tx, inspectionId, agent.id)
+    checkSigningRound(current, round)
+    assertOpen(current)
+    const { tenancy } = await freezeReview(tx, inspectionId, agent.id, false)
     await queueSignatureRequests(tx, inspectionId, [tenancy.landlordId, tenancy.tenantId])
     await recordEvent(tx, { ...await inspectionPlace(tx, inspectionId), actorId: agent.id, kind: 'REPORT_SENT', summary: `sent the ${await reportNoun(tx, inspectionId)} for signature` })
   })
   revalidate(inspectionId)
+}
+
+// Only unsigned requests return to the inventory. Once a party has signed, the
+// agent can close the request and publish dated additions alongside that copy.
+export async function changeCheckOutSigning(inspectionId: string, action: 'finish' | 'close' | 'recall', round: number) {
+  const agent = await requireAgent()
+  z.enum(['finish', 'close', 'recall']).parse(action)
+  await db.$transaction(async (tx) => {
+    const current = await lockAgentInspection(tx, inspectionId, agent.id)
+    if (current.kind !== 'CHECK_OUT') throw new Error('Inspection not found')
+    if (action === 'recall' && current.status === 'REVIEW' && current.signingRound === round + 1) return
+    checkSigningRound(current, round)
+    if (action !== 'recall' && current.signingClosedByAgent) return
+    if (action === 'finish') {
+      assertOpen(current)
+      const report = await freezeReview(tx, inspectionId, agent.id, true)
+      await creditCompletedReport(tx, report.reportAgentId)
+    } else {
+      if (current.status !== 'AWAITING_SIGNATURE') throw new Error('This signing request has changed. Reopen the report.')
+      if (action === 'recall') {
+        if (await tx.signature.count({ where: { inspectionId } })) {
+          throw new Error('Someone has signed. Finish the check-out to add a dated update.')
+        }
+        await recallMoveOutFindings(tx, inspectionId)
+        await tx.inspection.update({ where: { id: inspectionId }, data: {
+          status: 'REVIEW', signingRound: { increment: 1 }, shareToken: null, sharedAt: null,
+        } })
+      } else {
+        const report = await tx.inspection.update({ where: { id: inspectionId }, data: {
+          status: 'COMPLETED', signingClosedByAgent: true,
+        }, select: { reportAgentId: true } })
+        await creditCompletedReport(tx, report.reportAgentId)
+      }
+      await tx.reportEmail.deleteMany({ where: { inspectionId, kind: 'SIGNATURE_REQUEST', sentAt: null } })
+    }
+    await recordEvent(tx, { ...await inspectionPlace(tx, inspectionId), actorId: agent.id,
+      kind: action === 'recall' ? 'SIGNING_RECALLED' : 'CHECK_OUT_FINISHED',
+      summary: action === 'recall' ? 'recalled the unsigned check-out for editing' : 'finished the check-out without collecting further signatures',
+    })
+  })
+  revalidate(inspectionId)
+}
+
+async function creditCompletedReport(tx: Prisma.TransactionClient, agentId: string | null) {
+  if (!agentId) return
+  const completedAt = new Date()
+  await tx.accountAcquisition.updateMany({
+    where: { stakeholderId: agentId, verifiedAt: { lte: completedAt }, firstCompletedReportAt: null },
+    data: { firstCompletedReportAt: completedAt },
+  })
 }
 
 /// The agent emails a party the signing link again, or for the first time if their
@@ -1046,7 +1105,11 @@ export async function emailSigningLink(inspectionId: string, stakeholderId: stri
   if (party.signedAt) throw new Error('This party has already signed')
   if (!party.email) throw new Error('This party has no email on file')
 
-  await db.$transaction((tx) => queueSignatureRequests(tx, inspectionId, [stakeholderId]))
+  await db.$transaction(async (tx) => {
+    const current = await lockAgentInspection(tx, inspectionId, agent.id)
+    if (current.status !== 'AWAITING_SIGNATURE') throw new Error('Report is not awaiting signature')
+    await queueSignatureRequests(tx, inspectionId, [stakeholderId])
+  })
   revalidate(inspectionId)
 }
 
@@ -1054,22 +1117,23 @@ export async function signInspection(
   inspectionId: string,
   stakeholderId: string,
   imageData: string,
+  round = 0,
 ) {
   const agent = await requireAgent()
   const authorized = await authorizeInspection(inspectionId, agent.id)
   if (authorized.status !== 'AWAITING_SIGNATURE' && authorized.status !== 'COMPLETED') {
     throw new Error('Report is not awaiting signature')
   }
-  await recordSignature(inspectionId, authorized.tenancyId, stakeholderId, imageData, agent.id)
+  await recordSignature(inspectionId, authorized.tenancyId, stakeholderId, imageData, round, agent.id)
   revalidate(inspectionId)
 }
 
 /// The landlord or tenant signs on their own phone, as themselves. Same record and same
 /// completion as a signature taken on the agent's phone.
-export async function signOwnReport(inspectionId: string, imageData: string) {
+export async function signOwnReport(inspectionId: string, imageData: string, round = 0) {
   const signer = await requireStakeholder()
   const authorized = await authorizeOwnSignature(inspectionId, signer.id)
-  await recordSignature(inspectionId, authorized.tenancyId, signer.id, imageData)
+  await recordSignature(inspectionId, authorized.tenancyId, signer.id, imageData, round)
   revalidate(inspectionId)
 }
 
@@ -1078,6 +1142,7 @@ async function recordSignature(
   tenancyId: string,
   stakeholderId: string,
   imageData: string,
+  round: number,
   agentId?: string,
 ) {
   if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(imageData) || imageData.length > 2_000_000) {
@@ -1091,6 +1156,7 @@ async function recordSignature(
     // and an inspection still awaiting signature.
     await lockAgencyTenancy(tenancyId, tx)
     const current = await lockInspection(tx, inspectionId)
+    checkSigningRound(current, round)
     if (agentId) await authorizeInspection(inspectionId, agentId, { client: tx })
     if (current.status !== 'AWAITING_SIGNATURE' && current.status !== 'COMPLETED') {
       throw new Error('Report is not awaiting signature')
@@ -1108,6 +1174,7 @@ async function recordSignature(
       where: { inspectionId_stakeholderId: { inspectionId, stakeholderId } },
     })
     if (!existing) {
+      if (current.signingClosedByAgent) throw new Error('The agent finished this check-out. No further signatures are requested.')
       if (current.status === 'COMPLETED') throw new Error('Report is already countersigned')
       // Computed here, under the row lock, so every way of signing records it and it is
       // the content as it stood at the moment of signing.
@@ -1144,13 +1211,7 @@ async function recordSignature(
       const responsibleAgentId = completed.reportAgentFrozen
         ? completed.reportAgentId
         : completed.conductedById ?? tenancy.agentId
-      if (responsibleAgentId) {
-        const completedAt = new Date()
-        await tx.accountAcquisition.updateMany({
-          where: { stakeholderId: responsibleAgentId, verifiedAt: { lte: completedAt }, firstCompletedReportAt: null },
-          data: { firstCompletedReportAt: completedAt },
-        })
-      }
+      await creditCompletedReport(tx, responsibleAgentId)
       await queueSignedCopies(tx, inspectionId)
     }
   })
@@ -1183,10 +1244,11 @@ export async function createFinding(
   if (clientId) z.string().uuid().parse(clientId)
   const findingId = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Tenancy" WHERE "id" = ${inspection.tenancyId} FOR UPDATE`
-    await lockInspection(tx, inspectionId)
+    const current = await lockInspection(tx, inspectionId)
     if (!await tx.inspection.findFirst({ where: { id: inspectionId, ...inspectionScope(agent.id) }, select: { id: true } })) {
       throw new Error('Inspection not found')
     }
+    if (current.status !== 'AWAITING_SIGNATURE' && current.status !== 'COMPLETED') throw new Error('Findings require a reviewed check-out')
     if (!data.itemId && !data.baselineItemId) throw new Error('Item not found')
     const { baseline } = await tx.inspection.findUniqueOrThrow({
       where: { id: inspectionId },

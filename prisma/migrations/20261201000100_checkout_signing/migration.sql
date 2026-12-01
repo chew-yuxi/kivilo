@@ -1,0 +1,3 @@
+ALTER TABLE "Inspection"
+  ADD COLUMN "signingRound" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN "signingClosedByAgent" BOOLEAN NOT NULL DEFAULT false;

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { db } from '@/lib/db'
-import { currentStakeholder, signingRole } from '@/lib/auth'
+import { currentStakeholder, signingPartyScope } from '@/lib/auth'
 import { signOwnReport } from '@/lib/actions'
 import { reportInclude } from '@/lib/report'
 import { reportFingerprint, shortFingerprint } from '@/lib/report-fingerprint'
@@ -29,10 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /// it is a document with no install prompt or upload queue.
 export default async function SignPage({ params, searchParams }: PageProps<'/sign/[inspectionId]'>) {
   const { inspectionId } = await params
-  const { email } = await searchParams
+  const { email, round } = await searchParams
   const invited = typeof email === 'string' ? email : null
   const here = `/sign/${inspectionId}`
-  const login = `/login?${new URLSearchParams({ next: here, ...(invited && { email: invited }) })}`
+  const invitationRound = typeof round === 'string' ? round : invited ? '0' : null
+  const destination = invitationRound === null ? here : here + '?' + new URLSearchParams({ round: invitationRound })
+  const login = `/login?${new URLSearchParams({ next: destination, ...(invited && { email: invited }) })}`
 
   const signer = await currentStakeholder()
   if (!signer) redirect(login)
@@ -41,10 +43,13 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
   const w = m.pwa
   const words = m.web.sign
 
-  const role = await signingRole(inspectionId, signer.id)
+  const inspection = await db.inspection.findFirst({
+    where: signingPartyScope(inspectionId, signer.id),
+    include: reportInclude,
+  })
   // Someone else's report, one not yet sent, and one that never existed all read the
   // same, so the page cannot be used to find out which ids are real.
-  if (!role) {
+  if (!inspection) {
     return (
       <div lang={locale} className="mx-auto max-w-md px-6 py-24 text-center">
         <Brand />
@@ -57,13 +62,13 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
     )
   }
 
-  const inspection = await db.inspection.findUniqueOrThrow({
-    where: { id: inspectionId },
-    include: reportInclude,
-  })
-  const { tenancy } = inspection
+  const { tenancy, signingRound } = inspection
+  const role = tenancy.landlordId === signer.id ? 'LANDLORD' : 'TENANT'
   const mine = inspection.signatures.find((signature) => signature.stakeholderId === signer.id)
   const other = role === 'LANDLORD' ? tenancy.tenant : tenancy.landlord
+  if (inspection.status === 'AWAITING_SIGNATURE' && invitationRound !== null && invitationRound !== String(inspection.signingRound)) {
+    return <main className="mx-auto max-w-md px-6 py-24"><h1>{w.recalledRequest}</h1><p>{w.openLatestRequest}</p></main>
+  }
   const awaitingMe = inspection.status === 'AWAITING_SIGNATURE' && !mine
   const kind = m.web.kind[inspection.kind]
   const roleLabel = m.web.role[role]
@@ -105,7 +110,8 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
             <span className="font-medium">{words.statementLead}</span> {words.statementBody}
           </p>
         )}
-        {inspection.status === 'COMPLETED' && (
+        {inspection.signingClosedByAgent && <p>{w.checkOutComplete}. {w.noMoreSignatures}</p>}
+        {inspection.status === 'COMPLETED' && !inspection.signingClosedByAgent && (
           <p>
             <span className="font-medium">{words.completedLead}</span> {words.completedBody(Boolean(signer.email))}
           </p>
@@ -150,7 +156,10 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
                 {signer.name} <span className="font-normal text-gray-500">({roleLabel})</span>
               </>
             }
-            onSign={signOwnReport.bind(null, inspectionId)}
+            onSign={async (imageData) => {
+              'use server'
+              await signOwnReport(inspectionId, imageData, signingRound)
+            }}
             locale={locale}
           />
         </section>

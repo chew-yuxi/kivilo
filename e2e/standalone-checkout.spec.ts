@@ -183,3 +183,32 @@ test('an existing tenancy accepts an expressly standalone visit, and waits for i
   expect((await request.post(room + '/review', { headers })).status()).toBe(200)
   expect((await (await request.get('/api/v1/move-out', { headers })).json())[0].checkOutId).toBe(id)
 })
+
+test('a tenant opening a recalled invitation cannot sign the replacement, and the agent can finish without signatures', async ({ page, request }) => {
+  const agentEmail = freshEmail('recall-agent')
+  const tenantEmail = freshEmail('recall-tenant')
+  const headers = { Authorization: `Bearer ${await accessTokenFor(agentEmail)}` }
+  const created = await request.post('/api/v1/inspections', { headers, data: {
+    line1: 'Recall Visit', postalCode: '018987', landlordName: 'Landlord', tenantName: 'Tenant',
+    tenantEmail, startDate: '2024-01-01', endDate: '2026-01-01', clientId: randomUUID(),
+    deposit: '2000', moveOut: { issues: [], noIssues: true },
+  } })
+  expect(created.status()).toBe(200)
+  const { id } = await created.json()
+  const endpoint = `/api/v1/inspections/${id}`
+  const change = (action: string, round: number) => request.post(endpoint + '/checkout-signing', { headers, data: { action, round } })
+  expect((await change('send', 0)).status()).toBe(200)
+  expect((await change('recall', 0)).status()).toBe(200)
+  expect((await change('send', 1)).status()).toBe(200)
+
+  await signIn(page, tenantEmail)
+  await page.goto(`/sign/${id}?email=${encodeURIComponent(tenantEmail)}`)
+  await expect(page.getByRole('heading', { name: 'This signing request was withdrawn.' })).toBeVisible()
+  const tenant = { Authorization: `Bearer ${await accessTokenFor(tenantEmail)}` }
+  expect((await request.post(endpoint + '/report/signature', { headers: tenant, data: signature })).status()).toBe(409)
+  expect((await change('close', 1)).status()).toBe(200)
+  const report = await (await request.get(endpoint + '/report', { headers: tenant })).json()
+  expect(report).toMatchObject({ status: 'COMPLETED', signingClosedByAgent: true, signatures: [], signAs: null })
+  await page.goto(`/sign/${id}`)
+  await expect(page.getByText('Check-out complete. No further signatures requested.')).toBeVisible()
+})

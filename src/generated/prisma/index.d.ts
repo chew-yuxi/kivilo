@@ -31415,12 +31415,24 @@ export namespace Prisma {
 
   export type AggregateInspection = {
     _count: InspectionCountAggregateOutputType | null
+    _avg: InspectionAvgAggregateOutputType | null
+    _sum: InspectionSumAggregateOutputType | null
     _min: InspectionMinAggregateOutputType | null
     _max: InspectionMaxAggregateOutputType | null
   }
 
+  export type InspectionAvgAggregateOutputType = {
+    signingRound: number | null
+  }
+
+  export type InspectionSumAggregateOutputType = {
+    signingRound: number | null
+  }
+
   export type InspectionMinAggregateOutputType = {
     standaloneMoveOut: boolean | null
+    signingRound: number | null
+    signingClosedByAgent: boolean | null
     moveOutRequestHash: string | null
     id: string | null
     clientId: string | null
@@ -31447,6 +31459,8 @@ export namespace Prisma {
 
   export type InspectionMaxAggregateOutputType = {
     standaloneMoveOut: boolean | null
+    signingRound: number | null
+    signingClosedByAgent: boolean | null
     moveOutRequestHash: string | null
     id: string | null
     clientId: string | null
@@ -31473,6 +31487,8 @@ export namespace Prisma {
 
   export type InspectionCountAggregateOutputType = {
     standaloneMoveOut: number
+    signingRound: number
+    signingClosedByAgent: number
     moveOutRequestHash: number
     id: number
     clientId: number
@@ -31499,8 +31515,18 @@ export namespace Prisma {
   }
 
 
+  export type InspectionAvgAggregateInputType = {
+    signingRound?: true
+  }
+
+  export type InspectionSumAggregateInputType = {
+    signingRound?: true
+  }
+
   export type InspectionMinAggregateInputType = {
     standaloneMoveOut?: true
+    signingRound?: true
+    signingClosedByAgent?: true
     moveOutRequestHash?: true
     id?: true
     clientId?: true
@@ -31527,6 +31553,8 @@ export namespace Prisma {
 
   export type InspectionMaxAggregateInputType = {
     standaloneMoveOut?: true
+    signingRound?: true
+    signingClosedByAgent?: true
     moveOutRequestHash?: true
     id?: true
     clientId?: true
@@ -31553,6 +31581,8 @@ export namespace Prisma {
 
   export type InspectionCountAggregateInputType = {
     standaloneMoveOut?: true
+    signingRound?: true
+    signingClosedByAgent?: true
     moveOutRequestHash?: true
     id?: true
     clientId?: true
@@ -31616,6 +31646,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: InspectionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: InspectionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
      * Select which fields to find the minimum value
     **/
     _min?: InspectionMinAggregateInputType
@@ -31646,12 +31688,16 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: InspectionCountAggregateInputType | true
+    _avg?: InspectionAvgAggregateInputType
+    _sum?: InspectionSumAggregateInputType
     _min?: InspectionMinAggregateInputType
     _max?: InspectionMaxAggregateInputType
   }
 
   export type InspectionGroupByOutputType = {
     standaloneMoveOut: boolean
+    signingRound: number
+    signingClosedByAgent: boolean
     moveOutRequestHash: string | null
     id: string
     clientId: string | null
@@ -31675,6 +31721,8 @@ export namespace Prisma {
     createdAt: Date
     updatedAt: Date
     _count: InspectionCountAggregateOutputType | null
+    _avg: InspectionAvgAggregateOutputType | null
+    _sum: InspectionSumAggregateOutputType | null
     _min: InspectionMinAggregateOutputType | null
     _max: InspectionMaxAggregateOutputType | null
   }
@@ -31695,6 +31743,8 @@ export namespace Prisma {
 
   export type InspectionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     standaloneMoveOut?: boolean
+    signingRound?: boolean
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: boolean
     id?: boolean
     clientId?: boolean
@@ -31738,6 +31788,8 @@ export namespace Prisma {
 
   export type InspectionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     standaloneMoveOut?: boolean
+    signingRound?: boolean
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: boolean
     id?: boolean
     clientId?: boolean
@@ -31769,6 +31821,8 @@ export namespace Prisma {
 
   export type InspectionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     standaloneMoveOut?: boolean
+    signingRound?: boolean
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: boolean
     id?: boolean
     clientId?: boolean
@@ -31800,6 +31854,8 @@ export namespace Prisma {
 
   export type InspectionSelectScalar = {
     standaloneMoveOut?: boolean
+    signingRound?: boolean
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: boolean
     id?: boolean
     clientId?: boolean
@@ -31824,7 +31880,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type InspectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"standaloneMoveOut" | "moveOutRequestHash" | "id" | "clientId" | "tenancyId" | "kind" | "status" | "fullyFurnished" | "furnishingLevel" | "conductedById" | "reportAgentId" | "reportAgencyId" | "reportAgentFrozen" | "conductedAt" | "baselineId" | "summary" | "processingError" | "shareToken" | "sharedAt" | "aiConsentAt" | "aiConsentById" | "createdAt" | "updatedAt", ExtArgs["result"]["inspection"]>
+  export type InspectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"standaloneMoveOut" | "signingRound" | "signingClosedByAgent" | "moveOutRequestHash" | "id" | "clientId" | "tenancyId" | "kind" | "status" | "fullyFurnished" | "furnishingLevel" | "conductedById" | "reportAgentId" | "reportAgencyId" | "reportAgentFrozen" | "conductedAt" | "baselineId" | "summary" | "processingError" | "shareToken" | "sharedAt" | "aiConsentAt" | "aiConsentById" | "createdAt" | "updatedAt", ExtArgs["result"]["inspection"]>
   export type InspectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
     conductedBy?: boolean | Inspection$conductedByArgs<ExtArgs>
@@ -31884,6 +31940,8 @@ export namespace Prisma {
        * A walkthrough started without a signed Kivilo check-in.
        */
       standaloneMoveOut: boolean
+      signingRound: number
+      signingClosedByAgent: boolean
       /**
        * Pins the original submission across retries even after work on the report resumes.
        */
@@ -32375,6 +32433,8 @@ export namespace Prisma {
    */
   interface InspectionFieldRefs {
     readonly standaloneMoveOut: FieldRef<"Inspection", 'Boolean'>
+    readonly signingRound: FieldRef<"Inspection", 'Int'>
+    readonly signingClosedByAgent: FieldRef<"Inspection", 'Boolean'>
     readonly moveOutRequestHash: FieldRef<"Inspection", 'String'>
     readonly id: FieldRef<"Inspection", 'String'>
     readonly clientId: FieldRef<"Inspection", 'String'>
@@ -85656,6 +85716,8 @@ export namespace Prisma {
 
   export const InspectionScalarFieldEnum: {
     standaloneMoveOut: 'standaloneMoveOut',
+    signingRound: 'signingRound',
+    signingClosedByAgent: 'signingClosedByAgent',
     moveOutRequestHash: 'moveOutRequestHash',
     id: 'id',
     clientId: 'clientId',
@@ -88853,6 +88915,8 @@ export namespace Prisma {
     OR?: InspectionWhereInput[]
     NOT?: InspectionWhereInput | InspectionWhereInput[]
     standaloneMoveOut?: BoolFilter<"Inspection"> | boolean
+    signingRound?: IntFilter<"Inspection"> | number
+    signingClosedByAgent?: BoolFilter<"Inspection"> | boolean
     moveOutRequestHash?: StringNullableFilter<"Inspection"> | string | null
     id?: StringFilter<"Inspection"> | string
     clientId?: StringNullableFilter<"Inspection"> | string | null
@@ -88895,6 +88959,8 @@ export namespace Prisma {
 
   export type InspectionOrderByWithRelationInput = {
     standaloneMoveOut?: SortOrder
+    signingRound?: SortOrder
+    signingClosedByAgent?: SortOrder
     moveOutRequestHash?: SortOrderInput | SortOrder
     id?: SortOrder
     clientId?: SortOrderInput | SortOrder
@@ -88944,6 +89010,8 @@ export namespace Prisma {
     OR?: InspectionWhereInput[]
     NOT?: InspectionWhereInput | InspectionWhereInput[]
     standaloneMoveOut?: BoolFilter<"Inspection"> | boolean
+    signingRound?: IntFilter<"Inspection"> | number
+    signingClosedByAgent?: BoolFilter<"Inspection"> | boolean
     moveOutRequestHash?: StringNullableFilter<"Inspection"> | string | null
     tenancyId?: StringFilter<"Inspection"> | string
     kind?: EnumInspectionKindFilter<"Inspection"> | $Enums.InspectionKind
@@ -88982,6 +89050,8 @@ export namespace Prisma {
 
   export type InspectionOrderByWithAggregationInput = {
     standaloneMoveOut?: SortOrder
+    signingRound?: SortOrder
+    signingClosedByAgent?: SortOrder
     moveOutRequestHash?: SortOrderInput | SortOrder
     id?: SortOrder
     clientId?: SortOrderInput | SortOrder
@@ -89005,8 +89075,10 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: InspectionCountOrderByAggregateInput
+    _avg?: InspectionAvgOrderByAggregateInput
     _max?: InspectionMaxOrderByAggregateInput
     _min?: InspectionMinOrderByAggregateInput
+    _sum?: InspectionSumOrderByAggregateInput
   }
 
   export type InspectionScalarWhereWithAggregatesInput = {
@@ -89014,6 +89086,8 @@ export namespace Prisma {
     OR?: InspectionScalarWhereWithAggregatesInput[]
     NOT?: InspectionScalarWhereWithAggregatesInput | InspectionScalarWhereWithAggregatesInput[]
     standaloneMoveOut?: BoolWithAggregatesFilter<"Inspection"> | boolean
+    signingRound?: IntWithAggregatesFilter<"Inspection"> | number
+    signingClosedByAgent?: BoolWithAggregatesFilter<"Inspection"> | boolean
     moveOutRequestHash?: StringNullableWithAggregatesFilter<"Inspection"> | string | null
     id?: StringWithAggregatesFilter<"Inspection"> | string
     clientId?: StringNullableWithAggregatesFilter<"Inspection"> | string | null
@@ -94739,6 +94813,8 @@ export namespace Prisma {
 
   export type InspectionCreateInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -94776,6 +94852,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -94813,6 +94891,8 @@ export namespace Prisma {
 
   export type InspectionUpdateInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -94850,6 +94930,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -94887,6 +94969,8 @@ export namespace Prisma {
 
   export type InspectionCreateManyInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -94913,6 +94997,8 @@ export namespace Prisma {
 
   export type InspectionUpdateManyMutationInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -94934,6 +95020,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateManyInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -100776,6 +100864,8 @@ export namespace Prisma {
 
   export type InspectionCountOrderByAggregateInput = {
     standaloneMoveOut?: SortOrder
+    signingRound?: SortOrder
+    signingClosedByAgent?: SortOrder
     moveOutRequestHash?: SortOrder
     id?: SortOrder
     clientId?: SortOrder
@@ -100800,8 +100890,14 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type InspectionAvgOrderByAggregateInput = {
+    signingRound?: SortOrder
+  }
+
   export type InspectionMaxOrderByAggregateInput = {
     standaloneMoveOut?: SortOrder
+    signingRound?: SortOrder
+    signingClosedByAgent?: SortOrder
     moveOutRequestHash?: SortOrder
     id?: SortOrder
     clientId?: SortOrder
@@ -100828,6 +100924,8 @@ export namespace Prisma {
 
   export type InspectionMinOrderByAggregateInput = {
     standaloneMoveOut?: SortOrder
+    signingRound?: SortOrder
+    signingClosedByAgent?: SortOrder
     moveOutRequestHash?: SortOrder
     id?: SortOrder
     clientId?: SortOrder
@@ -100850,6 +100948,10 @@ export namespace Prisma {
     aiConsentById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type InspectionSumOrderByAggregateInput = {
+    signingRound?: SortOrder
   }
 
   export type EnumInspectionKindWithAggregatesFilter<$PrismaModel = never> = {
@@ -111919,6 +112021,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutConductedByInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -111955,6 +112059,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutConductedByInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -112001,6 +112107,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutReportAgentInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -112037,6 +112145,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutReportAgentInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -113421,6 +113531,8 @@ export namespace Prisma {
     OR?: InspectionScalarWhereInput[]
     NOT?: InspectionScalarWhereInput | InspectionScalarWhereInput[]
     standaloneMoveOut?: BoolFilter<"Inspection"> | boolean
+    signingRound?: IntFilter<"Inspection"> | number
+    signingClosedByAgent?: BoolFilter<"Inspection"> | boolean
     moveOutRequestHash?: StringNullableFilter<"Inspection"> | string | null
     id?: StringFilter<"Inspection"> | string
     clientId?: StringNullableFilter<"Inspection"> | string | null
@@ -115046,6 +115158,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutReportAgencyInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -115082,6 +115196,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutReportAgencyInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -118781,6 +118897,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutTenancyInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -118817,6 +118935,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutTenancyInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -120780,6 +120900,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutCheckOutInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -120816,6 +120938,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutCheckOutInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -120857,6 +120981,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutBaselineInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -120893,6 +121019,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutBaselineInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -121661,6 +121789,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutCheckOutInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121697,6 +121827,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutCheckOutInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121744,6 +121876,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutBaselineInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121780,6 +121914,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutBaselineInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -122038,6 +122174,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutAccessGrantsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -122074,6 +122212,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutAccessGrantsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -122235,6 +122375,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutAccessGrantsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -122271,6 +122413,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutAccessGrantsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -122644,6 +122788,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutRoomsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -122680,6 +122826,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutRoomsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -122834,6 +122982,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutRoomsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -122870,6 +123020,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutRoomsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -124331,6 +124483,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutMoveInDefectCasesInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -124367,6 +124521,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutMoveInDefectCasesInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -124804,6 +124960,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutMoveInDefectCasesInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -124840,6 +124998,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutMoveInDefectCasesInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -128518,6 +128678,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutFindingsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -128554,6 +128716,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutFindingsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -128835,6 +128999,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutFindingsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -128871,6 +129037,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutFindingsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129133,6 +129301,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutFindingPhotoDraftsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -129169,6 +129339,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutFindingPhotoDraftsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -129411,6 +129583,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutFindingPhotoDraftsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129447,6 +129621,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutFindingPhotoDraftsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129809,6 +129985,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutSignaturesInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -129845,6 +130023,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutSignaturesInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -130006,6 +130186,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutSignaturesInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130042,6 +130224,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutSignaturesInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130193,6 +130377,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutReportEmailsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -130229,6 +130415,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutReportEmailsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -130390,6 +130578,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutReportEmailsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130426,6 +130616,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutReportEmailsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130577,6 +130769,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutAssessmentsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -130613,6 +130807,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutAssessmentsInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -130697,6 +130893,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutAssessmentsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130733,6 +130931,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutAssessmentsInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130785,6 +130985,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutAddendaInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -130821,6 +131023,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutAddendaInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -131333,6 +131537,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutAddendaInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131369,6 +131575,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutAddendaInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -133420,6 +133628,8 @@ export namespace Prisma {
 
   export type InspectionCreateWithoutIssuedReportFilesInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -133456,6 +133666,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedCreateWithoutIssuedReportFilesInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -133508,6 +133720,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutIssuedReportFilesInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -133544,6 +133758,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutIssuedReportFilesInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -135800,6 +136016,8 @@ export namespace Prisma {
 
   export type InspectionCreateManyConductedByInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -135825,6 +136043,8 @@ export namespace Prisma {
 
   export type InspectionCreateManyReportAgentInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -136537,6 +136757,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutConductedByInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136573,6 +136795,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutConductedByInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136609,6 +136833,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateManyWithoutConductedByInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136634,6 +136860,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutReportAgentInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136670,6 +136898,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutReportAgentInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136706,6 +136936,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateManyWithoutReportAgentInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -138034,6 +138266,8 @@ export namespace Prisma {
 
   export type InspectionCreateManyReportAgencyInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -138230,6 +138464,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutReportAgencyInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -138266,6 +138502,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutReportAgencyInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -138302,6 +138540,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateManyWithoutReportAgencyInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139014,6 +139254,8 @@ export namespace Prisma {
 
   export type InspectionCreateManyTenancyInput = {
     standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
     moveOutRequestHash?: string | null
     id?: string
     clientId?: string | null
@@ -139110,6 +139352,8 @@ export namespace Prisma {
 
   export type InspectionUpdateWithoutTenancyInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139146,6 +139390,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateWithoutTenancyInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139182,6 +139428,8 @@ export namespace Prisma {
 
   export type InspectionUncheckedUpdateManyWithoutTenancyInput = {
     standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
     moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     clientId?: NullableStringFieldUpdateOperationsInput | string | null

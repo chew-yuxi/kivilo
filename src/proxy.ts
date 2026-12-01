@@ -46,6 +46,9 @@ export async function proxy(request: NextRequest) {
     if (documentRequest && /^\/tenancies\/[^/]+\/documents$/.test(destination.pathname)) {
       destination.searchParams.set('requestId', documentRequest)
     }
+    if (destination.pathname.startsWith('/sign/') && (request.nextUrl.searchParams.has('round') || request.nextUrl.searchParams.has('email'))) {
+      destination.searchParams.set('round', request.nextUrl.searchParams.get('round') ?? '0')
+    }
     login.searchParams.set('next', destination.pathname + destination.search)
     // A signing link names the address it was sent to; carry it so the form is filled.
     const email = request.nextUrl.searchParams.get('email')
