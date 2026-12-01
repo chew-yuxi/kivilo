@@ -123,7 +123,10 @@ class _InspectionScreenState extends State<InspectionScreen> {
     if (mounted) await _refresh();
   }
 
-  Future<void> _sendForSignature(InspectionDetail inspection) async {
+  Future<void> _sendForSignature(
+    InspectionDetail inspection, {
+    bool finish = false,
+  }) async {
     if (_busy) return;
     setState(() {
       _busy = true;
@@ -162,11 +165,13 @@ class _InspectionScreenState extends State<InspectionScreen> {
       final agreed = await showKiviloDrawer<bool>(
         context: context,
         builder: (context) => KiviloDrawer(
-          title: const Text('Send for signature?'),
+          title: Text(finish ? 'Finish check-out' : 'Send for signature?'),
           content: Text(
-            'All ${inspection.rooms.length} rooms have been reviewed. '
-            'Sending freezes the inventory, captions and photo marks. '
-            'Review the report with both parties before they sign.',
+            finish
+                ? "Finish without asking for further signatures. You can share the report and add a dated update later."
+                : 'All ${inspection.rooms.length} rooms have been reviewed. '
+                      'Sending freezes the inventory, captions and photo marks. '
+                      'Review the report with both parties before they sign.',
           ),
           actions: [
             TextButton(
@@ -175,13 +180,21 @@ class _InspectionScreenState extends State<InspectionScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Send'),
+              child: Text(finish ? 'Finish check-out' : 'Send'),
             ),
           ],
         ),
       );
       if (agreed == true) {
-        await _api.completeReview(widget.id);
+        if (finish || (inspection.signingRound ?? 0) > 0) {
+          await _api.changeCheckOutSigning(
+            widget.id,
+            finish ? (inspection.isOpen ? 'finish' : 'close') : 'send',
+            inspection.signingRound!,
+          );
+        } else {
+          await _api.completeReview(widget.id);
+        }
         if (mounted) await _refresh();
       }
     } catch (error) {
@@ -191,11 +204,49 @@ class _InspectionScreenState extends State<InspectionScreen> {
     }
   }
 
-  Future<void> _sign(String stakeholderId, String name, String role) async {
+  Future<void> _recall(InspectionDetail inspection) async {
+    final label = "Recall and edit";
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (context) => KiviloDrawer(
+        title: Text(label),
+        content: Text(
+          "Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text("Cancel"),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(label),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _run(
+        () => _api.changeCheckOutSigning(
+          widget.id,
+          'recall',
+          inspection.signingRound!,
+        ),
+      );
+    }
+  }
+
+  Future<void> _sign(
+    String stakeholderId,
+    String name,
+    String role,
+    int round,
+  ) async {
     final signed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => SignatureScreen(
           inspectionId: widget.id,
+          signingRound: round,
           stakeholderId: stakeholderId,
           name: name,
           role: role,
@@ -457,6 +508,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   .where((room) => room.status == 'REVIEWED')
                   .length;
               final isCheckIn = inspection.kind == 'CHECK_IN';
+              final optionalSigning =
+                  !isCheckIn && inspection.signingRound != null;
               final signed = inspection.status == 'COMPLETED';
               final sent = !inspection.isOpen;
               final nextRoom = inspection.rooms
@@ -541,7 +594,14 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      KiviloStatusPill(status: inspection.status),
+                      KiviloStatusPill(
+                        status:
+                            optionalSigning &&
+                                inspection.isOpen &&
+                                inspection.allRoomsReviewed
+                            ? 'REVIEWED'
+                            : inspection.status,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -578,7 +638,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                     selected: !signed && stage == index,
                                     label:
                                         'Step ${index + 1} of 3: '
-                                        '${['Rooms', 'Review', 'Sign'][index]}'
+                                        '${['Rooms', 'Review', optionalSigning && (!sent || inspection.signingClosedByAgent) ? 'Finish' : 'Sign'][index]}'
                                         '${signed || index < stage
                                             ? ', complete'
                                             : stage == index
@@ -618,7 +678,16 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
-                                          ['Rooms', 'Review', 'Sign'][index],
+                                          [
+                                            'Rooms',
+                                            'Review',
+                                            optionalSigning &&
+                                                    (!sent ||
+                                                        inspection
+                                                            .signingClosedByAgent)
+                                                ? 'Finish'
+                                                : 'Sign',
+                                          ][index],
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -637,11 +706,15 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           const SizedBox(height: 20),
                           Text(
                             signed
-                                ? 'Signed and safely recorded.'
+                                ? (inspection.signingClosedByAgent
+                                      ? "Check-out complete"
+                                      : 'Signed and safely recorded.')
                                 : sent
                                 ? 'Ready for both parties to sign.'
                                 : inspection.allRoomsReviewed
-                                ? 'Your rooms are ready. Review, then send.'
+                                ? (optionalSigning
+                                      ? "Ready to finish"
+                                      : 'Your rooms are ready. Review, then send.')
                                 : recording
                                 ? 'Build the record, room by room.'
                                 : 'Check each room before you send.',
@@ -650,11 +723,15 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           const SizedBox(height: 6),
                           Text(
                             signed
-                                ? 'Both parties have signed. The agreed report is ready to view and share.'
+                                ? (inspection.signingClosedByAgent
+                                      ? "Share the report or record something you found later."
+                                      : 'Both parties have signed. The agreed report is ready to view and share.')
                                 : sent
                                 ? 'The report is fixed. Collect signatures below, in person or by email.'
                                 : inspection.allRoomsReviewed
-                                ? 'Sending fixes the inventory, captions and photo marks for both parties to sign.'
+                                ? (optionalSigning
+                                      ? "Signatures are optional. You can add a dated update after the visit."
+                                      : 'Sending fixes the inventory, captions and photo marks for both parties to sign.')
                                 : recording
                                 ? 'Start with the room inventory. Open each item to record its condition, take photos and mark details.'
                                 : 'Check the inventory against your photos and videos, then mark each room reviewed.',
@@ -678,13 +755,16 @@ class _InspectionScreenState extends State<InspectionScreen> {
                               tabularNums: true,
                             ),
                             const SizedBox(height: 14),
-                            OutlinedButton.icon(
+                            FilledButton.icon(
                               onPressed: _busy
                                   ? null
                                   : inspection.rooms.isEmpty
                                   ? _addRoom
                                   : inspection.allRoomsReviewed
-                                  ? () => _sendForSignature(inspection)
+                                  ? () => _sendForSignature(
+                                      inspection,
+                                      finish: optionalSigning,
+                                    )
                                   : () => _openRoom(nextRoom!, inspection),
                               icon: Icon(
                                 inspection.rooms.isEmpty
@@ -697,9 +777,56 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                 inspection.rooms.isEmpty
                                     ? 'Add your first room'
                                     : inspection.allRoomsReviewed
-                                    ? 'Send for signature'
+                                    ? (optionalSigning
+                                          ? 'Finish check-out'
+                                          : 'Send for signature')
                                     : 'Continue ${nextRoom!.name}',
                               ),
+                            ),
+                            if (optionalSigning &&
+                                inspection.allRoomsReviewed) ...[
+                              const SizedBox(height: 10),
+                              OutlinedButton(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _sendForSignature(inspection),
+                                child: Text("Send for signature"),
+                              ),
+                            ],
+                          ],
+                          if (optionalSigning && signed) ...[
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => AddendaScreen(
+                                    checkOut: true,
+                                    inspectionId: widget.id,
+                                    api: _api,
+                                  ),
+                                ),
+                              ),
+                              icon: const Icon(Icons.edit_outlined),
+                              label: Text("Write an update"),
+                            ),
+                          ],
+                          if (optionalSigning &&
+                              inspection.status == 'AWAITING_SIGNATURE') ...[
+                            if (inspection.signatures.isEmpty)
+                              OutlinedButton(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _recall(inspection),
+                                child: Text("Recall and edit"),
+                              ),
+                            TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _sendForSignature(
+                                      inspection,
+                                      finish: true,
+                                    ),
+                              child: Text("Finish check-out"),
                             ),
                           ],
                         ],
@@ -904,7 +1031,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    'View or send the signed report',
+                                    'View or send the report',
                                     style: Theme.of(
                                       context,
                                     ).textTheme.titleMedium,
@@ -963,7 +1090,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                             ),
                             // The report as the parties read it, with every update since
                             // signing and who has acknowledged it.
-                            if (inspection.kind == 'CHECK_IN') ...[
+                            if (isCheckIn || optionalSigning) ...[
                               const SizedBox(height: 10),
                               OutlinedButton.icon(
                                 onPressed: () => Navigator.of(context).push(
@@ -973,7 +1100,11 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                   ),
                                 ),
                                 icon: const Icon(Icons.fact_check_outlined),
-                                label: const Text('Signed report and updates'),
+                                label: Text(
+                                  optionalSigning
+                                      ? 'Report'
+                                      : 'Signed report and updates',
+                                ),
                               ),
                               const SizedBox(height: kiviloButtonGap),
                               OutlinedButton.icon(
@@ -1255,13 +1386,17 @@ class _InspectionScreenState extends State<InspectionScreen> {
               ),
               title: Text(name, style: Theme.of(context).textTheme.titleMedium),
               subtitle: Text(
-                '$role · ${signed ? 'Signed' : 'Awaiting signature'}',
+                '$role · ${signed
+                    ? 'Signed'
+                    : awaiting
+                    ? 'Awaiting signature'
+                    : 'No signature recorded'}',
               ),
-              trailing: signed
+              trailing: signed || !awaiting
                   ? null
                   : const Icon(Icons.chevron_right, color: KiviloColors.subtle),
               onTap: !signed && awaiting && !_busy
-                  ? () => _sign(id, name, role)
+                  ? () => _sign(id, name, role, inspection.signingRound ?? 0)
                   : null,
             ),
             if (!signed && awaiting && party != null)

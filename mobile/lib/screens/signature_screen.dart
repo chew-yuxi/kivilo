@@ -18,6 +18,7 @@ class SignatureScreen extends StatefulWidget {
   const SignatureScreen({
     super.key,
     required this.inspectionId,
+    this.signingRound = 0,
     required this.stakeholderId,
     required this.name,
     required this.role,
@@ -28,6 +29,7 @@ class SignatureScreen extends StatefulWidget {
   const SignatureScreen.own({
     super.key,
     required this.inspectionId,
+    this.signingRound = 0,
     required this.name,
     required this.role,
     required SavedSignature this.savedSignature,
@@ -35,6 +37,7 @@ class SignatureScreen extends StatefulWidget {
   }) : stakeholderId = null;
 
   final String inspectionId;
+  final int signingRound;
 
   /// The party the agent is collecting a signature from, or null when the signer is
   /// whoever is signed in.
@@ -132,9 +135,18 @@ class _SignatureScreenState extends State<SignatureScreen> {
       }
       final imageData = 'data:image/png;base64,${base64Encode(png)}';
       if (stakeholderId == null) {
-        await _api.signOwnReport(widget.inspectionId, imageData);
+        await _api.signOwnReport(
+          widget.inspectionId,
+          imageData,
+          round: widget.signingRound,
+        );
       } else {
-        await _api.sign(widget.inspectionId, stakeholderId, imageData);
+        await _api.sign(
+          widget.inspectionId,
+          stakeholderId,
+          imageData,
+          round: widget.signingRound,
+        );
       }
       // Only now the report has accepted it, so a refused signature is never offered.
       // Not awaited: the report is signed either way, and a phone that cannot keep the

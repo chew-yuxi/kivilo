@@ -22,11 +22,13 @@ class AddendaScreen extends StatefulWidget {
   const AddendaScreen({
     super.key,
     required this.inspectionId,
+    this.checkOut = false,
     this.api,
     this.photos,
   });
 
   final String inspectionId;
+  final bool checkOut;
   final Api? api;
   final AddendumPhotos? photos;
 
@@ -236,29 +238,39 @@ class _AddendaScreenState extends State<AddendaScreen> {
   Widget build(BuildContext context) => ProductScreen(
     screen: ProductScreenName.addenda,
     child: Scaffold(
-    appBar: AppBar(title: const Text('Updates since signing')),
-    body: KiviloContent(maxWidth: 840, child: StreamBuilder<AddendaWorkspace>(
-      stream: _loading.stream,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                plainError(snapshot.error!),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          );
-        }
-        final workspace = snapshot.data;
-        if (workspace == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        return RefreshIndicator(onRefresh: _refresh, child: _body(workspace));
-      },
-    )),
-  ),
+      appBar: AppBar(
+        title: Text(
+          widget.checkOut ? 'Dated check-out updates' : 'Updates since signing',
+        ),
+      ),
+      body: KiviloContent(
+        maxWidth: 840,
+        child: StreamBuilder<AddendaWorkspace>(
+          stream: _loading.stream,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    plainError(snapshot.error!),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              );
+            }
+            final workspace = snapshot.data;
+            if (workspace == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: _body(workspace),
+            );
+          },
+        ),
+      ),
+    ),
   );
 
   Widget _body(AddendaWorkspace workspace) {
@@ -268,9 +280,11 @@ class _AddendaScreenState extends State<AddendaScreen> {
       padding: kiviloScreenPadding,
       children: [
         Text(
-          'Record a change after signing, such as a replaced appliance, as a dated '
-          'update. The signed report stays as it was; the update counts once the '
-          'landlord and tenant have both acknowledged it.',
+          widget.checkOut
+              ? "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional."
+              : 'Record a change after signing, such as a replaced appliance, as a dated '
+                    'update. The signed report stays as it was; the update counts once the '
+                    'landlord and tenant have both acknowledged it.',
           style: text.bodyMedium,
         ),
         if (workspace.published.isNotEmpty) ...[

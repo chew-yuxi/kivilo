@@ -57,8 +57,9 @@ class _ReportScreenState extends State<ReportScreen> {
       if (mounted) await _refresh();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(plainError(error))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     } finally {
       if (mounted) setState(() => _acknowledging = null);
@@ -105,8 +106,9 @@ class _ReportScreenState extends State<ReportScreen> {
       if (mounted) await _refresh();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(plainError(error))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     } finally {
       if (mounted) setState(() => _acknowledging = null);
@@ -149,8 +151,9 @@ class _ReportScreenState extends State<ReportScreen> {
       if (mounted) await _refresh();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(plainError(error))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     } finally {
       if (mounted) setState(() => _acknowledging = null);
@@ -245,8 +248,9 @@ class _ReportScreenState extends State<ReportScreen> {
       if (mounted) await _refresh();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(plainError(error))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     } finally {
       if (mounted) setState(() => _answering = false);
@@ -390,6 +394,7 @@ class _ReportScreenState extends State<ReportScreen> {
     final signed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => SignatureScreen.own(
+          signingRound: report.signingRound ?? 0,
           inspectionId: report.id,
           name: landlord ? report.landlord : report.tenant,
           role: landlord ? 'Landlord' : 'Tenant',
@@ -470,11 +475,17 @@ class _ReportScreenState extends State<ReportScreen> {
       padding: kiviloScreenPadding,
       children: [
         Text(report.property, style: text.headlineMedium),
-        if (report.standaloneMoveOut) const Text('Move-out observations. No Kivilo check-in was used for this tenancy.'),
+        if (report.standaloneMoveOut)
+          const Text(
+            'Move-out observations. No Kivilo check-in was used for this tenancy.',
+          ),
         const SizedBox(height: 10),
         Align(
           alignment: Alignment.centerLeft,
-          child: report.status == 'COMPLETED' && agreedAt != null
+          child:
+              report.status == 'COMPLETED' &&
+                  !report.signingClosedByAgent &&
+                  agreedAt != null
               ? Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -548,7 +559,11 @@ class _ReportScreenState extends State<ReportScreen> {
           ],
         ],
         const SizedBox(height: kiviloSectionGap),
-        const KiviloSectionHeading(title: 'Agreed and signed'),
+        KiviloSectionHeading(
+          title: report.signingClosedByAgent
+              ? 'Signatures'
+              : 'Agreed and signed',
+        ),
         const SizedBox(height: kiviloHeadingGap),
         Card(
           child: Padding(
@@ -565,15 +580,22 @@ class _ReportScreenState extends State<ReportScreen> {
                   _signature(report.signatures[index]),
                 ],
                 if (report.signatures.isEmpty)
-                  Text('Not yet countersigned.', style: text.bodyMedium),
+                  Text(
+                    report.signingClosedByAgent
+                        ? 'No signature recorded'
+                        : 'Not yet countersigned.',
+                    style: text.bodyMedium,
+                  ),
               ],
             ),
           ),
         ),
         if (report.addenda.isNotEmpty) ...[
           const SizedBox(height: kiviloSectionGap),
-          const KiviloSectionHeading(
-            title: 'Updates since signing',
+          KiviloSectionHeading(
+            title: report.isCheckOut
+                ? 'Dated check-out updates'
+                : 'Updates since signing',
             subtitle:
                 'Recorded beside the signed report, which they do not change. '
                 'Updates count once acknowledged. A move-in condition notice counts once the landlord accepts it.',
