@@ -10,6 +10,8 @@ class SignedReport {
     required this.kind,
     this.standaloneMoveOut = false,
     required this.status,
+    this.signingRound,
+    this.signingClosedByAgent = false,
     this.signAs,
     required this.property,
     required this.landlord,
@@ -33,6 +35,8 @@ class SignedReport {
 
   /// `AWAITING_SIGNATURE` until both parties have signed, then `COMPLETED`.
   final String status;
+  final int? signingRound;
+  final bool signingClosedByAgent;
 
   /// `LANDLORD` or `TENANT` while the report still waits for this viewer's signature.
   final String? signAs;
@@ -67,6 +71,8 @@ class SignedReport {
     kind: json['kind'] as String,
     standaloneMoveOut: json['standaloneMoveOut'] == true,
     status: json['status'] as String,
+    signingRound: json['signingRound'] as int?,
+    signingClosedByAgent: json['signingClosedByAgent'] == true,
     signAs: json['signAs'] as String?,
     property: json['property'] as String,
     landlord: json['landlord'] as String,

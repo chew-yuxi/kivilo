@@ -9492,6 +9492,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add video'**
   String get addRoomVideo;
+
+  /// No description provided for @stepFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get stepFinish;
+
+  /// No description provided for @finishCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish check-out'**
+  String get finishCheckOut;
+
+  /// No description provided for @checkOutComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-out complete'**
+  String get checkOutComplete;
+
+  /// No description provided for @finishCheckOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish without asking for further signatures. You can share the report and add a dated update later.'**
+  String get finishCheckOutBody;
+
+  /// No description provided for @recallAndEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall and edit'**
+  String get recallAndEdit;
+
+  /// No description provided for @recallCheckOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place.'**
+  String get recallCheckOutBody;
+
+  /// No description provided for @optionalCheckOutSignatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Signatures are optional. You can add a dated update after the visit.'**
+  String get optionalCheckOutSignatures;
+
+  /// No description provided for @noSignatureRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No signature recorded'**
+  String get noSignatureRecorded;
+
+  /// No description provided for @checkOutUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dated check-out updates'**
+  String get checkOutUpdates;
+
+  /// No description provided for @checkOutSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the report or record something you found later.'**
+  String get checkOutSavedBody;
+
+  /// No description provided for @checkOutReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to finish'**
+  String get checkOutReady;
+
+  /// No description provided for @checkOutUpdateDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.'**
+  String get checkOutUpdateDetail;
 }
 
 class _AppLocalizationsDelegate

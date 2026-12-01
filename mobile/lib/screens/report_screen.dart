@@ -398,6 +398,7 @@ class _ReportScreenState extends State<ReportScreen> {
     final signed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => SignatureScreen.own(
+            signingRound: report.signingRound ?? 0,
           inspectionId: report.id,
           name: landlord ? report.landlord : report.tenant,
           role: landlord ? 'Landlord' : 'Tenant',
@@ -479,7 +480,7 @@ class _ReportScreenState extends State<ReportScreen> {
         const SizedBox(height: 10),
         Align(
           alignment: Alignment.centerLeft,
-          child: report.status == 'COMPLETED' && agreedAt != null
+          child: report.status == 'COMPLETED' && !report.signingClosedByAgent && agreedAt != null
               ? Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -557,7 +558,7 @@ class _ReportScreenState extends State<ReportScreen> {
           ],
         ],
         const SizedBox(height: kiviloSectionGap),
-        KiviloSectionHeading(title: t.agreedAndSigned),
+        KiviloSectionHeading(title: report.signingClosedByAgent ? t.signatures : t.agreedAndSigned),
         const SizedBox(height: kiviloHeadingGap),
         Card(
           child: Padding(
@@ -574,7 +575,7 @@ class _ReportScreenState extends State<ReportScreen> {
                   _signature(report.signatures[index]),
                 ],
                 if (report.signatures.isEmpty)
-                  Text(t.notCountersigned, style: text.bodyMedium),
+                  Text(report.signingClosedByAgent ? t.noSignatureRecorded : t.notCountersigned, style: text.bodyMedium),
               ],
             ),
           ),
@@ -582,8 +583,8 @@ class _ReportScreenState extends State<ReportScreen> {
         if (report.addenda.isNotEmpty) ...[
           const SizedBox(height: kiviloSectionGap),
           KiviloSectionHeading(
-            title: t.updatesSinceSigning,
-            subtitle: t.updatesSinceSigningDetail,
+            title: report.isCheckOut ? t.checkOutUpdates : t.updatesSinceSigning,
+            subtitle: report.isCheckOut ? t.checkOutUpdateDetail : t.updatesSinceSigningDetail,
           ),
           for (final addendum in report.addenda) ...[
             const SizedBox(height: 10),
