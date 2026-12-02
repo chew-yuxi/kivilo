@@ -73,7 +73,8 @@ class ApiFailure implements Exception {
             : 'This document changed. Refresh and check the latest file.',
       'invalid_document' =>
         'Choose a PDF, JPEG, PNG or WebP file smaller than 10 MB.',
-      'staging_unavailable' ||
+      'staging_limit_reached' ||
+          'staging_unavailable' ||
           'staging_rate_limited' ||
           'staging_failed' ||
           'invalid_marketing_media' ||
