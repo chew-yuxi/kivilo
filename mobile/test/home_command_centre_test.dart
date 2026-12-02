@@ -341,7 +341,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _pump(tester, _HomeApi(byContext: {'work': HomeTasks(tasks: [task('only')])}));
     expect(find.text('Client checks'), findsNothing, reason: 'outside the preview');
-    expect(find.text('View all properties'), findsOneWidget);
+    expect(find.text('Photos, staging & portal links'), findsOneWidget);
   });
 
   testWidgets('each row opens its exact screen and the list refreshes on return', (
