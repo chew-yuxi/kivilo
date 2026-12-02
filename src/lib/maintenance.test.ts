@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   assertMaintenanceTransition,
+  canDeleteMaintenanceCase,
   costShares,
   costStanding,
   createCaseInput,
@@ -92,5 +93,21 @@ describe('maintenance rules', () => {
     expect(costStanding('ACKNOWLEDGED', [{ status: 'REJECTED' }, { status: 'PENDING' }])).toBe('PENDING')
     expect(costStanding('RESOLVED', [{ status: 'PENDING' }, { status: 'REJECTED' }])).toBe('DISPUTED')
     expect(costStanding('RESOLVED', [{ status: 'ACCEPTED' }, { status: 'REJECTED' }])).toBe('AGREED')
+  })
+
+  it('allows agents, landlords, and unworked reporters to delete a maintenance case unless linked to a move-in addendum', () => {
+    const base = {
+      status: 'REPORTED',
+      reportedById: 'tenant-1',
+      moveInDefectAddendum: null,
+      visits: [],
+      responsibilityProposals: [],
+    }
+    expect(canDeleteMaintenanceCase(base, 'AGENT', 'agent-1')).toBe(true)
+    expect(canDeleteMaintenanceCase(base, 'LANDLORD', 'landlord-1')).toBe(true)
+    expect(canDeleteMaintenanceCase(base, 'TENANT', 'tenant-1')).toBe(true)
+    expect(canDeleteMaintenanceCase({ ...base, status: 'ACKNOWLEDGED' }, 'TENANT', 'tenant-1')).toBe(false)
+    expect(canDeleteMaintenanceCase({ ...base, status: 'ACKNOWLEDGED' }, 'AGENT', 'agent-1')).toBe(true)
+    expect(canDeleteMaintenanceCase({ ...base, moveInDefectAddendum: { id: 'add-1' } }, 'AGENT', 'agent-1')).toBe(false)
   })
 })

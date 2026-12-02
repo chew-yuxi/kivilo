@@ -152,6 +152,27 @@ function canManage(role: TenancyRole) {
   return role === 'LANDLORD' || role === 'AGENT'
 }
 
+export function canDeleteMaintenanceCase(
+  item: {
+    status: string
+    reportedById: string
+    moveInDefectAddendum: { id: string } | null
+    visits: { id: string }[]
+    responsibilityProposals: { id: string }[]
+  },
+  role: TenancyRole,
+  stakeholderId: string,
+) {
+  if (item.moveInDefectAddendum) return false
+  if (canManage(role)) return true
+  return (
+    item.reportedById === stakeholderId &&
+    item.status === 'REPORTED' &&
+    item.visits.length === 0 &&
+    item.responsibilityProposals.length === 0
+  )
+}
+
 type Side = z.infer<typeof party>
 
 /// The agent acts for the landlord, so the two are one side of every cost question.
@@ -502,6 +523,7 @@ export async function maintenanceCaseDetail(caseId: string, stakeholderId: strin
     /// The currency of every amount on the case: caps, shares and repair costs.
     currency: currency(tenancy.property.country),
     canManage: canManage(role),
+    canDelete: canDeleteMaintenanceCase(maintenanceCase, role, stakeholderId),
     canLogVisit: repair.canLogVisit,
     canVerify: repair.canVerify,
     moveInDefect: {
@@ -645,6 +667,69 @@ export async function updateMaintenanceCase(caseId: string, stakeholderId: strin
     await createNotificationRows(tx, rows)
   })
   scheduleNotificationDelivery(10)
+}
+
+export async function deleteMaintenanceCase(caseId: string, stakeholderId: string) {
+  const { maintenanceCase } = await authorizeMaintenanceCase(caseId, stakeholderId)
+  const now = new Date()
+  await db.$transaction(async (tx) => {
+    await lockAgencyTenancy(maintenanceCase.tenancyId, tx)
+    await tx.$queryRaw`SELECT "id" FROM "MaintenanceCase" WHERE "id" = ${caseId} FOR UPDATE`
+    const current = await tx.maintenanceCase.findFirst({
+      where: { id: caseId, tenancy: tenancyScope(stakeholderId) },
+      include: {
+        tenancy: { select: { id: true, propertyId: true, landlordId: true, tenantId: true } },
+        moveInDefectAddendum: { select: { id: true } },
+        visits: { select: { id: true } },
+        responsibilityProposals: { select: { id: true } },
+        evidence: { select: { storagePath: true } },
+      },
+    })
+    if (!current) throw new Error('Maintenance case not found')
+    const currentRole: TenancyRole = current.tenancy.landlordId === stakeholderId
+      ? 'LANDLORD'
+      : current.tenancy.tenantId === stakeholderId
+        ? 'TENANT'
+        : 'AGENT'
+    if (!canDeleteMaintenanceCase(current, currentRole, stakeholderId)) {
+      throw new Error('Maintenance case not found')
+    }
+    const evidencePaths = current.evidence.map((entry) => entry.storagePath)
+    if (evidencePaths.length > 0) {
+      const referenced = new Set(
+        (await tx.reportAddendumPhoto.findMany({
+          where: { storagePath: { in: evidencePaths } },
+          select: { storagePath: true },
+        })).map((entry) => entry.storagePath),
+      )
+      const unreferenced = evidencePaths.filter((path) => !referenced.has(path))
+      if (unreferenced.length > 0) {
+        const posters = await tx.photoPoster.findMany({
+          where: { sourcePath: { in: unreferenced } },
+          select: { posterPath: true },
+        })
+        const readyAt = new Date(now.getTime() + 3 * 3600_000)
+        await tx.storagePurge.createMany({
+          data: [
+            ...unreferenced.map((path) => ({ path, isPrefix: false, readyAt })),
+            ...posters.flatMap(({ posterPath }) =>
+              posterPath ? [{ path: posterPath, isPrefix: false, readyAt }] : []),
+          ],
+          skipDuplicates: true,
+        })
+      }
+    }
+    await tx.notification.deleteMany({
+      where: { tenancyId: current.tenancyId, href: `/maintenance/${caseId}` },
+    })
+    await recordEvent(tx, {
+      ...(await tenancyPlace(tx, current.tenancyId)),
+      actorId: stakeholderId,
+      kind: 'MAINTENANCE_DELETED',
+      summary: `Deleted maintenance report: ${current.title}`,
+    })
+    await tx.maintenanceCase.delete({ where: { id: caseId } })
+  })
 }
 
 export async function addMaintenanceComment(caseId: string, stakeholderId: string, raw: unknown) {

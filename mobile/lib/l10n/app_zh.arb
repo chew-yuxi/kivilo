@@ -1718,5 +1718,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "deleteMaintenanceReport": "删除报修记录",
+  "deleteMaintenanceReportBody": "要从此租约中移除“{title}”及其维修记录吗？此操作无法撤销。"
 }
