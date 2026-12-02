@@ -139,6 +139,14 @@ export async function ReportDocument({
             </h1>
             <p className="mt-1 text-sm text-gray-600">{propertyLabel(tenancy.property)}</p>
             {inspection.standaloneMoveOut && <p className="mt-2 text-sm">Move-out observations. No Kivilo check-in was used for this tenancy.</p>}
+            {inspection.isAsIs && (
+              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
+                <p className="font-semibold">As-is, where-is handover</p>
+                <p className="mt-0.5 text-amber-900">
+                  This check-in reuses the previous tenancy&apos;s completed check-out photos and inventory. The property is handed over in its current condition as recorded in this report.
+                </p>
+              </div>
+            )}
           </div>
           {/* The PDF is drawn on the server: a browser print would page the report badly and
               stamp this page's address, which is the share token, into its footer. */}

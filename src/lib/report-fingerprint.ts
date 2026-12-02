@@ -47,6 +47,7 @@ export async function reportFingerprint(client: Prisma.TransactionClient, inspec
       id: inspection.id,
       kind: inspection.kind,
       ...(inspection.standaloneMoveOut && { standaloneMoveOut: true }),
+      ...(inspection.isAsIs && { isAsIs: true }),
       conductedAt: inspection.conductedAt?.toISOString() ?? null,
       conductedBy: party(inspection.conductedBy),
       baselineId: inspection.baselineId,

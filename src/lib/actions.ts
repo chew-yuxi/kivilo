@@ -9,7 +9,8 @@ import { headers } from 'next/headers'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { requireAgent, requireStakeholder, authorizeInspection, authorizeOwnSignature, authorizeRoom, inspectionScope, managedTenancies, tenancyScope } from '@/lib/auth'
-import { captureExists, createUploadUrl, removePrefix } from '@/lib/storage'
+import { captureExists, createUploadUrl, removeCaptures, removePrefix } from '@/lib/storage'
+import { buildAsIsCopyPlan, copyAsIsMedia, findAsIsSource, insertAsIsRooms, type AsIsCopyPlan } from '@/lib/as-is-check-in'
 import { makePhotoCapturePoster } from '@/lib/capture-poster'
 import { reportPrefix } from '@/lib/report-pdf/model'
 import { annotationInputSchema } from '@/lib/annotations'
@@ -177,12 +178,22 @@ export async function createInspection(input: {
   /// Active agents of `agencyId` to assign from the start, in the same transaction, so
   /// a check-in never exists without the access its creator chose.
   memberIds?: string[]
+  /// Copy rooms, items and reviewed photos from the latest completed check-out on
+  /// `propertyId` ("as-is, where-is").
+  asIs?: boolean
+  /// Explicit completed check-out ID on `propertyId` to copy from.
+  asIsFromInspectionId?: string | null
 }) {
   const agent = await requireAgent()
   const visit = input.moveOut === undefined ? null : moveOutVisit.parse(input.moveOut)
+  const wantsAsIs = Boolean(input.asIs || input.asIsFromInspectionId)
   if (visit) {
     z.uuid().parse(input.clientId)
     if (input.propertyId) throw new Error('Select the tenancy for this check-out')
+    if (wantsAsIs) throw new Error('As-is check-in cannot be combined with a move-out walkthrough')
+  }
+  if (wantsAsIs && !input.propertyId) {
+    throw new Error('As-is check-in requires an existing property')
   }
   const requestHash = visit && moveOutHash(visit, [input.agencyId, input.country, input.line1, input.unit,
     input.postalCode, input.propertyType, input.landlordName, input.landlordEmail, input.tenantName, input.tenantEmail,
@@ -237,7 +248,29 @@ export async function createInspection(input: {
   const furnishingLevel = input.furnishingLevel
     ?? (input.fullyFurnished === false ? 'UNFURNISHED' : 'FULLY_FURNISHED')
 
-  const inspection = await db.$transaction(async (tx) => {
+  // Prepare and duplicate storage objects outside the DB transaction so network I/O
+  // never holds row locks. Authorization is verified both before copying and again
+  // after acquiring the property lock inside the transaction.
+  let asIsPlan: AsIsCopyPlan | null = null
+  let copiedMediaPaths: string[] = []
+  if (wantsAsIs && input.propertyId) {
+    const canManage = await db.property.findFirst({
+      where: { id: input.propertyId, trashedAt: null, archivedAt: null, tenancies: { some: managedTenancies(agent.id) } },
+      select: { id: true },
+    })
+    if (!canManage) throw new Error('Property not found')
+    const source = await findAsIsSource(db, {
+      actorId: agent.id,
+      propertyId: input.propertyId,
+      asIsFromInspectionId: input.asIsFromInspectionId,
+    })
+    asIsPlan = buildAsIsCopyPlan(source)
+    copiedMediaPaths = await copyAsIsMedia(asIsPlan)
+  }
+
+  let inspection
+  try {
+    inspection = await db.$transaction(async (tx) => {
     if (visit && input.clientId) {
       // Two devices or a lost response can submit the same walkthrough concurrently.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.clientId}, 0))`
@@ -266,6 +299,18 @@ export async function createInspection(input: {
       if (managed.tenancies[0].agencyId !== (input.agencyId ?? null)) {
         throw new Error('A new tenancy keeps the same team or stays Personal')
       }
+      if (asIsPlan) {
+        const stillValid = await tx.inspection.findFirst({
+          where: {
+            AND: [
+              { id: asIsPlan.sourceId, kind: 'CHECK_OUT', status: 'COMPLETED', tenancy: { propertyId: input.propertyId } },
+              inspectionScope(agent.id),
+            ],
+          },
+          select: { id: true },
+        })
+        if (!stillValid) throw new Error('Completed check-out not found')
+      }
       if (input.sameLandlord) {
         if (tenantEmail && tenantEmail === managed.tenancies[0].landlord.email) {
           throw new Error('The landlord and tenant need different email addresses')
@@ -281,6 +326,11 @@ export async function createInspection(input: {
       standaloneMoveOut: !!visit,
       moveOutRequestHash: requestHash,
       ...(visit && { status: 'REVIEW', conductedAt: visit.visitedAt ? new Date(visit.visitedAt) : new Date() }),
+      ...(asIsPlan && {
+        isAsIs: true,
+        asIsFromInspection: { connect: { id: asIsPlan.sourceId } },
+        ...(asIsPlan.rooms.length > 0 && { status: 'REVIEW' }),
+      }),
       furnishingLevel,
       // Kept in sync for app builds released before the three-way field existed.
       fullyFurnished: furnishingLevel === 'FULLY_FURNISHED',
@@ -316,6 +366,7 @@ export async function createInspection(input: {
     },
     })
     if (visit) await createMoveOutRoom(tx, created.id, agent.id, visit)
+    else if (asIsPlan) await insertAsIsRooms(tx, created.id, agent.id, asIsPlan)
     else await createStarterRooms(tx, created.id, input.rooms ?? [], furnishingLevel, agent.id)
     const memberIds = [...new Set(input.memberIds ?? [])].filter((id) => id !== agent.id)
     if (memberIds.length) {
@@ -348,7 +399,15 @@ export async function createInspection(input: {
       }))) })
     }
     return created
-  })
+    })
+  } catch (error) {
+    if (copiedMediaPaths.length > 0) {
+      await removeCaptures(copiedMediaPaths).catch((cleanupError) => {
+        console.error('Failed to clean up copied as-is media after transaction error:', cleanupError)
+      })
+    }
+    throw error
+  }
 
   revalidatePath('/inspections')
   return inspection.id

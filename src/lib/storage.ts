@@ -87,3 +87,24 @@ export async function uploadBytes(storagePath: string, bytes: Uint8Array, conten
   if (error) throw error
   return storagePath
 }
+
+/// Duplicates an evidence object inside the private bucket so a new report owns its
+/// own copy and never mutates or shares storage fate with the source report.
+export async function copyCapture(fromPath: string, toPath: string) {
+  const { error } = await serviceClient()
+    .storage.from(CAPTURE_BUCKET)
+    .copy(fromPath, toPath)
+  if (error) throw error
+  return toPath
+}
+
+/// Removes a list of storage paths in chunks (used to roll back copied files on error).
+export async function removeCaptures(storagePaths: string[]) {
+  const unique = [...new Set(storagePaths)]
+  if (unique.length === 0) return
+  const storage = serviceClient().storage.from(CAPTURE_BUCKET)
+  for (let i = 0; i < unique.length; i += 100) {
+    const { error } = await storage.remove(unique.slice(i, i + 100))
+    if (error) throw error
+  }
+}

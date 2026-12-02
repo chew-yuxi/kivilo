@@ -314,4 +314,13 @@ describe('report PDF', () => {
     expect(text).toContain('not part of the agreed check-in')
     expect(text).toContain('Landlord, disputed')
   })
+
+  it('prints the as-is disclosure on the cover only when isAsIs is set', async () => {
+    const standard = (await render(model([room(1, 'Kitchen', 0)])))[0]
+    expect(standard).not.toContain('As-is, where-is handover')
+
+    const asIs = (await render({ ...model([room(1, 'Kitchen', 0)]), isAsIs: true }))[0]
+    expect(asIs).toContain('As-is, where-is handover')
+    expect(asIs).toContain("reuses the previous tenancy's completed check-out photos and inventory")
+  })
 })

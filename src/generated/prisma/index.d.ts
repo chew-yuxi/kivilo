@@ -7913,6 +7913,7 @@ export namespace Prisma {
    */
 
   export type InspectionCountOutputType = {
+    asIsCopies: number
     rooms: number
     findings: number
     findingPhotoDrafts: number
@@ -7926,6 +7927,7 @@ export namespace Prisma {
   }
 
   export type InspectionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asIsCopies?: boolean | InspectionCountOutputTypeCountAsIsCopiesArgs
     rooms?: boolean | InspectionCountOutputTypeCountRoomsArgs
     findings?: boolean | InspectionCountOutputTypeCountFindingsArgs
     findingPhotoDrafts?: boolean | InspectionCountOutputTypeCountFindingPhotoDraftsArgs
@@ -7947,6 +7949,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the InspectionCountOutputType
      */
     select?: InspectionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * InspectionCountOutputType without action
+   */
+  export type InspectionCountOutputTypeCountAsIsCopiesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InspectionWhereInput
   }
 
   /**
@@ -31447,6 +31456,8 @@ export namespace Prisma {
     reportAgentFrozen: boolean | null
     conductedAt: Date | null
     baselineId: string | null
+    asIsFromInspectionId: string | null
+    isAsIs: boolean | null
     summary: string | null
     processingError: string | null
     shareToken: string | null
@@ -31475,6 +31486,8 @@ export namespace Prisma {
     reportAgentFrozen: boolean | null
     conductedAt: Date | null
     baselineId: string | null
+    asIsFromInspectionId: string | null
+    isAsIs: boolean | null
     summary: string | null
     processingError: string | null
     shareToken: string | null
@@ -31503,6 +31516,8 @@ export namespace Prisma {
     reportAgentFrozen: number
     conductedAt: number
     baselineId: number
+    asIsFromInspectionId: number
+    isAsIs: number
     summary: number
     processingError: number
     shareToken: number
@@ -31541,6 +31556,8 @@ export namespace Prisma {
     reportAgentFrozen?: true
     conductedAt?: true
     baselineId?: true
+    asIsFromInspectionId?: true
+    isAsIs?: true
     summary?: true
     processingError?: true
     shareToken?: true
@@ -31569,6 +31586,8 @@ export namespace Prisma {
     reportAgentFrozen?: true
     conductedAt?: true
     baselineId?: true
+    asIsFromInspectionId?: true
+    isAsIs?: true
     summary?: true
     processingError?: true
     shareToken?: true
@@ -31597,6 +31616,8 @@ export namespace Prisma {
     reportAgentFrozen?: true
     conductedAt?: true
     baselineId?: true
+    asIsFromInspectionId?: true
+    isAsIs?: true
     summary?: true
     processingError?: true
     shareToken?: true
@@ -31651,13 +31672,13 @@ export namespace Prisma {
     _avg?: InspectionAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
     **/
     _sum?: InspectionSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: InspectionMinAggregateInputType
@@ -31712,6 +31733,8 @@ export namespace Prisma {
     reportAgentFrozen: boolean
     conductedAt: Date | null
     baselineId: string | null
+    asIsFromInspectionId: string | null
+    isAsIs: boolean
     summary: string | null
     processingError: string | null
     shareToken: string | null
@@ -31759,6 +31782,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: boolean
     baselineId?: boolean
+    asIsFromInspectionId?: boolean
+    isAsIs?: boolean
     summary?: boolean
     processingError?: boolean
     shareToken?: boolean
@@ -31773,6 +31798,8 @@ export namespace Prisma {
     reportAgency?: boolean | Inspection$reportAgencyArgs<ExtArgs>
     baseline?: boolean | Inspection$baselineArgs<ExtArgs>
     checkOut?: boolean | Inspection$checkOutArgs<ExtArgs>
+    asIsFromInspection?: boolean | Inspection$asIsFromInspectionArgs<ExtArgs>
+    asIsCopies?: boolean | Inspection$asIsCopiesArgs<ExtArgs>
     rooms?: boolean | Inspection$roomsArgs<ExtArgs>
     findings?: boolean | Inspection$findingsArgs<ExtArgs>
     findingPhotoDrafts?: boolean | Inspection$findingPhotoDraftsArgs<ExtArgs>
@@ -31804,6 +31831,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: boolean
     baselineId?: boolean
+    asIsFromInspectionId?: boolean
+    isAsIs?: boolean
     summary?: boolean
     processingError?: boolean
     shareToken?: boolean
@@ -31817,6 +31846,7 @@ export namespace Prisma {
     reportAgent?: boolean | Inspection$reportAgentArgs<ExtArgs>
     reportAgency?: boolean | Inspection$reportAgencyArgs<ExtArgs>
     baseline?: boolean | Inspection$baselineArgs<ExtArgs>
+    asIsFromInspection?: boolean | Inspection$asIsFromInspectionArgs<ExtArgs>
   }, ExtArgs["result"]["inspection"]>
 
   export type InspectionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -31837,6 +31867,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: boolean
     baselineId?: boolean
+    asIsFromInspectionId?: boolean
+    isAsIs?: boolean
     summary?: boolean
     processingError?: boolean
     shareToken?: boolean
@@ -31850,6 +31882,7 @@ export namespace Prisma {
     reportAgent?: boolean | Inspection$reportAgentArgs<ExtArgs>
     reportAgency?: boolean | Inspection$reportAgencyArgs<ExtArgs>
     baseline?: boolean | Inspection$baselineArgs<ExtArgs>
+    asIsFromInspection?: boolean | Inspection$asIsFromInspectionArgs<ExtArgs>
   }, ExtArgs["result"]["inspection"]>
 
   export type InspectionSelectScalar = {
@@ -31870,6 +31903,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: boolean
     baselineId?: boolean
+    asIsFromInspectionId?: boolean
+    isAsIs?: boolean
     summary?: boolean
     processingError?: boolean
     shareToken?: boolean
@@ -31880,7 +31915,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type InspectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"standaloneMoveOut" | "signingRound" | "signingClosedByAgent" | "moveOutRequestHash" | "id" | "clientId" | "tenancyId" | "kind" | "status" | "fullyFurnished" | "furnishingLevel" | "conductedById" | "reportAgentId" | "reportAgencyId" | "reportAgentFrozen" | "conductedAt" | "baselineId" | "summary" | "processingError" | "shareToken" | "sharedAt" | "aiConsentAt" | "aiConsentById" | "createdAt" | "updatedAt", ExtArgs["result"]["inspection"]>
+  export type InspectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"standaloneMoveOut" | "signingRound" | "signingClosedByAgent" | "moveOutRequestHash" | "id" | "clientId" | "tenancyId" | "kind" | "status" | "fullyFurnished" | "furnishingLevel" | "conductedById" | "reportAgentId" | "reportAgencyId" | "reportAgentFrozen" | "conductedAt" | "baselineId" | "asIsFromInspectionId" | "isAsIs" | "summary" | "processingError" | "shareToken" | "sharedAt" | "aiConsentAt" | "aiConsentById" | "createdAt" | "updatedAt", ExtArgs["result"]["inspection"]>
   export type InspectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
     conductedBy?: boolean | Inspection$conductedByArgs<ExtArgs>
@@ -31888,6 +31923,8 @@ export namespace Prisma {
     reportAgency?: boolean | Inspection$reportAgencyArgs<ExtArgs>
     baseline?: boolean | Inspection$baselineArgs<ExtArgs>
     checkOut?: boolean | Inspection$checkOutArgs<ExtArgs>
+    asIsFromInspection?: boolean | Inspection$asIsFromInspectionArgs<ExtArgs>
+    asIsCopies?: boolean | Inspection$asIsCopiesArgs<ExtArgs>
     rooms?: boolean | Inspection$roomsArgs<ExtArgs>
     findings?: boolean | Inspection$findingsArgs<ExtArgs>
     findingPhotoDrafts?: boolean | Inspection$findingPhotoDraftsArgs<ExtArgs>
@@ -31906,6 +31943,7 @@ export namespace Prisma {
     reportAgent?: boolean | Inspection$reportAgentArgs<ExtArgs>
     reportAgency?: boolean | Inspection$reportAgencyArgs<ExtArgs>
     baseline?: boolean | Inspection$baselineArgs<ExtArgs>
+    asIsFromInspection?: boolean | Inspection$asIsFromInspectionArgs<ExtArgs>
   }
   export type InspectionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
@@ -31913,6 +31951,7 @@ export namespace Prisma {
     reportAgent?: boolean | Inspection$reportAgentArgs<ExtArgs>
     reportAgency?: boolean | Inspection$reportAgencyArgs<ExtArgs>
     baseline?: boolean | Inspection$baselineArgs<ExtArgs>
+    asIsFromInspection?: boolean | Inspection$asIsFromInspectionArgs<ExtArgs>
   }
 
   export type $InspectionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -31924,6 +31963,8 @@ export namespace Prisma {
       reportAgency: Prisma.$AgencyPayload<ExtArgs> | null
       baseline: Prisma.$InspectionPayload<ExtArgs> | null
       checkOut: Prisma.$InspectionPayload<ExtArgs> | null
+      asIsFromInspection: Prisma.$InspectionPayload<ExtArgs> | null
+      asIsCopies: Prisma.$InspectionPayload<ExtArgs>[]
       rooms: Prisma.$RoomPayload<ExtArgs>[]
       findings: Prisma.$FindingPayload<ExtArgs>[]
       findingPhotoDrafts: Prisma.$FindingPhotoDraftPayload<ExtArgs>[]
@@ -31977,6 +32018,11 @@ export namespace Prisma {
        * A check-out points at the check-in it is measured against.
        */
       baselineId: string | null
+      /**
+       * When a check-in reuses a completed check-out's photos and inventory ("as-is, where-is").
+       */
+      asIsFromInspectionId: string | null
+      isAsIs: boolean
       summary: string | null
       processingError: string | null
       /**
@@ -32393,6 +32439,8 @@ export namespace Prisma {
     reportAgency<T extends Inspection$reportAgencyArgs<ExtArgs> = {}>(args?: Subset<T, Inspection$reportAgencyArgs<ExtArgs>>): Prisma__AgencyClient<$Result.GetResult<Prisma.$AgencyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     baseline<T extends Inspection$baselineArgs<ExtArgs> = {}>(args?: Subset<T, Inspection$baselineArgs<ExtArgs>>): Prisma__InspectionClient<$Result.GetResult<Prisma.$InspectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     checkOut<T extends Inspection$checkOutArgs<ExtArgs> = {}>(args?: Subset<T, Inspection$checkOutArgs<ExtArgs>>): Prisma__InspectionClient<$Result.GetResult<Prisma.$InspectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    asIsFromInspection<T extends Inspection$asIsFromInspectionArgs<ExtArgs> = {}>(args?: Subset<T, Inspection$asIsFromInspectionArgs<ExtArgs>>): Prisma__InspectionClient<$Result.GetResult<Prisma.$InspectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    asIsCopies<T extends Inspection$asIsCopiesArgs<ExtArgs> = {}>(args?: Subset<T, Inspection$asIsCopiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InspectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     rooms<T extends Inspection$roomsArgs<ExtArgs> = {}>(args?: Subset<T, Inspection$roomsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     findings<T extends Inspection$findingsArgs<ExtArgs> = {}>(args?: Subset<T, Inspection$findingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FindingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     findingPhotoDrafts<T extends Inspection$findingPhotoDraftsArgs<ExtArgs> = {}>(args?: Subset<T, Inspection$findingPhotoDraftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FindingPhotoDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -32449,6 +32497,8 @@ export namespace Prisma {
     readonly reportAgentFrozen: FieldRef<"Inspection", 'Boolean'>
     readonly conductedAt: FieldRef<"Inspection", 'DateTime'>
     readonly baselineId: FieldRef<"Inspection", 'String'>
+    readonly asIsFromInspectionId: FieldRef<"Inspection", 'String'>
+    readonly isAsIs: FieldRef<"Inspection", 'Boolean'>
     readonly summary: FieldRef<"Inspection", 'String'>
     readonly processingError: FieldRef<"Inspection", 'String'>
     readonly shareToken: FieldRef<"Inspection", 'String'>
@@ -32950,6 +33000,49 @@ export namespace Prisma {
      */
     include?: InspectionInclude<ExtArgs> | null
     where?: InspectionWhereInput
+  }
+
+  /**
+   * Inspection.asIsFromInspection
+   */
+  export type Inspection$asIsFromInspectionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Inspection
+     */
+    select?: InspectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Inspection
+     */
+    omit?: InspectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InspectionInclude<ExtArgs> | null
+    where?: InspectionWhereInput
+  }
+
+  /**
+   * Inspection.asIsCopies
+   */
+  export type Inspection$asIsCopiesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Inspection
+     */
+    select?: InspectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Inspection
+     */
+    omit?: InspectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InspectionInclude<ExtArgs> | null
+    where?: InspectionWhereInput
+    orderBy?: InspectionOrderByWithRelationInput | InspectionOrderByWithRelationInput[]
+    cursor?: InspectionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InspectionScalarFieldEnum | InspectionScalarFieldEnum[]
   }
 
   /**
@@ -85732,6 +85825,8 @@ export namespace Prisma {
     reportAgentFrozen: 'reportAgentFrozen',
     conductedAt: 'conductedAt',
     baselineId: 'baselineId',
+    asIsFromInspectionId: 'asIsFromInspectionId',
+    isAsIs: 'isAsIs',
     summary: 'summary',
     processingError: 'processingError',
     shareToken: 'shareToken',
@@ -88931,6 +89026,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFilter<"Inspection"> | boolean
     conductedAt?: DateTimeNullableFilter<"Inspection"> | Date | string | null
     baselineId?: StringNullableFilter<"Inspection"> | string | null
+    asIsFromInspectionId?: StringNullableFilter<"Inspection"> | string | null
+    isAsIs?: BoolFilter<"Inspection"> | boolean
     summary?: StringNullableFilter<"Inspection"> | string | null
     processingError?: StringNullableFilter<"Inspection"> | string | null
     shareToken?: StringNullableFilter<"Inspection"> | string | null
@@ -88945,6 +89042,8 @@ export namespace Prisma {
     reportAgency?: XOR<AgencyNullableScalarRelationFilter, AgencyWhereInput> | null
     baseline?: XOR<InspectionNullableScalarRelationFilter, InspectionWhereInput> | null
     checkOut?: XOR<InspectionNullableScalarRelationFilter, InspectionWhereInput> | null
+    asIsFromInspection?: XOR<InspectionNullableScalarRelationFilter, InspectionWhereInput> | null
+    asIsCopies?: InspectionListRelationFilter
     rooms?: RoomListRelationFilter
     findings?: FindingListRelationFilter
     findingPhotoDrafts?: FindingPhotoDraftListRelationFilter
@@ -88975,6 +89074,8 @@ export namespace Prisma {
     reportAgentFrozen?: SortOrder
     conductedAt?: SortOrderInput | SortOrder
     baselineId?: SortOrderInput | SortOrder
+    asIsFromInspectionId?: SortOrderInput | SortOrder
+    isAsIs?: SortOrder
     summary?: SortOrderInput | SortOrder
     processingError?: SortOrderInput | SortOrder
     shareToken?: SortOrderInput | SortOrder
@@ -88989,6 +89090,8 @@ export namespace Prisma {
     reportAgency?: AgencyOrderByWithRelationInput
     baseline?: InspectionOrderByWithRelationInput
     checkOut?: InspectionOrderByWithRelationInput
+    asIsFromInspection?: InspectionOrderByWithRelationInput
+    asIsCopies?: InspectionOrderByRelationAggregateInput
     rooms?: RoomOrderByRelationAggregateInput
     findings?: FindingOrderByRelationAggregateInput
     findingPhotoDrafts?: FindingPhotoDraftOrderByRelationAggregateInput
@@ -89023,6 +89126,8 @@ export namespace Prisma {
     reportAgencyId?: StringNullableFilter<"Inspection"> | string | null
     reportAgentFrozen?: BoolFilter<"Inspection"> | boolean
     conductedAt?: DateTimeNullableFilter<"Inspection"> | Date | string | null
+    asIsFromInspectionId?: StringNullableFilter<"Inspection"> | string | null
+    isAsIs?: BoolFilter<"Inspection"> | boolean
     summary?: StringNullableFilter<"Inspection"> | string | null
     processingError?: StringNullableFilter<"Inspection"> | string | null
     sharedAt?: DateTimeNullableFilter<"Inspection"> | Date | string | null
@@ -89036,6 +89141,8 @@ export namespace Prisma {
     reportAgency?: XOR<AgencyNullableScalarRelationFilter, AgencyWhereInput> | null
     baseline?: XOR<InspectionNullableScalarRelationFilter, InspectionWhereInput> | null
     checkOut?: XOR<InspectionNullableScalarRelationFilter, InspectionWhereInput> | null
+    asIsFromInspection?: XOR<InspectionNullableScalarRelationFilter, InspectionWhereInput> | null
+    asIsCopies?: InspectionListRelationFilter
     rooms?: RoomListRelationFilter
     findings?: FindingListRelationFilter
     findingPhotoDrafts?: FindingPhotoDraftListRelationFilter
@@ -89066,6 +89173,8 @@ export namespace Prisma {
     reportAgentFrozen?: SortOrder
     conductedAt?: SortOrderInput | SortOrder
     baselineId?: SortOrderInput | SortOrder
+    asIsFromInspectionId?: SortOrderInput | SortOrder
+    isAsIs?: SortOrder
     summary?: SortOrderInput | SortOrder
     processingError?: SortOrderInput | SortOrder
     shareToken?: SortOrderInput | SortOrder
@@ -89102,6 +89211,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolWithAggregatesFilter<"Inspection"> | boolean
     conductedAt?: DateTimeNullableWithAggregatesFilter<"Inspection"> | Date | string | null
     baselineId?: StringNullableWithAggregatesFilter<"Inspection"> | string | null
+    asIsFromInspectionId?: StringNullableWithAggregatesFilter<"Inspection"> | string | null
+    isAsIs?: BoolWithAggregatesFilter<"Inspection"> | boolean
     summary?: StringNullableWithAggregatesFilter<"Inspection"> | string | null
     processingError?: StringNullableWithAggregatesFilter<"Inspection"> | string | null
     shareToken?: StringNullableWithAggregatesFilter<"Inspection"> | string | null
@@ -94824,6 +94935,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -94838,6 +94950,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -94868,6 +94982,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -94877,6 +94993,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -94902,6 +95019,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -94916,6 +95034,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -94946,6 +95066,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -94955,6 +95077,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -94985,6 +95108,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -95008,6 +95133,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -95036,6 +95162,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -100880,6 +101008,8 @@ export namespace Prisma {
     reportAgentFrozen?: SortOrder
     conductedAt?: SortOrder
     baselineId?: SortOrder
+    asIsFromInspectionId?: SortOrder
+    isAsIs?: SortOrder
     summary?: SortOrder
     processingError?: SortOrder
     shareToken?: SortOrder
@@ -100912,6 +101042,8 @@ export namespace Prisma {
     reportAgentFrozen?: SortOrder
     conductedAt?: SortOrder
     baselineId?: SortOrder
+    asIsFromInspectionId?: SortOrder
+    isAsIs?: SortOrder
     summary?: SortOrder
     processingError?: SortOrder
     shareToken?: SortOrder
@@ -100940,6 +101072,8 @@ export namespace Prisma {
     reportAgentFrozen?: SortOrder
     conductedAt?: SortOrder
     baselineId?: SortOrder
+    asIsFromInspectionId?: SortOrder
+    isAsIs?: SortOrder
     summary?: SortOrder
     processingError?: SortOrder
     shareToken?: SortOrder
@@ -107096,6 +107230,19 @@ export namespace Prisma {
     connect?: InspectionWhereUniqueInput
   }
 
+  export type InspectionCreateNestedOneWithoutAsIsCopiesInput = {
+    create?: XOR<InspectionCreateWithoutAsIsCopiesInput, InspectionUncheckedCreateWithoutAsIsCopiesInput>
+    connectOrCreate?: InspectionCreateOrConnectWithoutAsIsCopiesInput
+    connect?: InspectionWhereUniqueInput
+  }
+
+  export type InspectionCreateNestedManyWithoutAsIsFromInspectionInput = {
+    create?: XOR<InspectionCreateWithoutAsIsFromInspectionInput, InspectionUncheckedCreateWithoutAsIsFromInspectionInput> | InspectionCreateWithoutAsIsFromInspectionInput[] | InspectionUncheckedCreateWithoutAsIsFromInspectionInput[]
+    connectOrCreate?: InspectionCreateOrConnectWithoutAsIsFromInspectionInput | InspectionCreateOrConnectWithoutAsIsFromInspectionInput[]
+    createMany?: InspectionCreateManyAsIsFromInspectionInputEnvelope
+    connect?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+  }
+
   export type RoomCreateNestedManyWithoutInspectionInput = {
     create?: XOR<RoomCreateWithoutInspectionInput, RoomUncheckedCreateWithoutInspectionInput> | RoomCreateWithoutInspectionInput[] | RoomUncheckedCreateWithoutInspectionInput[]
     connectOrCreate?: RoomCreateOrConnectWithoutInspectionInput | RoomCreateOrConnectWithoutInspectionInput[]
@@ -107170,6 +107317,13 @@ export namespace Prisma {
     create?: XOR<InspectionCreateWithoutBaselineInput, InspectionUncheckedCreateWithoutBaselineInput>
     connectOrCreate?: InspectionCreateOrConnectWithoutBaselineInput
     connect?: InspectionWhereUniqueInput
+  }
+
+  export type InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput = {
+    create?: XOR<InspectionCreateWithoutAsIsFromInspectionInput, InspectionUncheckedCreateWithoutAsIsFromInspectionInput> | InspectionCreateWithoutAsIsFromInspectionInput[] | InspectionUncheckedCreateWithoutAsIsFromInspectionInput[]
+    connectOrCreate?: InspectionCreateOrConnectWithoutAsIsFromInspectionInput | InspectionCreateOrConnectWithoutAsIsFromInspectionInput[]
+    createMany?: InspectionCreateManyAsIsFromInspectionInputEnvelope
+    connect?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
   }
 
   export type RoomUncheckedCreateNestedManyWithoutInspectionInput = {
@@ -107310,6 +107464,30 @@ export namespace Prisma {
     delete?: InspectionWhereInput | boolean
     connect?: InspectionWhereUniqueInput
     update?: XOR<XOR<InspectionUpdateToOneWithWhereWithoutBaselineInput, InspectionUpdateWithoutBaselineInput>, InspectionUncheckedUpdateWithoutBaselineInput>
+  }
+
+  export type InspectionUpdateOneWithoutAsIsCopiesNestedInput = {
+    create?: XOR<InspectionCreateWithoutAsIsCopiesInput, InspectionUncheckedCreateWithoutAsIsCopiesInput>
+    connectOrCreate?: InspectionCreateOrConnectWithoutAsIsCopiesInput
+    upsert?: InspectionUpsertWithoutAsIsCopiesInput
+    disconnect?: InspectionWhereInput | boolean
+    delete?: InspectionWhereInput | boolean
+    connect?: InspectionWhereUniqueInput
+    update?: XOR<XOR<InspectionUpdateToOneWithWhereWithoutAsIsCopiesInput, InspectionUpdateWithoutAsIsCopiesInput>, InspectionUncheckedUpdateWithoutAsIsCopiesInput>
+  }
+
+  export type InspectionUpdateManyWithoutAsIsFromInspectionNestedInput = {
+    create?: XOR<InspectionCreateWithoutAsIsFromInspectionInput, InspectionUncheckedCreateWithoutAsIsFromInspectionInput> | InspectionCreateWithoutAsIsFromInspectionInput[] | InspectionUncheckedCreateWithoutAsIsFromInspectionInput[]
+    connectOrCreate?: InspectionCreateOrConnectWithoutAsIsFromInspectionInput | InspectionCreateOrConnectWithoutAsIsFromInspectionInput[]
+    upsert?: InspectionUpsertWithWhereUniqueWithoutAsIsFromInspectionInput | InspectionUpsertWithWhereUniqueWithoutAsIsFromInspectionInput[]
+    createMany?: InspectionCreateManyAsIsFromInspectionInputEnvelope
+    set?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+    disconnect?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+    delete?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+    connect?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+    update?: InspectionUpdateWithWhereUniqueWithoutAsIsFromInspectionInput | InspectionUpdateWithWhereUniqueWithoutAsIsFromInspectionInput[]
+    updateMany?: InspectionUpdateManyWithWhereWithoutAsIsFromInspectionInput | InspectionUpdateManyWithWhereWithoutAsIsFromInspectionInput[]
+    deleteMany?: InspectionScalarWhereInput | InspectionScalarWhereInput[]
   }
 
   export type RoomUpdateManyWithoutInspectionNestedInput = {
@@ -107460,6 +107638,20 @@ export namespace Prisma {
     delete?: InspectionWhereInput | boolean
     connect?: InspectionWhereUniqueInput
     update?: XOR<XOR<InspectionUpdateToOneWithWhereWithoutBaselineInput, InspectionUpdateWithoutBaselineInput>, InspectionUncheckedUpdateWithoutBaselineInput>
+  }
+
+  export type InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput = {
+    create?: XOR<InspectionCreateWithoutAsIsFromInspectionInput, InspectionUncheckedCreateWithoutAsIsFromInspectionInput> | InspectionCreateWithoutAsIsFromInspectionInput[] | InspectionUncheckedCreateWithoutAsIsFromInspectionInput[]
+    connectOrCreate?: InspectionCreateOrConnectWithoutAsIsFromInspectionInput | InspectionCreateOrConnectWithoutAsIsFromInspectionInput[]
+    upsert?: InspectionUpsertWithWhereUniqueWithoutAsIsFromInspectionInput | InspectionUpsertWithWhereUniqueWithoutAsIsFromInspectionInput[]
+    createMany?: InspectionCreateManyAsIsFromInspectionInputEnvelope
+    set?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+    disconnect?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+    delete?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+    connect?: InspectionWhereUniqueInput | InspectionWhereUniqueInput[]
+    update?: InspectionUpdateWithWhereUniqueWithoutAsIsFromInspectionInput | InspectionUpdateWithWhereUniqueWithoutAsIsFromInspectionInput[]
+    updateMany?: InspectionUpdateManyWithWhereWithoutAsIsFromInspectionInput | InspectionUpdateManyWithWhereWithoutAsIsFromInspectionInput[]
+    deleteMany?: InspectionScalarWhereInput | InspectionScalarWhereInput[]
   }
 
   export type RoomUncheckedUpdateManyWithoutInspectionNestedInput = {
@@ -112032,6 +112224,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -112045,6 +112238,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -112074,6 +112269,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -112083,6 +112280,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -112118,6 +112316,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -112131,6 +112330,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -112160,6 +112361,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -112169,6 +112372,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -113547,6 +113751,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFilter<"Inspection"> | boolean
     conductedAt?: DateTimeNullableFilter<"Inspection"> | Date | string | null
     baselineId?: StringNullableFilter<"Inspection"> | string | null
+    asIsFromInspectionId?: StringNullableFilter<"Inspection"> | string | null
+    isAsIs?: BoolFilter<"Inspection"> | boolean
     summary?: StringNullableFilter<"Inspection"> | string | null
     processingError?: StringNullableFilter<"Inspection"> | string | null
     shareToken?: StringNullableFilter<"Inspection"> | string | null
@@ -115169,6 +115375,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -115182,6 +115389,8 @@ export namespace Prisma {
     reportAgent?: StakeholderCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -115211,6 +115420,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -115220,6 +115431,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -118908,6 +119120,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -118921,6 +119134,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -118950,6 +119165,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -118959,6 +119176,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -120911,6 +121129,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -120924,6 +121143,8 @@ export namespace Prisma {
     reportAgent?: StakeholderCreateNestedOneWithoutReportInspectionsInput
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -120954,6 +121175,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -120962,6 +121185,7 @@ export namespace Prisma {
     aiConsentById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -120992,6 +121216,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -121005,6 +121230,8 @@ export namespace Prisma {
     reportAgent?: StakeholderCreateNestedOneWithoutReportInspectionsInput
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -121034,6 +121261,96 @@ export namespace Prisma {
     reportAgencyId?: string | null
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
+    summary?: string | null
+    processingError?: string | null
+    shareToken?: string | null
+    sharedAt?: Date | string | null
+    aiConsentAt?: Date | string | null
+    aiConsentById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
+    rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
+    findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutInspectionInput
+    assessments?: AssessmentVersionUncheckedCreateNestedManyWithoutInspectionInput
+    issuedReportFiles?: IssuedReportFileUncheckedCreateNestedManyWithoutInspectionInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutInspectionInput
+    addenda?: ReportAddendumUncheckedCreateNestedManyWithoutInspectionInput
+    accessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutInspectionInput
+    moveInDefectCases?: MaintenanceCaseUncheckedCreateNestedManyWithoutMoveInDefectInspectionInput
+  }
+
+  export type InspectionCreateOrConnectWithoutBaselineInput = {
+    where: InspectionWhereUniqueInput
+    create: XOR<InspectionCreateWithoutBaselineInput, InspectionUncheckedCreateWithoutBaselineInput>
+  }
+
+  export type InspectionCreateWithoutAsIsCopiesInput = {
+    standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
+    moveOutRequestHash?: string | null
+    id?: string
+    clientId?: string | null
+    kind: $Enums.InspectionKind
+    status?: $Enums.InspectionStatus
+    fullyFurnished?: boolean
+    furnishingLevel?: $Enums.FurnishingLevel
+    reportAgentFrozen?: boolean
+    conductedAt?: Date | string | null
+    isAsIs?: boolean
+    summary?: string | null
+    processingError?: string | null
+    shareToken?: string | null
+    sharedAt?: Date | string | null
+    aiConsentAt?: Date | string | null
+    aiConsentById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy: TenancyCreateNestedOneWithoutInspectionsInput
+    conductedBy?: StakeholderCreateNestedOneWithoutInspectionsRunInput
+    reportAgent?: StakeholderCreateNestedOneWithoutReportInspectionsInput
+    reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
+    baseline?: InspectionCreateNestedOneWithoutCheckOutInput
+    checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    rooms?: RoomCreateNestedManyWithoutInspectionInput
+    findings?: FindingCreateNestedManyWithoutInspectionInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
+    signatures?: SignatureCreateNestedManyWithoutInspectionInput
+    assessments?: AssessmentVersionCreateNestedManyWithoutInspectionInput
+    issuedReportFiles?: IssuedReportFileCreateNestedManyWithoutInspectionInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutInspectionInput
+    addenda?: ReportAddendumCreateNestedManyWithoutInspectionInput
+    accessGrants?: InspectionAccessGrantCreateNestedManyWithoutInspectionInput
+    moveInDefectCases?: MaintenanceCaseCreateNestedManyWithoutMoveInDefectInspectionInput
+  }
+
+  export type InspectionUncheckedCreateWithoutAsIsCopiesInput = {
+    standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
+    moveOutRequestHash?: string | null
+    id?: string
+    clientId?: string | null
+    tenancyId: string
+    kind: $Enums.InspectionKind
+    status?: $Enums.InspectionStatus
+    fullyFurnished?: boolean
+    furnishingLevel?: $Enums.FurnishingLevel
+    conductedById?: string | null
+    reportAgentId?: string | null
+    reportAgencyId?: string | null
+    reportAgentFrozen?: boolean
+    conductedAt?: Date | string | null
+    baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -121055,9 +121372,101 @@ export namespace Prisma {
     moveInDefectCases?: MaintenanceCaseUncheckedCreateNestedManyWithoutMoveInDefectInspectionInput
   }
 
-  export type InspectionCreateOrConnectWithoutBaselineInput = {
+  export type InspectionCreateOrConnectWithoutAsIsCopiesInput = {
     where: InspectionWhereUniqueInput
-    create: XOR<InspectionCreateWithoutBaselineInput, InspectionUncheckedCreateWithoutBaselineInput>
+    create: XOR<InspectionCreateWithoutAsIsCopiesInput, InspectionUncheckedCreateWithoutAsIsCopiesInput>
+  }
+
+  export type InspectionCreateWithoutAsIsFromInspectionInput = {
+    standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
+    moveOutRequestHash?: string | null
+    id?: string
+    clientId?: string | null
+    kind: $Enums.InspectionKind
+    status?: $Enums.InspectionStatus
+    fullyFurnished?: boolean
+    furnishingLevel?: $Enums.FurnishingLevel
+    reportAgentFrozen?: boolean
+    conductedAt?: Date | string | null
+    isAsIs?: boolean
+    summary?: string | null
+    processingError?: string | null
+    shareToken?: string | null
+    sharedAt?: Date | string | null
+    aiConsentAt?: Date | string | null
+    aiConsentById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy: TenancyCreateNestedOneWithoutInspectionsInput
+    conductedBy?: StakeholderCreateNestedOneWithoutInspectionsRunInput
+    reportAgent?: StakeholderCreateNestedOneWithoutReportInspectionsInput
+    reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
+    baseline?: InspectionCreateNestedOneWithoutCheckOutInput
+    checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
+    rooms?: RoomCreateNestedManyWithoutInspectionInput
+    findings?: FindingCreateNestedManyWithoutInspectionInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
+    signatures?: SignatureCreateNestedManyWithoutInspectionInput
+    assessments?: AssessmentVersionCreateNestedManyWithoutInspectionInput
+    issuedReportFiles?: IssuedReportFileCreateNestedManyWithoutInspectionInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutInspectionInput
+    addenda?: ReportAddendumCreateNestedManyWithoutInspectionInput
+    accessGrants?: InspectionAccessGrantCreateNestedManyWithoutInspectionInput
+    moveInDefectCases?: MaintenanceCaseCreateNestedManyWithoutMoveInDefectInspectionInput
+  }
+
+  export type InspectionUncheckedCreateWithoutAsIsFromInspectionInput = {
+    standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
+    moveOutRequestHash?: string | null
+    id?: string
+    clientId?: string | null
+    tenancyId: string
+    kind: $Enums.InspectionKind
+    status?: $Enums.InspectionStatus
+    fullyFurnished?: boolean
+    furnishingLevel?: $Enums.FurnishingLevel
+    conductedById?: string | null
+    reportAgentId?: string | null
+    reportAgencyId?: string | null
+    reportAgentFrozen?: boolean
+    conductedAt?: Date | string | null
+    baselineId?: string | null
+    isAsIs?: boolean
+    summary?: string | null
+    processingError?: string | null
+    shareToken?: string | null
+    sharedAt?: Date | string | null
+    aiConsentAt?: Date | string | null
+    aiConsentById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
+    rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
+    findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutInspectionInput
+    assessments?: AssessmentVersionUncheckedCreateNestedManyWithoutInspectionInput
+    issuedReportFiles?: IssuedReportFileUncheckedCreateNestedManyWithoutInspectionInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutInspectionInput
+    addenda?: ReportAddendumUncheckedCreateNestedManyWithoutInspectionInput
+    accessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutInspectionInput
+    moveInDefectCases?: MaintenanceCaseUncheckedCreateNestedManyWithoutMoveInDefectInspectionInput
+  }
+
+  export type InspectionCreateOrConnectWithoutAsIsFromInspectionInput = {
+    where: InspectionWhereUniqueInput
+    create: XOR<InspectionCreateWithoutAsIsFromInspectionInput, InspectionUncheckedCreateWithoutAsIsFromInspectionInput>
+  }
+
+  export type InspectionCreateManyAsIsFromInspectionInputEnvelope = {
+    data: InspectionCreateManyAsIsFromInspectionInput | InspectionCreateManyAsIsFromInspectionInput[]
+    skipDuplicates?: boolean
   }
 
   export type RoomCreateWithoutInspectionInput = {
@@ -121800,6 +122209,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121813,6 +122223,8 @@ export namespace Prisma {
     reportAgent?: StakeholderUpdateOneWithoutReportInspectionsNestedInput
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -121843,6 +122255,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121851,6 +122265,7 @@ export namespace Prisma {
     aiConsentById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -121887,6 +122302,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121900,6 +122316,8 @@ export namespace Prisma {
     reportAgent?: StakeholderUpdateOneWithoutReportInspectionsNestedInput
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -121929,6 +122347,102 @@ export namespace Prisma {
     reportAgencyId?: NullableStringFieldUpdateOperationsInput | string | null
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    processingError?: NullableStringFieldUpdateOperationsInput | string | null
+    shareToken?: NullableStringFieldUpdateOperationsInput | string | null
+    sharedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
+    rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
+    findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutInspectionNestedInput
+    assessments?: AssessmentVersionUncheckedUpdateManyWithoutInspectionNestedInput
+    issuedReportFiles?: IssuedReportFileUncheckedUpdateManyWithoutInspectionNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutInspectionNestedInput
+    addenda?: ReportAddendumUncheckedUpdateManyWithoutInspectionNestedInput
+    accessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutInspectionNestedInput
+    moveInDefectCases?: MaintenanceCaseUncheckedUpdateManyWithoutMoveInDefectInspectionNestedInput
+  }
+
+  export type InspectionUpsertWithoutAsIsCopiesInput = {
+    update: XOR<InspectionUpdateWithoutAsIsCopiesInput, InspectionUncheckedUpdateWithoutAsIsCopiesInput>
+    create: XOR<InspectionCreateWithoutAsIsCopiesInput, InspectionUncheckedCreateWithoutAsIsCopiesInput>
+    where?: InspectionWhereInput
+  }
+
+  export type InspectionUpdateToOneWithWhereWithoutAsIsCopiesInput = {
+    where?: InspectionWhereInput
+    data: XOR<InspectionUpdateWithoutAsIsCopiesInput, InspectionUncheckedUpdateWithoutAsIsCopiesInput>
+  }
+
+  export type InspectionUpdateWithoutAsIsCopiesInput = {
+    standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
+    moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: EnumInspectionKindFieldUpdateOperationsInput | $Enums.InspectionKind
+    status?: EnumInspectionStatusFieldUpdateOperationsInput | $Enums.InspectionStatus
+    fullyFurnished?: BoolFieldUpdateOperationsInput | boolean
+    furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
+    reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
+    conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    processingError?: NullableStringFieldUpdateOperationsInput | string | null
+    shareToken?: NullableStringFieldUpdateOperationsInput | string | null
+    sharedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneRequiredWithoutInspectionsNestedInput
+    conductedBy?: StakeholderUpdateOneWithoutInspectionsRunNestedInput
+    reportAgent?: StakeholderUpdateOneWithoutReportInspectionsNestedInput
+    reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
+    baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
+    checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    rooms?: RoomUpdateManyWithoutInspectionNestedInput
+    findings?: FindingUpdateManyWithoutInspectionNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
+    signatures?: SignatureUpdateManyWithoutInspectionNestedInput
+    assessments?: AssessmentVersionUpdateManyWithoutInspectionNestedInput
+    issuedReportFiles?: IssuedReportFileUpdateManyWithoutInspectionNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutInspectionNestedInput
+    addenda?: ReportAddendumUpdateManyWithoutInspectionNestedInput
+    accessGrants?: InspectionAccessGrantUpdateManyWithoutInspectionNestedInput
+    moveInDefectCases?: MaintenanceCaseUpdateManyWithoutMoveInDefectInspectionNestedInput
+  }
+
+  export type InspectionUncheckedUpdateWithoutAsIsCopiesInput = {
+    standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
+    moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumInspectionKindFieldUpdateOperationsInput | $Enums.InspectionKind
+    status?: EnumInspectionStatusFieldUpdateOperationsInput | $Enums.InspectionStatus
+    fullyFurnished?: BoolFieldUpdateOperationsInput | boolean
+    furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
+    conductedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
+    conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121948,6 +122462,22 @@ export namespace Prisma {
     addenda?: ReportAddendumUncheckedUpdateManyWithoutInspectionNestedInput
     accessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutInspectionNestedInput
     moveInDefectCases?: MaintenanceCaseUncheckedUpdateManyWithoutMoveInDefectInspectionNestedInput
+  }
+
+  export type InspectionUpsertWithWhereUniqueWithoutAsIsFromInspectionInput = {
+    where: InspectionWhereUniqueInput
+    update: XOR<InspectionUpdateWithoutAsIsFromInspectionInput, InspectionUncheckedUpdateWithoutAsIsFromInspectionInput>
+    create: XOR<InspectionCreateWithoutAsIsFromInspectionInput, InspectionUncheckedCreateWithoutAsIsFromInspectionInput>
+  }
+
+  export type InspectionUpdateWithWhereUniqueWithoutAsIsFromInspectionInput = {
+    where: InspectionWhereUniqueInput
+    data: XOR<InspectionUpdateWithoutAsIsFromInspectionInput, InspectionUncheckedUpdateWithoutAsIsFromInspectionInput>
+  }
+
+  export type InspectionUpdateManyWithWhereWithoutAsIsFromInspectionInput = {
+    where: InspectionScalarWhereInput
+    data: XOR<InspectionUpdateManyMutationInput, InspectionUncheckedUpdateManyWithoutAsIsFromInspectionInput>
   }
 
   export type RoomUpsertWithWhereUniqueWithoutInspectionInput = {
@@ -122185,6 +122715,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -122199,6 +122730,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -122228,6 +122761,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -122237,6 +122772,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -122386,6 +122922,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -122400,6 +122937,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -122429,6 +122968,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -122438,6 +122979,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -122799,6 +123341,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -122813,6 +123356,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
     signatures?: SignatureCreateNestedManyWithoutInspectionInput
@@ -122842,6 +123387,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -122851,6 +123398,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
     signatures?: SignatureUncheckedCreateNestedManyWithoutInspectionInput
@@ -122993,6 +123541,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123007,6 +123556,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
     signatures?: SignatureUpdateManyWithoutInspectionNestedInput
@@ -123036,6 +123587,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123045,6 +123598,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
     signatures?: SignatureUncheckedUpdateManyWithoutInspectionNestedInput
@@ -124494,6 +125048,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -124508,6 +125063,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -124537,6 +125094,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -124546,6 +125105,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -124971,6 +125531,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -124985,6 +125546,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -125014,6 +125577,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -125023,6 +125588,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -128689,6 +129255,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -128703,6 +129270,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
     signatures?: SignatureCreateNestedManyWithoutInspectionInput
@@ -128732,6 +129301,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -128741,6 +129312,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
     signatures?: SignatureUncheckedCreateNestedManyWithoutInspectionInput
@@ -129010,6 +129582,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129024,6 +129597,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
     signatures?: SignatureUpdateManyWithoutInspectionNestedInput
@@ -129053,6 +129628,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129062,6 +129639,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
     signatures?: SignatureUncheckedUpdateManyWithoutInspectionNestedInput
@@ -129312,6 +129890,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -129326,6 +129905,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     signatures?: SignatureCreateNestedManyWithoutInspectionInput
@@ -129355,6 +129936,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -129364,6 +129947,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     signatures?: SignatureUncheckedCreateNestedManyWithoutInspectionInput
@@ -129594,6 +130178,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129608,6 +130193,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     signatures?: SignatureUpdateManyWithoutInspectionNestedInput
@@ -129637,6 +130224,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129646,6 +130235,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     signatures?: SignatureUncheckedUpdateManyWithoutInspectionNestedInput
@@ -129996,6 +130586,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -130010,6 +130601,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -130039,6 +130632,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -130048,6 +130643,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -130197,6 +130793,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130211,6 +130808,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -130240,6 +130839,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130249,6 +130850,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -130388,6 +130990,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -130402,6 +131005,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -130431,6 +131036,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -130440,6 +131047,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -130589,6 +131197,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130603,6 +131212,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -130632,6 +131243,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130641,6 +131254,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -130780,6 +131394,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -130794,6 +131409,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -130823,6 +131440,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -130832,6 +131451,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -130904,6 +131524,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130918,6 +131539,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -130947,6 +131570,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130956,6 +131581,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -130996,6 +131622,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -131010,6 +131637,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -131039,6 +131668,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -131048,6 +131679,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -131548,6 +132180,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131562,6 +132195,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -131591,6 +132226,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131600,6 +132237,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -133639,6 +134277,7 @@ export namespace Prisma {
     furnishingLevel?: $Enums.FurnishingLevel
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -133653,6 +134292,8 @@ export namespace Prisma {
     reportAgency?: AgencyCreateNestedOneWithoutReportInspectionsInput
     baseline?: InspectionCreateNestedOneWithoutCheckOutInput
     checkOut?: InspectionCreateNestedOneWithoutBaselineInput
+    asIsFromInspection?: InspectionCreateNestedOneWithoutAsIsCopiesInput
+    asIsCopies?: InspectionCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomCreateNestedManyWithoutInspectionInput
     findings?: FindingCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutInspectionInput
@@ -133682,6 +134323,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -133691,6 +134334,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     checkOut?: InspectionUncheckedCreateNestedOneWithoutBaselineInput
+    asIsCopies?: InspectionUncheckedCreateNestedManyWithoutAsIsFromInspectionInput
     rooms?: RoomUncheckedCreateNestedManyWithoutInspectionInput
     findings?: FindingUncheckedCreateNestedManyWithoutInspectionInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutInspectionInput
@@ -133731,6 +134375,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -133745,6 +134390,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -133774,6 +134421,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -133783,6 +134432,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -136031,6 +136681,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -136058,6 +136710,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -136768,6 +137422,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136781,6 +137436,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -136810,6 +137467,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136819,6 +137478,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -136848,6 +137508,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136871,6 +137533,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136884,6 +137547,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -136913,6 +137578,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136922,6 +137589,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -136951,6 +137619,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -138281,6 +138951,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -138475,6 +139147,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -138488,6 +139161,8 @@ export namespace Prisma {
     reportAgent?: StakeholderUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -138517,6 +139192,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -138526,6 +139203,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -138555,6 +139233,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139269,6 +139949,8 @@ export namespace Prisma {
     reportAgentFrozen?: boolean
     conductedAt?: Date | string | null
     baselineId?: string | null
+    asIsFromInspectionId?: string | null
+    isAsIs?: boolean
     summary?: string | null
     processingError?: string | null
     shareToken?: string | null
@@ -139363,6 +140045,7 @@ export namespace Prisma {
     furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139376,6 +140059,8 @@ export namespace Prisma {
     reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
     baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
     checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsFromInspection?: InspectionUpdateOneWithoutAsIsCopiesNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUpdateManyWithoutInspectionNestedInput
     findings?: FindingUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
@@ -139405,6 +140090,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139414,6 +140101,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
     rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
     findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
@@ -139443,6 +140131,8 @@ export namespace Prisma {
     reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
     conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    asIsFromInspectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     processingError?: NullableStringFieldUpdateOperationsInput | string | null
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139694,6 +140384,35 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type InspectionCreateManyAsIsFromInspectionInput = {
+    standaloneMoveOut?: boolean
+    signingRound?: number
+    signingClosedByAgent?: boolean
+    moveOutRequestHash?: string | null
+    id?: string
+    clientId?: string | null
+    tenancyId: string
+    kind: $Enums.InspectionKind
+    status?: $Enums.InspectionStatus
+    fullyFurnished?: boolean
+    furnishingLevel?: $Enums.FurnishingLevel
+    conductedById?: string | null
+    reportAgentId?: string | null
+    reportAgencyId?: string | null
+    reportAgentFrozen?: boolean
+    conductedAt?: Date | string | null
+    baselineId?: string | null
+    isAsIs?: boolean
+    summary?: string | null
+    processingError?: string | null
+    shareToken?: string | null
+    sharedAt?: Date | string | null
+    aiConsentAt?: Date | string | null
+    aiConsentById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type RoomCreateManyInspectionInput = {
     expectedWalkthroughPhotos?: RoomCreateexpectedWalkthroughPhotosInput | string[]
     acceptsQueuedVideo?: boolean
@@ -139816,6 +140535,117 @@ export namespace Prisma {
     wasPresentAtMoveIn?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type InspectionUpdateWithoutAsIsFromInspectionInput = {
+    standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
+    moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: EnumInspectionKindFieldUpdateOperationsInput | $Enums.InspectionKind
+    status?: EnumInspectionStatusFieldUpdateOperationsInput | $Enums.InspectionStatus
+    fullyFurnished?: BoolFieldUpdateOperationsInput | boolean
+    furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
+    reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
+    conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    processingError?: NullableStringFieldUpdateOperationsInput | string | null
+    shareToken?: NullableStringFieldUpdateOperationsInput | string | null
+    sharedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneRequiredWithoutInspectionsNestedInput
+    conductedBy?: StakeholderUpdateOneWithoutInspectionsRunNestedInput
+    reportAgent?: StakeholderUpdateOneWithoutReportInspectionsNestedInput
+    reportAgency?: AgencyUpdateOneWithoutReportInspectionsNestedInput
+    baseline?: InspectionUpdateOneWithoutCheckOutNestedInput
+    checkOut?: InspectionUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUpdateManyWithoutAsIsFromInspectionNestedInput
+    rooms?: RoomUpdateManyWithoutInspectionNestedInput
+    findings?: FindingUpdateManyWithoutInspectionNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutInspectionNestedInput
+    signatures?: SignatureUpdateManyWithoutInspectionNestedInput
+    assessments?: AssessmentVersionUpdateManyWithoutInspectionNestedInput
+    issuedReportFiles?: IssuedReportFileUpdateManyWithoutInspectionNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutInspectionNestedInput
+    addenda?: ReportAddendumUpdateManyWithoutInspectionNestedInput
+    accessGrants?: InspectionAccessGrantUpdateManyWithoutInspectionNestedInput
+    moveInDefectCases?: MaintenanceCaseUpdateManyWithoutMoveInDefectInspectionNestedInput
+  }
+
+  export type InspectionUncheckedUpdateWithoutAsIsFromInspectionInput = {
+    standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
+    moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumInspectionKindFieldUpdateOperationsInput | $Enums.InspectionKind
+    status?: EnumInspectionStatusFieldUpdateOperationsInput | $Enums.InspectionStatus
+    fullyFurnished?: BoolFieldUpdateOperationsInput | boolean
+    furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
+    conductedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
+    conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    processingError?: NullableStringFieldUpdateOperationsInput | string | null
+    shareToken?: NullableStringFieldUpdateOperationsInput | string | null
+    sharedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    checkOut?: InspectionUncheckedUpdateOneWithoutBaselineNestedInput
+    asIsCopies?: InspectionUncheckedUpdateManyWithoutAsIsFromInspectionNestedInput
+    rooms?: RoomUncheckedUpdateManyWithoutInspectionNestedInput
+    findings?: FindingUncheckedUpdateManyWithoutInspectionNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutInspectionNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutInspectionNestedInput
+    assessments?: AssessmentVersionUncheckedUpdateManyWithoutInspectionNestedInput
+    issuedReportFiles?: IssuedReportFileUncheckedUpdateManyWithoutInspectionNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutInspectionNestedInput
+    addenda?: ReportAddendumUncheckedUpdateManyWithoutInspectionNestedInput
+    accessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutInspectionNestedInput
+    moveInDefectCases?: MaintenanceCaseUncheckedUpdateManyWithoutMoveInDefectInspectionNestedInput
+  }
+
+  export type InspectionUncheckedUpdateManyWithoutAsIsFromInspectionInput = {
+    standaloneMoveOut?: BoolFieldUpdateOperationsInput | boolean
+    signingRound?: IntFieldUpdateOperationsInput | number
+    signingClosedByAgent?: BoolFieldUpdateOperationsInput | boolean
+    moveOutRequestHash?: NullableStringFieldUpdateOperationsInput | string | null
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumInspectionKindFieldUpdateOperationsInput | $Enums.InspectionKind
+    status?: EnumInspectionStatusFieldUpdateOperationsInput | $Enums.InspectionStatus
+    fullyFurnished?: BoolFieldUpdateOperationsInput | boolean
+    furnishingLevel?: EnumFurnishingLevelFieldUpdateOperationsInput | $Enums.FurnishingLevel
+    conductedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportAgentFrozen?: BoolFieldUpdateOperationsInput | boolean
+    conductedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    baselineId?: NullableStringFieldUpdateOperationsInput | string | null
+    isAsIs?: BoolFieldUpdateOperationsInput | boolean
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    processingError?: NullableStringFieldUpdateOperationsInput | string | null
+    shareToken?: NullableStringFieldUpdateOperationsInput | string | null
+    sharedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aiConsentById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type RoomUpdateWithoutInspectionInput = {
