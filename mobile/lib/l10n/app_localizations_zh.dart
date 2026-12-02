@@ -5204,4 +5204,134 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get checkOutUpdateDetail => '可以为报告补充备注或照片。每次更新都会显示记录人和时间，无需签名。';
+
+  @override
+  String get propertyTypeGcb => '优质洋房 (GCB)';
+
+  @override
+  String get propertyTypeGcbDetail => '带庭院的大型独立洋房';
+
+  @override
+  String get guessedFromAddress => '根据地址推测 · 点此更改';
+
+  @override
+  String guessedFromAddressReason(String reason) {
+    return '根据地址推测 ($reason) · 点此更改';
+  }
+
+  @override
+  String get landedHouse => '有地住宅';
+
+  @override
+  String get gcbShort => '优质洋房';
+
+  @override
+  String get walkthroughLevels => '楼层';
+
+  @override
+  String get walkthroughLevelsHint => '选择需要巡检的楼层';
+
+  @override
+  String get walkthroughSpaces => '空间';
+
+  @override
+  String get walkthroughHdbPrefilled => '已根据组屋座号预填房间';
+
+  @override
+  String get walkthroughGuide => '房间巡检指引';
+
+  @override
+  String walkthroughStepOf(int step) {
+    return '第 $step 步，共 4 步';
+  }
+
+  @override
+  String get walkthroughHide => '隐藏指引';
+
+  @override
+  String get walkthroughShow => '显示巡检指引';
+
+  @override
+  String get walkthroughStep1Title => '确认房间名称';
+
+  @override
+  String get walkthroughStep1Body => '拍照前先确认名称与当前空间一致。';
+
+  @override
+  String get walkthroughConfirmRoom => '确认房间';
+
+  @override
+  String get walkthroughStep2Title => '先拍 2 至 4 张全景照';
+
+  @override
+  String get walkthroughStep2Body => '从角落先拍下整个房间，方便后续对照。';
+
+  @override
+  String walkthroughWideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已拍 $count 张全景照',
+      one: '已拍 1 张全景照',
+      zero: '尚未拍摄全景照',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkthroughTakeWideShots => '拍摄全景照';
+
+  @override
+  String get walkthroughSkipToItems => '跳到项目清单';
+
+  @override
+  String get walkthroughStep3Title => '按顺序检查项目';
+
+  @override
+  String get walkthroughStep3Body => '依次检查墙地顶面、固定设施、电器与家具。';
+
+  @override
+  String walkthroughItemsProgress(int checked, int total) {
+    return '已检查 $checked/$total 项';
+  }
+
+  @override
+  String get walkthroughChecked => '已检查';
+
+  @override
+  String get walkthroughCloseUp => '拍特写与详情';
+
+  @override
+  String get walkthroughNextItem => '下一项';
+
+  @override
+  String get walkthroughStep4Title => '复核并前往下一间';
+
+  @override
+  String get walkthroughStep4Body => '对照照片核对记录后，直接进入下一个房间。';
+
+  @override
+  String walkthroughReviewAndNext(String room) {
+    return '复核并打开 $room';
+  }
+
+  @override
+  String walkthroughNextRoom(String room) {
+    return '下一间：$room';
+  }
+
+  @override
+  String get walkthroughAllRoomsDone => '这是最后一个待复核的房间。';
+
+  @override
+  String get walkthroughMatchCheckInAngle => '对照入住角度拍摄';
+
+  @override
+  String get walkthroughMatchCheckInBody => '站在与入住全景照相同的位置拍摄，变化一目了然。';
+
+  @override
+  String get walkthroughSameAsCheckIn => '与入住时相同';
+
+  @override
+  String get walkthroughRecordChange => '记录变化并拍特写';
 }

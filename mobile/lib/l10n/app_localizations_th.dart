@@ -5451,4 +5451,139 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'เพิ่มบันทึกหรือรูปภาพในรายงานได้ โดยแต่ละบันทึกจะแสดงผู้เพิ่มและเวลา ไม่จำเป็นต้องลงนาม';
+
+  @override
+  String get propertyTypeGcb => 'บ้านเดี่ยวระดับพรีเมียม (GCB)';
+
+  @override
+  String get propertyTypeGcbDetail => 'บ้านเดี่ยวขนาดใหญ่พร้อมพื้นที่รอบบ้าน';
+
+  @override
+  String get guessedFromAddress => 'คาดเดาจากที่อยู่ · แตะเพื่อเปลี่ยน';
+
+  @override
+  String guessedFromAddressReason(String reason) {
+    return 'คาดเดาจากที่อยู่ ($reason) · แตะเพื่อเปลี่ยน';
+  }
+
+  @override
+  String get landedHouse => 'บ้านแนวราบ';
+
+  @override
+  String get gcbShort => 'GCB';
+
+  @override
+  String get walkthroughLevels => 'ชั้น';
+
+  @override
+  String get walkthroughLevelsHint => 'เลือกชั้นที่ต้องการตรวจ';
+
+  @override
+  String get walkthroughSpaces => 'พื้นที่';
+
+  @override
+  String get walkthroughHdbPrefilled => 'เติมจำนวนห้องจากข้อมูลอาคาร HDB แล้ว';
+
+  @override
+  String get walkthroughGuide => 'ขั้นตอนตรวจห้อง';
+
+  @override
+  String walkthroughStepOf(int step) {
+    return 'ขั้นตอนที่ $step จาก 4';
+  }
+
+  @override
+  String get walkthroughHide => 'ซ่อนคำแนะนำ';
+
+  @override
+  String get walkthroughShow => 'แสดงคำแนะนำการตรวจ';
+
+  @override
+  String get walkthroughStep1Title => 'ยืนยันชื่อห้อง';
+
+  @override
+  String get walkthroughStep1Body =>
+      'ตรวจสอบให้ชื่อตรงกับห้องนี้ก่อนเริ่มถ่ายรูป';
+
+  @override
+  String get walkthroughConfirmRoom => 'ยืนยันชื่อห้อง';
+
+  @override
+  String get walkthroughStep2Title => 'ถ่ายภาพมุมกว้าง 2 ถึง 4 รูป';
+
+  @override
+  String get walkthroughStep2Body =>
+      'ถ่ายภาพรวมห้องจากมุมต่างๆ ก่อนเพื่อให้เห็นบริบททั้งหมด';
+
+  @override
+  String walkthroughWideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ถ่ายภาพมุมกว้างแล้ว $count รูป',
+      one: 'ถ่ายภาพมุมกว้างแล้ว 1 รูป',
+      zero: 'ยังไม่มีภาพมุมกว้าง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkthroughTakeWideShots => 'ถ่ายภาพมุมกว้าง';
+
+  @override
+  String get walkthroughSkipToItems => 'ข้ามไปที่รายการ';
+
+  @override
+  String get walkthroughStep3Title => 'ตรวจรายการตามลำดับ';
+
+  @override
+  String get walkthroughStep3Body =>
+      'ไล่ตรวจพื้นผิว อุปกรณ์ติดตั้ง เครื่องใช้ไฟฟ้า และเฟอร์นิเจอร์ทีละรายการ';
+
+  @override
+  String walkthroughItemsProgress(int checked, int total) {
+    return 'ตรวจแล้ว $checked จาก $total รายการ';
+  }
+
+  @override
+  String get walkthroughChecked => 'ตรวจแล้ว';
+
+  @override
+  String get walkthroughCloseUp => 'ถ่ายใกล้และรายละเอียด';
+
+  @override
+  String get walkthroughNextItem => 'รายการถัดไป';
+
+  @override
+  String get walkthroughStep4Title => 'ตรวจทานและไปห้องถัดไป';
+
+  @override
+  String get walkthroughStep4Body =>
+      'ตรวจทานรายการเทียบกับรูปภาพ แล้วไปห้องถัดไปได้เลย';
+
+  @override
+  String walkthroughReviewAndNext(String room) {
+    return 'ตรวจทานแล้วเปิด $room';
+  }
+
+  @override
+  String walkthroughNextRoom(String room) {
+    return 'ถัดไป: $room';
+  }
+
+  @override
+  String get walkthroughAllRoomsDone => 'นี่คือห้องสุดท้ายที่ต้องตรวจทาน';
+
+  @override
+  String get walkthroughMatchCheckInAngle => 'ถ่ายให้ตรงมุมตอนย้ายเข้า';
+
+  @override
+  String get walkthroughMatchCheckInBody =>
+      'ยืนในมุมเดียวกับรูปมุมกว้างตอนย้ายเข้าเพื่อให้เทียบความเปลี่ยนแปลงได้ง่าย';
+
+  @override
+  String get walkthroughSameAsCheckIn => 'เหมือนตอนย้ายเข้า';
+
+  @override
+  String get walkthroughRecordChange => 'บันทึกความเปลี่ยนแปลง + ถ่ายใกล้';
 }

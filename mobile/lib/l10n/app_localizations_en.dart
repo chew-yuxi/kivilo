@@ -5701,4 +5701,140 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.';
+
+  @override
+  String get propertyTypeGcb => 'Good Class Bungalow (GCB)';
+
+  @override
+  String get propertyTypeGcbDetail => 'Large detached bungalow with grounds';
+
+  @override
+  String get guessedFromAddress => 'Guessed from address · tap to change';
+
+  @override
+  String guessedFromAddressReason(String reason) {
+    return 'Guessed from address ($reason) · tap to change';
+  }
+
+  @override
+  String get landedHouse => 'Landed house';
+
+  @override
+  String get gcbShort => 'GCB';
+
+  @override
+  String get walkthroughLevels => 'Levels';
+
+  @override
+  String get walkthroughLevelsHint => 'Choose the floors to walk through';
+
+  @override
+  String get walkthroughSpaces => 'Spaces';
+
+  @override
+  String get walkthroughHdbPrefilled =>
+      'Rooms pre-filled from HDB block details';
+
+  @override
+  String get walkthroughGuide => 'Room walkthrough';
+
+  @override
+  String walkthroughStepOf(int step) {
+    return 'Step $step of 4';
+  }
+
+  @override
+  String get walkthroughHide => 'Hide guide';
+
+  @override
+  String get walkthroughShow => 'Show walkthrough guide';
+
+  @override
+  String get walkthroughStep1Title => 'Confirm room name';
+
+  @override
+  String get walkthroughStep1Body =>
+      'Check the name matches this space before shooting.';
+
+  @override
+  String get walkthroughConfirmRoom => 'Confirm room';
+
+  @override
+  String get walkthroughStep2Title => 'Take 2 to 4 wide shots';
+
+  @override
+  String get walkthroughStep2Body =>
+      'Capture the whole room from corners first so everything has context.';
+
+  @override
+  String walkthroughWideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wide shots taken',
+      one: '1 wide shot taken',
+      zero: 'No wide shots yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkthroughTakeWideShots => 'Take wide shots';
+
+  @override
+  String get walkthroughSkipToItems => 'Skip to items';
+
+  @override
+  String get walkthroughStep3Title => 'Check items in order';
+
+  @override
+  String get walkthroughStep3Body =>
+      'Walk through surfaces, fixtures, appliances and furniture one by one.';
+
+  @override
+  String walkthroughItemsProgress(int checked, int total) {
+    return '$checked of $total checked';
+  }
+
+  @override
+  String get walkthroughChecked => 'Checked';
+
+  @override
+  String get walkthroughCloseUp => 'Close-up and details';
+
+  @override
+  String get walkthroughNextItem => 'Next item';
+
+  @override
+  String get walkthroughStep4Title => 'Review and move on';
+
+  @override
+  String get walkthroughStep4Body =>
+      'Confirm your lines against the photos, then jump to the next room.';
+
+  @override
+  String walkthroughReviewAndNext(String room) {
+    return 'Review and open $room';
+  }
+
+  @override
+  String walkthroughNextRoom(String room) {
+    return 'Next: $room';
+  }
+
+  @override
+  String get walkthroughAllRoomsDone => 'This is the last room to review.';
+
+  @override
+  String get walkthroughMatchCheckInAngle => 'Match check-in angle';
+
+  @override
+  String get walkthroughMatchCheckInBody =>
+      'Stand where these check-in wide photos were taken so changes are easy to compare.';
+
+  @override
+  String get walkthroughSameAsCheckIn => 'Same as check-in';
+
+  @override
+  String get walkthroughRecordChange => 'Record change + close-up';
 }

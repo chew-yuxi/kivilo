@@ -2,9 +2,10 @@
 
 import { TenancyPeriodFields } from './tenancy-period-fields'
 import Link from 'next/link'
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createInspection } from '@/lib/actions'
+import type { AddressMatch } from '@/lib/address-lookup'
 import type { PropertyType } from '@/generated/prisma'
 import { rememberWorkspace, type WorkspaceTeam } from '@/lib/web-workspace'
 import { usePwa } from '@/components/locale'
@@ -26,9 +27,60 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [workspace, setWorkspace] = useState(initialWorkspace)
+  const [line1, setLine1] = useState('')
+  const [postalCode, setPostalCode] = useState('')
+  const [propertyType, setPropertyType] = useState<PropertyType>('PRIVATE_NON_LANDED')
+  const [guessedReason, setGuessedReason] = useState<string | null>(null)
+  const [lookupQuery, setLookupQuery] = useState('')
+  const [lookupMatches, setLookupMatches] = useState<AddressMatch[]>([])
+  const [lookingUp, setLookingUp] = useState(false)
+  const lookupSeq = useRef(0)
+
   useEffect(() => {
     if (rememberInitial) rememberWorkspace(agentId, initialWorkspace)
   }, [agentId, initialWorkspace, rememberInitial])
+
+  useEffect(() => {
+    const query = lookupQuery.trim()
+    if (query.length < 2) return
+    const seq = ++lookupSeq.current
+    const timer = setTimeout(async () => {
+      setLookingUp(true)
+      try {
+        const res = await fetch(`/api/v1/addresses?q=${encodeURIComponent(query)}`)
+        if (!res.ok) return
+        const rows = (await res.json()) as AddressMatch[]
+        if (lookupSeq.current === seq) setLookupMatches(rows)
+      } catch {
+        // Leave manual entry unaffected if address lookup is unavailable.
+      } finally {
+        if (lookupSeq.current === seq) setLookingUp(false)
+      }
+    }, 350)
+    return () => clearTimeout(timer)
+  }, [lookupQuery])
+
+  function handleLookupChange(next: string) {
+    setLookupQuery(next)
+    if (next.trim().length < 2) {
+      lookupSeq.current++
+      setLookupMatches([])
+      setLookingUp(false)
+    }
+  }
+
+  function applyMatch(match: AddressMatch) {
+    lookupSeq.current++
+    setLine1(match.line1)
+    setPostalCode(match.postalCode)
+    setLookupQuery('')
+    setLookupMatches([])
+    setLookingUp(false)
+    if (match.suggestedPropertyType) {
+      setPropertyType(match.suggestedPropertyType)
+      setGuessedReason(match.suggestionReason ?? '')
+    }
+  }
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' })
   const plan = plans[workspace]
   const limited = plan.needsMoreSeats || plan.active >= plan.limit
@@ -108,9 +160,49 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
       <fieldset disabled={pending || limited} className={limited ? 'hidden' : 'space-y-8'}>
       <fieldset className="space-y-4">
         <legend className="text-sm font-medium">{w.property}</legend>
+        <div className="space-y-2">
+          <label className="block text-xs font-medium text-gray-600">
+            {w.findSgAddress} <span className={requirement}>{w.optional}</span>
+            <input
+              type="search"
+              value={lookupQuery}
+              onChange={(event) => handleLookupChange(event.target.value)}
+              placeholder={w.findSgAddressHint}
+              className={field}
+            />
+          </label>
+          {lookingUp && <p className="text-xs text-gray-500">Searching...</p>}
+          {lookupMatches.length > 0 && (
+            <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
+              {lookupMatches.map((match) => (
+                <li key={`${match.line1}|${match.postalCode}`}>
+                  <button
+                    type="button"
+                    onClick={() => applyMatch(match)}
+                    className="flex w-full flex-col px-3 py-2.5 text-left hover:bg-gray-50"
+                  >
+                    <span className="text-sm font-medium text-gray-900">{match.line1}</span>
+                    <span className="text-xs text-gray-500">
+                      {[match.building, `Singapore ${match.postalCode}`, match.suggestionReason]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <label className="block text-xs font-medium text-gray-600">
           {w.address} <span className={requirement}>{w.required}</span>
-          <input name="line1" required placeholder="2 Marina Boulevard" className={field} />
+          <input
+            name="line1"
+            required
+            value={line1}
+            onChange={(event) => setLine1(event.target.value)}
+            placeholder="2 Marina Boulevard"
+            className={field}
+          />
         </label>
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="block text-xs font-medium text-gray-600">
@@ -123,6 +215,8 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
               <input
                 name="postalCode"
                 required
+                value={postalCode}
+                onChange={(event) => setPostalCode(event.target.value)}
                 inputMode="numeric"
                 placeholder="018987"
                 className={`${field} pr-16 sm:pr-3`}
@@ -138,7 +232,15 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
           </label>
           <label className="block text-xs font-medium text-gray-600">
             {w.type} <span className={requirement}>{w.required}</span>
-            <select name="propertyType" defaultValue="PRIVATE_NON_LANDED" className={field}>
+            <select
+              name="propertyType"
+              value={propertyType}
+              onChange={(event) => {
+                setPropertyType(event.target.value as PropertyType)
+                setGuessedReason(null)
+              }}
+              className={field}
+            >
               {PROPERTY_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {w.propertyType(type)}
@@ -147,6 +249,11 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
             </select>
           </label>
         </div>
+        {guessedReason !== null && (
+          <p className="text-xs font-medium text-brand-700">
+            {w.guessedFromAddress(guessedReason || null)}
+          </p>
+        )}
         <fieldset>
           <legend className="text-xs font-medium text-gray-600">
             {w.furnishing} <span className={requirement}>{w.required}</span>

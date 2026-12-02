@@ -16,6 +16,7 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
+import '../ui/walkthrough_rooms.dart';
 
 class NewInspectionScreen extends StatefulWidget {
   const NewInspectionScreen({
@@ -62,16 +63,43 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   /// Sent with the create, so a retry after a lost response returns the same check-in.
   String _clientId = newCaptureId();
 
+  WalkthroughProfile _profile = WalkthroughProfile.condo;
+  String? _guessedReason;
+  bool _hdbPrefilled = false;
   int _bedrooms = 2;
   int _bathrooms = 2;
-  final _extras = <String, bool>{
-    'Living room': true,
-    'Dining area': false,
-    'Kitchen': true,
-    'Balcony': false,
-    'Utility room': false,
-  };
+  final Set<String> _levels = <String>{};
+  late final Map<String, bool> _spaces = Map<String, bool>.of(
+    defaultsForProfile(WalkthroughProfile.condo).spaces,
+  );
   final _custom = <String>[];
+
+  String get _propertyType => _profile.propertyType;
+
+  void _applyProfile(
+    WalkthroughProfile profile, {
+    int? suggestedBedrooms,
+    int? suggestedBathrooms,
+    String? guessedReason,
+    bool hdbPrefilled = false,
+  }) {
+    final defaults = defaultsForProfile(
+      profile,
+      suggestedBedrooms: suggestedBedrooms,
+      suggestedBathrooms: suggestedBathrooms,
+    );
+    _profile = profile;
+    _guessedReason = guessedReason;
+    _hdbPrefilled = hdbPrefilled;
+    _bedrooms = defaults.bedrooms;
+    _bathrooms = defaults.bathrooms;
+    _levels
+      ..clear()
+      ..addAll(defaults.levels);
+    _spaces
+      ..clear()
+      ..addAll(defaults.spaces);
+  }
 
   /// A property this account already manages, when the check-in is for a new tenancy
   /// there. Its address and workspace are its own.
@@ -126,17 +154,14 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   /// editable lines for its name and the furnishing level, as a room added later does.
   List<String> get _rooms => _previousMode
       ? [..._previousRooms, ..._custom]
-      : [
-          for (final name in ['Living room', 'Dining area', 'Kitchen'])
-            if (_extras[name]!) name,
-          for (var i = 1; i <= _bedrooms; i++)
-            _bedrooms == 1 ? 'Bedroom' : 'Bedroom $i',
-          for (var i = 1; i <= _bathrooms; i++)
-            _bathrooms == 1 ? 'Bathroom' : 'Bathroom $i',
-          for (final name in ['Balcony', 'Utility room'])
-            if (_extras[name]!) name,
-          ..._custom,
-        ];
+      : buildWalkthroughRooms(
+          profile: _profile,
+          bedrooms: _bedrooms,
+          bathrooms: _bathrooms,
+          levels: _levels,
+          spaces: _spaces,
+          custom: _custom,
+        );
 
   Future<void> _chooseExisting() async {
     final chosen = await Navigator.push<StartableProperty>(
@@ -173,7 +198,6 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   };
   late final _fieldFocus = {for (final key in _fields.keys) key: FocusNode()};
   final _furnishingFocus = FocusNode();
-  String _propertyType = 'PRIVATE_NON_LANDED';
   String? _furnishingLevel;
   DateTime _startDate = DateTime.now();
   int _termYears = 2;
@@ -218,11 +242,22 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     }
     setState(() {
       _clientId = draft['clientId'] as String? ?? _clientId;
+      final savedProfile = WalkthroughProfile.fromCode(
+        draft['profile'] as String?,
+        allowHdb: widget.country != 'MY',
+      );
       final type = draft['propertyType'] as String? ?? _propertyType;
-      // A draft begun before the agent said they work in Malaysia, where there is no HDB.
-      _propertyType = widget.country == 'MY' && type == 'HDB'
-          ? 'PRIVATE_NON_LANDED'
-          : type;
+      final profile =
+          savedProfile ??
+          WalkthroughProfile.fromSuggestion(
+            propertyType: type,
+            allowHdb: widget.country != 'MY',
+          );
+      _applyProfile(
+        profile,
+        guessedReason: draft['guessedReason'] as String?,
+        hdbPrefilled: draft['hdbPrefilled'] as bool? ?? false,
+      );
       _furnishingLevel = draft['furnishingLevel'] as String?;
       _startDate =
           DateTime.tryParse(draft['startDate'] as String? ?? '') ?? _startDate;
@@ -232,9 +267,18 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
       _termYears = savedYears == 0 ? 0 : matchingTenancyYears(_startDate, _endDate);
       _bedrooms = draft['bedrooms'] as int? ?? _bedrooms;
       _bathrooms = draft['bathrooms'] as int? ?? _bathrooms;
-      final extras = (draft['extras'] as Map?)?.cast<String, dynamic>() ?? {};
-      for (final name in _extras.keys) {
-        _extras[name] = extras[name] as bool? ?? _extras[name]!;
+      final savedLevels = (draft['levels'] as List?)?.cast<String>();
+      if (savedLevels != null) {
+        _levels
+          ..clear()
+          ..addAll(savedLevels);
+      }
+      final savedSpaces =
+          (draft['spaces'] as Map?)?.cast<String, dynamic>() ??
+          (draft['extras'] as Map?)?.cast<String, dynamic>() ??
+          {};
+      for (final name in _spaces.keys) {
+        _spaces[name] = savedSpaces[name] as bool? ?? _spaces[name]!;
       }
       _custom
         ..clear()
@@ -291,13 +335,17 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         for (final entry in _fields.entries) entry.key: entry.value.text,
       },
       'propertyType': _propertyType,
+      'profile': _profile.name,
+      'guessedReason': _guessedReason,
+      'hdbPrefilled': _hdbPrefilled,
       'furnishingLevel': _furnishingLevel,
       'termYears': _termYears,
       'startDate': _iso(_startDate),
       'endDate': _iso(_endDate),
       'bedrooms': _bedrooms,
       'bathrooms': _bathrooms,
-      'extras': {..._extras},
+      'levels': [..._levels],
+      'spaces': {..._spaces},
       'custom': [..._custom],
       'choosingExisting': _choosingExisting,
       'existing': _existing?.toJson(),
@@ -371,10 +419,27 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     _fields['postalCode']!.text = match.postalCode;
     _lookup.clear();
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() {
+    _change(() {
       _matches = const [];
       _lookingUp = false;
       _lookupNote = 'Address filled in. Add the unit below if there is one.';
+      if (match.suggestedPropertyType != null) {
+        final suggested = WalkthroughProfile.fromSuggestion(
+          propertyType: match.suggestedPropertyType,
+          subType: match.suggestedSubType,
+          allowHdb: !_malaysia,
+        );
+        _applyProfile(
+          suggested,
+          suggestedBedrooms: match.suggestedBedrooms,
+          suggestedBathrooms: match.suggestedBathrooms,
+          guessedReason: match.suggestionReason ?? '',
+          hdbPrefilled:
+              suggested == WalkthroughProfile.hdb &&
+              (match.suggestedBedrooms != null ||
+                  match.suggestedBathrooms != null),
+        );
+      }
     });
   }
 
@@ -744,6 +809,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                                 [
                                   ?match.building,
                                   'Singapore ${match.postalCode}',
+                                  ?match.suggestionReason,
                                 ].join(' · '),
                               ),
                               onTap: _busy ? null : () => _useAddress(match),
@@ -777,21 +843,21 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                     keyboardType: TextInputType.number,
                   ),
                   const SizedBox(height: 12),
-                  KiviloSelectField<String>(
+                  KiviloSelectField<WalkthroughProfile>(
                     label: t.newPropertyTypeRequired,
                     sheetTitle: 'Choose a property type',
-                    value: _propertyType,
+                    value: _profile,
                     options: [
                       _malaysia
                           ? KiviloSelectOption(
-                              value: 'PRIVATE_NON_LANDED',
+                              value: WalkthroughProfile.condo,
                               label: t.condominium,
                               description:
                                   t.condominiumServicedResidenceOrApartment,
                               icon: Icons.apartment_rounded,
                             )
                           : KiviloSelectOption(
-                              value: 'PRIVATE_NON_LANDED',
+                              value: WalkthroughProfile.condo,
                               label: t.propertyTypePrivate,
                               description: t.propertyTypePrivateDetail,
                               icon: Icons.apartment_rounded,
@@ -799,26 +865,82 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                       // Public housing is Singapore's; the server refuses it in Malaysia.
                       if (!_malaysia)
                         KiviloSelectOption(
-                          value: 'HDB',
+                          value: WalkthroughProfile.hdb,
                           label: 'HDB',
                           description: t.propertyTypeHdbDetail,
                           icon: Icons.location_city_rounded,
                         ),
                       KiviloSelectOption(
-                        value: 'LANDED',
+                        value: WalkthroughProfile.landed,
                         label: t.propertyTypeLanded,
                         description: t.propertyTypeLandedDetail,
                         icon: Icons.home_rounded,
                       ),
+                      if (!_malaysia)
+                        KiviloSelectOption(
+                          value: WalkthroughProfile.gcb,
+                          label: t.propertyTypeGcb,
+                          description: t.propertyTypeGcbDetail,
+                          icon: Icons.home_rounded,
+                        ),
                       KiviloSelectOption(
-                        value: 'COMMERCIAL',
+                        value: WalkthroughProfile.commercial,
                         label: t.propertyTypeCommercial,
                         description: t.propertyTypeCommercialDetail,
                         icon: Icons.store_rounded,
                       ),
                     ],
-                    onChanged: (value) => _change(() => _propertyType = value),
+                    onChanged: (value) => _change(() => _applyProfile(value)),
                   ),
+                  if (_guessedReason != null) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 1),
+                          child: Icon(
+                            Icons.info_outline,
+                            size: 15,
+                            color: KiviloColors.pinkDark,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            _guessedReason!.isEmpty
+                                ? t.guessedFromAddress
+                                : t.guessedFromAddressReason(_guessedReason!),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: KiviloColors.pinkDark),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (!_malaysia && _profile.isLanded) ...[
+                    const SizedBox(height: 10),
+                    KiviloSegmentedControl<WalkthroughProfile>(
+                      value: _profile,
+                      options: [
+                        KiviloSegmentOption(
+                          value: WalkthroughProfile.landed,
+                          label: t.landedHouse,
+                        ),
+                        KiviloSegmentOption(
+                          value: WalkthroughProfile.gcb,
+                          label: t.gcbShort,
+                        ),
+                      ],
+                      onChanged: _busy
+                          ? null
+                          : (value) {
+                              if (value != null && value != _profile) {
+                                _change(() => _applyProfile(value));
+                              }
+                            },
+                    ),
+                  ],
                 ],
                 const SizedBox(height: 20),
                 FormField<String>(
@@ -1108,40 +1230,94 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
               : (value) => _change(() => _usePreviousRooms = value!),
         ),
       if (!_previousMode) ...[
-        Text(t.bedrooms, style: text.bodySmall),
-        const SizedBox(height: 6),
-        KiviloSegmentedControl<int>(
-          value: _bedrooms,
-          options: [
-            for (var count = 0; count <= 5; count++)
-              KiviloSegmentOption(value: count, label: '$count'),
+        if (_profile.isLanded) ...[
+          Text(t.walkthroughLevels, style: text.bodySmall),
+          const SizedBox(height: 4),
+          Text(t.walkthroughLevelsHint, style: text.bodyMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final level in landedLevelOptions)
+                FilterChip(
+                  label: Text(level),
+                  selected: _levels.contains(level),
+                  showCheckmark: true,
+                  onSelected: _busy
+                      ? null
+                      : (selected) => _change(() {
+                          if (selected) {
+                            _levels.add(level);
+                          } else {
+                            _levels.remove(level);
+                          }
+                        }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (_profile.hasBedrooms) ...[
+          if (_hdbPrefilled) ...[
+            Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_outline,
+                  size: 16,
+                  color: KiviloColors.muted,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(t.walkthroughHdbPrefilled, style: text.bodySmall),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
           ],
-          onChanged: _busy
-              ? null
-              : (value) => _change(() => _bedrooms = value!),
-        ),
-        const SizedBox(height: 12),
-        Text(t.bathrooms, style: text.bodySmall),
-        const SizedBox(height: 6),
-        KiviloSegmentedControl<int>(
-          value: _bathrooms,
-          options: [
-            for (var count = 1; count <= 4; count++)
-              KiviloSegmentOption(value: count, label: '$count'),
-          ],
-          onChanged: _busy
-              ? null
-              : (value) => _change(() => _bathrooms = value!),
-        ),
-        const SizedBox(height: 8),
-        for (final name in _extras.keys)
+          Text(t.bedrooms, style: text.bodySmall),
+          const SizedBox(height: 6),
+          KiviloSegmentedControl<int>(
+            value: _bedrooms,
+            options: [
+              for (var count = 0; count <= (_profile.isLanded ? 6 : 5); count++)
+                KiviloSegmentOption(value: count, label: '$count'),
+            ],
+            onChanged: _busy
+                ? null
+                : (value) => _change(() {
+                    _bedrooms = value!;
+                    _hdbPrefilled = false;
+                  }),
+          ),
+          const SizedBox(height: 12),
+          Text(t.bathrooms, style: text.bodySmall),
+          const SizedBox(height: 6),
+          KiviloSegmentedControl<int>(
+            value: _bathrooms,
+            options: [
+              for (var count = 1; count <= (_profile.isLanded ? 6 : 4); count++)
+                KiviloSegmentOption(value: count, label: '$count'),
+            ],
+            onChanged: _busy
+                ? null
+                : (value) => _change(() {
+                    _bathrooms = value!;
+                    _hdbPrefilled = false;
+                  }),
+          ),
+          const SizedBox(height: 12),
+        ],
+        Text(t.walkthroughSpaces, style: text.bodySmall),
+        const SizedBox(height: 4),
+        for (final name in _spaces.keys)
           CheckboxListTile(
-            value: _extras[name],
+            value: _spaces[name],
             title: Text(name),
             contentPadding: EdgeInsets.zero,
             onChanged: _busy
                 ? null
-                : (value) => _change(() => _extras[name] = value!),
+                : (value) => _change(() => _spaces[name] = value!),
           ),
       ],
       Row(

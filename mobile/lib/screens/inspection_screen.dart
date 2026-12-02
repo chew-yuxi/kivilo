@@ -119,6 +119,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
           editable: inspection.isOpen,
           property: inspection.property,
           inspectionKind: inspection.kind,
+          walkthroughRooms: inspection.rooms,
           api: _api,
         ),
       ),

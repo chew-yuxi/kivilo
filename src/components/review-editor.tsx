@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { timecode } from '@/lib/format'
@@ -371,6 +372,29 @@ export function ReviewEditor({
     }
   }
   const [showUnchanged, setShowUnchanged] = useState(false)
+  const [guideDismissed, setGuideDismissed] = useState(false)
+  const [guideStep, setGuideStep] = useState<number>(() => (captures.length >= 2 ? 2 : 1))
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set())
+
+  const categoryOrder: Record<ItemCategory, number> = {
+    SURFACE: 0,
+    FIXTURE: 1,
+    APPLIANCE: 2,
+    METER: 2,
+    FURNITURE: 3,
+    OTHER: 4,
+  }
+  const orderedItems = [...items].sort((a, b) => categoryOrder[a.category] - categoryOrder[b.category])
+  const checkedCount = orderedItems.filter((item) => checkedIds.has(item.id)).length
+  const nextGuideItem = orderedItems.find((item) => !checkedIds.has(item.id)) ?? orderedItems[0] ?? null
+  const markGuideChecked = (id: string) => {
+    const next = new Set(checkedIds)
+    next.add(id)
+    setCheckedIds(next)
+    if (orderedItems.every((item) => next.has(item.id))) {
+      setGuideStep(3)
+    }
+  }
 
   const baselineOf = (item: EditableItem) => checkIn?.lines.find((line) => line.key === item.baselineKey)
   // On a check-out most lines are as they were, so those fold away and what the
@@ -437,6 +461,170 @@ export function ReviewEditor({
 
   return (
     <div className="space-y-6">
+      {!alreadyReviewed && (
+        guideDismissed ? (
+          <div>
+            <button
+              type="button"
+              onClick={() => setGuideDismissed(false)}
+              className="text-link text-sm"
+            >
+              {w.walkthroughShow}
+            </button>
+          </div>
+        ) : (
+          <section className="rounded-lg border border-gray-200 bg-white p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold tracking-wider uppercase text-brand-700">
+                  {w.walkthroughGuide}
+                </span>
+                <span className="text-xs text-gray-500">{w.walkthroughStepOf(guideStep + 1)}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGuideDismissed(true)}
+                className="text-link text-xs"
+              >
+                {w.walkthroughHide}
+              </button>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[0, 1, 2, 3].map((step) => (
+                <button
+                  key={step}
+                  type="button"
+                  aria-label={w.walkthroughStepOf(step + 1)}
+                  onClick={() => setGuideStep(step)}
+                  className="py-1.5"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full ${
+                      step <= guideStep ? 'bg-gray-900' : 'bg-gray-200'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+            {guideStep === 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-gray-900">{w.walkthroughStep1Title}</p>
+                <p className="text-sm text-gray-600">{w.walkthroughStep1Body}</p>
+                <div className="action-group pt-1">
+                  <button type="button" onClick={() => setGuideStep(1)} className="action-primary">
+                    {w.walkthroughStep2Title}
+                  </button>
+                </div>
+              </div>
+            )}
+            {guideStep === 1 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-gray-900">
+                  {checkIn ? w.walkthroughMatchAngle : w.walkthroughStep2Title}
+                </p>
+                <p className="text-sm text-gray-600">{w.walkthroughStep2Body}</p>
+                <div className="action-group pt-1">
+                  <Link
+                    href={`/inspections/${inspectionId}/rooms/${roomId}/capture`}
+                    className="action-primary"
+                  >
+                    {w.walkthroughStep2Title}
+                  </Link>
+                  <button type="button" onClick={() => setGuideStep(2)} className="action-secondary">
+                    {w.walkthroughStep3Title}
+                  </button>
+                </div>
+              </div>
+            )}
+            {guideStep === 2 && (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-gray-900">{w.walkthroughStep3Title}</p>
+                  {orderedItems.length > 0 && (
+                    <span className="text-xs font-medium text-brand-700">
+                      {w.walkthroughItemsProgress(checkedCount, orderedItems.length)}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-gray-600">{w.walkthroughStep3Body}</p>
+                {nextGuideItem && (
+                  <div className="rounded-md border border-gray-200 bg-gray-50 p-3 space-y-2">
+                    <p className="text-sm font-medium text-gray-900">
+                      {nextGuideItem.name}
+                      <span className="ml-2 text-xs font-normal text-gray-500">
+                        {w.itemCategory(nextGuideItem.category)} · {w.conditionTag(nextGuideItem.condition)}
+                      </span>
+                    </p>
+                    <div className="action-group">
+                      {checkIn && baselineOf(nextGuideItem) ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => markGuideChecked(nextGuideItem.id)}
+                            className="action-primary"
+                          >
+                            {w.walkthroughSameAsCheckIn}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              markGuideChecked(nextGuideItem.id)
+                              if (unchangedAtOpen.has(nextGuideItem.id)) setShowUnchanged(true)
+                              setOpenId(nextGuideItem.id)
+                            }}
+                            className="action-secondary"
+                          >
+                            {w.walkthroughRecordChange}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              markGuideChecked(nextGuideItem.id)
+                              setOpenId(nextGuideItem.id)
+                            }}
+                            className="action-primary"
+                          >
+                            {w.walkthroughRecordChange}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => markGuideChecked(nextGuideItem.id)}
+                            className="action-secondary"
+                          >
+                            {w.done}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {guideStep === 3 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-gray-900">{w.walkthroughStep4Title}</p>
+                <p className="text-sm text-gray-600">{w.walkthroughStep4Body}</p>
+                {items.length > 0 && (
+                  <div className="action-group pt-1">
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => review()}
+                      className="action-primary"
+                    >
+                      {w.markRoomReviewed}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )
+      )}
+
       {checkIn && <CheckInReferencePanel roomId={roomId} reference={checkIn} />}
 
       {captures.length > 0 && (

@@ -3116,5 +3116,87 @@
   "checkOutUpdates": "Dated check-out updates",
   "checkOutSavedBody": "Share the report or record something you found later.",
   "checkOutReady": "Ready to finish",
-  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional."
+  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.",
+  "propertyTypeGcb": "Good Class Bungalow (GCB)",
+  "propertyTypeGcbDetail": "Large detached bungalow with grounds",
+  "guessedFromAddress": "Guessed from address · tap to change",
+  "guessedFromAddressReason": "Guessed from address ({reason}) · tap to change",
+  "@guessedFromAddressReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "landedHouse": "Landed house",
+  "gcbShort": "GCB",
+  "walkthroughLevels": "Levels",
+  "walkthroughLevelsHint": "Choose the floors to walk through",
+  "walkthroughSpaces": "Spaces",
+  "walkthroughHdbPrefilled": "Rooms pre-filled from HDB block details",
+  "walkthroughGuide": "Room walkthrough",
+  "walkthroughStepOf": "Step {step} of 4",
+  "@walkthroughStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "walkthroughHide": "Hide guide",
+  "walkthroughShow": "Show walkthrough guide",
+  "walkthroughStep1Title": "Confirm room name",
+  "walkthroughStep1Body": "Check the name matches this space before shooting.",
+  "walkthroughConfirmRoom": "Confirm room",
+  "walkthroughStep2Title": "Take 2 to 4 wide shots",
+  "walkthroughStep2Body": "Capture the whole room from corners first so everything has context.",
+  "walkthroughWideCount": "{count, plural, =0{No wide shots yet} =1{1 wide shot taken} other{{count} wide shots taken}}",
+  "@walkthroughWideCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walkthroughTakeWideShots": "Take wide shots",
+  "walkthroughSkipToItems": "Skip to items",
+  "walkthroughStep3Title": "Check items in order",
+  "walkthroughStep3Body": "Walk through surfaces, fixtures, appliances and furniture one by one.",
+  "walkthroughItemsProgress": "{checked} of {total} checked",
+  "@walkthroughItemsProgress": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "walkthroughChecked": "Checked",
+  "walkthroughCloseUp": "Close-up and details",
+  "walkthroughNextItem": "Next item",
+  "walkthroughStep4Title": "Review and move on",
+  "walkthroughStep4Body": "Confirm your lines against the photos, then jump to the next room.",
+  "walkthroughReviewAndNext": "Review and open {room}",
+  "@walkthroughReviewAndNext": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "walkthroughNextRoom": "Next: {room}",
+  "@walkthroughNextRoom": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "walkthroughAllRoomsDone": "This is the last room to review.",
+  "walkthroughMatchCheckInAngle": "Match check-in angle",
+  "walkthroughMatchCheckInBody": "Stand where these check-in wide photos were taken so changes are easy to compare.",
+  "walkthroughSameAsCheckIn": "Same as check-in",
+  "walkthroughRecordChange": "Record change + close-up"
 }

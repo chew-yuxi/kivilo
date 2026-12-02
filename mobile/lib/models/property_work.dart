@@ -344,21 +344,37 @@ class Contact {
   );
 }
 
-/// A Singapore address from OneMap Search: the street address and postal code only.
-/// The unit and everything else about the property is the agent's own entry.
+/// A Singapore address from OneMap Search: the street address, postal code, and
+/// optional best-guess property type from static official datasets. The unit and
+/// everything else remain the agent's own entry, and every guess can be changed.
 class AddressMatch {
   const AddressMatch({
     required this.line1,
     required this.postalCode,
     this.building,
+    this.suggestedPropertyType,
+    this.suggestedSubType,
+    this.suggestedBedrooms,
+    this.suggestedBathrooms,
+    this.suggestionReason,
   });
   final String line1;
   final String postalCode;
   final String? building;
+  final String? suggestedPropertyType;
+  final String? suggestedSubType;
+  final int? suggestedBedrooms;
+  final int? suggestedBathrooms;
+  final String? suggestionReason;
 
   factory AddressMatch.fromJson(Map<String, dynamic> json) => AddressMatch(
     line1: json['line1'] as String,
     postalCode: json['postalCode'] as String,
     building: json['building'] as String?,
+    suggestedPropertyType: json['suggestedPropertyType'] as String?,
+    suggestedSubType: json['suggestedSubType'] as String?,
+    suggestedBedrooms: json['suggestedBedrooms'] as int?,
+    suggestedBathrooms: json['suggestedBathrooms'] as int?,
+    suggestionReason: json['suggestionReason'] as String?,
   );
 }

@@ -9564,6 +9564,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.'**
   String get checkOutUpdateDetail;
+
+  /// No description provided for @propertyTypeGcb.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Class Bungalow (GCB)'**
+  String get propertyTypeGcb;
+
+  /// No description provided for @propertyTypeGcbDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Large detached bungalow with grounds'**
+  String get propertyTypeGcbDetail;
+
+  /// No description provided for @guessedFromAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Guessed from address · tap to change'**
+  String get guessedFromAddress;
+
+  /// No description provided for @guessedFromAddressReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Guessed from address ({reason}) · tap to change'**
+  String guessedFromAddressReason(String reason);
+
+  /// No description provided for @landedHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed house'**
+  String get landedHouse;
+
+  /// No description provided for @gcbShort.
+  ///
+  /// In en, this message translates to:
+  /// **'GCB'**
+  String get gcbShort;
+
+  /// No description provided for @walkthroughLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels'**
+  String get walkthroughLevels;
+
+  /// No description provided for @walkthroughLevelsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the floors to walk through'**
+  String get walkthroughLevelsHint;
+
+  /// No description provided for @walkthroughSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get walkthroughSpaces;
+
+  /// No description provided for @walkthroughHdbPrefilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms pre-filled from HDB block details'**
+  String get walkthroughHdbPrefilled;
+
+  /// No description provided for @walkthroughGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Room walkthrough'**
+  String get walkthroughGuide;
+
+  /// No description provided for @walkthroughStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 4'**
+  String walkthroughStepOf(int step);
+
+  /// No description provided for @walkthroughHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide guide'**
+  String get walkthroughHide;
+
+  /// No description provided for @walkthroughShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show walkthrough guide'**
+  String get walkthroughShow;
+
+  /// No description provided for @walkthroughStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm room name'**
+  String get walkthroughStep1Title;
+
+  /// No description provided for @walkthroughStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the name matches this space before shooting.'**
+  String get walkthroughStep1Body;
+
+  /// No description provided for @walkthroughConfirmRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm room'**
+  String get walkthroughConfirmRoom;
+
+  /// No description provided for @walkthroughStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Take 2 to 4 wide shots'**
+  String get walkthroughStep2Title;
+
+  /// No description provided for @walkthroughStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture the whole room from corners first so everything has context.'**
+  String get walkthroughStep2Body;
+
+  /// No description provided for @walkthroughWideCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No wide shots yet} =1{1 wide shot taken} other{{count} wide shots taken}}'**
+  String walkthroughWideCount(int count);
+
+  /// No description provided for @walkthroughTakeWideShots.
+  ///
+  /// In en, this message translates to:
+  /// **'Take wide shots'**
+  String get walkthroughTakeWideShots;
+
+  /// No description provided for @walkthroughSkipToItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to items'**
+  String get walkthroughSkipToItems;
+
+  /// No description provided for @walkthroughStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check items in order'**
+  String get walkthroughStep3Title;
+
+  /// No description provided for @walkthroughStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk through surfaces, fixtures, appliances and furniture one by one.'**
+  String get walkthroughStep3Body;
+
+  /// No description provided for @walkthroughItemsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{checked} of {total} checked'**
+  String walkthroughItemsProgress(int checked, int total);
+
+  /// No description provided for @walkthroughChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get walkthroughChecked;
+
+  /// No description provided for @walkthroughCloseUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Close-up and details'**
+  String get walkthroughCloseUp;
+
+  /// No description provided for @walkthroughNextItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Next item'**
+  String get walkthroughNextItem;
+
+  /// No description provided for @walkthroughStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and move on'**
+  String get walkthroughStep4Title;
+
+  /// No description provided for @walkthroughStep4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your lines against the photos, then jump to the next room.'**
+  String get walkthroughStep4Body;
+
+  /// No description provided for @walkthroughReviewAndNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and open {room}'**
+  String walkthroughReviewAndNext(String room);
+
+  /// No description provided for @walkthroughNextRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {room}'**
+  String walkthroughNextRoom(String room);
+
+  /// No description provided for @walkthroughAllRoomsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the last room to review.'**
+  String get walkthroughAllRoomsDone;
+
+  /// No description provided for @walkthroughMatchCheckInAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match check-in angle'**
+  String get walkthroughMatchCheckInAngle;
+
+  /// No description provided for @walkthroughMatchCheckInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand where these check-in wide photos were taken so changes are easy to compare.'**
+  String get walkthroughMatchCheckInBody;
+
+  /// No description provided for @walkthroughSameAsCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as check-in'**
+  String get walkthroughSameAsCheckIn;
+
+  /// No description provided for @walkthroughRecordChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Record change + close-up'**
+  String get walkthroughRecordChange;
 }
 
 class _AppLocalizationsDelegate

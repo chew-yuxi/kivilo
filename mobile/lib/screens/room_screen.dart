@@ -33,6 +33,7 @@ class RoomScreen extends StatefulWidget {
     required this.editable,
     this.property,
     this.inspectionKind,
+    this.walkthroughRooms = const [],
     this.api,
     this.queue,
     this.ownerId,
@@ -44,6 +45,10 @@ class RoomScreen extends StatefulWidget {
   final bool editable;
   final String? property;
   final String? inspectionKind;
+
+  /// All rooms of this inspection in walkthrough order, so Step 4 can jump
+  /// straight to the next unreviewed room in one tap.
+  final List<RoomSummary> walkthroughRooms;
   final Api? api;
   final CaptureQueue? queue;
   final String? ownerId;
@@ -107,7 +112,114 @@ class _RoomScreenState extends State<RoomScreen> {
   /// The check-in reference starts closed, as on the web, so the inventory is what the
   /// inspector lands on; each copied row carries its own check-in line anyway.
   bool _showCheckIn = false;
+
+  /// Calm, dismissible 4-step walkthrough guide state (session-local).
+  /// Step 0: confirm/rename room, 1: wide shots, 2: items in order, 3: review & next room.
+  bool _guideDismissed = false;
+  int? _guideStep;
+  final Set<String> _checkedItemIds = <String>{};
+  String? _focusedItemId;
   String? _error;
+
+  static const _categoryOrder = <String, int>{
+    'SURFACE': 0,
+    'FIXTURE': 1,
+    'APPLIANCE': 2,
+    'METER': 2,
+    'SYSTEM': 2,
+    'FURNITURE': 3,
+    'OTHER': 4,
+  };
+
+  List<InventoryItem> _orderedWalkthroughItems(RoomDetail room) {
+    final indexed = room.items.indexed.toList();
+    indexed.sort((a, b) {
+      final catA = _categoryOrder[a.$2.category] ?? 4;
+      final catB = _categoryOrder[b.$2.category] ?? 4;
+      if (catA != catB) return catA.compareTo(catB);
+      return a.$1.compareTo(b.$1);
+    });
+    return [for (final entry in indexed) entry.$2];
+  }
+
+  List<EvidenceCapture> _wideRoomPhotos(RoomDetail room) {
+    final linked = {for (final item in room.items) ...item.evidenceCaptureIds};
+    return [
+      for (final capture in room.captures)
+        if (capture.kind == 'PHOTO' && !linked.contains(capture.id)) capture,
+    ];
+  }
+
+  int _initialGuideStep(RoomDetail room) {
+    if (room.status == 'PENDING' && room.captures.isEmpty) return 0;
+    if (_wideRoomPhotos(room).length < 2) return 1;
+    return 2;
+  }
+
+  RoomSummary? get _nextUnreviewedRoom {
+    final rooms = widget.walkthroughRooms;
+    if (rooms.isEmpty) return null;
+    final currentIndex = rooms.indexWhere((room) => room.id == widget.roomId);
+    if (currentIndex >= 0) {
+      for (var i = currentIndex + 1; i < rooms.length; i++) {
+        if (rooms[i].status != 'REVIEWED') return rooms[i];
+      }
+      for (var i = 0; i < currentIndex; i++) {
+        if (rooms[i].status != 'REVIEWED') return rooms[i];
+      }
+      return null;
+    }
+    for (final room in rooms) {
+      if (room.id != widget.roomId && room.status != 'REVIEWED') return room;
+    }
+    return null;
+  }
+
+  void _openNextRoom(RoomSummary next) {
+    final updatedRooms = [
+      for (final room in widget.walkthroughRooms)
+        room.id == widget.roomId
+            ? RoomSummary(
+                id: room.id,
+                name: room.name,
+                status: 'REVIEWED',
+                items: room.items,
+                photos: room.photos,
+                videos: room.videos,
+                previews: room.previews,
+              )
+            : room,
+    ];
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => RoomScreen(
+          inspectionId: widget.inspectionId,
+          roomId: next.id,
+          editable: widget.editable,
+          property: widget.property,
+          inspectionKind: widget.inspectionKind,
+          walkthroughRooms: updatedRooms,
+          api: _api,
+          queue: widget.queue,
+          ownerId: widget.ownerId,
+          supportDirectory: widget.supportDirectory,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reviewAndOpenNext(RoomDetail room, RoomSummary next) async {
+    if (room.items.isEmpty) {
+      await _nothingToRecord(room);
+    } else {
+      await _reviewRoom();
+    }
+    if (!mounted) return;
+    final latest = await _loading.fresh.catchError((_) => room);
+    if (mounted && latest.status == 'REVIEWED') {
+      _openNextRoom(next);
+    }
+  }
 
   Future<RoomDetail> _load() async {
     final fresh = await _api.room(widget.inspectionId, widget.roomId);
@@ -403,6 +515,10 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _openItem(InventoryItem item) async {
+    setState(() {
+      _checkedItemIds.add(item.id);
+      _focusedItemId = item.id;
+    });
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => CaptureScreen(
@@ -1224,11 +1340,41 @@ class _RoomScreenState extends State<RoomScreen> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: KiviloStatusPill(status: room.status),
                       ),
+                      if (widget.editable &&
+                          room.status != 'REVIEWED' &&
+                          !_selecting) ...[
+                        const SizedBox(height: 10),
+                        if (_guideDismissed)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              style: kiviloTertiary,
+                              onPressed: () =>
+                                  setState(() => _guideDismissed = false),
+                              child: Text(t.walkthroughShow),
+                            ),
+                          )
+                        else
+                          _walkthroughGuideCard(room),
+                      ] else if (widget.editable &&
+                          room.status == 'REVIEWED' &&
+                          _nextUnreviewedRoom != null) ...[
+                        const SizedBox(height: kiviloHeadingGap),
+                        FilledButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => _openNextRoom(_nextUnreviewedRoom!),
+                          icon: const Icon(Icons.chevron_right),
+                          label: Text(
+                            t.walkthroughNextRoom(_nextUnreviewedRoom!.name),
+                          ),
+                        ),
+                      ],
                       if (!widget.editable) ...[
                         const SizedBox(height: kiviloHeadingGap),
                         KiviloNotice(
@@ -1249,7 +1395,7 @@ class _RoomScreenState extends State<RoomScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: kiviloSectionGap),
+                      const SizedBox(height: 18),
                       if (wide)
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1288,6 +1434,409 @@ class _RoomScreenState extends State<RoomScreen> {
       ),
     ),
   );
+
+  Future<void> _previewCheckInPhoto(CheckInPhoto photo) => Navigator.push<void>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: Text(t.photo)),
+        backgroundColor: Colors.black,
+        body: Center(
+          child: InteractiveViewer(
+            minScale: 0.8,
+            maxScale: 5,
+            child: MarkedNetworkPhoto(
+              url: photo.url,
+              placeholderUrl: photo.posterUrl,
+              annotations: photo.annotations,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _walkthroughGuideCard(RoomDetail room) {
+    final text = Theme.of(context).textTheme;
+    final step = _guideStep ?? _initialGuideStep(room);
+    final isCheckOut =
+        widget.inspectionKind == 'CHECK_OUT' || room.checkIn != null;
+    final widePhotos = _wideRoomPhotos(room);
+    final orderedItems = _orderedWalkthroughItems(room);
+    final checkedCount = orderedItems
+        .where((item) => _checkedItemIds.contains(item.id))
+        .length;
+    final checkInPhotos = room.checkIn?.photos ?? const <CheckInPhoto>[];
+    final nextRoom = _nextUnreviewedRoom;
+
+    InventoryItem? currentItem;
+    int currentItemIndex = -1;
+    if (orderedItems.isNotEmpty) {
+      if (_focusedItemId != null) {
+        final found = orderedItems.indexWhere(
+          (item) => item.id == _focusedItemId,
+        );
+        if (found >= 0 && !_checkedItemIds.contains(orderedItems[found].id)) {
+          currentItem = orderedItems[found];
+          currentItemIndex = found;
+        }
+      }
+      if (currentItem == null) {
+        final nextUnchecked = orderedItems.indexWhere(
+          (item) => !_checkedItemIds.contains(item.id),
+        );
+        currentItemIndex = nextUnchecked >= 0 ? nextUnchecked : 0;
+        currentItem = orderedItems[currentItemIndex];
+      }
+    }
+
+    final currentBaseline = currentItem == null
+        ? null
+        : room.checkIn?.lines
+              .where((line) => line.key == currentItem!.baselineKey)
+              .firstOrNull;
+
+    void markCheckedAndAdvance(InventoryItem item) {
+      setState(() {
+        _checkedItemIds.add(item.id);
+        final next = orderedItems
+            .where((candidate) => !_checkedItemIds.contains(candidate.id))
+            .firstOrNull;
+        if (next != null) {
+          _focusedItemId = next.id;
+        } else {
+          _focusedItemId = null;
+          _guideStep = 3;
+        }
+      });
+    }
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      KiviloEyebrow(t.walkthroughGuide),
+                      Text(t.walkthroughStepOf(step + 1), style: text.bodySmall),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  style: kiviloTertiary.copyWith(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => setState(() => _guideDismissed = true),
+                  child: Text(t.walkthroughHide),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                for (var i = 0; i < 4; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: i == step,
+                      label: t.walkthroughStepOf(i + 1),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () => setState(() => _guideStep = i),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Container(
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: i <= step
+                                  ? KiviloColors.pink
+                                  : KiviloColors.border,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 6),
+            if (isCheckOut && checkInPhotos.isNotEmpty) ...[
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: KiviloColors.pinkSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: KiviloColors.pinkBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.walkthroughMatchCheckInAngle,
+                      style: text.titleSmall?.copyWith(
+                        color: KiviloColors.pinkDark,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(t.walkthroughMatchCheckInBody, style: text.bodySmall),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 72,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: checkInPhotos.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
+                        itemBuilder: (_, index) {
+                          final photo = checkInPhotos[index];
+                          return SizedBox(
+                            width: 92,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: InkWell(
+                                onTap: () =>
+                                    unawaited(_previewCheckInPhoto(photo)),
+                                child: ColoredBox(
+                                  color: KiviloColors.canvas,
+                                  child: MarkedNetworkPhoto(
+                                    url: photo.posterUrl ?? photo.url,
+                                    annotations: photo.annotations,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (step == 0) ...[
+              Text(t.walkthroughStep1Title, style: text.titleMedium),
+              const SizedBox(height: 2),
+              Text(t.walkthroughStep1Body, style: text.bodyMedium),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _busy ? null : () => unawaited(_rename(room)),
+                      child: Text(t.roomRename),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() => _guideStep = 1),
+                      child: Text(t.walkthroughConfirmRoom),
+                    ),
+                  ),
+                ],
+              ),
+            ] else if (step == 1) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  Text(t.walkthroughStep2Title, style: text.titleMedium),
+                  Text(
+                    t.walkthroughWideCount(widePhotos.length),
+                    style: text.bodySmall?.copyWith(
+                      color: widePhotos.length >= 2
+                          ? KiviloColors.green
+                          : KiviloColors.muted,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(t.walkthroughStep2Body, style: text.bodyMedium),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: _busy ? null : _capture,
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(t.walkthroughTakeWideShots),
+              ),
+              Align(
+                alignment: Alignment.center,
+                child: TextButton(
+                  style: kiviloTertiary.copyWith(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() => _guideStep = 2),
+                  child: Text(t.walkthroughSkipToItems),
+                ),
+              ),
+            ] else if (step == 2) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  Text(t.walkthroughStep3Title, style: text.titleMedium),
+                  if (orderedItems.isNotEmpty)
+                    Text(
+                      t.walkthroughItemsProgress(
+                        checkedCount,
+                        orderedItems.length,
+                      ),
+                      style: text.bodySmall?.copyWith(
+                        color: KiviloColors.pinkDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(t.walkthroughStep3Body, style: text.bodyMedium),
+              if (orderedItems.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                KiviloProgressBar(
+                  value: checkedCount / orderedItems.length,
+                  color: KiviloColors.pink,
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: KiviloColors.canvas,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: KiviloColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _itemTag(
+                            itemCategoryLabels[currentItem!.category] ??
+                                currentItem.category,
+                          ),
+                          _itemTag(
+                            itemConditionLabels[currentItem.condition] ??
+                                currentItem.condition,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${currentItemIndex + 1}. ${currentItem.name}',
+                        style: text.titleSmall,
+                      ),
+                      if (currentBaseline != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          '${t.atCheckInPrefix} ${itemConditionLabels[currentBaseline.condition] ?? currentBaseline.condition}'
+                          '${currentBaseline.notes?.trim().isNotEmpty == true ? ' · ${currentBaseline.notes!.trim()}' : ''}',
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                if (isCheckOut && currentBaseline != null) ...[
+                  FilledButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => markCheckedAndAdvance(currentItem!),
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(t.walkthroughSameAsCheckIn),
+                  ),
+                  const SizedBox(height: kiviloButtonGap),
+                  OutlinedButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => unawaited(_openItem(currentItem!)),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(t.walkthroughRecordChange),
+                  ),
+                ] else ...[
+                  FilledButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => unawaited(_openItem(currentItem!)),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(t.walkthroughCloseUp),
+                  ),
+                  const SizedBox(height: kiviloButtonGap),
+                  OutlinedButton(
+                    onPressed: _busy
+                        ? null
+                        : () => markCheckedAndAdvance(currentItem!),
+                    child: Text(t.walkthroughNextItem),
+                  ),
+                ],
+              ] else ...[
+                const SizedBox(height: 10),
+                FilledButton(
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() => _guideStep = 3),
+                  child: Text(t.walkthroughStep4Title),
+                ),
+              ],
+            ] else ...[
+              Text(t.walkthroughStep4Title, style: text.titleMedium),
+              const SizedBox(height: 2),
+              Text(t.walkthroughStep4Body, style: text.bodyMedium),
+              if (nextRoom == null) ...[
+                const SizedBox(height: 6),
+                Text(t.walkthroughAllRoomsDone, style: text.bodySmall),
+              ],
+              const SizedBox(height: 10),
+              if (nextRoom != null)
+                FilledButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => unawaited(_reviewAndOpenNext(room, nextRoom)),
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(t.walkthroughReviewAndNext(nextRoom.name)),
+                )
+              else if (room.items.isEmpty)
+                OutlinedButton(
+                  onPressed: _busy ? null : () => _nothingToRecord(room),
+                  child: Text(t.nothingToRecord),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: _busy ? null : _reviewRoom,
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(t.reviewedRoom),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _evidenceCard(EvidenceCapture capture, int number) => Semantics(
     label: capture.kind == 'PHOTO' ? t.photo : t.video,
