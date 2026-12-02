@@ -65,7 +65,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   );
 
   String _roomFilter = _allRoomsFilter;
-  String _uploadRoomChoice = marketingRoomPresets.first;
+  String _uploadRoomChoice = marketingAutoRoomLabel;
   final _customRoomController = TextEditingController();
   bool _uploading = false;
   String? _agentName;
@@ -144,7 +144,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Tag room (you can rename anytime)',
+                'Auto-detect identifies each room (you can rename anytime)',
                 style: Theme.of(sheetContext).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
@@ -152,6 +152,14 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                 spacing: 8,
                 runSpacing: 6,
                 children: [
+                  ChoiceChip(
+                    label: const Text('Auto-detect'),
+                    selected: selectedRoom == marketingAutoRoomLabel,
+                    showCheckmark: true,
+                    onSelected: (_) => setSheetState(
+                      () => selectedRoom = marketingAutoRoomLabel,
+                    ),
+                  ),
                   for (final preset in marketingRoomPresets)
                     ChoiceChip(
                       label: Text(preset),
@@ -186,7 +194,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                 onPressed: () {
                   final custom = capitalizeRoomName(_customRoomController.text);
                   final label = selectedRoom == _customRoomSentinel
-                      ? (custom.isEmpty ? marketingRoomPresets.first : custom)
+                      ? (custom.isEmpty ? marketingAutoRoomLabel : custom)
                       : selectedRoom;
                   Navigator.pop(sheetContext, (true, label));
                 },
@@ -198,7 +206,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                 onPressed: () {
                   final custom = capitalizeRoomName(_customRoomController.text);
                   final label = selectedRoom == _customRoomSentinel
-                      ? (custom.isEmpty ? marketingRoomPresets.first : custom)
+                      ? (custom.isEmpty ? marketingAutoRoomLabel : custom)
                       : selectedRoom;
                   Navigator.pop(sheetContext, (false, label));
                 },
@@ -745,10 +753,34 @@ class BeforeAfterComparisonViewer extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image(image: afterImage, fit: BoxFit.cover),
+                  const ColoredBox(color: Color(0xFF1A1F2B)),
+                  Image(
+                    image: afterImage,
+                    fit: BoxFit.cover,
+                    frameBuilder: (_, child, frame, wasSync) {
+                      if (wasSync || frame != null) return child;
+                      return _ComparisonPlaceholder(
+                        alignment: Alignment(
+                          ((clamped + 1.0) / 2.0) * 2.0 - 1.0,
+                          0,
+                        ),
+                      );
+                    },
+                    errorBuilder: (_, _, _) => const _ComparisonError(),
+                  ),
                   ClipRect(
                     clipper: _LeftSplitClipper(clamped),
-                    child: Image(image: beforeImage, fit: BoxFit.cover),
+                    child: Image(
+                      image: beforeImage,
+                      fit: BoxFit.cover,
+                      frameBuilder: (_, child, frame, wasSync) {
+                        if (wasSync || frame != null) return child;
+                        return const _ComparisonPlaceholder(
+                          alignment: Alignment.center,
+                        );
+                      },
+                      errorBuilder: (_, _, _) => const _ComparisonError(),
+                    ),
                   ),
                   Positioned(
                     left: dividerX - 1.5,
@@ -810,6 +842,71 @@ class _LeftSplitClipper extends CustomClipper<Rect> {
   @override
   bool shouldReclip(_LeftSplitClipper oldClipper) =>
       oldClipper.fraction != fraction;
+}
+
+class _ComparisonPlaceholder extends StatelessWidget {
+  const _ComparisonPlaceholder({required this.alignment});
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF1A1F2B),
+      child: Align(
+        alignment: alignment,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.photo_camera_outlined,
+                size: 15,
+                color: Colors.white70,
+              ),
+              SizedBox(width: 6),
+              Text(
+                'Loading photo...',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ComparisonError extends StatelessWidget {
+  const _ComparisonError();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: Color(0xFF1A1F2B),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.photo_camera_outlined, color: Colors.white54, size: 28),
+            SizedBox(height: 6),
+            Text(
+              'Could not load photo',
+              style: TextStyle(color: Colors.white60, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _DarkPill extends StatelessWidget {

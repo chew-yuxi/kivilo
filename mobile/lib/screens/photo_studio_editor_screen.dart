@@ -150,6 +150,19 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     });
   }
 
+  Future<void> _precacheAsset(MarketingAsset asset) async {
+    if (!mounted) return;
+    try {
+      await Future.wait([
+        precacheImage(widget.imageFor(asset.url), context),
+        if (asset.posterUrl != null && asset.posterUrl != asset.url)
+          precacheImage(widget.imageFor(asset.posterUrl!), context),
+      ]).timeout(const Duration(seconds: 12));
+    } catch (_) {
+      // Fallback frameBuilder inside the viewer handles slow networks cleanly.
+    }
+  }
+
   Future<void> _enhance() async {
     if (_busyMessage != null) return;
     final original = _currentGroup.original;
@@ -160,6 +173,8 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
         original.id,
       );
       await _syncWorkspace(preferAssetId: created.id);
+      if (mounted) setState(() => _busyMessage = 'Loading enhanced photo...');
+      await _precacheAsset(created);
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -350,9 +365,13 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     _stagingStyle = selectedStyle;
     _stagingQuality = selectedQuality;
     final original = _currentGroup.original;
+    final labelLower = original.roomLabel.trim().toLowerCase();
+    final subject = (labelLower == 'room' || labelLower == 'auto')
+        ? 'photo'
+        : original.roomLabel;
     setState(
       () => _busyMessage =
-          '${selectedQuality == 'STUDIO_HD' ? 'Rendering Studio HD' : 'Staging'} ${original.roomLabel} in ${marketingStagingStyleLabel(selectedStyle)}...',
+          '${selectedQuality == 'STUDIO_HD' ? 'Rendering Studio HD' : 'Staging'} $subject in ${marketingStagingStyleLabel(selectedStyle)}...',
     );
     try {
       final created = await widget.api.stageMarketingAsset(
@@ -362,6 +381,8 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
         quality: selectedQuality,
       );
       await _syncWorkspace(preferAssetId: created.id);
+      if (mounted) setState(() => _busyMessage = 'Loading staged photo...');
+      await _precacheAsset(created);
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -697,12 +718,73 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
+                                      const ColoredBox(color: Color(0xFF1A1F2B)),
                                       InteractiveViewer(
                                         minScale: 1,
                                         maxScale: 4,
                                         child: Image(
                                           image: widget.imageFor(selected.url),
                                           fit: BoxFit.cover,
+                                          frameBuilder:
+                                              (_, child, frame, wasSync) {
+                                                if (wasSync || frame != null) {
+                                                  return child;
+                                                }
+                                                return const ColoredBox(
+                                                  color: Color(0xFF1A1F2B),
+                                                  child: Center(
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Icon(
+                                                          Icons
+                                                              .photo_camera_outlined,
+                                                          size: 16,
+                                                          color: Colors.white70,
+                                                        ),
+                                                        SizedBox(width: 6),
+                                                        Text(
+                                                          'Loading photo...',
+                                                          style: TextStyle(
+                                                            color:
+                                                                Colors.white70,
+                                                            fontSize: 12,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                          errorBuilder: (_, _, _) =>
+                                              const ColoredBox(
+                                                color: Color(0xFF1A1F2B),
+                                                child: Center(
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Icon(
+                                                        Icons
+                                                            .photo_camera_outlined,
+                                                        color: Colors.white54,
+                                                        size: 28,
+                                                      ),
+                                                      SizedBox(height: 6),
+                                                      Text(
+                                                        'Could not load photo',
+                                                        style: TextStyle(
+                                                          color: Colors.white60,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
                                         ),
                                       ),
                                     Positioned(
@@ -784,10 +866,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
               height: 82,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 8, 20, 8),
                 itemCount: group.allLooks.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 10),
                 itemBuilder: (context, idx) {
@@ -807,6 +886,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                           width: 66,
                           height: 46,
                           decoration: BoxDecoration(
+                            color: const Color(0xFF1A1F2B),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: active ? KiviloColors.pink : _darkBorder,
@@ -817,19 +897,33 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                           child: Image(
                             image: widget.imageFor(look.posterUrl ?? look.url),
                             fit: BoxFit.cover,
+                            frameBuilder: (_, child, frame, wasSync) {
+                              if (wasSync || frame != null) return child;
+                              return const Center(
+                                child: Icon(
+                                  Icons.photo_camera_outlined,
+                                  size: 16,
+                                  color: Colors.white38,
+                                ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          _lookName(look),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: active ? Colors.white : Colors.white60,
-                            fontSize: 11,
-                            fontWeight: active
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                        SizedBox(
+                          width: 72,
+                          child: Text(
+                            _lookName(look),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: active ? Colors.white : Colors.white60,
+                              fontSize: 11,
+                              fontWeight: active
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],

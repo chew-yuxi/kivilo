@@ -8,6 +8,7 @@ import {
   MARKETING_STAGING_STYLES,
   marketingMagicMatches,
   marketingPosterPath,
+  normalizeDetectedRoomLabel,
   pickGeminiAspectRatio,
 } from '@/lib/marketing-media'
 import { annotationInputSchema } from '@/lib/annotations'
@@ -69,9 +70,21 @@ describe('marketing-media helpers', () => {
       const prompt = buildVirtualStagingPrompt(style, 'Living room')
       expect(prompt).toContain('Living room')
       expect(prompt).toContain('CRITICAL GEOMETRY, DIMENSION & SCALE LOCK')
+      expect(prompt).toContain('ROOM FUNCTION FIDELITY')
+      expect(prompt).toContain('NEVER add a foot-of-bed bench')
       expect(prompt).toContain('air-conditioning units')
       expect(prompt).toContain('Do not add watermarks')
     }
+    expect(buildVirtualStagingPrompt('LUXURY_GCB', 'Auto')).not.toContain('(agent label:')
+  })
+
+  it('normalizes detected room labels cleanly and falls back to Room when ambiguous', () => {
+    expect(normalizeDetectedRoomLabel('Master bedroom.')).toBe('Master bedroom')
+    expect(normalizeDetectedRoomLabel('Bedroom')).toBe('Bedroom')
+    expect(normalizeDetectedRoomLabel('  "Living room!" ')).toBe('Living room')
+    expect(normalizeDetectedRoomLabel('unknown hallway')).toBe('Room')
+    expect(normalizeDetectedRoomLabel('')).toBe('Room')
+    expect(normalizeDetectedRoomLabel(null)).toBe('Room')
   })
 
   it('picks closest supported Gemini aspect ratio to prevent cropping or room shrinkage', () => {

@@ -4,7 +4,7 @@ import { marketingPropertyScope } from '@/lib/marketing-media'
 import { propertyLabel } from '@/lib/format'
 import { currency } from '@/lib/country'
 
-export const GEMINI_COPY_MODEL = 'gemini-2.5-flash'
+export const GEMINI_COPY_MODEL = 'gemini-3.5-flash-lite'
 
 const generateInputSchema = z.object({
   listingType: z.enum(['RENT', 'SALE']).optional(),

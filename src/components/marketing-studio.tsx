@@ -19,10 +19,13 @@ type WatermarkPlacement = 'bottom-right' | 'bottom-left' | 'diagonal'
 
 const ROOM_PRESETS = [
   'Living room',
+  'Master bedroom',
   'Bedroom',
+  'Dining room',
   'Kitchen',
   'Bathroom',
   'Balcony',
+  'Study',
   'Exterior',
 ] as const
 
@@ -56,7 +59,7 @@ export function MarketingStudio({
 }) {
   const w = usePwa()
   const [assets, setAssets] = useState<MarketingAssetView[]>(initialAssets)
-  const [roomPreset, setRoomPreset] = useState<string>(ROOM_PRESETS[0])
+  const [roomPreset, setRoomPreset] = useState<string>('Auto')
   const [customRoom, setCustomRoom] = useState('')
   const [uploading, setUploading] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -166,7 +169,11 @@ export function MarketingStudio({
         created.push((await regResponse.json()) as MarketingAssetView)
       }
       setAssets((current) => [...current, ...created])
-      setNotice(`Added ${created.length} photo${created.length === 1 ? '' : 's'} to ${activeRoomLabel}.`)
+      setNotice(
+        created.length === 1
+          ? `Added 1 photo (${created[0].roomLabel}).`
+          : `Added ${created.length} photos.`,
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed. Please try again.')
     } finally {
@@ -399,6 +406,7 @@ export function MarketingStudio({
               onChange={(event) => setRoomPreset(event.target.value)}
               className="field mt-1.5"
             >
+              <option value="Auto">Auto-detect room</option>
               {ROOM_PRESETS.map((room) => (
                 <option key={room} value={room}>{room}</option>
               ))}

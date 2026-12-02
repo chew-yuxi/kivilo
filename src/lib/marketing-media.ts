@@ -32,18 +32,38 @@ import type {
 export const MARKETING_MAX_BYTES = 15 * 1024 * 1024
 export const STAGING_HOURLY_LIMIT = 20
 export const GEMINI_STAGING_MODEL = 'gemini-3.1-flash-image'
+export const GEMINI_ROOM_CLASSIFIER_MODEL = 'gemini-3.5-flash-lite'
 export const GEMINI_STAGING_MODELS: Record<StagingQualityTier, string> = {
   STANDARD: 'gemini-3.1-flash-image',
   STUDIO_HD: 'gemini-3-pro-image-preview',
 }
 export const MARKETING_QUALITY_TIERS = ['STANDARD', 'STUDIO_HD'] as const satisfies readonly StagingQualityTier[]
 
-export const MARKETING_ROOM_PRESETS = [
+export const AUTO_ROOM_LABEL = 'Auto'
+export const GENERIC_ROOM_LABEL = 'Room'
+export const DETECTABLE_ROOM_LABELS = [
   'Living room',
+  'Dining room',
+  'Master bedroom',
   'Bedroom',
   'Kitchen',
   'Bathroom',
   'Balcony',
+  'Study',
+  'Foyer',
+  'Exterior',
+  'Room',
+] as const
+
+export const MARKETING_ROOM_PRESETS = [
+  'Living room',
+  'Master bedroom',
+  'Bedroom',
+  'Dining room',
+  'Kitchen',
+  'Bathroom',
+  'Balcony',
+  'Study',
   'Exterior',
 ] as const
 
@@ -77,7 +97,7 @@ export const marketingRegisterSchema = z.object({
   assetId: assetIdSchema,
   storagePath: z.string().min(1).max(256),
   mimeType: allowedMimeSchema,
-  roomLabel: roomLabelSchema,
+  roomLabel: roomLabelSchema.optional().default(AUTO_ROOM_LABEL),
   sortOrder: z.number().int().min(0).max(10_000).optional(),
 })
 
@@ -413,13 +433,94 @@ export function pickGeminiAspectRatio(width: number, height: number): string {
   return best.label
 }
 
+export function normalizeDetectedRoomLabel(raw: string | null | undefined): string {
+  const cleaned = (raw ?? '')
+    .trim()
+    .replace(/^["'*`\-.\s]+|["'*`\-.,!?\s]+$/g, '')
+    .replace(/\s+/g, ' ')
+  if (!cleaned) return GENERIC_ROOM_LABEL
+  const exact = DETECTABLE_ROOM_LABELS.find(
+    (candidate) => candidate.toLowerCase() === cleaned.toLowerCase(),
+  )
+  if (exact) return exact
+  // Check longer/more specific labels first (e.g. "Master bedroom" before "Bedroom").
+  const ordered = [...DETECTABLE_ROOM_LABELS]
+    .filter((label) => label !== GENERIC_ROOM_LABEL)
+    .sort((a, b) => b.length - a.length)
+  for (const candidate of ordered) {
+    if (cleaned.toLowerCase().includes(candidate.toLowerCase())) {
+      return candidate
+    }
+  }
+  return GENERIC_ROOM_LABEL
+}
+
+export async function detectRoomLabelFromImage(
+  bytes: Uint8Array,
+  mimeType: string,
+): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim()
+  if (!apiKey) return GENERIC_ROOM_LABEL
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 5000)
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_ROOM_CLASSIFIER_MODEL}:generateContent`
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'content-type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: 'Classify this real estate interior/exterior photo into EXACTLY ONE of these labels: Living room, Dining room, Master bedroom, Bedroom, Kitchen, Bathroom, Balcony, Study, Foyer, Exterior, Room. Reply with ONLY the exact label and nothing else. If unsure, reply Room.',
+              },
+              {
+                inlineData: {
+                  mimeType,
+                  data: Buffer.from(bytes).toString('base64'),
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: 128,
+          thinkingConfig: { thinkingLevel: 'minimal' },
+        },
+      }),
+    })
+    if (!response.ok) return GENERIC_ROOM_LABEL
+    const payload = (await response.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string }> }
+      }>
+    }
+    const text = payload.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text ?? '')
+      .join(' ')
+    return normalizeDetectedRoomLabel(text)
+  } catch {
+    return GENERIC_ROOM_LABEL
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 const STYLE_DIRECTIONS: Record<MarketingStagingStyle, string> = {
   MODERN_CONDO:
     'Stage this Singapore/Malaysia condominium space with clean modern contemporary furniture, warm neutral upholstery, sleek timber accents, subtle soft textiles, and tasteful greenery.',
   JAPANDI:
     'Stage this space in calm Japandi style with light oak timber furniture, low-profile linen seating, warm off-white textiles, ceramic accents, and uncluttered zen balance.',
   LUXURY_GCB:
-    'Stage this space in refined luxury landed-home style with tailored neutral designer furniture, warm marble and walnut accents, subtle brass details, and architectural styling.',
+    'Stage this space in refined luxury Singapore residential style using elevated materials and finishes (crisp hotel-grade linen bedding, warm walnut and subtle marble accents, soft brass bedside lighting, tasteful framed art) rather than oversized or extra furniture pieces.',
   MINIMALIST:
     'Stage this space with pared-back minimalist furniture, clean geometric lines, generous open floor space, monochrome neutral tones, and minimal accessories.',
   DECLUTTER_ONLY:
@@ -432,16 +533,26 @@ export function buildVirtualStagingPrompt(
   style: MarketingStagingStyle,
   roomLabel: string,
 ): string {
+  const trimmed = roomLabel.trim()
+  const isGeneric =
+    !trimmed ||
+    ['room', 'auto', 'photo'].includes(trimmed.toLowerCase())
+  const intro = isGeneric
+    ? 'You are performing architectural virtual staging on a real estate listing photograph.'
+    : `You are performing architectural virtual staging on a real estate listing photograph (agent label: ${trimmed}).`
+
   return [
-    `You are performing architectural virtual staging on a real estate listing photograph of a ${roomLabel}.`,
+    intro,
     STYLE_DIRECTIONS[style],
     'CRITICAL GEOMETRY, DIMENSION & SCALE LOCK (DO NOT VIOLATE):',
+    '0. ROOM FUNCTION FIDELITY: First inspect the actual room shown in the photograph. Preserve its true room type from visual evidence (e.g., if a bed frame or wardrobe is visible, stage strictly as a bedroom; if cabinetry/sink, as a kitchen; if shower/vanity, as a bathroom). Use any agent label only as a hint for completely bare, ambiguous rooms.',
     '1. Keep the EXACT camera position, lens focal length, field of view, and framing of the input photo. Do NOT zoom in, crop, widen, pan, tilt, or shift perspective.',
     '2. Every wall corner, wall-to-floor seam, wall-to-ceiling junction, doorway, window edge, column, and beam MUST stay in the exact same pixel position as the input photo. Never pull walls closer or make the room appear smaller or larger.',
     '3. Keep the exact flooring material, tile/wood grid lines, skirting boards, windows, window frames, exterior view (except sky tone if Day-to-Dusk), and doors unchanged.',
     '4. Keep all permanent fixtures intact in their exact positions: air-conditioning units, ceiling fans, recessed lights, power sockets, switches, built-in wardrobes, and kitchen cabinetry.',
-    '5. Use realistic, compact Singapore/Malaysia apartment-scale furniture proportional to the actual floor tiles and doorway height. Leave generous visible floor space and clear walkways so the room feels true-to-size and open, never cramped or oversized.',
-    '6. Do not add watermarks, text overlays, logos, or borders. Output a realistic, natural-light architectural photograph faithful to the real unit.',
+    '5. REALISTIC SINGAPORE FLOOR SPACE & CLEARANCE: Judge exact clearances from visible floor tiles, bed frames, wardrobe doors, doorways, and balcony sliding doors. Keep at least 80-90 cm of clear unobstructed walking space around beds, doorways, sliding glass doors, and swing-open wardrobe doors. NEVER add a foot-of-bed bench, ottoman, extra chair, oversized rug, or side console unless there is at least 1.5 metres of wide open floor space beyond it.',
+    '6. STYLE EXISTING FURNITURE FIRST: When the room already contains a bed frame, desk, wardrobe, or sofa, dress and elevate those exact pieces (crisp hotel bedding, pillows, throw, bedside lamp, minimal framed art) instead of cramming extra bulky furniture into tight walkways. Leave open bare floor visible so the room feels spacious, natural, and honest to the real unit.',
+    '7. Do not add watermarks, text overlays, logos, or borders. Output a realistic, natural-light architectural photograph faithful to the real unit.',
   ].join('\n')
 }
 
@@ -659,6 +770,14 @@ export async function registerMarketingAsset(
   const posterPath = marketingPosterPath(propertyId, input.assetId)
   await uploadBytes(posterPath, posterBytes, 'image/webp')
 
+  const wantsAuto =
+    !input.roomLabel ||
+    input.roomLabel.toLowerCase() === AUTO_ROOM_LABEL.toLowerCase() ||
+    input.roomLabel.toLowerCase() === GENERIC_ROOM_LABEL.toLowerCase()
+  const resolvedRoomLabel = wantsAuto
+    ? await detectRoomLabelFromImage(posterBytes, 'image/webp')
+    : input.roomLabel
+
   const created = await withMarketingProperty(propertyId, actorId, async (tx) => {
     const existing = await tx.marketingAsset.findUnique({ where: { id: input.assetId } })
     if (existing) {
@@ -675,7 +794,7 @@ export async function registerMarketingAsset(
         id: input.assetId,
         propertyId,
         uploadedById: actorId,
-        roomLabel: input.roomLabel,
+        roomLabel: resolvedRoomLabel,
         variant: 'ORIGINAL',
         storagePath: input.storagePath,
         posterPath,
@@ -691,7 +810,7 @@ export async function registerMarketingAsset(
       inspectionId: null,
       actorId,
       kind: 'MARKETING_PHOTO_ADDED',
-      summary: `added a marketing photo (${input.roomLabel})`,
+      summary: `added a marketing photo (${resolvedRoomLabel})`,
     })
     return asset
   })

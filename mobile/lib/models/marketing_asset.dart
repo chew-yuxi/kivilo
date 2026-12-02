@@ -2,12 +2,17 @@ import '../l10n/l10n.dart';
 import 'listing.dart';
 import 'maintenance.dart';
 
+const marketingAutoRoomLabel = 'Auto';
+
 const marketingRoomPresets = <String>[
   'Living room',
+  'Master bedroom',
   'Bedroom',
+  'Dining room',
   'Kitchen',
   'Bathroom',
   'Balcony',
+  'Study',
   'Exterior',
 ];
 
