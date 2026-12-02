@@ -9,6 +9,7 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
+import '../ui/marketing_icon.dart';
 import '../ui/page_context_title.dart';
 import '../widgets/floor_plan_map.dart';
 import 'cdd_screen.dart';
@@ -206,8 +207,8 @@ class _PropertyScreenState extends State<PropertyScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(
-                                Icons.photo_camera_outlined,
+                              const MarketingIcon(
+                                size: 22,
                                 color: KiviloColors.pinkDark,
                               ),
                               const SizedBox(width: 10),
@@ -355,7 +356,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                     children: [
                       if (property.canOpenMarketing && !showMarketingHero) ...[
                         ListTile(
-                          leading: const Icon(Icons.photo_camera_outlined),
+                          leading: const MarketingIcon(size: 22),
                           title: Text(t.marketingPhotos),
                           subtitle: Text(t.marketingPhotosSubtitle),
                           trailing: const Icon(Icons.chevron_right),
