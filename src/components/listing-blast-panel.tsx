@@ -83,8 +83,42 @@ export function ListingBlastPanel({
   const [agentCea, setAgentCea] = useState(initial.listing.agentCea ?? '')
   const [agencyName, setAgencyName] = useState(initial.listing.agencyName ?? '')
   const [saving, setSaving] = useState(false)
+  const [generating, setGenerating] = useState(false)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+
+  async function generateCopy() {
+    setGenerating(true)
+    setStatusMsg(null)
+    try {
+      const response = await fetch(`/api/v1/properties/${data.propertyId}/listing/generate`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          listingType,
+          askingPrice: askingPrice.trim() ? Number(askingPrice) : null,
+          bedrooms: bedrooms.trim() ? Number(bedrooms) : null,
+          bathrooms: bathrooms.trim() ? Number(bathrooms) : null,
+          areaSqft: areaSqft.trim() ? Number(areaSqft) : null,
+          furnishing: furnishing || null,
+          highlights: description.trim() || null,
+        }),
+      })
+      if (!response.ok) {
+        setStatusMsg('Could not generate description right now. Try again shortly.')
+        return
+      }
+      const generated = (await response.json()) as {
+        headline: string
+        description: string
+      }
+      if (generated.headline) setTitle(generated.headline)
+      if (generated.description) setDescription(generated.description)
+      setStatusMsg('Drafted headline, description and nearby MRT, schools and amenities. Review before publishing.')
+    } finally {
+      setGenerating(false)
+    }
+  }
 
   async function saveListing(publishedOverride?: boolean) {
     setSaving(true)
@@ -228,9 +262,19 @@ export function ListingBlastPanel({
           <input type="text" value={agencyName} onChange={(e) => setAgencyName(e.target.value)} placeholder="PropNex / ERA / Huttons" className="field mt-1 w-full" />
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-medium text-gray-600">Highlights &amp; description</label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="block text-xs font-medium text-gray-600">Highlights &amp; description</label>
+            <button
+              type="button"
+              disabled={generating || saving}
+              onClick={() => void generateCopy()}
+              className="text-xs font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+            >
+              {generating ? 'Drafting nearby MRT & schools...' : 'Generate description & nearby amenities'}
+            </button>
+          </div>
           <textarea
-            rows={3}
+            rows={7}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Bright corner unit, 5 min walk to MRT, unblocked city view..."
