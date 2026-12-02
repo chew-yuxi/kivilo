@@ -692,6 +692,31 @@ class _InspectionScreenState extends State<InspectionScreen> {
                       ),
                     ],
                   ),
+                  if (inspection.isAsIs) ...[
+                    const SizedBox(height: 14),
+                    KiviloNotice(
+                      tone: KiviloTone.warning,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            t.asIsBannerTitle,
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: KiviloColors.amber,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            t.asIsBannerBody,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: KiviloColors.amber),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   Card(
                     color: KiviloColors.canvas,

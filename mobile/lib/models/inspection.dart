@@ -13,6 +13,8 @@ class InspectionSummary {
     this.leadAgent,
     required this.kind,
     required this.status,
+    this.isAsIs = false,
+    this.asIsFromInspectionId,
     required this.property,
     required this.tenant,
     required this.rooms,
@@ -24,6 +26,8 @@ class InspectionSummary {
   final Map<String, dynamic>? leadAgent;
   final String kind;
   final String status;
+  final bool isAsIs;
+  final String? asIsFromInspectionId;
   final String property;
   final String tenant;
   final int rooms;
@@ -36,6 +40,8 @@ class InspectionSummary {
         leadAgent: json['leadAgent'] as Map<String, dynamic>?,
         kind: json['kind'] as String,
         status: json['status'] as String,
+        isAsIs: json['isAsIs'] == true,
+        asIsFromInspectionId: json['asIsFromInspectionId'] as String?,
         property: json['property'] as String,
         tenant: json['tenant'] as String,
         rooms: json['rooms'] as int,
@@ -54,6 +60,8 @@ class InspectionDetail {
     this.access,
     required this.kind,
     required this.status,
+    this.isAsIs = false,
+    this.asIsFromInspectionId,
     this.signingRound,
     this.signingClosedByAgent = false,
     required this.property,
@@ -101,6 +109,8 @@ class InspectionDetail {
   final TenancyAccess? access;
   final String kind;
   final String status;
+  final bool isAsIs;
+  final String? asIsFromInspectionId;
   final int? signingRound;
   final bool signingClosedByAgent;
   final String property;
@@ -152,6 +162,8 @@ class InspectionDetail {
             : TenancyAccess.fromJson(json['access'] as Map<String, dynamic>),
         kind: json['kind'] as String,
         status: json['status'] as String,
+        isAsIs: json['isAsIs'] == true,
+        asIsFromInspectionId: json['asIsFromInspectionId'] as String?,
         signingRound: json['signingRound'] as int?,
         signingClosedByAgent: json['signingClosedByAgent'] == true,
         property: json['property'] as String,

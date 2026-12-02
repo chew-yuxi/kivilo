@@ -169,6 +169,7 @@ export function buildReportModel(row: ReportRow) {
     reference: row.id.slice(-8).toUpperCase(),
     kind: row.kind,
     ...(row.standaloneMoveOut && { standaloneMoveOut: true }),
+    ...(row.isAsIs && { isAsIs: true }),
     address: propertyLabel(tenancy.property),
     /// Absent for Singapore, so a Singapore model, and with it the key of every copy
     /// stored before countries existed, is exactly what it was.

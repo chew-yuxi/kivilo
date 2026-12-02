@@ -65,6 +65,8 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
     id: inspection.id,
     kind: inspection.kind,
     standaloneMoveOut: inspection.standaloneMoveOut,
+    isAsIs: inspection.isAsIs,
+    asIsFromInspectionId: inspection.asIsFromInspectionId,
     status: inspection.status,
     signingRound: inspection.signingRound,
     signingClosedByAgent: inspection.signingClosedByAgent,

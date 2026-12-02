@@ -283,9 +283,43 @@ export async function startableProperties(actorId: string) {
       },
     },
   })
-  const rooms = await previousRoomNames(db, properties.map((property) => property.id))
+  const propertyIds = properties.map((property) => property.id)
+  const [rooms, completedCheckOuts] = await Promise.all([
+    previousRoomNames(db, propertyIds),
+    propertyIds.length === 0
+      ? []
+      : db.inspection.findMany({
+        where: {
+          AND: [
+            inspectionScope(actorId),
+            { kind: 'CHECK_OUT', status: 'COMPLETED', tenancy: { propertyId: { in: propertyIds } } },
+          ],
+        },
+        orderBy: [{ conductedAt: 'desc' }, { createdAt: 'desc' }],
+        select: {
+          id: true,
+          conductedAt: true,
+          createdAt: true,
+          tenancy: { select: { propertyId: true } },
+          rooms: {
+            select: {
+              _count: { select: { captures: { where: { kind: 'PHOTO', processedAt: { not: null } } } } },
+            },
+          },
+        },
+      }),
+  ])
+  const latestCheckOutByProperty = new Map<string, { id: string; date: string; photoCount: number }>()
+  for (const checkOut of completedCheckOuts) {
+    const propertyId = checkOut.tenancy.propertyId
+    if (latestCheckOutByProperty.has(propertyId)) continue
+    const date = (checkOut.conductedAt ?? checkOut.createdAt).toISOString().slice(0, 10)
+    const photoCount = checkOut.rooms.reduce((sum, room) => sum + room._count.captures, 0)
+    latestCheckOutByProperty.set(propertyId, { id: checkOut.id, date, photoCount })
+  }
   return properties.map((property) => {
     const latest = property.tenancies[0]
+    const lastCheckOut = latestCheckOutByProperty.get(property.id) ?? null
     return {
       id: property.id,
       address: propertyLabel(property),
@@ -301,6 +335,10 @@ export async function startableProperties(actorId: string) {
       lastEndDate: latest.endDate.toISOString().slice(0, 10),
       furnishingLevel: latest.inspections[0]?.furnishingLevel ?? null,
       rooms: rooms.get(property.id) ?? [],
+      /// Additive metadata for starting an as-is check-in from the latest completed check-out.
+      latestCompletedCheckOutId: lastCheckOut?.id ?? null,
+      latestCompletedCheckOutDate: lastCheckOut?.date ?? null,
+      latestCompletedCheckOutPhotoCount: lastCheckOut?.photoCount ?? 0,
     }
   }).sort((a, b) => a.address.localeCompare(b.address))
 }

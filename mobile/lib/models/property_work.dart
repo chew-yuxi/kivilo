@@ -287,6 +287,9 @@ class StartableProperty {
     this.lastLandlordName,
     this.lastLandlordEmail,
     this.country = 'SG',
+    this.latestCompletedCheckOutId,
+    this.latestCompletedCheckOutDate,
+    this.latestCompletedCheckOutPhotoCount = 0,
   });
   final String id;
   final String address;
@@ -305,6 +308,13 @@ class StartableProperty {
   final String? lastLandlordName;
   final String? lastLandlordEmail;
 
+  /// Latest completed check-out this account can read, offered for an as-is check-in.
+  final String? latestCompletedCheckOutId;
+  final String? latestCompletedCheckOutDate;
+  final int latestCompletedCheckOutPhotoCount;
+
+  bool get hasCompletedCheckOut => latestCompletedCheckOutId != null;
+
   factory StartableProperty.fromJson(Map<String, dynamic> json) =>
       StartableProperty(
         id: json['id'] as String,
@@ -321,6 +331,11 @@ class StartableProperty {
             (json['lastLandlord'] as Map<String, dynamic>?)?['name'] as String?,
         lastLandlordEmail:
             (json['lastLandlord'] as Map<String, dynamic>?)?['email'] as String?,
+        latestCompletedCheckOutId: json['latestCompletedCheckOutId'] as String?,
+        latestCompletedCheckOutDate:
+            json['latestCompletedCheckOutDate'] as String?,
+        latestCompletedCheckOutPhotoCount:
+            json['latestCompletedCheckOutPhotoCount'] as int? ?? 0,
       );
 
   Map<String, dynamic> toJson() => {
@@ -337,6 +352,9 @@ class StartableProperty {
     'lastLandlord': lastLandlordName == null
         ? null
         : {'name': lastLandlordName, 'email': lastLandlordEmail},
+    'latestCompletedCheckOutId': latestCompletedCheckOutId,
+    'latestCompletedCheckOutDate': latestCompletedCheckOutDate,
+    'latestCompletedCheckOutPhotoCount': latestCompletedCheckOutPhotoCount,
   };
 }
 

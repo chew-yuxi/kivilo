@@ -1,3 +1,4 @@
+import { after } from 'next/server'
 import { deliverableNotificationKinds } from '@/lib/cdd/availability'
 import { db } from '@/lib/db'
 import { sendCddRequest, sendMaintenanceNotification, sendReportUpdateNotification, sendRenewalReminder, sendPropertySharedNotification, sendAgencyInvitationNotification, sendSupportingDocumentNotification } from '@/lib/email'
@@ -110,4 +111,22 @@ export async function deliverNotificationOutbox(limit = 25) {
   }
   const push = await deliverPushOutbox(limit)
   return { email: { attempted: pending.length, sent, failed: failures }, push }
+}
+
+/// Schedules immediate best-effort push and email delivery after the current Next.js
+/// response finishes, so urgent updates arrive right away instead of waiting for the
+/// 15-minute cron. Safely no-ops outside a Next.js request scope (e.g. Vitest or CLI).
+export function scheduleNotificationDelivery(limit = 10) {
+  try {
+    after(async () => {
+      try {
+        await deliverNotificationOutbox(limit)
+      } catch (error) {
+        console.error('Background notification delivery failed:', error)
+      }
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (!/outside a request scope/i.test(message)) throw error
+  }
 }

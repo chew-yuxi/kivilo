@@ -5425,4 +5425,100 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get priorConditionReportMoveOutHint =>
       '如果之前在 Kivilo 之外做过纸质或 PDF 入住报告，创建后即可直接上传或在报告页打开。';
+
+  @override
+  String get homeCheckOut => '退租验房';
+
+  @override
+  String homeResumeDraft(String property) {
+    return '继续草稿：$property';
+  }
+
+  @override
+  String get homeSummaryReports => '验房报告';
+
+  @override
+  String get homeSummaryRenewals => '续约提醒';
+
+  @override
+  String get homeSummaryMaintenance => '维修事项';
+
+  @override
+  String get homeSummaryClientChecks => '客户审查';
+
+  @override
+  String homeSummaryInProgress(int count) {
+    return '$count 份进行中';
+  }
+
+  @override
+  String homeSummaryWaitingToSign(int count) {
+    return '$count 份待签名';
+  }
+
+  @override
+  String get homeSummaryAllUpToDate => '暂无待处理';
+
+  @override
+  String homeSummaryComingUp(int count) {
+    return '$count 项即将到期';
+  }
+
+  @override
+  String homeSummaryOverdue(int count) {
+    return '$count 项已逾期';
+  }
+
+  @override
+  String get homeSummaryNoneDue => '暂无到期';
+
+  @override
+  String get homeSummaryOpenRepairOne => '1 项未结维修';
+
+  @override
+  String homeSummaryOpenRepairsMany(int count) {
+    return '$count 项未结维修';
+  }
+
+  @override
+  String get homeSummaryNoOpenRepairs => '无未结维修';
+
+  @override
+  String get homeSummaryNeedsActionOne => '1 项待处理';
+
+  @override
+  String homeSummaryNeedAction(int count) {
+    return '$count 项待处理';
+  }
+
+  @override
+  String get homeSummaryStartCheck => '开始审查';
+
+  @override
+  String get homeSummaryViewProperties => '查看所有房产';
+
+  @override
+  String get filterOpenRepairs => '未结维修';
+
+  @override
+  String get asIsSwitchTitle => '按现状交房（复制上次退租验房照片和清单）';
+
+  @override
+  String asIsSwitchSubtitle(String date, int count) {
+    return '将 $date 完成的退租验房（共 $count 张照片）复制为本次草稿。报告中会向双方注明按现状交房。';
+  }
+
+  @override
+  String asIsSwitchSubtitleNoPhotos(String date) {
+    return '将 $date 完成的退租验房清单复制为本次草稿。报告中会向双方注明按现状交房。';
+  }
+
+  @override
+  String get asIsRoomsHint => '房间、清单和照片将从上次已完成的退租验房复制，发送前你可以逐项核对和修改。';
+
+  @override
+  String get asIsBannerTitle => '按现状交房';
+
+  @override
+  String get asIsBannerBody => '本次入住验房沿用了上一租约已完成的退租验房照片和清单，房产按本报告记录的现状交付。';
 }

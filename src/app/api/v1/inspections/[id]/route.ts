@@ -129,6 +129,8 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
     access: await tenancyAccess(inspection.tenancyId, agent.id),
     kind: inspection.kind,
     status: inspection.status,
+    isAsIs: inspection.isAsIs,
+    asIsFromInspectionId: inspection.asIsFromInspectionId,
     signingRound: inspection.signingRound,
     signingClosedByAgent: inspection.signingClosedByAgent,
     property: propertyLabel(inspection.tenancy.property),

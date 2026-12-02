@@ -201,6 +201,14 @@ function Cover({ model, assets, kind }: { model: ReportModel; assets: ReportAsse
         <Text style={s.eyebrow}>{kind}</Text>
         <Text style={s.h1}>Condition report</Text>
         {model.standaloneMoveOut && <Text style={s.small}>Move-out observations. No Kivilo check-in was used for this tenancy.</Text>}
+        {model.isAsIs && (
+          <View style={{ marginTop: 10, padding: 8, borderWidth: 0.75, borderColor: RULE, backgroundColor: TILE_BG }}>
+            <Text style={[s.bold, { fontSize: 8.5 }]}>As-is, where-is handover</Text>
+            <Text style={[s.small, { marginTop: 2, color: INK }]}>
+              This check-in reuses the previous tenancy&apos;s completed check-out photos and inventory. The property is handed over in its current condition as recorded in this report.
+            </Text>
+          </View>
+        )}
         <Text style={{ fontSize: 15, marginTop: 10 }}>{model.address}</Text>
       </View>
 

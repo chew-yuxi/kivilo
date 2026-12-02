@@ -53,6 +53,8 @@ export const GET = authed(async (agent, _params, request) => {
     assignedToMe: inspection.tenancy.agentId === agent.id || inspection.tenancy.collaborators.length > 0,
     kind: inspection.kind,
     status: inspection.status,
+    isAsIs: inspection.isAsIs,
+    asIsFromInspectionId: inspection.asIsFromInspectionId,
     property: propertyLabel(inspection.tenancy.property),
     country: inspection.tenancy.property.country,
     tenant: inspection.tenancy.tenant.name,
@@ -90,12 +92,17 @@ const newInspection = z.object({
   /// Start CEA due diligence on both parties as the check-in is made. Singapore only.
   verifyParties: z.boolean().optional(),
   memberIds: z.array(z.string().min(1)).max(100).optional(),
+  /// Copy rooms, items and reviewed photos from the property's latest completed check-out.
+  asIs: z.boolean().optional(),
+  asIsFromInspectionId: z.string().min(1).optional(),
 }).refine((input) => input.propertyId || (input.line1 && input.postalCode), {
   message: 'Address and postal code are required',
 }).refine((input) => input.sameLandlord || input.landlordName, {
   message: 'Landlord name is required',
 }).refine((input) => input.propertyId || validPostcode(input.country, input.postalCode), {
   message: 'A Malaysian postcode has 5 digits',
+}).refine((input) => (!input.asIs && !input.asIsFromInspectionId) || (Boolean(input.propertyId) && !input.moveOut), {
+  message: 'As-is check-in requires an existing property',
 })
 
 /// Creates the property, both stakeholders, the tenancy and the check-in in one call,

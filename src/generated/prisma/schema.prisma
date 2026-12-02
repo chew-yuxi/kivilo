@@ -554,6 +554,9 @@ model Inspection {
   conductedAt          DateTime?
   /// A check-out points at the check-in it is measured against.
   baselineId           String?          @unique
+  /// When a check-in reuses a completed check-out's photos and inventory ("as-is, where-is").
+  asIsFromInspectionId String?
+  isAsIs               Boolean          @default(false)
   summary              String?
   processingError      String?
   /// Unguessable bearer token for the read-only report link handed to the landlord
@@ -567,12 +570,14 @@ model Inspection {
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
 
-  tenancy      Tenancy      @relation(fields: [tenancyId], references: [id], onDelete: Cascade)
-  conductedBy  Stakeholder? @relation("InspectionConductor", fields: [conductedById], references: [id])
-  reportAgent  Stakeholder? @relation("InspectionReportAgent", fields: [reportAgentId], references: [id])
-  reportAgency Agency?      @relation("InspectionReportAgency", fields: [reportAgencyId], references: [id])
-  baseline     Inspection?  @relation("Baseline", fields: [baselineId], references: [id])
-  checkOut     Inspection?  @relation("Baseline")
+  tenancy            Tenancy      @relation(fields: [tenancyId], references: [id], onDelete: Cascade)
+  conductedBy        Stakeholder? @relation("InspectionConductor", fields: [conductedById], references: [id])
+  reportAgent        Stakeholder? @relation("InspectionReportAgent", fields: [reportAgentId], references: [id])
+  reportAgency       Agency?      @relation("InspectionReportAgency", fields: [reportAgencyId], references: [id])
+  baseline           Inspection?  @relation("Baseline", fields: [baselineId], references: [id])
+  checkOut           Inspection?  @relation("Baseline")
+  asIsFromInspection Inspection?  @relation("AsIsSource", fields: [asIsFromInspectionId], references: [id], onDelete: SetNull)
+  asIsCopies         Inspection[] @relation("AsIsSource")
 
   rooms              Room[]
   findings           Finding[]
@@ -587,6 +592,7 @@ model Inspection {
 
   @@index([tenancyId, kind])
   @@index([reportAgencyId])
+  @@index([asIsFromInspectionId])
 }
 
 /// Exact inspection access preserved from the old conductor rule. This never grants

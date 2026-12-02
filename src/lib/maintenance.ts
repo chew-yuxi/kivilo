@@ -16,6 +16,7 @@ import { tenancyAccess } from '@/lib/tenancy-access'
 import { lockAgencyTenancy } from '@/lib/agency'
 import { fieldChanges, recordEvent, tenancyPlace } from '@/lib/property-history'
 import { tenancyMaintenanceTerms } from '@/lib/supporting-documents'
+import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
 
 const category = z.enum([
   'APPLIANCE', 'PLUMBING', 'LOCKSMITH', 'ELECTRICAL',
@@ -605,6 +606,7 @@ export async function createMaintenanceCase(tenancyId: string, stakeholderId: st
     await createNotificationRows(tx, rows)
     return item
   })
+  scheduleNotificationDelivery(10)
   return { id: created.id }
 }
 
@@ -642,6 +644,7 @@ export async function updateMaintenanceCase(caseId: string, stakeholderId: strin
     })
     await createNotificationRows(tx, rows)
   })
+  scheduleNotificationDelivery(10)
 }
 
 export async function addMaintenanceComment(caseId: string, stakeholderId: string, raw: unknown) {
@@ -698,6 +701,7 @@ export async function addMaintenanceVisit(caseId: string, stakeholderId: string,
   if (input.completedAt && maintenanceCase.propertyAssetId) {
     await createRepeatRepairAlerts(maintenanceCase.propertyAssetId, maintenanceCase.tenancyId, caseId)
   }
+  scheduleNotificationDelivery(10)
   return { id: visit.id }
 }
 
@@ -748,7 +752,7 @@ export async function verifyMaintenanceVisit(caseId: string, visitId: string, st
     throw new Error('Invalid maintenance status transition')
   }
   const nextStatus = input.outcome === 'FIXED' ? 'RESOLVED' : 'ACKNOWLEDGED'
-  return db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     const advanced = await tx.maintenanceCase.updateMany({
       where: { id: caseId, status: 'AWAITING_CONFIRMATION' },
       data: { status: nextStatus, resolvedAt: input.outcome === 'FIXED' ? new Date() : null },
@@ -777,6 +781,8 @@ export async function verifyMaintenanceVisit(caseId: string, visitId: string, st
     await createNotificationRows(tx, rows)
     return { id: verification.id }
   })
+  scheduleNotificationDelivery(10)
+  return result
 }
 
 /// One side proposes who arranges a repair and who pays; the other answers. Proposing
@@ -792,7 +798,7 @@ export async function proposeResponsibility(caseId: string, stakeholderId: strin
   const pending = maintenanceCase.responsibilityProposals.find((proposal) => proposal.status === 'PENDING')
   const counters = pending && proposalSide(pending.proposedById, tenancy) !== sideOf(role)
   if (counters && !mayAnswerFor(role, tenancy)) throw new Error('Maintenance case not found')
-  return db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     if (pending) {
       const closed = await tx.responsibilityProposal.updateMany({
         where: { id: pending.id, status: 'PENDING' },
@@ -828,6 +834,8 @@ export async function proposeResponsibility(caseId: string, stakeholderId: strin
     }))
     return { id: proposal.id }
   })
+  scheduleNotificationDelivery(10)
+  return result
 }
 
 /// Accept or reject is for the other side; withdraw is for the side that proposed.
@@ -905,6 +913,7 @@ export async function answerResponsibility(
       href: `/maintenance/${caseId}`,
     }))
   })
+  scheduleNotificationDelivery(10)
 }
 
 /// The minor repair cap only prefills proposals, so either landlord-side party may set

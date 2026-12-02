@@ -376,6 +376,8 @@ exports.Prisma.InspectionScalarFieldEnum = {
   reportAgentFrozen: 'reportAgentFrozen',
   conductedAt: 'conductedAt',
   baselineId: 'baselineId',
+  asIsFromInspectionId: 'asIsFromInspectionId',
+  isAsIs: 'isAsIs',
   summary: 'summary',
   processingError: 'processingError',
   shareToken: 'shareToken',
