@@ -76,7 +76,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
         </div>
         {!usage.unlimited && usage.plan === 'FREE' && (
           <Link href="/account" className="action-secondary text-xs">
-            Upgrade to Pro (30/mo)
+            Upgrade to Pro (60/mo)
           </Link>
         )}
       </div>

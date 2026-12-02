@@ -20,7 +20,7 @@ class StagingUsage {
     final unlimited = json['unlimited'] == true;
     return StagingUsage(
       used: (json['used'] as num?)?.toInt() ?? 0,
-      limit: (json['limit'] as num?)?.toInt() ?? (plan == 'PRO' ? 30 : 1),
+      limit: (json['limit'] as num?)?.toInt() ?? (plan == 'PRO' ? 60 : 1),
       remaining: (json['remaining'] as num?)?.toInt() ?? 0,
       plan: plan,
       isTrial: !unlimited && (json['isTrial'] == true || plan == 'FREE'),

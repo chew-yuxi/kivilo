@@ -185,24 +185,31 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
           final canHd =
               usage == null || usage.unlimited || usage.remaining >= 2;
           final cost = marketingQualityCreditCost(chosenQuality);
+          final canAfford =
+              usage == null || usage.unlimited || usage.remaining >= cost;
+          final noticeText = usage == null
+              ? null
+              : usage.unlimited
+              ? 'Unlimited staging credits enabled. Walls, ceiling & room size stay locked.'
+              : !canAfford
+              ? usage.isTrial
+                    ? 'You have used your 1 free staging credit. Pro includes 60 credits every month and Studio HD.'
+                    : usage.remaining > 0
+                    ? 'Studio HD needs $cost credits and you have ${usage.remaining} left. Switch to Standard (1 credit) instead.'
+                    : 'You have used all ${usage.limit} staging credits for this month. Your credits reset on the 1st of next month.'
+              : usage.isTrial
+              ? '${usage.remaining} of ${usage.limit} free trial credit left. Walls, ceiling & room size stay locked.'
+              : '${usage.remaining} of ${usage.limit} credits left this month (${usage.plan}). Walls, ceiling & room size stay locked.';
           return KiviloDrawer(
             title: const Text('Virtual staging'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (usage != null) ...[
+                if (noticeText != null) ...[
                   KiviloNotice(
-                    tone: usage.unlimited || usage.remaining >= cost
-                        ? KiviloTone.info
-                        : KiviloTone.warning,
-                    child: Text(
-                      usage.unlimited
-                          ? 'Unlimited staging credits enabled. Walls, ceiling & room size stay locked.'
-                          : usage.isTrial
-                              ? '${usage.remaining} of ${usage.limit} free trial credit left. Walls, ceiling & room size stay locked.'
-                              : '${usage.remaining} of ${usage.limit} credits left this month (${usage.plan}). Walls, ceiling & room size stay locked.',
-                    ),
+                    tone: canAfford ? KiviloTone.info : KiviloTone.warning,
+                    child: Text(noticeText),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -323,9 +330,15 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                 child: Text(t.cancel),
               ),
               FilledButton(
-                onPressed: () =>
-                    Navigator.pop(sheetContext, (chosenStyle, chosenQuality)),
-                child: Text(t.marketingStageRoom),
+                onPressed: canAfford
+                    ? () => Navigator.pop(
+                        sheetContext,
+                        (chosenStyle, chosenQuality),
+                      )
+                    : null,
+                child: Text(
+                  canAfford ? t.marketingStageRoom : 'Not enough credits',
+                ),
               ),
             ],
           );

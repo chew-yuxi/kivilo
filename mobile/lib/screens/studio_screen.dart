@@ -357,7 +357,7 @@ class _StudioScreenState extends State<StudioScreen> {
       if (usage.remaining > 0) {
         return '${usage.remaining} free staging credit left · HDR free';
       }
-      return 'Free staging trial used · Upgrade to Pro (30/mo)';
+      return 'Free staging trial used · Upgrade to Pro (60/mo)';
     }
     return '${usage.remaining} of ${usage.limit} credits left this month · HDR free';
   }
