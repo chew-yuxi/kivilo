@@ -5,6 +5,7 @@ import '../models/inspection.dart';
 import '../screens/inspection_screen.dart';
 import 'kivilo_theme.dart';
 import 'marked_network_photo.dart';
+import 'photo_gallery_viewer.dart';
 
 /// The check-in's photos and lines for the room a check-out inspector is standing in,
 /// so they can compare without leaving it. The room screen shows it inline and the
@@ -14,27 +15,19 @@ class CheckInReferenceView extends StatelessWidget {
 
   final CheckInReference reference;
 
-  Future<void> _view(BuildContext context, CheckInPhoto photo) =>
-      Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => Scaffold(
-            appBar: AppBar(title: Text(photo.caption ?? t.atCheckIn)),
-            backgroundColor: Colors.black,
-            body: Center(
-              child: InteractiveViewer(
-                minScale: 0.8,
-                maxScale: 5,
-                child: MarkedNetworkPhoto(
-                  url: photo.url,
-                  placeholderUrl: photo.posterUrl,
-                  annotations: photo.annotations,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-          ),
+  Future<void> _view(BuildContext context, int index) => openPhotoGallery(
+    context,
+    initialIndex: index,
+    photos: [
+      for (final photo in reference.photos)
+        GalleryPhoto(
+          url: photo.url,
+          posterUrl: photo.posterUrl,
+          annotations: photo.annotations,
+          title: photo.caption ?? t.atCheckIn,
         ),
-      );
+    ],
+  );
 
   Widget _photo(BuildContext context, int index, CheckInPhoto photo) {
     final caption = [
@@ -51,7 +44,7 @@ class CheckInReferenceView extends StatelessWidget {
       button: true,
       label: t.openCheckInPhoto(index + 1),
       child: InkWell(
-        onTap: () => _view(context, photo),
+        onTap: () => _view(context, index),
         borderRadius: BorderRadius.circular(8),
         child: SizedBox(
           width: 140,

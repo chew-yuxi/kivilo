@@ -97,6 +97,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
           controller: controller,
           autofocus: true,
           maxLength: 80,
+          textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(labelText: t.roomName),
         ),
         actions: [
@@ -105,7 +106,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
             child: Text(t.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            onPressed: () =>
+                Navigator.pop(context, capitalizeRoomName(controller.text)),
             child: Text(t.add),
           ),
         ],

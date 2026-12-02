@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -10,20 +11,22 @@ import '../services/api.dart';
 import '../services/photo_cache.dart';
 import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
 import '../ui/page_context_title.dart';
 import 'listing_blast_section.dart';
+import 'photo_studio_editor_screen.dart';
 
 typedef MarketingImageProviderBuilder = ImageProvider Function(String url);
 typedef MarketingBytesLoader = Future<Uint8List> Function(String url);
 typedef WatermarkComposer =
     Future<Uint8List> Function(Uint8List photoBytes, WatermarkOptions options);
 
-/// Marketing Shoot Mode, deterministic HDR lighting polish, virtual staging,
-/// interactive Before/After comparison, and watermark export. Strictly separated
-/// from legal Condition Reports.
+/// Property-level Pro Marketing Studio: visual 2-column room gallery that launches
+/// the full-screen darkroom PhotoStudioEditorScreen on tap, plus the Listing & blast
+/// tab for publishing trackable portal links and viewing channel analytics.
 class MarketingPhotosScreen extends StatefulWidget {
   const MarketingPhotosScreen({
     super.key,
@@ -44,8 +47,6 @@ class MarketingPhotosScreen extends StatefulWidget {
   final MarketingBytesLoader? bytesLoader;
   final PhotoLibrarySaver? photoSaver;
   final WatermarkComposer? watermarkComposer;
-
-  /// Optional test/preview hook to highlight a specific asset in the compare view.
   final String? initialExportAssetId;
 
   @override
@@ -53,6 +54,7 @@ class MarketingPhotosScreen extends StatefulWidget {
 }
 
 class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
+  static const _allRoomsFilter = '__all__';
   static const _customRoomSentinel = '__custom__';
 
   late final _api = widget.api ?? Api();
@@ -61,14 +63,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     retainKey: 'marketing:${widget.propertyId}',
   );
 
-  String _roomChoice = marketingRoomPresets.first;
+  String _roomFilter = _allRoomsFilter;
+  String _uploadRoomChoice = marketingRoomPresets.first;
   final _customRoomController = TextEditingController();
-  String _stagingStyle = marketingStagingStyles.first;
-  String? _selectedCompareRootId;
-  String? _selectedCompareVariantId;
-  double _compareSplit = 0.5;
   bool _uploading = false;
-  String? _busyKey;
   String? _agentName;
   int _activeTab = 0;
 
@@ -93,72 +91,178 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     super.dispose();
   }
 
-  String get _activeRoomLabel {
-    if (_roomChoice != _customRoomSentinel) return _roomChoice;
-    final typed = _customRoomController.text.trim();
-    return typed.isEmpty ? marketingRoomPresets.first : typed;
-  }
-
-  ImageProvider _imageFor(String url) =>
-      widget.imageProviderBuilder?.call(url) ?? StoredNetworkImage(url);
-
-  Future<Uint8List> _bytesFor(String url) =>
-      widget.bytesLoader?.call(url) ?? PhotoCache.bytes(url);
-
-  Future<void> _refresh() async {
+  Future<MarketingWorkspace?> _refresh() async {
     final next = _api.load(
       () => _api.marketingAssets(widget.propertyId),
       savedFirst: false,
       retainKey: 'marketing:${widget.propertyId}',
     );
     setState(() => _loading = next);
-    await next.fresh;
+    try {
+      return await next.fresh;
+    } catch (_) {
+      return null;
+    }
   }
 
-  Future<void> _pickAndUpload({required bool camera}) async {
+  ImageProvider _imageFor(String url) =>
+      widget.imageProviderBuilder?.call(url) ?? StoredNetworkImage(url);
+
+  Future<Uint8List> _bytesFor(String url) async {
+    if (widget.bytesLoader != null) return widget.bytesLoader!(url);
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(Uri.parse(url));
+      final response = await request.close();
+      if (response.statusCode != 200) {
+        throw StateError('Could not download photo (${response.statusCode})');
+      }
+      final builder = BytesBuilder(copy: false);
+      await for (final chunk in response) {
+        builder.add(chunk);
+      }
+      return builder.takeBytes();
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  Future<void> _openAddPhotosDrawer() async {
+    if (_uploading) return;
+    var selectedRoom = _uploadRoomChoice;
+    final action = await showKiviloDrawer<(bool, String)>(
+      context: context,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => KiviloDrawer(
+          title: const Text('Add marketing photos'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Tag room (you can rename anytime)',
+                style: Theme.of(sheetContext).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final preset in marketingRoomPresets)
+                    ChoiceChip(
+                      label: Text(preset),
+                      selected: selectedRoom == preset,
+                      showCheckmark: true,
+                      onSelected: (_) =>
+                          setSheetState(() => selectedRoom = preset),
+                    ),
+                  ChoiceChip(
+                    label: Text(t.marketingCustomRoom),
+                    selected: selectedRoom == _customRoomSentinel,
+                    showCheckmark: true,
+                    onSelected: (_) => setSheetState(
+                      () => selectedRoom = _customRoomSentinel,
+                    ),
+                  ),
+                ],
+              ),
+              if (selectedRoom == _customRoomSentinel) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _customRoomController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: t.marketingCustomRoom,
+                    hintText: t.marketingCustomRoomHint,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  final custom = capitalizeRoomName(_customRoomController.text);
+                  final label = selectedRoom == _customRoomSentinel
+                      ? (custom.isEmpty ? marketingRoomPresets.first : custom)
+                      : selectedRoom;
+                  Navigator.pop(sheetContext, (true, label));
+                },
+                icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                label: Text(t.marketingTakePhotos),
+              ),
+              const SizedBox(height: kiviloButtonGap),
+              OutlinedButton.icon(
+                onPressed: () {
+                  final custom = capitalizeRoomName(_customRoomController.text);
+                  final label = selectedRoom == _customRoomSentinel
+                      ? (custom.isEmpty ? marketingRoomPresets.first : custom)
+                      : selectedRoom;
+                  Navigator.pop(sheetContext, (false, label));
+                },
+                icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                label: Text(t.marketingChoosePhotos),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (action == null || !mounted) return;
+    _uploadRoomChoice = selectedRoom;
+    await _pickAndUpload(camera: action.$1, roomLabel: action.$2);
+  }
+
+  Future<void> _pickAndUpload({
+    required bool camera,
+    required String roomLabel,
+  }) async {
     if (_uploading) return;
     final picker = ImagePicker();
     final files = <XFile>[];
     if (camera) {
       final shot = await picker.pickImage(
         source: ImageSource.camera,
-        maxWidth: 2048,
-        maxHeight: 2048,
-        imageQuality: 88,
+        imageQuality: 92,
       );
       if (shot != null) files.add(shot);
     } else {
-      final picked = await picker.pickMultiImage(
-        maxWidth: 2048,
-        maxHeight: 2048,
-        imageQuality: 88,
-      );
-      files.addAll(picked);
+      files.addAll(await picker.pickMultiImage(imageQuality: 92));
     }
     if (files.isEmpty || !mounted) return;
 
     setState(() => _uploading = true);
+    String? firstUploadedId;
     try {
-      final roomLabel = _activeRoomLabel;
       for (final file in files) {
         final bytes = await file.readAsBytes();
-        final mimeType = _detectImageMime(bytes);
+        final mime = _mimeFromPath(file.path);
         final target = await _api.requestMarketingUpload(
           widget.propertyId,
-          mimeType: mimeType,
+          mimeType: mime,
           roomLabel: roomLabel,
         );
-        await _api.uploadBytesToSignedUrl(target.signedUrl, bytes, mimeType);
-        await _api.registerMarketingAsset(
+        await _api.uploadBytesToSignedUrl(
+          target.signedUrl,
+          bytes,
+          mime,
+        );
+        final created = await _api.registerMarketingAsset(
           widget.propertyId,
           assetId: target.assetId,
           storagePath: target.storagePath,
-          mimeType: mimeType,
+          mimeType: mime,
           roomLabel: roomLabel,
         );
+        firstUploadedId ??= created.id;
       }
-      if (!mounted) return;
-      await _refresh();
+      final updated = await _refresh();
+      if (mounted && updated != null && firstUploadedId != null) {
+        // Open the newly shot/imported photo right inside the darkroom studio editor.
+        final groups = buildStudioPhotoGroups(updated.assets);
+        final idx = groups.indexWhere((g) => g.original.id == firstUploadedId);
+        if (idx >= 0) {
+          await _openEditor(updated, groups, idx);
+        }
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -170,186 +274,36 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     }
   }
 
-  static String _detectImageMime(Uint8List bytes) {
-    if (bytes.length >= 8 &&
-        bytes[0] == 0x89 &&
-        bytes[1] == 0x50 &&
-        bytes[2] == 0x4E &&
-        bytes[3] == 0x47) {
-      return 'image/png';
-    }
-    if (bytes.length >= 12 &&
-        bytes[0] == 0x52 &&
-        bytes[1] == 0x49 &&
-        bytes[2] == 0x46 &&
-        bytes[3] == 0x46 &&
-        bytes[8] == 0x57 &&
-        bytes[9] == 0x45 &&
-        bytes[10] == 0x42 &&
-        bytes[11] == 0x50) {
-      return 'image/webp';
-    }
+  String _mimeFromPath(String path) {
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.webp')) return 'image/webp';
     return 'image/jpeg';
   }
 
-  Future<void> _enhance(MarketingAsset asset) async {
-    setState(() => _busyKey = 'enhance:${asset.id}');
-    try {
-      final created = await _api.enhanceMarketingAsset(
-        widget.propertyId,
-        asset.id,
-      );
-      if (!mounted) return;
-      setState(() {
-        _selectedCompareRootId = created.sourceAssetId ?? asset.id;
-        _selectedCompareVariantId = created.id;
-        _compareSplit = 0.5;
-      });
-      await _refresh();
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(plainError(error))));
-      }
-    } finally {
-      if (mounted) setState(() => _busyKey = null);
-    }
-  }
-
-  Future<void> _openStageDrawer(MarketingAsset asset) async {
-    var chosenStyle = _stagingStyle;
-    final confirmed = await showKiviloDrawer<String>(
-      context: context,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => KiviloDrawer(
-          title: Text(t.marketingStageRoom),
-          content: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              KiviloSelectField<String>(
-                label: t.marketingStagingStyle,
-                value: chosenStyle,
-                options: [
-                  for (final style in marketingStagingStyles)
-                    KiviloSelectOption(
-                      value: style,
-                      label: marketingStagingStyleLabel(style),
-                    ),
-                ],
-                onChanged: (next) => setSheetState(() => chosenStyle = next),
-              ),
-              const SizedBox(height: 12),
-              KiviloNotice(
-                tone: KiviloTone.info,
-                child: Text(t.marketingStagedDisclosure),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(sheetContext),
-              child: Text(t.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(sheetContext, chosenStyle),
-              child: Text(t.marketingStageRoom),
-            ),
-          ],
+  Future<void> _openEditor(
+    MarketingWorkspace workspace,
+    List<StudioPhotoGroup> groups,
+    int index,
+  ) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PhotoStudioEditorScreen(
+          propertyId: widget.propertyId,
+          workspace: workspace,
+          groups: groups,
+          initialIndex: index,
+          api: _api,
+          imageFor: _imageFor,
+          bytesFor: _bytesFor,
+          onWorkspaceChanged: _refresh,
+          agentName: _agentName,
+          photoSaver: widget.photoSaver,
+          watermarkComposer: widget.watermarkComposer,
         ),
       ),
     );
-    if (confirmed == null || !mounted) return;
-    setState(() {
-      _stagingStyle = confirmed;
-      _busyKey = 'stage:${asset.id}';
-    });
-    try {
-      final created = await _api.stageMarketingAsset(
-        widget.propertyId,
-        asset.id,
-        style: confirmed,
-      );
-      if (!mounted) return;
-      setState(() {
-        _selectedCompareRootId = created.sourceAssetId ?? asset.id;
-        _selectedCompareVariantId = created.id;
-        _compareSplit = 0.5;
-      });
-      await _refresh();
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(plainError(error))));
-      }
-    } finally {
-      if (mounted) setState(() => _busyKey = null);
-    }
-  }
-
-  Future<void> _confirmDelete(MarketingAsset asset) async {
-    final ok = await showKiviloDrawer<bool>(
-      context: context,
-      builder: (sheetContext) => KiviloDrawer(
-        title: Text(t.marketingDeleteTitle),
-        content: Text(t.marketingDeleteBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(sheetContext, false),
-            child: Text(t.cancel),
-          ),
-          FilledButton(
-            style: kiviloDangerFilled,
-            onPressed: () => Navigator.pop(sheetContext, true),
-            child: Text(t.delete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    setState(() => _busyKey = 'delete:${asset.id}');
-    try {
-      await _api.deleteMarketingAsset(widget.propertyId, asset.id);
-      if (!mounted) return;
-      if (_selectedCompareRootId == asset.id ||
-          _selectedCompareVariantId == asset.id) {
-        setState(() {
-          _selectedCompareRootId = null;
-          _selectedCompareVariantId = null;
-        });
-      }
-      await _refresh();
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(plainError(error))));
-      }
-    } finally {
-      if (mounted) setState(() => _busyKey = null);
-    }
-  }
-
-  Future<void> _openWatermarkDrawer(
-    MarketingAsset asset,
-    MarketingWorkspace workspace,
-  ) async {
-    await showKiviloDrawer<void>(
-      context: context,
-      builder: (sheetContext) => _WatermarkExportSheet(
-        asset: asset,
-        workspace: workspace,
-        agentName: _agentName,
-        imageProvider: _imageFor(asset.posterUrl ?? asset.url),
-        loadBytes: () => _bytesFor(asset.url),
-        loadLogoBytes: workspace.branding?.logoUrl == null
-            ? null
-            : () => _bytesFor(workspace.branding!.logoUrl!),
-        photoSaver: widget.photoSaver,
-        watermarkComposer: widget.watermarkComposer,
-      ),
-    );
+    if (mounted) await _refresh();
   }
 
   @override
@@ -369,10 +323,37 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           ),
         ),
       ),
+      bottomNavigationBar: _activeTab == 0
+          ? Material(
+              color: BottomNavigationBarTheme.of(context).backgroundColor,
+              elevation: BottomNavigationBarTheme.of(context).elevation ?? 8,
+              child: KiviloActionFooter(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _uploading ? null : _openAddPhotosDrawer,
+                        icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                        label: Text(
+                          _uploading ? t.marketingUploading : 'Add photos',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: kiviloButtonGap),
+                    OutlinedButton.icon(
+                      onPressed: () => setState(() => _activeTab = 1),
+                      icon: const Icon(Icons.publish_outlined, size: 18),
+                      label: const Text('Blast'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
       body: Column(
         children: [
           KiviloViewTabs(
-            labels: const ['Photos & staging', 'Listing & blast'],
+            labels: const ['Photos', 'Listing & blast'],
             selected: _activeTab,
             onChanged: (tab) => setState(() => _activeTab = tab),
           ),
@@ -386,7 +367,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                     ),
                   )
                 : KiviloContent(
-                    maxWidth: 840,
+                    maxWidth: 1000,
                     child: StreamBuilder<MarketingWorkspace>(
                       stream: _loading.stream,
                       builder: (context, snapshot) {
@@ -405,358 +386,313 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                           );
                         }
                         final workspace = snapshot.data!;
-                        final groups = _groupAssets(workspace.assets);
-                        final comparePair = _resolveComparePair(
+                        final allGroups = buildStudioPhotoGroups(
                           workspace.assets,
                         );
+                        final roomNames = <String>{
+                          for (final g in allGroups) g.original.roomLabel,
+                        }.toList();
+                        final activeFilter =
+                            _roomFilter == _allRoomsFilter ||
+                                roomNames.contains(_roomFilter)
+                            ? _roomFilter
+                            : _allRoomsFilter;
+                        final visible = activeFilter == _allRoomsFilter
+                            ? allGroups
+                            : allGroups
+                                  .where(
+                                    (g) => g.original.roomLabel == activeFilter,
+                                  )
+                                  .toList();
+                        final stagedCount = allGroups
+                            .where((g) => g.variants.any((v) => v.isStaged))
+                            .length;
                         final usage = workspace.stagingUsage;
 
                         return RefreshIndicator(
                           onRefresh: _refresh,
                           child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
                             padding: kiviloScreenPadding,
                             children: [
-                              KiviloNotice(
-                                tone: KiviloTone.info,
-                                child: Text(
-                                  usage == null
-                                      ? t.marketingPhotosSeparateNotice
-                                      : '${t.marketingPhotosSeparateNotice}\nVirtual staging: ${usage.remaining} of ${usage.limit} left this month (${usage.plan}).',
+                              // Compact studio bar
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: KiviloColors.canvas,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.photo_camera_outlined,
+                                      size: 18,
+                                      color: KiviloColors.pinkDark,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        [
+                                          '${allGroups.length} ${allGroups.length == 1 ? 'shot' : 'shots'}',
+                                          if (stagedCount > 0)
+                                            '$stagedCount staged',
+                                          if (usage != null)
+                                            '${usage.remaining}/${usage.limit} AI left (${usage.plan})',
+                                          'HDR free',
+                                        ].join(' · '),
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                  const SizedBox(height: kiviloSectionGap),
-                  _uploadCard(),
-                  if (comparePair != null) ...[
-                    const SizedBox(height: kiviloSectionGap),
-                    _compareCard(comparePair, workspace),
-                  ],
-                  const SizedBox(height: kiviloSectionGap),
-                  if (groups.isEmpty)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.photo_camera_outlined,
-                              size: 36,
-                              color: KiviloColors.subtle,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              t.marketingNoPhotosTitle,
-                              style: Theme.of(context).textTheme.titleMedium,
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              t.marketingNoPhotosBody,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
+                              if (roomNames.length > 1) ...[
+                                const SizedBox(height: 12),
+                                SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    children: [
+                                      ChoiceChip(
+                                        label: Text('All (${allGroups.length})'),
+                                        selected:
+                                            activeFilter == _allRoomsFilter,
+                                        showCheckmark: true,
+                                        onSelected: (_) => setState(
+                                          () => _roomFilter = _allRoomsFilter,
+                                        ),
+                                      ),
+                                      for (final room in roomNames) ...[
+                                        const SizedBox(width: 8),
+                                        ChoiceChip(
+                                          label: Text(room),
+                                          selected: activeFilter == room,
+                                          showCheckmark: true,
+                                          onSelected: (_) => setState(
+                                            () => _roomFilter = room,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 16),
+                              if (visible.isEmpty)
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(24),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        const Icon(
+                                          Icons.photo_camera_outlined,
+                                          size: 40,
+                                          color: KiviloColors.pinkDark,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          t.marketingNoPhotosTitle,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.titleMedium,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Shoot or import listing photos. Tap any photo to open the darkroom editor for free HDR polish, AI staging and watermarking.',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              else
+                                LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final cols = constraints.maxWidth >= 680
+                                        ? 3
+                                        : 2;
+                                    return GridView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      gridDelegate:
+                                          SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: cols,
+                                            crossAxisSpacing: 12,
+                                            mainAxisSpacing: 12,
+                                            childAspectRatio: 0.92,
+                                          ),
+                                      itemCount: visible.length,
+                                      itemBuilder: (context, idx) {
+                                        final group = visible[idx];
+                                        final fullIndex = allGroups.indexWhere(
+                                          (g) =>
+                                              g.original.id ==
+                                              group.original.id,
+                                        );
+                                        return _GalleryTile(
+                                          group: group,
+                                          imageProvider: _imageFor(
+                                            group.heroAsset.posterUrl ??
+                                                group.heroAsset.url,
+                                          ),
+                                          onTap: () => _openEditor(
+                                            workspace,
+                                            allGroups,
+                                            fullIndex >= 0 ? fullIndex : 0,
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              const SizedBox(height: 16),
+                              Text(
+                                t.marketingPhotosSeparateNotice,
+                                style: Theme.of(context).textTheme.bodySmall,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GalleryTile extends StatelessWidget {
+  const _GalleryTile({
+    required this.group,
+    required this.imageProvider,
+    required this.onTap,
+  });
+
+  final StudioPhotoGroup group;
+  final ImageProvider imageProvider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hero = group.heroAsset;
+    final lookCount = group.allLooks.length;
+    final statusLabel = hero.isStaged
+        ? 'Staged'
+        : hero.isEnhanced
+        ? 'HDR'
+        : 'Original';
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image(
+                    image: imageProvider,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(
+                      color: KiviloColors.canvas,
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.broken_image_outlined,
+                        color: KiviloColors.subtle,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: hero.isStaged
+                            ? KiviloColors.pink
+                            : KiviloColors.ink.withValues(alpha: 0.78),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        statusLabel,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    )
-                  else
-                    for (final entry in groups) ...[
-                      KiviloSectionHeading(title: entry.roomLabel),
-                      const SizedBox(height: kiviloHeadingGap),
-                      for (final item in entry.items) ...[
-                        _photoCard(item.root, item.variants, workspace),
-                        const SizedBox(height: 16),
-                      ],
-                      const SizedBox(height: 12),
-                    ],
-                ],
-              ),
-            );
-          },
-        ),
-      ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _uploadCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            KiviloSelectField<String>(
-              label: t.marketingRoomLabel,
-              value: _roomChoice,
-              options: [
-                for (final preset in marketingRoomPresets)
-                  KiviloSelectOption(value: preset, label: preset),
-                KiviloSelectOption(
-                  value: _customRoomSentinel,
-                  label: t.marketingCustomRoom,
-                ),
-              ],
-              onChanged: (value) => setState(() => _roomChoice = value),
-            ),
-            if (_roomChoice == _customRoomSentinel) ...[
-              const SizedBox(height: 12),
-              TextField(
-                controller: _customRoomController,
-                decoration: InputDecoration(
-                  labelText: t.marketingCustomRoom,
-                  hintText: t.marketingCustomRoomHint,
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _uploading
-                  ? null
-                  : () => _pickAndUpload(camera: true),
-              icon: const Icon(Icons.add_a_photo_outlined),
-              label: Text(
-                _uploading ? t.marketingUploading : t.marketingTakePhotos,
-              ),
-            ),
-            const SizedBox(height: kiviloButtonGap),
-            OutlinedButton.icon(
-              onPressed: _uploading
-                  ? null
-                  : () => _pickAndUpload(camera: false),
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: Text(t.marketingChoosePhotos),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _compareCard(
-    _ComparePair pair,
-    MarketingWorkspace workspace,
-  ) {
-    final target = pair.selected;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            KiviloEyebrow(t.marketingCompare),
-            const SizedBox(height: 4),
-            Text(
-              pair.original.roomLabel,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (pair.variants.length > 1) ...[
-              const SizedBox(height: 12),
-              KiviloSegmentedControl<String>(
-                value: target.id,
-                options: [
-                  for (final variant in pair.variants)
-                    KiviloSegmentOption(
-                      value: variant.id,
-                      label: variant.isStaged
-                          ? t.marketingStaged
-                          : t.marketingEnhanced,
-                    ),
-                ],
-                onChanged: (id) {
-                  if (id != null) {
-                    setState(() => _selectedCompareVariantId = id);
-                  }
-                },
-              ),
-            ],
-            const SizedBox(height: 12),
-            BeforeAfterComparisonViewer(
-              beforeImage: _imageFor(pair.original.url),
-              afterImage: _imageFor(target.url),
-              beforeLabel: t.marketingOriginal,
-              afterLabel: target.isStaged
-                  ? t.marketingStaged
-                  : t.marketingEnhanced,
-              split: _compareSplit,
-              onSplitChanged: (next) => setState(() => _compareSplit = next),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: () => _openWatermarkDrawer(target, workspace),
-              icon: const Icon(Icons.share_outlined),
-              label: Text(
-                '${t.marketingExport} (${target.isStaged ? t.marketingStaged : t.marketingEnhanced})',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _photoCard(
-    MarketingAsset original,
-    List<MarketingAsset> variants,
-    MarketingWorkspace workspace,
-  ) {
-    final busy = _busyKey != null;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image(
-                  image: _imageFor(original.posterUrl ?? original.url),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    color: KiviloColors.canvas,
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.broken_image_outlined,
-                      color: KiviloColors.subtle,
                     ),
                   ),
-                ),
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: _DarkPill(label: t.marketingOriginal),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (variants.isNotEmpty) ...[
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final variant in variants)
-                        ChoiceChip(
-                          selected: _selectedCompareVariantId == variant.id,
-                          label: Text(
-                            variant.isStaged
-                                ? '${t.marketingStaged}${variant.stagingStyle == null ? '' : ' · ${marketingStagingStyleLabel(variant.stagingStyle!)}'}'
-                                : t.marketingEnhanced,
-                          ),
-                          onSelected: (_) => setState(() {
-                            _selectedCompareRootId = original.id;
-                            _selectedCompareVariantId = variant.id;
-                            _compareSplit = 0.5;
-                          }),
+                  if (lookCount > 1)
+                    Positioned(
+                      bottom: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          '$lookCount looks',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
-                OutlinedButton.icon(
-                  onPressed: busy ? null : () => _enhance(original),
-                  icon: const Icon(Icons.flash_on),
-                  label: Text(
-                    _busyKey == 'enhance:${original.id}'
-                        ? t.marketingEnhancing
-                        : t.marketingEnhanceFree,
-                  ),
-                ),
-                const SizedBox(height: kiviloButtonGap),
-                OutlinedButton.icon(
-                  onPressed: busy ? null : () => _openStageDrawer(original),
-                  icon: const Icon(Icons.home_outlined),
-                  label: Text(
-                    _busyKey == 'stage:${original.id}'
-                        ? t.marketingStaging
-                        : t.marketingStageRoom,
-                  ),
-                ),
-                const SizedBox(height: kiviloButtonGap),
-                OutlinedButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () => _openWatermarkDrawer(original, workspace),
-                  icon: const Icon(Icons.share_outlined),
-                  label: Text(t.marketingExport),
-                ),
-                const SizedBox(height: kiviloButtonGap),
-                OutlinedButton.icon(
-                  style: kiviloDangerOutlined,
-                  onPressed: busy ? null : () => _confirmDelete(original),
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(t.delete),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      group.original.roomLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 16,
+                    color: KiviloColors.subtle,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-    );
-  }
-
-  List<_RoomGroup> _groupAssets(List<MarketingAsset> assets) {
-    final byId = {for (final asset in assets) asset.id: asset};
-    final derived = <String, List<MarketingAsset>>{};
-    final roots = <MarketingAsset>[];
-
-    for (final asset in assets) {
-      if (asset.sourceAssetId != null &&
-          byId.containsKey(asset.sourceAssetId)) {
-        derived.putIfAbsent(asset.sourceAssetId!, () => []).add(asset);
-      } else {
-        roots.add(asset);
-      }
-    }
-
-    final byRoom = <String, List<_PhotoItem>>{};
-    for (final root in roots) {
-      byRoom
-          .putIfAbsent(root.roomLabel, () => [])
-          .add(_PhotoItem(root: root, variants: derived[root.id] ?? const []));
-    }
-    return [
-      for (final entry in byRoom.entries)
-        _RoomGroup(roomLabel: entry.key, items: entry.value),
-    ];
-  }
-
-  _ComparePair? _resolveComparePair(List<MarketingAsset> assets) {
-    final byId = {for (final asset in assets) asset.id: asset};
-    final derived = <String, List<MarketingAsset>>{};
-    for (final asset in assets) {
-      if (asset.sourceAssetId != null &&
-          byId.containsKey(asset.sourceAssetId)) {
-        derived.putIfAbsent(asset.sourceAssetId!, () => []).add(asset);
-      }
-    }
-    if (derived.isEmpty) return null;
-
-    final rootId =
-        _selectedCompareRootId != null &&
-            derived.containsKey(_selectedCompareRootId)
-        ? _selectedCompareRootId!
-        : derived.keys.first;
-    final original = byId[rootId];
-    final variants = derived[rootId];
-    if (original == null || variants == null || variants.isEmpty) return null;
-
-    final selected = variants.firstWhere(
-      (variant) => variant.id == _selectedCompareVariantId,
-      orElse: () => variants.last,
-    );
-    return _ComparePair(
-      original: original,
-      variants: variants,
-      selected: selected,
     );
   }
 }
@@ -796,7 +732,7 @@ class BeforeAfterComparisonViewer extends StatelessWidget {
           }
 
           return ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onHorizontalDragUpdate: (details) =>
@@ -896,8 +832,10 @@ class _DarkPill extends StatelessWidget {
   }
 }
 
-class _WatermarkExportSheet extends StatefulWidget {
-  const _WatermarkExportSheet({
+/// Shared Watermark & CEA disclosure export drawer used by PhotoStudioEditorScreen.
+class MarketingWatermarkSheet extends StatefulWidget {
+  const MarketingWatermarkSheet({
+    super.key,
     required this.asset,
     required this.workspace,
     required this.agentName,
@@ -918,10 +856,11 @@ class _WatermarkExportSheet extends StatefulWidget {
   final WatermarkComposer? watermarkComposer;
 
   @override
-  State<_WatermarkExportSheet> createState() => _WatermarkExportSheetState();
+  State<MarketingWatermarkSheet> createState() =>
+      _MarketingWatermarkSheetState();
 }
 
-class _WatermarkExportSheetState extends State<_WatermarkExportSheet> {
+class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
   WatermarkPlacement _placement = WatermarkPlacement.bottomRight;
   double _opacity = 0.85;
   bool _saving = false;
@@ -962,15 +901,13 @@ class _WatermarkExportSheetState extends State<_WatermarkExportSheet> {
         isVirtuallyStaged: widget.asset.isStaged,
       );
       if (widget.watermarkComposer != null) {
-        final composited = await widget.watermarkComposer!(photoBytes, options);
+        final composed = await widget.watermarkComposer!(photoBytes, options);
         final name =
             'Kivilo-Marketing-${DateTime.now().microsecondsSinceEpoch}';
         if (widget.photoSaver != null) {
-          await widget.photoSaver!(composited, name: name);
+          await widget.photoSaver!(composed, name: name);
         } else {
-          throw StateError(
-            'Update Kivilo from the App Store to save watermarked copies to Photos.',
-          );
+          throw StateError('Update the app from the store to save watermarked copies.');
         }
       } else {
         await WatermarkExporter.exportAndSave(
@@ -993,46 +930,50 @@ class _WatermarkExportSheetState extends State<_WatermarkExportSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final options = _options;
-    final lines = options.lines;
+    final lines = _options.lines;
     return KiviloDrawer(
       title: Text(t.marketingExportTitle),
       content: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AspectRatio(
-            aspectRatio: 4 / 3,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   Image(image: widget.imageProvider, fit: BoxFit.cover),
+                  if (widget.asset.isStaged)
+                    const Positioned(
+                      top: 10,
+                      left: 10,
+                      child: _DarkPill(label: 'Virtually staged'),
+                    ),
                   if (lines.isNotEmpty)
                     _WatermarkPreviewOverlay(
                       lines: lines,
                       placement: _placement,
                       opacity: _opacity,
-                      reserveStagedBadge: widget.asset.isStaged,
-                    ),
-                  if (widget.asset.isStaged)
-                    const Positioned(
-                      right: 10,
-                      bottom: 10,
-                      child: _DarkPill(
-                        label: WatermarkExporter.stagedDisclosureText,
-                      ),
                     ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          if (widget.asset.isStaged) ...[
+            const SizedBox(height: 12),
+            KiviloNotice(
+              tone: KiviloTone.info,
+              child: Text(t.marketingStagedDisclosure),
+            ),
+          ],
+          const SizedBox(height: 14),
           Text(
             t.marketingWatermarkPlacement,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.titleSmall,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           KiviloSegmentedControl<WatermarkPlacement>(
             value: _placement,
             options: [
@@ -1057,30 +998,22 @@ class _WatermarkExportSheetState extends State<_WatermarkExportSheet> {
           Row(
             children: [
               Text(
-                '${t.marketingWatermarkOpacity} · ${(_opacity * 100).round()}%',
-                style: Theme.of(context).textTheme.bodyMedium,
+                t.marketingWatermarkOpacity,
+                style: Theme.of(context).textTheme.titleSmall,
               ),
-              Expanded(
-                child: Slider(
-                  value: _opacity,
-                  min: 0.3,
-                  max: 1.0,
-                  divisions: 14,
-                  activeColor: KiviloColors.actionPink,
-                  onChanged: (value) => setState(() => _opacity = value),
-                ),
-              ),
+              const Spacer(),
+              Text('${(_opacity * 100).round()}%'),
             ],
           ),
-          if (widget.asset.isStaged) ...[
-            const SizedBox(height: 8),
-            KiviloNotice(
-              tone: KiviloTone.info,
-              child: Text(t.marketingStagedDisclosure),
-            ),
-          ],
+          Slider(
+            value: _opacity,
+            min: 0.35,
+            max: 1.0,
+            activeColor: KiviloColors.pink,
+            onChanged: (value) => setState(() => _opacity = value),
+          ),
           if (_error != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
           ],
         ],
@@ -1094,7 +1027,11 @@ class _WatermarkExportSheetState extends State<_WatermarkExportSheet> {
           onPressed: _saving ? null : _export,
           icon: const Icon(Icons.share_outlined, size: 18),
           label: Text(
-            _saving ? t.saving : t.marketingExport,
+            _saving
+                ? t.saving
+                : Platform.isIOS
+                ? 'Save to Photos'
+                : 'Save to gallery',
           ),
         ),
       ],
@@ -1107,103 +1044,48 @@ class _WatermarkPreviewOverlay extends StatelessWidget {
     required this.lines,
     required this.placement,
     required this.opacity,
-    required this.reserveStagedBadge,
   });
 
   final List<String> lines;
   final WatermarkPlacement placement;
   final double opacity;
-  final bool reserveStagedBadge;
 
   @override
   Widget build(BuildContext context) {
-    if (placement == WatermarkPlacement.diagonal) {
-      return IgnorePointer(
-        child: Center(
-          child: Transform.rotate(
-            angle: -math.pi / 6,
-            child: Opacity(
-              opacity: (opacity * 0.75).clamp(0.2, 1.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < lines.length; i++)
-                    Text(
-                      lines[i],
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: i == 0 ? 18 : 13,
-                        fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
-                        shadows: const [
-                          Shadow(color: Colors.black54, blurRadius: 4),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+    final pill = Opacity(
+      opacity: opacity.clamp(0.35, 1.0),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: KiviloColors.ink.withValues(alpha: 0.8),
+          borderRadius: BorderRadius.circular(8),
         ),
-      );
-    }
-
-    final bottomOffset =
-        reserveStagedBadge && placement == WatermarkPlacement.bottomRight
-        ? 44.0
-        : 10.0;
-    return Positioned(
-      left: placement == WatermarkPlacement.bottomLeft ? 10 : null,
-      right: placement == WatermarkPlacement.bottomRight ? 10 : null,
-      bottom: bottomOffset,
-      child: Opacity(
-        opacity: opacity,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: KiviloColors.ink.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < lines.length; i++)
-                Text(
-                  lines[i],
-                  style: TextStyle(
-                    color: i == 0 ? Colors.white : Colors.white70,
-                    fontSize: i == 0 ? 11 : 10,
-                    fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500,
-                  ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < lines.length; i++)
+              Text(
+                lines[i],
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: i == 0 ? 11 : 10,
+                  fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
+
+    if (placement == WatermarkPlacement.diagonal) {
+      return Center(child: Transform.rotate(angle: -math.pi / 7, child: pill));
+    }
+    return Positioned(
+      bottom: 10,
+      right: placement == WatermarkPlacement.bottomRight ? 10 : null,
+      left: placement == WatermarkPlacement.bottomLeft ? 10 : null,
+      child: pill,
+    );
   }
-}
-
-class _PhotoItem {
-  const _PhotoItem({required this.root, required this.variants});
-  final MarketingAsset root;
-  final List<MarketingAsset> variants;
-}
-
-class _RoomGroup {
-  const _RoomGroup({required this.roomLabel, required this.items});
-  final String roomLabel;
-  final List<_PhotoItem> items;
-}
-
-class _ComparePair {
-  const _ComparePair({
-    required this.original,
-    required this.variants,
-    required this.selected,
-  });
-  final MarketingAsset original;
-  final List<MarketingAsset> variants;
-  final MarketingAsset selected;
 }

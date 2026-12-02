@@ -15,6 +15,8 @@ class _Api extends Api {
   final List<InventoryItem> items;
   final duplicated = <String>[];
   final conditions = <(List<String>, String)>[];
+  final updatedNotes = <(String, String)>[];
+  final deleted = <String>[];
 
   @override
   Future<RoomDetail> room(String inspectionId, String roomId) async =>
@@ -39,6 +41,22 @@ class _Api extends Api {
     List<String> itemIds,
     String condition,
   ) async => conditions.add((itemIds, condition));
+
+  @override
+  Future<void> updateItem(
+    String inspectionId,
+    String itemId,
+    Map<String, dynamic> data,
+  ) async {
+    if (data['notes'] is String) {
+      updatedNotes.add((itemId, data['notes'] as String));
+    }
+  }
+
+  @override
+  Future<void> deleteItem(String inspectionId, String itemId) async {
+    deleted.add(itemId);
+  }
 }
 
 const _items = [
@@ -126,6 +144,39 @@ void main() {
     expect(api.conditions.single.$2, 'FAIR');
     expect(find.text('Select'), findsOneWidget);
   });
+
+  testWidgets(
+    'long press enters mass edit mode with Select all, Add note and Delete',
+    (tester) async {
+      final api = await _open(tester);
+      await tester.longPress(find.text('Fridge'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsOneWidget);
+
+      await tester.tap(find.text('Select all'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 selected'), findsOneWidget);
+
+      await tester.tap(find.text('Add note'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Checked at handover');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(api.updatedNotes.length, 3);
+      expect(
+        api.updatedNotes.every((e) => e.$2 == 'Checked at handover'),
+        isTrue,
+      );
+
+      await tester.longPress(find.text('Sink and tap'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+      expect(api.deleted, ['sink']);
+    },
+  );
 
   testWidgets('names the specific details worth checking, without blocking', (
     tester,

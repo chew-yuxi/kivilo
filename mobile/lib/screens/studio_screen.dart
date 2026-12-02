@@ -8,7 +8,9 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/workspace_picker.dart';
+import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
+import 'new_inspection_screen.dart';
 import 'new_property_screen.dart';
 import 'property_screen.dart';
 import 'team_screen.dart';
@@ -90,17 +92,50 @@ class _StudioScreenState extends State<StudioScreen> {
       ),
     );
     if (!mounted || result == null) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => result.openStudio
-            ? MarketingPhotosScreen(
-                propertyId: result.propertyId,
-                propertyAddress: result.address,
-                api: _api,
-              )
-            : PropertyScreen(propertyId: result.propertyId, api: _api),
-      ),
-    );
+    switch (result.goal) {
+      case NewPropertyGoal.marketing:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => MarketingPhotosScreen(
+              propertyId: result.propertyId,
+              propertyAddress: result.address,
+              api: _api,
+            ),
+          ),
+        );
+      case NewPropertyGoal.checkIn:
+        final agency = _workspace.all
+            ? _workspace.index.agencies.firstOrNull
+            : _workspace.agency;
+        final id = await Navigator.of(context).push<String>(
+          MaterialPageRoute(
+            builder: (_) => NewInspectionScreen(
+              api: _api,
+              initialProperty: result.toStartableProperty(),
+              initialAgency: agency,
+              country: result.country,
+            ),
+          ),
+        );
+        if (!mounted || id == null) {
+          if (mounted) await _refresh();
+          return;
+        }
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => InspectionScreen(id: id, api: _api),
+          ),
+        );
+      case NewPropertyGoal.propertyOnly:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => PropertyScreen(
+              propertyId: result.propertyId,
+              api: _api,
+            ),
+          ),
+        );
+    }
     if (mounted) await _refresh();
   }
 
@@ -144,7 +179,7 @@ class _StudioScreenState extends State<StudioScreen> {
                 if (snapshot.hasError) {
                   return KiviloMessage(
                     icon: Icons.cloud_off_outlined,
-                    title: 'Could not load Marketing Studio',
+                    title: 'Could not load Marketing',
                     body: plainError(snapshot.error!),
                     actionLabel: 'Try again',
                     onAction: _refresh,
@@ -159,11 +194,11 @@ class _StudioScreenState extends State<StudioScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: kiviloScreenPadding,
                   children: [
-                    Text('Marketing Studio', style: text.headlineMedium),
+                    Text('Marketing', style: text.headlineMedium),
                     const SizedBox(height: 4),
                     Text(
-                      'Enhance lighting, stage rooms virtually, and blast tracked links to portals.',
-                      style: text.bodyMedium,
+                      '${usage.remaining} of ${usage.limit} virtual stagings left (${usage.plan}) · HDR free',
+                      style: text.bodySmall,
                     ),
                     if (_workspace.showPicker) ...[
                       const SizedBox(height: 16),
@@ -173,38 +208,6 @@ class _StudioScreenState extends State<StudioScreen> {
                         onTeams: _teams,
                       ),
                     ],
-                    const SizedBox(height: 16),
-                    Card(
-                      color: KiviloColors.canvas,
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.photo_camera_outlined,
-                              color: KiviloColors.pinkDark,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${usage.remaining} of ${usage.limit} virtual stagings left this month',
-                                    style: text.titleSmall,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${usage.plan} plan · HDR lighting polish is free & unlimited',
-                                    style: text.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                     const SizedBox(height: kiviloSectionGap),
                     if (data.properties.isEmpty)
                       KiviloMessage(
@@ -253,106 +256,162 @@ class _StudioCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final listing = property.listing;
+    final hasCover = property.coverUrl != null;
+    final metaChips = Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      children: [
+        _MetaChip(
+          property.totalPhotos == 0
+              ? 'Add photos'
+              : '${property.totalPhotos} ${property.totalPhotos == 1 ? 'photo' : 'photos'}',
+          highlight: property.totalPhotos == 0,
+        ),
+        if (property.stagedCount > 0)
+          _MetaChip('${property.stagedCount} staged', highlight: true),
+        if (listing != null)
+          _MetaChip(
+            '${listing.views} views · ${listing.enquiries} enquiries',
+          ),
+      ],
+    );
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Stack(
-                fit: StackFit.expand,
+        child: hasCover
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (property.coverUrl != null)
-                    Image(
-                      image: StoredNetworkImage(property.coverUrl!),
-                      fit: BoxFit.cover,
-                    )
-                  else
-                    Container(
-                      color: KiviloColors.canvas,
-                      alignment: Alignment.center,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.photo_camera_outlined,
-                            size: 28,
-                            color: KiviloColors.muted,
+                  AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image(
+                          image: StoredNetworkImage(property.coverUrl!),
+                          fit: BoxFit.cover,
+                        ),
+                        if (listing?.published == true)
+                          Positioned(
+                            left: 10,
+                            top: 10,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: KiviloColors.green,
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Text(
+                                'Listing live',
+                                style: text.labelSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                           ),
-                          const SizedBox(height: 6),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(property.address, style: text.titleMedium),
+                        const SizedBox(height: 2),
+                        Text(
+                          [
+                            property.agencyName ?? 'Personal',
+                            property.hasTenancy
+                                ? 'Active tenancy'
+                                : 'Ready to lease',
+                          ].join(' · '),
+                          style: text.bodySmall,
+                        ),
+                        const SizedBox(height: 10),
+                        metaChips,
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            : Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: KiviloColors.pinkSoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.photo_camera_outlined,
+                        color: KiviloColors.pinkDark,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  property.address,
+                                  style: text.titleMedium,
+                                ),
+                              ),
+                              if (listing?.published == true) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: KiviloColors.greenSoft,
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: Text(
+                                    'Live',
+                                    style: text.labelSmall?.copyWith(
+                                      color: KiviloColors.green,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 2),
                           Text(
-                            'Tap to add marketing photos',
+                            [
+                              property.agencyName ?? 'Personal',
+                              property.hasTenancy
+                                  ? 'Active tenancy'
+                                  : 'Ready to lease',
+                            ].join(' · '),
                             style: text.bodySmall,
                           ),
+                          const SizedBox(height: 8),
+                          metaChips,
                         ],
                       ),
                     ),
-                  if (listing?.published == true)
-                    Positioned(
-                      left: 10,
-                      top: 10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: KiviloColors.green,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          'Listing live',
-                          style: text.labelSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                    const SizedBox(width: 6),
+                    const Icon(Icons.chevron_right, color: KiviloColors.muted),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(property.address, style: text.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      property.agencyName ?? 'Personal',
-                      property.hasTenancy ? 'Active tenancy' : 'Ready to lease',
-                    ].join(' · '),
-                    style: text.bodySmall,
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      _MetaChip(
-                        '${property.totalPhotos} ${property.totalPhotos == 1 ? 'photo' : 'photos'}',
-                      ),
-                      if (property.stagedCount > 0)
-                        _MetaChip(
-                          '${property.stagedCount} staged',
-                          highlight: true,
-                        ),
-                      if (listing != null)
-                        _MetaChip(
-                          '${listing.views} views · ${listing.enquiries} enquiries',
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

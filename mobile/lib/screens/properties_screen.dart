@@ -230,17 +230,47 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
         ),
       );
       if (!mounted || result == null) return;
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => result.openStudio
-              ? MarketingPhotosScreen(
-                  propertyId: result.propertyId,
-                  propertyAddress: result.address,
-                  api: _api,
-                )
-              : PropertyScreen(propertyId: result.propertyId, api: _api),
-        ),
-      );
+      switch (result.goal) {
+        case NewPropertyGoal.marketing:
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => MarketingPhotosScreen(
+                propertyId: result.propertyId,
+                propertyAddress: result.address,
+                api: _api,
+              ),
+            ),
+          );
+        case NewPropertyGoal.checkIn:
+          final id = await Navigator.of(context).push<String>(
+            MaterialPageRoute(
+              builder: (_) => NewInspectionScreen(
+                api: _api,
+                initialProperty: result.toStartableProperty(),
+                initialAgency: agency,
+                country: result.country,
+              ),
+            ),
+          );
+          if (!mounted || id == null) {
+            if (mounted) await _refresh();
+            return;
+          }
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => InspectionScreen(id: id, api: _api),
+            ),
+          );
+        case NewPropertyGoal.propertyOnly:
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => PropertyScreen(
+                propertyId: result.propertyId,
+                api: _api,
+              ),
+            ),
+          );
+      }
       if (mounted) await _refresh();
     } catch (error) {
       if (mounted) {
@@ -439,6 +469,17 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                           .replaceAll(RegExp(r'[\s_-]+'), ' ');
                   return _filter.includes(property) && text.contains(query);
                 }).toList();
+                final visibleFilters = [
+                  for (final filter in PropertyFilter.values)
+                    if (filter == PropertyFilter.all ||
+                        filter == PropertyFilter.archived ||
+                        filter == PropertyFilter.trash ||
+                        filter == _filter ||
+                        (_filter.state == 'active' &&
+                            properties.any(filter.includes)))
+                      filter,
+                ];
+                final selectedFilterIndex = visibleFilters.indexOf(_filter);
                 return LayoutBuilder(
                   builder: (context, constraints) {
                     final available = constraints.maxWidth - 32;
@@ -452,11 +493,6 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                         Text(
                           t.settingsProperties,
                           style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          t.yourPropertiesAndTheirCurrentStatus,
-                          style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 16),
                         WorkspacePicker(
@@ -552,15 +588,17 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                         ],
                         KiviloViewTabs(
                           labels: [
-                            for (final filter in PropertyFilter.values)
+                            for (final filter in visibleFilters)
                               filter.state != 'active' ||
                                       _filter.state != 'active'
                                   ? filter.label
                                   : '${filter.label} · ${properties.where(filter.includes).length}',
                           ],
-                          selected: _filter.index,
+                          selected: selectedFilterIndex < 0
+                              ? 0
+                              : selectedFilterIndex,
                           onChanged: (index) =>
-                              _selectFilter(PropertyFilter.values[index]),
+                              _selectFilter(visibleFilters[index]),
                         ),
                         const SizedBox(height: 16),
                         if (properties.isEmpty &&

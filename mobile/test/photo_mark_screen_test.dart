@@ -515,4 +515,60 @@ void main() {
     expect(actionRan, isTrue);
     expect(find.byType(PhotoMarkScreen), findsNothing);
   });
+
+  testWidgets('dragging an existing ring moves it and supports Undo', (
+    tester,
+  ) async {
+    final image = _DelayedImage();
+    final original = <String, dynamic>{
+      'w': 400,
+      'h': 400,
+      'marks': [
+        {'shape': 'ring', 'cx': 0.5, 'cy': 0.5, 'rx': 0.1, 'ry': 0.1},
+      ],
+    };
+    PhotoMarksResult? saved;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                saved = await Navigator.push<PhotoMarksResult>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        PhotoMarkScreen(image: image, annotations: original),
+                  ),
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pump();
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder);
+    image.complete(await recorder.endRecording().toImage(400, 400));
+    await tester.pumpAndSettle();
+
+    final canvas = find.byWidgetPredicate(
+      (widget) => widget is GestureDetector && widget.onPanStart != null,
+    );
+    final rect = tester.getRect(canvas);
+    final start = rect.center;
+    final gesture = await tester.startGesture(start);
+    await gesture.moveTo(start + const Offset(40, -30));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    final moved = (saved!.annotations!['marks'] as List).single as Map;
+    expect(moved['cx'] as double, greaterThan(0.55));
+    expect(moved['cy'] as double, lessThan(0.45));
+  });
 }

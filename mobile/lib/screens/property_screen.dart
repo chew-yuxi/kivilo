@@ -140,6 +140,10 @@ class _PropertyScreenState extends State<PropertyScreen> {
           final property = snapshot.data!;
           final text = Theme.of(context).textTheme;
           final current = property.terms.firstOrNull;
+          final showMarketingHero =
+              property.canOpenMarketing &&
+              property.state != 'TRASHED' &&
+              (current == null || property.listing?.published == true);
           final accessTerms = property.terms
               .where((term) => term.tenancy?.role == 'AGENT')
               .toList();
@@ -192,7 +196,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                     child: Text(t.offlineShowingWhatWasLastLoaded),
                   ),
                 ],
-                if (property.canOpenMarketing && property.state != 'TRASHED') ...[
+                if (showMarketingHero) ...[
                   const SizedBox(height: kiviloSectionGap),
                   Card(
                     child: Padding(
@@ -209,7 +213,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Marketing Studio & listing',
+                                  'Marketing & listing',
                                   style: text.titleMedium,
                                 ),
                               ),
@@ -254,7 +258,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                 Icons.photo_camera_outlined,
                                 size: 18,
                               ),
-                              label: const Text('Open Marketing Studio'),
+                              label: const Text('Open Marketing'),
                             ),
                             if (property.state == 'ACTIVE') ...[
                               const SizedBox(height: kiviloButtonGap),
@@ -266,6 +270,17 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                           builder: (_) => NewInspectionScreen(
                                             api: _api,
                                             country: property.country,
+                                            initialProperty: StartableProperty(
+                                              id: property.id,
+                                              address: property.address,
+                                              propertyType:
+                                                  property.propertyType,
+                                              country: property.country,
+                                              lastTenant: '',
+                                              lastEndDate: '',
+                                              agencyId: property.agencyId,
+                                              agencyName: property.agencyName,
+                                            ),
                                           ),
                                         ),
                                       );
@@ -290,7 +305,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                 Icons.photo_camera_outlined,
                                 size: 18,
                               ),
-                              label: const Text('Open Marketing Studio'),
+                              label: const Text('Open Marketing'),
                             ),
                         ],
                       ),
@@ -338,7 +353,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                   clipBehavior: Clip.antiAlias,
                   child: Column(
                     children: [
-                      if (property.canOpenMarketing) ...[
+                      if (property.canOpenMarketing && !showMarketingHero) ...[
                         ListTile(
                           leading: const Icon(Icons.photo_camera_outlined),
                           title: Text(t.marketingPhotos),
