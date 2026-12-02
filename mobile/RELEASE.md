@@ -5,6 +5,20 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Guided walkthrough, interactive floor plans, Home dashboard, as-is check-in and Marketing Studio · 2 December 2026
+
+Singapore address search now suggests HDB, condo, landed, Good Class Bungalow and commercial profiles from OneMap coordinates and official data.gov.sg datasets, with one-tap override and property-specific room presets. Rooms include a dismissible 4-step walkthrough guide (confirm name, take wide shots first, step through items, review and move to the next room) with matched-angle check-out prompts. Properties now support multi-level floor plan uploads with PDF text-layer pin extraction, interactive room-status maps, prior condition report uploads, as-is check-ins copying the last completed check-out's photos safely, instant maintenance notification dispatch, a non-repetitive Home summary dashboard, a Mark Photo scratch-size caliper, and a separate Marketing Studio with free HDR processing, custom branding watermarks and Gemini virtual staging (activates once `GEMINI_API_KEY` is added to Vercel Production). Native iPhone Pro LiDAR `RoomPlan` scanning is wired on `main` for the next App Store binary; existing installed builds stay compatible without native changes. [Matched phone comparison](../docs/ux/kivilo-next-20261202.png)
+
+Three additive database migrations (`20261202090000_floor_plans_and_report_uploads`, `20261202100000_as_is_check_in`, `20261202110000_marketing_studio`, RLS enabled and zero `anon`/`authenticated`/`PUBLIC` grants verified) and the production API (`dpl_DJfF28A5uVpMS3fWq9qAjEKmtmDV`, followed by `5da6aeb`) went live on `my.kivilo.app` before the stable phone patches.
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 8 | 865764 | `cd014a8` |
+| iPhone build 31 | 1.0.1+31 | 9 | 865772 | `53ca28e` |
+| Public App Store iPhone build 26 | 1.0.0+26 | 19 | 865779 | `9863ec4` |
+
+Combined verification passed `pnpm typecheck`, `pnpm lint`, `pnpm build`, 48/48 unit test files, 44/44 targeted integration tests (including `singapore-hashes.integration.test.ts`, `floor-plans`, `marketing-media`, `supporting-documents`, `maintenance`), `flutter analyze` and 640/640 Flutter tests. Build 31 patches produced zero asset and native diffs; build 26 preserved all 117 installed icon glyphs identically. Shorebird reported 58.9% Dart code sharing on iPhone 31 and 46.6% on iPhone 26. Physical handset verification remains pending.
+
 ## Optional check-out signatures · 1 December 2026
 
 Agents can finish a reviewed check-out with zero, one or two signatures. An unsigned signing request can be recalled to edit the original visit. A finished visit accepts dated notes and photos. The report shows which parties signed the original visit. [PR 14](https://github.com/chew-yuxi/kivilo/pull/14) · [Phone comparison](../docs/ux/checkout-optional-signatures.png)
