@@ -116,7 +116,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
       final request = await client.getUrl(Uri.parse(url));
       final response = await request.close();
       if (response.statusCode != 200) {
-        throw StateError('Could not download photo (${response.statusCode})');
+        throw ApiFailure(
+          'Could not download photo (HTTP ${response.statusCode}).',
+          response.statusCode,
+        );
       }
       final builder = BytesBuilder(copy: false);
       await for (final chunk in response) {

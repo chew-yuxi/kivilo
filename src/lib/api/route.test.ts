@@ -58,4 +58,30 @@ describe('API error mapping', () => {
       message: 'Save your agency name before sending this report.',
     })
   })
+
+  it('maps previously unmapped validation and AI copy errors to verbose 4xx/5xx responses instead of 500', async () => {
+    const validation = authed(async () => {
+      throw new Error('The tenancy must end after it starts')
+    })
+    const validationRes = await validation(new Request('https://kivilo.example/api/v1/synthetic'), {
+      params: Promise.resolve({}),
+    })
+    expect(validationRes.status).toBe(400)
+    expect(await validationRes.json()).toEqual({
+      error: 'invalid_request',
+      message: 'The tenancy must end after it starts',
+    })
+
+    const aiCopy = authed(async () => {
+      throw new Error('Gemini returned HTTP 503')
+    })
+    const aiCopyRes = await aiCopy(new Request('https://kivilo.example/api/v1/synthetic'), {
+      params: Promise.resolve({}),
+    })
+    expect(aiCopyRes.status).toBe(502)
+    expect(await aiCopyRes.json()).toEqual({
+      error: 'listing_copy_failed',
+      message: 'Could not generate listing copy right now. Please try again in a moment.',
+    })
+  })
 })

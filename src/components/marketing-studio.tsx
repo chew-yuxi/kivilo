@@ -235,7 +235,10 @@ export function MarketingStudio({
         `/api/v1/properties/${propertyId}/marketing/${asset.id}`,
         { method: 'DELETE' },
       )
-      if (!response.ok) throw new Error('Could not delete this photo.')
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message ?? `Could not delete this photo (HTTP ${response.status}).`)
+      }
       setAssets((current) => current.filter((item) => item.id !== asset.id))
       setConfirmDeleteId(null)
       if (compareTargetId === asset.id || compareGroupId === asset.id) {
@@ -254,7 +257,7 @@ export function MarketingStudio({
     setError(null)
     try {
       const response = await fetch(asset.url)
-      if (!response.ok) throw new Error('Could not download photo for export.')
+      if (!response.ok) throw new Error(`Could not download photo for export (HTTP ${response.status}).`)
       const blob = await response.blob()
       const objectUrl = URL.createObjectURL(blob)
       try {
