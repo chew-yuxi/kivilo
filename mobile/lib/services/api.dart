@@ -440,6 +440,22 @@ class Api {
         );
       });
 
+  Future<MarketingAsset> updateMarketingAsset(
+    String propertyId,
+    String assetId, {
+    String? roomLabel,
+    int? sortOrder,
+  }) => _call(() async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/$assetId',
+      data: {
+        'roomLabel': ?roomLabel,
+        'sortOrder': ?sortOrder,
+      },
+    );
+    return MarketingAsset.fromJson(response.data!);
+  });
+
   Future<List<RenewalReminder>> renewals() async {
     final data = await _read('/api/v1/renewals', 'renewals');
     return (data as List<dynamic>)

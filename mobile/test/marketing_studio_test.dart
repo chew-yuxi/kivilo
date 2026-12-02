@@ -4,13 +4,17 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:kivilo/models/agency.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/marketing_asset.dart';
 import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/screens/marketing_photos_screen.dart';
+import 'package:kivilo/screens/new_property_screen.dart';
+import 'package:kivilo/screens/photo_studio_editor_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/watermark_exporter.dart';
+import 'package:kivilo/ui/kivilo_format.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 
 Future<Uint8List> _solidPng(int width, int height, Color color) async {
@@ -38,6 +42,7 @@ class _FakeMarketingApi extends Api {
   final List<MarketingAsset> assets;
   final List<String> enhancedIds = [];
   final List<(String, String)> stagedCalls = [];
+  final List<(String, String?)> renamedCalls = [];
   final List<String> deletedIds = [];
 
   @override
@@ -144,6 +149,40 @@ class _FakeMarketingApi extends Api {
     );
     assets.add(created);
     return created;
+  }
+
+  @override
+  Future<MarketingAsset> updateMarketingAsset(
+    String propertyId,
+    String assetId, {
+    String? roomLabel,
+    int? sortOrder,
+  }) async {
+    renamedCalls.add((assetId, roomLabel));
+    MarketingAsset? updated;
+    if (roomLabel != null) {
+      for (var i = 0; i < assets.length; i++) {
+        final item = assets[i];
+        if (item.id == assetId || item.sourceAssetId == assetId) {
+          final next = MarketingAsset(
+            id: item.id,
+            propertyId: item.propertyId,
+            roomLabel: roomLabel,
+            variant: item.variant,
+            stagingStyle: item.stagingStyle,
+            sourceAssetId: item.sourceAssetId,
+            mimeType: item.mimeType,
+            sortOrder: item.sortOrder,
+            createdAt: item.createdAt,
+            url: item.url,
+            posterUrl: item.posterUrl,
+          );
+          assets[i] = next;
+          if (item.id == assetId) updated = next;
+        }
+      }
+    }
+    return updated ?? assets.firstWhere((item) => item.id == assetId);
   }
 
   @override
@@ -305,36 +344,42 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Marketing photos'), findsOneWidget);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('Listing & blast'), findsOneWidget);
       expect(find.text('Living room'), findsWidgets);
 
-      // Tap Enhance lighting (Free)
-      await tester.ensureVisible(find.text('Enhance lighting (Free)'));
+      // Tap gallery tile to launch the full-screen darkroom editor
+      await tester.tap(find.text('Original').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Enhance lighting (Free)'));
+      expect(find.byType(PhotoStudioEditorScreen), findsOneWidget);
+
+      // Tap Lighting (Free HDR polish)
+      await tester.tap(find.text('Lighting'));
       await tester.pumpAndSettle();
       expect(api.enhancedIds, ['orig-1']);
 
-      // Before / After comparison viewer should now be visible
+      // Before / After comparison viewer should now be visible in the editor
       expect(find.byType(BeforeAfterComparisonViewer), findsOneWidget);
 
-      // Tap Declutter & stage -> opens drawer -> confirm staging
-      await tester.ensureVisible(find.text('Declutter & stage'));
+      // Tap Stage AI -> opens style drawer -> confirm staging
+      await tester.tap(find.text('Stage AI'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Declutter & stage'));
-      await tester.pumpAndSettle();
-      expect(find.text('Staging style'), findsOneWidget);
+      expect(find.text('Virtual staging'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Declutter & stage'));
       await tester.pumpAndSettle();
       expect(api.stagedCalls, [('orig-1', 'MODERN_CONDO')]);
 
-      // Open Export watermark drawer for the staged copy from the compare card
-      await tester.ensureVisible(
-        find.textContaining('Export watermark (Virtually staged)'),
-      );
+      // Tap room label in darkroom header to rename room
+      await tester.tap(find.text('Living room').first);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.textContaining('Export watermark (Virtually staged)'),
-      );
+      expect(find.text('Room label'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Bedroom'));
+      await tester.pumpAndSettle();
+      expect(api.renamedCalls, [('orig-1', 'Bedroom')]);
+      expect(find.text('Bedroom'), findsOneWidget);
+
+      // Open Export watermark drawer for the staged copy from the editor dock
+      await tester.tap(find.text('Export'));
       await tester.pumpAndSettle();
 
       // Mandatory CEA disclosure notice is displayed in the export drawer
@@ -362,4 +407,58 @@ void main() {
       expect(usedOptions?.branding?.ceaRegistration, 'R012345A');
     },
   );
+
+  testWidgets('NewPropertyScreen lets agent pick goal and uses Team wording', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: NewPropertyScreen(
+          api: _FakeMarketingApi(),
+          agencies: const [
+            AgencySummary(
+              id: 'ag-1',
+              name: 'Harbour Homes',
+              role: 'OWNER',
+              memberCount: 3,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose a team'), findsOneWidget);
+    await tester.tap(find.text('Harbour Homes'));
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Street address'), '8 Scotts Road');
+    await tester.enterText(find.widgetWithText(TextField, 'Postal code'), '228238');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('What would you like to do next?'), findsOneWidget);
+    expect(find.text('Marketing & listing'), findsOneWidget);
+    expect(find.text('Check-in report'), findsOneWidget);
+    expect(find.text('Property record only'), findsOneWidget);
+    expect(find.text('Create & open Marketing'), findsOneWidget);
+
+    await tester.tap(find.text('Check-in report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create & start check-in'), findsOneWidget);
+
+    await tester.tap(find.text('Property record only'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create property'), findsOneWidget);
+  });
+
+  test('capitalizeRoomName capitalizes lowercase room names cleanly', () {
+    expect(capitalizeRoomName('living room'), 'Living Room');
+    expect(capitalizeRoomName('master bedroom 2'), 'Master Bedroom 2');
+    expect(capitalizeRoomName('living and dining'), 'Living and Dining');
+    expect(capitalizeRoomName('TV room'), 'TV room');
+    expect(capitalizeRoomName('Master bathroom'), 'Master bathroom');
+  });
 }

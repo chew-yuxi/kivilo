@@ -144,6 +144,12 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
   bool _dirty = false;
   int? _selectedIndex;
   int? _redrawIndex;
+  int? _dragIndex;
+  Offset? _panDownPoint;
+  Offset? _dragStartPoint;
+  Map<String, dynamic>? _dragStartMark;
+  List<Map<String, dynamic>>? _dragBeforeMarks;
+  bool _dragMoved = false;
   final List<Offset> _gesture = [];
   final List<List<Map<String, dynamic>>> _undoHistory = [];
   final List<List<Map<String, dynamic>>> _redoHistory = [];
@@ -217,8 +223,19 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
     }
   }
 
+  Map<String, dynamic> _cloneMark(Map<String, dynamic> mark) {
+    final copy = Map<String, dynamic>.from(mark);
+    if (copy['points'] is List) {
+      copy['points'] = [
+        for (final point in copy['points'] as List)
+          Map<String, dynamic>.from(point as Map),
+      ];
+    }
+    return copy;
+  }
+
   List<Map<String, dynamic>> _snapshotMarks() => [
-    for (final mark in _marks) Map<String, dynamic>.from(mark),
+    for (final mark in _marks) _cloneMark(mark),
   ];
 
   void _recordChange() {
@@ -229,10 +246,15 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
   void _restoreMarks(List<Map<String, dynamic>> marks) {
     _marks
       ..clear()
-      ..addAll([for (final mark in marks) Map<String, dynamic>.from(mark)]);
+      ..addAll([for (final mark in marks) _cloneMark(mark)]);
     _gesture.clear();
     _selectedIndex = null;
     _redrawIndex = null;
+    _dragIndex = null;
+    _dragStartPoint = null;
+    _dragStartMark = null;
+    _dragBeforeMarks = null;
+    _dragMoved = false;
     _dirty = true;
   }
 
@@ -282,22 +304,144 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
   double _unit(double value, double extent) =>
       (value / extent).clamp(0.0, 1.0).toDouble();
 
-  void _startGesture(Offset point) {
+  Map<String, dynamic> _translateMark(
+    Map<String, dynamic> source,
+    double dx,
+    double dy,
+  ) {
+    final copy = _cloneMark(source);
+    double n(String key) => (copy[key] as num).toDouble();
+    final shape = copy['shape'] as String?;
+    if (shape == 'ring') {
+      final rx = n('rx').clamp(0.0, 0.5).toDouble();
+      final ry = n('ry').clamp(0.0, 0.5).toDouble();
+      copy['cx'] = (n('cx') + dx).clamp(rx, 1.0 - rx).toDouble();
+      copy['cy'] = (n('cy') + dy).clamp(ry, 1.0 - ry).toDouble();
+      return copy;
+    }
+    if (shape == 'arrow') {
+      final tx = n('tx');
+      final ty = n('ty');
+      final hx = n('hx');
+      final hy = n('hy');
+      final clampedDx = dx
+          .clamp(-math.min(tx, hx), 1.0 - math.max(tx, hx))
+          .toDouble();
+      final clampedDy = dy
+          .clamp(-math.min(ty, hy), 1.0 - math.max(ty, hy))
+          .toDouble();
+      copy['tx'] = tx + clampedDx;
+      copy['ty'] = ty + clampedDy;
+      copy['hx'] = hx + clampedDx;
+      copy['hy'] = hy + clampedDy;
+      return copy;
+    }
+    final rawPoints = copy['points'] as List<dynamic>? ?? const [];
+    if (rawPoints.isEmpty) return copy;
+    var minX = 1.0;
+    var maxX = 0.0;
+    var minY = 1.0;
+    var maxY = 0.0;
+    for (final raw in rawPoints) {
+      final p = raw as Map<String, dynamic>;
+      final x = (p['x'] as num).toDouble();
+      final y = (p['y'] as num).toDouble();
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    final clampedDx = dx.clamp(-minX, 1.0 - maxX).toDouble();
+    final clampedDy = dy.clamp(-minY, 1.0 - maxY).toDouble();
+    copy['points'] = [
+      for (final raw in rawPoints)
+        {
+          'x': ((raw as Map<String, dynamic>)['x'] as num).toDouble() + clampedDx,
+          'y': (raw['y'] as num).toDouble() + clampedDy,
+        },
+    ];
+    return copy;
+  }
+
+  void _startGesture(Offset point, Size size) {
+    final origin = _panDownPoint ?? point;
+    _panDownPoint = null;
+    if (_redrawIndex == null && _shape != 'measure') {
+      final hit = _hitTest(origin, size);
+      if (hit != null) {
+        final startMark = _cloneMark(_marks[hit]);
+        final beforeMarks = _snapshotMarks();
+        final delta = point - origin;
+        final moved = delta.distance >= 3;
+        setState(() {
+          _dragIndex = hit;
+          _dragStartPoint = origin;
+          _dragStartMark = startMark;
+          _dragBeforeMarks = beforeMarks;
+          _dragMoved = moved;
+          _selectedIndex = hit;
+          _gesture.clear();
+          if (moved) {
+            _marks[hit] = _translateMark(
+              startMark,
+              delta.dx / size.width,
+              delta.dy / size.height,
+            );
+            _dirty = true;
+          }
+        });
+        return;
+      }
+    }
     if (_marks.length >= 12 && _redrawIndex == null) return;
     setState(() {
       _selectedIndex = null;
       _gesture
         ..clear()
-        ..add(point);
+        ..add(origin);
+      if (point != origin) _gesture.add(point);
     });
   }
 
-  void _updateGesture(Offset point) {
+  void _updateGesture(Offset point, Size size) {
+    if (_dragIndex != null &&
+        _dragStartPoint != null &&
+        _dragStartMark != null) {
+      final delta = point - _dragStartPoint!;
+      if (!_dragMoved && delta.distance < 3) return;
+      setState(() {
+        _dragMoved = true;
+        _marks[_dragIndex!] = _translateMark(
+          _dragStartMark!,
+          delta.dx / size.width,
+          delta.dy / size.height,
+        );
+        _dirty = true;
+      });
+      return;
+    }
     if (_gesture.isEmpty) return;
     setState(() => _gesture.add(point));
   }
 
   Future<void> _finishGesture(Size size, ui.Image photo) async {
+    if (_dragIndex != null) {
+      final moved = _dragMoved;
+      final before = _dragBeforeMarks;
+      setState(() {
+        if (moved && before != null) {
+          _undoHistory.add(before);
+          _redoHistory.clear();
+        }
+        _dragIndex = null;
+        _dragStartPoint = null;
+        _dragStartMark = null;
+        _dragBeforeMarks = null;
+        _dragMoved = false;
+      });
+      if (moved) _persistDraft();
+      return;
+    }
     final bounds = _gesture.isEmpty
         ? Rect.zero
         : _gesture
@@ -593,6 +737,7 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
   }
 
   String get _hint {
+    if (_dragIndex != null) return 'Move mark ${_dragIndex! + 1}';
     if (_redrawIndex != null) return 'Redraw mark ${_redrawIndex! + 1}';
     if (_marks.length >= 12) return 'This photo has the most marks it can hold, 12';
     if (_shape == 'measure') {
@@ -606,7 +751,7 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
     if (_pendingQuickSize != null) {
       return t.markCaliperQuickSizeHint(_pendingQuickSize!);
     }
-    if (_marks.isNotEmpty) return 'Tap a mark to add a note or change it';
+    if (_marks.isNotEmpty) return 'Drag a mark to move it, or tap to edit';
     return switch (_shape) {
       'ring' => 'Draw around the issue',
       'arrow' => 'Draw from open space toward the issue',
@@ -731,10 +876,13 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
                                 behavior: HitTestBehavior.opaque,
                                 onTapUp: (details) =>
                                     _selectMark(details.localPosition, size),
+                                onPanDown: (details) =>
+                                    _panDownPoint = details.localPosition,
+                                onPanCancel: () => _panDownPoint = null,
                                 onPanStart: (details) =>
-                                    _startGesture(details.localPosition),
+                                    _startGesture(details.localPosition, size),
                                 onPanUpdate: (details) =>
-                                    _updateGesture(details.localPosition),
+                                    _updateGesture(details.localPosition, size),
                                 onPanEnd: (_) =>
                                     unawaited(_finishGesture(size, photo)),
                                 child: Stack(

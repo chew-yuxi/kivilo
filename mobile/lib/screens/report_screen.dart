@@ -12,11 +12,11 @@ import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marked_network_photo.dart';
+import '../ui/photo_gallery_viewer.dart';
 import '../ui/page_context_title.dart';
 import '../ui/tenant_handover.dart';
 import 'signature_screen.dart';
 import '../services/photo_cache.dart';
-import '../ui/save_photo_copy.dart';
 
 /// The signed report, read-only: what the landlord and tenant agreed, laid out for a
 /// phone. It shows exactly what the shared link shows, because the server loads both
@@ -732,7 +732,7 @@ class _ReportScreenState extends State<ReportScreen> {
       children: [
         for (final photo in marked) ...[
           GestureDetector(
-            onTap: () => _view(photo),
+            onTap: () => _view(photo, room.photos),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: MarkedNetworkPhoto(
@@ -754,7 +754,7 @@ class _ReportScreenState extends State<ReportScreen> {
             children: [
               for (final photo in plain)
                 GestureDetector(
-                  onTap: () => _view(photo),
+                  onTap: () => _view(photo, room.photos),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: Image(
@@ -788,32 +788,24 @@ class _ReportScreenState extends State<ReportScreen> {
     );
   }
 
-  Future<void> _view(ReportPhoto photo) => Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (_) => Scaffold(
-        appBar: AppBar(title: Text(photo.note ?? t.photo)),
-        bottomNavigationBar: SafeArea(
-          child: SavePhotoCopy(
-            bytes: () => PhotoCache.bytes(photo.url),
-            onDark: true,
+  Future<void> _view(ReportPhoto photo, List<ReportPhoto> all) {
+    final photos = all.isEmpty ? [photo] : all;
+    final initialIndex = photos.indexOf(photo);
+    return openPhotoGallery(
+      context,
+      initialIndex: initialIndex < 0 ? 0 : initialIndex,
+      allowSaveCopy: true,
+      photos: [
+        for (final item in photos)
+          GalleryPhoto(
+            url: item.url,
+            posterUrl: item.posterUrl,
+            annotations: item.annotations,
+            title: item.note ?? t.photo,
           ),
-        ),
-        backgroundColor: Colors.black,
-        body: Center(
-          child: InteractiveViewer(
-            minScale: 0.8,
-            maxScale: 5,
-            child: MarkedNetworkPhoto(
-              url: photo.url,
-              placeholderUrl: photo.posterUrl,
-              annotations: photo.annotations,
-              fit: BoxFit.contain,
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
+      ],
+    );
+  }
 
   Widget _signature(ReportSignature signature) {
     final bytes = UriData.parse(signature.imageData).contentAsBytes();
