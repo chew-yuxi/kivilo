@@ -5,6 +5,20 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Darkroom UX overhaul, WhatsApp share, clean export & room confidence guard · 2 December 2026
+
+Shipped the Marketing Darkroom UX upgrade (`765f060`) together with confidence-based Bedroom/Living room detection and pre-stage mismatch checks (`29369a0`). Fixed 4:3 portrait cropping across `BeforeAfterComparisonViewer`, Full zoomable view, and watermark previews using real clamped photo dimensions (`aspectRatioForAsset`) and `BoxFit.contain`. Prevented duplicate HDR runs (jumping directly to the existing HDR look) and added `Created` badges plus `Regenerate style` CTAs in the **Stage AI** drawer. Added Previous/Next shot navigation, a `Split | Full` compare toggle, press-and-hold Original peek (`Original (holding)`), 2-at-a-time upload progress (`Uploading X of Y...`), WhatsApp/native **Share** via `share_plus`, an `Include agency watermark` toggle (always keeping the CEA `Virtually staged` badge on staged shots), and gallery **Save all** batch export (`Saving X/Y...`). On `Auto` uploads and pre-staging (`POST /api/v1/properties/[id]/marketing/[assetId]/detect-room`), Gemini now scores architectural cues into high/low confidence JSON, labels uncertain bare rooms `Room` with a 1-tap `Confirm room:` strip (`Bedroom`, `Living room`, `Study`, `Other`), and warns in **Stage AI** when a photo's label mismatches high-confidence bedroom/living evidence with a 1-tap `Switch to <Room>` fix. Also ensures `PATCH /api/v1/properties/[id]/marketing/[assetId]` syncs room labels across derived looks and maps HTTP 402/429 gracefully. Note: production `GEMINI_API_KEY` hit HTTP `402` (`RESOURCE_EXHAUSTED`, prepayment credits depleted) during live Gemini smoke testing and awaits billing top-up in AI Studio.
+
+Vercel Production (`29369a0`, `dpl_DTfp45K8RyYGiMJd3qwEs8YHq5Jz`, `sin1`) went live (`POST /detect-room` `401`) before cutting the stable phone patches.
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 26 | 867824 | `d354a37` |
+| iPhone build 31 | 1.0.1+31 | 27 | 867855 | `7a2862e` |
+| Public App Store iPhone build 26 | 1.0.0+26 | 28 | 867899 | `3c413bd` |
+
+Verification passed ESLint (0 warnings), 51/51 Vitest files (358 tests), `flutter analyze` (0 issues on `main` and all 3 release branches), 669/669 full Flutter tests (`15/15` in `marketing_studio_test.dart`), zero new Material icons vs build 31 (`d1b52d6`), and zero em dashes. Physical handset verification and AI Studio credit top-up remain pending.
+
 ## Auto room detection, Luxury clearance lock & darkroom loading fix · 2 December 2026
 
 Updated Marketing Studio uploads on web and mobile to default to **Auto-detect** (`Auto`), identifying rooms automatically on upload via `gemini-3.5-flash-lite` (`thinkingLevel: 'minimal'`, live-verified `"Master bedroom"` in 1.28 s) instead of defaulting to `Living room`; also updated AI listing copy (`src/lib/listing-copy.ts`) off the deprecated `gemini-2.5-flash` endpoint to `gemini-3.5-flash-lite`. Tightened virtual staging prompts (`LUXURY_GCB` and `buildVirtualStagingPrompt`) with room-function fidelity, 80-90 cm walkway clearance rules, and an explicit ban on squeezing foot-of-bed benches or extra bulky furniture into tight bedrooms (live-verified HTTP 200 on `orig_0_bedroom.jpg` with zero bench and pixel-identical room walls). Eliminated the blacked-out flash while newly staged/enhanced images finish downloading in `PhotoStudioEditorScreen` by precaching before hiding the progress overlay, added dark charcoal loading placeholders in `BeforeAfterComparisonViewer` and thumbnails, and widened filmstrip labels so `"Luxury landed"` never clips on narrow screens.
