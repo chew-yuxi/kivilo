@@ -21,12 +21,14 @@ class MoveOutScreen extends StatefulWidget {
     required this.api,
     this.agency,
     required this.country,
+    this.initialAddress,
     this.cache,
     this.queue,
   });
   final Api api;
   final AgencySummary? agency;
   final String country;
+  final String? initialAddress;
   final ReadCache? cache;
   final CaptureQueue? queue;
   @override
@@ -87,6 +89,11 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
         pickerIntent = data['picker'];
         photos = await queue.forRoom(stage, owner!);
         if (pickerIntent != null) await _recoverPicked();
+      }
+      if (address.trim().isEmpty &&
+          widget.initialAddress != null &&
+          widget.initialAddress!.trim().isNotEmpty) {
+        address = widget.initialAddress!.trim();
       }
       if (!mounted) return;
       setState(() => loaded = true);
