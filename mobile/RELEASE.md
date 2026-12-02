@@ -5,6 +5,22 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Marketing darkroom editor, Home simplification, AI listing copy, drag markup, mass edit & swipe gallery · 2 December 2026
+
+Upgraded **Marketing** (renamed from Studio, with "Team" replacing remaining "Workspace" labels and a bespoke vector megaphone icon across the nav bar, Home 4th summary card and property actions). Tapping any photo in the responsive gallery opens a dedicated darkroom editor (`PhotoStudioEditorScreen`) with Before/After split compare, pinch-to-zoom, look filmstrip switching, free HDR lighting polish, AI virtual staging with style descriptions, inline room renaming, watermark export and shot swiping. Inside **Listing & blast**, a **Generate description & nearby amenities** action (`POST /api/v1/properties/[id]/listing/generate` on `gemini-2.5-flash` with Google Search grounding) drafts a portal headline, summary and nearby MRT, schools, shopping and conveniences from the property address.
+
+Home now surfaces one primary **New property** CTA (removing separate check-in/check-out clutter), and the 4-step **New property** flow routes into **Marketing & listing**, **Check-in report**, **Check-out report** (with pre-filled address) or **Property record only**. Additional handover UX fixes include: dragging existing marks in Photo Markup (with Undo/Redo), Telegram-style long-press multi-select in rooms (Select all, Set condition, Add note, Delete to 30-day bin), full-screen swipeable photo galleries (`PhotoGalleryViewer`) across room captures, check-in reference photos and reports, empty placeholder inputs instead of pre-filled `"New item"` text, and automatic capitalization of lowercase room names. Live Gemini virtual staging (`gemini-3.1-flash-image`) was verified HTTP 200 after billing activation.
+
+No database migration was required; Vercel Production (`b395c30`, `kivilo-qlnepg5yf`, `sin1`) went live before the stable phone patches.
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 18 | 866312 | `8dda650` |
+| iPhone build 31 | 1.0.1+31 | 21 | 866335 | `3ae29dc` |
+| Public App Store iPhone build 26 | 1.0.0+26 | 25 | 866337 | `822eb71` |
+
+Verification passed `next typegen && tsc --noEmit`, targeted ESLint (0 warnings), Vitest unit tests (including `listing-copy.test.ts`), `flutter analyze` (0 issues) and updated Flutter widget tests (`photo_mark_screen_test`, `photo_mark_caliper_test`, `room_shortcuts_test`, `marketing_studio_test`, `home_command_centre_test`, `agent_country_test`, `workspace_selection_test`, `new_property_steps_test`, `properties_library_test`). Zero new Material icons were added (build 31 font remained byte-identical with zero asset diffs after replacing `ExpansionTile` with a chevron toggle and rendering the Marketing megaphone as a vector `CustomPaint`). Shorebird reported 55.3% Dart code sharing on iPhone 31 and 45.1% on iPhone 26. Physical handset verification remains pending.
+
 ## New property pivot, Studio tab, trackable listings, staging caps and report recall · 2 December 2026
 
 Home and Properties now lead with **New property** so agents can onboard pre-lease properties (with OneMap SG lookup and auto property-type detection), shoot or stage listing photos and publish a shareable listing before any tenancy exists. A dedicated **Studio** tab gives 1-tap access to Marketing Studio across all marketable properties (hidden for landlord/tenant-only accounts). Inside Marketing Studio, a **Listing & blast** tab publishes a public listing page (`/l/<slug>`) with signed photo URLs, mandatory CEA "Virtually staged" badges, channel-tagged links and ready-to-paste copy for PropertyGuru, 99.co, PropNex, EdgeProp, WhatsApp and Instagram, quick portal sign-in links, privacy-safe channel analytics (views, unique visitors, photo clicks, WhatsApp/call taps) and prospect enquiries. Virtual staging now enforces monthly credit caps (Free: 3/month, Pro: 30/month; HDR lighting polish remains free and unlimited). Unsigned Check-ins now support **Recall and edit**, and 0-signature finished Check-outs (before any update or deposit statement) support **Reopen to edit**.
