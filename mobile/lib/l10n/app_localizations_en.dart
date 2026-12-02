@@ -6154,4 +6154,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String markCaliperQuickSizeHint(String size) {
     return 'Size $size ready. Draw on the photo to mark it.';
   }
+
+  @override
+  String get deleteMaintenanceReport => 'Delete report';
+
+  @override
+  String deleteMaintenanceReportBody(Object title) {
+    return 'Remove \"$title\" and its repair history from this tenancy? This cannot be undone.';
+  }
 }

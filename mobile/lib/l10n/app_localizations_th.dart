@@ -5898,4 +5898,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String markCaliperQuickSizeHint(String size) {
     return 'เลือกขนาด $size แล้ว วาดบนรูปเพื่อทำเครื่องหมายได้เลย';
   }
+
+  @override
+  String get deleteMaintenanceReport => 'ลบรายการแจ้งซ่อม';
+
+  @override
+  String deleteMaintenanceReportBody(Object title) {
+    return 'ต้องการลบ \"$title\" และประวัติการซ่อมออกจากสัญญาเช่านี้ใช่ไหม การดำเนินการนี้ไม่สามารถย้อนกลับได้';
+  }
 }
