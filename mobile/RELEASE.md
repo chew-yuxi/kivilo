@@ -5,6 +5,20 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Marketing Campaign Hub, room-locked staging quality tiers, 60 Pro credits, verbose errors & 3-tab Home · 2 December 2026
+
+Redesigned the **Marketing** tab (`StudioScreen`) into a dedicated Campaign Hub showing active campaigns, total views/staged photos/enquiries, a live draggable Before/After interactive demo (`Master bedroom` and `Living room`), a 3-step ROI walkthrough, and a **New campaign** property picker. Upgraded virtual staging with upright EXIF normalization, locked Gemini aspect ratios and Singapore apartment-scale geometry constraints (eliminating room shrinkage, live-verified on Standard 1K and Studio HD 2K), hidden **Render quality** tiers (`Standard · 1 credit` vs `Studio HD · 2 credits`), and **Blue sky & twilight** (`DAY_TO_DUSK`). Enforced strictly 1 FOC lifetime staging trial credit on Free, raised Pro to 60 credits/month, exempted marketing ambassadors (`STAGING_UNLIMITED_EMAILS`), added a clear out-of-credits state in the staging drawer, and audited/surfaced all verbose server and client error messages across `route.ts`, `api_failure.dart` and web fetch handlers. Also includes `9f0627a` (native in-app PDF/photo document viewer, renewal minor repair cap, item edit enum fix, and merged 3-tab Home) and preserves the Android build 31 optional restart flow (`ba3150a`).
+
+Additive migration `20261202170000_marketing_quality_and_credits` (RLS verified with zero client grants) and Vercel Production (`849234d`, `dpl_2ZzsHcqsjPkEMHc1b4tc1mTrJTPc`, `sin1`) went live before the stable phone patches. Patches were published via the new non-expiring `~/.config/kivilo/shorebird.env` API key.
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 22 | 867332 | `bf956fa` |
+| iPhone build 31 | 1.0.1+31 | 23 | 867346 | `afc5447` |
+| Public App Store iPhone build 26 | 1.0.0+26 | 26 | 867347 | `8ed18a6` |
+
+Verification passed 51/51 Vitest unit test files, ESLint (0 warnings), `flutter analyze` (0 issues across all 3 release branches), targeted Flutter suites (`marketing_studio_test`, `plain_error_test`, `l10n_test`, `home_command_centre_test`), zero new Material icons vs build 31 (`0` asset diffs on build 31), and zero em dashes. Physical handset verification remains pending.
+
 ## New property and Android patch restart · 2 December 2026
 
 **New property** now starts with **Choose a team**. Agents can select a team or **Personal**, then tap **Next** through address and property details. They can go back without losing their entries. The last step creates the property and opens Marketing, check-in, check-out or the property record. The guided form is available on Android 31 and iPhone 31 and 26. [Before and after](../docs/ux/new-property-team-first.png)
