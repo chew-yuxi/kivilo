@@ -270,6 +270,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Personal'), findsOneWidget);
       expect(api.scopes.last, (null, true));
+      await tester.tap(find.text('Handover'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('New check-in'));
       await tester.pumpAndSettle();
       expect(find.text('Team: Personal'), findsOneWidget);
@@ -280,6 +282,8 @@ void main() {
   testWidgets('an empty team portfolio opens check-out directly', (tester) async {
     final api = _WorkspaceApi()..preference = _team.id;
     await _open(tester, PropertiesScreen(api: api));
+    await tester.tap(find.text('Handover').hitTestable());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start check-out').hitTestable());
     await tester.pumpAndSettle();
     final checkout = tester.widget<MoveOutScreen>(find.byType(MoveOutScreen));
@@ -300,6 +304,9 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.tap(find.text('Handover'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text('New check-in'));
       await tester.pump();
       expect(find.byType(NewInspectionScreen), findsNothing);

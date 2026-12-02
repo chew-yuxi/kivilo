@@ -21,9 +21,13 @@ import 'patch_ready_notice.dart';
 import 'properties_screen.dart';
 import 'new_inspection_screen.dart';
 import 'move_out_screen.dart';
+import 'marketing_photos_screen.dart';
+import 'new_property_screen.dart';
 import 'notifications_screen.dart';
+import 'property_screen.dart';
 import 'service_directory_screen.dart';
 import 'settings_screen.dart';
+import 'studio_screen.dart';
 import 'team_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -52,7 +56,11 @@ class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
   final Set<String> _visitedTabs = {'home'};
 
-  static const _tabs = ['home', 'properties', 'account'];
+  List<String> get _tabs => _workspace.party != null
+      ? const ['home', 'properties', 'account']
+      : const ['home', 'properties', 'studio', 'account'];
+
+  int get _activeTabIndex => _tab.clamp(0, _tabs.length - 1);
 
   @override
   void dispose() {
@@ -64,13 +72,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<HomeTasks> _load() async {
     await _remindersReady;
+    final previousParty = _workspace.party;
     await _workspace.refresh();
     // Only a profile that was read, fresh or saved, can say the question is unanswered;
     // one that could not be read at all leaves Home as it always was.
     final profile = _workspace.profile;
     final ask =
         profile != null && profile.country == null && _workspace.hasWork;
-    if (mounted && ask != _askCountry) setState(() => _askCountry = ask);
+    if (mounted && (ask != _askCountry || _workspace.party != previousParty)) {
+      setState(() => _askCountry = ask);
+    }
     return _fetch();
   }
 
@@ -191,6 +202,34 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Client checks left on the Free plan; null on Pro.
   int? _freeChecksLeft;
 
+  Future<void> _createProperty() async {
+    final result = await Navigator.of(context).push<NewPropertyResult>(
+      MaterialPageRoute(
+        builder: (_) => NewPropertyScreen(
+          api: _api,
+          initialAgency: _workspace.all
+              ? _workspace.index.agencies.firstOrNull
+              : _workspace.agency,
+          agencies: _workspace.index.agencies,
+          country: _workspace.profile?.country ?? 'SG',
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => result.openStudio
+            ? MarketingPhotosScreen(
+                propertyId: result.propertyId,
+                propertyAddress: result.address,
+                api: _api,
+              )
+            : PropertyScreen(propertyId: result.propertyId, api: _api),
+      ),
+    );
+    if (mounted) await _refresh();
+  }
+
   Future<void> _create({bool moveOut = false}) async {
     final id = await Navigator.of(context).push<String>(
       MaterialPageRoute(
@@ -301,13 +340,15 @@ class _HomeScreenState extends State<HomeScreen> {
       ? CountryScreen(api: _api, onSaved: _countrySaved)
       : _home(context);
 
-  Widget _home(BuildContext context) => ProductScreen(
-    screen: switch (_tabs[_tab]) {
-      'properties' => ProductScreenName.inspections,
-      'account' => ProductScreenName.account,
-      _ => null,
-    },
-    child: LayoutBuilder(
+  Widget _home(BuildContext context) => ListenableBuilder(
+    listenable: _workspace,
+    builder: (context, _) => ProductScreen(
+      screen: switch (_tabs[_activeTabIndex]) {
+        'properties' => ProductScreenName.inspections,
+        'account' => ProductScreenName.account,
+        _ => null,
+      },
+      child: LayoutBuilder(
       builder: (context, constraints) {
         final tablet = constraints.maxWidth >= kiviloTabletBreakpoint;
         return Scaffold(
@@ -354,7 +395,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 top: _tab != 0,
                 child: tablet
                     ? NavigationRail(
-                        selectedIndex: _tab,
+                        selectedIndex: _activeTabIndex,
                         onDestinationSelected: _selectTab,
                         labelType: NavigationRailLabelType.all,
                         destinations: [
@@ -364,6 +405,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 icon: Icon(Icons.apartment_rounded),
                                 selectedIcon: Icon(Icons.apartment_rounded),
                                 label: Text(t.settingsProperties),
+                              ),
+                              'studio' => const NavigationRailDestination(
+                                icon: Icon(Icons.photo_camera_outlined),
+                                selectedIcon: Icon(Icons.camera_alt),
+                                label: Text('Studio'),
                               ),
                               'account' => NavigationRailDestination(
                                 icon: Icon(Icons.person_outline),
@@ -382,7 +428,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Expanded(
                 child: IndexedStack(
-                  index: _tab,
+                  index: _activeTabIndex,
                   children: [
                     for (final tab in _tabs)
                       KeyedSubtree(
@@ -403,6 +449,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                           api: _api,
                                           workspace: _workspace,
                                         ),
+                                'studio' => StudioScreen(
+                                  api: _api,
+                                  workspace: _workspace,
+                                ),
                                 'account' => SettingsScreen(
                                   api: _api,
                                   trackView: false,
@@ -425,7 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ? null
               : BottomNavigationBar(
                   useLegacyColorScheme: false,
-                  currentIndex: _tab,
+                  currentIndex: _activeTabIndex,
                   onTap: _selectTab,
                   items: [
                     for (final tab in _tabs)
@@ -434,6 +484,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           icon: Icon(Icons.apartment_rounded),
                           activeIcon: Icon(Icons.apartment_rounded),
                           label: t.settingsProperties,
+                        ),
+                        'studio' => const BottomNavigationBarItem(
+                          icon: Icon(Icons.photo_camera_outlined),
+                          activeIcon: Icon(Icons.camera_alt),
+                          label: 'Studio',
                         ),
                         'account' => BottomNavigationBarItem(
                           icon: Icon(Icons.person_outline),
@@ -450,6 +505,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
         );
       },
+    ),
     ),
   );
 
@@ -723,6 +779,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        FilledButton.icon(
+          onPressed: _createProperty,
+          icon: const Icon(Icons.add, size: 18),
+          label: const Text('New property'),
+        ),
+        const SizedBox(height: kiviloButtonGap),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -735,10 +797,9 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 SizedBox(
                   width: buttonWidth,
-                  child: FilledButton.icon(
+                  child: OutlinedButton(
                     onPressed: _create,
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(t.newCheckIn, textAlign: TextAlign.center),
+                    child: Text(t.newCheckIn, textAlign: TextAlign.center),
                   ),
                 ),
                 SizedBox(
@@ -849,10 +910,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
+            onPressed: _createProperty,
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('New property'),
+          ),
+          const SizedBox(height: kiviloButtonGap),
+          OutlinedButton(
             onPressed: _create,
-            icon: const Icon(Icons.chevron_right, size: 20),
-            iconAlignment: IconAlignment.end,
-            label: Text(t.homeStartCheckIn),
+            child: Text(t.homeStartCheckIn),
           ),
           const SizedBox(height: kiviloButtonGap),
           OutlinedButton(

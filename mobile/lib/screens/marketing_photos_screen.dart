@@ -12,7 +12,9 @@ import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
+import '../ui/kivilo_view_tabs.dart';
 import '../ui/page_context_title.dart';
+import 'listing_blast_section.dart';
 
 typedef MarketingImageProviderBuilder = ImageProvider Function(String url);
 typedef MarketingBytesLoader = Future<Uint8List> Function(String url);
@@ -68,6 +70,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   bool _uploading = false;
   String? _busyKey;
   String? _agentName;
+  int _activeTab = 0;
 
   @override
   void initState() {
@@ -366,36 +369,61 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           ),
         ),
       ),
-      body: KiviloContent(
-        maxWidth: 840,
-        child: StreamBuilder<MarketingWorkspace>(
-          stream: _loading.stream,
-          builder: (context, snapshot) {
-            if (!snapshot.hasData && !snapshot.hasError) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return KiviloMessage(
-                icon: Icons.cloud_off_outlined,
-                title: t.couldNotOpenThisProperty,
-                body: plainError(snapshot.error!),
-                actionLabel: t.retry,
-                onAction: _refresh,
-              );
-            }
-            final workspace = snapshot.data!;
-            final groups = _groupAssets(workspace.assets);
-            final comparePair = _resolveComparePair(workspace.assets);
+      body: Column(
+        children: [
+          KiviloViewTabs(
+            labels: const ['Photos & staging', 'Listing & blast'],
+            selected: _activeTab,
+            onChanged: (tab) => setState(() => _activeTab = tab),
+          ),
+          Expanded(
+            child: _activeTab == 1
+                ? KiviloContent(
+                    maxWidth: 840,
+                    child: ListingBlastSection(
+                      propertyId: widget.propertyId,
+                      api: _api,
+                    ),
+                  )
+                : KiviloContent(
+                    maxWidth: 840,
+                    child: StreamBuilder<MarketingWorkspace>(
+                      stream: _loading.stream,
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData && !snapshot.hasError) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        if (snapshot.hasError) {
+                          return KiviloMessage(
+                            icon: Icons.cloud_off_outlined,
+                            title: t.couldNotOpenThisProperty,
+                            body: plainError(snapshot.error!),
+                            actionLabel: t.retry,
+                            onAction: _refresh,
+                          );
+                        }
+                        final workspace = snapshot.data!;
+                        final groups = _groupAssets(workspace.assets);
+                        final comparePair = _resolveComparePair(
+                          workspace.assets,
+                        );
+                        final usage = workspace.stagingUsage;
 
-            return RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView(
-                padding: kiviloScreenPadding,
-                children: [
-                  KiviloNotice(
-                    tone: KiviloTone.info,
-                    child: Text(t.marketingPhotosSeparateNotice),
-                  ),
+                        return RefreshIndicator(
+                          onRefresh: _refresh,
+                          child: ListView(
+                            padding: kiviloScreenPadding,
+                            children: [
+                              KiviloNotice(
+                                tone: KiviloTone.info,
+                                child: Text(
+                                  usage == null
+                                      ? t.marketingPhotosSeparateNotice
+                                      : '${t.marketingPhotosSeparateNotice}\nVirtual staging: ${usage.remaining} of ${usage.limit} left this month (${usage.plan}).',
+                                ),
+                              ),
                   const SizedBox(height: kiviloSectionGap),
                   _uploadCard(),
                   if (comparePair != null) ...[
@@ -445,6 +473,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
             );
           },
         ),
+      ),
+          ),
+        ],
       ),
     );
   }

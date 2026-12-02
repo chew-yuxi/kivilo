@@ -249,12 +249,17 @@ class _InspectionScreenState extends State<InspectionScreen> {
   }
 
   Future<void> _recall(InspectionDetail inspection) async {
-    final label = t.recallAndEdit;
+    final reopening = inspection.canReopenUnsignedCheckOut;
+    final label = reopening ? 'Reopen to edit' : t.recallAndEdit;
     final confirmed = await showKiviloDrawer<bool>(
       context: context,
       builder: (context) => KiviloDrawer(
         title: Text(label),
-        content: Text(t.recallCheckOutBody),
+        content: Text(
+          reopening
+              ? 'This check-out has no signatures, updates, or deposit statement yet. Reopening moves it back to Review so you can edit rooms, items, or photos.'
+              : t.recallCheckOutBody,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -269,11 +274,17 @@ class _InspectionScreenState extends State<InspectionScreen> {
     );
     if (confirmed == true && mounted) {
       await _run(
-        () => _api.changeCheckOutSigning(
-          widget.id,
-          'recall',
-          inspection.signingRound!,
-        ),
+        () => inspection.kind == 'CHECK_OUT' &&
+                inspection.status == 'AWAITING_SIGNATURE'
+            ? _api.changeCheckOutSigning(
+                widget.id,
+                'recall',
+                inspection.signingRound ?? 0,
+              )
+            : _api.recallOrReopenInspection(
+                widget.id,
+                round: inspection.signingRound ?? 0,
+              ),
       );
     }
   }
@@ -919,16 +930,30 @@ class _InspectionScreenState extends State<InspectionScreen> {
                               icon: const Icon(Icons.edit_outlined),
                               label: Text(t.writeUpdate),
                             ),
-                          ],
-                          if (optionalSigning &&
-                              inspection.status == 'AWAITING_SIGNATURE') ...[
-                            if (inspection.signatures.isEmpty)
+                            if (inspection.canReopenUnsignedCheckOut) ...[
+                              const SizedBox(height: kiviloButtonGap),
                               OutlinedButton(
                                 onPressed: _busy
                                     ? null
                                     : () => _recall(inspection),
-                                child: Text(t.recallAndEdit),
+                                child: const Text('Reopen to edit'),
                               ),
+                            ],
+                          ],
+                          if ((inspection.canRecall ||
+                                  (optionalSigning &&
+                                      inspection.signatures.isEmpty)) &&
+                              inspection.status == 'AWAITING_SIGNATURE') ...[
+                            const SizedBox(height: kiviloButtonGap),
+                            OutlinedButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _recall(inspection),
+                              child: Text(t.recallAndEdit),
+                            ),
+                          ],
+                          if (optionalSigning &&
+                              inspection.status == 'AWAITING_SIGNATURE') ...[
                             TextButton(
                               onPressed: _busy
                                   ? null

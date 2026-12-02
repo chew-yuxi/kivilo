@@ -214,7 +214,8 @@ void main() {
       final api = _HomeApi(byContext: {'work': _work});
       await _pump(tester, api);
       // Primary quick action first, no giant "Continue where you left off" card.
-      expect(find.widgetWithText(FilledButton, 'New check-in'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'New property'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'New check-in'), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, 'Check-out'), findsOneWidget);
       expect(find.text('Continue where you left off'.toUpperCase()), findsNothing);
       // Compact 1-line resume link points to the newest draft.
