@@ -607,21 +607,33 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                               onSplitChanged: (next) =>
                                   setState(() => _split = next),
                             )
-                          : ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: AspectRatio(
-                                aspectRatio: 4 / 3,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    InteractiveViewer(
-                                      minScale: 1,
-                                      maxScale: 4,
-                                      child: Image(
-                                        image: widget.imageFor(selected.url),
-                                        fit: BoxFit.cover,
+                          : GestureDetector(
+                              onHorizontalDragEnd: _groups.length <= 1
+                                  ? null
+                                  : (details) {
+                                      final vx = details.primaryVelocity ?? 0;
+                                      if (vx < -300 &&
+                                          _index < _groups.length - 1) {
+                                        _goToIndex(_index + 1);
+                                      } else if (vx > 300 && _index > 0) {
+                                        _goToIndex(_index - 1);
+                                      }
+                                    },
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: AspectRatio(
+                                  aspectRatio: 4 / 3,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      InteractiveViewer(
+                                        minScale: 1,
+                                        maxScale: 4,
+                                        child: Image(
+                                          image: widget.imageFor(selected.url),
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
-                                    ),
                                     Positioned(
                                       top: 10,
                                       left: 10,
@@ -656,6 +668,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                                 ),
                               ),
                             ),
+                          ),
                     ),
                     if (_busyMessage != null)
                       Positioned.fill(

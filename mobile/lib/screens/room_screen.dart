@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -20,6 +21,7 @@ import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marked_network_photo.dart';
 import '../ui/page_context_title.dart';
+import '../ui/photo_gallery_viewer.dart';
 import 'capture_screen.dart';
 import 'photo_mark_screen.dart';
 import 'video_screen.dart';
@@ -398,10 +400,13 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+  List<EvidenceCapture> _roomCaptures = const [];
+
   Future<void> _handleEvidenceAction(
     EvidenceCapture capture,
-    String action,
-  ) async {
+    String action, {
+    List<EvidenceCapture>? gallery,
+  }) async {
     if (action == 'preview') {
       if (capture.kind == 'VIDEO') {
         await Navigator.push<void>(
@@ -411,26 +416,25 @@ class _RoomScreenState extends State<RoomScreen> {
           ),
         );
       } else {
-        await Navigator.push<void>(
+        final source = (gallery ?? _roomCaptures)
+            .where((item) => item.kind == 'PHOTO')
+            .toList();
+        final photos = source.isEmpty ? [capture] : source;
+        final initialIndex = photos.indexWhere((item) => item.id == capture.id);
+        await openPhotoGallery(
           context,
-          MaterialPageRoute(
-            builder: (_) => Scaffold(
-              appBar: AppBar(title: Text(t.photo)),
-              backgroundColor: Colors.black,
-              body: Center(
-                child: InteractiveViewer(
-                  minScale: 0.8,
-                  maxScale: 5,
-                  child: MarkedNetworkPhoto(
-                    url: capture.url,
-                    placeholderUrl: capture.posterUrl,
-                    annotations: capture.annotations,
-                    fit: BoxFit.contain,
-                  ),
-                ),
+          initialIndex: initialIndex < 0 ? 0 : initialIndex,
+          photos: [
+            for (var i = 0; i < photos.length; i++)
+              GalleryPhoto(
+                url: photos[i].url,
+                posterUrl: photos[i].posterUrl,
+                annotations: photos[i].annotations,
+                title: photos[i].note?.trim().isNotEmpty == true
+                    ? photos[i].note
+                    : t.photoNumber(i + 1),
               ),
-            ),
-          ),
+          ],
         );
       }
       return;
@@ -657,6 +661,79 @@ class _RoomScreenState extends State<RoomScreen> {
           _selecting = false;
           _selected.clear();
         });
+      }
+    });
+  }
+
+  /// Apply one note across every selected item in this room.
+  Future<void> _setNoteForSelected(RoomDetail room) async {
+    final count = _selected.length;
+    final note = await showKiviloDrawer<String>(
+      context: context,
+      builder: (_) => _BulkNoteDrawer(count: count),
+    );
+    if (note == null || note.isEmpty || !mounted) return;
+    final ids = _selected.toList();
+    await _run(() async {
+      for (final id in ids) {
+        await _api.updateItem(widget.inspectionId, id, {'notes': note});
+      }
+      if (mounted) {
+        setState(() {
+          _selecting = false;
+          _selected.clear();
+        });
+      }
+    });
+  }
+
+  /// Move every selected item in this room to the 30-day bin after one confirmation.
+  Future<void> _deleteSelectedItems(RoomDetail room) async {
+    final count = _selected.length;
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (context) => KiviloDrawer(
+        title: Text('Delete $count ${count == 1 ? t.line : t.lines}?'),
+        content: Text(
+          'Removed items stay in the room bin for 30 days if you need to restore them.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            style: kiviloDangerFilled,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final ids = _selected.toList();
+    await _run(() async {
+      for (final id in ids) {
+        await _api.deleteItem(widget.inspectionId, id);
+      }
+      if (mounted) {
+        setState(() {
+          _selecting = false;
+          _selected.clear();
+        });
+      }
+    });
+  }
+
+  void _startLongPressSelect(InventoryItem item) {
+    if (!widget.editable || _busy) return;
+    unawaited(HapticFeedback.mediumImpact());
+    setState(() {
+      _selecting = true;
+      if (_selected.contains(item.id)) {
+        _selected.remove(item.id);
+      } else {
+        _selected.add(item.id);
       }
     });
   }
@@ -987,6 +1064,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     );
                   }
                   final room = snapshot.data!;
+                  _roomCaptures = room.captures;
                   final checkIn = room.checkIn;
                   final inventory = <Widget>[
                     if (checkIn != null) ...[
@@ -1049,23 +1127,80 @@ class _RoomScreenState extends State<RoomScreen> {
                     const SizedBox(height: kiviloHeadingGap),
                     if (_selecting) ...[
                       Card(
+                        color: KiviloColors.pinkSoft,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: const BorderSide(color: KiviloColors.pinkBorder),
+                        ),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-                          child: Row(
+                          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  _selected.isEmpty
-                                      ? t.tapLinesToSelectThem
-                                      : '${_selected.length} selected',
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _selected.isEmpty
+                                          ? t.tapLinesToSelectThem
+                                          : '${_selected.length} selected',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
+                                            color: KiviloColors.pinkDark,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => setState(() {
+                                            if (_selected.length ==
+                                                room.items.length) {
+                                              _selected.clear();
+                                            } else {
+                                              _selected
+                                                ..clear()
+                                                ..addAll(
+                                                  room.items.map((i) => i.id),
+                                                );
+                                            }
+                                          }),
+                                    child: Text(
+                                      _selected.length == room.items.length
+                                          ? 'Clear'
+                                          : 'Select all',
+                                    ),
+                                  ),
+                                ],
                               ),
-                              FilledButton(
-                                onPressed: _busy || _selected.isEmpty
-                                    ? null
-                                    : () => _setCondition(room),
-                                child: Text(t.setCondition),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  FilledButton(
+                                    onPressed: _busy || _selected.isEmpty
+                                        ? null
+                                        : () => _setCondition(room),
+                                    child: Text(t.setCondition),
+                                  ),
+                                  OutlinedButton(
+                                    onPressed: _busy || _selected.isEmpty
+                                        ? null
+                                        : () => _setNoteForSelected(room),
+                                    child: const Text('Add note'),
+                                  ),
+                                  OutlinedButton(
+                                    style: kiviloDangerOutlined,
+                                    onPressed: _busy || _selected.isEmpty
+                                        ? null
+                                        : () => _deleteSelectedItems(room),
+                                    child: Text(t.delete),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -1448,27 +1583,26 @@ class _RoomScreenState extends State<RoomScreen> {
     ),
   );
 
-  Future<void> _previewCheckInPhoto(CheckInPhoto photo) => Navigator.push<void>(
-    context,
-    MaterialPageRoute(
-      builder: (_) => Scaffold(
-        appBar: AppBar(title: Text(t.photo)),
-        backgroundColor: Colors.black,
-        body: Center(
-          child: InteractiveViewer(
-            minScale: 0.8,
-            maxScale: 5,
-            child: MarkedNetworkPhoto(
-              url: photo.url,
-              placeholderUrl: photo.posterUrl,
-              annotations: photo.annotations,
-              fit: BoxFit.contain,
-            ),
+  Future<void> _previewCheckInPhoto(
+    CheckInPhoto photo,
+    List<CheckInPhoto> all,
+  ) {
+    final photos = all.isEmpty ? [photo] : all;
+    final initialIndex = photos.indexWhere((item) => item.id == photo.id);
+    return openPhotoGallery(
+      context,
+      initialIndex: initialIndex < 0 ? 0 : initialIndex,
+      photos: [
+        for (final item in photos)
+          GalleryPhoto(
+            url: item.url,
+            posterUrl: item.posterUrl,
+            annotations: item.annotations,
+            title: item.caption ?? t.atCheckIn,
           ),
-        ),
-      ),
-    ),
-  );
+      ],
+    );
+  }
 
   Widget _walkthroughGuideCard(RoomDetail room) {
     final text = Theme.of(context).textTheme;
@@ -1620,8 +1754,9 @@ class _RoomScreenState extends State<RoomScreen> {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(10),
                               child: InkWell(
-                                onTap: () =>
-                                    unawaited(_previewCheckInPhoto(photo)),
+                                onTap: () => unawaited(
+                                  _previewCheckInPhoto(photo, checkInPhotos),
+                                ),
                                 child: ColoredBox(
                                   color: KiviloColors.canvas,
                                   child: MarkedNetworkPhoto(
@@ -1952,8 +2087,16 @@ class _RoomScreenState extends State<RoomScreen> {
                 _quoted(t.fieldNotes, baseline.notes),
             ].join(' · '),
           ].join(' ');
+    final isSelected = _selecting && _selected.contains(item.id);
     return Card(
       clipBehavior: Clip.antiAlias,
+      color: isSelected ? KiviloColors.pinkSoft : null,
+      shape: isSelected
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: KiviloColors.pink, width: 1.5),
+            )
+          : null,
       child: InkWell(
         onTap: !widget.editable || _busy
             ? null
@@ -1964,6 +2107,9 @@ class _RoomScreenState extends State<RoomScreen> {
                     : _selected.add(item.id),
               )
             : () => _openItem(item),
+        onLongPress: !widget.editable || _busy
+            ? null
+            : () => _startLongPressSelect(item),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -2073,6 +2219,7 @@ class _RoomScreenState extends State<RoomScreen> {
                         item,
                         capture,
                         captures.indexOf(capture) + 1,
+                        attached,
                       ),
                   ],
                 ),
@@ -2088,6 +2235,7 @@ class _RoomScreenState extends State<RoomScreen> {
     InventoryItem item,
     EvidenceCapture capture,
     int number,
+    List<EvidenceCapture> attached,
   ) {
     final label = capture.kind == 'PHOTO' && capture.annotations != null
         ? t.markedPhotoNumber(number)
@@ -2106,7 +2254,13 @@ class _RoomScreenState extends State<RoomScreen> {
           child: InkWell(
             onTap: _busy
                 ? null
-                : () => unawaited(_handleEvidenceAction(capture, 'preview')),
+                : () => unawaited(
+                    _handleEvidenceAction(
+                      capture,
+                      'preview',
+                      gallery: attached,
+                    ),
+                  ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -2158,6 +2312,52 @@ class _RoomScreenState extends State<RoomScreen> {
         color: KiviloColors.muted,
       ),
     ),
+  );
+}
+
+class _BulkNoteDrawer extends StatefulWidget {
+  const _BulkNoteDrawer({required this.count});
+  final int count;
+
+  @override
+  State<_BulkNoteDrawer> createState() => _BulkNoteDrawerState();
+}
+
+class _BulkNoteDrawerState extends State<_BulkNoteDrawer> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => KiviloDrawer(
+    title: Text(
+      'Add note to ${widget.count} ${widget.count == 1 ? t.line : t.lines}',
+    ),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      minLines: 2,
+      maxLines: 4,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        labelText: t.note,
+        hintText: 'e.g. Clean and working at check-in',
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(t.cancel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, _controller.text.trim()),
+        child: Text(t.save),
+      ),
+    ],
   );
 }
 
