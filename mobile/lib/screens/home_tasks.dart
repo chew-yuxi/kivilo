@@ -247,12 +247,14 @@ class HomeTaskListScreen extends StatefulWidget {
     required this.fetch,
     required this.dismissed,
     required this.onDismiss,
+    this.includeInspectionReminders = true,
   });
   final Api api;
   final String group;
   final Future<HomeTasks> Function() fetch;
   final ValueListenable<Set<String>> dismissed;
   final ValueChanged<HomeTask> onDismiss;
+  final bool includeInspectionReminders;
 
   @override
   State<HomeTaskListScreen> createState() => _HomeTaskListScreenState();
@@ -298,12 +300,22 @@ class _HomeTaskListScreenState extends State<HomeTaskListScreen> {
             return ValueListenableBuilder<Set<String>>(
               valueListenable: widget.dismissed,
               builder: (context, dismissed, _) {
-                final tasks = data.group(widget.group, dismissed: dismissed);
+                final tasks = data.group(
+                  widget.group,
+                  dismissed: dismissed,
+                  includeInspectionReminders: widget.includeInspectionReminders,
+                );
                 if (tasks.isEmpty) {
                   return KiviloMessage(
                     icon: Icons.check_circle_outline,
                     title: t.nothingHereNow,
-                    body: data.group(widget.group).isEmpty
+                    body: data
+                            .group(
+                              widget.group,
+                              includeInspectionReminders:
+                                  widget.includeInspectionReminders,
+                            )
+                            .isEmpty
                         ? 'Everything in this list has been dealt with.'
                         : t.homeDismissedRemindersHint,
                   );

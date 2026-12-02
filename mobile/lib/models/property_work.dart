@@ -1,5 +1,6 @@
 import '../ui/kivilo_format.dart';
 import 'cdd.dart';
+import 'floor_plan.dart';
 import 'maintenance.dart';
 
 /// One property in the Properties tab, at the stage of its newest term.
@@ -133,6 +134,7 @@ class PropertyTerm {
     this.leadAgentName,
     this.tenancy,
     this.canOpenDocuments = false,
+    this.priorConditionReportCount = 0,
     this.verification,
   });
 
@@ -155,11 +157,14 @@ class PropertyTerm {
   final String? leadAgentName;
   final TenancySummary? tenancy;
   final bool canOpenDocuments;
+  final int priorConditionReportCount;
 
   factory PropertyTerm.fromJson(Map<String, dynamic> json) => PropertyTerm(
     tenancyId: json['tenancyId'] as String,
     startCheckOutFrom: json['startCheckOutFrom'] as String?,
     canOpenDocuments: json['canOpenDocuments'] as bool? ?? false,
+    priorConditionReportCount:
+        (json['priorConditionReportCount'] as num?)?.toInt() ?? 0,
     verification: switch (json['verification']) {
       {'enabled': true} && final Map checks => TenancyVerification.fromJson(checks.cast<String, dynamic>()),
       _ => null,
@@ -197,6 +202,7 @@ class PropertyOverview {
     required this.stageLabel,
     required this.canOpenTimeline,
     required this.terms,
+    this.canOpenMarketing = false,
     this.unit,
     this.canEditPropertyDetails = false,
     this.propertyDetailsLockedReason,
@@ -206,6 +212,8 @@ class PropertyOverview {
     this.attention = const PropertyAttention(),
     this.country = 'SG',
     this.currency = 'SGD',
+    this.floorPlans = const [],
+    this.canEditFloorPlans = false,
   });
   final String id;
   final String address;
@@ -213,6 +221,8 @@ class PropertyOverview {
   /// Never changes. Every term's rent and deposit are in [currency].
   final String country;
   final String currency;
+  final List<PropertyFloorPlan> floorPlans;
+  final bool canEditFloorPlans;
   final String line1;
   final String? unit;
   final String postalCode;
@@ -221,6 +231,7 @@ class PropertyOverview {
   final String stage;
   final String stageLabel;
   final bool canOpenTimeline;
+  final bool canOpenMarketing;
   final bool canEditPropertyDetails;
   final String? propertyDetailsLockedReason;
   final List<PropertyTerm> terms;
@@ -238,6 +249,8 @@ class PropertyOverview {
     address: json['address'] as String,
     country: countryOf(json),
     currency: currencyOf(json),
+    floorPlans: PropertyFloorPlan.listFromJson(json['floorPlans']),
+    canEditFloorPlans: json['canEditFloorPlans'] == true,
     line1: json['line1'] as String? ?? json['address'] as String,
     unit: json['unit'] as String?,
     postalCode: json['postalCode'] as String? ?? '',
@@ -246,6 +259,7 @@ class PropertyOverview {
     stage: json['stage'] as String,
     stageLabel: json['stageLabel'] as String,
     canOpenTimeline: json['canOpenTimeline'] as bool,
+    canOpenMarketing: json['canOpenMarketing'] as bool? ?? false,
     canEditPropertyDetails: json['canEditPropertyDetails'] as bool? ?? false,
     propertyDetailsLockedReason: json['propertyDetailsLockedReason'] as String?,
     nextInspectionId: json['nextInspectionId'] as String?,
@@ -276,6 +290,9 @@ class StartableProperty {
     this.lastLandlordName,
     this.lastLandlordEmail,
     this.country = 'SG',
+    this.latestCompletedCheckOutId,
+    this.latestCompletedCheckOutDate,
+    this.latestCompletedCheckOutPhotoCount = 0,
   });
   final String id;
   final String address;
@@ -294,6 +311,13 @@ class StartableProperty {
   final String? lastLandlordName;
   final String? lastLandlordEmail;
 
+  /// Latest completed check-out this account can read, offered for an as-is check-in.
+  final String? latestCompletedCheckOutId;
+  final String? latestCompletedCheckOutDate;
+  final int latestCompletedCheckOutPhotoCount;
+
+  bool get hasCompletedCheckOut => latestCompletedCheckOutId != null;
+
   factory StartableProperty.fromJson(Map<String, dynamic> json) =>
       StartableProperty(
         id: json['id'] as String,
@@ -310,6 +334,11 @@ class StartableProperty {
             (json['lastLandlord'] as Map<String, dynamic>?)?['name'] as String?,
         lastLandlordEmail:
             (json['lastLandlord'] as Map<String, dynamic>?)?['email'] as String?,
+        latestCompletedCheckOutId: json['latestCompletedCheckOutId'] as String?,
+        latestCompletedCheckOutDate:
+            json['latestCompletedCheckOutDate'] as String?,
+        latestCompletedCheckOutPhotoCount:
+            json['latestCompletedCheckOutPhotoCount'] as int? ?? 0,
       );
 
   Map<String, dynamic> toJson() => {
@@ -326,6 +355,9 @@ class StartableProperty {
     'lastLandlord': lastLandlordName == null
         ? null
         : {'name': lastLandlordName, 'email': lastLandlordEmail},
+    'latestCompletedCheckOutId': latestCompletedCheckOutId,
+    'latestCompletedCheckOutDate': latestCompletedCheckOutDate,
+    'latestCompletedCheckOutPhotoCount': latestCompletedCheckOutPhotoCount,
   };
 }
 
@@ -344,21 +376,37 @@ class Contact {
   );
 }
 
-/// A Singapore address from OneMap Search: the street address and postal code only.
-/// The unit and everything else about the property is the agent's own entry.
+/// A Singapore address from OneMap Search: the street address, postal code, and
+/// optional best-guess property type from static official datasets. The unit and
+/// everything else remain the agent's own entry, and every guess can be changed.
 class AddressMatch {
   const AddressMatch({
     required this.line1,
     required this.postalCode,
     this.building,
+    this.suggestedPropertyType,
+    this.suggestedSubType,
+    this.suggestedBedrooms,
+    this.suggestedBathrooms,
+    this.suggestionReason,
   });
   final String line1;
   final String postalCode;
   final String? building;
+  final String? suggestedPropertyType;
+  final String? suggestedSubType;
+  final int? suggestedBedrooms;
+  final int? suggestedBathrooms;
+  final String? suggestionReason;
 
   factory AddressMatch.fromJson(Map<String, dynamic> json) => AddressMatch(
     line1: json['line1'] as String,
     postalCode: json['postalCode'] as String,
     building: json['building'] as String?,
+    suggestedPropertyType: json['suggestedPropertyType'] as String?,
+    suggestedSubType: json['suggestedSubType'] as String?,
+    suggestedBedrooms: json['suggestedBedrooms'] as int?,
+    suggestedBathrooms: json['suggestedBathrooms'] as int?,
+    suggestionReason: json['suggestionReason'] as String?,
   );
 }

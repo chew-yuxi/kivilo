@@ -31,6 +31,68 @@ class PhotoMarksResult {
   final Map<String, dynamic>? annotations;
 }
 
+const quickSizeChips = <String>['< 1 cm', '1-5 cm', '5-15 cm', '> 15 cm'];
+
+enum CaliperReference {
+  creditCard(8.56),
+  sgDollarCoin(2.47);
+
+  const CaliperReference(this.lengthCm);
+  final double lengthCm;
+}
+
+/// Computes the real-world length (in cm) of a scratch/mark segment from a
+/// calibrated reference object segment in normalized 0..1 image coordinates.
+double calculateCaliperLengthCm({
+  required Offset refStart,
+  required Offset refEnd,
+  required Offset targetStart,
+  required Offset targetEnd,
+  required double imageWidth,
+  required double imageHeight,
+  required double referenceCm,
+}) {
+  final refPx = math.sqrt(
+    math.pow((refEnd.dx - refStart.dx) * imageWidth, 2) +
+        math.pow((refEnd.dy - refStart.dy) * imageHeight, 2),
+  );
+  if (refPx <= 0 || referenceCm <= 0) return 0;
+  final targetPx = math.sqrt(
+    math.pow((targetEnd.dx - targetStart.dx) * imageWidth, 2) +
+        math.pow((targetEnd.dy - targetStart.dy) * imageHeight, 2),
+  );
+  return (targetPx / refPx) * referenceCm;
+}
+
+/// Formats a caliper measurement cleanly as mm (< 1 cm) or cm (>= 1 cm).
+String formatCaliperLength(double lengthCm) {
+  if (lengthCm < 1.0) {
+    final mm = math.max(1, (lengthCm * 10).round());
+    return '$mm mm';
+  }
+  return '${lengthCm.toStringAsFixed(1)} cm';
+}
+
+/// Applies or replaces a quick-size prefix on a mark note.
+String applyQuickSizeToNote(String existingNote, String sizeChip) {
+  var body = existingNote.trim();
+  for (final chip in quickSizeChips) {
+    if (body == chip) {
+      body = '';
+      break;
+    }
+    if (body.startsWith('$chip · ')) {
+      body = body.substring(chip.length + 3).trim();
+      break;
+    }
+    if (body.startsWith('$chip ')) {
+      body = body.substring(chip.length + 1).trim();
+      break;
+    }
+  }
+  return body.isEmpty ? sizeChip : '$sizeChip · $body';
+}
+
 enum _MarkEditAction { done, redraw, delete }
 
 typedef _MarkEditResult = ({_MarkEditAction action, String note});
@@ -72,6 +134,10 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
       Map<String, dynamic>.from(mark as Map),
   ];
   String _shape = 'ring';
+  CaliperReference _caliperRef = CaliperReference.creditCard;
+  Offset? _caliperRefStart;
+  Offset? _caliperRefEnd;
+  String? _pendingQuickSize;
   bool _dirty = false;
   int? _selectedIndex;
   int? _redrawIndex;
@@ -211,7 +277,7 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
     setState(() => _gesture.add(point));
   }
 
-  Future<void> _finishGesture(Size size) async {
+  Future<void> _finishGesture(Size size, ui.Image photo) async {
     final bounds = _gesture.isEmpty
         ? Rect.zero
         : _gesture
@@ -230,8 +296,58 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
       return;
     }
 
-    final existingNote = _redrawIndex == null
-        ? null
+    if (_shape == 'measure' && _redrawIndex == null) {
+      final start = Offset(
+        _unit(_gesture.first.dx, size.width),
+        _unit(_gesture.first.dy, size.height),
+      );
+      final end = Offset(
+        _unit(_gesture.last.dx, size.width),
+        _unit(_gesture.last.dy, size.height),
+      );
+      if (_caliperRefStart == null || _caliperRefEnd == null) {
+        setState(() {
+          _caliperRefStart = start;
+          _caliperRefEnd = end;
+          _gesture.clear();
+        });
+        return;
+      }
+      final cm = calculateCaliperLengthCm(
+        refStart: _caliperRefStart!,
+        refEnd: _caliperRefEnd!,
+        targetStart: start,
+        targetEnd: end,
+        imageWidth: photo.width.toDouble(),
+        imageHeight: photo.height.toDouble(),
+        referenceCm: _caliperRef.lengthCm,
+      );
+      final label = formatCaliperLength(cm);
+      final mark = <String, dynamic>{
+        'shape': 'freehand',
+        'points': [
+          {'x': start.dx, 'y': start.dy},
+          {'x': end.dx, 'y': end.dy},
+        ],
+        'measureLabel': label,
+        'note': label,
+      };
+      final index = _marks.length;
+      setState(() {
+        _recordChange();
+        _marks.add(mark);
+        _gesture.clear();
+        _selectedIndex = index;
+        _dirty = true;
+      });
+      _persistDraft();
+      await _editMark(index, newMark: true);
+      return;
+    }
+
+    final wasRedraw = _redrawIndex != null;
+    final existingNote = !wasRedraw
+        ? _pendingQuickSize
         : _marks[_redrawIndex!]['note'] as String?;
     final mark = switch (_shape) {
       'ring' => _ringFromGesture(size, note: existingNote),
@@ -241,8 +357,9 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
     final index = _redrawIndex ?? _marks.length;
     setState(() {
       _recordChange();
-      if (_redrawIndex == null) {
+      if (!wasRedraw) {
         _marks.add(mark);
+        _pendingQuickSize = null;
       } else {
         _marks[_redrawIndex!] = mark;
       }
@@ -252,7 +369,27 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
       _dirty = true;
     });
     _persistDraft();
-    await _editMark(index, newMark: existingNote == null);
+    await _editMark(index, newMark: !wasRedraw);
+  }
+
+  void _applyQuickSizeChip(String chip) {
+    if (_marks.isEmpty) {
+      setState(() {
+        _pendingQuickSize = _pendingQuickSize == chip ? null : chip;
+      });
+      return;
+    }
+    final targetIndex = _selectedIndex ?? (_marks.length - 1);
+    final current = _marks[targetIndex]['note'] as String? ?? '';
+    final updated = applyQuickSizeToNote(current, chip);
+    if (updated == current) return;
+    setState(() {
+      _recordChange();
+      _marks[targetIndex]['note'] = updated;
+      _selectedIndex = targetIndex;
+      _dirty = true;
+    });
+    _persistDraft();
   }
 
   Map<String, dynamic> _ringFromGesture(Size size, {String? note}) {
@@ -435,17 +572,27 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
     if (mounted) Navigator.pop(context);
   }
 
-  String get _hint => _redrawIndex != null
-      ? 'Redraw mark ${_redrawIndex! + 1}'
-      : _marks.length >= 12
-      ? 'This photo has the most marks it can hold, 12'
-      : _marks.isNotEmpty
-      ? 'Tap a mark to add a note or change it'
-      : switch (_shape) {
-          'ring' => 'Draw around the issue',
-          'arrow' => 'Draw from open space toward the issue',
-          _ => 'Draw over the detail',
-        };
+  String get _hint {
+    if (_redrawIndex != null) return 'Redraw mark ${_redrawIndex! + 1}';
+    if (_marks.length >= 12) return 'This photo has the most marks it can hold, 12';
+    if (_shape == 'measure') {
+      if (_caliperRefStart == null || _caliperRefEnd == null) {
+        return _caliperRef == CaliperReference.creditCard
+            ? t.markCaliperHintCard
+            : t.markCaliperHintCoin;
+      }
+      return t.markCaliperHintMeasure;
+    }
+    if (_pendingQuickSize != null) {
+      return t.markCaliperQuickSizeHint(_pendingQuickSize!);
+    }
+    if (_marks.isNotEmpty) return 'Tap a mark to add a note or change it';
+    return switch (_shape) {
+      'ring' => 'Draw around the issue',
+      'arrow' => 'Draw from open space toward the issue',
+      _ => 'Draw over the detail',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -569,7 +716,7 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
                                 onPanUpdate: (details) =>
                                     _updateGesture(details.localPosition),
                                 onPanEnd: (_) =>
-                                    unawaited(_finishGesture(size)),
+                                    unawaited(_finishGesture(size, photo)),
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
@@ -583,6 +730,17 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
                                         selectedIndex: _selectedIndex,
                                         previewShape: _shape,
                                         previewPoints: _gesture,
+                                        fontFamily:
+                                            theme.textTheme.bodyMedium?.fontFamily,
+                                        caliperRefStart: _shape == 'measure'
+                                            ? _caliperRefStart
+                                            : null,
+                                        caliperRefEnd: _shape == 'measure'
+                                            ? _caliperRefEnd
+                                            : null,
+                                        caliperRefLabel: _shape == 'measure'
+                                            ? '${_caliperRef.lengthCm.toStringAsFixed(2)} cm'
+                                            : null,
                                       ),
                                     ),
                                   ],
@@ -627,11 +785,13 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
                                   child: Row(
                                     children: [
                                       Icon(
-                                        switch (_marks[index]['shape']) {
-                                          'ring' => Icons.circle_outlined,
-                                          'arrow' => Icons.arrow_outward,
-                                          _ => Icons.gesture,
-                                        },
+                                        _marks[index]['measureLabel'] != null
+                                            ? Icons.compare_arrows_outlined
+                                            : switch (_marks[index]['shape']) {
+                                                'ring' => Icons.circle_outlined,
+                                                'arrow' => Icons.arrow_outward,
+                                                _ => Icons.gesture,
+                                              },
                                         size: 18,
                                         color: Colors.white,
                                       ),
@@ -660,14 +820,85 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
                           },
                         ),
                       ),
+                    if (_shape == 'measure' && _redrawIndex == null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                        child: Column(
+                          children: [
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  for (final chip in quickSizeChips) ...[
+                                    _DarkChoiceChip(
+                                      label: chip,
+                                      selected: _pendingQuickSize == chip,
+                                      onTap: () => _applyQuickSizeChip(chip),
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  _DarkChoiceChip(
+                                    label: t.markCaliperCard,
+                                    selected:
+                                        _caliperRef ==
+                                        CaliperReference.creditCard,
+                                    onTap: () => setState(() {
+                                      _caliperRef = CaliperReference.creditCard;
+                                      _caliperRefStart = null;
+                                      _caliperRefEnd = null;
+                                    }),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _DarkChoiceChip(
+                                    label: t.markCaliperCoin,
+                                    selected:
+                                        _caliperRef ==
+                                        CaliperReference.sgDollarCoin,
+                                    onTap: () => setState(() {
+                                      _caliperRef =
+                                          CaliperReference.sgDollarCoin;
+                                      _caliperRefStart = null;
+                                      _caliperRefEnd = null;
+                                    }),
+                                  ),
+                                  if (_caliperRefStart != null) ...[
+                                    const SizedBox(width: 8),
+                                    _DarkChoiceChip(
+                                      label: t.markCaliperResetRef,
+                                      selected: false,
+                                      onTap: () => setState(() {
+                                        _caliperRefStart = null;
+                                        _caliperRefEnd = null;
+                                      }),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       child: Row(
                         children: [
                           for (final (shape, icon, label) in [
                             ('ring', Icons.circle_outlined, t.markCircle),
                             ('arrow', Icons.arrow_outward, t.markArrow),
                             ('freehand', Icons.gesture, t.markFreehand),
+                            (
+                              'measure',
+                              Icons.compare_arrows_outlined,
+                              t.markMeasure,
+                            ),
                           ])
                             Expanded(
                               child: _Tool(
@@ -810,7 +1041,27 @@ class _MarkEditorDrawerState extends State<_MarkEditorDrawer> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(widget.newMark ? t.markNoteNew : t.markNoteEdit),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final chip in quickSizeChips)
+                ChoiceChip(
+                  selected: _controller.text.trim().startsWith(chip),
+                  label: Text(chip),
+                  onSelected: (_) {
+                    setState(() {
+                      _controller.text = applyQuickSizeToNote(
+                        _controller.text,
+                        chip,
+                      );
+                    });
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
           TextField(
             controller: _controller,
             autofocus: widget.newMark,
@@ -854,6 +1105,41 @@ class _MarkEditorDrawerState extends State<_MarkEditorDrawer> {
   }
 }
 
+class _DarkChoiceChip extends StatelessWidget {
+  const _DarkChoiceChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? KiviloColors.actionPink : const Color(0xFF27272A),
+      borderRadius: BorderRadius.circular(99),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(99),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Draws marks over a photo laid out at exactly the image's box. Shared by the editor
 /// and the signed report, so a ring looks the same wherever it is read.
 class MarkPainter extends CustomPainter {
@@ -862,15 +1148,38 @@ class MarkPainter extends CustomPainter {
     this.selectedIndex,
     this.previewShape = 'ring',
     this.previewPoints = const [],
+    this.fontFamily,
+    this.caliperRefStart,
+    this.caliperRefEnd,
+    this.caliperRefLabel,
   });
 
   final List<Map<String, dynamic>> marks;
   final int? selectedIndex;
   final String previewShape;
   final List<Offset> previewPoints;
+  final String? fontFamily;
+  final Offset? caliperRefStart;
+  final Offset? caliperRefEnd;
+  final String? caliperRefLabel;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (caliperRefStart != null && caliperRefEnd != null) {
+      _paintCaliperRef(
+        canvas,
+        size,
+        Offset(
+          caliperRefStart!.dx * size.width,
+          caliperRefStart!.dy * size.height,
+        ),
+        Offset(
+          caliperRefEnd!.dx * size.width,
+          caliperRefEnd!.dy * size.height,
+        ),
+        caliperRefLabel ?? 'Ref',
+      );
+    }
     for (var index = 0; index < marks.length; index++) {
       _paintMark(
         canvas,
@@ -887,6 +1196,11 @@ class MarkPainter extends CustomPainter {
         for (final point in previewPoints.skip(1)) {
           path.lineTo(point.dx, point.dy);
         }
+      } else if (previewShape == 'measure') {
+        path.addPath(
+          _caliperSegment(previewPoints.first, previewPoints.last),
+          Offset.zero,
+        );
       } else {
         path.addPath(
           _arrow(previewPoints.first, previewPoints.last, size),
@@ -895,6 +1209,87 @@ class MarkPainter extends CustomPainter {
       }
       _paintRim(canvas, path, size, selected: false);
     }
+  }
+
+  Path _caliperSegment(Offset a, Offset b) {
+    final angle = math.atan2(b.dy - a.dy, b.dx - a.dx);
+    final perp = angle + math.pi / 2;
+    const tick = 8.0;
+    final dx = tick * math.cos(perp);
+    final dy = tick * math.sin(perp);
+    return Path()
+      ..moveTo(a.dx, a.dy)
+      ..lineTo(b.dx, b.dy)
+      ..moveTo(a.dx - dx, a.dy - dy)
+      ..lineTo(a.dx + dx, a.dy + dy)
+      ..moveTo(b.dx - dx, b.dy - dy)
+      ..lineTo(b.dx + dx, b.dy + dy);
+  }
+
+  void _paintCaliperRef(
+    Canvas canvas,
+    Size size,
+    Offset start,
+    Offset end,
+    String label,
+  ) {
+    final path = _caliperSegment(start, end);
+    final width = math.max(2.0, math.min(size.width, size.height) / 110);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width * 2.1
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFF59E0B)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..strokeCap = StrokeCap.round,
+    );
+    _paintPillLabel(
+      canvas,
+      Offset((start.dx + end.dx) / 2, (start.dy + end.dy) / 2 - 18),
+      'Ref: $label',
+      background: const Color(0xFFB45309),
+    );
+  }
+
+  void _paintPillLabel(
+    Canvas canvas,
+    Offset center,
+    String text, {
+    Color background = const Color(0xFF111827),
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          color: Colors.white,
+          fontFamily: fontFamily,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: center,
+        width: painter.width + 14,
+        height: painter.height + 8,
+      ),
+      const Radius.circular(99),
+    );
+    canvas.drawRRect(rect, Paint()..color = background.withValues(alpha: 0.92));
+    painter.paint(
+      canvas,
+      center - Offset(painter.width / 2, painter.height / 2),
+    );
   }
 
   void _paintMark(
@@ -907,6 +1302,8 @@ class MarkPainter extends CustomPainter {
     double n(String key) => (mark[key] as num).toDouble();
     late final Path path;
     late final Offset selectionDot;
+    Offset? measurePillCenter;
+    final measureLabel = mark['measureLabel'] as String?;
     if (mark['shape'] == 'ring') {
       final center = Offset(n('cx') * size.width, n('cy') * size.height);
       final radiusX = n('rx') * size.width;
@@ -935,21 +1332,33 @@ class MarkPainter extends CustomPainter {
             ),
           )
           .toList();
-      path = Path()..moveTo(points.first.dx, points.first.dy);
-      for (final point in points.skip(1)) {
-        path.lineTo(point.dx, point.dy);
+      if (measureLabel != null && points.length == 2) {
+        path = _caliperSegment(points.first, points.last);
+        measurePillCenter = Offset(
+          (points.first.dx + points.last.dx) / 2,
+          (points.first.dy + points.last.dy) / 2 - 18,
+        );
+      } else {
+        path = Path()..moveTo(points.first.dx, points.first.dy);
+        for (final point in points.skip(1)) {
+          path.lineTo(point.dx, point.dy);
+        }
       }
       selectionDot = points.first;
     }
     _paintRim(canvas, path, size, selected: selected);
+    if (measureLabel != null && measurePillCenter != null) {
+      _paintPillLabel(canvas, measurePillCenter, measureLabel);
+    }
     final badgeColor = selected ? const Color(0xFF2563EB) : Colors.red;
     canvas.drawCircle(selectionDot, 11, Paint()..color = Colors.white);
     canvas.drawCircle(selectionDot, 9, Paint()..color = badgeColor);
     final label = TextPainter(
       text: TextSpan(
         text: '$number',
-        style: const TextStyle(
+        style: TextStyle(
           color: Colors.white,
+          fontFamily: fontFamily,
           fontSize: 11,
           fontWeight: FontWeight.w700,
         ),

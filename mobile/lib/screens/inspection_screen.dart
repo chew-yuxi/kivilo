@@ -3,12 +3,15 @@ import 'package:number_flow_flutter/number_flow_flutter.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/cdd.dart';
 import '../l10n/l10n.dart';
+import '../models/floor_plan.dart';
 import '../models/inspection.dart';
 import '../models/maintenance.dart' show describeProposal;
 import '../services/api.dart';
+import '../services/lidar_scanner.dart';
 import '../services/product_events.dart';
 import '../services/capture_queue.dart';
 import '../services/finding_photos.dart';
@@ -17,15 +20,18 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
+import '../ui/kivilo_view_tabs.dart';
 import '../ui/marked_network_photo.dart';
 import '../ui/page_context_title.dart';
 import '../ui/tenant_handover.dart';
+import '../widgets/floor_plan_map.dart';
 import 'addenda_screen.dart';
 import 'finding_editor_screen.dart';
 import 'room_screen.dart';
 import 'signature_screen.dart';
 import 'maintenance_case_screen.dart';
 import 'report_screen.dart';
+import 'supporting_documents_screen.dart';
 
 class InspectionScreen extends StatefulWidget {
   const InspectionScreen({
@@ -33,10 +39,12 @@ class InspectionScreen extends StatefulWidget {
     required this.id,
     this.api,
     this.reportPdf,
+    this.lidarScanner,
   });
   final String id;
   final Api? api;
   final ReportPdfFile? reportPdf;
+  final LidarScanner? lidarScanner;
 
   @override
   State<InspectionScreen> createState() => _InspectionScreenState();
@@ -50,6 +58,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
   );
   bool _busy = false;
   String? _error;
+  int _roomViewTab = 0;
 
   Future<void> _refresh() async {
     final next = _api.load(
@@ -119,6 +128,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
           editable: inspection.isOpen,
           property: inspection.property,
           inspectionKind: inspection.kind,
+          walkthroughRooms: inspection.rooms,
           api: _api,
         ),
       ),
@@ -682,6 +692,31 @@ class _InspectionScreenState extends State<InspectionScreen> {
                       ),
                     ],
                   ),
+                  if (inspection.isAsIs) ...[
+                    const SizedBox(height: 14),
+                    KiviloNotice(
+                      tone: KiviloTone.warning,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            t.asIsBannerTitle,
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: KiviloColors.amber,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            t.asIsBannerBody,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: KiviloColors.amber),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   Card(
                     color: KiviloColors.canvas,
@@ -966,6 +1001,13 @@ class _InspectionScreenState extends State<InspectionScreen> {
                       label: Text(t.viewCheckInBaseline),
                     ),
                   ],
+                  if (inspection.kind == 'CHECK_OUT' &&
+                      inspection.baselineId == null &&
+                      inspection.tenancyRecordId != null &&
+                      inspection.priorConditionReport != null) ...[
+                    const SizedBox(height: kiviloButtonGap),
+                    _priorConditionReportCard(inspection),
+                  ],
                   if (inspection.summary != null) ...[
                     const SizedBox(height: 16),
                     Card(
@@ -1013,53 +1055,95 @@ class _InspectionScreenState extends State<InspectionScreen> {
                         : null,
                   ),
                   const SizedBox(height: kiviloHeadingGap),
-                  if (inspection.rooms.isEmpty)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 30,
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.meeting_room_outlined,
-                              size: 34,
-                              color: KiviloColors.subtle,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              t.roomsEmpty,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              t.roomsEmptyDetail,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                          ],
+                  if (inspection.floorPlans.isNotEmpty) ...[
+                    KiviloViewTabs(
+                      labels: [t.floorPlanTab, t.roomListTab],
+                      selected: _roomViewTab,
+                      onChanged: (index) =>
+                          setState(() => _roomViewTab = index),
+                    ),
+                    const SizedBox(height: kiviloHeadingGap),
+                  ],
+                  if (inspection.floorPlans.isNotEmpty &&
+                      _roomViewTab == 0 &&
+                      inspection.propertyId != null)
+                    FloorPlanMapWidget(
+                      propertyId: inspection.propertyId!,
+                      floorPlans: inspection.floorPlans,
+                      canEdit: inspection.canEditFloorPlans,
+                      api: _api,
+                      rooms: inspection.rooms,
+                      flaggedRoomKeys: _flaggedRoomKeys(inspection),
+                      lidarScanner: widget.lidarScanner,
+                      onOpenRoom: (room) => _openRoom(room, inspection),
+                      onFloorPlansChanged: (_) => _refresh(),
+                    )
+                  else ...[
+                    if (inspection.rooms.isEmpty)
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 30,
+                          ),
+                          child: Column(
+                            children: [
+                              const Icon(
+                                Icons.meeting_room_outlined,
+                                size: 34,
+                                color: KiviloColors.subtle,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                t.roomsEmpty,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                t.roomsEmptyDetail,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns = constraints.maxWidth >= 760 ? 2 : 1;
+                        final width =
+                            (constraints.maxWidth - (columns - 1) * 12) /
+                            columns;
+                        return Wrap(
+                          spacing: 12,
+                          runSpacing: 10,
+                          children: [
+                            for (final room in inspection.rooms)
+                              SizedBox(
+                                width: width,
+                                child: _roomCard(room, inspection),
+                              ),
+                          ],
+                        );
+                      },
                     ),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns = constraints.maxWidth >= 760 ? 2 : 1;
-                      final width =
-                          (constraints.maxWidth - (columns - 1) * 12) / columns;
-                      return Wrap(
-                        spacing: 12,
-                        runSpacing: 10,
-                        children: [
-                          for (final room in inspection.rooms)
-                            SizedBox(
-                              width: width,
-                              child: _roomCard(room, inspection),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
+                    if (inspection.floorPlans.isEmpty &&
+                        inspection.isOpen &&
+                        inspection.canEditFloorPlans &&
+                        inspection.propertyId != null) ...[
+                      const SizedBox(height: kiviloButtonGap),
+                      FloorPlanMapWidget(
+                        propertyId: inspection.propertyId!,
+                        floorPlans: const [],
+                        canEdit: true,
+                        api: _api,
+                        rooms: inspection.rooms,
+                        lidarScanner: widget.lidarScanner,
+                        compactEmpty: true,
+                        onFloorPlansChanged: (_) => _refresh(),
+                      ),
+                    ],
+                  ],
                   if (inspection.rooms.isNotEmpty) const SizedBox(height: 10),
                   if (inspection.status == 'AWAITING_SIGNATURE' ||
                       inspection.status == 'COMPLETED') ...[
@@ -1298,6 +1382,92 @@ class _InspectionScreenState extends State<InspectionScreen> {
       ),
     ),
   );
+
+  Set<String> _flaggedRoomKeys(InspectionDetail inspection) {
+    final keys = <String>{};
+    for (final finding in inspection.findings) {
+      for (final label in [finding.itemLabel, finding.baselineLabel]) {
+        if (label == null || label.isEmpty) continue;
+        final roomPart = label.split(' · ').first.trim();
+        if (roomPart.isNotEmpty) keys.add(normalizeRoomKey(roomPart));
+      }
+    }
+    return keys;
+  }
+
+  Widget _priorConditionReportCard(InspectionDetail inspection) {
+    final slot = inspection.priorConditionReport!;
+    final latest = slot.files.firstOrNull;
+    final tenancyId = inspection.tenancyRecordId!;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.description_outlined,
+                  color: KiviloColors.pinkDark,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    t.priorConditionReportTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              latest != null ? latest.fileName : t.priorConditionReportBody,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: kiviloButtonGap),
+            if (latest != null && slot.requestId != null)
+              OutlinedButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () => _run(() async {
+                        final url = await _api.supportingDocumentUrl(
+                          tenancyId,
+                          slot.requestId!,
+                          latest.id,
+                          ownerId: _api.currentOwnerId,
+                        );
+                        await launchUrl(
+                          Uri.parse(url),
+                          mode: LaunchMode.externalApplication,
+                        );
+                      }),
+                icon: const Icon(Icons.open_in_new),
+                label: Text(t.openPriorConditionReport),
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        await Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => SupportingDocumentsScreen(
+                              tenancyId: tenancyId,
+                              api: _api,
+                            ),
+                          ),
+                        );
+                        if (mounted) await _refresh();
+                      },
+                icon: const Icon(Icons.add),
+                label: Text(t.attachPriorConditionReport),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   bool _costOpen(Map<String, dynamic> record) => const [
     'PENDING',

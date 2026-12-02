@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../l10n/l10n.dart';
 import '../models/agency.dart';
 import '../services/api.dart';
 import '../services/capture_queue.dart';
 import '../services/capture_store.dart';
 import '../services/read_cache.dart';
 import '../ui/kivilo_components.dart';
+import 'supporting_documents_screen.dart';
 
 class MoveOutScreen extends StatefulWidget {
   const MoveOutScreen({
@@ -482,6 +484,42 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                 : 'Start walkthrough',
                           ),
                         ),
+                        if (selected?['baselineId'] == null)
+                          KiviloNotice(
+                            tone: KiviloTone.info,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  t.priorConditionReportTitle,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  t.priorConditionReportMoveOutHint,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                if (term.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  OutlinedButton.icon(
+                                    onPressed: busy
+                                        ? null
+                                        : () => Navigator.of(context).push<void>(
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  SupportingDocumentsScreen(
+                                                    tenancyId: term,
+                                                    api: widget.api,
+                                                  ),
+                                            ),
+                                          ),
+                                    icon: const Icon(Icons.description_outlined),
+                                    label: Text(t.attachPriorConditionReport),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                       ] else ...[
                         Text(
                           address,

@@ -200,7 +200,7 @@ void main() {
       expect(find.text('Where do you work?'), findsNothing);
       expect(find.text('New check-in'), findsOneWidget);
       // Client checks are CEA due diligence, which a Malaysian agent is not offered.
-      expect(find.text('Verify clients (KYC/CDD)'), findsNothing);
+      expect(find.text('Client checks'), findsNothing);
     },
   );
 
@@ -210,7 +210,7 @@ void main() {
       final api = _Api(country: 'SG');
       await _pump(tester, HomeScreen(api: api));
       expect(find.text('Where do you work?'), findsNothing);
-      expect(find.text('Verify clients (KYC/CDD)'), findsOneWidget);
+      expect(find.text('Client checks'), findsOneWidget);
       expect(api.saves, isEmpty);
     },
   );

@@ -153,9 +153,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('Inspection 1 at a long Cairnhill Rise address'),
+        find.text('Resume draft: Inspection 1 at a long Cairnhill Rise address'),
         findsOneWidget,
       );
+      expect(find.text('1 in progress'), findsOneWidget);
       expect(api.homeReads, 1);
 
       await tester.tap(find.text('Properties').last);
@@ -170,7 +171,7 @@ void main() {
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(
-        find.text('Inspection 1 at a long Cairnhill Rise address'),
+        find.text('Resume draft: Inspection 1 at a long Cairnhill Rise address'),
         findsOneWidget,
       );
       expect(api.homeReads, 1);

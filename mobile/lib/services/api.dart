@@ -10,6 +10,7 @@ import '../models/addenda.dart';
 import '../models/agency.dart';
 import '../models/billing.dart';
 import '../models/cdd.dart';
+import '../models/floor_plan.dart';
 import '../models/property_history.dart';
 import '../models/property_work.dart';
 import '../models/property_settings.dart';
@@ -17,6 +18,7 @@ import '../models/handover.dart';
 import '../models/home_tasks.dart';
 import '../models/inspection.dart';
 import '../models/maintenance.dart';
+import '../models/marketing_asset.dart';
 import '../models/report.dart';
 import '../models/renewal.dart';
 import '../models/tenancy_access.dart';
@@ -348,6 +350,94 @@ class Api {
     );
     return PropertyOverview.fromJson(data as Map<String, dynamic>);
   }
+
+  Future<MarketingWorkspace> marketingAssets(String propertyId) async {
+    final data = await _read(
+      '/api/v1/properties/$propertyId/marketing',
+      'property-marketing:$propertyId',
+    );
+    return MarketingWorkspace.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<MarketingUploadTarget> requestMarketingUpload(
+    String propertyId, {
+    required String mimeType,
+    String? roomLabel,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/upload-url',
+      data: {'mimeType': mimeType, 'roomLabel': ?roomLabel},
+    );
+    return MarketingUploadTarget.fromJson(response.data!);
+  });
+
+  Future<void> uploadBytesToSignedUrl(
+    String signedUrl,
+    Uint8List bytes,
+    String mimeType,
+  ) => _call(() async {
+    await Dio().put<void>(
+      signedUrl,
+      data: Stream.fromIterable([bytes]),
+      options: Options(
+        headers: {
+          'content-type': mimeType,
+          'content-length': bytes.length,
+        },
+      ),
+    );
+  });
+
+  Future<MarketingAsset> registerMarketingAsset(
+    String propertyId, {
+    required String assetId,
+    required String storagePath,
+    required String mimeType,
+    required String roomLabel,
+    int? sortOrder,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing',
+      data: {
+        'assetId': assetId,
+        'storagePath': storagePath,
+        'mimeType': mimeType,
+        'roomLabel': roomLabel,
+        'sortOrder': ?sortOrder,
+      },
+    );
+    return MarketingAsset.fromJson(response.data!);
+  });
+
+  Future<MarketingAsset> enhanceMarketingAsset(
+    String propertyId,
+    String assetId,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/$assetId/enhance',
+      data: const <String, dynamic>{},
+    );
+    return MarketingAsset.fromJson(response.data!);
+  });
+
+  Future<MarketingAsset> stageMarketingAsset(
+    String propertyId,
+    String assetId, {
+    required String style,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/$assetId/stage',
+      data: {'style': style},
+    );
+    return MarketingAsset.fromJson(response.data!);
+  });
+
+  Future<void> deleteMarketingAsset(String propertyId, String assetId) =>
+      _call(() async {
+        await _dio.delete<void>(
+          '/api/v1/properties/$propertyId/marketing/$assetId',
+        );
+      });
 
   Future<List<RenewalReminder>> renewals() async {
     final data = await _read('/api/v1/renewals', 'renewals');
@@ -1486,6 +1576,168 @@ class Api {
     );
     _checkOwner(ownerId);
     return SupportingDocuments.fromJson(response.data!);
+  });
+
+  Future<SupportingDocuments> preparePriorConditionReport(
+    String tenancyId, {
+    required String? ownerId,
+  }) => _call(() async {
+    _checkOwner(ownerId);
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/documents/prior-report',
+      data: const <String, dynamic>{},
+      options: Options(extra: {'expectedOwnerId': ?ownerId}),
+    );
+    _checkOwner(ownerId);
+    return SupportingDocuments.fromJson(response.data!);
+  });
+
+  /// Direct signed-URL upload for a PDF or image into the tenancy's
+  /// prior condition report slot.
+  Future<SupportingDocuments> uploadPriorConditionReportBytes(
+    String tenancyId, {
+    required String clientId,
+    required String fileName,
+    required String mimeType,
+    required Uint8List bytes,
+    required String? ownerId,
+  }) => _call(() async {
+    _checkOwner(ownerId);
+    final prepared = await preparePriorConditionReport(
+      tenancyId,
+      ownerId: ownerId,
+    );
+    final requestId = prepared.priorConditionReport.requestId;
+    if (requestId == null) {
+      throw const ApiFailure('Could not prepare prior condition report.', null);
+    }
+    final metadata = {
+      'clientId': clientId,
+      'fileName': fileName,
+      'mimeType': mimeType,
+      'byteSize': bytes.length,
+    };
+    final uploadRes = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/documents/$requestId/upload-url',
+      data: metadata,
+      options: Options(extra: {'expectedOwnerId': ?ownerId}),
+    );
+    _checkOwner(ownerId);
+    final permission = uploadRes.data!;
+    if (permission['alreadyRegistered'] != true) {
+      if (permission['alreadyUploaded'] != true) {
+        final signedUrl = permission['signedUrl'] as String?;
+        if (signedUrl == null) {
+          throw const ApiFailure('Could not start upload. Try again.', null);
+        }
+        await Dio().put<void>(
+          signedUrl,
+          data: bytes,
+          options: Options(
+            headers: {
+              'Content-Type': mimeType,
+              'x-upsert': 'false',
+            },
+          ),
+        );
+      }
+      await _dio.post<Map<String, dynamic>>(
+        '/api/v1/tenancies/$tenancyId/documents/$requestId/files',
+        data: metadata,
+        options: Options(extra: {'expectedOwnerId': ?ownerId}),
+      );
+    }
+    return supportingDocuments(tenancyId, ownerId: ownerId);
+  });
+
+  Future<({List<PropertyFloorPlan> floorPlans, bool canEdit})>
+  propertyFloorPlans(String propertyId) async {
+    final data = await _read(
+      '/api/v1/properties/$propertyId/floor-plans',
+      'floor-plans:$propertyId',
+    );
+    final map = data as Map<String, dynamic>;
+    return (
+      floorPlans: PropertyFloorPlan.listFromJson(map['floorPlans']),
+      canEdit: map['canEdit'] == true,
+    );
+  }
+
+  /// Uploads a floor plan image or PDF straight to private storage via signed URL,
+  /// then registers it with optional LiDAR pin hints and area.
+  Future<List<PropertyFloorPlan>> uploadFloorPlanBytes(
+    String propertyId, {
+    required String clientId,
+    required String label,
+    required String mimeType,
+    required Uint8List bytes,
+    String source = 'UPLOAD',
+    double? areaSqm,
+    List<Map<String, dynamic>>? pins,
+  }) => _call(() async {
+    final basePayload = {
+      'clientId': clientId,
+      'label': label,
+      'mimeType': mimeType,
+      'byteSize': bytes.length,
+      'source': source,
+      'areaSqm': ?areaSqm,
+    };
+    final uploadRes = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/floor-plans/upload-url',
+      data: basePayload,
+    );
+    final permission = uploadRes.data!;
+    if (permission['alreadyRegistered'] != true) {
+      if (permission['alreadyUploaded'] != true) {
+        final signedUrl = permission['signedUrl'] as String?;
+        if (signedUrl == null) {
+          throw const ApiFailure('Could not start floor plan upload.', null);
+        }
+        await Dio().put<void>(
+          signedUrl,
+          data: bytes,
+          options: Options(
+            headers: {
+              'Content-Type': mimeType,
+              'x-upsert': 'false',
+            },
+          ),
+        );
+      }
+      final registerRes = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/properties/$propertyId/floor-plans',
+        data: {
+          ...basePayload,
+          if (pins != null && pins.isNotEmpty) 'pins': pins,
+        },
+      );
+      return PropertyFloorPlan.listFromJson(registerRes.data!['floorPlans']);
+    }
+    final refreshed = await propertyFloorPlans(propertyId);
+    return refreshed.floorPlans;
+  });
+
+  Future<List<PropertyFloorPlan>> saveFloorPlanPins(
+    String propertyId,
+    String floorPlanId,
+    List<FloorPlanPin> pins,
+  ) => _call(() async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/floor-plans/$floorPlanId/pins',
+      data: {'pins': pins.map((pin) => pin.toPayload()).toList()},
+    );
+    return PropertyFloorPlan.listFromJson(response.data!['floorPlans']);
+  });
+
+  Future<List<PropertyFloorPlan>> deleteFloorPlan(
+    String propertyId,
+    String floorPlanId,
+  ) => _call(() async {
+    final response = await _dio.delete<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/floor-plans/$floorPlanId',
+    );
+    return PropertyFloorPlan.listFromJson(response.data!['floorPlans']);
   });
 
   /// Updates since signing on a countersigned check-in, with the open draft.

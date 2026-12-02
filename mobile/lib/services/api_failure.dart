@@ -73,6 +73,14 @@ class ApiFailure implements Exception {
             : 'This document changed. Refresh and check the latest file.',
       'invalid_document' =>
         'Choose a PDF, JPEG, PNG or WebP file smaller than 10 MB.',
+      'staging_unavailable' ||
+          'staging_rate_limited' ||
+          'staging_failed' ||
+          'invalid_marketing_media' ||
+          'marketing_media_missing'
+          when error.response?.data is Map &&
+              (error.response!.data as Map)['message'] is String =>
+        (error.response!.data as Map)['message'] as String,
       // Says what happened and nothing about buying: store rules forbid pointing an
       // app user at a purchase made outside the store.
       'plan_limit' =>

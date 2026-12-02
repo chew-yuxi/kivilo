@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kivilo/models/property_work.dart';
+import 'package:kivilo/models/report.dart';
 import 'package:kivilo/screens/new_inspection_screen.dart';
 import 'package:kivilo/screens/property_picker_screen.dart';
 import 'package:kivilo/screens/renewal_screen.dart';
+import 'package:kivilo/screens/report_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/read_cache.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
@@ -29,6 +31,9 @@ class _Api extends Api {
         rooms: ['Living room', 'Kitchen', 'Bedroom'],
         lastLandlordName: 'Lee Landlord',
         lastLandlordEmail: 'lee@example.test',
+        latestCompletedCheckOutId: 'checkout-prev-1',
+        latestCompletedCheckOutDate: '2026-10-30',
+        latestCompletedCheckOutPhotoCount: 14,
       ),
       StartableProperty(
         id: 'property-2',
@@ -73,6 +78,26 @@ class _Api extends Api {
   ) async {
     renewalRequests.add(data);
     return 'next-check-in';
+  }
+
+  @override
+  Future<SignedReport> report(String inspectionId) async {
+    if (readingSavedCopy) throw StateError('nothing saved');
+    return const SignedReport(
+      id: 'as-is-report-1',
+      kind: 'CHECK_IN',
+      isAsIs: true,
+      asIsFromInspectionId: 'checkout-prev-1',
+      status: 'COMPLETED',
+      property: '8 Jalan Kayu #04-11, 799487',
+      landlord: 'Lee Landlord',
+      tenant: 'New Tenant',
+      startDate: '2026-12-01T00:00:00Z',
+      endDate: '2028-11-30T00:00:00Z',
+      deposit: '3000',
+      rooms: [],
+      signatures: [],
+    );
   }
 }
 
@@ -258,5 +283,68 @@ void main() {
     await tester.tap(find.text('Create renewal check-in'));
     await tester.pumpAndSettle();
     expect(api.renewalRequests.single['rooms'], ['Living room', 'Kitchen']);
+  });
+
+  testWidgets(
+    'as-is switch appears for properties with a completed check-out and submits asIs payload',
+    (tester) async {
+      final api = _Api();
+      await _show(tester, NewInspectionScreen(api: api, cache: _NoDraft()));
+      await tester.tap(find.text('Existing property'));
+      await tester.pumpAndSettle();
+      // Property without a completed check-out shows no as-is toggle.
+      await tester.tap(find.text('231 Bishan Street 23 #10-120, 570231'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('As-is, where-is (copy last check-out photos & inventory)'),
+        findsNothing,
+      );
+
+      // Switch to property with a completed check-out.
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('8 Jalan Kayu #04-11, 799487'));
+      await tester.pumpAndSettle();
+      final asIsSwitch = find.widgetWithText(
+        SwitchListTile,
+        'As-is, where-is (copy last check-out photos & inventory)',
+      );
+      await _reveal(tester, asIsSwitch);
+      expect(asIsSwitch, findsOneWidget);
+      expect(find.textContaining('14 photos'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(asIsSwitch).value, isFalse);
+
+      await tester.tap(asIsSwitch);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(asIsSwitch).value, isTrue);
+
+      await _reveal(
+        tester,
+        find.textContaining('copied from the last completed check-out'),
+      );
+      final tenant = find.widgetWithText(TextFormField, 'Tenant name (required)');
+      await _reveal(tester, tenant);
+      await tester.enterText(tenant, 'As-Is Tenant');
+      await tester.tap(find.text('Create check-in'));
+      await tester.pumpAndSettle();
+
+      final body = api.checkIns.single;
+      expect(body['propertyId'], 'property-1');
+      expect(body['asIs'], isTrue);
+      expect(body['asIsFromInspectionId'], 'checkout-prev-1');
+      expect(body.containsKey('rooms'), isFalse);
+    },
+  );
+
+  testWidgets('as-is check-in report displays the as-is disclosure banner', (
+    tester,
+  ) async {
+    final api = _Api();
+    await _show(tester, ReportScreen(id: 'as-is-report-1', api: api));
+    expect(find.text('As-is, where-is handover'), findsOneWidget);
+    expect(
+      find.textContaining("reuses the previous tenancy's completed check-out"),
+      findsOneWidget,
+    );
   });
 }

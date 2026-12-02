@@ -500,6 +500,29 @@ class _ReportScreenState extends State<ReportScreen> {
                 )
               : KiviloStatusPill(status: report.status),
         ),
+        if (report.isAsIs) ...[
+          const SizedBox(height: 14),
+          KiviloNotice(
+            tone: KiviloTone.warning,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.asIsBannerTitle,
+                  style: text.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: KiviloColors.amber,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  t.asIsBannerBody,
+                  style: text.bodySmall?.copyWith(color: KiviloColors.amber),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         if (!report.isCheckOut &&
             report.signatures.any(

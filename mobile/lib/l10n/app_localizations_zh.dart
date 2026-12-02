@@ -5180,4 +5180,458 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get checkOutUpdateDetail => '可以为报告补充备注或照片。每次更新都会显示记录人和时间，无需签名。';
+
+  @override
+  String get propertyTypeGcb => '优质洋房 (GCB)';
+
+  @override
+  String get propertyTypeGcbDetail => '带庭院的大型独立洋房';
+
+  @override
+  String get guessedFromAddress => '根据地址推测 · 点此更改';
+
+  @override
+  String guessedFromAddressReason(String reason) {
+    return '根据地址推测 ($reason) · 点此更改';
+  }
+
+  @override
+  String get landedHouse => '有地住宅';
+
+  @override
+  String get gcbShort => '优质洋房';
+
+  @override
+  String get walkthroughLevels => '楼层';
+
+  @override
+  String get walkthroughLevelsHint => '选择需要巡检的楼层';
+
+  @override
+  String get walkthroughSpaces => '空间';
+
+  @override
+  String get walkthroughHdbPrefilled => '已根据组屋座号预填房间';
+
+  @override
+  String get walkthroughGuide => '房间巡检指引';
+
+  @override
+  String walkthroughStepOf(int step) {
+    return '第 $step 步，共 4 步';
+  }
+
+  @override
+  String get walkthroughHide => '隐藏指引';
+
+  @override
+  String get walkthroughShow => '显示巡检指引';
+
+  @override
+  String get walkthroughStep1Title => '确认房间名称';
+
+  @override
+  String get walkthroughStep1Body => '拍照前先确认名称与当前空间一致。';
+
+  @override
+  String get walkthroughConfirmRoom => '确认房间';
+
+  @override
+  String get walkthroughStep2Title => '先拍 2 至 4 张全景照';
+
+  @override
+  String get walkthroughStep2Body => '从角落先拍下整个房间，方便后续对照。';
+
+  @override
+  String walkthroughWideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已拍 $count 张全景照',
+      one: '已拍 1 张全景照',
+      zero: '尚未拍摄全景照',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkthroughTakeWideShots => '拍摄全景照';
+
+  @override
+  String get walkthroughSkipToItems => '跳到项目清单';
+
+  @override
+  String get walkthroughStep3Title => '按顺序检查项目';
+
+  @override
+  String get walkthroughStep3Body => '依次检查墙地顶面、固定设施、电器与家具。';
+
+  @override
+  String walkthroughItemsProgress(int checked, int total) {
+    return '已检查 $checked/$total 项';
+  }
+
+  @override
+  String get walkthroughChecked => '已检查';
+
+  @override
+  String get walkthroughCloseUp => '拍特写与详情';
+
+  @override
+  String get walkthroughNextItem => '下一项';
+
+  @override
+  String get walkthroughStep4Title => '复核并前往下一间';
+
+  @override
+  String get walkthroughStep4Body => '对照照片核对记录后，直接进入下一个房间。';
+
+  @override
+  String walkthroughReviewAndNext(String room) {
+    return '复核并打开 $room';
+  }
+
+  @override
+  String walkthroughNextRoom(String room) {
+    return '下一间：$room';
+  }
+
+  @override
+  String get walkthroughAllRoomsDone => '这是最后一个待复核的房间。';
+
+  @override
+  String get walkthroughMatchCheckInAngle => '对照入住角度拍摄';
+
+  @override
+  String get walkthroughMatchCheckInBody => '站在与入住全景照相同的位置拍摄，变化一目了然。';
+
+  @override
+  String get walkthroughSameAsCheckIn => '与入住时相同';
+
+  @override
+  String get walkthroughRecordChange => '记录变化并拍特写';
+
+  @override
+  String get floorPlanTab => '平面图';
+
+  @override
+  String get roomListTab => '房间列表';
+
+  @override
+  String get floorPlansTitle => '平面图';
+
+  @override
+  String get addFloorPlan => '添加平面图';
+
+  @override
+  String get uploadLayout => '上传平面图';
+
+  @override
+  String get scanRoomWithLidar => '使用 LiDAR 扫描房间';
+
+  @override
+  String get editPins => '编辑标记';
+
+  @override
+  String get savePins => '保存标记';
+
+  @override
+  String get pinChangesFlagged => '有变更记录';
+
+  @override
+  String tapLayoutToPlacePin(String room) {
+    return '点击平面图放置“$room”的标记。拖动任意标记可调整位置。';
+  }
+
+  @override
+  String get selectRoomChipToPin => '在下方选择房间，然后点击平面图放置标记。';
+
+  @override
+  String get noFloorPlanBody => '上传平面图 PDF 或图片，入住和退租检查时可以直接在图上点选房间。';
+
+  @override
+  String get openFloorPlanPdf => '打开平面图 PDF';
+
+  @override
+  String get deleteFloorPlan => '删除平面图';
+
+  @override
+  String get deleteFloorPlanConfirm => '确定从此房产移除该平面图及所有房间标记吗？';
+
+  @override
+  String get levelNameLabel => '楼层名称';
+
+  @override
+  String get floorPlanDefaultLabel => '平面图';
+
+  @override
+  String get lidarScanLabel => 'LiDAR 扫描';
+
+  @override
+  String get priorConditionReportTitle => '已上传的房屋状况报告';
+
+  @override
+  String get priorConditionReportBody =>
+      '上传在 Kivilo 之外制作的原有入住报告 PDF 或照片，方便退租时查阅。';
+
+  @override
+  String get priorConditionReportCurrent => '当前已上传报告';
+
+  @override
+  String get priorConditionReportPrevious => '历史已上传报告';
+
+  @override
+  String get hidePreviousConditionReports => '隐藏历史已上传报告';
+
+  @override
+  String get attachPriorConditionReport => '上传原有入住报告';
+
+  @override
+  String get openPriorConditionReport => '打开已上传的状况报告';
+
+  @override
+  String get uploadPdfOrImage => '上传 PDF 或图片';
+
+  @override
+  String priorConditionReportAttachedCount(int count) {
+    return '$count 份已上传状况报告';
+  }
+
+  @override
+  String get priorConditionReportMoveOutHint =>
+      '如果之前在 Kivilo 之外做过纸质或 PDF 入住报告，创建后即可直接上传或在报告页打开。';
+
+  @override
+  String get homeCheckOut => '退租验房';
+
+  @override
+  String homeResumeDraft(String property) {
+    return '继续草稿：$property';
+  }
+
+  @override
+  String get homeSummaryReports => '验房报告';
+
+  @override
+  String get homeSummaryRenewals => '续约提醒';
+
+  @override
+  String get homeSummaryMaintenance => '维修事项';
+
+  @override
+  String get homeSummaryClientChecks => '客户审查';
+
+  @override
+  String homeSummaryInProgress(int count) {
+    return '$count 份进行中';
+  }
+
+  @override
+  String homeSummaryWaitingToSign(int count) {
+    return '$count 份待签名';
+  }
+
+  @override
+  String get homeSummaryAllUpToDate => '暂无待处理';
+
+  @override
+  String homeSummaryComingUp(int count) {
+    return '$count 项即将到期';
+  }
+
+  @override
+  String homeSummaryOverdue(int count) {
+    return '$count 项已逾期';
+  }
+
+  @override
+  String get homeSummaryNoneDue => '暂无到期';
+
+  @override
+  String get homeSummaryOpenRepairOne => '1 项未结维修';
+
+  @override
+  String homeSummaryOpenRepairsMany(int count) {
+    return '$count 项未结维修';
+  }
+
+  @override
+  String get homeSummaryNoOpenRepairs => '无未结维修';
+
+  @override
+  String get homeSummaryNeedsActionOne => '1 项待处理';
+
+  @override
+  String homeSummaryNeedAction(int count) {
+    return '$count 项待处理';
+  }
+
+  @override
+  String get homeSummaryStartCheck => '开始审查';
+
+  @override
+  String get homeSummaryViewProperties => '查看所有房产';
+
+  @override
+  String get filterOpenRepairs => '未结维修';
+
+  @override
+  String get asIsSwitchTitle => '按现状交房（复制上次退租验房照片和清单）';
+
+  @override
+  String asIsSwitchSubtitle(String date, int count) {
+    return '将 $date 完成的退租验房（共 $count 张照片）复制为本次草稿。报告中会向双方注明按现状交房。';
+  }
+
+  @override
+  String asIsSwitchSubtitleNoPhotos(String date) {
+    return '将 $date 完成的退租验房清单复制为本次草稿。报告中会向双方注明按现状交房。';
+  }
+
+  @override
+  String get asIsRoomsHint => '房间、清单和照片将从上次已完成的退租验房复制，发送前你可以逐项核对和修改。';
+
+  @override
+  String get asIsBannerTitle => '按现状交房';
+
+  @override
+  String get asIsBannerBody => '本次入住验房沿用了上一租约已完成的退租验房照片和清单，房产按本报告记录的现状交付。';
+
+  @override
+  String get marketingPhotos => '房源宣传照片';
+
+  @override
+  String get marketingPhotosSubtitle => '放盘照片、免费光影优化和虚拟软装';
+
+  @override
+  String get marketingPhotosSeparateNotice => '房源宣传照片与房屋状况报告及已签署的 PDF 完全分开。';
+
+  @override
+  String get marketingRoomLabel => '房间';
+
+  @override
+  String get marketingCustomRoom => '自定义房间';
+
+  @override
+  String get marketingCustomRoomHint => '例如：书房或主人房';
+
+  @override
+  String get marketingTakePhotos => '拍摄照片';
+
+  @override
+  String get marketingChoosePhotos => '选择照片';
+
+  @override
+  String get marketingUploading => '正在上传照片…';
+
+  @override
+  String get marketingNoPhotosTitle => '还没有房源宣传照片';
+
+  @override
+  String get marketingNoPhotosBody => '按房间拍摄或选择放盘照片。优化光线或虚拟软装时，原图都会完好保留。';
+
+  @override
+  String get marketingOriginal => '原图';
+
+  @override
+  String get marketingEnhanced => '光线优化';
+
+  @override
+  String get marketingStaged => '虚拟软装';
+
+  @override
+  String get marketingEnhanceFree => '优化光线（免费）';
+
+  @override
+  String get marketingEnhancing => '正在优化光线…';
+
+  @override
+  String get marketingStageRoom => '清理杂物并软装';
+
+  @override
+  String get marketingStaging => '正在生成虚拟软装…';
+
+  @override
+  String get marketingStagingStyle => '软装风格';
+
+  @override
+  String get marketingCompare => '前后对比';
+
+  @override
+  String get marketingExport => '导出水印图';
+
+  @override
+  String get marketingExportTitle => '导出带水印照片';
+
+  @override
+  String get marketingWatermarkPlacement => '水印位置';
+
+  @override
+  String get marketingWatermarkBottomRight => '右下角';
+
+  @override
+  String get marketingWatermarkBottomLeft => '左下角';
+
+  @override
+  String get marketingWatermarkDiagonal => '斜向水印';
+
+  @override
+  String get marketingWatermarkOpacity => '透明度';
+
+  @override
+  String get marketingStagedDisclosure =>
+      '导出虚拟软装照片时，会自动加上“Virtually staged”合规标注。';
+
+  @override
+  String get marketingExportSaved => '已保存带水印照片';
+
+  @override
+  String get marketingDeleteTitle => '删除这张宣传照片？';
+
+  @override
+  String get marketingDeleteBody => '这只会从房产宣传相册中删除照片，不会影响房屋状况报告。';
+
+  @override
+  String get marketingStyleModernCondo => '现代公寓';
+
+  @override
+  String get marketingStyleJapandi => '日式原木风';
+
+  @override
+  String get marketingStyleLuxuryGcb => '高端有地住宅';
+
+  @override
+  String get marketingStyleMinimalist => '极简风';
+
+  @override
+  String get marketingStyleDeclutterOnly => '仅清理杂物';
+
+  @override
+  String get markMeasure => '测量';
+
+  @override
+  String get markQuickSize => '快速尺寸';
+
+  @override
+  String get markCaliperCard => '银行卡 · 8.56 cm';
+
+  @override
+  String get markCaliperCoin => '新币 1 元 · 2.47 cm';
+
+  @override
+  String get markCaliperResetRef => '重设参照';
+
+  @override
+  String get markCaliperHintCard => '第 1 步：沿信用卡或 CEA 证件拖动（8.56 cm）';
+
+  @override
+  String get markCaliperHintCoin => '第 1 步：沿新币 1 元硬币直径拖动（2.47 cm）';
+
+  @override
+  String get markCaliperHintMeasure => '第 2 步：沿划痕或损坏处拖动以计算尺寸';
+
+  @override
+  String markCaliperQuickSizeHint(String size) {
+    return '已选尺寸 $size。在照片上画出标记即可附带。';
+  }
 }

@@ -5675,4 +5675,483 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.';
+
+  @override
+  String get propertyTypeGcb => 'Good Class Bungalow (GCB)';
+
+  @override
+  String get propertyTypeGcbDetail => 'Large detached bungalow with grounds';
+
+  @override
+  String get guessedFromAddress => 'Guessed from address · tap to change';
+
+  @override
+  String guessedFromAddressReason(String reason) {
+    return 'Guessed from address ($reason) · tap to change';
+  }
+
+  @override
+  String get landedHouse => 'Landed house';
+
+  @override
+  String get gcbShort => 'GCB';
+
+  @override
+  String get walkthroughLevels => 'Levels';
+
+  @override
+  String get walkthroughLevelsHint => 'Choose the floors to walk through';
+
+  @override
+  String get walkthroughSpaces => 'Spaces';
+
+  @override
+  String get walkthroughHdbPrefilled =>
+      'Rooms pre-filled from HDB block details';
+
+  @override
+  String get walkthroughGuide => 'Room walkthrough';
+
+  @override
+  String walkthroughStepOf(int step) {
+    return 'Step $step of 4';
+  }
+
+  @override
+  String get walkthroughHide => 'Hide guide';
+
+  @override
+  String get walkthroughShow => 'Show walkthrough guide';
+
+  @override
+  String get walkthroughStep1Title => 'Confirm room name';
+
+  @override
+  String get walkthroughStep1Body =>
+      'Check the name matches this space before shooting.';
+
+  @override
+  String get walkthroughConfirmRoom => 'Confirm room';
+
+  @override
+  String get walkthroughStep2Title => 'Take 2 to 4 wide shots';
+
+  @override
+  String get walkthroughStep2Body =>
+      'Capture the whole room from corners first so everything has context.';
+
+  @override
+  String walkthroughWideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wide shots taken',
+      one: '1 wide shot taken',
+      zero: 'No wide shots yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkthroughTakeWideShots => 'Take wide shots';
+
+  @override
+  String get walkthroughSkipToItems => 'Skip to items';
+
+  @override
+  String get walkthroughStep3Title => 'Check items in order';
+
+  @override
+  String get walkthroughStep3Body =>
+      'Walk through surfaces, fixtures, appliances and furniture one by one.';
+
+  @override
+  String walkthroughItemsProgress(int checked, int total) {
+    return '$checked of $total checked';
+  }
+
+  @override
+  String get walkthroughChecked => 'Checked';
+
+  @override
+  String get walkthroughCloseUp => 'Close-up and details';
+
+  @override
+  String get walkthroughNextItem => 'Next item';
+
+  @override
+  String get walkthroughStep4Title => 'Review and move on';
+
+  @override
+  String get walkthroughStep4Body =>
+      'Confirm your lines against the photos, then jump to the next room.';
+
+  @override
+  String walkthroughReviewAndNext(String room) {
+    return 'Review and open $room';
+  }
+
+  @override
+  String walkthroughNextRoom(String room) {
+    return 'Next: $room';
+  }
+
+  @override
+  String get walkthroughAllRoomsDone => 'This is the last room to review.';
+
+  @override
+  String get walkthroughMatchCheckInAngle => 'Match check-in angle';
+
+  @override
+  String get walkthroughMatchCheckInBody =>
+      'Stand where these check-in wide photos were taken so changes are easy to compare.';
+
+  @override
+  String get walkthroughSameAsCheckIn => 'Same as check-in';
+
+  @override
+  String get walkthroughRecordChange => 'Record change + close-up';
+
+  @override
+  String get floorPlanTab => 'Floor plan';
+
+  @override
+  String get roomListTab => 'Room list';
+
+  @override
+  String get floorPlansTitle => 'Floor plans';
+
+  @override
+  String get addFloorPlan => 'Add floor plan';
+
+  @override
+  String get uploadLayout => 'Upload layout';
+
+  @override
+  String get scanRoomWithLidar => 'Scan room with LiDAR';
+
+  @override
+  String get editPins => 'Edit pins';
+
+  @override
+  String get savePins => 'Save pins';
+
+  @override
+  String get pinChangesFlagged => 'Changes flagged';
+
+  @override
+  String tapLayoutToPlacePin(String room) {
+    return 'Tap on the floor plan to place $room. Drag any pin to adjust.';
+  }
+
+  @override
+  String get selectRoomChipToPin =>
+      'Choose a room below, then tap the layout to place its pin.';
+
+  @override
+  String get noFloorPlanBody =>
+      'Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.';
+
+  @override
+  String get openFloorPlanPdf => 'Open floor plan PDF';
+
+  @override
+  String get deleteFloorPlan => 'Delete floor plan';
+
+  @override
+  String get deleteFloorPlanConfirm =>
+      'Remove this floor plan and its room pins from the property?';
+
+  @override
+  String get levelNameLabel => 'Level name';
+
+  @override
+  String get floorPlanDefaultLabel => 'Floor plan';
+
+  @override
+  String get lidarScanLabel => 'LiDAR scan';
+
+  @override
+  String get priorConditionReportTitle => 'Uploaded condition report';
+
+  @override
+  String get priorConditionReportBody =>
+      'Attach a prior check-in PDF or photos prepared outside Kivilo so everyone has it for move-out.';
+
+  @override
+  String get priorConditionReportCurrent => 'Current uploaded report';
+
+  @override
+  String get priorConditionReportPrevious => 'Previous uploaded reports';
+
+  @override
+  String get hidePreviousConditionReports => 'Hide previous uploaded reports';
+
+  @override
+  String get attachPriorConditionReport => 'Attach prior condition report';
+
+  @override
+  String get openPriorConditionReport => 'Open uploaded condition report';
+
+  @override
+  String get uploadPdfOrImage => 'Upload PDF or image';
+
+  @override
+  String priorConditionReportAttachedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uploaded condition reports',
+      one: '1 uploaded condition report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get priorConditionReportMoveOutHint =>
+      'Have a paper or PDF check-in from outside Kivilo? You can attach it right after starting or open it from the report.';
+
+  @override
+  String get homeCheckOut => 'Check-out';
+
+  @override
+  String homeResumeDraft(String property) {
+    return 'Resume draft: $property';
+  }
+
+  @override
+  String get homeSummaryReports => 'Condition reports';
+
+  @override
+  String get homeSummaryRenewals => 'Renewals';
+
+  @override
+  String get homeSummaryMaintenance => 'Maintenance';
+
+  @override
+  String get homeSummaryClientChecks => 'Client checks';
+
+  @override
+  String homeSummaryInProgress(int count) {
+    return '$count in progress';
+  }
+
+  @override
+  String homeSummaryWaitingToSign(int count) {
+    return '$count waiting to sign';
+  }
+
+  @override
+  String get homeSummaryAllUpToDate => 'All up to date';
+
+  @override
+  String homeSummaryComingUp(int count) {
+    return '$count coming up';
+  }
+
+  @override
+  String homeSummaryOverdue(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String get homeSummaryNoneDue => 'None due';
+
+  @override
+  String get homeSummaryOpenRepairOne => '1 open repair';
+
+  @override
+  String homeSummaryOpenRepairsMany(int count) {
+    return '$count open repairs';
+  }
+
+  @override
+  String get homeSummaryNoOpenRepairs => 'No open repairs';
+
+  @override
+  String get homeSummaryNeedsActionOne => '1 needs action';
+
+  @override
+  String homeSummaryNeedAction(int count) {
+    return '$count need action';
+  }
+
+  @override
+  String get homeSummaryStartCheck => 'Start a check';
+
+  @override
+  String get homeSummaryViewProperties => 'View all properties';
+
+  @override
+  String get filterOpenRepairs => 'Open repairs';
+
+  @override
+  String get asIsSwitchTitle =>
+      'As-is, where-is (copy last check-out photos & inventory)';
+
+  @override
+  String asIsSwitchSubtitle(String date, int count) {
+    return 'Copies the completed check-out from $date ($count photos) as your starting draft. Both parties will see an as-is handover note on the report.';
+  }
+
+  @override
+  String asIsSwitchSubtitleNoPhotos(String date) {
+    return 'Copies the completed check-out inventory from $date as your starting draft. Both parties will see an as-is handover note on the report.';
+  }
+
+  @override
+  String get asIsRoomsHint =>
+      'Rooms, inventory and photos will be copied from the last completed check-out so you can review and adjust anything before sending.';
+
+  @override
+  String get asIsBannerTitle => 'As-is, where-is handover';
+
+  @override
+  String get asIsBannerBody =>
+      'This check-in reuses the previous tenancy\'s completed check-out photos and inventory. The property is handed over in its current condition as recorded in this report.';
+
+  @override
+  String get marketingPhotos => 'Marketing photos';
+
+  @override
+  String get marketingPhotosSubtitle =>
+      'Listing shots, lighting polish and virtual staging';
+
+  @override
+  String get marketingPhotosSeparateNotice =>
+      'Marketing photos stay separate from condition reports and signed PDFs.';
+
+  @override
+  String get marketingRoomLabel => 'Room';
+
+  @override
+  String get marketingCustomRoom => 'Custom room';
+
+  @override
+  String get marketingCustomRoomHint => 'e.g. Study or Master bedroom';
+
+  @override
+  String get marketingTakePhotos => 'Take photo';
+
+  @override
+  String get marketingChoosePhotos => 'Choose photos';
+
+  @override
+  String get marketingUploading => 'Uploading photos…';
+
+  @override
+  String get marketingNoPhotosTitle => 'No marketing photos yet';
+
+  @override
+  String get marketingNoPhotosBody =>
+      'Shoot or choose listing photos by room. Originals stay untouched when you enhance lighting or stage a room.';
+
+  @override
+  String get marketingOriginal => 'Original';
+
+  @override
+  String get marketingEnhanced => 'Enhanced';
+
+  @override
+  String get marketingStaged => 'Virtually staged';
+
+  @override
+  String get marketingEnhanceFree => 'Enhance lighting (Free)';
+
+  @override
+  String get marketingEnhancing => 'Enhancing lighting…';
+
+  @override
+  String get marketingStageRoom => 'Declutter & stage';
+
+  @override
+  String get marketingStaging => 'Staging room…';
+
+  @override
+  String get marketingStagingStyle => 'Staging style';
+
+  @override
+  String get marketingCompare => 'Compare before & after';
+
+  @override
+  String get marketingExport => 'Export watermark';
+
+  @override
+  String get marketingExportTitle => 'Export watermarked photo';
+
+  @override
+  String get marketingWatermarkPlacement => 'Watermark placement';
+
+  @override
+  String get marketingWatermarkBottomRight => 'Bottom right';
+
+  @override
+  String get marketingWatermarkBottomLeft => 'Bottom left';
+
+  @override
+  String get marketingWatermarkDiagonal => 'Diagonal';
+
+  @override
+  String get marketingWatermarkOpacity => 'Opacity';
+
+  @override
+  String get marketingStagedDisclosure =>
+      'A \"Virtually staged\" label is added automatically for CEA compliance.';
+
+  @override
+  String get marketingExportSaved => 'Watermarked photo saved';
+
+  @override
+  String get marketingDeleteTitle => 'Delete marketing photo?';
+
+  @override
+  String get marketingDeleteBody =>
+      'This removes the photo from the property\'s marketing gallery. Condition reports are unaffected.';
+
+  @override
+  String get marketingStyleModernCondo => 'Modern condo';
+
+  @override
+  String get marketingStyleJapandi => 'Japandi';
+
+  @override
+  String get marketingStyleLuxuryGcb => 'Luxury landed';
+
+  @override
+  String get marketingStyleMinimalist => 'Minimalist';
+
+  @override
+  String get marketingStyleDeclutterOnly => 'Declutter only';
+
+  @override
+  String get markMeasure => 'Measure';
+
+  @override
+  String get markQuickSize => 'Quick size';
+
+  @override
+  String get markCaliperCard => 'Card · 8.56 cm';
+
+  @override
+  String get markCaliperCoin => 'SG \$1 coin · 2.47 cm';
+
+  @override
+  String get markCaliperResetRef => 'Reset ref';
+
+  @override
+  String get markCaliperHintCard =>
+      'Step 1: Drag across the credit or CEA card (8.56 cm)';
+
+  @override
+  String get markCaliperHintCoin =>
+      'Step 1: Drag across the SG \$1 coin (2.47 cm)';
+
+  @override
+  String get markCaliperHintMeasure =>
+      'Step 2: Drag across the scratch or mark to measure';
+
+  @override
+  String markCaliperQuickSizeHint(String size) {
+    return 'Size $size ready. Draw on the photo to mark it.';
+  }
 }
