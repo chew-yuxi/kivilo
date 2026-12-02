@@ -5,6 +5,19 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## New property and Android patch restart · 2 December 2026
+
+**New property** now starts with **Choose a team**. Agents can select a team or **Personal**, then tap **Next** through address and property details. They can go back without losing their entries. The last step creates the property and opens Marketing, check-in, check-out or the property record. The guided form is available on Android 31 and iPhone 31 and 26. [Before and after](../docs/ux/new-property-team-first.png)
+
+Android build 31 and legacy build 25 also offer **Close and update** when a future patch is ready on Home. Tapping the notification reopens Kivilo. If notifications are unavailable, the app stays open and shows manual steps. Build 25 users can get the property form by updating to build 31 in Google Play. [Merged PR 15](https://github.com/chew-yuxi/kivilo/pull/15) · [Android update notice](../docs/ux/android-patch-close-and-reopen.png)
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 19 | 866323 | `ba3150a` |
+| Legacy Google Play build 25 | 1.0.0+25 | 76 | 866265 | `b4162a5` |
+
+All six Android stable downloads completed with matching code hashes. Flutter analysis and all 655 tests passed. The Android emulator confirmed the notification reopens a new process and denied notifications leave the app open. Shorebird authentication expired during upload of the iPhone restart wording. The iPhone production patches in the following section already contain the property flow. Store-installed phone verification remains open.
+
 ## Marketing darkroom editor, Home simplification, AI listing copy, drag markup, mass edit & swipe gallery · 2 December 2026
 
 Upgraded **Marketing** (renamed from Studio, with "Team" replacing remaining "Workspace" labels and a bespoke vector megaphone icon across the nav bar, Home 4th summary card and property actions). Tapping any photo in the responsive gallery opens a dedicated darkroom editor (`PhotoStudioEditorScreen`) with Before/After split compare, pinch-to-zoom, look filmstrip switching, free HDR lighting polish, AI virtual staging with style descriptions, inline room renaming, watermark export and shot swiping. Inside **Listing & blast**, a **Generate description & nearby amenities** action (`POST /api/v1/properties/[id]/listing/generate` on `gemini-2.5-flash` with Google Search grounding) drafts a portal headline, summary and nearby MRT, schools, shopping and conveniences from the property address.
