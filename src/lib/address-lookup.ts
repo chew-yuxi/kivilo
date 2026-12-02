@@ -1,10 +1,11 @@
 import { z } from 'zod'
+import { classifySingaporeAddress, type PropertyTypeSuggestion } from './address-property-type'
 
 /// Singapore address lookup for New check-in, through OneMap Search, the Singapore Land
 /// Authority's address service. Server only: the OneMap login never reaches a client,
-/// and a signed-in agent is the only caller. It suggests the street address and postal
-/// code and nothing else; the unit, property type, furnishing and people are always
-/// the agent's own entry, and manual entry works without it.
+/// and a signed-in agent is the only caller. It fills the street address and postal
+/// code and offers a best-guess property type from static official datasets; the agent
+/// can override anything, and manual entry works without it.
 
 const ONEMAP = 'https://www.onemap.gov.sg'
 
@@ -48,11 +49,19 @@ function allow(stakeholderId: string, now = Date.now()) {
   return true
 }
 
+const optionalCoord = z.union([z.string(), z.number()]).optional().transform((val) => {
+  if (val === undefined || val === '') return null
+  const num = Number(val)
+  return Number.isFinite(num) ? num : null
+})
+
 const result = z.object({
   BLK_NO: z.string(),
   ROAD_NAME: z.string(),
   BUILDING: z.string(),
   POSTAL: z.string(),
+  LATITUDE: optionalCoord,
+  LONGITUDE: optionalCoord,
 })
 
 /// OneMap writes addresses in capitals; a report reads better as "23 Marina Way".
@@ -60,7 +69,11 @@ function titleCase(value: string) {
   return value.toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (_, gap: string, letter: string) => gap + letter.toUpperCase())
 }
 
-export type AddressMatch = { line1: string; postalCode: string; building: string | null }
+export type AddressMatch = {
+  line1: string
+  postalCode: string
+  building: string | null
+} & PropertyTypeSuggestion
 
 /// Up to ten addresses for a postal code, building or street. Places without their
 /// own postal code (a shop listed by name) are left out, as are repeats.
@@ -68,7 +81,7 @@ export async function searchAddresses(stakeholderId: string, raw: string): Promi
   const query = z.string().trim().min(2).max(80).parse(raw)
   if (!allow(stakeholderId)) throw new Error('Too many address lookups. Try again in a minute.')
   const url = new URL(`${ONEMAP}/api/common/elastic/search`)
-  url.search = new URLSearchParams({ searchVal: query, returnGeom: 'N', getAddrDetails: 'Y', pageNum: '1' }).toString()
+  url.search = new URLSearchParams({ searchVal: query, returnGeom: 'Y', getAddrDetails: 'Y', pageNum: '1' }).toString()
   const response = await fetch(url, {
     headers: { Authorization: await accessToken() },
     signal: AbortSignal.timeout(8000),
@@ -81,7 +94,16 @@ export async function searchAddresses(stakeholderId: string, raw: string): Promi
     const line1 = `${row.BLK_NO} ${titleCase(row.ROAD_NAME)}`
     const key = `${line1}|${row.POSTAL}`
     if (matches.has(key)) continue
-    matches.set(key, { line1, postalCode: row.POSTAL, building: row.BUILDING === 'NIL' ? null : titleCase(row.BUILDING) })
+    const building = row.BUILDING === 'NIL' ? null : titleCase(row.BUILDING)
+    const suggestion = classifySingaporeAddress({
+      blkNo: row.BLK_NO,
+      roadName: row.ROAD_NAME,
+      building,
+      postalCode: row.POSTAL,
+      latitude: row.LATITUDE,
+      longitude: row.LONGITUDE,
+    })
+    matches.set(key, { line1, postalCode: row.POSTAL, building, ...suggestion })
   }
   return [...matches.values()].slice(0, 10)
 }
