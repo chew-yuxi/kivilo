@@ -5,6 +5,18 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Delete maintenance report · 2 December 2026
+
+Agents and landlords can now permanently delete a maintenance report from its detail screen, and a reporter can delete an unworked `REPORTED` report before any visit or cost proposal is logged. Reports linked to a move-in defect notice cannot be deleted. Deleting removes the report, clears its `/maintenance/<id>` notifications, records `MAINTENANCE_DELETED` in property history and queues `StoragePurge` tombstones for unreferenced photos. No database migration was required; `DELETE /api/v1/maintenance/[caseId]` and the production API (`d1b52d6`, Vercel `kivilo-gxklpbk5d`) went live before the stable phone patches.
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 10 | 865875 | `cd887b0` |
+| iPhone build 31 | 1.0.1+31 | 11 | 865888 | `6214eb7` |
+| Public App Store iPhone build 26 | 1.0.0+26 | 20 | 865889 | `08d6f1d` |
+
+Verification passed `src/lib/maintenance.test.ts` (9/9), `src/lib/maintenance.integration.test.ts` (15/15 against isolated local Postgres), `mobile/test/maintenance_delete_test.dart` + `l10n_test.dart` (9/9), `flutter analyze`, targeted ESLint (0 warnings) and production build. Shorebird reported 58.8% Dart code sharing on iPhone 31 and 46.5% on iPhone 26. Physical handset verification remains pending.
+
 ## Guided walkthrough, interactive floor plans, Home dashboard, as-is check-in and Marketing Studio · 2 December 2026
 
 Singapore address search now suggests HDB, condo, landed, Good Class Bungalow and commercial profiles from OneMap coordinates and official data.gov.sg datasets, with one-tap override and property-specific room presets. Rooms include a dismissible 4-step walkthrough guide (confirm name, take wide shots first, step through items, review and move to the next room) with matched-angle check-out prompts. Properties now support multi-level floor plan uploads with PDF text-layer pin extraction, interactive room-status maps, prior condition report uploads, as-is check-ins copying the last completed check-out's photos safely, instant maintenance notification dispatch, a non-repetitive Home summary dashboard, a Mark Photo scratch-size caliper, and a separate Marketing Studio with free HDR processing, custom branding watermarks and Gemini virtual staging (activates once `GEMINI_API_KEY` is added to Vercel Production). Native iPhone Pro LiDAR `RoomPlan` scanning is wired on `main` for the next App Store binary; existing installed builds stay compatible without native changes. [Matched phone comparison](../docs/ux/kivilo-next-20261202.png)
