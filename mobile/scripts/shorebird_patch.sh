@@ -109,8 +109,11 @@ if [ "$PLATFORM" = "android" ]; then
     echo "Error: expected AAB not found at $AAB_PATH" >&2
     exit 1
   fi
-  if ! unzip -p "$AAB_PATH" base/lib/arm64-v8a/libapp.so | LC_ALL=C grep -qa "$API_HOST" || \
-     ! unzip -p "$AAB_PATH" base/lib/arm64-v8a/libapp.so | LC_ALL=C grep -qa "$SUPA_HOST"; then
+  TMP_BIN="$(mktemp)"
+  trap 'rm -f "$TMP_BIN"' EXIT
+  unzip -p "$AAB_PATH" base/lib/arm64-v8a/libapp.so > "$TMP_BIN"
+  if ! LC_ALL=C grep -Fqa "$API_HOST" "$TMP_BIN" || \
+     ! LC_ALL=C grep -Fqa "$SUPA_HOST" "$TMP_BIN"; then
     echo "CRITICAL: Compiled Android libapp.so is missing '$API_HOST' or '$SUPA_HOST'! Rolling back latest patch..." >&2
     LATEST_NUM="$(shorebird patches list --release-version="$RELEASE_VERSION" --json | node -e "const ps=JSON.parse(require('fs').readFileSync(0,'utf8')).data.patches.filter(p=>p.platform==='android'&&!p.is_rolled_back); console.log(ps.length ? ps[ps.length-1].number : '')")"
     if [ -n "$LATEST_NUM" ]; then
@@ -118,6 +121,7 @@ if [ "$PLATFORM" = "android" ]; then
     fi
     exit 1
   fi
+  rm -f "$TMP_BIN"
   echo "Verified Android AOT snapshot embeds $API_HOST and $SUPA_HOST."
 else
   APP_BIN="$MOBILE_DIR/build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Frameworks/App.framework/App"
@@ -125,8 +129,8 @@ else
     echo "Error: expected iOS App binary not found at $APP_BIN" >&2
     exit 1
   fi
-  if ! LC_ALL=C grep -qa "$API_HOST" "$APP_BIN" || \
-     ! LC_ALL=C grep -qa "$SUPA_HOST" "$APP_BIN"; then
+  if ! LC_ALL=C grep -Fqa "$API_HOST" "$APP_BIN" || \
+     ! LC_ALL=C grep -Fqa "$SUPA_HOST" "$APP_BIN"; then
     echo "CRITICAL: Compiled iOS App.framework is missing '$API_HOST' or '$SUPA_HOST'! Rolling back latest patch..." >&2
     LATEST_NUM="$(shorebird patches list --release-version="$RELEASE_VERSION" --json | node -e "const ps=JSON.parse(require('fs').readFileSync(0,'utf8')).data.patches.filter(p=>p.platform==='ios'&&!p.is_rolled_back); console.log(ps.length ? ps[ps.length-1].number : '')")"
     if [ -n "$LATEST_NUM" ]; then
