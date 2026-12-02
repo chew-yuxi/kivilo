@@ -7,6 +7,7 @@ import { requireAgent } from '@/lib/auth'
 import { propertyOverview } from '@/lib/property-work'
 import { StatusBadge } from '@/components/status-badge'
 import { PropertyStagePill } from '@/components/property-stage-pill'
+import { FloorPlanMap } from '@/components/floor-plan-map'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Property' }
@@ -70,6 +71,17 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
           )}
         </section>
       ))}
+
+      <section aria-label={w.floorPlans}>
+        <h2 className="font-semibold">{w.floorPlans}</h2>
+        <div className="mt-3">
+          <FloorPlanMap
+            propertyId={property.id}
+            initialFloorPlans={property.floorPlans}
+            canEdit={property.canEditFloorPlans}
+          />
+        </div>
+      </section>
 
       <section aria-label={w.more}>
         <h2 className="font-semibold">{w.more}</h2>

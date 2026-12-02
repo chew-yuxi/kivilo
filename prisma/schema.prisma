@@ -77,6 +77,7 @@ model Stakeholder {
   assessmentResponses AssessmentResponse[]
   supportingDocumentRequests SupportingDocumentRequest[]
   supportingDocumentFiles SupportingDocumentFile[]
+  floorPlansUploaded PropertyFloorPlan[]
   /// The plan of an agent who is on no team. An agent on a team uses the team's.
   subscription         Subscription?  @relation("OwnSubscription")
   subscriptionsManaged Subscription[] @relation("ManagedSubscriptions")
@@ -364,6 +365,7 @@ model Property {
 
   tenancies Tenancy[]
   assets PropertyAsset[]
+  floorPlans PropertyFloorPlan[]
   events PropertyEvent[]
   bin BinItem[]
   cddCases CddCase[]
@@ -1071,6 +1073,59 @@ enum NotificationKind {
 enum SupportingDocumentKind {
   SUPPORTING
   TENANCY_AGREEMENT
+  PRIOR_CONDITION_REPORT
+}
+
+enum FloorPlanSource {
+  UPLOAD
+  LIDAR
+}
+
+/// One floor or level layout attached to a property. Supports multi-level homes via
+/// `label` and `sortOrder`. Pending rows stay unsubmitted until storage bytes are verified.
+model PropertyFloorPlan {
+  id           String          @id @default(cuid())
+  clientId     String?         @unique
+  propertyId   String
+  label        String
+  sortOrder    Int             @default(0)
+  storagePath  String          @unique
+  posterPath   String?         @unique
+  mimeType     String
+  byteSize     Int
+  width        Int?
+  height       Int?
+  source       FloorPlanSource @default(UPLOAD)
+  areaSqm      Float?
+  uploadedById String
+  submittedAt  DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  property   Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  uploadedBy Stakeholder    @relation(fields: [uploadedById], references: [id])
+  pins       FloorPlanPin[]
+
+  @@index([propertyId, sortOrder, createdAt])
+  @@index([uploadedById])
+}
+
+/// A room pin positioned on a PropertyFloorPlan in normalized 0..1 coordinates.
+/// `roomKey` is a normalized room name so pins automatically link rooms across
+/// check-in, check-out, and renewals on the same property.
+model FloorPlanPin {
+  id          String   @id @default(cuid())
+  floorPlanId String
+  x           Float
+  y           Float
+  label       String
+  roomKey     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  floorPlan PropertyFloorPlan @relation(fields: [floorPlanId], references: [id], onDelete: Cascade)
+
+  @@index([floorPlanId])
 }
 
 model SupportingDocumentRequest {

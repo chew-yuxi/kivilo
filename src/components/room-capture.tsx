@@ -7,6 +7,8 @@ import { addRoom } from '@/lib/actions'
 import { roomHref } from '@/lib/routes'
 import type { RoomStatus } from '@/generated/prisma'
 import { usePwa } from '@/components/locale'
+import { FloorPlanMap } from '@/components/floor-plan-map'
+import type { PropertyFloorPlanView } from '@/lib/floor-plan-schema'
 
 export type RoomRow = {
   id: string
@@ -87,14 +89,23 @@ function RoomListRow({
 export function RoomCapture({
   inspectionId,
   rooms,
+  propertyId,
+  floorPlans = [],
+  canEditFloorPlans = false,
+  flaggedRoomNames = [],
 }: {
   inspectionId: string
   rooms: RoomRow[]
+  propertyId?: string
+  floorPlans?: PropertyFloorPlanView[]
+  canEditFloorPlans?: boolean
+  flaggedRoomNames?: string[]
 }) {
   const w = usePwa()
   const { pending } = useUploadQueue()
   const [customName, setCustomName] = useState('')
   const [busy, startTransition] = useTransition()
+  const [view, setView] = useState<'map' | 'list'>(floorPlans.length > 0 ? 'map' : 'list')
 
   const used = new Set(rooms.map((r) => r.name))
   const suggestions = SUGGESTED.filter((name) => !used.has(name))
@@ -113,7 +124,42 @@ export function RoomCapture({
         </Link>
       )}
 
-      {rooms.length > 0 && (
+      {propertyId && floorPlans.length > 0 && (
+        <div role="tablist" aria-label={w.floorPlan} className="flex gap-6 border-b border-gray-200">
+          {([
+            ['map', w.floorPlan],
+            ['list', w.roomList],
+          ] as const).map(([key, label]) => {
+            const active = view === key
+            return (
+              <button
+                key={key}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => setView(key)}
+                className={`relative min-h-11 pb-2 text-sm ${active ? 'font-semibold text-gray-900' : 'text-gray-500 hover:text-gray-800'}`}
+              >
+                {label}
+                {active && <span className="absolute bottom-0 left-1/2 h-[3px] w-[18px] -translate-x-1/2 rounded-t bg-gray-900" />}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {propertyId && floorPlans.length > 0 && view === 'map' && (
+        <FloorPlanMap
+          propertyId={propertyId}
+          initialFloorPlans={floorPlans}
+          canEdit={canEditFloorPlans}
+          inspectionId={inspectionId}
+          rooms={rooms}
+          flaggedRoomNames={flaggedRoomNames}
+        />
+      )}
+
+      {(view === 'list' || floorPlans.length === 0) && rooms.length > 0 && (
         <ul className="divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
           {rooms.map((room) => (
             <RoomListRow
@@ -124,6 +170,17 @@ export function RoomCapture({
             />
           ))}
         </ul>
+      )}
+
+      {propertyId && floorPlans.length === 0 && canEditFloorPlans && (
+        <FloorPlanMap
+          propertyId={propertyId}
+          initialFloorPlans={[]}
+          canEdit={canEditFloorPlans}
+          inspectionId={inspectionId}
+          rooms={rooms}
+          compactEmpty
+        />
       )}
 
       <div className="rounded-lg border border-dashed border-gray-300 bg-white p-4">

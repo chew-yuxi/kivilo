@@ -570,6 +570,37 @@ exports.Prisma.ServiceProviderScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.PropertyFloorPlanScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  propertyId: 'propertyId',
+  label: 'label',
+  sortOrder: 'sortOrder',
+  storagePath: 'storagePath',
+  posterPath: 'posterPath',
+  mimeType: 'mimeType',
+  byteSize: 'byteSize',
+  width: 'width',
+  height: 'height',
+  source: 'source',
+  areaSqm: 'areaSqm',
+  uploadedById: 'uploadedById',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FloorPlanPinScalarFieldEnum = {
+  id: 'id',
+  floorPlanId: 'floorPlanId',
+  x: 'x',
+  y: 'y',
+  label: 'label',
+  roomKey: 'roomKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SupportingDocumentRequestScalarFieldEnum = {
   id: 'id',
   tenancyId: 'tenancyId',
@@ -1171,9 +1202,15 @@ exports.ServiceProviderCategory = exports.$Enums.ServiceProviderCategory = {
   LOCKSMITH: 'LOCKSMITH'
 };
 
+exports.FloorPlanSource = exports.$Enums.FloorPlanSource = {
+  UPLOAD: 'UPLOAD',
+  LIDAR: 'LIDAR'
+};
+
 exports.SupportingDocumentKind = exports.$Enums.SupportingDocumentKind = {
   SUPPORTING: 'SUPPORTING',
-  TENANCY_AGREEMENT: 'TENANCY_AGREEMENT'
+  TENANCY_AGREEMENT: 'TENANCY_AGREEMENT',
+  PRIOR_CONDITION_REPORT: 'PRIOR_CONDITION_REPORT'
 };
 
 exports.DevicePlatform = exports.$Enums.DevicePlatform = {
@@ -1322,6 +1359,8 @@ exports.Prisma.ModelName = {
   MaintenanceVerification: 'MaintenanceVerification',
   ResponsibilityProposal: 'ResponsibilityProposal',
   ServiceProvider: 'ServiceProvider',
+  PropertyFloorPlan: 'PropertyFloorPlan',
+  FloorPlanPin: 'FloorPlanPin',
   SupportingDocumentRequest: 'SupportingDocumentRequest',
   SupportingDocumentFile: 'SupportingDocumentFile',
   DeviceInstallation: 'DeviceInstallation',

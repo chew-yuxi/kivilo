@@ -80,6 +80,12 @@ export type SupportingDocumentsWorkspace = {
     terms: AgreementTerms | null
     termsMatchCurrentFile: boolean
   }
+  priorConditionReport: {
+    requestId: string | null
+    files: SupportingDocumentFileView[]
+    currentFileId: string | null
+    canUpload: boolean
+  }
   requests: {
     id: string
     title: string

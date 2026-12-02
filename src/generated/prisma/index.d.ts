@@ -208,6 +208,19 @@ export type ResponsibilityProposal = $Result.DefaultSelection<Prisma.$Responsibi
  */
 export type ServiceProvider = $Result.DefaultSelection<Prisma.$ServiceProviderPayload>
 /**
+ * Model PropertyFloorPlan
+ * One floor or level layout attached to a property. Supports multi-level homes via
+ * `label` and `sortOrder`. Pending rows stay unsubmitted until storage bytes are verified.
+ */
+export type PropertyFloorPlan = $Result.DefaultSelection<Prisma.$PropertyFloorPlanPayload>
+/**
+ * Model FloorPlanPin
+ * A room pin positioned on a PropertyFloorPlan in normalized 0..1 coordinates.
+ * `roomKey` is a normalized room name so pins automatically link rooms across
+ * check-in, check-out, and renewals on the same property.
+ */
+export type FloorPlanPin = $Result.DefaultSelection<Prisma.$FloorPlanPinPayload>
+/**
  * Model SupportingDocumentRequest
  * 
  */
@@ -677,10 +690,19 @@ export type NotificationKind = (typeof NotificationKind)[keyof typeof Notificati
 
 export const SupportingDocumentKind: {
   SUPPORTING: 'SUPPORTING',
-  TENANCY_AGREEMENT: 'TENANCY_AGREEMENT'
+  TENANCY_AGREEMENT: 'TENANCY_AGREEMENT',
+  PRIOR_CONDITION_REPORT: 'PRIOR_CONDITION_REPORT'
 };
 
 export type SupportingDocumentKind = (typeof SupportingDocumentKind)[keyof typeof SupportingDocumentKind]
+
+
+export const FloorPlanSource: {
+  UPLOAD: 'UPLOAD',
+  LIDAR: 'LIDAR'
+};
+
+export type FloorPlanSource = (typeof FloorPlanSource)[keyof typeof FloorPlanSource]
 
 
 export const DevicePlatform: {
@@ -939,6 +961,10 @@ export const NotificationKind: typeof $Enums.NotificationKind
 export type SupportingDocumentKind = $Enums.SupportingDocumentKind
 
 export const SupportingDocumentKind: typeof $Enums.SupportingDocumentKind
+
+export type FloorPlanSource = $Enums.FloorPlanSource
+
+export const FloorPlanSource: typeof $Enums.FloorPlanSource
 
 export type DevicePlatform = $Enums.DevicePlatform
 
@@ -1454,6 +1480,26 @@ export class PrismaClient<
     * ```
     */
   get serviceProvider(): Prisma.ServiceProviderDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.propertyFloorPlan`: Exposes CRUD operations for the **PropertyFloorPlan** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PropertyFloorPlans
+    * const propertyFloorPlans = await prisma.propertyFloorPlan.findMany()
+    * ```
+    */
+  get propertyFloorPlan(): Prisma.PropertyFloorPlanDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.floorPlanPin`: Exposes CRUD operations for the **FloorPlanPin** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FloorPlanPins
+    * const floorPlanPins = await prisma.floorPlanPin.findMany()
+    * ```
+    */
+  get floorPlanPin(): Prisma.FloorPlanPinDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.supportingDocumentRequest`: Exposes CRUD operations for the **SupportingDocumentRequest** model.
@@ -2234,6 +2280,8 @@ export namespace Prisma {
     MaintenanceVerification: 'MaintenanceVerification',
     ResponsibilityProposal: 'ResponsibilityProposal',
     ServiceProvider: 'ServiceProvider',
+    PropertyFloorPlan: 'PropertyFloorPlan',
+    FloorPlanPin: 'FloorPlanPin',
     SupportingDocumentRequest: 'SupportingDocumentRequest',
     SupportingDocumentFile: 'SupportingDocumentFile',
     DeviceInstallation: 'DeviceInstallation',
@@ -2279,7 +2327,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -4725,6 +4773,154 @@ export namespace Prisma {
           }
         }
       }
+      PropertyFloorPlan: {
+        payload: Prisma.$PropertyFloorPlanPayload<ExtArgs>
+        fields: Prisma.PropertyFloorPlanFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PropertyFloorPlanFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PropertyFloorPlanFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>
+          }
+          findFirst: {
+            args: Prisma.PropertyFloorPlanFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PropertyFloorPlanFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>
+          }
+          findMany: {
+            args: Prisma.PropertyFloorPlanFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>[]
+          }
+          create: {
+            args: Prisma.PropertyFloorPlanCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>
+          }
+          createMany: {
+            args: Prisma.PropertyFloorPlanCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PropertyFloorPlanCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>[]
+          }
+          delete: {
+            args: Prisma.PropertyFloorPlanDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>
+          }
+          update: {
+            args: Prisma.PropertyFloorPlanUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>
+          }
+          deleteMany: {
+            args: Prisma.PropertyFloorPlanDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PropertyFloorPlanUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PropertyFloorPlanUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>[]
+          }
+          upsert: {
+            args: Prisma.PropertyFloorPlanUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyFloorPlanPayload>
+          }
+          aggregate: {
+            args: Prisma.PropertyFloorPlanAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePropertyFloorPlan>
+          }
+          groupBy: {
+            args: Prisma.PropertyFloorPlanGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PropertyFloorPlanGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PropertyFloorPlanCountArgs<ExtArgs>
+            result: $Utils.Optional<PropertyFloorPlanCountAggregateOutputType> | number
+          }
+        }
+      }
+      FloorPlanPin: {
+        payload: Prisma.$FloorPlanPinPayload<ExtArgs>
+        fields: Prisma.FloorPlanPinFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FloorPlanPinFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FloorPlanPinFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>
+          }
+          findFirst: {
+            args: Prisma.FloorPlanPinFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FloorPlanPinFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>
+          }
+          findMany: {
+            args: Prisma.FloorPlanPinFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>[]
+          }
+          create: {
+            args: Prisma.FloorPlanPinCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>
+          }
+          createMany: {
+            args: Prisma.FloorPlanPinCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FloorPlanPinCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>[]
+          }
+          delete: {
+            args: Prisma.FloorPlanPinDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>
+          }
+          update: {
+            args: Prisma.FloorPlanPinUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>
+          }
+          deleteMany: {
+            args: Prisma.FloorPlanPinDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FloorPlanPinUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FloorPlanPinUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>[]
+          }
+          upsert: {
+            args: Prisma.FloorPlanPinUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FloorPlanPinPayload>
+          }
+          aggregate: {
+            args: Prisma.FloorPlanPinAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFloorPlanPin>
+          }
+          groupBy: {
+            args: Prisma.FloorPlanPinGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FloorPlanPinGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FloorPlanPinCountArgs<ExtArgs>
+            result: $Utils.Optional<FloorPlanPinCountAggregateOutputType> | number
+          }
+        }
+      }
       SupportingDocumentRequest: {
         payload: Prisma.$SupportingDocumentRequestPayload<ExtArgs>
         fields: Prisma.SupportingDocumentRequestFieldRefs
@@ -7101,6 +7297,8 @@ export namespace Prisma {
     maintenanceVerification?: MaintenanceVerificationOmit
     responsibilityProposal?: ResponsibilityProposalOmit
     serviceProvider?: ServiceProviderOmit
+    propertyFloorPlan?: PropertyFloorPlanOmit
+    floorPlanPin?: FloorPlanPinOmit
     supportingDocumentRequest?: SupportingDocumentRequestOmit
     supportingDocumentFile?: SupportingDocumentFileOmit
     deviceInstallation?: DeviceInstallationOmit
@@ -7241,6 +7439,7 @@ export namespace Prisma {
     assessmentResponses: number
     supportingDocumentRequests: number
     supportingDocumentFiles: number
+    floorPlansUploaded: number
     subscriptionsManaged: number
     googlePlayBillingAccounts: number
     appleBillingAccounts: number
@@ -7279,6 +7478,7 @@ export namespace Prisma {
     assessmentResponses?: boolean | StakeholderCountOutputTypeCountAssessmentResponsesArgs
     supportingDocumentRequests?: boolean | StakeholderCountOutputTypeCountSupportingDocumentRequestsArgs
     supportingDocumentFiles?: boolean | StakeholderCountOutputTypeCountSupportingDocumentFilesArgs
+    floorPlansUploaded?: boolean | StakeholderCountOutputTypeCountFloorPlansUploadedArgs
     subscriptionsManaged?: boolean | StakeholderCountOutputTypeCountSubscriptionsManagedArgs
     googlePlayBillingAccounts?: boolean | StakeholderCountOutputTypeCountGooglePlayBillingAccountsArgs
     appleBillingAccounts?: boolean | StakeholderCountOutputTypeCountAppleBillingAccountsArgs
@@ -7505,6 +7705,13 @@ export namespace Prisma {
    */
   export type StakeholderCountOutputTypeCountSupportingDocumentFilesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SupportingDocumentFileWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountFloorPlansUploadedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PropertyFloorPlanWhereInput
   }
 
   /**
@@ -7741,6 +7948,7 @@ export namespace Prisma {
   export type PropertyCountOutputType = {
     tenancies: number
     assets: number
+    floorPlans: number
     events: number
     bin: number
     cddCases: number
@@ -7749,6 +7957,7 @@ export namespace Prisma {
   export type PropertyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tenancies?: boolean | PropertyCountOutputTypeCountTenanciesArgs
     assets?: boolean | PropertyCountOutputTypeCountAssetsArgs
+    floorPlans?: boolean | PropertyCountOutputTypeCountFloorPlansArgs
     events?: boolean | PropertyCountOutputTypeCountEventsArgs
     bin?: boolean | PropertyCountOutputTypeCountBinArgs
     cddCases?: boolean | PropertyCountOutputTypeCountCddCasesArgs
@@ -7777,6 +7986,13 @@ export namespace Prisma {
    */
   export type PropertyCountOutputTypeCountAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PropertyAssetWhereInput
+  }
+
+  /**
+   * PropertyCountOutputType without action
+   */
+  export type PropertyCountOutputTypeCountFloorPlansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PropertyFloorPlanWhereInput
   }
 
   /**
@@ -8333,6 +8549,37 @@ export namespace Prisma {
    */
   export type ServiceProviderCountOutputTypeCountVisitsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: MaintenanceVisitWhereInput
+  }
+
+
+  /**
+   * Count Type PropertyFloorPlanCountOutputType
+   */
+
+  export type PropertyFloorPlanCountOutputType = {
+    pins: number
+  }
+
+  export type PropertyFloorPlanCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    pins?: boolean | PropertyFloorPlanCountOutputTypeCountPinsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * PropertyFloorPlanCountOutputType without action
+   */
+  export type PropertyFloorPlanCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlanCountOutputType
+     */
+    select?: PropertyFloorPlanCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * PropertyFloorPlanCountOutputType without action
+   */
+  export type PropertyFloorPlanCountOutputTypeCountPinsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FloorPlanPinWhereInput
   }
 
 
@@ -9001,6 +9248,7 @@ export namespace Prisma {
     assessmentResponses?: boolean | Stakeholder$assessmentResponsesArgs<ExtArgs>
     supportingDocumentRequests?: boolean | Stakeholder$supportingDocumentRequestsArgs<ExtArgs>
     supportingDocumentFiles?: boolean | Stakeholder$supportingDocumentFilesArgs<ExtArgs>
+    floorPlansUploaded?: boolean | Stakeholder$floorPlansUploadedArgs<ExtArgs>
     subscription?: boolean | Stakeholder$subscriptionArgs<ExtArgs>
     subscriptionsManaged?: boolean | Stakeholder$subscriptionsManagedArgs<ExtArgs>
     googlePlayBillingAccounts?: boolean | Stakeholder$googlePlayBillingAccountsArgs<ExtArgs>
@@ -9092,6 +9340,7 @@ export namespace Prisma {
     assessmentResponses?: boolean | Stakeholder$assessmentResponsesArgs<ExtArgs>
     supportingDocumentRequests?: boolean | Stakeholder$supportingDocumentRequestsArgs<ExtArgs>
     supportingDocumentFiles?: boolean | Stakeholder$supportingDocumentFilesArgs<ExtArgs>
+    floorPlansUploaded?: boolean | Stakeholder$floorPlansUploadedArgs<ExtArgs>
     subscription?: boolean | Stakeholder$subscriptionArgs<ExtArgs>
     subscriptionsManaged?: boolean | Stakeholder$subscriptionsManagedArgs<ExtArgs>
     googlePlayBillingAccounts?: boolean | Stakeholder$googlePlayBillingAccountsArgs<ExtArgs>
@@ -9143,6 +9392,7 @@ export namespace Prisma {
       assessmentResponses: Prisma.$AssessmentResponsePayload<ExtArgs>[]
       supportingDocumentRequests: Prisma.$SupportingDocumentRequestPayload<ExtArgs>[]
       supportingDocumentFiles: Prisma.$SupportingDocumentFilePayload<ExtArgs>[]
+      floorPlansUploaded: Prisma.$PropertyFloorPlanPayload<ExtArgs>[]
       /**
        * The plan of an agent who is on no team. An agent on a team uses the team's.
        */
@@ -9614,6 +9864,7 @@ export namespace Prisma {
     assessmentResponses<T extends Stakeholder$assessmentResponsesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$assessmentResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AssessmentResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportingDocumentRequests<T extends Stakeholder$supportingDocumentRequestsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportingDocumentRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportingDocumentRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportingDocumentFiles<T extends Stakeholder$supportingDocumentFilesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportingDocumentFilesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportingDocumentFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    floorPlansUploaded<T extends Stakeholder$floorPlansUploadedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$floorPlansUploadedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     subscription<T extends Stakeholder$subscriptionArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$subscriptionArgs<ExtArgs>>): Prisma__SubscriptionClient<$Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     subscriptionsManaged<T extends Stakeholder$subscriptionsManagedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$subscriptionsManagedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     googlePlayBillingAccounts<T extends Stakeholder$googlePlayBillingAccountsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$googlePlayBillingAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GooglePlayBillingAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -10836,6 +11087,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SupportingDocumentFileScalarFieldEnum | SupportingDocumentFileScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.floorPlansUploaded
+   */
+  export type Stakeholder$floorPlansUploadedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    where?: PropertyFloorPlanWhereInput
+    orderBy?: PropertyFloorPlanOrderByWithRelationInput | PropertyFloorPlanOrderByWithRelationInput[]
+    cursor?: PropertyFloorPlanWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PropertyFloorPlanScalarFieldEnum | PropertyFloorPlanScalarFieldEnum[]
   }
 
   /**
@@ -25246,6 +25521,7 @@ export namespace Prisma {
     trashedById?: boolean
     tenancies?: boolean | Property$tenanciesArgs<ExtArgs>
     assets?: boolean | Property$assetsArgs<ExtArgs>
+    floorPlans?: boolean | Property$floorPlansArgs<ExtArgs>
     events?: boolean | Property$eventsArgs<ExtArgs>
     bin?: boolean | Property$binArgs<ExtArgs>
     cddCases?: boolean | Property$cddCasesArgs<ExtArgs>
@@ -25301,6 +25577,7 @@ export namespace Prisma {
   export type PropertyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tenancies?: boolean | Property$tenanciesArgs<ExtArgs>
     assets?: boolean | Property$assetsArgs<ExtArgs>
+    floorPlans?: boolean | Property$floorPlansArgs<ExtArgs>
     events?: boolean | Property$eventsArgs<ExtArgs>
     bin?: boolean | Property$binArgs<ExtArgs>
     cddCases?: boolean | Property$cddCasesArgs<ExtArgs>
@@ -25314,6 +25591,7 @@ export namespace Prisma {
     objects: {
       tenancies: Prisma.$TenancyPayload<ExtArgs>[]
       assets: Prisma.$PropertyAssetPayload<ExtArgs>[]
+      floorPlans: Prisma.$PropertyFloorPlanPayload<ExtArgs>[]
       events: Prisma.$PropertyEventPayload<ExtArgs>[]
       bin: Prisma.$BinItemPayload<ExtArgs>[]
       cddCases: Prisma.$CddCasePayload<ExtArgs>[]
@@ -25730,6 +26008,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     tenancies<T extends Property$tenanciesArgs<ExtArgs> = {}>(args?: Subset<T, Property$tenanciesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TenancyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     assets<T extends Property$assetsArgs<ExtArgs> = {}>(args?: Subset<T, Property$assetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    floorPlans<T extends Property$floorPlansArgs<ExtArgs> = {}>(args?: Subset<T, Property$floorPlansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     events<T extends Property$eventsArgs<ExtArgs> = {}>(args?: Subset<T, Property$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     bin<T extends Property$binArgs<ExtArgs> = {}>(args?: Subset<T, Property$binArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BinItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCases<T extends Property$cddCasesArgs<ExtArgs> = {}>(args?: Subset<T, Property$cddCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -26212,6 +26491,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PropertyAssetScalarFieldEnum | PropertyAssetScalarFieldEnum[]
+  }
+
+  /**
+   * Property.floorPlans
+   */
+  export type Property$floorPlansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    where?: PropertyFloorPlanWhereInput
+    orderBy?: PropertyFloorPlanOrderByWithRelationInput | PropertyFloorPlanOrderByWithRelationInput[]
+    cursor?: PropertyFloorPlanWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PropertyFloorPlanScalarFieldEnum | PropertyFloorPlanScalarFieldEnum[]
   }
 
   /**
@@ -31651,13 +31954,13 @@ export namespace Prisma {
     _avg?: InspectionAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
     **/
     _sum?: InspectionSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: InspectionMinAggregateInputType
@@ -50088,6 +50391,2453 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ServiceProviderInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PropertyFloorPlan
+   */
+
+  export type AggregatePropertyFloorPlan = {
+    _count: PropertyFloorPlanCountAggregateOutputType | null
+    _avg: PropertyFloorPlanAvgAggregateOutputType | null
+    _sum: PropertyFloorPlanSumAggregateOutputType | null
+    _min: PropertyFloorPlanMinAggregateOutputType | null
+    _max: PropertyFloorPlanMaxAggregateOutputType | null
+  }
+
+  export type PropertyFloorPlanAvgAggregateOutputType = {
+    sortOrder: number | null
+    byteSize: number | null
+    width: number | null
+    height: number | null
+    areaSqm: number | null
+  }
+
+  export type PropertyFloorPlanSumAggregateOutputType = {
+    sortOrder: number | null
+    byteSize: number | null
+    width: number | null
+    height: number | null
+    areaSqm: number | null
+  }
+
+  export type PropertyFloorPlanMinAggregateOutputType = {
+    id: string | null
+    clientId: string | null
+    propertyId: string | null
+    label: string | null
+    sortOrder: number | null
+    storagePath: string | null
+    posterPath: string | null
+    mimeType: string | null
+    byteSize: number | null
+    width: number | null
+    height: number | null
+    source: $Enums.FloorPlanSource | null
+    areaSqm: number | null
+    uploadedById: string | null
+    submittedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PropertyFloorPlanMaxAggregateOutputType = {
+    id: string | null
+    clientId: string | null
+    propertyId: string | null
+    label: string | null
+    sortOrder: number | null
+    storagePath: string | null
+    posterPath: string | null
+    mimeType: string | null
+    byteSize: number | null
+    width: number | null
+    height: number | null
+    source: $Enums.FloorPlanSource | null
+    areaSqm: number | null
+    uploadedById: string | null
+    submittedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PropertyFloorPlanCountAggregateOutputType = {
+    id: number
+    clientId: number
+    propertyId: number
+    label: number
+    sortOrder: number
+    storagePath: number
+    posterPath: number
+    mimeType: number
+    byteSize: number
+    width: number
+    height: number
+    source: number
+    areaSqm: number
+    uploadedById: number
+    submittedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PropertyFloorPlanAvgAggregateInputType = {
+    sortOrder?: true
+    byteSize?: true
+    width?: true
+    height?: true
+    areaSqm?: true
+  }
+
+  export type PropertyFloorPlanSumAggregateInputType = {
+    sortOrder?: true
+    byteSize?: true
+    width?: true
+    height?: true
+    areaSqm?: true
+  }
+
+  export type PropertyFloorPlanMinAggregateInputType = {
+    id?: true
+    clientId?: true
+    propertyId?: true
+    label?: true
+    sortOrder?: true
+    storagePath?: true
+    posterPath?: true
+    mimeType?: true
+    byteSize?: true
+    width?: true
+    height?: true
+    source?: true
+    areaSqm?: true
+    uploadedById?: true
+    submittedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PropertyFloorPlanMaxAggregateInputType = {
+    id?: true
+    clientId?: true
+    propertyId?: true
+    label?: true
+    sortOrder?: true
+    storagePath?: true
+    posterPath?: true
+    mimeType?: true
+    byteSize?: true
+    width?: true
+    height?: true
+    source?: true
+    areaSqm?: true
+    uploadedById?: true
+    submittedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PropertyFloorPlanCountAggregateInputType = {
+    id?: true
+    clientId?: true
+    propertyId?: true
+    label?: true
+    sortOrder?: true
+    storagePath?: true
+    posterPath?: true
+    mimeType?: true
+    byteSize?: true
+    width?: true
+    height?: true
+    source?: true
+    areaSqm?: true
+    uploadedById?: true
+    submittedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PropertyFloorPlanAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PropertyFloorPlan to aggregate.
+     */
+    where?: PropertyFloorPlanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PropertyFloorPlans to fetch.
+     */
+    orderBy?: PropertyFloorPlanOrderByWithRelationInput | PropertyFloorPlanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PropertyFloorPlanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PropertyFloorPlans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PropertyFloorPlans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PropertyFloorPlans
+    **/
+    _count?: true | PropertyFloorPlanCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PropertyFloorPlanAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PropertyFloorPlanSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PropertyFloorPlanMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PropertyFloorPlanMaxAggregateInputType
+  }
+
+  export type GetPropertyFloorPlanAggregateType<T extends PropertyFloorPlanAggregateArgs> = {
+        [P in keyof T & keyof AggregatePropertyFloorPlan]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePropertyFloorPlan[P]>
+      : GetScalarType<T[P], AggregatePropertyFloorPlan[P]>
+  }
+
+
+
+
+  export type PropertyFloorPlanGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PropertyFloorPlanWhereInput
+    orderBy?: PropertyFloorPlanOrderByWithAggregationInput | PropertyFloorPlanOrderByWithAggregationInput[]
+    by: PropertyFloorPlanScalarFieldEnum[] | PropertyFloorPlanScalarFieldEnum
+    having?: PropertyFloorPlanScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PropertyFloorPlanCountAggregateInputType | true
+    _avg?: PropertyFloorPlanAvgAggregateInputType
+    _sum?: PropertyFloorPlanSumAggregateInputType
+    _min?: PropertyFloorPlanMinAggregateInputType
+    _max?: PropertyFloorPlanMaxAggregateInputType
+  }
+
+  export type PropertyFloorPlanGroupByOutputType = {
+    id: string
+    clientId: string | null
+    propertyId: string
+    label: string
+    sortOrder: number
+    storagePath: string
+    posterPath: string | null
+    mimeType: string
+    byteSize: number
+    width: number | null
+    height: number | null
+    source: $Enums.FloorPlanSource
+    areaSqm: number | null
+    uploadedById: string
+    submittedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PropertyFloorPlanCountAggregateOutputType | null
+    _avg: PropertyFloorPlanAvgAggregateOutputType | null
+    _sum: PropertyFloorPlanSumAggregateOutputType | null
+    _min: PropertyFloorPlanMinAggregateOutputType | null
+    _max: PropertyFloorPlanMaxAggregateOutputType | null
+  }
+
+  type GetPropertyFloorPlanGroupByPayload<T extends PropertyFloorPlanGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PropertyFloorPlanGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PropertyFloorPlanGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PropertyFloorPlanGroupByOutputType[P]>
+            : GetScalarType<T[P], PropertyFloorPlanGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PropertyFloorPlanSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    clientId?: boolean
+    propertyId?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    storagePath?: boolean
+    posterPath?: boolean
+    mimeType?: boolean
+    byteSize?: boolean
+    width?: boolean
+    height?: boolean
+    source?: boolean
+    areaSqm?: boolean
+    uploadedById?: boolean
+    submittedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    pins?: boolean | PropertyFloorPlan$pinsArgs<ExtArgs>
+    _count?: boolean | PropertyFloorPlanCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["propertyFloorPlan"]>
+
+  export type PropertyFloorPlanSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    clientId?: boolean
+    propertyId?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    storagePath?: boolean
+    posterPath?: boolean
+    mimeType?: boolean
+    byteSize?: boolean
+    width?: boolean
+    height?: boolean
+    source?: boolean
+    areaSqm?: boolean
+    uploadedById?: boolean
+    submittedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["propertyFloorPlan"]>
+
+  export type PropertyFloorPlanSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    clientId?: boolean
+    propertyId?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    storagePath?: boolean
+    posterPath?: boolean
+    mimeType?: boolean
+    byteSize?: boolean
+    width?: boolean
+    height?: boolean
+    source?: boolean
+    areaSqm?: boolean
+    uploadedById?: boolean
+    submittedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["propertyFloorPlan"]>
+
+  export type PropertyFloorPlanSelectScalar = {
+    id?: boolean
+    clientId?: boolean
+    propertyId?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    storagePath?: boolean
+    posterPath?: boolean
+    mimeType?: boolean
+    byteSize?: boolean
+    width?: boolean
+    height?: boolean
+    source?: boolean
+    areaSqm?: boolean
+    uploadedById?: boolean
+    submittedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PropertyFloorPlanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "clientId" | "propertyId" | "label" | "sortOrder" | "storagePath" | "posterPath" | "mimeType" | "byteSize" | "width" | "height" | "source" | "areaSqm" | "uploadedById" | "submittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyFloorPlan"]>
+  export type PropertyFloorPlanInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    pins?: boolean | PropertyFloorPlan$pinsArgs<ExtArgs>
+    _count?: boolean | PropertyFloorPlanCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type PropertyFloorPlanIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type PropertyFloorPlanIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+
+  export type $PropertyFloorPlanPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PropertyFloorPlan"
+    objects: {
+      property: Prisma.$PropertyPayload<ExtArgs>
+      uploadedBy: Prisma.$StakeholderPayload<ExtArgs>
+      pins: Prisma.$FloorPlanPinPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      clientId: string | null
+      propertyId: string
+      label: string
+      sortOrder: number
+      storagePath: string
+      posterPath: string | null
+      mimeType: string
+      byteSize: number
+      width: number | null
+      height: number | null
+      source: $Enums.FloorPlanSource
+      areaSqm: number | null
+      uploadedById: string
+      submittedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["propertyFloorPlan"]>
+    composites: {}
+  }
+
+  type PropertyFloorPlanGetPayload<S extends boolean | null | undefined | PropertyFloorPlanDefaultArgs> = $Result.GetResult<Prisma.$PropertyFloorPlanPayload, S>
+
+  type PropertyFloorPlanCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PropertyFloorPlanFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PropertyFloorPlanCountAggregateInputType | true
+    }
+
+  export interface PropertyFloorPlanDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PropertyFloorPlan'], meta: { name: 'PropertyFloorPlan' } }
+    /**
+     * Find zero or one PropertyFloorPlan that matches the filter.
+     * @param {PropertyFloorPlanFindUniqueArgs} args - Arguments to find a PropertyFloorPlan
+     * @example
+     * // Get one PropertyFloorPlan
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PropertyFloorPlanFindUniqueArgs>(args: SelectSubset<T, PropertyFloorPlanFindUniqueArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PropertyFloorPlan that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PropertyFloorPlanFindUniqueOrThrowArgs} args - Arguments to find a PropertyFloorPlan
+     * @example
+     * // Get one PropertyFloorPlan
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PropertyFloorPlanFindUniqueOrThrowArgs>(args: SelectSubset<T, PropertyFloorPlanFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PropertyFloorPlan that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyFloorPlanFindFirstArgs} args - Arguments to find a PropertyFloorPlan
+     * @example
+     * // Get one PropertyFloorPlan
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PropertyFloorPlanFindFirstArgs>(args?: SelectSubset<T, PropertyFloorPlanFindFirstArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PropertyFloorPlan that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyFloorPlanFindFirstOrThrowArgs} args - Arguments to find a PropertyFloorPlan
+     * @example
+     * // Get one PropertyFloorPlan
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PropertyFloorPlanFindFirstOrThrowArgs>(args?: SelectSubset<T, PropertyFloorPlanFindFirstOrThrowArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PropertyFloorPlans that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyFloorPlanFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PropertyFloorPlans
+     * const propertyFloorPlans = await prisma.propertyFloorPlan.findMany()
+     * 
+     * // Get first 10 PropertyFloorPlans
+     * const propertyFloorPlans = await prisma.propertyFloorPlan.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const propertyFloorPlanWithIdOnly = await prisma.propertyFloorPlan.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PropertyFloorPlanFindManyArgs>(args?: SelectSubset<T, PropertyFloorPlanFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PropertyFloorPlan.
+     * @param {PropertyFloorPlanCreateArgs} args - Arguments to create a PropertyFloorPlan.
+     * @example
+     * // Create one PropertyFloorPlan
+     * const PropertyFloorPlan = await prisma.propertyFloorPlan.create({
+     *   data: {
+     *     // ... data to create a PropertyFloorPlan
+     *   }
+     * })
+     * 
+     */
+    create<T extends PropertyFloorPlanCreateArgs>(args: SelectSubset<T, PropertyFloorPlanCreateArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PropertyFloorPlans.
+     * @param {PropertyFloorPlanCreateManyArgs} args - Arguments to create many PropertyFloorPlans.
+     * @example
+     * // Create many PropertyFloorPlans
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PropertyFloorPlanCreateManyArgs>(args?: SelectSubset<T, PropertyFloorPlanCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PropertyFloorPlans and returns the data saved in the database.
+     * @param {PropertyFloorPlanCreateManyAndReturnArgs} args - Arguments to create many PropertyFloorPlans.
+     * @example
+     * // Create many PropertyFloorPlans
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PropertyFloorPlans and only return the `id`
+     * const propertyFloorPlanWithIdOnly = await prisma.propertyFloorPlan.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PropertyFloorPlanCreateManyAndReturnArgs>(args?: SelectSubset<T, PropertyFloorPlanCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PropertyFloorPlan.
+     * @param {PropertyFloorPlanDeleteArgs} args - Arguments to delete one PropertyFloorPlan.
+     * @example
+     * // Delete one PropertyFloorPlan
+     * const PropertyFloorPlan = await prisma.propertyFloorPlan.delete({
+     *   where: {
+     *     // ... filter to delete one PropertyFloorPlan
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PropertyFloorPlanDeleteArgs>(args: SelectSubset<T, PropertyFloorPlanDeleteArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PropertyFloorPlan.
+     * @param {PropertyFloorPlanUpdateArgs} args - Arguments to update one PropertyFloorPlan.
+     * @example
+     * // Update one PropertyFloorPlan
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PropertyFloorPlanUpdateArgs>(args: SelectSubset<T, PropertyFloorPlanUpdateArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PropertyFloorPlans.
+     * @param {PropertyFloorPlanDeleteManyArgs} args - Arguments to filter PropertyFloorPlans to delete.
+     * @example
+     * // Delete a few PropertyFloorPlans
+     * const { count } = await prisma.propertyFloorPlan.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PropertyFloorPlanDeleteManyArgs>(args?: SelectSubset<T, PropertyFloorPlanDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PropertyFloorPlans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyFloorPlanUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PropertyFloorPlans
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PropertyFloorPlanUpdateManyArgs>(args: SelectSubset<T, PropertyFloorPlanUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PropertyFloorPlans and returns the data updated in the database.
+     * @param {PropertyFloorPlanUpdateManyAndReturnArgs} args - Arguments to update many PropertyFloorPlans.
+     * @example
+     * // Update many PropertyFloorPlans
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PropertyFloorPlans and only return the `id`
+     * const propertyFloorPlanWithIdOnly = await prisma.propertyFloorPlan.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PropertyFloorPlanUpdateManyAndReturnArgs>(args: SelectSubset<T, PropertyFloorPlanUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PropertyFloorPlan.
+     * @param {PropertyFloorPlanUpsertArgs} args - Arguments to update or create a PropertyFloorPlan.
+     * @example
+     * // Update or create a PropertyFloorPlan
+     * const propertyFloorPlan = await prisma.propertyFloorPlan.upsert({
+     *   create: {
+     *     // ... data to create a PropertyFloorPlan
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PropertyFloorPlan we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PropertyFloorPlanUpsertArgs>(args: SelectSubset<T, PropertyFloorPlanUpsertArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PropertyFloorPlans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyFloorPlanCountArgs} args - Arguments to filter PropertyFloorPlans to count.
+     * @example
+     * // Count the number of PropertyFloorPlans
+     * const count = await prisma.propertyFloorPlan.count({
+     *   where: {
+     *     // ... the filter for the PropertyFloorPlans we want to count
+     *   }
+     * })
+    **/
+    count<T extends PropertyFloorPlanCountArgs>(
+      args?: Subset<T, PropertyFloorPlanCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PropertyFloorPlanCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PropertyFloorPlan.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyFloorPlanAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PropertyFloorPlanAggregateArgs>(args: Subset<T, PropertyFloorPlanAggregateArgs>): Prisma.PrismaPromise<GetPropertyFloorPlanAggregateType<T>>
+
+    /**
+     * Group by PropertyFloorPlan.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyFloorPlanGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PropertyFloorPlanGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PropertyFloorPlanGroupByArgs['orderBy'] }
+        : { orderBy?: PropertyFloorPlanGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PropertyFloorPlanGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPropertyFloorPlanGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PropertyFloorPlan model
+   */
+  readonly fields: PropertyFloorPlanFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PropertyFloorPlan.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PropertyFloorPlanClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    property<T extends PropertyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PropertyDefaultArgs<ExtArgs>>): Prisma__PropertyClient<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    uploadedBy<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    pins<T extends PropertyFloorPlan$pinsArgs<ExtArgs> = {}>(args?: Subset<T, PropertyFloorPlan$pinsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PropertyFloorPlan model
+   */
+  interface PropertyFloorPlanFieldRefs {
+    readonly id: FieldRef<"PropertyFloorPlan", 'String'>
+    readonly clientId: FieldRef<"PropertyFloorPlan", 'String'>
+    readonly propertyId: FieldRef<"PropertyFloorPlan", 'String'>
+    readonly label: FieldRef<"PropertyFloorPlan", 'String'>
+    readonly sortOrder: FieldRef<"PropertyFloorPlan", 'Int'>
+    readonly storagePath: FieldRef<"PropertyFloorPlan", 'String'>
+    readonly posterPath: FieldRef<"PropertyFloorPlan", 'String'>
+    readonly mimeType: FieldRef<"PropertyFloorPlan", 'String'>
+    readonly byteSize: FieldRef<"PropertyFloorPlan", 'Int'>
+    readonly width: FieldRef<"PropertyFloorPlan", 'Int'>
+    readonly height: FieldRef<"PropertyFloorPlan", 'Int'>
+    readonly source: FieldRef<"PropertyFloorPlan", 'FloorPlanSource'>
+    readonly areaSqm: FieldRef<"PropertyFloorPlan", 'Float'>
+    readonly uploadedById: FieldRef<"PropertyFloorPlan", 'String'>
+    readonly submittedAt: FieldRef<"PropertyFloorPlan", 'DateTime'>
+    readonly createdAt: FieldRef<"PropertyFloorPlan", 'DateTime'>
+    readonly updatedAt: FieldRef<"PropertyFloorPlan", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PropertyFloorPlan findUnique
+   */
+  export type PropertyFloorPlanFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyFloorPlan to fetch.
+     */
+    where: PropertyFloorPlanWhereUniqueInput
+  }
+
+  /**
+   * PropertyFloorPlan findUniqueOrThrow
+   */
+  export type PropertyFloorPlanFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyFloorPlan to fetch.
+     */
+    where: PropertyFloorPlanWhereUniqueInput
+  }
+
+  /**
+   * PropertyFloorPlan findFirst
+   */
+  export type PropertyFloorPlanFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyFloorPlan to fetch.
+     */
+    where?: PropertyFloorPlanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PropertyFloorPlans to fetch.
+     */
+    orderBy?: PropertyFloorPlanOrderByWithRelationInput | PropertyFloorPlanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PropertyFloorPlans.
+     */
+    cursor?: PropertyFloorPlanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PropertyFloorPlans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PropertyFloorPlans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PropertyFloorPlans.
+     */
+    distinct?: PropertyFloorPlanScalarFieldEnum | PropertyFloorPlanScalarFieldEnum[]
+  }
+
+  /**
+   * PropertyFloorPlan findFirstOrThrow
+   */
+  export type PropertyFloorPlanFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyFloorPlan to fetch.
+     */
+    where?: PropertyFloorPlanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PropertyFloorPlans to fetch.
+     */
+    orderBy?: PropertyFloorPlanOrderByWithRelationInput | PropertyFloorPlanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PropertyFloorPlans.
+     */
+    cursor?: PropertyFloorPlanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PropertyFloorPlans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PropertyFloorPlans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PropertyFloorPlans.
+     */
+    distinct?: PropertyFloorPlanScalarFieldEnum | PropertyFloorPlanScalarFieldEnum[]
+  }
+
+  /**
+   * PropertyFloorPlan findMany
+   */
+  export type PropertyFloorPlanFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyFloorPlans to fetch.
+     */
+    where?: PropertyFloorPlanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PropertyFloorPlans to fetch.
+     */
+    orderBy?: PropertyFloorPlanOrderByWithRelationInput | PropertyFloorPlanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PropertyFloorPlans.
+     */
+    cursor?: PropertyFloorPlanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PropertyFloorPlans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PropertyFloorPlans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PropertyFloorPlans.
+     */
+    distinct?: PropertyFloorPlanScalarFieldEnum | PropertyFloorPlanScalarFieldEnum[]
+  }
+
+  /**
+   * PropertyFloorPlan create
+   */
+  export type PropertyFloorPlanCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PropertyFloorPlan.
+     */
+    data: XOR<PropertyFloorPlanCreateInput, PropertyFloorPlanUncheckedCreateInput>
+  }
+
+  /**
+   * PropertyFloorPlan createMany
+   */
+  export type PropertyFloorPlanCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PropertyFloorPlans.
+     */
+    data: PropertyFloorPlanCreateManyInput | PropertyFloorPlanCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PropertyFloorPlan createManyAndReturn
+   */
+  export type PropertyFloorPlanCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * The data used to create many PropertyFloorPlans.
+     */
+    data: PropertyFloorPlanCreateManyInput | PropertyFloorPlanCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PropertyFloorPlan update
+   */
+  export type PropertyFloorPlanUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PropertyFloorPlan.
+     */
+    data: XOR<PropertyFloorPlanUpdateInput, PropertyFloorPlanUncheckedUpdateInput>
+    /**
+     * Choose, which PropertyFloorPlan to update.
+     */
+    where: PropertyFloorPlanWhereUniqueInput
+  }
+
+  /**
+   * PropertyFloorPlan updateMany
+   */
+  export type PropertyFloorPlanUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PropertyFloorPlans.
+     */
+    data: XOR<PropertyFloorPlanUpdateManyMutationInput, PropertyFloorPlanUncheckedUpdateManyInput>
+    /**
+     * Filter which PropertyFloorPlans to update
+     */
+    where?: PropertyFloorPlanWhereInput
+    /**
+     * Limit how many PropertyFloorPlans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PropertyFloorPlan updateManyAndReturn
+   */
+  export type PropertyFloorPlanUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * The data used to update PropertyFloorPlans.
+     */
+    data: XOR<PropertyFloorPlanUpdateManyMutationInput, PropertyFloorPlanUncheckedUpdateManyInput>
+    /**
+     * Filter which PropertyFloorPlans to update
+     */
+    where?: PropertyFloorPlanWhereInput
+    /**
+     * Limit how many PropertyFloorPlans to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PropertyFloorPlan upsert
+   */
+  export type PropertyFloorPlanUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PropertyFloorPlan to update in case it exists.
+     */
+    where: PropertyFloorPlanWhereUniqueInput
+    /**
+     * In case the PropertyFloorPlan found by the `where` argument doesn't exist, create a new PropertyFloorPlan with this data.
+     */
+    create: XOR<PropertyFloorPlanCreateInput, PropertyFloorPlanUncheckedCreateInput>
+    /**
+     * In case the PropertyFloorPlan was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PropertyFloorPlanUpdateInput, PropertyFloorPlanUncheckedUpdateInput>
+  }
+
+  /**
+   * PropertyFloorPlan delete
+   */
+  export type PropertyFloorPlanDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+    /**
+     * Filter which PropertyFloorPlan to delete.
+     */
+    where: PropertyFloorPlanWhereUniqueInput
+  }
+
+  /**
+   * PropertyFloorPlan deleteMany
+   */
+  export type PropertyFloorPlanDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PropertyFloorPlans to delete
+     */
+    where?: PropertyFloorPlanWhereInput
+    /**
+     * Limit how many PropertyFloorPlans to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PropertyFloorPlan.pins
+   */
+  export type PropertyFloorPlan$pinsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    where?: FloorPlanPinWhereInput
+    orderBy?: FloorPlanPinOrderByWithRelationInput | FloorPlanPinOrderByWithRelationInput[]
+    cursor?: FloorPlanPinWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FloorPlanPinScalarFieldEnum | FloorPlanPinScalarFieldEnum[]
+  }
+
+  /**
+   * PropertyFloorPlan without action
+   */
+  export type PropertyFloorPlanDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyFloorPlan
+     */
+    select?: PropertyFloorPlanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyFloorPlan
+     */
+    omit?: PropertyFloorPlanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyFloorPlanInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FloorPlanPin
+   */
+
+  export type AggregateFloorPlanPin = {
+    _count: FloorPlanPinCountAggregateOutputType | null
+    _avg: FloorPlanPinAvgAggregateOutputType | null
+    _sum: FloorPlanPinSumAggregateOutputType | null
+    _min: FloorPlanPinMinAggregateOutputType | null
+    _max: FloorPlanPinMaxAggregateOutputType | null
+  }
+
+  export type FloorPlanPinAvgAggregateOutputType = {
+    x: number | null
+    y: number | null
+  }
+
+  export type FloorPlanPinSumAggregateOutputType = {
+    x: number | null
+    y: number | null
+  }
+
+  export type FloorPlanPinMinAggregateOutputType = {
+    id: string | null
+    floorPlanId: string | null
+    x: number | null
+    y: number | null
+    label: string | null
+    roomKey: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FloorPlanPinMaxAggregateOutputType = {
+    id: string | null
+    floorPlanId: string | null
+    x: number | null
+    y: number | null
+    label: string | null
+    roomKey: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FloorPlanPinCountAggregateOutputType = {
+    id: number
+    floorPlanId: number
+    x: number
+    y: number
+    label: number
+    roomKey: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FloorPlanPinAvgAggregateInputType = {
+    x?: true
+    y?: true
+  }
+
+  export type FloorPlanPinSumAggregateInputType = {
+    x?: true
+    y?: true
+  }
+
+  export type FloorPlanPinMinAggregateInputType = {
+    id?: true
+    floorPlanId?: true
+    x?: true
+    y?: true
+    label?: true
+    roomKey?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FloorPlanPinMaxAggregateInputType = {
+    id?: true
+    floorPlanId?: true
+    x?: true
+    y?: true
+    label?: true
+    roomKey?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FloorPlanPinCountAggregateInputType = {
+    id?: true
+    floorPlanId?: true
+    x?: true
+    y?: true
+    label?: true
+    roomKey?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FloorPlanPinAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FloorPlanPin to aggregate.
+     */
+    where?: FloorPlanPinWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FloorPlanPins to fetch.
+     */
+    orderBy?: FloorPlanPinOrderByWithRelationInput | FloorPlanPinOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FloorPlanPinWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FloorPlanPins from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FloorPlanPins.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FloorPlanPins
+    **/
+    _count?: true | FloorPlanPinCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FloorPlanPinAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FloorPlanPinSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FloorPlanPinMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FloorPlanPinMaxAggregateInputType
+  }
+
+  export type GetFloorPlanPinAggregateType<T extends FloorPlanPinAggregateArgs> = {
+        [P in keyof T & keyof AggregateFloorPlanPin]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFloorPlanPin[P]>
+      : GetScalarType<T[P], AggregateFloorPlanPin[P]>
+  }
+
+
+
+
+  export type FloorPlanPinGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FloorPlanPinWhereInput
+    orderBy?: FloorPlanPinOrderByWithAggregationInput | FloorPlanPinOrderByWithAggregationInput[]
+    by: FloorPlanPinScalarFieldEnum[] | FloorPlanPinScalarFieldEnum
+    having?: FloorPlanPinScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FloorPlanPinCountAggregateInputType | true
+    _avg?: FloorPlanPinAvgAggregateInputType
+    _sum?: FloorPlanPinSumAggregateInputType
+    _min?: FloorPlanPinMinAggregateInputType
+    _max?: FloorPlanPinMaxAggregateInputType
+  }
+
+  export type FloorPlanPinGroupByOutputType = {
+    id: string
+    floorPlanId: string
+    x: number
+    y: number
+    label: string
+    roomKey: string
+    createdAt: Date
+    updatedAt: Date
+    _count: FloorPlanPinCountAggregateOutputType | null
+    _avg: FloorPlanPinAvgAggregateOutputType | null
+    _sum: FloorPlanPinSumAggregateOutputType | null
+    _min: FloorPlanPinMinAggregateOutputType | null
+    _max: FloorPlanPinMaxAggregateOutputType | null
+  }
+
+  type GetFloorPlanPinGroupByPayload<T extends FloorPlanPinGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FloorPlanPinGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FloorPlanPinGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FloorPlanPinGroupByOutputType[P]>
+            : GetScalarType<T[P], FloorPlanPinGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FloorPlanPinSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    floorPlanId?: boolean
+    x?: boolean
+    y?: boolean
+    label?: boolean
+    roomKey?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    floorPlan?: boolean | PropertyFloorPlanDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["floorPlanPin"]>
+
+  export type FloorPlanPinSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    floorPlanId?: boolean
+    x?: boolean
+    y?: boolean
+    label?: boolean
+    roomKey?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    floorPlan?: boolean | PropertyFloorPlanDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["floorPlanPin"]>
+
+  export type FloorPlanPinSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    floorPlanId?: boolean
+    x?: boolean
+    y?: boolean
+    label?: boolean
+    roomKey?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    floorPlan?: boolean | PropertyFloorPlanDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["floorPlanPin"]>
+
+  export type FloorPlanPinSelectScalar = {
+    id?: boolean
+    floorPlanId?: boolean
+    x?: boolean
+    y?: boolean
+    label?: boolean
+    roomKey?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FloorPlanPinOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "floorPlanId" | "x" | "y" | "label" | "roomKey" | "createdAt" | "updatedAt", ExtArgs["result"]["floorPlanPin"]>
+  export type FloorPlanPinInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    floorPlan?: boolean | PropertyFloorPlanDefaultArgs<ExtArgs>
+  }
+  export type FloorPlanPinIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    floorPlan?: boolean | PropertyFloorPlanDefaultArgs<ExtArgs>
+  }
+  export type FloorPlanPinIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    floorPlan?: boolean | PropertyFloorPlanDefaultArgs<ExtArgs>
+  }
+
+  export type $FloorPlanPinPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FloorPlanPin"
+    objects: {
+      floorPlan: Prisma.$PropertyFloorPlanPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      floorPlanId: string
+      x: number
+      y: number
+      label: string
+      roomKey: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["floorPlanPin"]>
+    composites: {}
+  }
+
+  type FloorPlanPinGetPayload<S extends boolean | null | undefined | FloorPlanPinDefaultArgs> = $Result.GetResult<Prisma.$FloorPlanPinPayload, S>
+
+  type FloorPlanPinCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FloorPlanPinFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FloorPlanPinCountAggregateInputType | true
+    }
+
+  export interface FloorPlanPinDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FloorPlanPin'], meta: { name: 'FloorPlanPin' } }
+    /**
+     * Find zero or one FloorPlanPin that matches the filter.
+     * @param {FloorPlanPinFindUniqueArgs} args - Arguments to find a FloorPlanPin
+     * @example
+     * // Get one FloorPlanPin
+     * const floorPlanPin = await prisma.floorPlanPin.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FloorPlanPinFindUniqueArgs>(args: SelectSubset<T, FloorPlanPinFindUniqueArgs<ExtArgs>>): Prisma__FloorPlanPinClient<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FloorPlanPin that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FloorPlanPinFindUniqueOrThrowArgs} args - Arguments to find a FloorPlanPin
+     * @example
+     * // Get one FloorPlanPin
+     * const floorPlanPin = await prisma.floorPlanPin.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FloorPlanPinFindUniqueOrThrowArgs>(args: SelectSubset<T, FloorPlanPinFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FloorPlanPinClient<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FloorPlanPin that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FloorPlanPinFindFirstArgs} args - Arguments to find a FloorPlanPin
+     * @example
+     * // Get one FloorPlanPin
+     * const floorPlanPin = await prisma.floorPlanPin.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FloorPlanPinFindFirstArgs>(args?: SelectSubset<T, FloorPlanPinFindFirstArgs<ExtArgs>>): Prisma__FloorPlanPinClient<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FloorPlanPin that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FloorPlanPinFindFirstOrThrowArgs} args - Arguments to find a FloorPlanPin
+     * @example
+     * // Get one FloorPlanPin
+     * const floorPlanPin = await prisma.floorPlanPin.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FloorPlanPinFindFirstOrThrowArgs>(args?: SelectSubset<T, FloorPlanPinFindFirstOrThrowArgs<ExtArgs>>): Prisma__FloorPlanPinClient<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FloorPlanPins that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FloorPlanPinFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FloorPlanPins
+     * const floorPlanPins = await prisma.floorPlanPin.findMany()
+     * 
+     * // Get first 10 FloorPlanPins
+     * const floorPlanPins = await prisma.floorPlanPin.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const floorPlanPinWithIdOnly = await prisma.floorPlanPin.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FloorPlanPinFindManyArgs>(args?: SelectSubset<T, FloorPlanPinFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FloorPlanPin.
+     * @param {FloorPlanPinCreateArgs} args - Arguments to create a FloorPlanPin.
+     * @example
+     * // Create one FloorPlanPin
+     * const FloorPlanPin = await prisma.floorPlanPin.create({
+     *   data: {
+     *     // ... data to create a FloorPlanPin
+     *   }
+     * })
+     * 
+     */
+    create<T extends FloorPlanPinCreateArgs>(args: SelectSubset<T, FloorPlanPinCreateArgs<ExtArgs>>): Prisma__FloorPlanPinClient<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FloorPlanPins.
+     * @param {FloorPlanPinCreateManyArgs} args - Arguments to create many FloorPlanPins.
+     * @example
+     * // Create many FloorPlanPins
+     * const floorPlanPin = await prisma.floorPlanPin.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FloorPlanPinCreateManyArgs>(args?: SelectSubset<T, FloorPlanPinCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FloorPlanPins and returns the data saved in the database.
+     * @param {FloorPlanPinCreateManyAndReturnArgs} args - Arguments to create many FloorPlanPins.
+     * @example
+     * // Create many FloorPlanPins
+     * const floorPlanPin = await prisma.floorPlanPin.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FloorPlanPins and only return the `id`
+     * const floorPlanPinWithIdOnly = await prisma.floorPlanPin.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FloorPlanPinCreateManyAndReturnArgs>(args?: SelectSubset<T, FloorPlanPinCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FloorPlanPin.
+     * @param {FloorPlanPinDeleteArgs} args - Arguments to delete one FloorPlanPin.
+     * @example
+     * // Delete one FloorPlanPin
+     * const FloorPlanPin = await prisma.floorPlanPin.delete({
+     *   where: {
+     *     // ... filter to delete one FloorPlanPin
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FloorPlanPinDeleteArgs>(args: SelectSubset<T, FloorPlanPinDeleteArgs<ExtArgs>>): Prisma__FloorPlanPinClient<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FloorPlanPin.
+     * @param {FloorPlanPinUpdateArgs} args - Arguments to update one FloorPlanPin.
+     * @example
+     * // Update one FloorPlanPin
+     * const floorPlanPin = await prisma.floorPlanPin.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FloorPlanPinUpdateArgs>(args: SelectSubset<T, FloorPlanPinUpdateArgs<ExtArgs>>): Prisma__FloorPlanPinClient<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FloorPlanPins.
+     * @param {FloorPlanPinDeleteManyArgs} args - Arguments to filter FloorPlanPins to delete.
+     * @example
+     * // Delete a few FloorPlanPins
+     * const { count } = await prisma.floorPlanPin.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FloorPlanPinDeleteManyArgs>(args?: SelectSubset<T, FloorPlanPinDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FloorPlanPins.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FloorPlanPinUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FloorPlanPins
+     * const floorPlanPin = await prisma.floorPlanPin.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FloorPlanPinUpdateManyArgs>(args: SelectSubset<T, FloorPlanPinUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FloorPlanPins and returns the data updated in the database.
+     * @param {FloorPlanPinUpdateManyAndReturnArgs} args - Arguments to update many FloorPlanPins.
+     * @example
+     * // Update many FloorPlanPins
+     * const floorPlanPin = await prisma.floorPlanPin.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FloorPlanPins and only return the `id`
+     * const floorPlanPinWithIdOnly = await prisma.floorPlanPin.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FloorPlanPinUpdateManyAndReturnArgs>(args: SelectSubset<T, FloorPlanPinUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FloorPlanPin.
+     * @param {FloorPlanPinUpsertArgs} args - Arguments to update or create a FloorPlanPin.
+     * @example
+     * // Update or create a FloorPlanPin
+     * const floorPlanPin = await prisma.floorPlanPin.upsert({
+     *   create: {
+     *     // ... data to create a FloorPlanPin
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FloorPlanPin we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FloorPlanPinUpsertArgs>(args: SelectSubset<T, FloorPlanPinUpsertArgs<ExtArgs>>): Prisma__FloorPlanPinClient<$Result.GetResult<Prisma.$FloorPlanPinPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FloorPlanPins.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FloorPlanPinCountArgs} args - Arguments to filter FloorPlanPins to count.
+     * @example
+     * // Count the number of FloorPlanPins
+     * const count = await prisma.floorPlanPin.count({
+     *   where: {
+     *     // ... the filter for the FloorPlanPins we want to count
+     *   }
+     * })
+    **/
+    count<T extends FloorPlanPinCountArgs>(
+      args?: Subset<T, FloorPlanPinCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FloorPlanPinCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FloorPlanPin.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FloorPlanPinAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FloorPlanPinAggregateArgs>(args: Subset<T, FloorPlanPinAggregateArgs>): Prisma.PrismaPromise<GetFloorPlanPinAggregateType<T>>
+
+    /**
+     * Group by FloorPlanPin.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FloorPlanPinGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FloorPlanPinGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FloorPlanPinGroupByArgs['orderBy'] }
+        : { orderBy?: FloorPlanPinGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FloorPlanPinGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFloorPlanPinGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FloorPlanPin model
+   */
+  readonly fields: FloorPlanPinFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FloorPlanPin.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FloorPlanPinClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    floorPlan<T extends PropertyFloorPlanDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PropertyFloorPlanDefaultArgs<ExtArgs>>): Prisma__PropertyFloorPlanClient<$Result.GetResult<Prisma.$PropertyFloorPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FloorPlanPin model
+   */
+  interface FloorPlanPinFieldRefs {
+    readonly id: FieldRef<"FloorPlanPin", 'String'>
+    readonly floorPlanId: FieldRef<"FloorPlanPin", 'String'>
+    readonly x: FieldRef<"FloorPlanPin", 'Float'>
+    readonly y: FieldRef<"FloorPlanPin", 'Float'>
+    readonly label: FieldRef<"FloorPlanPin", 'String'>
+    readonly roomKey: FieldRef<"FloorPlanPin", 'String'>
+    readonly createdAt: FieldRef<"FloorPlanPin", 'DateTime'>
+    readonly updatedAt: FieldRef<"FloorPlanPin", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FloorPlanPin findUnique
+   */
+  export type FloorPlanPinFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * Filter, which FloorPlanPin to fetch.
+     */
+    where: FloorPlanPinWhereUniqueInput
+  }
+
+  /**
+   * FloorPlanPin findUniqueOrThrow
+   */
+  export type FloorPlanPinFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * Filter, which FloorPlanPin to fetch.
+     */
+    where: FloorPlanPinWhereUniqueInput
+  }
+
+  /**
+   * FloorPlanPin findFirst
+   */
+  export type FloorPlanPinFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * Filter, which FloorPlanPin to fetch.
+     */
+    where?: FloorPlanPinWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FloorPlanPins to fetch.
+     */
+    orderBy?: FloorPlanPinOrderByWithRelationInput | FloorPlanPinOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FloorPlanPins.
+     */
+    cursor?: FloorPlanPinWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FloorPlanPins from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FloorPlanPins.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FloorPlanPins.
+     */
+    distinct?: FloorPlanPinScalarFieldEnum | FloorPlanPinScalarFieldEnum[]
+  }
+
+  /**
+   * FloorPlanPin findFirstOrThrow
+   */
+  export type FloorPlanPinFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * Filter, which FloorPlanPin to fetch.
+     */
+    where?: FloorPlanPinWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FloorPlanPins to fetch.
+     */
+    orderBy?: FloorPlanPinOrderByWithRelationInput | FloorPlanPinOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FloorPlanPins.
+     */
+    cursor?: FloorPlanPinWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FloorPlanPins from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FloorPlanPins.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FloorPlanPins.
+     */
+    distinct?: FloorPlanPinScalarFieldEnum | FloorPlanPinScalarFieldEnum[]
+  }
+
+  /**
+   * FloorPlanPin findMany
+   */
+  export type FloorPlanPinFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * Filter, which FloorPlanPins to fetch.
+     */
+    where?: FloorPlanPinWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FloorPlanPins to fetch.
+     */
+    orderBy?: FloorPlanPinOrderByWithRelationInput | FloorPlanPinOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FloorPlanPins.
+     */
+    cursor?: FloorPlanPinWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FloorPlanPins from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FloorPlanPins.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FloorPlanPins.
+     */
+    distinct?: FloorPlanPinScalarFieldEnum | FloorPlanPinScalarFieldEnum[]
+  }
+
+  /**
+   * FloorPlanPin create
+   */
+  export type FloorPlanPinCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FloorPlanPin.
+     */
+    data: XOR<FloorPlanPinCreateInput, FloorPlanPinUncheckedCreateInput>
+  }
+
+  /**
+   * FloorPlanPin createMany
+   */
+  export type FloorPlanPinCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FloorPlanPins.
+     */
+    data: FloorPlanPinCreateManyInput | FloorPlanPinCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FloorPlanPin createManyAndReturn
+   */
+  export type FloorPlanPinCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * The data used to create many FloorPlanPins.
+     */
+    data: FloorPlanPinCreateManyInput | FloorPlanPinCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FloorPlanPin update
+   */
+  export type FloorPlanPinUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FloorPlanPin.
+     */
+    data: XOR<FloorPlanPinUpdateInput, FloorPlanPinUncheckedUpdateInput>
+    /**
+     * Choose, which FloorPlanPin to update.
+     */
+    where: FloorPlanPinWhereUniqueInput
+  }
+
+  /**
+   * FloorPlanPin updateMany
+   */
+  export type FloorPlanPinUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FloorPlanPins.
+     */
+    data: XOR<FloorPlanPinUpdateManyMutationInput, FloorPlanPinUncheckedUpdateManyInput>
+    /**
+     * Filter which FloorPlanPins to update
+     */
+    where?: FloorPlanPinWhereInput
+    /**
+     * Limit how many FloorPlanPins to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FloorPlanPin updateManyAndReturn
+   */
+  export type FloorPlanPinUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * The data used to update FloorPlanPins.
+     */
+    data: XOR<FloorPlanPinUpdateManyMutationInput, FloorPlanPinUncheckedUpdateManyInput>
+    /**
+     * Filter which FloorPlanPins to update
+     */
+    where?: FloorPlanPinWhereInput
+    /**
+     * Limit how many FloorPlanPins to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FloorPlanPin upsert
+   */
+  export type FloorPlanPinUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FloorPlanPin to update in case it exists.
+     */
+    where: FloorPlanPinWhereUniqueInput
+    /**
+     * In case the FloorPlanPin found by the `where` argument doesn't exist, create a new FloorPlanPin with this data.
+     */
+    create: XOR<FloorPlanPinCreateInput, FloorPlanPinUncheckedCreateInput>
+    /**
+     * In case the FloorPlanPin was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FloorPlanPinUpdateInput, FloorPlanPinUncheckedUpdateInput>
+  }
+
+  /**
+   * FloorPlanPin delete
+   */
+  export type FloorPlanPinDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
+    /**
+     * Filter which FloorPlanPin to delete.
+     */
+    where: FloorPlanPinWhereUniqueInput
+  }
+
+  /**
+   * FloorPlanPin deleteMany
+   */
+  export type FloorPlanPinDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FloorPlanPins to delete
+     */
+    where?: FloorPlanPinWhereInput
+    /**
+     * Limit how many FloorPlanPins to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FloorPlanPin without action
+   */
+  export type FloorPlanPinDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FloorPlanPin
+     */
+    select?: FloorPlanPinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FloorPlanPin
+     */
+    omit?: FloorPlanPinOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FloorPlanPinInclude<ExtArgs> | null
   }
 
 
@@ -85971,6 +88721,43 @@ export namespace Prisma {
   export type ServiceProviderScalarFieldEnum = (typeof ServiceProviderScalarFieldEnum)[keyof typeof ServiceProviderScalarFieldEnum]
 
 
+  export const PropertyFloorPlanScalarFieldEnum: {
+    id: 'id',
+    clientId: 'clientId',
+    propertyId: 'propertyId',
+    label: 'label',
+    sortOrder: 'sortOrder',
+    storagePath: 'storagePath',
+    posterPath: 'posterPath',
+    mimeType: 'mimeType',
+    byteSize: 'byteSize',
+    width: 'width',
+    height: 'height',
+    source: 'source',
+    areaSqm: 'areaSqm',
+    uploadedById: 'uploadedById',
+    submittedAt: 'submittedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PropertyFloorPlanScalarFieldEnum = (typeof PropertyFloorPlanScalarFieldEnum)[keyof typeof PropertyFloorPlanScalarFieldEnum]
+
+
+  export const FloorPlanPinScalarFieldEnum: {
+    id: 'id',
+    floorPlanId: 'floorPlanId',
+    x: 'x',
+    y: 'y',
+    label: 'label',
+    roomKey: 'roomKey',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FloorPlanPinScalarFieldEnum = (typeof FloorPlanPinScalarFieldEnum)[keyof typeof FloorPlanPinScalarFieldEnum]
+
+
   export const SupportingDocumentRequestScalarFieldEnum: {
     id: 'id',
     tenancyId: 'tenancyId',
@@ -86959,6 +89746,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'FloorPlanSource'
+   */
+  export type EnumFloorPlanSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FloorPlanSource'>
+    
+
+
+  /**
+   * Reference to a field of type 'FloorPlanSource[]'
+   */
+  export type ListEnumFloorPlanSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FloorPlanSource[]'>
+    
+
+
+  /**
    * Reference to a field of type 'SupportingDocumentKind'
    */
   export type EnumSupportingDocumentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportingDocumentKind'>
@@ -87262,6 +90063,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseListRelationFilter
     supportingDocumentRequests?: SupportingDocumentRequestListRelationFilter
     supportingDocumentFiles?: SupportingDocumentFileListRelationFilter
+    floorPlansUploaded?: PropertyFloorPlanListRelationFilter
     subscription?: XOR<SubscriptionNullableScalarRelationFilter, SubscriptionWhereInput> | null
     subscriptionsManaged?: SubscriptionListRelationFilter
     googlePlayBillingAccounts?: GooglePlayBillingAccountListRelationFilter
@@ -87316,6 +90118,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseOrderByRelationAggregateInput
     supportingDocumentRequests?: SupportingDocumentRequestOrderByRelationAggregateInput
     supportingDocumentFiles?: SupportingDocumentFileOrderByRelationAggregateInput
+    floorPlansUploaded?: PropertyFloorPlanOrderByRelationAggregateInput
     subscription?: SubscriptionOrderByWithRelationInput
     subscriptionsManaged?: SubscriptionOrderByRelationAggregateInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountOrderByRelationAggregateInput
@@ -87373,6 +90176,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseListRelationFilter
     supportingDocumentRequests?: SupportingDocumentRequestListRelationFilter
     supportingDocumentFiles?: SupportingDocumentFileListRelationFilter
+    floorPlansUploaded?: PropertyFloorPlanListRelationFilter
     subscription?: XOR<SubscriptionNullableScalarRelationFilter, SubscriptionWhereInput> | null
     subscriptionsManaged?: SubscriptionListRelationFilter
     googlePlayBillingAccounts?: GooglePlayBillingAccountListRelationFilter
@@ -88400,6 +91204,7 @@ export namespace Prisma {
     trashedById?: StringNullableFilter<"Property"> | string | null
     tenancies?: TenancyListRelationFilter
     assets?: PropertyAssetListRelationFilter
+    floorPlans?: PropertyFloorPlanListRelationFilter
     events?: PropertyEventListRelationFilter
     bin?: BinItemListRelationFilter
     cddCases?: CddCaseListRelationFilter
@@ -88420,6 +91225,7 @@ export namespace Prisma {
     trashedById?: SortOrderInput | SortOrder
     tenancies?: TenancyOrderByRelationAggregateInput
     assets?: PropertyAssetOrderByRelationAggregateInput
+    floorPlans?: PropertyFloorPlanOrderByRelationAggregateInput
     events?: PropertyEventOrderByRelationAggregateInput
     bin?: BinItemOrderByRelationAggregateInput
     cddCases?: CddCaseOrderByRelationAggregateInput
@@ -88443,6 +91249,7 @@ export namespace Prisma {
     trashedById?: StringNullableFilter<"Property"> | string | null
     tenancies?: TenancyListRelationFilter
     assets?: PropertyAssetListRelationFilter
+    floorPlans?: PropertyFloorPlanListRelationFilter
     events?: PropertyEventListRelationFilter
     bin?: BinItemListRelationFilter
     cddCases?: CddCaseListRelationFilter
@@ -90353,6 +93160,201 @@ export namespace Prisma {
     active?: BoolWithAggregatesFilter<"ServiceProvider"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"ServiceProvider"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ServiceProvider"> | Date | string
+  }
+
+  export type PropertyFloorPlanWhereInput = {
+    AND?: PropertyFloorPlanWhereInput | PropertyFloorPlanWhereInput[]
+    OR?: PropertyFloorPlanWhereInput[]
+    NOT?: PropertyFloorPlanWhereInput | PropertyFloorPlanWhereInput[]
+    id?: StringFilter<"PropertyFloorPlan"> | string
+    clientId?: StringNullableFilter<"PropertyFloorPlan"> | string | null
+    propertyId?: StringFilter<"PropertyFloorPlan"> | string
+    label?: StringFilter<"PropertyFloorPlan"> | string
+    sortOrder?: IntFilter<"PropertyFloorPlan"> | number
+    storagePath?: StringFilter<"PropertyFloorPlan"> | string
+    posterPath?: StringNullableFilter<"PropertyFloorPlan"> | string | null
+    mimeType?: StringFilter<"PropertyFloorPlan"> | string
+    byteSize?: IntFilter<"PropertyFloorPlan"> | number
+    width?: IntNullableFilter<"PropertyFloorPlan"> | number | null
+    height?: IntNullableFilter<"PropertyFloorPlan"> | number | null
+    source?: EnumFloorPlanSourceFilter<"PropertyFloorPlan"> | $Enums.FloorPlanSource
+    areaSqm?: FloatNullableFilter<"PropertyFloorPlan"> | number | null
+    uploadedById?: StringFilter<"PropertyFloorPlan"> | string
+    submittedAt?: DateTimeNullableFilter<"PropertyFloorPlan"> | Date | string | null
+    createdAt?: DateTimeFilter<"PropertyFloorPlan"> | Date | string
+    updatedAt?: DateTimeFilter<"PropertyFloorPlan"> | Date | string
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    uploadedBy?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    pins?: FloorPlanPinListRelationFilter
+  }
+
+  export type PropertyFloorPlanOrderByWithRelationInput = {
+    id?: SortOrder
+    clientId?: SortOrderInput | SortOrder
+    propertyId?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrderInput | SortOrder
+    mimeType?: SortOrder
+    byteSize?: SortOrder
+    width?: SortOrderInput | SortOrder
+    height?: SortOrderInput | SortOrder
+    source?: SortOrder
+    areaSqm?: SortOrderInput | SortOrder
+    uploadedById?: SortOrder
+    submittedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    property?: PropertyOrderByWithRelationInput
+    uploadedBy?: StakeholderOrderByWithRelationInput
+    pins?: FloorPlanPinOrderByRelationAggregateInput
+  }
+
+  export type PropertyFloorPlanWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    clientId?: string
+    storagePath?: string
+    posterPath?: string
+    AND?: PropertyFloorPlanWhereInput | PropertyFloorPlanWhereInput[]
+    OR?: PropertyFloorPlanWhereInput[]
+    NOT?: PropertyFloorPlanWhereInput | PropertyFloorPlanWhereInput[]
+    propertyId?: StringFilter<"PropertyFloorPlan"> | string
+    label?: StringFilter<"PropertyFloorPlan"> | string
+    sortOrder?: IntFilter<"PropertyFloorPlan"> | number
+    mimeType?: StringFilter<"PropertyFloorPlan"> | string
+    byteSize?: IntFilter<"PropertyFloorPlan"> | number
+    width?: IntNullableFilter<"PropertyFloorPlan"> | number | null
+    height?: IntNullableFilter<"PropertyFloorPlan"> | number | null
+    source?: EnumFloorPlanSourceFilter<"PropertyFloorPlan"> | $Enums.FloorPlanSource
+    areaSqm?: FloatNullableFilter<"PropertyFloorPlan"> | number | null
+    uploadedById?: StringFilter<"PropertyFloorPlan"> | string
+    submittedAt?: DateTimeNullableFilter<"PropertyFloorPlan"> | Date | string | null
+    createdAt?: DateTimeFilter<"PropertyFloorPlan"> | Date | string
+    updatedAt?: DateTimeFilter<"PropertyFloorPlan"> | Date | string
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    uploadedBy?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    pins?: FloorPlanPinListRelationFilter
+  }, "id" | "clientId" | "storagePath" | "posterPath">
+
+  export type PropertyFloorPlanOrderByWithAggregationInput = {
+    id?: SortOrder
+    clientId?: SortOrderInput | SortOrder
+    propertyId?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrderInput | SortOrder
+    mimeType?: SortOrder
+    byteSize?: SortOrder
+    width?: SortOrderInput | SortOrder
+    height?: SortOrderInput | SortOrder
+    source?: SortOrder
+    areaSqm?: SortOrderInput | SortOrder
+    uploadedById?: SortOrder
+    submittedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PropertyFloorPlanCountOrderByAggregateInput
+    _avg?: PropertyFloorPlanAvgOrderByAggregateInput
+    _max?: PropertyFloorPlanMaxOrderByAggregateInput
+    _min?: PropertyFloorPlanMinOrderByAggregateInput
+    _sum?: PropertyFloorPlanSumOrderByAggregateInput
+  }
+
+  export type PropertyFloorPlanScalarWhereWithAggregatesInput = {
+    AND?: PropertyFloorPlanScalarWhereWithAggregatesInput | PropertyFloorPlanScalarWhereWithAggregatesInput[]
+    OR?: PropertyFloorPlanScalarWhereWithAggregatesInput[]
+    NOT?: PropertyFloorPlanScalarWhereWithAggregatesInput | PropertyFloorPlanScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PropertyFloorPlan"> | string
+    clientId?: StringNullableWithAggregatesFilter<"PropertyFloorPlan"> | string | null
+    propertyId?: StringWithAggregatesFilter<"PropertyFloorPlan"> | string
+    label?: StringWithAggregatesFilter<"PropertyFloorPlan"> | string
+    sortOrder?: IntWithAggregatesFilter<"PropertyFloorPlan"> | number
+    storagePath?: StringWithAggregatesFilter<"PropertyFloorPlan"> | string
+    posterPath?: StringNullableWithAggregatesFilter<"PropertyFloorPlan"> | string | null
+    mimeType?: StringWithAggregatesFilter<"PropertyFloorPlan"> | string
+    byteSize?: IntWithAggregatesFilter<"PropertyFloorPlan"> | number
+    width?: IntNullableWithAggregatesFilter<"PropertyFloorPlan"> | number | null
+    height?: IntNullableWithAggregatesFilter<"PropertyFloorPlan"> | number | null
+    source?: EnumFloorPlanSourceWithAggregatesFilter<"PropertyFloorPlan"> | $Enums.FloorPlanSource
+    areaSqm?: FloatNullableWithAggregatesFilter<"PropertyFloorPlan"> | number | null
+    uploadedById?: StringWithAggregatesFilter<"PropertyFloorPlan"> | string
+    submittedAt?: DateTimeNullableWithAggregatesFilter<"PropertyFloorPlan"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PropertyFloorPlan"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PropertyFloorPlan"> | Date | string
+  }
+
+  export type FloorPlanPinWhereInput = {
+    AND?: FloorPlanPinWhereInput | FloorPlanPinWhereInput[]
+    OR?: FloorPlanPinWhereInput[]
+    NOT?: FloorPlanPinWhereInput | FloorPlanPinWhereInput[]
+    id?: StringFilter<"FloorPlanPin"> | string
+    floorPlanId?: StringFilter<"FloorPlanPin"> | string
+    x?: FloatFilter<"FloorPlanPin"> | number
+    y?: FloatFilter<"FloorPlanPin"> | number
+    label?: StringFilter<"FloorPlanPin"> | string
+    roomKey?: StringFilter<"FloorPlanPin"> | string
+    createdAt?: DateTimeFilter<"FloorPlanPin"> | Date | string
+    updatedAt?: DateTimeFilter<"FloorPlanPin"> | Date | string
+    floorPlan?: XOR<PropertyFloorPlanScalarRelationFilter, PropertyFloorPlanWhereInput>
+  }
+
+  export type FloorPlanPinOrderByWithRelationInput = {
+    id?: SortOrder
+    floorPlanId?: SortOrder
+    x?: SortOrder
+    y?: SortOrder
+    label?: SortOrder
+    roomKey?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    floorPlan?: PropertyFloorPlanOrderByWithRelationInput
+  }
+
+  export type FloorPlanPinWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FloorPlanPinWhereInput | FloorPlanPinWhereInput[]
+    OR?: FloorPlanPinWhereInput[]
+    NOT?: FloorPlanPinWhereInput | FloorPlanPinWhereInput[]
+    floorPlanId?: StringFilter<"FloorPlanPin"> | string
+    x?: FloatFilter<"FloorPlanPin"> | number
+    y?: FloatFilter<"FloorPlanPin"> | number
+    label?: StringFilter<"FloorPlanPin"> | string
+    roomKey?: StringFilter<"FloorPlanPin"> | string
+    createdAt?: DateTimeFilter<"FloorPlanPin"> | Date | string
+    updatedAt?: DateTimeFilter<"FloorPlanPin"> | Date | string
+    floorPlan?: XOR<PropertyFloorPlanScalarRelationFilter, PropertyFloorPlanWhereInput>
+  }, "id">
+
+  export type FloorPlanPinOrderByWithAggregationInput = {
+    id?: SortOrder
+    floorPlanId?: SortOrder
+    x?: SortOrder
+    y?: SortOrder
+    label?: SortOrder
+    roomKey?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FloorPlanPinCountOrderByAggregateInput
+    _avg?: FloorPlanPinAvgOrderByAggregateInput
+    _max?: FloorPlanPinMaxOrderByAggregateInput
+    _min?: FloorPlanPinMinOrderByAggregateInput
+    _sum?: FloorPlanPinSumOrderByAggregateInput
+  }
+
+  export type FloorPlanPinScalarWhereWithAggregatesInput = {
+    AND?: FloorPlanPinScalarWhereWithAggregatesInput | FloorPlanPinScalarWhereWithAggregatesInput[]
+    OR?: FloorPlanPinScalarWhereWithAggregatesInput[]
+    NOT?: FloorPlanPinScalarWhereWithAggregatesInput | FloorPlanPinScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FloorPlanPin"> | string
+    floorPlanId?: StringWithAggregatesFilter<"FloorPlanPin"> | string
+    x?: FloatWithAggregatesFilter<"FloorPlanPin"> | number
+    y?: FloatWithAggregatesFilter<"FloorPlanPin"> | number
+    label?: StringWithAggregatesFilter<"FloorPlanPin"> | string
+    roomKey?: StringWithAggregatesFilter<"FloorPlanPin"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"FloorPlanPin"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FloorPlanPin"> | Date | string
   }
 
   export type SupportingDocumentRequestWhereInput = {
@@ -92959,6 +95961,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -93012,6 +96015,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -93065,6 +96069,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -93118,6 +96123,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -94240,6 +97246,7 @@ export namespace Prisma {
     trashedById?: string | null
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
@@ -94260,6 +97267,7 @@ export namespace Prisma {
     trashedById?: string | null
     tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
@@ -94280,6 +97288,7 @@ export namespace Prisma {
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
@@ -94300,6 +97309,7 @@ export namespace Prisma {
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
@@ -96384,6 +99394,224 @@ export namespace Prisma {
     hours?: NullableStringFieldUpdateOperationsInput | string | null
     lastVerifiedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PropertyFloorPlanCreateInput = {
+    id?: string
+    clientId?: string | null
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutFloorPlansInput
+    uploadedBy: StakeholderCreateNestedOneWithoutFloorPlansUploadedInput
+    pins?: FloorPlanPinCreateNestedManyWithoutFloorPlanInput
+  }
+
+  export type PropertyFloorPlanUncheckedCreateInput = {
+    id?: string
+    clientId?: string | null
+    propertyId: string
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    uploadedById: string
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    pins?: FloorPlanPinUncheckedCreateNestedManyWithoutFloorPlanInput
+  }
+
+  export type PropertyFloorPlanUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutFloorPlansNestedInput
+    uploadedBy?: StakeholderUpdateOneRequiredWithoutFloorPlansUploadedNestedInput
+    pins?: FloorPlanPinUpdateManyWithoutFloorPlanNestedInput
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pins?: FloorPlanPinUncheckedUpdateManyWithoutFloorPlanNestedInput
+  }
+
+  export type PropertyFloorPlanCreateManyInput = {
+    id?: string
+    clientId?: string | null
+    propertyId: string
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    uploadedById: string
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PropertyFloorPlanUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FloorPlanPinCreateInput = {
+    id?: string
+    x: number
+    y: number
+    label: string
+    roomKey: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    floorPlan: PropertyFloorPlanCreateNestedOneWithoutPinsInput
+  }
+
+  export type FloorPlanPinUncheckedCreateInput = {
+    id?: string
+    floorPlanId: string
+    x: number
+    y: number
+    label: string
+    roomKey: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FloorPlanPinUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    x?: FloatFieldUpdateOperationsInput | number
+    y?: FloatFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    roomKey?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    floorPlan?: PropertyFloorPlanUpdateOneRequiredWithoutPinsNestedInput
+  }
+
+  export type FloorPlanPinUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    floorPlanId?: StringFieldUpdateOperationsInput | string
+    x?: FloatFieldUpdateOperationsInput | number
+    y?: FloatFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    roomKey?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FloorPlanPinCreateManyInput = {
+    id?: string
+    floorPlanId: string
+    x: number
+    y: number
+    label: string
+    roomKey: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FloorPlanPinUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    x?: FloatFieldUpdateOperationsInput | number
+    y?: FloatFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    roomKey?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FloorPlanPinUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    floorPlanId?: StringFieldUpdateOperationsInput | string
+    x?: FloatFieldUpdateOperationsInput | number
+    y?: FloatFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    roomKey?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -99337,6 +102565,12 @@ export namespace Prisma {
     none?: SupportingDocumentFileWhereInput
   }
 
+  export type PropertyFloorPlanListRelationFilter = {
+    every?: PropertyFloorPlanWhereInput
+    some?: PropertyFloorPlanWhereInput
+    none?: PropertyFloorPlanWhereInput
+  }
+
   export type SubscriptionNullableScalarRelationFilter = {
     is?: SubscriptionWhereInput | null
     isNot?: SubscriptionWhereInput | null
@@ -99460,6 +102694,10 @@ export namespace Prisma {
   }
 
   export type SupportingDocumentFileOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PropertyFloorPlanOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -102020,6 +105258,184 @@ export namespace Prisma {
     _max?: NestedEnumServiceProviderCategoryFilter<$PrismaModel>
   }
 
+  export type EnumFloorPlanSourceFilter<$PrismaModel = never> = {
+    equals?: $Enums.FloorPlanSource | EnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    in?: $Enums.FloorPlanSource[] | ListEnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FloorPlanSource[] | ListEnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    not?: NestedEnumFloorPlanSourceFilter<$PrismaModel> | $Enums.FloorPlanSource
+  }
+
+  export type FloorPlanPinListRelationFilter = {
+    every?: FloorPlanPinWhereInput
+    some?: FloorPlanPinWhereInput
+    none?: FloorPlanPinWhereInput
+  }
+
+  export type FloorPlanPinOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PropertyFloorPlanCountOrderByAggregateInput = {
+    id?: SortOrder
+    clientId?: SortOrder
+    propertyId?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrder
+    mimeType?: SortOrder
+    byteSize?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    source?: SortOrder
+    areaSqm?: SortOrder
+    uploadedById?: SortOrder
+    submittedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PropertyFloorPlanAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+    byteSize?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    areaSqm?: SortOrder
+  }
+
+  export type PropertyFloorPlanMaxOrderByAggregateInput = {
+    id?: SortOrder
+    clientId?: SortOrder
+    propertyId?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrder
+    mimeType?: SortOrder
+    byteSize?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    source?: SortOrder
+    areaSqm?: SortOrder
+    uploadedById?: SortOrder
+    submittedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PropertyFloorPlanMinOrderByAggregateInput = {
+    id?: SortOrder
+    clientId?: SortOrder
+    propertyId?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrder
+    mimeType?: SortOrder
+    byteSize?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    source?: SortOrder
+    areaSqm?: SortOrder
+    uploadedById?: SortOrder
+    submittedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PropertyFloorPlanSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
+    byteSize?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    areaSqm?: SortOrder
+  }
+
+  export type EnumFloorPlanSourceWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FloorPlanSource | EnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    in?: $Enums.FloorPlanSource[] | ListEnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FloorPlanSource[] | ListEnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    not?: NestedEnumFloorPlanSourceWithAggregatesFilter<$PrismaModel> | $Enums.FloorPlanSource
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFloorPlanSourceFilter<$PrismaModel>
+    _max?: NestedEnumFloorPlanSourceFilter<$PrismaModel>
+  }
+
+  export type FloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type PropertyFloorPlanScalarRelationFilter = {
+    is?: PropertyFloorPlanWhereInput
+    isNot?: PropertyFloorPlanWhereInput
+  }
+
+  export type FloorPlanPinCountOrderByAggregateInput = {
+    id?: SortOrder
+    floorPlanId?: SortOrder
+    x?: SortOrder
+    y?: SortOrder
+    label?: SortOrder
+    roomKey?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FloorPlanPinAvgOrderByAggregateInput = {
+    x?: SortOrder
+    y?: SortOrder
+  }
+
+  export type FloorPlanPinMaxOrderByAggregateInput = {
+    id?: SortOrder
+    floorPlanId?: SortOrder
+    x?: SortOrder
+    y?: SortOrder
+    label?: SortOrder
+    roomKey?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FloorPlanPinMinOrderByAggregateInput = {
+    id?: SortOrder
+    floorPlanId?: SortOrder
+    x?: SortOrder
+    y?: SortOrder
+    label?: SortOrder
+    roomKey?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FloorPlanPinSumOrderByAggregateInput = {
+    x?: SortOrder
+    y?: SortOrder
+  }
+
+  export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
+  }
+
   export type EnumSupportingDocumentKindFilter<$PrismaModel = never> = {
     equals?: $Enums.SupportingDocumentKind | EnumSupportingDocumentKindFieldRefInput<$PrismaModel>
     in?: $Enums.SupportingDocumentKind[] | ListEnumSupportingDocumentKindFieldRefInput<$PrismaModel>
@@ -103677,17 +107093,6 @@ export namespace Prisma {
     not?: NestedEnumSanctionsSourceFilter<$PrismaModel> | $Enums.SanctionsSource
   }
 
-  export type FloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
   export type EnumScreeningDecisionNullableFilter<$PrismaModel = never> = {
     equals?: $Enums.ScreeningDecision | EnumScreeningDecisionFieldRefInput<$PrismaModel> | null
     in?: $Enums.ScreeningDecision[] | ListEnumScreeningDecisionFieldRefInput<$PrismaModel> | null
@@ -103756,22 +107161,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumSanctionsSourceFilter<$PrismaModel>
     _max?: NestedEnumSanctionsSourceFilter<$PrismaModel>
-  }
-
-  export type FloatWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedFloatFilter<$PrismaModel>
-    _min?: NestedFloatFilter<$PrismaModel>
-    _max?: NestedFloatFilter<$PrismaModel>
   }
 
   export type EnumScreeningDecisionNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -104126,6 +107515,13 @@ export namespace Prisma {
     connect?: SupportingDocumentFileWhereUniqueInput | SupportingDocumentFileWhereUniqueInput[]
   }
 
+  export type PropertyFloorPlanCreateNestedManyWithoutUploadedByInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutUploadedByInput, PropertyFloorPlanUncheckedCreateWithoutUploadedByInput> | PropertyFloorPlanCreateWithoutUploadedByInput[] | PropertyFloorPlanUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutUploadedByInput | PropertyFloorPlanCreateOrConnectWithoutUploadedByInput[]
+    createMany?: PropertyFloorPlanCreateManyUploadedByInputEnvelope
+    connect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+  }
+
   export type SubscriptionCreateNestedOneWithoutStakeholderInput = {
     create?: XOR<SubscriptionCreateWithoutStakeholderInput, SubscriptionUncheckedCreateWithoutStakeholderInput>
     connectOrCreate?: SubscriptionCreateOrConnectWithoutStakeholderInput
@@ -104387,6 +107783,13 @@ export namespace Prisma {
     connectOrCreate?: SupportingDocumentFileCreateOrConnectWithoutSubmittedByInput | SupportingDocumentFileCreateOrConnectWithoutSubmittedByInput[]
     createMany?: SupportingDocumentFileCreateManySubmittedByInputEnvelope
     connect?: SupportingDocumentFileWhereUniqueInput | SupportingDocumentFileWhereUniqueInput[]
+  }
+
+  export type PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutUploadedByInput, PropertyFloorPlanUncheckedCreateWithoutUploadedByInput> | PropertyFloorPlanCreateWithoutUploadedByInput[] | PropertyFloorPlanUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutUploadedByInput | PropertyFloorPlanCreateOrConnectWithoutUploadedByInput[]
+    createMany?: PropertyFloorPlanCreateManyUploadedByInputEnvelope
+    connect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
   }
 
   export type SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput = {
@@ -104898,6 +108301,20 @@ export namespace Prisma {
     update?: SupportingDocumentFileUpdateWithWhereUniqueWithoutSubmittedByInput | SupportingDocumentFileUpdateWithWhereUniqueWithoutSubmittedByInput[]
     updateMany?: SupportingDocumentFileUpdateManyWithWhereWithoutSubmittedByInput | SupportingDocumentFileUpdateManyWithWhereWithoutSubmittedByInput[]
     deleteMany?: SupportingDocumentFileScalarWhereInput | SupportingDocumentFileScalarWhereInput[]
+  }
+
+  export type PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutUploadedByInput, PropertyFloorPlanUncheckedCreateWithoutUploadedByInput> | PropertyFloorPlanCreateWithoutUploadedByInput[] | PropertyFloorPlanUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutUploadedByInput | PropertyFloorPlanCreateOrConnectWithoutUploadedByInput[]
+    upsert?: PropertyFloorPlanUpsertWithWhereUniqueWithoutUploadedByInput | PropertyFloorPlanUpsertWithWhereUniqueWithoutUploadedByInput[]
+    createMany?: PropertyFloorPlanCreateManyUploadedByInputEnvelope
+    set?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    disconnect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    delete?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    connect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    update?: PropertyFloorPlanUpdateWithWhereUniqueWithoutUploadedByInput | PropertyFloorPlanUpdateWithWhereUniqueWithoutUploadedByInput[]
+    updateMany?: PropertyFloorPlanUpdateManyWithWhereWithoutUploadedByInput | PropertyFloorPlanUpdateManyWithWhereWithoutUploadedByInput[]
+    deleteMany?: PropertyFloorPlanScalarWhereInput | PropertyFloorPlanScalarWhereInput[]
   }
 
   export type SubscriptionUpdateOneWithoutStakeholderNestedInput = {
@@ -105418,6 +108835,20 @@ export namespace Prisma {
     update?: SupportingDocumentFileUpdateWithWhereUniqueWithoutSubmittedByInput | SupportingDocumentFileUpdateWithWhereUniqueWithoutSubmittedByInput[]
     updateMany?: SupportingDocumentFileUpdateManyWithWhereWithoutSubmittedByInput | SupportingDocumentFileUpdateManyWithWhereWithoutSubmittedByInput[]
     deleteMany?: SupportingDocumentFileScalarWhereInput | SupportingDocumentFileScalarWhereInput[]
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutUploadedByInput, PropertyFloorPlanUncheckedCreateWithoutUploadedByInput> | PropertyFloorPlanCreateWithoutUploadedByInput[] | PropertyFloorPlanUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutUploadedByInput | PropertyFloorPlanCreateOrConnectWithoutUploadedByInput[]
+    upsert?: PropertyFloorPlanUpsertWithWhereUniqueWithoutUploadedByInput | PropertyFloorPlanUpsertWithWhereUniqueWithoutUploadedByInput[]
+    createMany?: PropertyFloorPlanCreateManyUploadedByInputEnvelope
+    set?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    disconnect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    delete?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    connect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    update?: PropertyFloorPlanUpdateWithWhereUniqueWithoutUploadedByInput | PropertyFloorPlanUpdateWithWhereUniqueWithoutUploadedByInput[]
+    updateMany?: PropertyFloorPlanUpdateManyWithWhereWithoutUploadedByInput | PropertyFloorPlanUpdateManyWithWhereWithoutUploadedByInput[]
+    deleteMany?: PropertyFloorPlanScalarWhereInput | PropertyFloorPlanScalarWhereInput[]
   }
 
   export type SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput = {
@@ -106328,6 +109759,13 @@ export namespace Prisma {
     connect?: PropertyAssetWhereUniqueInput | PropertyAssetWhereUniqueInput[]
   }
 
+  export type PropertyFloorPlanCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutPropertyInput, PropertyFloorPlanUncheckedCreateWithoutPropertyInput> | PropertyFloorPlanCreateWithoutPropertyInput[] | PropertyFloorPlanUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutPropertyInput | PropertyFloorPlanCreateOrConnectWithoutPropertyInput[]
+    createMany?: PropertyFloorPlanCreateManyPropertyInputEnvelope
+    connect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+  }
+
   export type PropertyEventCreateNestedManyWithoutPropertyInput = {
     create?: XOR<PropertyEventCreateWithoutPropertyInput, PropertyEventUncheckedCreateWithoutPropertyInput> | PropertyEventCreateWithoutPropertyInput[] | PropertyEventUncheckedCreateWithoutPropertyInput[]
     connectOrCreate?: PropertyEventCreateOrConnectWithoutPropertyInput | PropertyEventCreateOrConnectWithoutPropertyInput[]
@@ -106361,6 +109799,13 @@ export namespace Prisma {
     connectOrCreate?: PropertyAssetCreateOrConnectWithoutPropertyInput | PropertyAssetCreateOrConnectWithoutPropertyInput[]
     createMany?: PropertyAssetCreateManyPropertyInputEnvelope
     connect?: PropertyAssetWhereUniqueInput | PropertyAssetWhereUniqueInput[]
+  }
+
+  export type PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutPropertyInput, PropertyFloorPlanUncheckedCreateWithoutPropertyInput> | PropertyFloorPlanCreateWithoutPropertyInput[] | PropertyFloorPlanUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutPropertyInput | PropertyFloorPlanCreateOrConnectWithoutPropertyInput[]
+    createMany?: PropertyFloorPlanCreateManyPropertyInputEnvelope
+    connect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
   }
 
   export type PropertyEventUncheckedCreateNestedManyWithoutPropertyInput = {
@@ -106418,6 +109863,20 @@ export namespace Prisma {
     update?: PropertyAssetUpdateWithWhereUniqueWithoutPropertyInput | PropertyAssetUpdateWithWhereUniqueWithoutPropertyInput[]
     updateMany?: PropertyAssetUpdateManyWithWhereWithoutPropertyInput | PropertyAssetUpdateManyWithWhereWithoutPropertyInput[]
     deleteMany?: PropertyAssetScalarWhereInput | PropertyAssetScalarWhereInput[]
+  }
+
+  export type PropertyFloorPlanUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutPropertyInput, PropertyFloorPlanUncheckedCreateWithoutPropertyInput> | PropertyFloorPlanCreateWithoutPropertyInput[] | PropertyFloorPlanUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutPropertyInput | PropertyFloorPlanCreateOrConnectWithoutPropertyInput[]
+    upsert?: PropertyFloorPlanUpsertWithWhereUniqueWithoutPropertyInput | PropertyFloorPlanUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: PropertyFloorPlanCreateManyPropertyInputEnvelope
+    set?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    disconnect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    delete?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    connect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    update?: PropertyFloorPlanUpdateWithWhereUniqueWithoutPropertyInput | PropertyFloorPlanUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: PropertyFloorPlanUpdateManyWithWhereWithoutPropertyInput | PropertyFloorPlanUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: PropertyFloorPlanScalarWhereInput | PropertyFloorPlanScalarWhereInput[]
   }
 
   export type PropertyEventUpdateManyWithoutPropertyNestedInput = {
@@ -106488,6 +109947,20 @@ export namespace Prisma {
     update?: PropertyAssetUpdateWithWhereUniqueWithoutPropertyInput | PropertyAssetUpdateWithWhereUniqueWithoutPropertyInput[]
     updateMany?: PropertyAssetUpdateManyWithWhereWithoutPropertyInput | PropertyAssetUpdateManyWithWhereWithoutPropertyInput[]
     deleteMany?: PropertyAssetScalarWhereInput | PropertyAssetScalarWhereInput[]
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutPropertyInput, PropertyFloorPlanUncheckedCreateWithoutPropertyInput> | PropertyFloorPlanCreateWithoutPropertyInput[] | PropertyFloorPlanUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutPropertyInput | PropertyFloorPlanCreateOrConnectWithoutPropertyInput[]
+    upsert?: PropertyFloorPlanUpsertWithWhereUniqueWithoutPropertyInput | PropertyFloorPlanUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: PropertyFloorPlanCreateManyPropertyInputEnvelope
+    set?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    disconnect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    delete?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    connect?: PropertyFloorPlanWhereUniqueInput | PropertyFloorPlanWhereUniqueInput[]
+    update?: PropertyFloorPlanUpdateWithWhereUniqueWithoutPropertyInput | PropertyFloorPlanUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: PropertyFloorPlanUpdateManyWithWhereWithoutPropertyInput | PropertyFloorPlanUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: PropertyFloorPlanScalarWhereInput | PropertyFloorPlanScalarWhereInput[]
   }
 
   export type PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput = {
@@ -108892,6 +112365,102 @@ export namespace Prisma {
     deleteMany?: MaintenanceVisitScalarWhereInput | MaintenanceVisitScalarWhereInput[]
   }
 
+  export type PropertyCreateNestedOneWithoutFloorPlansInput = {
+    create?: XOR<PropertyCreateWithoutFloorPlansInput, PropertyUncheckedCreateWithoutFloorPlansInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutFloorPlansInput
+    connect?: PropertyWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutFloorPlansUploadedInput = {
+    create?: XOR<StakeholderCreateWithoutFloorPlansUploadedInput, StakeholderUncheckedCreateWithoutFloorPlansUploadedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutFloorPlansUploadedInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type FloorPlanPinCreateNestedManyWithoutFloorPlanInput = {
+    create?: XOR<FloorPlanPinCreateWithoutFloorPlanInput, FloorPlanPinUncheckedCreateWithoutFloorPlanInput> | FloorPlanPinCreateWithoutFloorPlanInput[] | FloorPlanPinUncheckedCreateWithoutFloorPlanInput[]
+    connectOrCreate?: FloorPlanPinCreateOrConnectWithoutFloorPlanInput | FloorPlanPinCreateOrConnectWithoutFloorPlanInput[]
+    createMany?: FloorPlanPinCreateManyFloorPlanInputEnvelope
+    connect?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+  }
+
+  export type FloorPlanPinUncheckedCreateNestedManyWithoutFloorPlanInput = {
+    create?: XOR<FloorPlanPinCreateWithoutFloorPlanInput, FloorPlanPinUncheckedCreateWithoutFloorPlanInput> | FloorPlanPinCreateWithoutFloorPlanInput[] | FloorPlanPinUncheckedCreateWithoutFloorPlanInput[]
+    connectOrCreate?: FloorPlanPinCreateOrConnectWithoutFloorPlanInput | FloorPlanPinCreateOrConnectWithoutFloorPlanInput[]
+    createMany?: FloorPlanPinCreateManyFloorPlanInputEnvelope
+    connect?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+  }
+
+  export type EnumFloorPlanSourceFieldUpdateOperationsInput = {
+    set?: $Enums.FloorPlanSource
+  }
+
+  export type PropertyUpdateOneRequiredWithoutFloorPlansNestedInput = {
+    create?: XOR<PropertyCreateWithoutFloorPlansInput, PropertyUncheckedCreateWithoutFloorPlansInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutFloorPlansInput
+    upsert?: PropertyUpsertWithoutFloorPlansInput
+    connect?: PropertyWhereUniqueInput
+    update?: XOR<XOR<PropertyUpdateToOneWithWhereWithoutFloorPlansInput, PropertyUpdateWithoutFloorPlansInput>, PropertyUncheckedUpdateWithoutFloorPlansInput>
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutFloorPlansUploadedNestedInput = {
+    create?: XOR<StakeholderCreateWithoutFloorPlansUploadedInput, StakeholderUncheckedCreateWithoutFloorPlansUploadedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutFloorPlansUploadedInput
+    upsert?: StakeholderUpsertWithoutFloorPlansUploadedInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutFloorPlansUploadedInput, StakeholderUpdateWithoutFloorPlansUploadedInput>, StakeholderUncheckedUpdateWithoutFloorPlansUploadedInput>
+  }
+
+  export type FloorPlanPinUpdateManyWithoutFloorPlanNestedInput = {
+    create?: XOR<FloorPlanPinCreateWithoutFloorPlanInput, FloorPlanPinUncheckedCreateWithoutFloorPlanInput> | FloorPlanPinCreateWithoutFloorPlanInput[] | FloorPlanPinUncheckedCreateWithoutFloorPlanInput[]
+    connectOrCreate?: FloorPlanPinCreateOrConnectWithoutFloorPlanInput | FloorPlanPinCreateOrConnectWithoutFloorPlanInput[]
+    upsert?: FloorPlanPinUpsertWithWhereUniqueWithoutFloorPlanInput | FloorPlanPinUpsertWithWhereUniqueWithoutFloorPlanInput[]
+    createMany?: FloorPlanPinCreateManyFloorPlanInputEnvelope
+    set?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+    disconnect?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+    delete?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+    connect?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+    update?: FloorPlanPinUpdateWithWhereUniqueWithoutFloorPlanInput | FloorPlanPinUpdateWithWhereUniqueWithoutFloorPlanInput[]
+    updateMany?: FloorPlanPinUpdateManyWithWhereWithoutFloorPlanInput | FloorPlanPinUpdateManyWithWhereWithoutFloorPlanInput[]
+    deleteMany?: FloorPlanPinScalarWhereInput | FloorPlanPinScalarWhereInput[]
+  }
+
+  export type FloorPlanPinUncheckedUpdateManyWithoutFloorPlanNestedInput = {
+    create?: XOR<FloorPlanPinCreateWithoutFloorPlanInput, FloorPlanPinUncheckedCreateWithoutFloorPlanInput> | FloorPlanPinCreateWithoutFloorPlanInput[] | FloorPlanPinUncheckedCreateWithoutFloorPlanInput[]
+    connectOrCreate?: FloorPlanPinCreateOrConnectWithoutFloorPlanInput | FloorPlanPinCreateOrConnectWithoutFloorPlanInput[]
+    upsert?: FloorPlanPinUpsertWithWhereUniqueWithoutFloorPlanInput | FloorPlanPinUpsertWithWhereUniqueWithoutFloorPlanInput[]
+    createMany?: FloorPlanPinCreateManyFloorPlanInputEnvelope
+    set?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+    disconnect?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+    delete?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+    connect?: FloorPlanPinWhereUniqueInput | FloorPlanPinWhereUniqueInput[]
+    update?: FloorPlanPinUpdateWithWhereUniqueWithoutFloorPlanInput | FloorPlanPinUpdateWithWhereUniqueWithoutFloorPlanInput[]
+    updateMany?: FloorPlanPinUpdateManyWithWhereWithoutFloorPlanInput | FloorPlanPinUpdateManyWithWhereWithoutFloorPlanInput[]
+    deleteMany?: FloorPlanPinScalarWhereInput | FloorPlanPinScalarWhereInput[]
+  }
+
+  export type PropertyFloorPlanCreateNestedOneWithoutPinsInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutPinsInput, PropertyFloorPlanUncheckedCreateWithoutPinsInput>
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutPinsInput
+    connect?: PropertyFloorPlanWhereUniqueInput
+  }
+
+  export type FloatFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type PropertyFloorPlanUpdateOneRequiredWithoutPinsNestedInput = {
+    create?: XOR<PropertyFloorPlanCreateWithoutPinsInput, PropertyFloorPlanUncheckedCreateWithoutPinsInput>
+    connectOrCreate?: PropertyFloorPlanCreateOrConnectWithoutPinsInput
+    upsert?: PropertyFloorPlanUpsertWithoutPinsInput
+    connect?: PropertyFloorPlanWhereUniqueInput
+    update?: XOR<XOR<PropertyFloorPlanUpdateToOneWithWhereWithoutPinsInput, PropertyFloorPlanUpdateWithoutPinsInput>, PropertyFloorPlanUncheckedUpdateWithoutPinsInput>
+  }
+
   export type TenancyCreateNestedOneWithoutSupportingDocumentRequestsInput = {
     create?: XOR<TenancyCreateWithoutSupportingDocumentRequestsInput, TenancyUncheckedCreateWithoutSupportingDocumentRequestsInput>
     connectOrCreate?: TenancyCreateOrConnectWithoutSupportingDocumentRequestsInput
@@ -110471,14 +114040,6 @@ export namespace Prisma {
     set?: $Enums.SanctionsSource
   }
 
-  export type FloatFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
   export type NullableEnumScreeningDecisionFieldUpdateOperationsInput = {
     set?: $Enums.ScreeningDecision | null
   }
@@ -111312,6 +114873,39 @@ export namespace Prisma {
     _max?: NestedEnumServiceProviderCategoryFilter<$PrismaModel>
   }
 
+  export type NestedEnumFloorPlanSourceFilter<$PrismaModel = never> = {
+    equals?: $Enums.FloorPlanSource | EnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    in?: $Enums.FloorPlanSource[] | ListEnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FloorPlanSource[] | ListEnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    not?: NestedEnumFloorPlanSourceFilter<$PrismaModel> | $Enums.FloorPlanSource
+  }
+
+  export type NestedEnumFloorPlanSourceWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FloorPlanSource | EnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    in?: $Enums.FloorPlanSource[] | ListEnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FloorPlanSource[] | ListEnumFloorPlanSourceFieldRefInput<$PrismaModel>
+    not?: NestedEnumFloorPlanSourceWithAggregatesFilter<$PrismaModel> | $Enums.FloorPlanSource
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFloorPlanSourceFilter<$PrismaModel>
+    _max?: NestedEnumFloorPlanSourceFilter<$PrismaModel>
+  }
+
+  export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
+  }
+
   export type NestedEnumSupportingDocumentKindFilter<$PrismaModel = never> = {
     equals?: $Enums.SupportingDocumentKind | EnumSupportingDocumentKindFieldRefInput<$PrismaModel>
     in?: $Enums.SupportingDocumentKind[] | ListEnumSupportingDocumentKindFieldRefInput<$PrismaModel>
@@ -111657,22 +115251,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumSanctionsSourceFilter<$PrismaModel>
     _max?: NestedEnumSanctionsSourceFilter<$PrismaModel>
-  }
-
-  export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedFloatFilter<$PrismaModel>
-    _min?: NestedFloatFilter<$PrismaModel>
-    _max?: NestedFloatFilter<$PrismaModel>
   }
 
   export type NestedEnumScreeningDecisionNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -113085,6 +116663,56 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PropertyFloorPlanCreateWithoutUploadedByInput = {
+    id?: string
+    clientId?: string | null
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutFloorPlansInput
+    pins?: FloorPlanPinCreateNestedManyWithoutFloorPlanInput
+  }
+
+  export type PropertyFloorPlanUncheckedCreateWithoutUploadedByInput = {
+    id?: string
+    clientId?: string | null
+    propertyId: string
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    pins?: FloorPlanPinUncheckedCreateNestedManyWithoutFloorPlanInput
+  }
+
+  export type PropertyFloorPlanCreateOrConnectWithoutUploadedByInput = {
+    where: PropertyFloorPlanWhereUniqueInput
+    create: XOR<PropertyFloorPlanCreateWithoutUploadedByInput, PropertyFloorPlanUncheckedCreateWithoutUploadedByInput>
+  }
+
+  export type PropertyFloorPlanCreateManyUploadedByInputEnvelope = {
+    data: PropertyFloorPlanCreateManyUploadedByInput | PropertyFloorPlanCreateManyUploadedByInput[]
+    skipDuplicates?: boolean
+  }
+
   export type SubscriptionCreateWithoutStakeholderInput = {
     id?: string
     plan: $Enums.Plan
@@ -114306,6 +117934,45 @@ export namespace Prisma {
     submittedAt?: DateTimeNullableFilter<"SupportingDocumentFile"> | Date | string | null
   }
 
+  export type PropertyFloorPlanUpsertWithWhereUniqueWithoutUploadedByInput = {
+    where: PropertyFloorPlanWhereUniqueInput
+    update: XOR<PropertyFloorPlanUpdateWithoutUploadedByInput, PropertyFloorPlanUncheckedUpdateWithoutUploadedByInput>
+    create: XOR<PropertyFloorPlanCreateWithoutUploadedByInput, PropertyFloorPlanUncheckedCreateWithoutUploadedByInput>
+  }
+
+  export type PropertyFloorPlanUpdateWithWhereUniqueWithoutUploadedByInput = {
+    where: PropertyFloorPlanWhereUniqueInput
+    data: XOR<PropertyFloorPlanUpdateWithoutUploadedByInput, PropertyFloorPlanUncheckedUpdateWithoutUploadedByInput>
+  }
+
+  export type PropertyFloorPlanUpdateManyWithWhereWithoutUploadedByInput = {
+    where: PropertyFloorPlanScalarWhereInput
+    data: XOR<PropertyFloorPlanUpdateManyMutationInput, PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByInput>
+  }
+
+  export type PropertyFloorPlanScalarWhereInput = {
+    AND?: PropertyFloorPlanScalarWhereInput | PropertyFloorPlanScalarWhereInput[]
+    OR?: PropertyFloorPlanScalarWhereInput[]
+    NOT?: PropertyFloorPlanScalarWhereInput | PropertyFloorPlanScalarWhereInput[]
+    id?: StringFilter<"PropertyFloorPlan"> | string
+    clientId?: StringNullableFilter<"PropertyFloorPlan"> | string | null
+    propertyId?: StringFilter<"PropertyFloorPlan"> | string
+    label?: StringFilter<"PropertyFloorPlan"> | string
+    sortOrder?: IntFilter<"PropertyFloorPlan"> | number
+    storagePath?: StringFilter<"PropertyFloorPlan"> | string
+    posterPath?: StringNullableFilter<"PropertyFloorPlan"> | string | null
+    mimeType?: StringFilter<"PropertyFloorPlan"> | string
+    byteSize?: IntFilter<"PropertyFloorPlan"> | number
+    width?: IntNullableFilter<"PropertyFloorPlan"> | number | null
+    height?: IntNullableFilter<"PropertyFloorPlan"> | number | null
+    source?: EnumFloorPlanSourceFilter<"PropertyFloorPlan"> | $Enums.FloorPlanSource
+    areaSqm?: FloatNullableFilter<"PropertyFloorPlan"> | number | null
+    uploadedById?: StringFilter<"PropertyFloorPlan"> | string
+    submittedAt?: DateTimeNullableFilter<"PropertyFloorPlan"> | Date | string | null
+    createdAt?: DateTimeFilter<"PropertyFloorPlan"> | Date | string
+    updatedAt?: DateTimeFilter<"PropertyFloorPlan"> | Date | string
+  }
+
   export type SubscriptionUpsertWithoutStakeholderInput = {
     update: XOR<SubscriptionUpdateWithoutStakeholderInput, SubscriptionUncheckedUpdateWithoutStakeholderInput>
     create: XOR<SubscriptionCreateWithoutStakeholderInput, SubscriptionUncheckedCreateWithoutStakeholderInput>
@@ -114542,6 +118209,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -114594,6 +118262,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -114662,6 +118331,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -114714,6 +118384,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -114766,6 +118437,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -114818,6 +118490,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -115605,6 +119278,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -115657,6 +119331,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -115810,6 +119485,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -115862,6 +119538,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -116051,6 +119728,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -116103,6 +119781,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -116160,6 +119839,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -116212,6 +119892,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -116426,6 +120107,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -116478,6 +120160,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -116541,6 +120224,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -116593,6 +120277,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -116739,6 +120424,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -116791,6 +120477,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -116901,6 +120588,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -116953,6 +120641,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -117176,6 +120865,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -117228,6 +120918,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -117346,6 +121037,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -117398,6 +121090,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -117624,6 +121317,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -117676,6 +121370,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -117744,6 +121439,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -117796,6 +121492,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -117909,6 +121606,56 @@ export namespace Prisma {
 
   export type PropertyAssetCreateManyPropertyInputEnvelope = {
     data: PropertyAssetCreateManyPropertyInput | PropertyAssetCreateManyPropertyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PropertyFloorPlanCreateWithoutPropertyInput = {
+    id?: string
+    clientId?: string | null
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    uploadedBy: StakeholderCreateNestedOneWithoutFloorPlansUploadedInput
+    pins?: FloorPlanPinCreateNestedManyWithoutFloorPlanInput
+  }
+
+  export type PropertyFloorPlanUncheckedCreateWithoutPropertyInput = {
+    id?: string
+    clientId?: string | null
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    uploadedById: string
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    pins?: FloorPlanPinUncheckedCreateNestedManyWithoutFloorPlanInput
+  }
+
+  export type PropertyFloorPlanCreateOrConnectWithoutPropertyInput = {
+    where: PropertyFloorPlanWhereUniqueInput
+    create: XOR<PropertyFloorPlanCreateWithoutPropertyInput, PropertyFloorPlanUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type PropertyFloorPlanCreateManyPropertyInputEnvelope = {
+    data: PropertyFloorPlanCreateManyPropertyInput | PropertyFloorPlanCreateManyPropertyInput[]
     skipDuplicates?: boolean
   }
 
@@ -118093,6 +121840,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"PropertyAsset"> | Date | string
   }
 
+  export type PropertyFloorPlanUpsertWithWhereUniqueWithoutPropertyInput = {
+    where: PropertyFloorPlanWhereUniqueInput
+    update: XOR<PropertyFloorPlanUpdateWithoutPropertyInput, PropertyFloorPlanUncheckedUpdateWithoutPropertyInput>
+    create: XOR<PropertyFloorPlanCreateWithoutPropertyInput, PropertyFloorPlanUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type PropertyFloorPlanUpdateWithWhereUniqueWithoutPropertyInput = {
+    where: PropertyFloorPlanWhereUniqueInput
+    data: XOR<PropertyFloorPlanUpdateWithoutPropertyInput, PropertyFloorPlanUncheckedUpdateWithoutPropertyInput>
+  }
+
+  export type PropertyFloorPlanUpdateManyWithWhereWithoutPropertyInput = {
+    where: PropertyFloorPlanScalarWhereInput
+    data: XOR<PropertyFloorPlanUpdateManyMutationInput, PropertyFloorPlanUncheckedUpdateManyWithoutPropertyInput>
+  }
+
   export type PropertyEventUpsertWithWhereUniqueWithoutPropertyInput = {
     where: PropertyEventWhereUniqueInput
     update: XOR<PropertyEventUpdateWithoutPropertyInput, PropertyEventUncheckedUpdateWithoutPropertyInput>
@@ -118193,6 +121956,7 @@ export namespace Prisma {
     trashedById?: string | null
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
   }
@@ -118212,6 +121976,7 @@ export namespace Prisma {
     trashedById?: string | null
     tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
   }
@@ -118282,6 +122047,7 @@ export namespace Prisma {
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
   }
@@ -118301,6 +122067,7 @@ export namespace Prisma {
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
   }
@@ -118361,6 +122128,7 @@ export namespace Prisma {
     trashedById?: string | null
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
   }
@@ -118380,6 +122148,7 @@ export namespace Prisma {
     trashedById?: string | null
     tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
   }
@@ -118455,6 +122224,7 @@ export namespace Prisma {
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
   }
@@ -118474,6 +122244,7 @@ export namespace Prisma {
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
   }
@@ -118508,6 +122279,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
@@ -118527,6 +122299,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
@@ -118581,6 +122354,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -118633,6 +122407,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -118690,6 +122465,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -118742,6 +122518,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -118799,6 +122576,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -118851,6 +122629,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -119356,6 +123135,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
@@ -119375,6 +123155,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
@@ -119435,6 +123216,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -119487,6 +123269,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -119550,6 +123333,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -119602,6 +123386,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -119665,6 +123450,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -119717,6 +123503,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -120109,6 +123896,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -120161,6 +123949,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -120218,6 +124007,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -120270,6 +124060,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -120409,6 +124200,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -120461,6 +124253,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -120524,6 +124317,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -120576,6 +124370,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -120693,6 +124488,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -120745,6 +124541,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -120802,6 +124599,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -120854,6 +124652,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -121564,6 +125363,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -121616,6 +125416,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -121679,6 +125480,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -121731,6 +125533,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -122297,6 +126100,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -122349,6 +126153,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -122504,6 +126309,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -122556,6 +126362,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -123727,6 +127534,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
@@ -123746,6 +127554,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
@@ -123945,6 +127754,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
@@ -123964,6 +127774,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
@@ -124180,6 +127991,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -124232,6 +128044,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -124776,6 +128589,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -124828,6 +128642,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -125192,6 +129007,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -125244,6 +129060,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -125377,6 +129194,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -125429,6 +129247,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -125869,6 +129688,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -125921,6 +129741,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -126091,6 +129912,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -126143,6 +129965,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -126226,6 +130049,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -126278,6 +130102,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -126383,6 +130208,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -126435,6 +130261,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -126546,6 +130373,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -126598,6 +130426,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -126655,6 +130484,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -126707,6 +130537,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -126840,6 +130671,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -126892,6 +130724,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -126955,6 +130788,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -127007,6 +130841,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -127065,6 +130900,486 @@ export namespace Prisma {
   export type MaintenanceVisitUpdateManyWithWhereWithoutProviderInput = {
     where: MaintenanceVisitScalarWhereInput
     data: XOR<MaintenanceVisitUpdateManyMutationInput, MaintenanceVisitUncheckedUpdateManyWithoutProviderInput>
+  }
+
+  export type PropertyCreateWithoutFloorPlansInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    tenancies?: TenancyCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventCreateNestedManyWithoutPropertyInput
+    bin?: BinItemCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+  }
+
+  export type PropertyUncheckedCreateWithoutFloorPlansInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
+    bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+  }
+
+  export type PropertyCreateOrConnectWithoutFloorPlansInput = {
+    where: PropertyWhereUniqueInput
+    create: XOR<PropertyCreateWithoutFloorPlansInput, PropertyUncheckedCreateWithoutFloorPlansInput>
+  }
+
+  export type StakeholderCreateWithoutFloorPlansUploadedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutFloorPlansUploadedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutFloorPlansUploadedInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutFloorPlansUploadedInput, StakeholderUncheckedCreateWithoutFloorPlansUploadedInput>
+  }
+
+  export type FloorPlanPinCreateWithoutFloorPlanInput = {
+    id?: string
+    x: number
+    y: number
+    label: string
+    roomKey: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FloorPlanPinUncheckedCreateWithoutFloorPlanInput = {
+    id?: string
+    x: number
+    y: number
+    label: string
+    roomKey: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FloorPlanPinCreateOrConnectWithoutFloorPlanInput = {
+    where: FloorPlanPinWhereUniqueInput
+    create: XOR<FloorPlanPinCreateWithoutFloorPlanInput, FloorPlanPinUncheckedCreateWithoutFloorPlanInput>
+  }
+
+  export type FloorPlanPinCreateManyFloorPlanInputEnvelope = {
+    data: FloorPlanPinCreateManyFloorPlanInput | FloorPlanPinCreateManyFloorPlanInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PropertyUpsertWithoutFloorPlansInput = {
+    update: XOR<PropertyUpdateWithoutFloorPlansInput, PropertyUncheckedUpdateWithoutFloorPlansInput>
+    create: XOR<PropertyCreateWithoutFloorPlansInput, PropertyUncheckedCreateWithoutFloorPlansInput>
+    where?: PropertyWhereInput
+  }
+
+  export type PropertyUpdateToOneWithWhereWithoutFloorPlansInput = {
+    where?: PropertyWhereInput
+    data: XOR<PropertyUpdateWithoutFloorPlansInput, PropertyUncheckedUpdateWithoutFloorPlansInput>
+  }
+
+  export type PropertyUpdateWithoutFloorPlansInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+  }
+
+  export type PropertyUncheckedUpdateWithoutFloorPlansInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+  }
+
+  export type StakeholderUpsertWithoutFloorPlansUploadedInput = {
+    update: XOR<StakeholderUpdateWithoutFloorPlansUploadedInput, StakeholderUncheckedUpdateWithoutFloorPlansUploadedInput>
+    create: XOR<StakeholderCreateWithoutFloorPlansUploadedInput, StakeholderUncheckedCreateWithoutFloorPlansUploadedInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutFloorPlansUploadedInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutFloorPlansUploadedInput, StakeholderUncheckedUpdateWithoutFloorPlansUploadedInput>
+  }
+
+  export type StakeholderUpdateWithoutFloorPlansUploadedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutFloorPlansUploadedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+  }
+
+  export type FloorPlanPinUpsertWithWhereUniqueWithoutFloorPlanInput = {
+    where: FloorPlanPinWhereUniqueInput
+    update: XOR<FloorPlanPinUpdateWithoutFloorPlanInput, FloorPlanPinUncheckedUpdateWithoutFloorPlanInput>
+    create: XOR<FloorPlanPinCreateWithoutFloorPlanInput, FloorPlanPinUncheckedCreateWithoutFloorPlanInput>
+  }
+
+  export type FloorPlanPinUpdateWithWhereUniqueWithoutFloorPlanInput = {
+    where: FloorPlanPinWhereUniqueInput
+    data: XOR<FloorPlanPinUpdateWithoutFloorPlanInput, FloorPlanPinUncheckedUpdateWithoutFloorPlanInput>
+  }
+
+  export type FloorPlanPinUpdateManyWithWhereWithoutFloorPlanInput = {
+    where: FloorPlanPinScalarWhereInput
+    data: XOR<FloorPlanPinUpdateManyMutationInput, FloorPlanPinUncheckedUpdateManyWithoutFloorPlanInput>
+  }
+
+  export type FloorPlanPinScalarWhereInput = {
+    AND?: FloorPlanPinScalarWhereInput | FloorPlanPinScalarWhereInput[]
+    OR?: FloorPlanPinScalarWhereInput[]
+    NOT?: FloorPlanPinScalarWhereInput | FloorPlanPinScalarWhereInput[]
+    id?: StringFilter<"FloorPlanPin"> | string
+    floorPlanId?: StringFilter<"FloorPlanPin"> | string
+    x?: FloatFilter<"FloorPlanPin"> | number
+    y?: FloatFilter<"FloorPlanPin"> | number
+    label?: StringFilter<"FloorPlanPin"> | string
+    roomKey?: StringFilter<"FloorPlanPin"> | string
+    createdAt?: DateTimeFilter<"FloorPlanPin"> | Date | string
+    updatedAt?: DateTimeFilter<"FloorPlanPin"> | Date | string
+  }
+
+  export type PropertyFloorPlanCreateWithoutPinsInput = {
+    id?: string
+    clientId?: string | null
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutFloorPlansInput
+    uploadedBy: StakeholderCreateNestedOneWithoutFloorPlansUploadedInput
+  }
+
+  export type PropertyFloorPlanUncheckedCreateWithoutPinsInput = {
+    id?: string
+    clientId?: string | null
+    propertyId: string
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    uploadedById: string
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PropertyFloorPlanCreateOrConnectWithoutPinsInput = {
+    where: PropertyFloorPlanWhereUniqueInput
+    create: XOR<PropertyFloorPlanCreateWithoutPinsInput, PropertyFloorPlanUncheckedCreateWithoutPinsInput>
+  }
+
+  export type PropertyFloorPlanUpsertWithoutPinsInput = {
+    update: XOR<PropertyFloorPlanUpdateWithoutPinsInput, PropertyFloorPlanUncheckedUpdateWithoutPinsInput>
+    create: XOR<PropertyFloorPlanCreateWithoutPinsInput, PropertyFloorPlanUncheckedCreateWithoutPinsInput>
+    where?: PropertyFloorPlanWhereInput
+  }
+
+  export type PropertyFloorPlanUpdateToOneWithWhereWithoutPinsInput = {
+    where?: PropertyFloorPlanWhereInput
+    data: XOR<PropertyFloorPlanUpdateWithoutPinsInput, PropertyFloorPlanUncheckedUpdateWithoutPinsInput>
+  }
+
+  export type PropertyFloorPlanUpdateWithoutPinsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutFloorPlansNestedInput
+    uploadedBy?: StakeholderUpdateOneRequiredWithoutFloorPlansUploadedNestedInput
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateWithoutPinsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TenancyCreateWithoutSupportingDocumentRequestsInput = {
@@ -127176,6 +131491,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -127228,6 +131544,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -127401,6 +131718,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -127453,6 +131771,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -127546,6 +131865,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -127598,6 +131918,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -127697,6 +132018,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -127749,6 +132071,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -127801,6 +132124,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -127853,6 +132177,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -127953,6 +132278,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -128005,6 +132331,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -128088,6 +132415,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -128140,6 +132468,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -128338,6 +132667,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -128390,6 +132720,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -129424,6 +133755,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -129476,6 +133808,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -129712,6 +134045,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -129764,6 +134098,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -130108,6 +134443,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -130160,6 +134496,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -130315,6 +134652,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -130367,6 +134705,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -130500,6 +134839,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -130552,6 +134892,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -130707,6 +135048,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -130759,6 +135101,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -131108,6 +135451,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -131160,6 +135504,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -131217,6 +135562,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -131269,6 +135615,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -131459,6 +135806,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -131511,6 +135859,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -131666,6 +136015,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -131718,6 +136068,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -131781,6 +136132,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -131833,6 +136185,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -131993,6 +136346,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -132045,6 +136399,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -132600,6 +136955,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -132652,6 +137008,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -132775,6 +137132,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -132827,6 +137185,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -132879,6 +137238,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -132931,6 +137291,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -133023,6 +137384,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -133075,6 +137437,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -133222,6 +137585,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -133274,6 +137638,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -133342,6 +137707,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -133394,6 +137760,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -133446,6 +137813,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -133498,6 +137866,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -133566,6 +137935,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -133618,6 +137988,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -133863,6 +138234,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -133915,6 +138287,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -134014,6 +138387,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -134066,6 +138440,7 @@ export namespace Prisma {
     findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -134119,6 +138494,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -134171,6 +138547,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -134228,6 +138605,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
@@ -134280,6 +138658,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
     subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
@@ -134307,6 +138686,7 @@ export namespace Prisma {
     trashedById?: string | null
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
   }
@@ -134326,6 +138706,7 @@ export namespace Prisma {
     trashedById?: string | null
     tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
   }
@@ -134649,6 +139030,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -134701,6 +139083,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -134764,6 +139147,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -134816,6 +139200,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -134849,6 +139234,7 @@ export namespace Prisma {
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
   }
@@ -134868,6 +139254,7 @@ export namespace Prisma {
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
   }
@@ -136355,6 +140742,25 @@ export namespace Prisma {
     byteSize: number
     createdAt?: Date | string
     submittedAt?: Date | string | null
+  }
+
+  export type PropertyFloorPlanCreateManyUploadedByInput = {
+    id?: string
+    clientId?: string | null
+    propertyId: string
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type SubscriptionCreateManyManagedByInput = {
@@ -137864,6 +142270,65 @@ export namespace Prisma {
     submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type PropertyFloorPlanUpdateWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutFloorPlansNestedInput
+    pins?: FloorPlanPinUpdateManyWithoutFloorPlanNestedInput
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pins?: FloorPlanPinUncheckedUpdateManyWithoutFloorPlanNestedInput
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type SubscriptionUpdateWithoutManagedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
@@ -138144,6 +142609,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
@@ -138196,6 +142662,7 @@ export namespace Prisma {
     assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
     subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -138874,6 +143341,25 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type PropertyFloorPlanCreateManyPropertyInput = {
+    id?: string
+    clientId?: string | null
+    label: string
+    sortOrder?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    byteSize: number
+    width?: number | null
+    height?: number | null
+    source?: $Enums.FloorPlanSource
+    areaSqm?: number | null
+    uploadedById: string
+    submittedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type PropertyEventCreateManyPropertyInput = {
     id?: string
     tenancyId?: string | null
@@ -139038,6 +143524,65 @@ export namespace Prisma {
     roomLabel?: NullableStringFieldUpdateOperationsInput | string | null
     identifier?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PropertyFloorPlanUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    uploadedBy?: StakeholderUpdateOneRequiredWithoutFloorPlansUploadedNestedInput
+    pins?: FloorPlanPinUpdateManyWithoutFloorPlanNestedInput
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pins?: FloorPlanPinUncheckedUpdateManyWithoutFloorPlanNestedInput
+  }
+
+  export type PropertyFloorPlanUncheckedUpdateManyWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: EnumFloorPlanSourceFieldUpdateOperationsInput | $Enums.FloorPlanSource
+    areaSqm?: NullableFloatFieldUpdateOperationsInput | number | null
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -141320,6 +145865,46 @@ export namespace Prisma {
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FloorPlanPinCreateManyFloorPlanInput = {
+    id?: string
+    x: number
+    y: number
+    label: string
+    roomKey: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FloorPlanPinUpdateWithoutFloorPlanInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    x?: FloatFieldUpdateOperationsInput | number
+    y?: FloatFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    roomKey?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FloorPlanPinUncheckedUpdateWithoutFloorPlanInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    x?: FloatFieldUpdateOperationsInput | number
+    y?: FloatFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    roomKey?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FloorPlanPinUncheckedUpdateManyWithoutFloorPlanInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    x?: FloatFieldUpdateOperationsInput | number
+    y?: FloatFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    roomKey?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

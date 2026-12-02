@@ -28,6 +28,8 @@ import { tenancyAccess } from '@/lib/tenancy-access'
 import { TenancyAccessPanel } from '@/components/tenancy-access-panel'
 import { TenancyAssignmentPanel } from '@/components/tenancy-assignment-panel'
 import { agencyList } from '@/lib/agency'
+import { listPropertyFloorPlans } from '@/lib/floor-plans'
+import { priorConditionReportSummary } from '@/lib/supporting-documents'
 import { formatDate, messages, type Locale, type Messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 
@@ -78,8 +80,17 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
   if (!inspection) notFound()
 
   const { tenancy, status, kind } = inspection
-  const access = await tenancyAccess(tenancy.id, agent.id)
-  const { agencies } = await agencyList(agent.id)
+  const [access, { agencies }, floorPlanData, priorReport] = await Promise.all([
+    tenancyAccess(tenancy.id, agent.id),
+    agencyList(agent.id),
+    tenancy.property.trashedAt
+      ? { floorPlans: [], canEdit: false }
+      : listPropertyFloorPlans(tenancy.propertyId, agent.id).catch(() => ({ floorPlans: [], canEdit: false })),
+    priorConditionReportSummary(tenancy.id, agent.id),
+  ])
+  const flaggedRoomNames = inspection.findings
+    .map((finding) => finding.item?.room.name ?? finding.baselineItem?.room.name ?? null)
+    .filter((name): name is string => Boolean(name))
   const published = inspection.assessments[0]
   const snapshot = published && assessmentSnapshotSchema.parse(published.snapshot)
   const deposit = snapshot && depositStatement(snapshot)
@@ -262,6 +273,20 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
         </Link>
       )}
 
+      {kind === 'CHECK_OUT' && !inspection.baseline && priorReport && (
+        <Link href={`/tenancies/${tenancy.id}/documents#prior-condition-report`} className="nav-row">
+          <span>
+            <span className="block text-sm font-medium">
+              {priorReport.files.length > 0 ? w.openPriorConditionReport : w.attachPriorConditionReport}
+            </span>
+            <span className="mt-1 block text-xs font-normal text-gray-500">
+              {priorReport.files[0]?.fileName ?? w.priorConditionReportBody}
+            </span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
+
       {nextStep && (
         <div className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3">
           <p className="text-sm font-medium text-gray-900">{nextStep.title}</p>
@@ -278,7 +303,14 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
 
       {isCapturePhase && (
         <>
-          <RoomCapture inspectionId={id} rooms={rooms} />
+          <RoomCapture
+            inspectionId={id}
+            rooms={rooms}
+            propertyId={tenancy.propertyId}
+            floorPlans={floorPlanData.floorPlans}
+            canEditFloorPlans={floorPlanData.canEdit}
+            flaggedRoomNames={flaggedRoomNames}
+          />
           {allReviewed && <CompleteReviewButton inspectionId={id} roomCount={rooms.length} checkOut={kind === 'CHECK_OUT'} round={inspection.signingRound} />}
         </>
       )}
