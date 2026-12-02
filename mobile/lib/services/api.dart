@@ -2024,6 +2024,22 @@ class Api {
     return PropertyListingWorkspace.fromJson(response.data!);
   });
 
+  /// Generates a listing headline, description, and nearby MRT/schools/amenities for a property.
+  Future<({String headline, String description})> generateListingCopy(
+    String propertyId,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/listing/generate',
+      data: body,
+    );
+    final data = response.data!;
+    return (
+      headline: data['headline'] as String? ?? '',
+      description: data['description'] as String? ?? '',
+    );
+  });
+
   /// Recalls an unsigned check-in or check-out, or reopens a 0-signature finished check-out.
   Future<void> recallOrReopenInspection(
     String inspectionId, {
