@@ -5,19 +5,19 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
-## Darkroom UX overhaul, WhatsApp share, clean export & room confidence guard · 2 December 2026
+## Darkroom UX overhaul, WhatsApp share, clean export & room confidence guard · 2 December 2026 (ROLLED BACK)
 
-Shipped the Marketing Darkroom UX upgrade (`765f060`) together with confidence-based Bedroom/Living room detection and pre-stage mismatch checks (`29369a0`). Fixed 4:3 portrait cropping across `BeforeAfterComparisonViewer`, Full zoomable view, and watermark previews using real clamped photo dimensions (`aspectRatioForAsset`) and `BoxFit.contain`. Prevented duplicate HDR runs (jumping directly to the existing HDR look) and added `Created` badges plus `Regenerate style` CTAs in the **Stage AI** drawer. Added Previous/Next shot navigation, a `Split | Full` compare toggle, press-and-hold Original peek (`Original (holding)`), 2-at-a-time upload progress (`Uploading X of Y...`), WhatsApp/native **Share** via `share_plus`, an `Include agency watermark` toggle (always keeping the CEA `Virtually staged` badge on staged shots), and gallery **Save all** batch export (`Saving X/Y...`). On `Auto` uploads and pre-staging (`POST /api/v1/properties/[id]/marketing/[assetId]/detect-room`), Gemini now scores architectural cues into high/low confidence JSON, labels uncertain bare rooms `Room` with a 1-tap `Confirm room:` strip (`Bedroom`, `Living room`, `Study`, `Other`), and warns in **Stage AI** when a photo's label mismatches high-confidence bedroom/living evidence with a 1-tap `Switch to <Room>` fix. Also ensures `PATCH /api/v1/properties/[id]/marketing/[assetId]` syncs room labels across derived looks and maps HTTP 402/429 gracefully. Note: production `GEMINI_API_KEY` hit HTTP `402` (`RESOURCE_EXHAUSTED`, prepayment credits depleted) during live Gemini smoke testing and awaits billing top-up in AI Studio.
+Vercel Production (`29369a0`, `dpl_DTfp45K8RyYGiMJd3qwEs8YHq5Jz`, `sin1`) remains live for server/web changes (note: production `GEMINI_API_KEY` hit HTTP `402` prepayment credits depleted in AI Studio).
 
-Vercel Production (`29369a0`, `dpl_DTfp45K8RyYGiMJd3qwEs8YHq5Jz`, `sin1`) went live (`POST /detect-room` `401`) before cutting the stable phone patches.
+The initial phone patches (`Android 31 #26` `867824` `d354a37`, `iPhone 31 #27` `867855` `7a2862e`, `iPhone 26 #28` `867899` `3c413bd`) were built from clean `/tmp` worktrees without `-- --dart-define-from-file=env.json`, causing an immediate config-missing crash screen (`Built without SUPABASE_URL, SUPABASE_ANON_KEY and API_BASE`). All three patches were **rolled back immediately** (`is_rolled_back: true`), reverting active STABLE patches to the previous working build:
 
-| Distribution | Release | Stable patch | Shorebird ID | Source |
-| --- | --- | --- | --- | --- |
-| Google Play build 31 | 1.0.1+31 | 26 | 867824 | `d354a37` |
-| iPhone build 31 | 1.0.1+31 | 27 | 867855 | `7a2862e` |
-| Public App Store iPhone build 26 | 1.0.0+26 | 28 | 867899 | `3c413bd` |
+| Distribution | Release | Rolled back patch | Restored active STABLE patch |
+| --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | #26 (`867824`, rolled back) | #24 (`867409`, `062618a`) |
+| iPhone build 31 | 1.0.1+31 | #27 (`867855`, rolled back) | #25 (`867425`, `7b69ef0`) |
+| Public App Store iPhone build 26 | 1.0.0+26 | #28 (`867899`, rolled back) | #27 (`867426`, `eaab2d0`) |
 
-Verification passed ESLint (0 warnings), 51/51 Vitest files (358 tests), `flutter analyze` (0 issues on `main` and all 3 release branches), 669/669 full Flutter tests (`15/15` in `marketing_studio_test.dart`), zero new Material icons vs build 31 (`d1b52d6`), and zero em dashes. Physical handset verification and AI Studio credit top-up remain pending.
+Re-cutting the fixed mobile patches is held pending `env.json` build guardrails and silent OTA update UX changes.
 
 ## Auto room detection, Luxury clearance lock & darkroom loading fix · 2 December 2026
 
