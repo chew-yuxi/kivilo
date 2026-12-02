@@ -1,6 +1,7 @@
 import '../l10n/l10n.dart';
 import 'dart:async';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -52,6 +53,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
   bool _loading = true;
   bool _busy = false;
   bool _showPreviousAgreements = false;
+  bool _showPreviousPriorReports = false;
   bool _showOtherDocuments = false;
   bool _focusedInitialRequest = false;
   final _initialRequestKey = GlobalKey();
@@ -101,7 +103,9 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
       );
       final pending = await _photos.pending([
         agreementQueueTarget,
+        priorConditionReportQueueTarget,
         ?data.agreement.requestId,
+        ?data.priorConditionReport.requestId,
         ...data.requests.map((request) => request.id),
       ]);
       if (_api.currentOwnerId != _ownerId) {
@@ -272,7 +276,9 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
         if (data != null) {
           final pending = await _photos.pending([
             agreementQueueTarget,
+            priorConditionReportQueueTarget,
             ?data.agreement.requestId,
+            ?data.priorConditionReport.requestId,
             ...data.requests.map((request) => request.id),
           ]);
           if (mounted) setState(() => _pending = pending);
@@ -303,14 +309,54 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
     }
   }
 
+  Future<void> _uploadPriorReportFile() => _run(() async {
+    final picked = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(
+          label: 'Condition report',
+          extensions: ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
+          uniformTypeIdentifiers: [
+            'com.adobe.pdf',
+            'public.jpeg',
+            'public.png',
+            'org.webmproject.webp',
+          ],
+        ),
+      ],
+    );
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    final lower = picked.name.toLowerCase();
+    final mimeType = lower.endsWith('.pdf')
+        ? 'application/pdf'
+        : lower.endsWith('.png')
+        ? 'image/png'
+        : lower.endsWith('.webp')
+        ? 'image/webp'
+        : 'image/jpeg';
+    final updated = await _api.uploadPriorConditionReportBytes(
+      widget.tenancyId,
+      clientId: newCaptureId(),
+      fileName: picked.name,
+      mimeType: mimeType,
+      bytes: bytes,
+      ownerId: _ownerId,
+    );
+    if (mounted) {
+      _api.retainView('documents:${widget.tenancyId}', updated);
+      setState(() => _data = updated);
+    }
+  }, refresh: true);
+
   Future<void> _openBrowser({
     bool agreement = false,
+    bool priorReport = false,
     String? requestId,
   }) => _run(
     () => _launch(
       Uri.parse(_api.dio.options.baseUrl)
           .resolve(
-            '/tenancies/${widget.tenancyId}/documents${agreement ? '#tenancy-agreement' : ''}',
+            '/tenancies/${widget.tenancyId}/documents${agreement ? '#tenancy-agreement' : priorReport ? '#prior-condition-report' : ''}',
           )
           .replace(
             queryParameters: requestId == null
@@ -372,6 +418,8 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                               ),
                               const SizedBox(height: kiviloHeadingGap),
                               _agreementCard(data),
+                              const SizedBox(height: kiviloHeadingGap),
+                              _priorConditionReportCard(data),
                               const SizedBox(height: kiviloSectionGap),
                               TextButton(
                                 onPressed: () => setState(
@@ -498,6 +546,69 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                 onPressed: _busy ? null : () => _reviewClause(data),
                 child: Text(t.reviewMaintenanceClause),
               ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _priorConditionReportCard(SupportingDocuments data) {
+    final slot = data.priorConditionReport;
+    final current = slot.files
+        .where((file) => file.id == slot.currentFileId)
+        .toList();
+    final previous = slot.files
+        .where((file) => file.id != slot.currentFileId)
+        .toList();
+    final pending = [
+      ...?_pending[priorConditionReportQueueTarget],
+      if (slot.requestId != null) ...?_pending[slot.requestId],
+    ];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              t.priorConditionReportTitle,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 8),
+            Text(t.priorConditionReportBody),
+            if (slot.requestId case final requestId?) ...[
+              if (current.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  t.priorConditionReportCurrent,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                ..._files(requestId, current),
+              ],
+              if (previous.isNotEmpty) ...[
+                TextButton(
+                  onPressed: () => setState(
+                    () => _showPreviousPriorReports =
+                        !_showPreviousPriorReports,
+                  ),
+                  child: Text(
+                    '${_showPreviousPriorReports ? t.hidePreviousConditionReports : t.priorConditionReportPrevious} (${previous.length})',
+                  ),
+                ),
+                if (_showPreviousPriorReports) ..._files(requestId, previous),
+              ],
+            ],
+            ..._pendingPhotos(pending),
+            if (slot.canUpload) ...[
+              const SizedBox(height: kiviloButtonGap),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _uploadPriorReportFile,
+                icon: const Icon(Icons.description_outlined),
+                label: Text(t.uploadPdfOrImage),
+              ),
+              const SizedBox(height: kiviloButtonGap),
+              _photoButtons(priorConditionReportQueueTarget),
             ],
           ],
         ),

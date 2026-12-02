@@ -15,6 +15,8 @@ import { comparableItemSelect, findingComparables } from '@/lib/finding-comparab
 import { findingPhotoView } from '@/lib/finding-photos'
 import { tenancyAccess } from '@/lib/tenancy-access'
 import { propertyState } from '@/lib/property-management'
+import { listPropertyFloorPlans } from '@/lib/floor-plans'
+import { priorConditionReportSummary } from '@/lib/supporting-documents'
 
 export const dynamic = 'force-dynamic'
 
@@ -108,9 +110,19 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
 
   const checkInConditions = inspection.kind === 'CHECK_OUT' && inspection.findings.length > 0
     ? await findingCheckInConditions(id, agent.id) : null
+  const [floorPlanData, priorConditionReport] = await Promise.all([
+    inspection.tenancy.property.trashedAt
+      ? { floorPlans: [], canEdit: false }
+      : listPropertyFloorPlans(inspection.tenancy.propertyId, agent.id),
+    priorConditionReportSummary(inspection.tenancyId, agent.id),
+  ])
   return {
     id: inspection.id,
     tenancyRecordId: inspection.tenancyId,
+    standaloneMoveOut: inspection.standaloneMoveOut,
+    floorPlans: floorPlanData.floorPlans,
+    canEditFloorPlans: floorPlanData.canEdit,
+    priorConditionReport,
     clientChecksEnabled: clientChecksEnabled(),
     propertyId: inspection.tenancy.propertyId,
     propertyState: propertyState(inspection.tenancy.property),

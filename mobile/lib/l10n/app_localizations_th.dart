@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5586,4 +5587,97 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get walkthroughRecordChange => 'บันทึกความเปลี่ยนแปลง + ถ่ายใกล้';
+
+  @override
+  String get floorPlanTab => 'ผังห้อง';
+
+  @override
+  String get roomListTab => 'รายการห้อง';
+
+  @override
+  String get floorPlansTitle => 'ผังห้อง';
+
+  @override
+  String get addFloorPlan => 'เพิ่มผังห้อง';
+
+  @override
+  String get uploadLayout => 'อัปโหลดผังห้อง';
+
+  @override
+  String get scanRoomWithLidar => 'สแกนห้องด้วย LiDAR';
+
+  @override
+  String get editPins => 'แก้ไขหมุดห้อง';
+
+  @override
+  String get savePins => 'บันทึกหมุดห้อง';
+
+  @override
+  String get pinChangesFlagged => 'พบการเปลี่ยนแปลง';
+
+  @override
+  String tapLayoutToPlacePin(String room) {
+    return 'แตะบนผังห้องเพื่อวางหมุดสำหรับ $room ลากหมุดเพื่อปรับตำแหน่งได้';
+  }
+
+  @override
+  String get selectRoomChipToPin =>
+      'เลือกห้องด้านล่าง แล้วแตะบนผังห้องเพื่อวางหมุด';
+
+  @override
+  String get noFloorPlanBody =>
+      'อัปโหลดไฟล์ PDF หรือรูปผังห้อง เพื่อแตะเปิดแต่ละห้องจากแผนผังได้ทั้งตอนรับเข้าและตรวจคืน';
+
+  @override
+  String get openFloorPlanPdf => 'เปิดไฟล์ PDF ผังห้อง';
+
+  @override
+  String get deleteFloorPlan => 'ลบผังห้อง';
+
+  @override
+  String get deleteFloorPlanConfirm =>
+      'ลบผังห้องนี้และหมุดห้องทั้งหมดออกจากที่พักใช่ไหม';
+
+  @override
+  String get levelNameLabel => 'ชื่อชั้น';
+
+  @override
+  String get floorPlanDefaultLabel => 'ผังห้อง';
+
+  @override
+  String get lidarScanLabel => 'สแกน LiDAR';
+
+  @override
+  String get priorConditionReportTitle => 'รายงานสภาพที่พักที่อัปโหลด';
+
+  @override
+  String get priorConditionReportBody =>
+      'แนบไฟล์ PDF หรือรูปรายงานตรวจรับเข้าเดิมจากภายนอก Kivilo เพื่อให้เปิดดูได้ตอนตรวจคืน';
+
+  @override
+  String get priorConditionReportCurrent => 'รายงานที่อัปโหลดล่าสุด';
+
+  @override
+  String get priorConditionReportPrevious => 'รายงานที่อัปโหลดก่อนหน้า';
+
+  @override
+  String get hidePreviousConditionReports => 'ซ่อนรายงานที่อัปโหลดก่อนหน้า';
+
+  @override
+  String get attachPriorConditionReport => 'แนบรายงานตรวจรับเข้าเดิม';
+
+  @override
+  String get openPriorConditionReport => 'เปิดรายงานสภาพที่พักที่อัปโหลด';
+
+  @override
+  String get uploadPdfOrImage => 'อัปโหลด PDF หรือรูปภาพ';
+
+  @override
+  String priorConditionReportAttachedCount(int count) {
+    return 'รายงานสภาพที่พักที่อัปโหลด $count ไฟล์';
+  }
+
+  @override
+  String get priorConditionReportMoveOutHint =>
+      'หากมีรายงานตรวจรับเข้าเดิมแบบกระดาษหรือ PDF นอก Kivilo คุณสามารถแนบไฟล์ได้ทันทีหลังสร้างหรือเปิดจากหน้ารายงาน';
 }

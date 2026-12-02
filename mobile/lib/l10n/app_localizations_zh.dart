@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5334,4 +5335,94 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get walkthroughRecordChange => '记录变化并拍特写';
+
+  @override
+  String get floorPlanTab => '平面图';
+
+  @override
+  String get roomListTab => '房间列表';
+
+  @override
+  String get floorPlansTitle => '平面图';
+
+  @override
+  String get addFloorPlan => '添加平面图';
+
+  @override
+  String get uploadLayout => '上传平面图';
+
+  @override
+  String get scanRoomWithLidar => '使用 LiDAR 扫描房间';
+
+  @override
+  String get editPins => '编辑标记';
+
+  @override
+  String get savePins => '保存标记';
+
+  @override
+  String get pinChangesFlagged => '有变更记录';
+
+  @override
+  String tapLayoutToPlacePin(String room) {
+    return '点击平面图放置“$room”的标记。拖动任意标记可调整位置。';
+  }
+
+  @override
+  String get selectRoomChipToPin => '在下方选择房间，然后点击平面图放置标记。';
+
+  @override
+  String get noFloorPlanBody => '上传平面图 PDF 或图片，入住和退租检查时可以直接在图上点选房间。';
+
+  @override
+  String get openFloorPlanPdf => '打开平面图 PDF';
+
+  @override
+  String get deleteFloorPlan => '删除平面图';
+
+  @override
+  String get deleteFloorPlanConfirm => '确定从此房产移除该平面图及所有房间标记吗？';
+
+  @override
+  String get levelNameLabel => '楼层名称';
+
+  @override
+  String get floorPlanDefaultLabel => '平面图';
+
+  @override
+  String get lidarScanLabel => 'LiDAR 扫描';
+
+  @override
+  String get priorConditionReportTitle => '已上传的房屋状况报告';
+
+  @override
+  String get priorConditionReportBody =>
+      '上传在 Kivilo 之外制作的原有入住报告 PDF 或照片，方便退租时查阅。';
+
+  @override
+  String get priorConditionReportCurrent => '当前已上传报告';
+
+  @override
+  String get priorConditionReportPrevious => '历史已上传报告';
+
+  @override
+  String get hidePreviousConditionReports => '隐藏历史已上传报告';
+
+  @override
+  String get attachPriorConditionReport => '上传原有入住报告';
+
+  @override
+  String get openPriorConditionReport => '打开已上传的状况报告';
+
+  @override
+  String get uploadPdfOrImage => '上传 PDF 或图片';
+
+  @override
+  String priorConditionReportAttachedCount(int count) {
+    return '$count 份已上传状况报告';
+  }
+
+  @override
+  String get priorConditionReportMoveOutHint =>
+      '如果之前在 Kivilo 之外做过纸质或 PDF 入住报告，创建后即可直接上传或在报告页打开。';
 }

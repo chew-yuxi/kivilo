@@ -10,9 +10,9 @@ export type PendingSupportingDocument = {
   ownerId: string
   tenancyId: string
   requestId: string | null
-  // Absent on older queued supporting files. Agreement uploads can be saved before
-  // the shared agreement slot has been created on the server.
-  kind?: 'AGREEMENT'
+  // Absent on older queued supporting files. Agreement and prior condition report
+  // uploads can be saved before their typed slot has been created on the server.
+  kind?: 'AGREEMENT' | 'PRIOR_CONDITION_REPORT'
   fileName: string
   mimeType: string
   blob: Blob

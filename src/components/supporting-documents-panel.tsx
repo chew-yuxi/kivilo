@@ -84,7 +84,7 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
   }, [requestedRequestId, hasRequestedTarget])
 
   const flush = useCallback(async () => {
-    if (!navigator.onLine || !(workspace.canUpload || workspace.agreement.canUpload) || !active.current) return
+    if (!navigator.onLine || !(workspace.canUpload || workspace.agreement.canUpload || workspace.priorConditionReport.canUpload) || !active.current) return
     if (flushing.current) { flushAgain.current = true; return }
     flushing.current = true
     let uploaded = false
@@ -106,6 +106,9 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
             if (file.kind === 'AGREEMENT' && !requestId) {
               const prepared = await documentRequest<SupportingDocumentsWorkspace>(`${base}/agreement`, viewerId, {})
               requestId = prepared.agreement.requestId
+            } else if (file.kind === 'PRIOR_CONDITION_REPORT' && !requestId) {
+              const prepared = await documentRequest<SupportingDocumentsWorkspace>(`${base}/prior-report`, viewerId, {})
+              requestId = prepared.priorConditionReport.requestId
             }
             if (!requestId) throw new Error(w.couldNotPrepareThisDocumentPleaseRetry)
             const path = `${base}/${requestId}`
@@ -157,7 +160,7 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
         }
       }
     }
-  }, [w, base, router, viewerId, workspace.canUpload, workspace.agreement.canUpload, workspace.tenancyId])
+  }, [w, base, router, viewerId, workspace.canUpload, workspace.agreement.canUpload, workspace.priorConditionReport.canUpload, workspace.tenancyId])
 
   useEffect(() => {
     active.current = true
@@ -177,7 +180,11 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
     }
   }, [flush, w])
 
-  async function pickFile(input: HTMLInputElement, requestId: string | null, agreement = false) {
+  async function pickFile(
+    input: HTMLInputElement,
+    requestId: string | null,
+    slotKind?: 'AGREEMENT' | 'PRIOR_CONDITION_REPORT',
+  ) {
     const file = input.files?.[0]
     if (!file) return
     setError(null)
@@ -190,14 +197,14 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
       clientId: crypto.randomUUID(), fileName: file.name, mimeType: file.type, byteSize: file.size,
     })
     if (!metadata.success) {
-      setError('Rename this file using 1–180 characters, without slashes or control characters, then choose it again.')
+      setError('Rename this file using 1 to 180 characters, without slashes or control characters, then choose it again.')
       return
     }
-    setSelecting(agreement ? 'agreement' : requestId)
+    setSelecting(slotKind ?? requestId)
     try {
       await enqueueSupportingDocument({
         clientId: metadata.data.clientId, ownerId: viewerId, tenancyId: workspace.tenancyId,
-        requestId, ...(agreement ? { kind: 'AGREEMENT' as const } : {}),
+        requestId, ...(slotKind ? { kind: slotKind } : {}),
         fileName: metadata.data.fileName, mimeType: metadata.data.mimeType, blob: file, createdAt: Date.now(),
       })
       input.value = ''
@@ -223,6 +230,11 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
   const previousAgreements = agreement.files.filter((file) => file.id !== agreement.currentFileId)
   const agreementPending = pending.filter((file) => file.kind === 'AGREEMENT')
 
+  const priorReport = workspace.priorConditionReport
+  const currentPriorReport = priorReport.files.find((file) => file.id === priorReport.currentFileId)
+  const previousPriorReports = priorReport.files.filter((file) => file.id !== priorReport.currentFileId)
+  const priorReportPending = pending.filter((file) => file.kind === 'PRIOR_CONDITION_REPORT')
+
   return (
     <div className="space-y-6">
       <p className="text-sm text-gray-500">{w.privateToThisTenancysTenantLandlordAnd}</p>
@@ -245,8 +257,8 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
             id="agreement-upload"
             label={currentAgreement ? w.uploadNewAgreement : w.uploadAgreement}
             disabled={selecting !== null}
-            hint={selecting === 'agreement' ? w.savingToDevice : w.agreementFormats}
-            onPick={(input) => pickFile(input, agreement.requestId, true)}
+            hint={selecting === 'AGREEMENT' ? w.savingToDevice : w.agreementFormats}
+            onPick={(input) => pickFile(input, agreement.requestId, 'AGREEMENT')}
           />
         )}
         {currentAgreement && (
@@ -264,6 +276,40 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
           <details className="mt-5 border-t border-gray-100 pt-4">
             <summary className="cursor-pointer text-sm font-medium text-gray-600">{w.previousAgreements}{previousAgreements.length})</summary>
             <DocumentFiles country={workspace.country} files={previousAgreements} opening={opening} onDownload={(file) => downloadFile(agreement.requestId!, file)} />
+          </details>
+        )}
+      </section>
+
+      <section id="prior-condition-report" aria-label={w.priorConditionReport} className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
+        <h2 className="text-lg font-semibold tracking-tight">{w.priorConditionReport}</h2>
+        <p className="mt-2 text-sm text-gray-600">{w.priorConditionReportBody}</p>
+        {currentPriorReport && priorReport.requestId && (
+          <DocumentFiles
+            country={workspace.country}
+            files={[currentPriorReport]}
+            opening={opening}
+            onDownload={(file) => downloadFile(priorReport.requestId!, file)}
+          />
+        )}
+        <PendingFiles files={priorReportPending} uploading={uploading} />
+        {priorReport.canUpload && (
+          <UploadField
+            id="prior-report-upload"
+            label={currentPriorReport ? w.uploadNewConditionReport : w.uploadPriorConditionReport}
+            disabled={selecting !== null}
+            hint={selecting === 'PRIOR_CONDITION_REPORT' ? w.savingToDevice : w.supportingFormats}
+            onPick={(input) => pickFile(input, priorReport.requestId, 'PRIOR_CONDITION_REPORT')}
+          />
+        )}
+        {previousPriorReports.length > 0 && priorReport.requestId && (
+          <details className="mt-5 border-t border-gray-100 pt-4">
+            <summary className="cursor-pointer text-sm font-medium text-gray-600">{w.previousConditionReports}{previousPriorReports.length})</summary>
+            <DocumentFiles
+              country={workspace.country}
+              files={previousPriorReports}
+              opening={opening}
+              onDownload={(file) => downloadFile(priorReport.requestId!, file)}
+            />
           </details>
         )}
       </section>
@@ -333,7 +379,7 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
                 </span>
               </div>
               <DocumentFiles country={workspace.country} files={request.files} opening={opening} onDownload={(file) => downloadFile(request.id, file)} />
-              <PendingFiles files={pending.filter((file) => file.kind !== 'AGREEMENT' && file.requestId === request.id)} uploading={uploading} />
+              <PendingFiles files={pending.filter((file) => !file.kind && file.requestId === request.id)} uploading={uploading} />
               {request.canUpload && (
                 <UploadField
                   id={`document-${request.id}`} label={request.files.length ? w.addAnotherFile : w.uploadAFile}

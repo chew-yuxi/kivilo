@@ -64,6 +64,8 @@ export async function supportingDocumentsWorkspace(tenancyId: string, actorId: s
   const canRequest = Boolean(await db.tenancy.findFirst({ where: { id: tenancyId, AND: [actsAsAgent(actorId)] }, select: { id: true } }))
   const agreement = tenancy.supportingDocumentRequests.find((request) => request.kind === 'TENANCY_AGREEMENT')
   const agreementFiles = agreement ? [...agreement.files].reverse() : []
+  const priorReport = tenancy.supportingDocumentRequests.find((request) => request.kind === 'PRIOR_CONDITION_REPORT')
+  const priorReportFiles = priorReport ? [...priorReport.files].reverse() : []
   const confirmedTerms = tenancy.minorRepairClause ? confirmedAgreementTermsSchema.parse(tenancy.minorRepairClause) : null
   const terms = confirmedTerms ? {
     ...confirmedTerms, sourceFileName: agreementFiles.find((file) => file.id === confirmedTerms.fileId)?.fileName ?? null,
@@ -93,6 +95,12 @@ export async function supportingDocumentsWorkspace(tenancyId: string, actorId: s
       canReview: tenancy.landlordId === actorId || canRequest,
       terms,
       termsMatchCurrentFile: Boolean(terms && terms.fileId === agreementFiles[0]?.id),
+    },
+    priorConditionReport: {
+      requestId: priorReport?.id ?? null,
+      files: priorReportFiles.map(fileView),
+      currentFileId: priorReportFiles[0]?.id ?? null,
+      canUpload: canRequest,
     },
     requests: tenancy.supportingDocumentRequests.filter((request) => request.kind === 'SUPPORTING').map((request) => ({
       id: request.id, title: request.title, requestedAt: request.requestedAt.toISOString(), requestedBy: request.requestedBy,
@@ -131,6 +139,13 @@ async function uploadRequest(tx: Prisma.TransactionClient, tenancyId: string, re
   const request = await tx.supportingDocumentRequest.findFirst({ where: { id: requestId, tenancyId } })
   if (!request) throw new Error('Document request not found')
   if (request.kind === 'SUPPORTING' && tenantId !== actorId) throw new Error('Document request not found')
+  if (request.kind === 'PRIOR_CONDITION_REPORT') {
+    const canUpload = await tx.tenancy.findFirst({
+      where: { id: tenancyId, AND: [actsAsAgent(actorId)] },
+      select: { id: true },
+    })
+    if (!canUpload) throw new Error('Document request not found')
+  }
   return request
 }
 
@@ -199,8 +214,16 @@ export async function registerSupportingDocumentFile(tenancyId: string, requestI
     await tx.supportingDocumentFile.update({ where: { id: file.id }, data: { submittedAt: new Date() } })
     await recordEvent(tx, {
       propertyId: tenancy.propertyId, tenancyId, inspectionId: null, actorId,
-      kind: request.kind === 'TENANCY_AGREEMENT' ? 'TENANCY_AGREEMENT_UPLOADED' : 'SUPPORTING_DOCUMENT_UPLOADED',
-      summary: request.kind === 'TENANCY_AGREEMENT' ? 'uploaded a tenancy agreement' : 'submitted a supporting document',
+      kind: request.kind === 'TENANCY_AGREEMENT'
+        ? 'TENANCY_AGREEMENT_UPLOADED'
+        : request.kind === 'PRIOR_CONDITION_REPORT'
+          ? 'PRIOR_CONDITION_REPORT_UPLOADED'
+          : 'SUPPORTING_DOCUMENT_UPLOADED',
+      summary: request.kind === 'TENANCY_AGREEMENT'
+        ? 'uploaded a tenancy agreement'
+        : request.kind === 'PRIOR_CONDITION_REPORT'
+          ? 'uploaded a prior condition report'
+          : 'submitted a supporting document',
     })
     // A requester may have left the tenancy since asking. Do not rebuild their inbox.
     if (request.kind === 'SUPPORTING' && await tx.tenancy.findFirst({ where: { id: tenancyId, AND: [actsAsAgent(request.requestedById)] }, select: { id: true } }) &&
@@ -238,6 +261,68 @@ export async function prepareTenancyAgreement(tenancyId: string, actorId: string
   })
   revalidatePath(`/tenancies/${tenancyId}/documents`)
   return supportingDocumentsWorkspace(tenancyId, actorId)
+}
+
+/// An external condition report uploaded for a tenancy (for example, a paper or
+/// PDF check-in report prepared outside Kivilo). Only full tenancy agents upload it;
+/// landlord, tenant and full tenancy agents can read it through supportingDocumentTenancies.
+export async function preparePriorConditionReport(tenancyId: string, actorId: string) {
+  await withTenancy(tenancyId, actorId, async (tx) => {
+    const canUpload = await tx.tenancy.findFirst({
+      where: { id: tenancyId, AND: [actsAsAgent(actorId)] },
+      select: { id: true },
+    })
+    if (!canUpload) throw new Error('Tenancy not found')
+    if (!await tx.supportingDocumentRequest.findFirst({ where: { tenancyId, kind: 'PRIOR_CONDITION_REPORT' }, select: { id: true } })) {
+      await tx.supportingDocumentRequest.create({ data: {
+        tenancyId, clientId: randomUUID(), title: 'Prior condition report', kind: 'PRIOR_CONDITION_REPORT', requestedById: actorId,
+      } })
+    }
+  })
+  revalidatePath(`/tenancies/${tenancyId}/documents`)
+  return supportingDocumentsWorkspace(tenancyId, actorId)
+}
+
+/// Read-only summary of a tenancy's uploaded prior condition report for check-out views.
+/// Returns null if the viewer has no supporting-document access (for instance, an old
+/// inspection-only grant never sees tenancy paperwork).
+export async function priorConditionReportSummary(tenancyId: string, actorId: string) {
+  const tenancy = await db.tenancy.findFirst({
+    where: { id: tenancyId, AND: [supportingDocumentTenancies(actorId)] },
+    select: {
+      id: true,
+      supportingDocumentRequests: {
+        where: { kind: 'PRIOR_CONDITION_REPORT' },
+        take: 1,
+        include: {
+          files: {
+            where: { submittedAt: { not: null } },
+            orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+            include: { submittedBy: { select: { id: true, name: true } } },
+          },
+        },
+      },
+    },
+  })
+  if (!tenancy) return null
+  const canUpload = Boolean(await db.tenancy.findFirst({
+    where: { id: tenancyId, AND: [actsAsAgent(actorId)] },
+    select: { id: true },
+  }))
+  const slot = tenancy.supportingDocumentRequests[0]
+  return {
+    requestId: slot?.id ?? null,
+    canUpload,
+    files: (slot?.files ?? []).map((file) => ({
+      id: file.id,
+      clientId: file.clientId,
+      fileName: file.fileName,
+      mimeType: file.mimeType,
+      byteSize: file.byteSize,
+      submittedAt: file.submittedAt!.toISOString(),
+      submittedBy: file.submittedBy,
+    })),
+  }
 }
 
 export async function analyzeTenancyAgreement(tenancyId: string, fileId: string, actorId: string): Promise<AgreementAnalysis> {

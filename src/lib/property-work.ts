@@ -8,6 +8,7 @@ import { propertyLabel } from '@/lib/format'
 import { currency } from '@/lib/country'
 import { createDownloadUrl } from '@/lib/storage'
 import { previousRoomNames } from '@/lib/starter-rooms'
+import { listPropertyFloorPlans } from '@/lib/floor-plans'
 import { Prisma, type InspectionStatus } from '@/generated/prisma'
 
 /// Where a property is, read from the newest tenancy the viewer can see. A renewal is a
@@ -388,7 +389,19 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
     b.startDate.getTime() - a.startDate.getTime() || b.createdAt.getTime() - a.createdAt.getTime())
   const currentReports = inspections.filter((row) => row.tenancy.id === ordered[0].id)
   const { stage, next } = propertyStage(currentReports, ordered[0].endDate, now)
-  const card = await cardDetails(actorId, currentReports)
+  const [card, floorPlanData, priorReportRows] = await Promise.all([
+    cardDetails(actorId, currentReports),
+    property.trashedAt
+      ? { floorPlans: [], canEdit: false }
+      : listPropertyFloorPlans(propertyId, actorId).catch(() => ({ floorPlans: [], canEdit: false })),
+    documentTenancies.size === 0
+      ? []
+      : db.supportingDocumentRequest.findMany({
+          where: { tenancyId: { in: [...documentTenancies] }, kind: 'PRIOR_CONDITION_REPORT' },
+          select: { tenancyId: true, _count: { select: { files: { where: { submittedAt: { not: null } } } } } },
+        }),
+  ])
+  const priorReportCounts = new Map(priorReportRows.map((row) => [row.tenancyId, row._count.files]))
 
   return {
     id: property.id,
@@ -406,6 +419,8 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
     ...nextAndWaiting(card, ordered[0], currentReports, stage, next, now),
     nextInspectionId: next?.id ?? null,
     nextInspectionKind: next?.kind ?? null,
+    floorPlans: floorPlanData.floorPlans,
+    canEditFloorPlans: floorPlanData.canEdit,
     canOpenTimeline: openable.size > 0,
     canEditPropertyDetails: editableTenancies.has(ordered[0].id) && !propertyDetailsFrozen,
     propertyDetailsLockedReason: !editableTenancies.has(ordered[0].id)
@@ -436,6 +451,7 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
         agencyName: term.agency?.name ?? null,
         leadAgentName: term.agent?.name ?? null,
         canOpenDocuments: documentTenancies.has(term.id),
+        priorConditionReportCount: priorReportCounts.get(term.id) ?? 0,
         /// The same shape as GET /api/v1/tenancies, for the repairs and assets screen.
         tenancy: openable.get(term.id) ?? null,
         reports: inspections.filter((row) => row.tenancy.id === term.id).map((row) => ({

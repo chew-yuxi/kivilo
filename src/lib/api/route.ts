@@ -9,6 +9,7 @@ import { MoveInDefectStaleTargetError } from '@/lib/move-in-defects'
 import { AgencyActionError } from '@/lib/agency-errors'
 import { PropertyLifecycleError } from '@/lib/property-errors'
 import { SupportingDocumentError } from '@/lib/supporting-documents-errors'
+import { FloorPlanError } from '@/lib/floor-plan-errors'
 import { CddInputError, CddStateError } from '@/lib/cdd/errors'
 
 /// Transport for the native client. These handlers are deliberately thin: they resolve
@@ -46,6 +47,9 @@ export function authed<P>(
       }
       if (error instanceof SupportingDocumentError) {
         return Response.json({ error: error.code, message: error.message }, { status: error.code === 'invalid_document' ? 400 : 409 })
+      }
+      if (error instanceof FloorPlanError) {
+        return Response.json({ error: error.code, message: error.message }, { status: error.code === 'invalid_floor_plan' ? 400 : 409 })
       }
       if (error instanceof CddInputError) {
         return Response.json({ error: 'invalid_input', message: error.message }, { status: 400 })

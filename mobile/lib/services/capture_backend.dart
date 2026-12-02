@@ -447,6 +447,7 @@ class RoutingEvidenceBackend implements CaptureBackend {
 
 const supportingDocumentQueuePrefix = 'supporting-documents:';
 const agreementQueueTarget = 'agreement';
+const priorConditionReportQueueTarget = 'prior_report';
 const supportingDocumentPickerFilename = 'supporting-document-picker.json';
 
 /// An optional tenancy document stays outside room evidence and the signed report.
@@ -491,6 +492,21 @@ class HttpSupportingDocumentBackend implements CaptureBackend {
       _guardOwner();
       requestId =
           (prepared.data!['agreement'] as Map<String, dynamic>)['requestId']
+              as String;
+    } else if (requestId == priorConditionReportQueueTarget) {
+      final prepared = await _metadata(
+        (cancel) => _dio.post<Map<String, dynamic>>(
+          '$documents/prior-report',
+          data: const <String, dynamic>{},
+          options: _options,
+          cancelToken: cancel,
+        ),
+        _metadataDeadline,
+      );
+      _guardOwner();
+      requestId =
+          (prepared.data!['priorConditionReport']
+                  as Map<String, dynamic>)['requestId']
               as String;
     }
     return '$documents/$requestId';
