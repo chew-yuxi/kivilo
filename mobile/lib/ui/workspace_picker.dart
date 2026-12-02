@@ -32,10 +32,16 @@ class WorkspacePicker extends StatelessWidget {
       value: workspace.value,
       options: [
         if (workspace.hasWork) ...[
-          KiviloSelectOption(value: 'all', label: t.allMyWork, group: work),
+          KiviloSelectOption(
+            value: 'all',
+            label: t.allMyWork,
+            description: t.workAllTeamsDetail,
+            group: work,
+          ),
           KiviloSelectOption(
             value: 'personal',
-            label: t.workspacePersonal,
+            label: t.workNoTeam,
+            description: t.workNoTeamDetail,
             group: work,
           ),
           for (final agency in workspace.index.agencies)

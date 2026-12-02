@@ -871,6 +871,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workspacePersonal => 'Personal';
 
   @override
+  String get workNoTeam => 'No team (Personal)';
+
+  @override
+  String get workNoTeamDetail =>
+      'Work outside a team, including properties shared with you.';
+
+  @override
+  String get workAllTeamsDetail =>
+      'Work from all your teams and outside a team.';
+
+  @override
+  String get newPropertyTeamVisibility =>
+      'You and this team’s owners and managers can see this property.';
+
+  @override
   String workspaceInvitations(int count) {
     return 'Team invitations ($count)';
   }
@@ -882,10 +897,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamAccessChanged => 'Team access changed. Refresh and try again.';
 
   @override
-  String get newWhoOwns => 'Who owns this work?';
+  String get newWhoOwns => 'Are you working with a team?';
 
   @override
-  String get newPersonalDetail => 'Private to you until you add collaborators';
+  String get newPersonalDetail => 'For client work you handle independently.';
 
   @override
   String get newTeamDetail =>
@@ -1466,7 +1481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamIntro =>
-      'Create or join a team to manage properties with your colleagues. Agents see their assigned properties. Owners and managers see all team properties. Choose Personal for your own properties.';
+      'Create or join a team to manage properties with your colleagues. Agents see their assigned properties. Owners and managers see all team properties. For client work you handle independently, choose “No team (Personal)”.';
 
   @override
   String teamInvitationTo(String team) {

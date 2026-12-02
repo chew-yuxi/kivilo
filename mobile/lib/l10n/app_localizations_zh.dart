@@ -782,6 +782,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get workspacePersonal => '个人';
 
   @override
+  String get workNoTeam => '无团队（个人）';
+
+  @override
+  String get workNoTeamDetail => '未归入团队的工作，包括他人与你共享的房产。';
+
+  @override
+  String get workAllTeamsDetail => '所有团队内外的工作。';
+
+  @override
+  String get newPropertyTeamVisibility => '你和该团队的所有者及经理都可以查看这套房产。';
+
+  @override
   String workspaceInvitations(int count) {
     return '团队邀请（$count）';
   }
@@ -793,10 +805,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get teamAccessChanged => '团队权限已更改。请刷新后再试一次。';
 
   @override
-  String get newWhoOwns => '这项工作属于谁？';
+  String get newWhoOwns => '你是否与团队一起跟进这项工作？';
 
   @override
-  String get newPersonalDetail => '在您添加协作者之前，仅您本人可见';
+  String get newPersonalDetail => '适用于你独立跟进的客户业务。';
 
   @override
   String get newTeamDetail => '被分配的中介，以及团队的所有者和经理可以访问这项工作';
@@ -1286,7 +1298,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get teamIntro =>
-      '创建或加入团队，与同事一起管理房产。中介可以查看分配给自己的房产，所有者和经理可以查看团队的全部房产。管理自己的房产时，请选择“个人”。';
+      '创建或加入团队，与同事一起管理房产。中介可以查看分配给自己的房产，所有者和经理可以查看团队的全部房产。独立跟进客户业务时，请选择“无团队（个人）”。';
 
   @override
   String teamInvitationTo(String team) {

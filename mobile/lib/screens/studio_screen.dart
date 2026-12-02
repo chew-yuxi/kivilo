@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/listing.dart';
 import '../services/api.dart';
 import '../services/photo_cache.dart';
@@ -353,7 +354,7 @@ class _StudioCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           [
-                            property.agencyName ?? 'Personal',
+                            property.agencyName ?? t.workNoTeam,
                             property.hasTenancy
                                 ? 'Active tenancy'
                                 : 'Ready to lease',
@@ -421,7 +422,7 @@ class _StudioCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             [
-                              property.agencyName ?? 'Personal',
+                              property.agencyName ?? t.workNoTeam,
                               property.hasTenancy
                                   ? 'Active tenancy'
                                   : 'Ready to lease',

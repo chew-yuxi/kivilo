@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/agency.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
@@ -301,7 +302,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                 ),
                 const SizedBox(height: 8),
                 if (_step == _PropertyStep.team) ...[
-                  const KiviloSectionHeading(title: 'Choose a team'),
+                  KiviloSectionHeading(title: t.newWhoOwns),
                   const SizedBox(height: 12),
                   Card(
                     child: RadioGroup<String>(
@@ -310,15 +311,17 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                           setState(() => _agencyId = id == '' ? null : id),
                       child: Column(
                         children: [
-                          const RadioListTile<String>(
+                          RadioListTile<String>(
                             value: '',
-                            title: Text('Personal'),
+                            title: Text(t.workNoTeam),
+                            subtitle: Text(t.newPersonalDetail),
                           ),
                           for (final agency in widget.agencies) ...[
                             const Divider(height: 1),
                             RadioListTile<String>(
                               value: agency.id,
                               title: Text(agency.name),
+                              subtitle: Text(t.newPropertyTeamVisibility),
                             ),
                           ],
                         ],

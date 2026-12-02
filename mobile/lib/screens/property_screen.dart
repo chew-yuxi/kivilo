@@ -170,7 +170,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                 ] else ...[
                   Text(
                     [
-                      property.agencyName ?? 'Personal',
+                      property.agencyName ?? t.workNoTeam,
                       if (property.bedrooms != null) '${property.bedrooms} bed',
                       if (property.bathrooms != null)
                         '${property.bathrooms} bath',

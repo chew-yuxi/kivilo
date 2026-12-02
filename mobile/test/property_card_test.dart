@@ -88,7 +88,7 @@ void main() {
         top('Ended'),
         greaterThan(top('12 Marina Boulevard #23-01, 018982')),
       );
-      expect(top('1 open repair'), lessThan(top('Tan Wei Ling · Personal')));
+      expect(top('1 open repair'), lessThan(top('Tan Wei Ling · No team (Personal)')));
       expect(find.byType(LinearProgressIndicator), findsNothing);
     },
   );
@@ -123,7 +123,7 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    final tenant = tester.getTopLeft(find.text('Tan Wei Ling · Personal')).dy;
+    final tenant = tester.getTopLeft(find.text('Tan Wei Ling · No team (Personal)')).dy;
     for (final label in [
       '2 open repairs',
       '1 update to acknowledge',

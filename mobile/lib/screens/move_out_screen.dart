@@ -444,7 +444,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                '${widget.agency?.name ?? 'Personal'} · Check-out',
+                '${widget.agency?.name ?? t.workNoTeam} · Check-out',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),

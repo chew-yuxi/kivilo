@@ -521,7 +521,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                title: Text(t.workspacePersonal),
+                title: Text(t.workNoTeam),
                 subtitle: Text(t.newPersonalDetail),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.pop(context, 'personal'),
@@ -699,6 +699,11 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     },
   );
 
+  String get _teamLabel {
+    final name = _existing != null ? _existing!.agencyName : _agency?.name;
+    return name == null ? t.workNoTeam : t.newWorkspace(name);
+  }
+
   @override
   Widget build(BuildContext context) => ProductScreen(
     screen: ProductScreenName.newInspection,
@@ -727,13 +732,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                   onPressed: _busy || _existing != null
                       ? null
                       : _chooseWorkspace,
-                  child: Text(
-                    t.newWorkspace(
-                      _existing != null
-                          ? _existing!.agencyName ?? t.workspacePersonal
-                          : _agency?.name ?? t.workspacePersonal,
-                    ),
-                  ),
+                  child: Text(_teamLabel),
                 ),
                 const SizedBox(height: 8),
                 Text(

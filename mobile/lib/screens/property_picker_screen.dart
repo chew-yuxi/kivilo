@@ -107,7 +107,7 @@ class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
                             [
                               t.previousTenantName(property.lastTenant),
                               'until ${calendarDate(property.lastEndDate)}',
-                              property.agencyName ?? 'Personal',
+                              property.agencyName ?? t.workNoTeam,
                             ].join(' · '),
                           ),
                           trailing: const Icon(

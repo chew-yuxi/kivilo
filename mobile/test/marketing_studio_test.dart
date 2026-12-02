@@ -429,7 +429,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Choose a team'), findsOneWidget);
+    expect(find.text('Are you working with a team?'), findsOneWidget);
     await tester.tap(find.text('Harbour Homes'));
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();

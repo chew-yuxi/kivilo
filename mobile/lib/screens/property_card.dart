@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/property_work.dart';
 import '../services/photo_cache.dart';
 import '../ui/kivilo_format.dart';
@@ -60,7 +61,7 @@ class PropertyCard extends StatelessWidget {
                         Text(
                           [
                             if (property.tenant.isNotEmpty) property.tenant,
-                            property.agencyName ?? 'Personal',
+                            property.agencyName ?? t.workNoTeam,
                           ].join(' · '),
                           style: text.bodyMedium,
                         ),

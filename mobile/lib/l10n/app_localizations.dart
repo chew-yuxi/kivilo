@@ -1502,6 +1502,30 @@ abstract class AppLocalizations {
   /// **'Personal'**
   String get workspacePersonal;
 
+  /// No description provided for @workNoTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'No team (Personal)'**
+  String get workNoTeam;
+
+  /// No description provided for @workNoTeamDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Work outside a team, including properties shared with you.'**
+  String get workNoTeamDetail;
+
+  /// No description provided for @workAllTeamsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Work from all your teams and outside a team.'**
+  String get workAllTeamsDetail;
+
+  /// No description provided for @newPropertyTeamVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'You and this team’s owners and managers can see this property.'**
+  String get newPropertyTeamVisibility;
+
   /// No description provided for @workspaceInvitations.
   ///
   /// In en, this message translates to:
@@ -1523,13 +1547,13 @@ abstract class AppLocalizations {
   /// No description provided for @newWhoOwns.
   ///
   /// In en, this message translates to:
-  /// **'Who owns this work?'**
+  /// **'Are you working with a team?'**
   String get newWhoOwns;
 
   /// No description provided for @newPersonalDetail.
   ///
   /// In en, this message translates to:
-  /// **'Private to you until you add collaborators'**
+  /// **'For client work you handle independently.'**
   String get newPersonalDetail;
 
   /// No description provided for @newTeamDetail.
@@ -2417,7 +2441,7 @@ abstract class AppLocalizations {
   /// No description provided for @teamIntro.
   ///
   /// In en, this message translates to:
-  /// **'Create or join a team to manage properties with your colleagues. Agents see their assigned properties. Owners and managers see all team properties. Choose Personal for your own properties.'**
+  /// **'Create or join a team to manage properties with your colleagues. Agents see their assigned properties. Owners and managers see all team properties. For client work you handle independently, choose “No team (Personal)”.'**
   String get teamIntro;
 
   /// No description provided for @teamInvitationTo.

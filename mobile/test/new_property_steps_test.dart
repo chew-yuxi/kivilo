@@ -106,12 +106,20 @@ void main() {
       NewPropertyResult? created;
       await _open(t, api, onResult: (v) => created = v);
       expect(find.text('Step 1 of 4'), findsOneWidget);
-      expect(find.text('Choose a team'), findsOneWidget);
+      expect(find.text('Are you working with a team?'), findsOneWidget);
       expect(
         t
             .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
             .groupValue,
         'team',
+      );
+      expect(
+        find.text('For client work you handle independently.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('You and this team’s owners and managers can see this property.'),
+        findsOneWidget,
       );
       expect(_field('Street address'), findsNothing);
       await _tap(t, 'Next');
@@ -136,7 +144,7 @@ void main() {
       );
       await t.tap(find.byType(BackButton));
       await t.pumpAndSettle();
-      await _tap(t, 'Personal');
+      await _tap(t, 'No team (Personal)');
       await _tap(t, 'Next');
       await _tap(t, 'Next');
       await _tap(t, 'Next');
@@ -159,7 +167,7 @@ void main() {
     (t) async {
       final api = _PropertyApi()..failOnce = true;
       await _open(t, api, country: 'MY', hasTeam: false);
-      expect(find.text('Personal'), findsOneWidget);
+      expect(find.text('No team (Personal)'), findsOneWidget);
       await _tap(t, 'Next');
       await t.enterText(_field('Street address'), '8 Jalan Ampang');
       await t.enterText(_field('Postcode'), '1234');

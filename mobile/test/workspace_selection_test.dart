@@ -268,18 +268,22 @@ void main() {
       await tester.tap(find.byType(KiviloSelectField<String>));
       await tester.pumpAndSettle();
       expect(find.text('Choose a team'), findsOneWidget);
-      await tester.tap(find.text('Personal').last);
+      expect(
+        find.text('Work outside a team, including properties shared with you.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('No team (Personal)').last);
       await tester.pumpAndSettle();
       expect(api.scopes.last, (null, true));
       await tester.tap(find.text('Properties').last);
       await tester.pumpAndSettle();
-      expect(find.text('Personal'), findsOneWidget);
+      expect(find.text('No team (Personal)'), findsOneWidget);
       expect(api.scopes.last, (null, true));
       await tester.tap(find.text('Handover'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('New check-in'));
       await tester.pumpAndSettle();
-      expect(find.text('Team: Personal'), findsOneWidget);
+      expect(find.text('No team (Personal)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -398,7 +402,7 @@ void main() {
         if (personal) {
           await tester.tap(find.text('Team: Jac and Nimin'));
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Personal').last);
+          await tester.tap(find.text('No team (Personal)').last);
           await tester.pumpAndSettle();
           expect(find.text('42 Sample Road'), findsOneWidget);
         }

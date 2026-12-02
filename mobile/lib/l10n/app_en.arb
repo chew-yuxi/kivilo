@@ -501,6 +501,10 @@
   "workspaceChoose": "Choose a team",
   "workspaceAll": "All properties",
   "workspacePersonal": "Personal",
+  "workNoTeam": "No team (Personal)",
+  "workNoTeamDetail": "Work outside a team, including properties shared with you.",
+  "workAllTeamsDetail": "Work from all your teams and outside a team.",
+  "newPropertyTeamVisibility": "You and this team’s owners and managers can see this property.",
   "workspaceInvitations": "Team invitations ({count})",
   "@workspaceInvitations": {
     "placeholders": {
@@ -511,8 +515,8 @@
   },
   "workspaceAddTeam": "Add a team",
   "teamAccessChanged": "Team access changed. Refresh and try again.",
-  "newWhoOwns": "Who owns this work?",
-  "newPersonalDetail": "Private to you until you add collaborators",
+  "newWhoOwns": "Are you working with a team?",
+  "newPersonalDetail": "For client work you handle independently.",
   "newTeamDetail": "Assigned agents and team owners and managers can access this work",
   "newCreateTeamHint": "Create or join a team in Account → Team.",
   "newFurnishingRequired": "Choose whether the property is fully furnished.",
@@ -819,7 +823,7 @@
   },
   "teamCreateTitle": "Create a team",
   "teamWorkTogether": "Work together",
-  "teamIntro": "Create or join a team to manage properties with your colleagues. Agents see their assigned properties. Owners and managers see all team properties. Choose Personal for your own properties.",
+  "teamIntro": "Create or join a team to manage properties with your colleagues. Agents see their assigned properties. Owners and managers see all team properties. For client work you handle independently, choose “No team (Personal)”.",
   "teamInvitationTo": "Invitation to {team}",
   "@teamInvitationTo": {
     "placeholders": {

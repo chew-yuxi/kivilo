@@ -819,6 +819,20 @@ class AppLocalizationsTh extends AppLocalizations {
   String get workspacePersonal => 'ส่วนตัว';
 
   @override
+  String get workNoTeam => 'ไม่มีทีม (ส่วนตัว)';
+
+  @override
+  String get workNoTeamDetail =>
+      'งานที่ไม่ได้อยู่ในทีม รวมถึงที่พักที่ผู้อื่นแชร์ให้คุณ';
+
+  @override
+  String get workAllTeamsDetail => 'งานทั้งหมด ทั้งงานในทีมและงานนอกทีม';
+
+  @override
+  String get newPropertyTeamVisibility =>
+      'คุณ เจ้าของทีม และผู้จัดการทีมนี้จะเห็นที่พักนี้';
+
+  @override
   String workspaceInvitations(int count) {
     return 'คำเชิญเข้าทีม ($count)';
   }
@@ -831,10 +845,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'สิทธิ์การเข้าถึงของทีมเปลี่ยนไป รีเฟรชแล้วลองอีกครั้ง';
 
   @override
-  String get newWhoOwns => 'งานนี้เป็นของใคร';
+  String get newWhoOwns => 'คุณดูแลที่พักนี้ร่วมกับทีมไหม';
 
   @override
-  String get newPersonalDetail => 'เห็นได้เฉพาะคุณจนกว่าคุณจะเพิ่มผู้ร่วมงาน';
+  String get newPersonalDetail => 'สำหรับงานลูกค้าที่คุณดูแลเองนอกทีม';
 
   @override
   String get newTeamDetail =>
@@ -1339,7 +1353,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get teamIntro =>
-      'สร้างหรือเข้าร่วมทีมเพื่อดูแลที่พักร่วมกับเพื่อนร่วมงาน นายหน้าเห็นที่พักที่ได้รับมอบหมาย เจ้าของและผู้จัดการทีมเห็นที่พักทั้งหมดของทีม เลือก “ส่วนตัว” สำหรับที่พักของคุณเอง';
+      'สร้างหรือเข้าร่วมทีมเพื่อดูแลที่พักร่วมกับเพื่อนร่วมงาน นายหน้าเห็นที่พักที่ได้รับมอบหมาย เจ้าของและผู้จัดการทีมเห็นที่พักทั้งหมดของทีม หากคุณดูแลงานลูกค้าเองนอกทีม ให้เลือก “ไม่มีทีม (ส่วนตัว)”';
 
   @override
   String teamInvitationTo(String team) {
