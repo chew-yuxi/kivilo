@@ -253,6 +253,31 @@ class _HomeScreenState extends State<HomeScreen> {
             builder: (_) => InspectionScreen(id: id, api: _api),
           ),
         );
+      case NewPropertyGoal.checkOut:
+        final selectedAgency = result.agencyId == null
+            ? null
+            : _workspace.index.agencies
+                  .where((a) => a.id == result.agencyId)
+                  .firstOrNull;
+        final id = await Navigator.of(context).push<String>(
+          MaterialPageRoute(
+            builder: (_) => MoveOutScreen(
+              api: _api,
+              agency: selectedAgency,
+              country: result.country,
+              initialAddress: result.address,
+            ),
+          ),
+        );
+        if (!mounted || id == null) {
+          if (mounted) await _refresh();
+          return;
+        }
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => InspectionScreen(id: id, api: _api),
+          ),
+        );
       case NewPropertyGoal.propertyOnly:
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
@@ -823,35 +848,6 @@ class _HomeScreenState extends State<HomeScreen> {
           icon: const Icon(Icons.add, size: 18),
           label: const Text('New property'),
         ),
-        const SizedBox(height: kiviloButtonGap),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
-            final buttonWidth =
-                width < 270 * scale ? width : (width - kiviloButtonGap) / 2;
-            return Wrap(
-              spacing: kiviloButtonGap,
-              runSpacing: kiviloButtonGap,
-              children: [
-                SizedBox(
-                  width: buttonWidth,
-                  child: OutlinedButton(
-                    onPressed: _create,
-                    child: Text(t.newCheckIn, textAlign: TextAlign.center),
-                  ),
-                ),
-                SizedBox(
-                  width: buttonWidth,
-                  child: OutlinedButton(
-                    onPressed: () => _create(moveOut: true),
-                    child: Text(t.homeCheckOut, textAlign: TextAlign.center),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
         if (latestDraft != null) ...[
           const SizedBox(height: 6),
           Align(
@@ -952,11 +948,6 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: _createProperty,
             icon: const Icon(Icons.add, size: 18),
             label: const Text('New property'),
-          ),
-          const SizedBox(height: kiviloButtonGap),
-          OutlinedButton(
-            onPressed: _create,
-            child: Text(t.homeStartCheckIn),
           ),
         ],
       ),

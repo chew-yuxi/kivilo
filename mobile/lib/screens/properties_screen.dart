@@ -261,6 +261,31 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               builder: (_) => InspectionScreen(id: id, api: _api),
             ),
           );
+        case NewPropertyGoal.checkOut:
+          final selectedAgency = result.agencyId == null
+              ? null
+              : _workspace.index.agencies
+                    .where((a) => a.id == result.agencyId)
+                    .firstOrNull;
+          final id = await Navigator.of(context).push<String>(
+            MaterialPageRoute(
+              builder: (_) => MoveOutScreen(
+                api: _api,
+                agency: selectedAgency,
+                country: result.country,
+                initialAddress: result.address,
+              ),
+            ),
+          );
+          if (!mounted || id == null) {
+            if (mounted) await _refresh();
+            return;
+          }
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => InspectionScreen(id: id, api: _api),
+            ),
+          );
         case NewPropertyGoal.propertyOnly:
           await Navigator.of(context).push<void>(
             MaterialPageRoute(
