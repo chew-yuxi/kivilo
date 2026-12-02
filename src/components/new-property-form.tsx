@@ -26,6 +26,7 @@ export function NewPropertyForm({
   agencies: Array<{ id: string; name: string }>
 }) {
   const router = useRouter()
+  const [goal, setGoal] = useState<'marketing' | 'check_in' | 'property'>('marketing')
   const [country] = useState<'SG' | 'MY'>(defaultCountry)
   const [query, setQuery] = useState('')
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
@@ -71,7 +72,7 @@ export function NewPropertyForm({
     setQuery(item.line1)
   }
 
-  async function handleSubmit(event: React.FormEvent, nextTarget: 'property' | 'studio') {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     setError(null)
     setSaving(true)
@@ -96,7 +97,13 @@ export function NewPropertyForm({
         setError(data.message || 'Check the address and postal code and try again.')
         return
       }
-      router.push(nextTarget === 'studio' ? `/properties/${data.id}/marketing` : `/properties/${data.id}`)
+      if (goal === 'marketing') {
+        router.push(`/properties/${data.id}/marketing`)
+      } else if (goal === 'check_in') {
+        router.push('/inspections/new')
+      } else {
+        router.push(`/properties/${data.id}`)
+      }
       router.refresh()
     } catch {
       setError('Could not save this property right now.')
@@ -105,12 +112,43 @@ export function NewPropertyForm({
     }
   }
 
+  const submitLabel =
+    goal === 'marketing'
+      ? 'Create & open Marketing'
+      : goal === 'check_in'
+        ? 'Create & start check-in'
+        : 'Create property'
+
   return (
-    <form onSubmit={(e) => void handleSubmit(e, 'property')} className="space-y-5 rounded-xl border border-gray-200 bg-white p-6">
+    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5 rounded-xl border border-gray-200 bg-white p-6">
+      <div>
+        <p className="block text-sm font-medium text-gray-700">What are you starting?</p>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {([
+            ['marketing', 'Marketing & listing', 'Stage photos & blast links'],
+            ['check_in', 'Condition report', 'Start a check-in handover'],
+            ['property', 'Property record', 'Save address for later'],
+          ] as const).map(([key, title, desc]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setGoal(key)}
+              className={`rounded-xl border p-3 text-left transition ${
+                goal === key
+                  ? 'border-brand-500 bg-brand-50 text-brand-800'
+                  : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              <p className="text-sm font-semibold">{title}</p>
+              <p className="mt-0.5 text-xs opacity-80">{desc}</p>
+            </button>
+          ))}
+        </div>
+      </div>
       {agencies.length > 0 && (
         <div>
           <label htmlFor="prop-workspace" className="block text-sm font-medium text-gray-700">
-            Workspace
+            Team
           </label>
           <select
             id="prop-workspace"
@@ -276,17 +314,9 @@ export function NewPropertyForm({
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-        <button type="submit" disabled={saving} className="action-primary flex-1">
-          {saving ? 'Saving...' : 'Create property'}
-        </button>
-        <button
-          type="button"
-          disabled={saving}
-          onClick={(e) => void handleSubmit(e, 'studio')}
-          className="action-secondary flex-1"
-        >
-          Create & open Studio
+      <div className="pt-2">
+        <button type="submit" disabled={saving} className="action-primary w-full">
+          {saving ? 'Saving...' : submitLabel}
         </button>
       </div>
     </form>

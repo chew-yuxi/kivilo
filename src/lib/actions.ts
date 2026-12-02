@@ -431,10 +431,28 @@ export async function createInspection(input: {
 // Rooms
 // ---------------------------------------------------------------------------
 
+const MINOR_ROOM_WORDS = new Set(['and', 'of', 'or', 'in', 'to', 'the'])
+
+function formatRoomName(raw: string): string {
+  const trimmed = raw.trim().replace(/\s+/g, ' ')
+  if (!trimmed) return ''
+  if (trimmed !== trimmed.toLowerCase()) return trimmed
+  return trimmed
+    .split(' ')
+    .map((word, index) =>
+      index > 0 && MINOR_ROOM_WORDS.has(word)
+        ? word
+        : word.charAt(0).toUpperCase() + word.slice(1),
+    )
+    .join(' ')
+}
+
 export async function addRoom(inspectionId: string, name: string) {
   const agent = await requireAgent()
   const inspection = await authorizeInspection(inspectionId, agent.id)
   assertOpen(inspection)
+  const cleanName = formatRoomName(name)
+  if (!cleanName) throw new Error('Room name is required')
 
   const room = await editOpenInspection(inspectionId, agent.id, async (tx) => {
     const last = await tx.room.findFirst({
@@ -445,12 +463,12 @@ export async function addRoom(inspectionId: string, name: string) {
     // The room's standard rows, made as addItem makes a line. Items are listed by
     // createdAt, so each gets its own millisecond to keep the template's order.
     const now = Date.now()
-    const rows = templateRows(name, inspection.furnishingLevel)
-    await recordEvent(tx, { ...await inspectionPlace(tx, inspectionId), actorId: agent.id, kind: 'ROOM_ADDED', summary: `added the room ${name}` })
+    const rows = templateRows(cleanName, inspection.furnishingLevel)
+    await recordEvent(tx, { ...await inspectionPlace(tx, inspectionId), actorId: agent.id, kind: 'ROOM_ADDED', summary: `added the room ${cleanName}` })
     return tx.room.create({
       data: {
         inspectionId,
-        name,
+        name: cleanName,
         order: (last?.order ?? -1) + 1,
         items: {
           create: rows.map((row, index) => ({
@@ -473,14 +491,16 @@ export async function renameRoom(roomId: string, inspectionId: string, name: str
   const room = await authorizeRoom(roomId, agent.id)
   if (room.inspectionId !== inspectionId) throw new Error('Room not found')
   assertOpen(room.inspection)
+  const cleanName = formatRoomName(name)
+  if (!cleanName) throw new Error('Room name is required')
 
   await editOpenInspection(inspectionId, agent.id, async (tx) => {
     const before = await tx.room.findUniqueOrThrow({ where: { id: roomId }, select: { name: true } })
-    await tx.room.update({ where: { id: roomId }, data: { name } })
-    if (before.name !== name) {
+    await tx.room.update({ where: { id: roomId }, data: { name: cleanName } })
+    if (before.name !== cleanName) {
       await recordEvent(tx, {
         ...await inspectionPlace(tx, inspectionId), actorId: agent.id, kind: 'ROOM_RENAMED',
-        summary: `renamed ${before.name} to ${name}`, changes: [{ field: 'Name', from: before.name, to: name }],
+        summary: `renamed ${before.name} to ${cleanName}`, changes: [{ field: 'Name', from: before.name, to: cleanName }],
       })
     }
   })

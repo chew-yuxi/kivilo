@@ -6,7 +6,7 @@ import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Marketing Studio' }
+export const metadata = { title: 'Marketing' }
 
 export default async function StudioPage({ searchParams }: PageProps<'/studio'>) {
   const agent = await requireAgent()
@@ -23,7 +23,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Marketing Studio</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Marketing</h1>
           <p className="mt-1 text-sm text-gray-500">
             Enhance lighting, stage rooms virtually, publish a trackable listing and blast across portals.
           </p>
@@ -58,7 +58,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
 
       {studio.properties.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
-          <p className="text-sm font-medium text-gray-900">No properties in this workspace yet</p>
+          <p className="text-sm font-medium text-gray-900">No properties in this team yet</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-gray-500">
             Add a property to shoot listing photos, stage rooms and generate tracked portal links.
           </p>

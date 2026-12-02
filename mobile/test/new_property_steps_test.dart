@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kivilo/models/agency.dart';
+import 'package:kivilo/models/property_work.dart';
+import 'package:kivilo/screens/new_property_screen.dart';
+import 'package:kivilo/services/api.dart';
+
+const _team = AgencySummary(
+  id: 'team',
+  name: 'Cairnhill Realty',
+  role: 'AGENT',
+  memberCount: 4,
+);
+
+class _PropertyApi extends Api {
+  _PropertyApi() : super(attachAuth: false);
+  final submissions = <Map<String, Object?>>[];
+  bool failOnce = false;
+  @override
+  Future<List<AddressMatch>> searchAddresses(String query) async => [
+    const AddressMatch(
+      line1: '8 Scotts Road',
+      postalCode: '228238',
+      suggestedPropertyType: 'HDB',
+      suggestedBedrooms: 3,
+    ),
+  ];
+  @override
+  Future<Map<String, dynamic>> createProperty({
+    required String line1,
+    required String postalCode,
+    required String propertyType,
+    String? unit,
+    String? country,
+    String? agencyId,
+    int? bedrooms,
+    int? bathrooms,
+    int? areaSqft,
+  }) async {
+    submissions.add({
+      'line1': line1,
+      'postal': postalCode,
+      'type': propertyType,
+      'team': agencyId,
+      'bedrooms': bedrooms,
+    });
+    if (failOnce) {
+      failOnce = false;
+      throw StateError('Offline');
+    }
+    return {'id': 'new', 'address': line1};
+  }
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  _PropertyApi api, {
+  String country = 'SG',
+  bool hasTeam = true,
+  ValueChanged<NewPropertyResult?>? onResult,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(390, 844);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async {
+              final result = await Navigator.of(context)
+                  .push<NewPropertyResult>(
+                    MaterialPageRoute(
+                      builder: (_) => NewPropertyScreen(
+                        api: api,
+                        country: country,
+                        agencies: hasTeam ? const [_team] : const [],
+                        initialAgency: hasTeam ? _team : null,
+                      ),
+                    ),
+                  );
+              onResult?.call(result);
+            },
+            child: const Text('Open form'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await _tap(tester, 'Open form');
+}
+
+Future<void> _tap(WidgetTester t, String label) async {
+  await t.tap(find.text(label));
+  await t.pumpAndSettle();
+}
+
+Finder _field(String label) => find.byWidgetPredicate(
+  (w) => w is TextField && w.decoration?.labelText == label,
+);
+void main() {
+  testWidgets(
+    'team first, address lookup and backtracking keep inputs until the final choice',
+    (t) async {
+      final api = _PropertyApi();
+      NewPropertyResult? created;
+      await _open(t, api, onResult: (v) => created = v);
+      expect(find.text('Step 1 of 4'), findsOneWidget);
+      expect(find.text('Choose a team'), findsOneWidget);
+      expect(
+        t
+            .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+            .groupValue,
+        'team',
+      );
+      expect(_field('Street address'), findsNothing);
+      await _tap(t, 'Next');
+      await _tap(t, 'Next');
+      expect(find.text('Enter the street address.'), findsOneWidget);
+      await t.enterText(_field('Search address or postal code'), 'Scotts');
+      await t.pump(const Duration(milliseconds: 350));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(ListTile, '8 Scotts Road'));
+      await t.pumpAndSettle();
+      await _tap(t, 'Next');
+      expect(t.widget<TextField>(_field('Beds')).controller!.text, '3');
+      expect(
+        t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'HDB')).selected,
+        isTrue,
+      );
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(
+        t.widget<TextField>(_field('Street address')).controller!.text,
+        '8 Scotts Road',
+      );
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
+      await _tap(t, 'Personal');
+      await _tap(t, 'Next');
+      await _tap(t, 'Next');
+      await _tap(t, 'Next');
+      expect(api.submissions, isEmpty);
+      await _tap(t, 'Check-in report');
+      await _tap(t, 'Create & start check-in');
+      expect(api.submissions.single, {
+        'line1': '8 Scotts Road',
+        'postal': '228238',
+        'type': 'HDB',
+        'team': null,
+        'bedrooms': 3,
+      });
+      expect(created!.goal, NewPropertyGoal.checkIn);
+      expect(find.text('Open form'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'Personal alone and Malaysian forms allow empty unit details; a failed save is retryable',
+    (t) async {
+      final api = _PropertyApi()..failOnce = true;
+      await _open(t, api, country: 'MY', hasTeam: false);
+      expect(find.text('Personal'), findsOneWidget);
+      await _tap(t, 'Next');
+      await t.enterText(_field('Street address'), '8 Jalan Ampang');
+      await t.enterText(_field('Postcode'), '1234');
+      await _tap(t, 'Next');
+      expect(find.text('Enter the 5-digit postcode.'), findsOneWidget);
+      await t.enterText(_field('Postcode'), '50450');
+      await _tap(t, 'Next');
+      expect(find.text('HDB'), findsNothing);
+      await _tap(t, 'Next');
+      await _tap(t, 'Property record only');
+      await _tap(t, 'Create property');
+      expect(find.text('Step 4 of 4'), findsOneWidget);
+      await _tap(t, 'Create property');
+      expect(api.submissions.length, 2);
+      expect(api.submissions.last, api.submissions.first);
+      expect(find.text('Open form'), findsOneWidget);
+    },
+  );
+}

@@ -488,7 +488,7 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
-  Future<void> _editItem(
+  Future<bool> _editItem(
     InventoryItem item,
     List<EvidenceCapture> captures,
   ) async {
@@ -500,8 +500,8 @@ class _RoomScreenState extends State<RoomScreen> {
     final latest = canLinkExistingMedia && captures.isNotEmpty
         ? await _api.room(widget.inspectionId, widget.roomId)
         : null;
-    if (!mounted) return;
-    await showKiviloDrawer<void>(
+    if (!mounted) return false;
+    final saved = await showKiviloDrawer<bool>(
       context: context,
       builder: (context) => ItemEditor(
         item: latest == null
@@ -512,6 +512,7 @@ class _RoomScreenState extends State<RoomScreen> {
         onSave: (data) => _api.updateItem(widget.inspectionId, item.id, data),
       ),
     );
+    return saved == true;
   }
 
   Future<void> _openItem(InventoryItem item) async {
@@ -553,8 +554,18 @@ class _RoomScreenState extends State<RoomScreen> {
       return;
     }
     try {
-      await _editItem(added!, captures);
-      if (mounted) await _openItem(added!);
+      final saved = await _editItem(added!, captures);
+      if (!mounted) return;
+      if (!saved) {
+        await _run(() => _api.deleteItem(widget.inspectionId, added!.id));
+        return;
+      }
+      final updated = await _load();
+      final named = updated.items.firstWhere(
+        (item) => item.id == added!.id,
+        orElse: () => added!,
+      );
+      if (mounted) await _openItem(named);
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
     } finally {
@@ -829,6 +840,7 @@ class _RoomScreenState extends State<RoomScreen> {
           controller: controller,
           autofocus: true,
           maxLength: 80,
+          textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(labelText: t.roomName),
         ),
         actions: [
@@ -837,7 +849,8 @@ class _RoomScreenState extends State<RoomScreen> {
             child: Text(t.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            onPressed: () =>
+                Navigator.pop(context, capitalizeRoomName(controller.text)),
             child: Text(t.save),
           ),
         ],
@@ -2227,7 +2240,12 @@ class ItemEditor extends StatefulWidget {
 }
 
 class _ItemEditorState extends State<ItemEditor> {
-  late final _name = TextEditingController(text: widget.item.name);
+  bool get _isDefaultNewItem =>
+      widget.item.name.trim().toLowerCase() == 'new item';
+
+  late final _name = TextEditingController(
+    text: _isDefaultNewItem ? '' : widget.item.name,
+  );
   late final _quantity = TextEditingController(text: '${widget.item.quantity}');
   late final _notes = TextEditingController(text: widget.item.notes);
   late final _identifier = TextEditingController(text: widget.item.identifier);
@@ -2287,7 +2305,7 @@ class _ItemEditorState extends State<ItemEditor> {
       await widget.onSave(data);
       if (!mounted) return;
       setState(() => _saving = false);
-      Navigator.pop(context);
+      Navigator.pop(context, true);
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -2324,7 +2342,12 @@ class _ItemEditorState extends State<ItemEditor> {
               const SizedBox(height: 20),
               TextField(
                 controller: _name,
-                decoration: InputDecoration(labelText: t.assetName),
+                autofocus: _isDefaultNewItem,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: t.assetName,
+                  hintText: t.newItemHint,
+                ),
               ),
               const SizedBox(height: 12),
               KiviloSelectField<String>(

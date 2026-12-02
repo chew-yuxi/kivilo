@@ -23,6 +23,7 @@ class NewInspectionScreen extends StatefulWidget {
     super.key,
     this.api,
     this.initialAgency,
+    this.initialProperty,
     this.cache,
     this.offerVerification = false,
     this.freeChecksLeft,
@@ -35,6 +36,9 @@ class NewInspectionScreen extends StatefulWidget {
   /// Free client checks left, to say what verifying both parties uses; null on Pro.
   final int? freeChecksLeft;
   final AgencySummary? initialAgency;
+
+  /// Pre-selected existing/pre-lease property, skipping address re-entry.
+  final StartableProperty? initialProperty;
 
   /// Offers to start CEA due diligence on both parties with the check-in.
   final bool offerVerification;
@@ -103,8 +107,8 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
 
   /// A property this account already manages, when the check-in is for a new tenancy
   /// there. Its address and workspace are its own.
-  bool _choosingExisting = false;
-  StartableProperty? _existing;
+  late bool _choosingExisting = widget.initialProperty != null;
+  late StartableProperty? _existing = widget.initialProperty;
 
   /// The last check-in's room names at [_existing], offered and removable one by one.
   final _previousRooms = <String>[];
@@ -112,7 +116,9 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
 
   /// With an existing property: its last landlord is this tenancy's too, linked as
   /// that same person by the server.
-  bool _sameLandlord = true;
+  late bool _sameLandlord =
+      widget.initialProperty == null ||
+      widget.initialProperty!.lastLandlordName != null;
 
   /// With an existing property that has a completed check-out: copy its rooms,
   /// inventory and reviewed photos into this new check-in ("as-is, where-is").
@@ -219,7 +225,11 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     for (final controller in _fields.values) {
       controller.addListener(_saveDraft);
     }
-    unawaited(_restoreDraft().then((_) => _loadTeam()));
+    if (widget.initialProperty != null) {
+      unawaited(_loadTeam());
+    } else {
+      unawaited(_restoreDraft().then((_) => _loadTeam()));
+    }
   }
 
   @override

@@ -216,17 +216,53 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     if (!mounted || result == null) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => result.openStudio
-            ? MarketingPhotosScreen(
-                propertyId: result.propertyId,
-                propertyAddress: result.address,
-                api: _api,
-              )
-            : PropertyScreen(propertyId: result.propertyId, api: _api),
-      ),
-    );
+    switch (result.goal) {
+      case NewPropertyGoal.marketing:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => MarketingPhotosScreen(
+              propertyId: result.propertyId,
+              propertyAddress: result.address,
+              api: _api,
+            ),
+          ),
+        );
+      case NewPropertyGoal.checkIn:
+        final id = await Navigator.of(context).push<String>(
+          MaterialPageRoute(
+            builder: (_) => NewInspectionScreen(
+              api: _api,
+              initialProperty: result.toStartableProperty(),
+              offerVerification:
+                  _dueDiligence &&
+                  (_freeChecksLeft == null || _freeChecksLeft! >= 2),
+              freeChecksLeft: _freeChecksLeft,
+              country: result.country,
+              initialAgency: _workspace.all
+                  ? _workspace.index.agencies.firstOrNull
+                  : _workspace.agency,
+            ),
+          ),
+        );
+        if (!mounted || id == null) {
+          if (mounted) await _refresh();
+          return;
+        }
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => InspectionScreen(id: id, api: _api),
+          ),
+        );
+      case NewPropertyGoal.propertyOnly:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => PropertyScreen(
+              propertyId: result.propertyId,
+              api: _api,
+            ),
+          ),
+        );
+    }
     if (mounted) await _refresh();
   }
 
@@ -409,7 +445,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'studio' => const NavigationRailDestination(
                                 icon: Icon(Icons.photo_camera_outlined),
                                 selectedIcon: Icon(Icons.camera_alt),
-                                label: Text('Studio'),
+                                label: Text('Marketing'),
                               ),
                               'account' => NavigationRailDestination(
                                 icon: Icon(Icons.person_outline),
@@ -488,7 +524,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         'studio' => const BottomNavigationBarItem(
                           icon: Icon(Icons.photo_camera_outlined),
                           activeIcon: Icon(Icons.camera_alt),
-                          label: 'Studio',
+                          label: 'Marketing',
                         ),
                         'account' => BottomNavigationBarItem(
                           icon: Icon(Icons.person_outline),
@@ -596,12 +632,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 firstName.isEmpty ? greeting : '$greeting, $firstName',
                 style: text.headlineMedium,
               ),
-              const SizedBox(height: 4),
-              Text(switch (_workspace.party) {
-                'LANDLORD' => t.tasksForYourProperties,
-                'TENANT' => t.tasksForYourRentedHomes,
-                _ => t.yourTasksUpdatesAndUpcomingDeadlines,
-              }, style: text.bodyMedium),
+              if (_workspace.party != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  _workspace.party == 'LANDLORD'
+                      ? t.tasksForYourProperties
+                      : t.tasksForYourRentedHomes,
+                  style: text.bodyMedium,
+                ),
+              ],
               if (work && _tab == 0) const HomePatchNotice(),
               if (_workspace.showPicker) ...[
                 const SizedBox(height: 16),
@@ -918,11 +957,6 @@ class _HomeScreenState extends State<HomeScreen> {
           OutlinedButton(
             onPressed: _create,
             child: Text(t.homeStartCheckIn),
-          ),
-          const SizedBox(height: kiviloButtonGap),
-          OutlinedButton(
-            onPressed: () => _create(moveOut: true),
-            child: Text(t.startCheckOut),
           ),
         ],
       ),

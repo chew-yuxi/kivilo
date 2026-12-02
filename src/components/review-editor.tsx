@@ -152,8 +152,13 @@ function ItemRow({
         <div className="space-y-3 px-4 pb-4">
           <input
             aria-label={w.itemName}
-            defaultValue={item.name}
-            onBlur={(e) => e.target.value !== item.name && save({ name: e.target.value })}
+            defaultValue={item.name.trim().toLowerCase() === 'new item' ? '' : item.name}
+            placeholder={w.newItemHint}
+            autoFocus={item.name.trim().toLowerCase() === 'new item'}
+            onBlur={(e) => {
+              const next = e.target.value.trim()
+              if (next && next !== item.name) save({ name: next })
+            }}
             className="w-full rounded border border-gray-200 px-2 py-1.5 text-sm font-medium focus:border-brand-500 focus:outline-none"
           />
 
