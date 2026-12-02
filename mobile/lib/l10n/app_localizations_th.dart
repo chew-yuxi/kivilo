@@ -507,7 +507,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get patchReadyNotice =>
-      'อัปเดตพร้อมแล้ว จะมีผลเมื่อเปิด Kivilo ครั้งถัดไป';
+      'อัปเดตพร้อมแล้ว ปิด Kivilo แล้วแตะการแจ้งเตือนเพื่อเปิดอีกครั้ง';
+
+  @override
+  String get patchManualRestart =>
+      'อัปเดตพร้อมแล้ว เปิดรายการแอปล่าสุด ปัด Kivilo ออก แล้วแตะไอคอน Kivilo เพื่อเปิดอีกครั้ง';
 
   @override
   String get updateReady => 'อัปเดตพร้อมแล้ว';

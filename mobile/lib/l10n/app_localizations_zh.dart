@@ -484,7 +484,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signInFooter => '每个房间，每个细节，需要时随时可查。';
 
   @override
-  String get patchReadyNotice => '更新已就绪，下次打开 Kivilo 时将生效。';
+  String get patchReadyNotice => '更新已就绪。关闭 Kivilo 后，点按通知即可重新打开。';
+
+  @override
+  String get patchManualRestart =>
+      '更新已就绪。打开最近使用的应用，划掉 Kivilo，然后点按 Kivilo 图标重新打开。';
 
   @override
   String get updateReady => '更新已就绪';

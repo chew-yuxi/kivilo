@@ -537,7 +537,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get patchReadyNotice =>
-      'Update ready. It will apply next time you open Kivilo.';
+      'Update ready. Close Kivilo, then tap the notification to reopen it.';
+
+  @override
+  String get patchManualRestart =>
+      'Update ready. Open your recent apps, swipe Kivilo away, then tap its icon to reopen.';
 
   @override
   String get updateReady => 'Update ready';
