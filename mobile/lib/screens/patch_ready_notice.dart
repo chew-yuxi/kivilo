@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../services/patch_update.dart';
@@ -7,9 +8,15 @@ import '../ui/kivilo_components.dart';
 
 /// Stages patches wherever the agent is working. Only Home renders the result.
 class PatchDownloads extends StatefulWidget {
-  const PatchDownloads({super.key, required this.updater, required this.child});
+  const PatchDownloads({
+    super.key,
+    required this.updater,
+    this.visible = true,
+    required this.child,
+  });
 
   final PatchUpdate updater;
+  final bool visible;
   final Widget child;
 
   @override
@@ -73,7 +80,10 @@ class _PatchDownloadsState extends State<PatchDownloads>
   @override
   Widget build(BuildContext context) => _PatchScope(
     check: _check,
-    dismiss: _ready && !_dismissed && _foreground ? _dismiss : null,
+    updater: widget.updater,
+    dismiss: _ready && !_dismissed && _foreground && widget.visible
+        ? _dismiss
+        : null,
     child: widget.child,
   );
 
@@ -83,10 +93,12 @@ class _PatchDownloadsState extends State<PatchDownloads>
 class _PatchScope extends InheritedWidget {
   const _PatchScope({
     required this.check,
+    required this.updater,
     required this.dismiss,
     required super.child,
   });
 
+  final PatchUpdate updater;
   final VoidCallback check;
   final VoidCallback? dismiss;
 
@@ -106,6 +118,32 @@ class HomePatchNotice extends StatefulWidget {
 
 class _HomePatchNoticeState extends State<HomePatchNotice> {
   bool _current = false;
+  bool _closing = false;
+  bool _manual = false;
+
+  bool _canClose() =>
+      mounted &&
+      ModalRoute.of(context)?.isCurrent == true &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      context.getInheritedWidgetOfExactType<_PatchScope>()?.dismiss != null;
+
+  Future<void> _close(PatchUpdate updater) async {
+    if (_closing || !_canClose()) return;
+    setState(() => _closing = true);
+    var closed = false;
+    try {
+      closed = await updater.closeWithNotification(_canClose);
+    } catch (error) {
+      debugPrint('Reopen notification: ${error.runtimeType}');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _closing = false;
+          _manual = !closed;
+        });
+      }
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -119,25 +157,42 @@ class _HomePatchNoticeState extends State<HomePatchNotice> {
 
   @override
   Widget build(BuildContext context) {
-    final dismiss = context
-        .dependOnInheritedWidgetOfExactType<_PatchScope>()
-        ?.dismiss;
+    final scope = context.dependOnInheritedWidgetOfExactType<_PatchScope>();
+    final dismiss = scope?.dismiss;
     if (!_current || dismiss == null) return const SizedBox.shrink();
 
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    final offerClose = android && !_manual;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Semantics(
         liveRegion: true,
         child: KiviloNotice(
           tone: KiviloTone.info,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: const Text('Update ready. It will apply next time you open Kivilo.')),
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: dismiss,
-                icon: const Icon(Icons.close, size: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      offerClose ? 'Update ready. Close Kivilo, then tap the notification to reopen it.' : 'Update ready. Open your recent apps, swipe Kivilo away, then tap its icon to reopen.',
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    onPressed: dismiss,
+                    icon: const Icon(Icons.close, size: 20),
+                  ),
+                ],
               ),
+              if (offerClose)
+                TextButton(
+                  onPressed: _closing ? null : () => _close(scope!.updater),
+                  child: const Text('Close and update'),
+                ),
             ],
           ),
         ),

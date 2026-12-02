@@ -46,7 +46,11 @@ class _UpdateGateState extends State<UpdateGate> {
       children: [
         Offstage(
           offstage: storeUrl != null,
-          child: PatchDownloads(updater: widget.patchUpdate, child: widget.child),
+          child: PatchDownloads(
+            updater: widget.patchUpdate,
+            visible: storeUrl == null,
+            child: widget.child,
+          ),
         ),
         if (storeUrl != null) _UpdateRequired(storeUrl: storeUrl),
       ],
