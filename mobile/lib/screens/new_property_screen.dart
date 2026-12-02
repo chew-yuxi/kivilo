@@ -9,16 +9,41 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 
+enum _PropertyStep { team, address, details, goal }
+
+enum NewPropertyGoal { marketing, checkIn, propertyOnly }
+
 class NewPropertyResult {
   const NewPropertyResult({
     required this.propertyId,
     required this.address,
-    required this.openStudio,
+    required this.propertyType,
+    required this.country,
+    required this.goal,
+    this.agencyId,
+    this.agencyName,
   });
 
   final String propertyId;
   final String address;
-  final bool openStudio;
+  final String propertyType;
+  final String country;
+  final String? agencyId;
+  final String? agencyName;
+  final NewPropertyGoal goal;
+
+  bool get openStudio => goal == NewPropertyGoal.marketing;
+
+  StartableProperty toStartableProperty() => StartableProperty(
+    id: propertyId,
+    address: address,
+    propertyType: propertyType,
+    country: country,
+    lastTenant: '',
+    lastEndDate: '',
+    agencyId: agencyId,
+    agencyName: agencyName,
+  );
 }
 
 class NewPropertyScreen extends StatefulWidget {
@@ -28,12 +53,14 @@ class NewPropertyScreen extends StatefulWidget {
     this.initialAgency,
     this.agencies = const [],
     this.country = 'SG',
+    this.initialGoal = NewPropertyGoal.marketing,
   });
 
   final Api? api;
   final AgencySummary? initialAgency;
   final List<AgencySummary> agencies;
   final String country;
+  final NewPropertyGoal initialGoal;
 
   @override
   State<NewPropertyScreen> createState() => _NewPropertyScreenState();
@@ -41,6 +68,8 @@ class NewPropertyScreen extends StatefulWidget {
 
 class _NewPropertyScreenState extends State<NewPropertyScreen> {
   late final _api = widget.api ?? Api();
+  final _formKey = GlobalKey<FormState>();
+  _PropertyStep _step = _PropertyStep.team;
   final _search = TextEditingController();
   final _line1 = TextEditingController();
   final _unit = TextEditingController();
@@ -50,6 +79,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   final _areaSqft = TextEditingController();
 
   late String? _agencyId = widget.initialAgency?.id;
+  late NewPropertyGoal _goal = widget.initialGoal;
   String _propertyType = 'PRIVATE_NON_LANDED';
   String? _detectedHint;
   List<AddressMatch> _matches = const [];
@@ -76,7 +106,10 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     if (widget.country != 'SG') return;
     final query = raw.trim();
     if (query.length < 3) {
-      setState(() => _matches = const []);
+      setState(() {
+        _matches = const [];
+        _searching = false;
+      });
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 280), () async {
@@ -84,11 +117,17 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       setState(() => _searching = true);
       try {
         final results = await _api.searchAddresses(query);
-        if (mounted) setState(() => _matches = results);
+        if (mounted && _search.text.trim() == query) {
+          setState(() => _matches = results);
+        }
       } catch (_) {
-        if (mounted) setState(() => _matches = const []);
+        if (mounted && _search.text.trim() == query) {
+          setState(() => _matches = const []);
+        }
       } finally {
-        if (mounted) setState(() => _searching = false);
+        if (mounted && _search.text.trim() == query) {
+          setState(() => _searching = false);
+        }
       }
     });
   }
@@ -97,7 +136,8 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     setState(() {
       _line1.text = match.line1;
       _postal.text = match.postalCode;
-      _search.text = match.line1;
+      _search.clear();
+      _searching = false;
       _matches = const [];
       if (match.suggestedPropertyType != null) {
         _propertyType = match.suggestedPropertyType!;
@@ -112,21 +152,10 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     });
   }
 
-  Future<void> _submit({required bool openStudio}) async {
+  Future<void> _submit() async {
     final line1 = _line1.text.trim();
     final postal = _postal.text.trim();
-    if (line1.length < 3) {
-      setState(() => _error = 'Enter the street address.');
-      return;
-    }
-    if (postal.length < 4) {
-      setState(
-        () => _error = widget.country == 'MY'
-            ? 'Enter the 5-digit postcode.'
-            : 'Enter the 6-digit postal code.',
-      );
-      return;
-    }
+    if (_saving) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -144,11 +173,18 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
         areaSqft: int.tryParse(_areaSqft.text.trim()),
       );
       if (!mounted) return;
+      final selectedAgency = widget.agencies
+          .where((a) => a.id == _agencyId)
+          .firstOrNull;
       Navigator.of(context).pop(
         NewPropertyResult(
           propertyId: result['id'] as String,
           address: result['address'] as String? ?? line1,
-          openStudio: openStudio,
+          propertyType: _propertyType,
+          country: widget.country,
+          agencyId: _agencyId,
+          agencyName: selectedAgency?.name,
+          goal: _goal,
         ),
       );
     } catch (error) {
@@ -157,6 +193,59 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  void _moveTo(_PropertyStep step) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _step = step;
+      _error = null;
+    });
+  }
+
+  void _next() {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    if (_step == _PropertyStep.goal) {
+      _submit();
+    } else {
+      _moveTo(_PropertyStep.values[_step.index + 1]);
+    }
+  }
+
+  void _back() {
+    if (_saving) return;
+    if (_step == _PropertyStep.team) {
+      Navigator.of(context).maybePop();
+    } else {
+      _moveTo(_PropertyStep.values[_step.index - 1]);
+    }
+  }
+
+  String? _postalError(String? value) {
+    final postal = value?.trim() ?? '';
+    if (widget.country == 'MY') {
+      return RegExp(r'^\d{5}$').hasMatch(postal)
+          ? null
+          : 'Enter the 5-digit postcode.';
+    }
+    return postal.length >= 4 && postal.length <= 16
+        ? null
+        : 'Enter the postal code.';
+  }
+
+  String? _optionalNumber(String? value, int min, int max) {
+    final raw = value?.trim() ?? '';
+    if (raw.isEmpty) return null;
+    final number = int.tryParse(raw);
+    return number != null && number >= min && number <= max
+        ? null
+        : 'Enter $min to $max.';
+  }
+
+  String get _submitLabel => switch (_goal) {
+    NewPropertyGoal.marketing => 'Create & open Marketing',
+    NewPropertyGoal.checkIn => 'Create & start check-in',
+    NewPropertyGoal.propertyOnly => 'Create property',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -167,217 +256,352 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       ('LANDED', 'Landed'),
       ('COMMERCIAL', 'Commercial'),
     ];
-    return Scaffold(
-      appBar: AppBar(title: const Text('New property')),
-      bottomNavigationBar: AnimatedPadding(
-        duration: const Duration(milliseconds: 120),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
+    return PopScope<NewPropertyResult>(
+      canPop: _step == _PropertyStep.team && !_saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_saving && _step != _PropertyStep.team) _back();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: BackButton(onPressed: _saving ? null : _back),
+          title: const Text('New property'),
         ),
-        child: Material(
-          color: BottomNavigationBarTheme.of(context).backgroundColor,
-          elevation: BottomNavigationBarTheme.of(context).elevation ?? 8,
-          child: KiviloActionFooter(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        bottomNavigationBar: AnimatedPadding(
+          duration: const Duration(milliseconds: 120),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Material(
+            color: BottomNavigationBarTheme.of(context).backgroundColor,
+            elevation: BottomNavigationBarTheme.of(context).elevation ?? 8,
+            child: KiviloActionFooter(
+              child: FilledButton(
+                onPressed: _saving ? null : _next,
+                child: Text(
+                  _step != _PropertyStep.goal
+                      ? 'Next'
+                      : (_saving ? 'Saving…' : _submitLabel),
+                ),
+              ),
+            ),
+          ),
+        ),
+        body: KiviloContent(
+          maxWidth: 720,
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              key: ValueKey(_step),
+              padding: kiviloScreenPadding,
               children: [
-                FilledButton.icon(
-                  onPressed: _saving
-                      ? null
-                      : () => _submit(openStudio: true),
-                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                  label: Text(
-                    _saving ? 'Saving...' : 'Create & open Studio',
-                  ),
+                Text(
+                  'Step ${_step.index + 1} of ${_PropertyStep.values.length}',
+                  style: text.bodySmall,
                 ),
                 const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: _saving
-                      ? null
-                      : () => _submit(openStudio: false),
-                  child: const Text('Save property'),
-                ),
+                if (_step == _PropertyStep.team) ...[
+                  const KiviloSectionHeading(title: 'Choose a team'),
+                  const SizedBox(height: 12),
+                  Card(
+                    child: RadioGroup<String>(
+                      groupValue: _agencyId ?? '',
+                      onChanged: (id) =>
+                          setState(() => _agencyId = id == '' ? null : id),
+                      child: Column(
+                        children: [
+                          const RadioListTile<String>(
+                            value: '',
+                            title: Text('Personal'),
+                          ),
+                          for (final agency in widget.agencies) ...[
+                            const Divider(height: 1),
+                            RadioListTile<String>(
+                              value: agency.id,
+                              title: Text(agency.name),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                if (_step == _PropertyStep.address) ...[
+                  const KiviloSectionHeading(title: 'Address'),
+                  if (widget.country == 'SG') ...[
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _search,
+                      onChanged: _onSearchChanged,
+                      decoration: InputDecoration(
+                        labelText: 'Search address or postal code',
+                        hintText: 'e.g. 8 Scotts Road or 228238',
+                        suffixIcon: _searching
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              )
+                            : null,
+                      ),
+                    ),
+                    if (_matches.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            for (
+                              var i = 0;
+                              i < _matches.length && i < 5;
+                              i++
+                            ) ...[
+                              if (i > 0) const Divider(height: 1),
+                              ListTile(
+                                dense: true,
+                                title: Text(_matches[i].line1),
+                                subtitle: Text(
+                                  [
+                                    _matches[i].postalCode,
+                                    ?_matches[i].suggestedSubType,
+                                  ].join(' · '),
+                                ),
+                                onTap: () => _selectAddress(_matches[i]),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _line1,
+                    maxLength: 160,
+                    validator: (value) => (value?.trim().length ?? 0) < 3
+                        ? 'Enter the street address.'
+                        : null,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Street address',
+                      counterText: '',
+                      hintText: '12 Marina Way',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _unit,
+                          decoration: const InputDecoration(
+                            labelText: 'Unit (optional)',
+                            hintText: '#16-06',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _postal,
+                          validator: _postalError,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: widget.country == 'MY'
+                                ? 'Postcode'
+                                : 'Postal code',
+                            hintText: widget.country == 'MY'
+                                ? '50450'
+                                : '228238',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                if (_step == _PropertyStep.details) ...[
+                  const KiviloSectionHeading(title: 'Property details'),
+                  const SizedBox(height: 16),
+                  Text('Property type', style: text.titleSmall),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (value, label) in types)
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _propertyType == value,
+                          showCheckmark: true,
+                          onSelected: (_) =>
+                              setState(() => _propertyType = value),
+                        ),
+                    ],
+                  ),
+                  if (_detectedHint != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Suggested: $_detectedHint (tap any type to change)',
+                      style: text.bodySmall?.copyWith(
+                        color: KiviloColors.pinkDark,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Text('Unit details (optional)', style: text.titleSmall),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _bedrooms,
+                          validator: (v) => _optionalNumber(v, 0, 20),
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(labelText: 'Beds'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _bathrooms,
+                          validator: (v) => _optionalNumber(v, 0, 20),
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(labelText: 'Baths'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _areaSqft,
+                          validator: (v) => _optionalNumber(v, 100, 100000),
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(labelText: 'Sqft'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                if (_step == _PropertyStep.goal) ...[
+                  const KiviloSectionHeading(
+                    title: 'What would you like to do next?',
+                  ),
+                  const SizedBox(height: 8),
+                  _GoalCard(
+                    icon: Icons.photo_camera_outlined,
+                    title: 'Marketing & listing',
+                    subtitle: 'Prepare photos and share the listing.',
+                    selected: _goal == NewPropertyGoal.marketing,
+                    onTap: _saving
+                        ? null
+                        : () =>
+                              setState(() => _goal = NewPropertyGoal.marketing),
+                  ),
+                  const SizedBox(height: 8),
+                  _GoalCard(
+                    icon: Icons.description_outlined,
+                    title: 'Check-in report',
+                    subtitle: 'Record the condition of each room at handover.',
+                    selected: _goal == NewPropertyGoal.checkIn,
+                    onTap: _saving
+                        ? null
+                        : () => setState(() => _goal = NewPropertyGoal.checkIn),
+                  ),
+                  const SizedBox(height: 8),
+                  _GoalCard(
+                    icon: Icons.apartment_rounded,
+                    title: 'Property record only',
+                    subtitle: 'Save the address and decide what to do next',
+                    selected: _goal == NewPropertyGoal.propertyOnly,
+                    onTap: _saving
+                        ? null
+                        : () => setState(
+                            () => _goal = NewPropertyGoal.propertyOnly,
+                          ),
+                  ),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 16),
+                  KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+                ],
               ],
             ),
           ),
         ),
       ),
-      body: KiviloContent(
-        maxWidth: 720,
-        child: ListView(
-          padding: kiviloScreenPadding,
-          children: [
-            Text(
-              'Add the address once. Shoot or stage listing photos, blast tracked links to portals, or start a check-in later.',
-              style: text.bodyMedium,
-            ),
-            if (widget.agencies.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              const KiviloSectionHeading(title: 'Workspace'),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  ChoiceChip(
-                    label: const Text('Personal'),
-                    selected: _agencyId == null,
-                    showCheckmark: true,
-                    onSelected: (_) => setState(() => _agencyId = null),
-                  ),
-                  for (final agency in widget.agencies)
-                    ChoiceChip(
-                      label: Text(agency.name),
-                      selected: _agencyId == agency.id,
-                      showCheckmark: true,
-                      onSelected: (_) => setState(() => _agencyId = agency.id),
+    );
+  }
+}
+
+class _GoalCard extends StatelessWidget {
+  const _GoalCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Material(
+      color: selected ? KiviloColors.pinkSoft : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: selected ? KiviloColors.pink : KiviloColors.border,
+          width: selected ? 1.5 : 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                color: selected ? KiviloColors.pinkDark : KiviloColors.muted,
+                size: 22,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: text.titleSmall?.copyWith(
+                        color: selected
+                            ? KiviloColors.pinkDark
+                            : KiviloColors.ink,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: text.bodySmall),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                selected ? Icons.check_circle : Icons.circle_outlined,
+                color: selected ? KiviloColors.pink : KiviloColors.subtle,
+                size: 20,
               ),
             ],
-            if (widget.country == 'SG') ...[
-              const SizedBox(height: 16),
-              TextField(
-                controller: _search,
-                onChanged: _onSearchChanged,
-                decoration: InputDecoration(
-                  labelText: 'Search Singapore address or postal code',
-                  hintText: 'e.g. 8 Scotts Road or 228238',
-                  suffixIcon: _searching
-                      ? const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-              if (_matches.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < _matches.length && i < 5; i++) ...[
-                        if (i > 0) const Divider(height: 1),
-                        ListTile(
-                          dense: true,
-                          title: Text(_matches[i].line1),
-                          subtitle: Text(
-                            [
-                              _matches[i].postalCode,
-                              ?_matches[i].suggestedSubType,
-                            ].join(' · '),
-                          ),
-                          onTap: () => _selectAddress(_matches[i]),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ],
-            const SizedBox(height: 16),
-            TextField(
-              controller: _line1,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Street address',
-                hintText: '8 Scotts Road',
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _unit,
-                    decoration: const InputDecoration(
-                      labelText: 'Unit (optional)',
-                      hintText: '#16-06',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _postal,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: widget.country == 'MY'
-                          ? 'Postcode'
-                          : 'Postal code',
-                      hintText: widget.country == 'MY' ? '50450' : '228238',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const KiviloSectionHeading(title: 'Property type'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (value, label) in types)
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: _propertyType == value,
-                    showCheckmark: true,
-                    onSelected: (_) => setState(() => _propertyType = value),
-                  ),
-              ],
-            ),
-            if (_detectedHint != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                'Suggested: $_detectedHint (tap any type to change)',
-                style: text.bodySmall?.copyWith(color: KiviloColors.pinkDark),
-              ),
-            ],
-            const SizedBox(height: 16),
-            const KiviloSectionHeading(title: 'Details (optional)'),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _bedrooms,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Beds'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _bathrooms,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Baths'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _areaSqft,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Sqft'),
-                  ),
-                ),
-              ],
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 16),
-              KiviloNotice(
-                tone: KiviloTone.error,
-                child: Text(_error!),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

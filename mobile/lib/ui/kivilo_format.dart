@@ -45,3 +45,22 @@ String currencyFor(String country) => country == 'MY' ? 'MYR' : 'SGD';
 /// The register an agent's number is on: CEA in Singapore, REN in Malaysia. Agent
 /// wording follows the agent's own country; a report header follows its property's.
 String registrationName(String? country) => country == 'MY' ? 'REN' : 'CEA';
+
+/// Capitalizes a room name when the agent types it in lowercase (e.g.
+/// "living room" -> "Living Room"), while keeping intentional casing such as
+/// "TV Room" or "Master bathroom" intact.
+String capitalizeRoomName(String raw) {
+  final trimmed = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (trimmed.isEmpty) return '';
+  if (trimmed != trimmed.toLowerCase()) return trimmed;
+  const minor = {'and', 'of', 'or', 'in', 'to', 'the'};
+  final words = trimmed.split(' ');
+  return [
+    for (var i = 0; i < words.length; i++)
+      words[i].isEmpty
+          ? ''
+          : (i > 0 && minor.contains(words[i]))
+          ? words[i]
+          : '${words[i][0].toUpperCase()}${words[i].substring(1)}',
+  ].join(' ');
+}
