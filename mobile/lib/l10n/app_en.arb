@@ -3116,5 +3116,47 @@
   "checkOutUpdates": "Dated check-out updates",
   "checkOutSavedBody": "Share the report or record something you found later.",
   "checkOutReady": "Ready to finish",
-  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional."
+  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.",
+  "floorPlanTab": "Floor plan",
+  "roomListTab": "Room list",
+  "floorPlansTitle": "Floor plans",
+  "addFloorPlan": "Add floor plan",
+  "uploadLayout": "Upload layout",
+  "scanRoomWithLidar": "Scan room with LiDAR",
+  "editPins": "Edit pins",
+  "savePins": "Save pins",
+  "pinChangesFlagged": "Changes flagged",
+  "tapLayoutToPlacePin": "Tap on the floor plan to place {room}. Drag any pin to adjust.",
+  "@tapLayoutToPlacePin": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "selectRoomChipToPin": "Choose a room below, then tap the layout to place its pin.",
+  "noFloorPlanBody": "Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.",
+  "openFloorPlanPdf": "Open floor plan PDF",
+  "deleteFloorPlan": "Delete floor plan",
+  "deleteFloorPlanConfirm": "Remove this floor plan and its room pins from the property?",
+  "levelNameLabel": "Level name",
+  "floorPlanDefaultLabel": "Floor plan",
+  "lidarScanLabel": "LiDAR scan",
+  "priorConditionReportTitle": "Uploaded condition report",
+  "priorConditionReportBody": "Attach a prior check-in PDF or photos prepared outside Kivilo so everyone has it for move-out.",
+  "priorConditionReportCurrent": "Current uploaded report",
+  "priorConditionReportPrevious": "Previous uploaded reports",
+  "hidePreviousConditionReports": "Hide previous uploaded reports",
+  "attachPriorConditionReport": "Attach prior condition report",
+  "openPriorConditionReport": "Open uploaded condition report",
+  "uploadPdfOrImage": "Upload PDF or image",
+  "priorConditionReportAttachedCount": "{count, plural, =1{1 uploaded condition report} other{{count} uploaded condition reports}}",
+  "@priorConditionReportAttachedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priorConditionReportMoveOutHint": "Have a paper or PDF check-in from outside Kivilo? You can attach it right after starting or open it from the report."
 }

@@ -1,5 +1,6 @@
 import '../ui/kivilo_format.dart';
 import 'cdd.dart';
+import 'floor_plan.dart';
 import 'maintenance.dart';
 
 /// One property in the Properties tab, at the stage of its newest term.
@@ -133,6 +134,7 @@ class PropertyTerm {
     this.leadAgentName,
     this.tenancy,
     this.canOpenDocuments = false,
+    this.priorConditionReportCount = 0,
     this.verification,
   });
 
@@ -155,11 +157,14 @@ class PropertyTerm {
   final String? leadAgentName;
   final TenancySummary? tenancy;
   final bool canOpenDocuments;
+  final int priorConditionReportCount;
 
   factory PropertyTerm.fromJson(Map<String, dynamic> json) => PropertyTerm(
     tenancyId: json['tenancyId'] as String,
     startCheckOutFrom: json['startCheckOutFrom'] as String?,
     canOpenDocuments: json['canOpenDocuments'] as bool? ?? false,
+    priorConditionReportCount:
+        (json['priorConditionReportCount'] as num?)?.toInt() ?? 0,
     verification: switch (json['verification']) {
       {'enabled': true} && final Map checks => TenancyVerification.fromJson(checks.cast<String, dynamic>()),
       _ => null,
@@ -206,6 +211,8 @@ class PropertyOverview {
     this.attention = const PropertyAttention(),
     this.country = 'SG',
     this.currency = 'SGD',
+    this.floorPlans = const [],
+    this.canEditFloorPlans = false,
   });
   final String id;
   final String address;
@@ -213,6 +220,8 @@ class PropertyOverview {
   /// Never changes. Every term's rent and deposit are in [currency].
   final String country;
   final String currency;
+  final List<PropertyFloorPlan> floorPlans;
+  final bool canEditFloorPlans;
   final String line1;
   final String? unit;
   final String postalCode;
@@ -238,6 +247,8 @@ class PropertyOverview {
     address: json['address'] as String,
     country: countryOf(json),
     currency: currencyOf(json),
+    floorPlans: PropertyFloorPlan.listFromJson(json['floorPlans']),
+    canEditFloorPlans: json['canEditFloorPlans'] == true,
     line1: json['line1'] as String? ?? json['address'] as String,
     unit: json['unit'] as String?,
     postalCode: json['postalCode'] as String? ?? '',

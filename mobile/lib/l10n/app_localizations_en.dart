@@ -5701,4 +5701,103 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.';
+
+  @override
+  String get floorPlanTab => 'Floor plan';
+
+  @override
+  String get roomListTab => 'Room list';
+
+  @override
+  String get floorPlansTitle => 'Floor plans';
+
+  @override
+  String get addFloorPlan => 'Add floor plan';
+
+  @override
+  String get uploadLayout => 'Upload layout';
+
+  @override
+  String get scanRoomWithLidar => 'Scan room with LiDAR';
+
+  @override
+  String get editPins => 'Edit pins';
+
+  @override
+  String get savePins => 'Save pins';
+
+  @override
+  String get pinChangesFlagged => 'Changes flagged';
+
+  @override
+  String tapLayoutToPlacePin(String room) {
+    return 'Tap on the floor plan to place $room. Drag any pin to adjust.';
+  }
+
+  @override
+  String get selectRoomChipToPin =>
+      'Choose a room below, then tap the layout to place its pin.';
+
+  @override
+  String get noFloorPlanBody =>
+      'Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.';
+
+  @override
+  String get openFloorPlanPdf => 'Open floor plan PDF';
+
+  @override
+  String get deleteFloorPlan => 'Delete floor plan';
+
+  @override
+  String get deleteFloorPlanConfirm =>
+      'Remove this floor plan and its room pins from the property?';
+
+  @override
+  String get levelNameLabel => 'Level name';
+
+  @override
+  String get floorPlanDefaultLabel => 'Floor plan';
+
+  @override
+  String get lidarScanLabel => 'LiDAR scan';
+
+  @override
+  String get priorConditionReportTitle => 'Uploaded condition report';
+
+  @override
+  String get priorConditionReportBody =>
+      'Attach a prior check-in PDF or photos prepared outside Kivilo so everyone has it for move-out.';
+
+  @override
+  String get priorConditionReportCurrent => 'Current uploaded report';
+
+  @override
+  String get priorConditionReportPrevious => 'Previous uploaded reports';
+
+  @override
+  String get hidePreviousConditionReports => 'Hide previous uploaded reports';
+
+  @override
+  String get attachPriorConditionReport => 'Attach prior condition report';
+
+  @override
+  String get openPriorConditionReport => 'Open uploaded condition report';
+
+  @override
+  String get uploadPdfOrImage => 'Upload PDF or image';
+
+  @override
+  String priorConditionReportAttachedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uploaded condition reports',
+      one: '1 uploaded condition report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get priorConditionReportMoveOutHint =>
+      'Have a paper or PDF check-in from outside Kivilo? You can attach it right after starting or open it from the report.';
 }

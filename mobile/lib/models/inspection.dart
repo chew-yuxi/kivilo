@@ -1,6 +1,8 @@
 import '../ui/kivilo_format.dart';
 import '../l10n/l10n.dart';
+import 'floor_plan.dart';
 import 'report.dart' show ReportPhoto;
+import 'supporting_documents.dart';
 import 'tenancy_access.dart';
 
 class InspectionSummary {
@@ -76,6 +78,10 @@ class InspectionDetail {
     this.needsDeposit = false,
     this.country = 'SG',
     this.currency = 'SGD',
+    this.standaloneMoveOut = false,
+    this.floorPlans = const [],
+    this.canEditFloorPlans = false,
+    this.priorConditionReport,
   });
 
   final String id;
@@ -84,6 +90,10 @@ class InspectionDetail {
   final String country;
   final String currency;
   final bool needsDeposit;
+  final bool standaloneMoveOut;
+  final List<PropertyFloorPlan> floorPlans;
+  final bool canEditFloorPlans;
+  final PriorConditionReportSlot? priorConditionReport;
   final String? tenancyRecordId;
   final bool clientChecksEnabled;
   final String? propertyId;
@@ -125,6 +135,14 @@ class InspectionDetail {
         country: countryOf(json),
         currency: currencyOf(json),
         needsDeposit: json['needsDeposit'] as bool? ?? false,
+        standaloneMoveOut: json['standaloneMoveOut'] == true,
+        floorPlans: PropertyFloorPlan.listFromJson(json['floorPlans']),
+        canEditFloorPlans: json['canEditFloorPlans'] == true,
+        priorConditionReport: json['priorConditionReport'] == null
+            ? null
+            : PriorConditionReportSlot.fromJson(
+                json['priorConditionReport'] as Map<String, dynamic>,
+              ),
         tenancyRecordId: json['tenancyRecordId'] as String?,
         clientChecksEnabled: json['clientChecksEnabled'] == true,
         propertyId: json['propertyId'] as String?,

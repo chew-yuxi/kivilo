@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import '../models/cdd.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
+import '../services/lidar_scanner.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/page_context_title.dart';
+import '../widgets/floor_plan_map.dart';
 import 'cdd_screen.dart';
 import 'inspection_screen.dart';
 import 'property_history_screen.dart';
@@ -62,9 +64,15 @@ class PropertyStagePill extends StatelessWidget {
 /// Everything at one address: every term's reports, newest first, and the way to its
 /// repairs, timeline, history and settings. The server decides what this viewer may see.
 class PropertyScreen extends StatefulWidget {
-  const PropertyScreen({super.key, required this.propertyId, this.api});
+  const PropertyScreen({
+    super.key,
+    required this.propertyId,
+    this.api,
+    this.lidarScanner,
+  });
   final String propertyId;
   final Api? api;
+  final LidarScanner? lidarScanner;
 
   @override
   State<PropertyScreen> createState() => _PropertyScreenState();
@@ -181,6 +189,21 @@ class _PropertyScreenState extends State<PropertyScreen> {
                     const SizedBox(height: kiviloHeadingGap),
                     card,
                   ],
+                ],
+                if (property.state != 'TRASHED' &&
+                    (property.floorPlans.isNotEmpty ||
+                        property.canEditFloorPlans)) ...[
+                  const SizedBox(height: kiviloSectionGap),
+                  KiviloSectionHeading(title: t.floorPlansTitle),
+                  const SizedBox(height: kiviloHeadingGap),
+                  FloorPlanMapWidget(
+                    propertyId: property.id,
+                    floorPlans: property.floorPlans,
+                    canEdit: property.canEditFloorPlans,
+                    api: _api,
+                    lidarScanner: widget.lidarScanner,
+                    onFloorPlansChanged: (_) => _refresh(),
+                  ),
                 ],
                 if (current.tenancy case final tenancy?) ...[
                   const SizedBox(height: kiviloSectionGap),
@@ -486,7 +509,11 @@ class _PropertyScreenState extends State<PropertyScreen> {
           ),
           leading: const Icon(Icons.description_outlined),
           title: Text(t.documents),
-          subtitle: Text(t.tenancyAgreementAndSupportingFiles),
+          subtitle: Text(
+            term.priorConditionReportCount > 0
+                ? '${t.tenancyAgreementAndSupportingFiles} · ${t.priorConditionReportAttachedCount(term.priorConditionReportCount)}'
+                : t.tenancyAgreementAndSupportingFiles,
+          ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => _open(
             SupportingDocumentsScreen(tenancyId: term.tenancyId, api: _api),

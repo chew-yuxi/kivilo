@@ -9564,6 +9564,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.'**
   String get checkOutUpdateDetail;
+
+  /// No description provided for @floorPlanTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plan'**
+  String get floorPlanTab;
+
+  /// No description provided for @roomListTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Room list'**
+  String get roomListTab;
+
+  /// No description provided for @floorPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plans'**
+  String get floorPlansTitle;
+
+  /// No description provided for @addFloorPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add floor plan'**
+  String get addFloorPlan;
+
+  /// No description provided for @uploadLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload layout'**
+  String get uploadLayout;
+
+  /// No description provided for @scanRoomWithLidar.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan room with LiDAR'**
+  String get scanRoomWithLidar;
+
+  /// No description provided for @editPins.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pins'**
+  String get editPins;
+
+  /// No description provided for @savePins.
+  ///
+  /// In en, this message translates to:
+  /// **'Save pins'**
+  String get savePins;
+
+  /// No description provided for @pinChangesFlagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes flagged'**
+  String get pinChangesFlagged;
+
+  /// No description provided for @tapLayoutToPlacePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on the floor plan to place {room}. Drag any pin to adjust.'**
+  String tapLayoutToPlacePin(String room);
+
+  /// No description provided for @selectRoomChipToPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a room below, then tap the layout to place its pin.'**
+  String get selectRoomChipToPin;
+
+  /// No description provided for @noFloorPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.'**
+  String get noFloorPlanBody;
+
+  /// No description provided for @openFloorPlanPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Open floor plan PDF'**
+  String get openFloorPlanPdf;
+
+  /// No description provided for @deleteFloorPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete floor plan'**
+  String get deleteFloorPlan;
+
+  /// No description provided for @deleteFloorPlanConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this floor plan and its room pins from the property?'**
+  String get deleteFloorPlanConfirm;
+
+  /// No description provided for @levelNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level name'**
+  String get levelNameLabel;
+
+  /// No description provided for @floorPlanDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plan'**
+  String get floorPlanDefaultLabel;
+
+  /// No description provided for @lidarScanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'LiDAR scan'**
+  String get lidarScanLabel;
+
+  /// No description provided for @priorConditionReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded condition report'**
+  String get priorConditionReportTitle;
+
+  /// No description provided for @priorConditionReportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a prior check-in PDF or photos prepared outside Kivilo so everyone has it for move-out.'**
+  String get priorConditionReportBody;
+
+  /// No description provided for @priorConditionReportCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current uploaded report'**
+  String get priorConditionReportCurrent;
+
+  /// No description provided for @priorConditionReportPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous uploaded reports'**
+  String get priorConditionReportPrevious;
+
+  /// No description provided for @hidePreviousConditionReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide previous uploaded reports'**
+  String get hidePreviousConditionReports;
+
+  /// No description provided for @attachPriorConditionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach prior condition report'**
+  String get attachPriorConditionReport;
+
+  /// No description provided for @openPriorConditionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Open uploaded condition report'**
+  String get openPriorConditionReport;
+
+  /// No description provided for @uploadPdfOrImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload PDF or image'**
+  String get uploadPdfOrImage;
+
+  /// No description provided for @priorConditionReportAttachedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 uploaded condition report} other{{count} uploaded condition reports}}'**
+  String priorConditionReportAttachedCount(int count);
+
+  /// No description provided for @priorConditionReportMoveOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a paper or PDF check-in from outside Kivilo? You can attach it right after starting or open it from the report.'**
+  String get priorConditionReportMoveOutHint;
 }
 
 class _AppLocalizationsDelegate
