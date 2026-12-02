@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
 import '../models/floor_plan.dart';
 import '../models/inspection.dart';
 import '../services/api.dart';
 import '../services/capture_queue.dart';
+import '../services/document_file.dart';
 import '../services/lidar_scanner.dart';
 import '../services/photo_cache.dart';
 import '../ui/kivilo_components.dart';
@@ -400,7 +400,22 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
       await widget.openUrl!(uri);
       return;
     }
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await DocumentFile().open(
+        context,
+        url: plan.url,
+        fileName: '${plan.label}.pdf',
+        mimeType: 'application/pdf',
+      );
+    } catch (failure) {
+      if (mounted) setState(() => _error = plainError(failure));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override

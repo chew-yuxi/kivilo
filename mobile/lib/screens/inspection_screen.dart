@@ -3,7 +3,6 @@ import 'package:number_flow_flutter/number_flow_flutter.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/cdd.dart';
 import '../l10n/l10n.dart';
@@ -11,6 +10,7 @@ import '../models/floor_plan.dart';
 import '../models/inspection.dart';
 import '../models/maintenance.dart' show describeProposal;
 import '../services/api.dart';
+import '../services/document_file.dart';
 import '../services/lidar_scanner.dart';
 import '../services/product_events.dart';
 import '../services/capture_queue.dart';
@@ -1464,9 +1464,12 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           latest.id,
                           ownerId: _api.currentOwnerId,
                         );
-                        await launchUrl(
-                          Uri.parse(url),
-                          mode: LaunchMode.externalApplication,
+                        if (!mounted) return;
+                        await DocumentFile().open(
+                          context,
+                          url: url,
+                          fileName: latest.fileName,
+                          mimeType: latest.mimeType,
                         );
                       }),
                 icon: const Icon(Icons.open_in_new),

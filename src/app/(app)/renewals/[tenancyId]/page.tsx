@@ -39,6 +39,7 @@ export default async function RenewalPage({ params }: PageProps<'/renewals/[tena
         startDate={start.toISOString().slice(0, 10)}
         monthlyRent={recordedAmount(tenancy.monthlyRent, tenancy.monthlyRentEntered) ?? ''}
         deposit={recordedAmount(tenancy.deposit, tenancy.depositEntered) ?? ''}
+        minorRepairCap={tenancy.minorRepairCap?.toString() ?? ''}
         currency={currency(tenancy.property.country)}
         collaboratorNames={access.collaborators.map((collaborator) => collaborator.name)}
       />

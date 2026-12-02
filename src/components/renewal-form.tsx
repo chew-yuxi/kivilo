@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation'
 import { createRenewal } from '@/lib/renewal-actions'
 import { usePwa } from '@/components/locale'
 
-export function RenewalForm({ tenancyId, startDate, monthlyRent, deposit, currency, collaboratorNames }: {
-  tenancyId: string; startDate: string; monthlyRent: string; deposit: string
+export function RenewalForm({ tenancyId, startDate, monthlyRent, deposit, minorRepairCap, currency, collaboratorNames }: {
+  tenancyId: string; startDate: string; monthlyRent: string; deposit: string; minorRepairCap: string
   /// The property's, which a renewal keeps.
   currency: string
   collaboratorNames: string[]
@@ -28,6 +28,7 @@ export function RenewalForm({ tenancyId, startDate, monthlyRent, deposit, curren
         const id = await createRenewal(tenancyId, {
           startDate: String(data.get('startDate')), endDate: String(data.get('endDate')),
           preservesBlankAmounts: true, monthlyRent: String(data.get('monthlyRent')), deposit: String(data.get('deposit')),
+          minorRepairCap: String(data.get('minorRepairCap') ?? '').trim(),
           keepCollaborators: data.get('keepCollaborators') === 'on',
         })
         router.push(`/inspections/${id}`)
@@ -42,6 +43,7 @@ export function RenewalForm({ tenancyId, startDate, monthlyRent, deposit, curren
       <TenancyPeriodFields initialStart={startDate} minimumStart={startDate} field={field} />
       <label className="block text-sm">{w.monthlyRentLabel(currency)}<input name="monthlyRent" required inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" defaultValue={monthlyRent} className={field} /></label>
       <label className="block text-sm">{w.deposit(currency)}<input name="deposit" required inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" defaultValue={deposit} className={field} /></label>
+      <label className="block text-sm">{w.tenantsAmountPerMinorRepair(currency)}<input name="minorRepairCap" inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" defaultValue={minorRepairCap} placeholder="e.g. 150" className={field} /></label>
       <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
         <p className="text-sm font-medium">{w.newTenancyAccess}</p>
         <p className="text-sm text-gray-600">

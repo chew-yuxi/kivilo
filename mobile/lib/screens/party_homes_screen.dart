@@ -166,7 +166,15 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
                           runSpacing: 12,
                           children: [
                             for (final home in homes)
-                              SizedBox(width: cardWidth, child: _card(home)),
+                              SizedBox(
+                                width: cardWidth,
+                                child: PartyHomeCard(
+                                  tenancy: home,
+                                  party: _party,
+                                  api: _api,
+                                  onOpen: _open,
+                                ),
+                              ),
                           ],
                         ),
                       ],
@@ -180,12 +188,28 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
       ),
     );
   }
+}
 
-  /// A landlord's or tenant's tenancy: the lease, the report they agreed, the
-  /// paperwork and the repairs since, each one tap away.
-  Widget _card(TenancySummary tenancy) {
+/// A landlord's or tenant's tenancy: the lease, the report they agreed, the
+/// paperwork and the repairs since, each one tap away.
+class PartyHomeCard extends StatelessWidget {
+  const PartyHomeCard({
+    super.key,
+    required this.tenancy,
+    required this.party,
+    required this.api,
+    required this.onOpen,
+  });
+
+  final TenancySummary tenancy;
+  final String party;
+  final Api api;
+  final Future<void> Function(Widget screen) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final owner = _party == 'LANDLORD';
+    final owner = party == 'LANDLORD';
     final reportId = tenancy.latestReportId;
     final status = tenancy.latestReportStatus;
     final alsoAgent = tenancy.capacities.contains('AGENT');
@@ -201,7 +225,7 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
       title: Text(title),
       subtitle: Text(subtitle),
       trailing: const Icon(Icons.chevron_right, color: KiviloColors.subtle),
-      onTap: () => _open(screen),
+      onTap: () => onOpen(screen),
     );
 
     return Card(
@@ -250,7 +274,7 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
                   const SizedBox(height: 14),
                   FilledButton(
                     onPressed: () =>
-                        _open(ReportScreen(id: reportId, api: _api)),
+                        onOpen(ReportScreen(id: reportId, api: api)),
                     child: Text(t.homeReviewAndSign),
                   ),
                 ],
@@ -262,16 +286,18 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
             row(
               report,
               status == 'COMPLETED'
-                  ? (tenancy.latestReportKind == 'CHECK_OUT' ? t.statusCompleted : t.signed)
+                  ? (tenancy.latestReportKind == 'CHECK_OUT'
+                        ? t.statusCompleted
+                        : t.signed)
                   : 'Waiting for signatures',
-              ReportScreen(id: reportId, api: _api),
+              ReportScreen(id: reportId, api: api),
             ),
             const Divider(height: 1),
           ],
           row(
             'Documents',
             'Tenancy agreement and other files',
-            SupportingDocumentsScreen(tenancyId: tenancy.id, api: _api),
+            SupportingDocumentsScreen(tenancyId: tenancy.id, api: api),
           ),
           const Divider(height: 1),
           row(
@@ -279,7 +305,7 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
             owner
                 ? 'Repairs, who pays, appliances and the agreed condition'
                 : 'Report a problem and follow each repair',
-            TenancyScreen(tenancy: tenancy, api: _api),
+            TenancyScreen(tenancy: tenancy, api: api),
           ),
         ],
       ),

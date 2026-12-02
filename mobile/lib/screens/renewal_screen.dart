@@ -22,6 +22,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
   final _form = GlobalKey<FormState>();
   final _rent = TextEditingController();
   final _deposit = TextEditingController();
+  final _minorRepairCap = TextEditingController();
   DateTime? _start;
   DateTime? _end;
   DateTime? _earliestStart;
@@ -48,6 +49,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
     _end = tenancyEndDate(_start!, _termYears);
     _rent.text = data['monthlyRent'] as String;
     _deposit.text = data['deposit'] as String;
+    _minorRepairCap.text = (data['minorRepairCap'] as String?) ?? '';
     _rooms
       ..clear()
       ..addAll(((data['rooms'] as List<dynamic>?) ?? const []).cast<String>());
@@ -58,6 +60,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
   void dispose() {
     _rent.dispose();
     _deposit.dispose();
+    _minorRepairCap.dispose();
     super.dispose();
   }
 
@@ -103,6 +106,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
         'preservesBlankAmounts': true,
         'monthlyRent': _rent.text.trim(),
         'deposit': _deposit.text.trim(),
+        'minorRepairCap': _minorRepairCap.text.trim(),
         'keepCollaborators': _keepCollaborators,
         if (_useRooms) 'rooms': _rooms,
       });
@@ -192,6 +196,25 @@ class _RenewalScreenState extends State<RenewalScreen> {
                   _amount(_rent, t.newMonthlyRent(currency), currency),
                   const SizedBox(height: 16),
                   _amount(_deposit, t.newDeposit(currency), currency),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _minorRepairCap,
+                    enabled: !_busy,
+                    decoration: InputDecoration(
+                      labelText: '${t.minorRepairCap} ($currency)',
+                      helperText: t.minorRepairCapHelper,
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    validator: (value) {
+                      final trimmed = value?.trim() ?? '';
+                      if (trimmed.isEmpty) return null;
+                      return RegExp(r'^\d{1,8}(\.\d{1,2})?$').hasMatch(trimmed)
+                          ? null
+                          : t.minorRepairCapInvalid;
+                    },
+                  ),
                   const SizedBox(height: 20),
                   Text(t.renewalConfirm),
                   if (_rooms.isNotEmpty) ...[

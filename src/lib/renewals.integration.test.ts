@@ -137,4 +137,29 @@ describe('renewal reminders and next term', () => {
     }
     await expect(authorizeInspection(tenancy.inspections[0].id, colleague.id)).resolves.toBeTruthy()
   })
+
+  it('preserves minor repair cap when omitted, updates it when set, and clears it when blank', async () => {
+    const base = { startDate: '2071-01-18', endDate: '2073-01-17', monthlyRent: '3300', deposit: '6600' }
+
+    const kept = await fixture()
+    await db.tenancy.update({ where: { id: kept.tenancy.id }, data: { minorRepairCap: '150.00' } })
+    vi.mocked(requireAgent).mockResolvedValueOnce(kept.agent)
+    const keptId = await createRenewal(kept.tenancy.id, base)
+    const keptRenewal = await db.inspection.findUniqueOrThrow({ where: { id: keptId }, include: { tenancy: true } })
+    expect(keptRenewal.tenancy.minorRepairCap?.toString()).toBe('150')
+
+    const updated = await fixture()
+    await db.tenancy.update({ where: { id: updated.tenancy.id }, data: { minorRepairCap: '150.00' } })
+    vi.mocked(requireAgent).mockResolvedValueOnce(updated.agent)
+    const updatedId = await createRenewal(updated.tenancy.id, { ...base, minorRepairCap: '200' })
+    const updatedRenewal = await db.inspection.findUniqueOrThrow({ where: { id: updatedId }, include: { tenancy: true } })
+    expect(updatedRenewal.tenancy.minorRepairCap?.toString()).toBe('200')
+
+    const cleared = await fixture()
+    await db.tenancy.update({ where: { id: cleared.tenancy.id }, data: { minorRepairCap: '150.00' } })
+    vi.mocked(requireAgent).mockResolvedValueOnce(cleared.agent)
+    const clearedId = await createRenewal(cleared.tenancy.id, { ...base, minorRepairCap: '' })
+    const clearedRenewal = await db.inspection.findUniqueOrThrow({ where: { id: clearedId }, include: { tenancy: true } })
+    expect(clearedRenewal.tenancy.minorRepairCap).toBeNull()
+  })
 })

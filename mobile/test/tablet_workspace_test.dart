@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kivilo/models/inspection.dart';
 import 'package:kivilo/models/agency.dart';
 import 'package:kivilo/models/home_tasks.dart';
+import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/renewal.dart';
 import 'package:kivilo/screens/home_screen.dart';
@@ -18,6 +19,35 @@ class _WorkspaceApi extends Api {
   int homeReads = 0;
   int propertyReads = 0;
   int renewalReads = 0;
+  int studioReads = 0;
+
+  @override
+  Future<StudioOverview> studioOverview({
+    String? agencyId,
+    bool personal = false,
+  }) async {
+    if (readingSavedCopy) throw StateError('nothing saved');
+    studioReads++;
+    return StudioOverview.fromJson({
+      'quota': {
+        'plan': 'FREE',
+        'limit': 3,
+        'used': 0,
+        'remaining': 3,
+        'hdrFree': true,
+      },
+      'properties': [
+        {
+          'id': 'property-1',
+          'address': 'Property 1 at a long Cairnhill Rise address',
+          'country': 'SG',
+          'hasTenancy': true,
+          'photoCount': 2,
+          'stagedCount': 0,
+        },
+      ],
+    });
+  }
 
   @override
   Future<HomeTasks> homeTasks({
@@ -157,20 +187,21 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('1 in progress'), findsOneWidget);
-      expect(api.homeReads, 1);
-
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationRail),
-          matching: find.text('Properties'),
-        ),
-      );
-      await tester.pumpAndSettle();
       expect(
         find.text('Property 1 at a long Cairnhill Rise address'),
         findsOneWidget,
       );
+      expect(api.homeReads, 1);
       expect(api.propertyReads, 1);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('Marketing'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(api.studioReads, 1);
 
       await tester.tap(
         find.descendant(
@@ -185,20 +216,17 @@ void main() {
         findsOneWidget,
       );
       expect(api.homeReads, 1);
+      expect(api.propertyReads, 1);
 
       await tester.tap(
         find.descendant(
           of: find.byType(NavigationRail),
-          matching: find.text('Properties'),
+          matching: find.text('Marketing'),
         ),
       );
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(
-        find.text('Property 1 at a long Cairnhill Rise address'),
-        findsOneWidget,
-      );
-      expect(api.propertyReads, 1);
+      expect(api.studioReads, 1);
       expect(tester.takeException(), isNull);
     },
   );
@@ -220,42 +248,35 @@ void main() {
       expect(find.byType(NavigationRail), findsNothing);
       expect(find.byType(BottomNavigationBar), findsOneWidget);
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(BottomNavigationBar),
-          matching: find.text('Properties'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final original = tester.state(find.byType(PropertiesScreen));
       final scrollable = tester.state<ScrollableState>(
         find.descendant(
-          of: find.byType(PropertiesScreen),
+          of: find.byKey(const ValueKey('main-tab-home')),
           matching: find.byWidgetPredicate(
-            (widget) => widget is Scrollable &&
+            (widget) =>
+                widget is Scrollable &&
                 axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
           ),
         ),
       );
-      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -400),
+      );
       await tester.pumpAndSettle();
       final scrollOffset = scrollable.position.pixels;
       expect(scrollOffset, greaterThan(0));
       expect(api.homeReads, 1);
       expect(api.propertyReads, 1);
-      expect(api.renewalReads, 1);
 
       tester.view.physicalSize = const Size(1024, 768);
       await tester.pumpAndSettle();
       expect(find.byType(BottomNavigationBar), findsNothing);
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.destinations, hasLength(4));
-      expect(rail.selectedIndex, 1);
-      expect(tester.state(find.byType(PropertiesScreen)), same(original));
+      expect(rail.destinations, hasLength(3));
+      expect(rail.selectedIndex, 0);
       expect(scrollable.position.pixels, scrollOffset);
       expect(api.homeReads, 1);
       expect(api.propertyReads, 1);
-      expect(api.renewalReads, 1);
       expect(tester.takeException(), isNull);
 
       // A narrow iPad multitasking window uses the phone navigation again.
@@ -266,13 +287,11 @@ void main() {
         tester
             .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
             .currentIndex,
-        1,
+        0,
       );
-      expect(tester.state(find.byType(PropertiesScreen)), same(original));
       expect(scrollable.position.pixels, scrollOffset);
       expect(api.homeReads, 1);
       expect(api.propertyReads, 1);
-      expect(api.renewalReads, 1);
       expect(tester.takeException(), isNull);
     },
   );
@@ -296,12 +315,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // Home, Properties and Account for every account; a landlord's or tenant's
-      // homes are in Properties.
+      // Home and Account for party-only accounts; homes appear directly on Home.
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.destinations, hasLength(3));
-      await tester.tap(find.text('Properties').last);
-      await tester.pumpAndSettle();
+      expect(rail.destinations, hasLength(2));
       final first = tester.getRect(_cardWith('Property 1 at Cairnhill Rise'));
       final second = tester.getRect(_cardWith('Property 2 at Cairnhill Rise'));
       expect(first.top, second.top);
@@ -311,7 +327,10 @@ void main() {
 
       tester.view.physicalSize = const Size(768, 1024);
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -300),
+      );
       await tester.pumpAndSettle();
       final narrowFirst = tester.getRect(
         _cardWith('Property 1 at Cairnhill Rise'),

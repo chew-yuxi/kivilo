@@ -1,35 +1,55 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../models/agency.dart';
 import '../models/home_tasks.dart';
 import '../models/maintenance.dart';
+import '../models/property_work.dart';
 import '../services/api.dart';
-import '../services/workspace.dart';
-import '../ui/workspace_picker.dart';
 import '../services/product_events.dart';
+import '../services/workspace.dart';
+import '../ui/handover_guide.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_illustration.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
-import '../ui/handover_guide.dart';
-import '../ui/kivilo_illustration.dart';
+import '../ui/kivilo_view_tabs.dart';
 import '../ui/marketing_icon.dart';
+import '../ui/workspace_picker.dart';
 import 'cdd_screen.dart';
 import 'country_screen.dart';
-import 'inspection_screen.dart';
 import 'home_tasks.dart';
+import 'inspection_screen.dart';
+import 'marketing_photos_screen.dart';
+import 'move_out_screen.dart';
+import 'new_inspection_screen.dart';
+import 'new_property_screen.dart';
+import 'notifications_screen.dart';
 import 'party_homes_screen.dart';
 import 'patch_ready_notice.dart';
 import 'properties_screen.dart';
-import 'new_inspection_screen.dart';
-import 'move_out_screen.dart';
-import 'marketing_photos_screen.dart';
-import 'new_property_screen.dart';
-import 'notifications_screen.dart';
+import 'property_card.dart';
 import 'property_screen.dart';
 import 'service_directory_screen.dart';
 import 'settings_screen.dart';
 import 'studio_screen.dart';
 import 'team_screen.dart';
+
+class _HomeSnapshot {
+  const _HomeSnapshot({
+    required this.tasks,
+    this.properties = const [],
+    this.partyHomes = const [],
+    this.teamDetail,
+    this.propertiesError,
+  });
+
+  final HomeTasks tasks;
+  final List<PropertyWorkItem> properties;
+  final List<TenancySummary> partyHomes;
+  final AgencyDetail? teamDetail;
+  final String? propertiesError;
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.api});
@@ -43,13 +63,18 @@ class _HomeScreenState extends State<HomeScreen> {
   late final _api = widget.api ?? Api();
   late final _workspace = Workspace(_api)..addListener(_contextChanged);
   final _dismissed = ValueNotifier<Set<String>>({});
-  final _propertiesFilter = ValueNotifier<PropertyFilter>(PropertyFilter.all);
+  final _search = TextEditingController();
+  final _propertiesKey = GlobalKey();
+  PropertyFilter _filter = PropertyFilter.all;
+  String? _assigneeId;
   late final _reminderOwner = _api.currentOwnerId;
-  late final _remindersReady = _api.dismissedInspectionReminders(_reminderOwner).then((ids) {
-    if (mounted) _dismissed.value = ids;
-  });
+  late final _remindersReady = _api
+      .dismissedInspectionReminders(_reminderOwner)
+      .then((ids) {
+        if (mounted) _dismissed.value = ids;
+      });
   Future<void> _reminderWrites = Future.value();
-  late Loading<HomeTasks> _loading = _api.load(_load);
+  late Loading<_HomeSnapshot> _loading = _api.load(_load);
 
   /// Bumped when the context changes, so one context's work never shows while
   /// another's loads.
@@ -58,8 +83,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final Set<String> _visitedTabs = {'home'};
 
   List<String> get _tabs => _workspace.party != null
-      ? const ['home', 'properties', 'account']
-      : const ['home', 'properties', 'studio', 'account'];
+      ? const ['home', 'account']
+      : const ['home', 'studio', 'account'];
 
   int get _activeTabIndex => _tab.clamp(0, _tabs.length - 1);
 
@@ -67,14 +92,16 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _workspace.removeListener(_contextChanged);
     _dismissed.dispose();
-    _propertiesFilter.dispose();
+    _search.dispose();
     super.dispose();
   }
 
-  Future<HomeTasks> _load() async {
+  Future<_HomeSnapshot> _load() async {
     await _remindersReady;
+    final previousWorkspace = _workspace.value;
     final previousParty = _workspace.party;
     await _workspace.refresh();
+    if (_workspace.value != previousWorkspace) _assigneeId = null;
     // Only a profile that was read, fresh or saved, can say the question is unanswered;
     // one that could not be read at all leaves Home as it always was.
     final profile = _workspace.profile;
@@ -83,7 +110,44 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted && (ask != _askCountry || _workspace.party != previousParty)) {
       setState(() => _askCountry = ask);
     }
-    return _fetch();
+
+    final party = _workspace.party;
+    if (party != null) {
+      final tasksFuture = _fetchTasks();
+      final homesFuture = _fetchPartyHomes(party);
+      final tasks = await tasksFuture;
+      final homes = await homesFuture;
+      return _HomeSnapshot(tasks: tasks, partyHomes: homes);
+    }
+
+    final agency = _workspace.agency;
+    AgencyDetail? teamDetail;
+    if (agency != null) {
+      try {
+        teamDetail = await _api.agency(agency.id);
+      } catch (_) {
+        teamDetail = null;
+      }
+    }
+    if (teamDetail?.canManage != true) {
+      _assigneeId = null;
+    } else if (_assigneeId != null &&
+        !teamDetail!.members.any(
+          (member) => member.active && member.stakeholderId == _assigneeId,
+        )) {
+      _assigneeId = null;
+    }
+
+    final tasksFuture = _fetchTasks();
+    final propertiesFuture = _fetchProperties(agencyId: agency?.id);
+    final tasks = await tasksFuture;
+    final (properties, propertiesError) = await propertiesFuture;
+    return _HomeSnapshot(
+      tasks: tasks,
+      properties: properties,
+      teamDetail: teamDetail,
+      propertiesError: propertiesError,
+    );
   }
 
   /// Where the agent works, asked once before Home and kept from then on.
@@ -95,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
   });
 
   /// The tasks for the context selected now. "View all" reads the same route.
-  Future<HomeTasks> _fetch() async {
+  Future<HomeTasks> _fetchTasks() async {
     final party = _workspace.party;
     try {
       return await _api.homeTasks(
@@ -133,8 +197,40 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<(List<PropertyWorkItem>, String?)> _fetchProperties({
+    String? agencyId,
+  }) async {
+    try {
+      final list = await _api.propertyWork(
+        agencyId: agencyId,
+        personal: _workspace.personal,
+        assigneeId: _assigneeId,
+        state: _filter.state,
+      );
+      return (list, null);
+    } on StateError {
+      return (const <PropertyWorkItem>[], null);
+    } catch (error) {
+      if (_api.offlineCopy) {
+        return (const <PropertyWorkItem>[], null);
+      }
+      return (const <PropertyWorkItem>[], plainError(error));
+    }
+  }
+
+  Future<List<TenancySummary>> _fetchPartyHomes(String party) async {
+    try {
+      return await _api.tenancyWork(party: party);
+    } catch (_) {
+      return const <TenancySummary>[];
+    }
+  }
+
   void _contextChanged() {
-    if (mounted) _refresh(newScope: true);
+    if (mounted) {
+      _assigneeId = null;
+      _refresh(newScope: true);
+    }
   }
 
   Future<void> _selectWorkspace(String value) async {
@@ -295,18 +391,26 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _create({bool moveOut = false}) async {
     final id = await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => moveOut ? MoveOutScreen(api: _api, agency: (_workspace.all ? _workspace.index.agencies.firstOrNull : _workspace.agency), country: _workspace.profile?.country ?? 'SG') : NewInspectionScreen(
-          api: _api,
-          // Verifying both parties takes two checks.
-          offerVerification:
-              _dueDiligence &&
-              (_freeChecksLeft == null || _freeChecksLeft! >= 2),
-          freeChecksLeft: _freeChecksLeft,
-          country: _workspace.profile?.country ?? 'SG',
-          initialAgency: _workspace.all
-              ? _workspace.index.agencies.firstOrNull
-              : _workspace.agency,
-        ),
+        builder: (_) => moveOut
+            ? MoveOutScreen(
+                api: _api,
+                agency: (_workspace.all
+                    ? _workspace.index.agencies.firstOrNull
+                    : _workspace.agency),
+                country: _workspace.profile?.country ?? 'SG',
+              )
+            : NewInspectionScreen(
+                api: _api,
+                // Verifying both parties takes two checks.
+                offerVerification:
+                    _dueDiligence &&
+                    (_freeChecksLeft == null || _freeChecksLeft! >= 2),
+                freeChecksLeft: _freeChecksLeft,
+                country: _workspace.profile?.country ?? 'SG',
+                initialAgency: _workspace.all
+                    ? _workspace.index.agencies.firstOrNull
+                    : _workspace.agency,
+              ),
       ),
     );
     if (!mounted || id == null) return;
@@ -320,6 +424,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _open(HomeTask task) async {
     await openHomeTask(context, _api, task);
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _openProperty(String id) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PropertyScreen(propertyId: id, api: _api),
+      ),
+    );
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _openPartyScreen(Widget screen) async {
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => screen));
     if (mounted) await _refresh();
   }
 
@@ -339,13 +459,15 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context)
             ..removeCurrentSnackBar()
-            ..showSnackBar(SnackBar(
-              content: Text(plainError(error)),
-              action: SnackBarAction(
-                label: t.retry,
-                onPressed: () => _setDismissed(task, hidden),
+            ..showSnackBar(
+              SnackBar(
+                content: Text(plainError(error)),
+                action: SnackBarAction(
+                  label: t.retry,
+                  onPressed: () => _setDismissed(task, hidden),
+                ),
               ),
-            ));
+            );
         }
         return;
       }
@@ -354,21 +476,23 @@ class _HomeScreenState extends State<HomeScreen> {
       if (hidden) {
         ScaffoldMessenger.of(context)
           ..removeCurrentSnackBar()
-          ..showSnackBar(SnackBar(
-            content: Text(t.homeReminderDismissed),
-            duration: const Duration(seconds: 6),
-            persist: MediaQuery.accessibleNavigationOf(context),
-            action: SnackBarAction(
-              label: t.undo,
-              onPressed: () => _setDismissed(task, false),
+          ..showSnackBar(
+            SnackBar(
+              content: Text(t.homeReminderDismissed),
+              duration: const Duration(seconds: 6),
+              persist: MediaQuery.accessibleNavigationOf(context),
+              action: SnackBarAction(
+                label: t.undo,
+                onPressed: () => _setDismissed(task, false),
+              ),
             ),
-          ));
+          );
       }
     });
   }
 
   Future<void> _viewAll(String group, {bool includeDrafts = true}) async {
-    final fetch = _fetch;
+    final fetch = _fetchTasks;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => HomeTaskListScreen(
@@ -384,9 +508,25 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) await _refresh();
   }
 
-  void _openProperties(PropertyFilter filter) {
-    _propertiesFilter.value = filter;
-    _selectTab(1);
+  void _selectFilter(PropertyFilter filter) {
+    final refetch = filter.state != _filter.state;
+    setState(() => _filter = filter);
+    if (refetch) _refresh();
+  }
+
+  void _focusProperties(PropertyFilter filter) {
+    _selectFilter(filter);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _propertiesKey.currentContext;
+      if (mounted && target != null) {
+        Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOut,
+          alignment: 0.05,
+        );
+      }
+    });
   }
 
   void _selectTab(int index) {
@@ -406,168 +546,145 @@ class _HomeScreenState extends State<HomeScreen> {
     listenable: _workspace,
     builder: (context, _) => ProductScreen(
       screen: switch (_tabs[_activeTabIndex]) {
-        'properties' => ProductScreenName.inspections,
+        'home' => ProductScreenName.inspections,
         'account' => ProductScreenName.account,
         _ => null,
       },
       child: LayoutBuilder(
-      builder: (context, constraints) {
-        final tablet = constraints.maxWidth >= kiviloTabletBreakpoint;
-        return Scaffold(
-          appBar: _tab == 0
-              ? AppBar(
-                  centerTitle: false,
-                  titleSpacing: 16,
-                  title: Row(
-                    mainAxisSize: MainAxisSize.min,
+        builder: (context, constraints) {
+          final tablet = constraints.maxWidth >= kiviloTabletBreakpoint;
+          return Scaffold(
+            appBar: _activeTabIndex == 0
+                ? AppBar(
+                    centerTitle: false,
+                    titleSpacing: 16,
+                    title: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        KiviloMark(size: 28),
+                        const SizedBox(width: 10),
+                        Text(t.homeTitle),
+                      ],
+                    ),
+                    actions: [
+                      IconButton(
+                        tooltip: t.notifications,
+                        icon: const Icon(Icons.notifications_none_outlined),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => NotificationsScreen(api: _api),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: t.homeUrgentServices,
+                        icon: const Icon(Icons.home_repair_service_outlined),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ServiceDirectoryScreen(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  )
+                : null,
+            body: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Keep the content in the same slot when an iPad window is resized.
+                SafeArea(
+                  top: _activeTabIndex != 0,
+                  child: tablet
+                      ? NavigationRail(
+                          selectedIndex: _activeTabIndex,
+                          onDestinationSelected: _selectTab,
+                          labelType: NavigationRailLabelType.all,
+                          destinations: [
+                            for (final tab in _tabs)
+                              switch (tab) {
+                                'studio' => const NavigationRailDestination(
+                                  icon: MarketingIcon(),
+                                  selectedIcon: MarketingIcon(filled: true),
+                                  label: Text('Marketing'),
+                                ),
+                                'account' => NavigationRailDestination(
+                                  icon: const Icon(Icons.person_outline),
+                                  selectedIcon: const Icon(Icons.person),
+                                  label: Text(t.settingsAccount),
+                                ),
+                                _ => NavigationRailDestination(
+                                  icon: const Icon(Icons.home_outlined),
+                                  selectedIcon: const Icon(Icons.home),
+                                  label: Text(t.homeTitle),
+                                ),
+                              },
+                          ],
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                Expanded(
+                  child: IndexedStack(
+                    index: _activeTabIndex,
                     children: [
-                      KiviloMark(size: 28),
-                      SizedBox(width: 10),
-                      Text(t.homeTitle),
+                      for (final tab in _tabs)
+                        KeyedSubtree(
+                          key: ValueKey('main-tab-$tab'),
+                          child: !_visitedTabs.contains(tab)
+                              ? const SizedBox.shrink()
+                              : switch (tab) {
+                                  'studio' => StudioScreen(
+                                    api: _api,
+                                    workspace: _workspace,
+                                  ),
+                                  'account' => SettingsScreen(
+                                    api: _api,
+                                    trackView: false,
+                                    onCountryChanged: (profile) => setState(
+                                      () => _workspace.profile = profile,
+                                    ),
+                                    onStartCheckIn: _workspace.hasWork
+                                        ? null
+                                        : _create,
+                                  ),
+                                  _ => _overview(),
+                                },
+                        ),
                     ],
                   ),
-                  actions: [
-                    IconButton(
-                      tooltip: t.notifications,
-                      icon: const Icon(Icons.notifications_none_outlined),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => NotificationsScreen(api: _api),
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: t.homeUrgentServices,
-                      icon: const Icon(Icons.home_repair_service_outlined),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const ServiceDirectoryScreen(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                )
-              : null,
-          body: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Keep the content in the same slot when an iPad window is resized.
-              SafeArea(
-                top: _tab != 0,
-                child: tablet
-                    ? NavigationRail(
-                        selectedIndex: _activeTabIndex,
-                        onDestinationSelected: _selectTab,
-                        labelType: NavigationRailLabelType.all,
-                        destinations: [
-                          for (final tab in _tabs)
-                            switch (tab) {
-                              'properties' => NavigationRailDestination(
-                                icon: Icon(Icons.apartment_rounded),
-                                selectedIcon: Icon(Icons.apartment_rounded),
-                                label: Text(t.settingsProperties),
-                              ),
-                              'studio' => const NavigationRailDestination(
-                                icon: MarketingIcon(),
-                                selectedIcon: MarketingIcon(filled: true),
-                                label: Text('Marketing'),
-                              ),
-                              'account' => NavigationRailDestination(
-                                icon: Icon(Icons.person_outline),
-                                selectedIcon: Icon(Icons.person),
-                                label: Text(t.settingsAccount),
-                              ),
-                              _ => NavigationRailDestination(
-                                icon: Icon(Icons.home_outlined),
-                                selectedIcon: Icon(Icons.home),
-                                label: Text(t.homeTitle),
-                              ),
-                            },
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
-              Expanded(
-                child: IndexedStack(
-                  index: _activeTabIndex,
-                  children: [
-                    for (final tab in _tabs)
-                      KeyedSubtree(
-                        key: ValueKey('main-tab-$tab'),
-                        child: !_visitedTabs.contains(tab)
-                            ? const SizedBox.shrink()
-                            : switch (tab) {
-                                'properties' =>
-                                  _workspace.party == null
-                                      ? PropertiesScreen(
-                                          api: _api,
-                                          trackView: false,
-                                          workspace: _workspace,
-                                          filterController: _propertiesFilter,
-                                        )
-                                      : PartyHomesScreen(
-                                          key: ValueKey(_workspace.party),
-                                          api: _api,
-                                          workspace: _workspace,
-                                        ),
-                                'studio' => StudioScreen(
-                                  api: _api,
-                                  workspace: _workspace,
-                                ),
-                                'account' => SettingsScreen(
-                                  api: _api,
-                                  trackView: false,
-                                  onCountryChanged: (profile) => setState(
-                                    () => _workspace.profile = profile,
-                                  ),
-                                  onStartCheckIn: _workspace.hasWork
-                                      ? null
-                                      : _create,
-                                ),
-                                _ => _overview(),
-                              },
-                      ),
-                  ],
                 ),
-              ),
-            ],
-          ),
-          bottomNavigationBar: tablet
-              ? null
-              : BottomNavigationBar(
-                  useLegacyColorScheme: false,
-                  currentIndex: _activeTabIndex,
-                  onTap: _selectTab,
-                  items: [
-                    for (final tab in _tabs)
-                      switch (tab) {
-                        'properties' => BottomNavigationBarItem(
-                          icon: Icon(Icons.apartment_rounded),
-                          activeIcon: Icon(Icons.apartment_rounded),
-                          label: t.settingsProperties,
-                        ),
-                        'studio' => const BottomNavigationBarItem(
-                          icon: MarketingIcon(),
-                          activeIcon: MarketingIcon(filled: true),
-                          label: 'Marketing',
-                        ),
-                        'account' => BottomNavigationBarItem(
-                          icon: Icon(Icons.person_outline),
-                          activeIcon: Icon(Icons.person),
-                          label: t.settingsAccount,
-                        ),
-                        _ => BottomNavigationBarItem(
-                          icon: Icon(Icons.home_outlined),
-                          activeIcon: Icon(Icons.home),
-                          label: t.homeTitle,
-                        ),
-                      },
-                  ],
-                ),
-        );
-      },
-    ),
+              ],
+            ),
+            bottomNavigationBar: tablet
+                ? null
+                : BottomNavigationBar(
+                    useLegacyColorScheme: false,
+                    currentIndex: _activeTabIndex,
+                    onTap: _selectTab,
+                    items: [
+                      for (final tab in _tabs)
+                        switch (tab) {
+                          'studio' => const BottomNavigationBarItem(
+                            icon: MarketingIcon(),
+                            activeIcon: MarketingIcon(filled: true),
+                            label: 'Marketing',
+                          ),
+                          'account' => BottomNavigationBarItem(
+                            icon: const Icon(Icons.person_outline),
+                            activeIcon: const Icon(Icons.person),
+                            label: t.settingsAccount,
+                          ),
+                          _ => BottomNavigationBarItem(
+                            icon: const Icon(Icons.home_outlined),
+                            activeIcon: const Icon(Icons.home),
+                            label: t.homeTitle,
+                          ),
+                        },
+                    ],
+                  ),
+          );
+        },
+      ),
     ),
   );
 
@@ -575,7 +692,7 @@ class _HomeScreenState extends State<HomeScreen> {
     maxWidth: 1200,
     child: RefreshIndicator(
       onRefresh: _refresh,
-      child: StreamBuilder<HomeTasks>(
+      child: StreamBuilder<_HomeSnapshot>(
         key: ValueKey(_scope),
         stream: _loading.stream,
         builder: (context, snapshot) {
@@ -603,7 +720,11 @@ class _HomeScreenState extends State<HomeScreen> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final data = snapshot.data!;
+          final home = snapshot.data!;
+          final data = home.tasks;
+          final properties = home.properties;
+          final partyHomes = home.partyHomes;
+          final teamDetail = home.teamDetail;
           // Client checks are CEA due diligence, Singapore's: an agent who works in
           // Malaysia is not offered them.
           _dueDiligence =
@@ -611,11 +732,15 @@ class _HomeScreenState extends State<HomeScreen> {
           _freeChecksLeft = data.dueDiligenceCounts?.freeLeft;
           final text = Theme.of(context).textTheme;
           final work = _workspace.party == null;
-          final firstUse = work && !_workspace.contexts.work;
+          final firstUse =
+              work && !_workspace.contexts.work && properties.isEmpty;
           final summary = data.effectiveSummary;
           final openDrafts = data.tasks.where(
-            (task) => work && !firstUse &&
-                task.isInspectionReminder && !_dismissed.value.contains(task.id),
+            (task) =>
+                work &&
+                !firstUse &&
+                task.isInspectionReminder &&
+                !_dismissed.value.contains(task.id),
           );
           final latestDraft = openDrafts.isEmpty
               ? null
@@ -650,101 +775,337 @@ class _HomeScreenState extends State<HomeScreen> {
                       data.dueDiligenceCounts != null &&
                       (data.dueDiligenceCounts!.needsYou > 0 ||
                           data.dueDiligenceCounts!.waiting > 0)));
-          return ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: kiviloScreenPadding,
-            children: [
-              Text(
-                firstName.isEmpty ? greeting : '$greeting, $firstName',
-                style: text.headlineMedium,
-              ),
-              if (_workspace.party != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  _workspace.party == 'LANDLORD'
-                      ? t.tasksForYourProperties
-                      : t.tasksForYourRentedHomes,
-                  style: text.bodyMedium,
-                ),
-              ],
-              if (work && _tab == 0) const HomePatchNotice(),
-              if (_workspace.showPicker) ...[
-                const SizedBox(height: 16),
-                WorkspacePicker(
-                  workspace: _workspace,
-                  onChanged: _selectWorkspace,
-                  onTeams: _teams,
-                ),
-              ],
-              if (_api.offlineCopy) ...[
-                const SizedBox(height: 12),
-                KiviloNotice(
-                  tone: KiviloTone.warning,
-                  child: Text(t.offlineShowingTasksAsTheyWereLast),
-                ),
-              ] else if (snapshot.connectionState != ConnectionState.done) ...[
-                const SizedBox(height: 12),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(t.refreshingTasks, style: text.bodySmall),
-                ),
-              ],
-              if (work) ...[
-                const SizedBox(height: 16),
-                firstUse
-                    ? _startCard()
-                    : _dashboard(
-                        summary: summary,
-                        latestDraft: latestDraft,
-                        dueDiligence: _dueDiligence,
-                        checks: data.dueDiligenceCounts,
-                      ),
-              ],
-              for (final group in groups) ...[
-                const SizedBox(height: kiviloSectionGap),
-                HomeTaskSection(
-                  group: group,
-                  tasks: data.group(
-                    group,
-                    dismissed: _dismissed.value,
-                    includeInspectionReminders: !work,
+          final hasProperties = work
+              ? properties.isNotEmpty || _filter.state != 'active'
+              : partyHomes.isNotEmpty;
+
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final available =
+                  constraints.maxWidth - kiviloScreenPadding.horizontal;
+              final columns = available >= 680 ? 2 : 1;
+              final cardWidth = (available - (columns - 1) * 16) / columns;
+
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: kiviloScreenPadding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                  Text(
+                    firstName.isEmpty ? greeting : '$greeting, $firstName',
+                    style: text.headlineMedium,
                   ),
-                  truncated: data.truncated,
-                  onOpen: _open,
-                  onViewAll: () => _viewAll(group, includeDrafts: !work),
-                  onDismiss: (task) => _setDismissed(task, true),
+                  if (_workspace.party != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      _workspace.party == 'LANDLORD'
+                          ? t.tasksForYourProperties
+                          : t.tasksForYourRentedHomes,
+                      style: text.bodyMedium,
+                    ),
+                  ],
+                  if (work && _activeTabIndex == 0) const HomePatchNotice(),
+                  if (_workspace.showPicker) ...[
+                    const SizedBox(height: 16),
+                    WorkspacePicker(
+                      workspace: _workspace,
+                      onChanged: _selectWorkspace,
+                      onTeams: _teams,
+                    ),
+                  ],
+                  if (work && teamDetail?.canManage == true) ...[
+                    const SizedBox(height: 12),
+                    KiviloSelectField<String?>(
+                      label: t.inspectionsResponsibleAgent,
+                      value: _assigneeId,
+                      options: [
+                        KiviloSelectOption<String?>(
+                          value: null,
+                          label: t.inspectionsAllAgents,
+                        ),
+                        for (final member in teamDetail!.members.where(
+                          (member) => member.active,
+                        ))
+                          KiviloSelectOption<String?>(
+                            value: member.stakeholderId,
+                            label: member.name,
+                          ),
+                      ],
+                      onChanged: (value) {
+                        setState(() => _assigneeId = value);
+                        _refresh();
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    Text(t.inspectionsTeamNote),
+                  ],
+                  if (_api.offlineCopy) ...[
+                    const SizedBox(height: 12),
+                    KiviloNotice(
+                      tone: KiviloTone.warning,
+                      child: Text(t.offlineShowingTasksAsTheyWereLast),
+                    ),
+                  ] else if (snapshot.connectionState !=
+                      ConnectionState.done) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(t.refreshingTasks, style: text.bodySmall),
+                    ),
+                  ],
+                  if (work) ...[
+                    const SizedBox(height: 16),
+                    firstUse
+                        ? _startCard()
+                        : _dashboard(
+                            summary: summary,
+                            latestDraft: latestDraft,
+                            dueDiligence: _dueDiligence,
+                            checks: data.dueDiligenceCounts,
+                            properties: properties,
+                          ),
+                  ],
+                  for (final group in groups) ...[
+                    const SizedBox(height: kiviloSectionGap),
+                    HomeTaskSection(
+                      group: group,
+                      tasks: data.group(
+                        group,
+                        dismissed: _dismissed.value,
+                        includeInspectionReminders: !work,
+                      ),
+                      truncated: data.truncated,
+                      onOpen: _open,
+                      onViewAll: () => _viewAll(group, includeDrafts: !work),
+                      onDismiss: (task) => _setDismissed(task, true),
+                    ),
+                  ],
+                  if (work && !firstUse)
+                    ..._propertiesSection(
+                      properties: properties,
+                      propertiesError: home.propertiesError,
+                      cardWidth: cardWidth,
+                      showAllClearIfEmpty:
+                          groups.isEmpty && !hasDashboardActivity,
+                    ),
+                  if (!work) ...[
+                    if (groups.isEmpty && !hasProperties) ...[
+                      const SizedBox(height: kiviloSectionGap),
+                      _allClear(),
+                    ],
+                    if (partyHomes.isNotEmpty) ...[
+                      const SizedBox(height: kiviloSectionGap),
+                      KiviloSectionHeading(
+                        title: _workspace.party == 'LANDLORD'
+                            ? t.homesIOwn
+                            : t.homesIRent,
+                      ),
+                      const SizedBox(height: kiviloHeadingGap),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 12,
+                        children: [
+                          for (final tenancy in partyHomes)
+                            SizedBox(
+                              width: cardWidth,
+                              child: PartyHomeCard(
+                                tenancy: tenancy,
+                                party: _workspace.party!,
+                                api: _api,
+                                onOpen: _openPartyScreen,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                  if (groups.isNotEmpty &&
+                      !groups.contains('ACTION') &&
+                      !hasDashboardActivity &&
+                      !firstUse &&
+                      !hasProperties) ...[
+                    const SizedBox(height: kiviloSectionGap),
+                    Text(
+                      t.nothingNeedsYourActionRightNow,
+                      style: text.bodyMedium,
+                    ),
+                  ],
+                  // The lessons are for someone who has not started yet; afterwards they
+                  // live in Account, below the work rather than in front of it.
+                  if (firstUse) ...[
+                    const SizedBox(height: kiviloSectionGap),
+                    const HandoverGuide(),
+                  ],
+                  ],
                 ),
-              ],
-              if (groups.isEmpty && !firstUse && !hasDashboardActivity) ...[
-                const SizedBox(height: kiviloSectionGap),
-                _allClear(),
-              ] else if (groups.isNotEmpty &&
-                  !groups.contains('ACTION') &&
-                  !hasDashboardActivity &&
-                  !firstUse) ...[
-                const SizedBox(height: kiviloSectionGap),
-                Text(t.nothingNeedsYourActionRightNow, style: text.bodyMedium),
-              ],
-              // The lessons are for someone who has not started yet; afterwards they
-              // live in Account, below the work rather than in front of it.
-              if (firstUse) ...[
-                const SizedBox(height: kiviloSectionGap),
-                const HandoverGuide(),
-              ],
-            ],
+              );
+            },
           );
         },
       ),
     ),
   );
 
-  /// Fast top actions (New check-in, Check-out, optional 1-line resume link) followed
-  /// by a clean 2x2 summary grid so open drafts never block new entry or repeat below.
+  List<Widget> _propertiesSection({
+    required List<PropertyWorkItem> properties,
+    required String? propertiesError,
+    required double cardWidth,
+    required bool showAllClearIfEmpty,
+  }) {
+    final query = _search.text.trim().toLowerCase().replaceAll(
+      RegExp(r'[\s_-]+'),
+      ' ',
+    );
+    final visible = properties.where((property) {
+      final text = '${property.address} ${property.tenant} ${property.stageLabel}'
+          .toLowerCase()
+          .replaceAll(RegExp(r'[\s_-]+'), ' ');
+      return _filter.includes(property) && text.contains(query);
+    }).toList();
+    final visibleFilters = [
+      for (final filter in PropertyFilter.values)
+        if (filter == PropertyFilter.all ||
+            filter == PropertyFilter.archived ||
+            filter == PropertyFilter.trash ||
+            filter == _filter ||
+            (_filter.state == 'active' && properties.any(filter.includes)))
+          filter,
+    ];
+    final selectedFilterIndex = visibleFilters.indexOf(_filter);
+    final hasNonDefaultFilter =
+        _filter != PropertyFilter.all || query.isNotEmpty;
+
+    if (propertiesError != null && properties.isEmpty) {
+      return [
+        const SizedBox(height: kiviloSectionGap),
+        KiviloNotice(
+          tone: KiviloTone.error,
+          child: Text(propertiesError),
+        ),
+      ];
+    }
+
+    if (properties.isEmpty && !hasNonDefaultFilter) {
+      return [
+        if (showAllClearIfEmpty) ...[
+          const SizedBox(height: kiviloSectionGap),
+          _allClear(),
+        ],
+      ];
+    }
+
+    return [
+      const SizedBox(height: kiviloSectionGap),
+      KeyedSubtree(
+        key: _propertiesKey,
+        child: KiviloSectionHeading(title: t.settingsProperties),
+      ),
+      const SizedBox(height: 12),
+      if (properties.isNotEmpty || _filter.state != 'active') ...[
+        TextField(
+          controller: _search,
+          onChanged: (_) => setState(() {}),
+          textInputAction: TextInputAction.search,
+          onSubmitted: (_) => FocusScope.of(context).unfocus(),
+          decoration: InputDecoration(
+            labelText: t.searchProperties,
+            hintText: t.addressTenantOrStage,
+            suffixIcon: _search.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: t.inspectionsClearSearch,
+                    onPressed: () => setState(_search.clear),
+                    icon: const Icon(Icons.close),
+                  ),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+      KiviloViewTabs(
+        labels: [
+          for (final filter in visibleFilters)
+            filter.state != 'active' || _filter.state != 'active'
+                ? filter.label
+                : '${filter.label} · ${properties.where(filter.includes).length}',
+        ],
+        selected: selectedFilterIndex < 0 ? 0 : selectedFilterIndex,
+        onChanged: (index) => _selectFilter(visibleFilters[index]),
+      ),
+      const SizedBox(height: 12),
+      Text(
+        '${visible.length} ${visible.length == 1 ? t.property : t.properties}'
+        '${query.isNotEmpty || _filter != PropertyFilter.all ? t.found : ''}',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      const SizedBox(height: 8),
+      if (visible.isEmpty)
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.inventory_2_outlined,
+                  size: 32,
+                  color: KiviloColors.muted,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  _filter == PropertyFilter.trash
+                      ? t.nothingInRecentlyDeleted
+                      : _filter == PropertyFilter.archived
+                      ? t.noArchivedProperties
+                      : t.noMatchingProperties,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  t.tryAnotherAddressOrTenantOrChange,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: () {
+                      _search.clear();
+                      _selectFilter(PropertyFilter.all);
+                    },
+                    child: Text(t.homeShowAllProperties),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        )
+      else
+        Wrap(
+          spacing: 16,
+          runSpacing: 16,
+          children: [
+            for (final property in visible)
+              SizedBox(
+                width: cardWidth,
+                child: PropertyCard(
+                  property: property,
+                  onTap: () => _openProperty(property.id),
+                ),
+              ),
+          ],
+        ),
+    ];
+  }
+
+  /// Fast top action (+ New property, optional 1-line resume link) followed by a
+  /// clean 2x2 summary grid so open drafts never block new entry or repeat below.
   Widget _dashboard({
     required HomeSummary summary,
     required HomeTask? latestDraft,
     required bool dueDiligence,
     ({int needsYou, int waiting, int? freeLeft})? checks,
+    required List<PropertyWorkItem> properties,
   }) {
     final reportsSubtitle = [
       if (summary.reportsInProgress > 0)
@@ -782,6 +1143,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ].join(' · ')
         : t.homeSummaryStartCheck;
 
+    final marketingProps = properties
+        .where((p) => p.stage == 'PRE_LEASE' || p.marketingPhotoCount > 0)
+        .length;
+    final marketingPhotos = properties.fold<int>(
+      0,
+      (sum, p) => sum + p.marketingPhotoCount,
+    );
+    final marketingSubtitle = marketingProps > 0 && marketingPhotos > 0
+        ? '$marketingProps ${marketingProps == 1 ? 'property' : 'properties'} · $marketingPhotos ${marketingPhotos == 1 ? 'photo' : 'photos'}'
+        : marketingProps > 0
+        ? '$marketingProps ready to lease'
+        : 'Photos, staging & portal links';
+
     final cards = [
       _SummaryTileData(
         icon: Icons.description_outlined,
@@ -791,7 +1165,7 @@ class _HomeScreenState extends State<HomeScreen> {
         accent: summary.reportsInProgress > 0
             ? KiviloColors.pinkDark
             : null,
-        onTap: () => _openProperties(
+        onTap: () => _focusProperties(
           summary.reportsInProgress > 0
               ? PropertyFilter.inProgress
               : summary.reportsAwaitingSignature > 0
@@ -809,7 +1183,7 @@ class _HomeScreenState extends State<HomeScreen> {
             : summary.renewalsUpcoming > 0
             ? KiviloColors.pinkDark
             : null,
-        onTap: () => _openProperties(PropertyFilter.all),
+        onTap: () => _focusProperties(PropertyFilter.all),
       ),
       _SummaryTileData(
         icon: Icons.build_outlined,
@@ -818,7 +1192,7 @@ class _HomeScreenState extends State<HomeScreen> {
         accent: summary.maintenanceNeedsAction > 0
             ? KiviloColors.pinkDark
             : null,
-        onTap: () => _openProperties(
+        onTap: () => _focusProperties(
           summary.maintenanceOpen > 0
               ? PropertyFilter.openRepairs
               : PropertyFilter.all,
@@ -840,7 +1214,7 @@ class _HomeScreenState extends State<HomeScreen> {
             color: KiviloColors.pinkDark,
           ),
           title: 'Marketing',
-          subtitle: 'Photos, staging & portal links',
+          subtitle: marketingSubtitle,
           accent: KiviloColors.pinkDark,
           onTap: () {
             final idx = _tabs.indexOf('studio');

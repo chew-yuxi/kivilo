@@ -1,6 +1,6 @@
 'use server'
 
-import { amountEntered } from '@/lib/tenancy-amounts'
+import { amountEntered, optionalTenancyAmount } from '@/lib/tenancy-amounts'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db } from '@/lib/db'
@@ -33,6 +33,7 @@ const renewalInput = z.object({
   endDate: z.iso.date(),
   monthlyRent: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/),
   deposit: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/),
+  minorRepairCap: optionalTenancyAmount.nullable().optional(),
   preservesBlankAmounts: z.boolean().optional(),
   keepCollaborators: z.boolean().default(false),
   /// The rooms the next term's check-in starts with, normally the last check-in's
@@ -89,7 +90,11 @@ export async function createRenewal(tenancyId: string, raw: z.input<typeof renew
           depositEntered: amountEntered(input.deposit, input.preservesBlankAmounts === true),
           monthlyRent: input.monthlyRent,
           deposit: input.deposit,
-          minorRepairCap: source.minorRepairCap,
+          minorRepairCap: input.minorRepairCap === undefined
+            ? source.minorRepairCap
+            : input.minorRepairCap === null || input.minorRepairCap === ''
+              ? null
+              : input.minorRepairCap,
           agentMayAgreeCosts: source.agentMayAgreeCosts,
           collaborators: input.keepCollaborators ? { create: source.collaborators.map(({ stakeholderId }) => ({
             stakeholderId,

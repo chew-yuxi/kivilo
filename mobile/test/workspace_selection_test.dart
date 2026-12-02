@@ -248,13 +248,13 @@ void main() {
   );
 
   testWidgets(
-    'Home defaults to All my work, shares Personal selection with Properties and inherits it on creation',
+    'Home defaults to All my work, applies Personal selection and inherits it on creation',
     (tester) async {
       final api = _WorkspaceApi();
       await _open(tester, HomeScreen(api: api));
       expect(find.text('Teams'), findsOneWidget);
       expect(find.text('All my work'), findsOneWidget);
-      expect(api.scopes, [(null, false)]);
+      expect(api.scopes.toSet(), {(null, false)});
       await tester.tap(find.text('New property').first);
       await tester.pumpAndSettle();
       expect(
@@ -275,15 +275,14 @@ void main() {
       await tester.tap(find.text('No team (Personal)').last);
       await tester.pumpAndSettle();
       expect(api.scopes.last, (null, true));
-      await tester.tap(find.text('Properties').last);
+      await tester.tap(find.text('New property').first);
       await tester.pumpAndSettle();
-      expect(find.text('No team (Personal)'), findsOneWidget);
-      expect(api.scopes.last, (null, true));
-      await tester.tap(find.text('Handover'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('New check-in'));
-      await tester.pumpAndSettle();
-      expect(find.text('No team (Personal)'), findsOneWidget);
+      expect(
+        tester
+            .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+            .groupValue,
+        '',
+      );
       expect(tester.takeException(), isNull);
     },
   );

@@ -1,13 +1,14 @@
 import { z } from 'zod'
 import { deleteItem, updateItem } from '@/lib/actions'
 import { authed } from '@/lib/api/route'
+import { CATEGORIES, CONDITIONS } from '@/lib/inspection/schema'
 
 export const dynamic = 'force-dynamic'
 
 const itemChanges = z.object({
   name: z.string().trim().min(1).max(200).optional(),
-  category: z.enum(['FIXTURE', 'APPLIANCE', 'FURNITURE', 'SURFACE', 'METER']).optional(),
-  condition: z.enum(['NEW', 'GOOD', 'FAIR', 'POOR', 'DAMAGED']).optional(),
+  category: z.enum(CATEGORIES).optional(),
+  condition: z.enum(CONDITIONS).optional(),
   quantity: z.number().int().positive().optional(),
   notes: z.string().max(5000).nullable().optional(),
   identifier: z.string().max(500).nullable().optional(),

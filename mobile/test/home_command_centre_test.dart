@@ -158,7 +158,7 @@ Future<void> _pump(
 
 Future<void> _reveal(WidgetTester tester, Finder target) async {
   for (var i = 0; i < 30 && target.hitTestable().evaluate().isEmpty; i++) {
-    await tester.drag(find.byType(ListView).first, const Offset(0, -240));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -240));
     await tester.pumpAndSettle();
   }
   expect(target.hitTestable(), findsOneWidget);
@@ -262,14 +262,17 @@ void main() {
     },
   );
 
-  testWidgets('tapping Condition reports summary card opens Properties filtered to In progress', (tester) async {
-    final api = _HomeApi(byContext: {'work': _work});
-    await _pump(tester, api);
-    await tester.tap(find.text('Condition reports'));
-    await tester.pumpAndSettle();
-    expect(find.text('In progress · 0'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'tapping Condition reports summary card filters the inline properties list to In progress',
+    (tester) async {
+      final api = _HomeApi(byContext: {'work': _work});
+      await _pump(tester, api);
+      await tester.tap(find.text('Condition reports'));
+      await tester.pumpAndSettle();
+      expect(find.text('In progress · 0'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('resume draft link opens the newest open draft inspection', (tester) async {
     final api = _HomeApi(byContext: {'work': _work});
@@ -384,7 +387,7 @@ void main() {
     final api = _HomeApi(byContext: {'work': _work});
     await _pump(tester, api);
     api.pending = Completer();
-    await tester.drag(find.byType(ListView).first, const Offset(0, 300));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 300));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Refreshing tasks…'), findsOneWidget);
@@ -442,11 +445,9 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Properties'));
-      await tester.pumpAndSettle();
-      expect(find.byType(PartyHomesScreen), findsOneWidget);
+      expect(find.byType(PartyHomeCard), findsOneWidget);
       expect(api.partyRequests.last, 'LANDLORD');
-      expect(find.text('You are the landlord'), findsOneWidget);
+      await _reveal(tester, find.text('You are the landlord'));
       expect(find.text('Review and sign'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -464,7 +465,8 @@ void main() {
     expect(find.text('Teams'), findsNothing);
     expect(find.text('New check-in'), findsNothing);
     expect(find.byType(HandoverGuide), findsNothing);
-    expect(find.text('You’re all caught up'), findsOneWidget);
+    expect(find.byType(PartyHomeCard), findsOneWidget);
+    expect(find.text('8 Owned Lane'), findsOneWidget);
   });
 
   testWidgets('a revoked saved context falls back without showing its records', (
@@ -552,4 +554,57 @@ void main() {
     );
     expect(homeTaskDate(task('d'), now: now), isNull);
   });
+
+  testWidgets(
+    'marketing-only pre-lease property shows directly on Home with 3 bottom tabs',
+    (tester) async {
+      final api = _MarketingHomeApi();
+      await _pump(tester, api);
+      final nav = tester.widget<BottomNavigationBar>(
+        find.byType(BottomNavigationBar),
+      );
+      expect(nav.items.map((item) => item.label), [
+        'Home',
+        'Marketing',
+        'Account',
+      ]);
+      expect(find.text('1 property · 6 photos'), findsOneWidget);
+      expect(find.text('You’re all caught up'), findsNothing);
+      await _reveal(tester, find.text('05-04, 8 Farrer Road, Singapore 268820'));
+      expect(
+        find.text('6 marketing photos · ready to publish'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+class _MarketingHomeApi extends _HomeApi {
+  @override
+  Future<List<PropertyWorkItem>> propertyWork({
+    String? agencyId,
+    String? assigneeId,
+    bool personal = false,
+    String state = 'active',
+  }) async => [
+    PropertyWorkItem.fromJson({
+      'id': 'farrer',
+      'address': '05-04, 8 Farrer Road, Singapore 268820',
+      'country': 'SG',
+      'state': 'ACTIVE',
+      'tenant': '',
+      'stage': 'PRE_LEASE',
+      'stageLabel': 'Ready to lease',
+      'nextStep': '6 marketing photos · ready to publish',
+      'attention': {
+        'openRepairs': 0,
+        'pendingUpdates': 0,
+        'depositAnswersMissing': 0,
+      },
+      'reports': 0,
+      'tenancies': 0,
+      'marketingPhotoCount': 6,
+    }),
+  ];
 }

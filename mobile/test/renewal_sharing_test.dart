@@ -7,9 +7,11 @@ import 'package:kivilo/services/api.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 
 class _FakeApi extends Api {
-  _FakeApi({this.collaborators = true}) : super(attachAuth: false);
+  _FakeApi({this.collaborators = true, this.minorRepairCap = ''})
+    : super(attachAuth: false);
 
   final bool collaborators;
+  final String minorRepairCap;
   final requests = <Map<String, dynamic>>[];
   ApiFailure? failure;
   Completer<void>? saving;
@@ -22,6 +24,7 @@ class _FakeApi extends Api {
     'endDate': '2026-11-01',
     'monthlyRent': '3000',
     'deposit': '6000',
+    'minorRepairCap': minorRepairCap,
     if (collaborators)
       'collaborators': [
         {
@@ -142,6 +145,36 @@ void main() {
       api.saving!.complete();
       await tester.pumpAndSettle();
       expect(api.requests.last['keepCollaborators'], isTrue);
+      expect(find.byType(RenewalScreen), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'renewal prefills minor repair cap, validates it, and sends edits to the API',
+    (tester) async {
+      final api = _FakeApi(collaborators: false, minorRepairCap: '150');
+      await open(tester, api);
+      final capField = find.widgetWithText(
+        TextFormField,
+        'Minor repair cap (SGD)',
+      );
+      expect(capField, findsOneWidget);
+      expect(
+        tester.widget<TextFormField>(capField).controller?.text,
+        '150',
+      );
+      await tester.enterText(capField, 'abc');
+      await tester.ensureVisible(find.text('Create renewal check-in'));
+      await tester.tap(find.text('Create renewal check-in'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter an amount like 150'), findsOneWidget);
+      expect(api.requests, isEmpty);
+
+      await tester.enterText(capField, '200');
+      await tester.ensureVisible(find.text('Create renewal check-in'));
+      await tester.tap(find.text('Create renewal check-in'));
+      await tester.pumpAndSettle();
+      expect(api.requests.single['minorRepairCap'], '200');
       expect(find.byType(RenewalScreen), findsNothing);
     },
   );

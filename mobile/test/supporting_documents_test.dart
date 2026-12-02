@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,10 +13,13 @@ import 'package:kivilo/screens/maintenance_evidence_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/capture_backend.dart';
 import 'package:kivilo/services/capture_queue.dart';
+import 'package:kivilo/services/document_file.dart';
 import 'package:kivilo/services/notification_route.dart';
 import 'package:kivilo/services/read_cache.dart';
 import 'package:kivilo/services/supporting_document_photos.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/ui/photo_gallery_viewer.dart';
+import 'package:open_filex/open_filex.dart';
 
 Map<String, dynamic> _workspace({String role = 'tenant', bool file = true}) => {
   'tenancyId': 'tenancy-1',
@@ -223,6 +227,20 @@ class _Backend implements CaptureBackend {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _FakeDocumentFile extends DocumentFile {
+  final opened = <({String url, String fileName, String mimeType})>[];
+
+  @override
+  Future<void> open(
+    BuildContext context, {
+    required String url,
+    required String fileName,
+    required String mimeType,
+  }) async {
+    opened.add((url: url, fileName: fileName, mimeType: mimeType));
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -287,6 +305,7 @@ void main() {
       final api = _Api();
       final photos = _Photos(api);
       final urls = <Uri>[];
+      final docs = _FakeDocumentFile();
       await tester.pumpWidget(
         MaterialApp(
           theme: buildKiviloTheme(),
@@ -295,6 +314,7 @@ void main() {
             api: api,
             photos: photos,
             openUrl: (uri) async => urls.add(uri),
+            documentFile: docs,
           ),
         ),
       );
@@ -316,6 +336,9 @@ void main() {
       await tester.tap(find.text('Receipt.pdf'));
       await tester.pumpAndSettle();
       expect(api.downloads, ['tenancy-1/request-1/file-1']);
+      expect(docs.opened.single.fileName, 'Receipt.pdf');
+      expect(docs.opened.single.mimeType, 'application/pdf');
+      expect(urls, hasLength(1));
       await tester.ensureVisible(find.text('Choose photo').last);
       await tester.tap(find.text('Choose photo').last);
       await tester.pumpAndSettle();
@@ -843,4 +866,104 @@ void main() {
       expect(calls, hasLength(5));
     },
   );
+
+  testWidgets(
+    'DocumentFile downloads PDFs to temp storage for native viewer and opens images in-app',
+    (tester) async {
+      final root = Directory.systemTemp.createTempSync('kivilo-doc-file-');
+      addTearDown(() {
+        if (root.existsSync()) root.deleteSync(recursive: true);
+      });
+      final pdfBytes = utf8.encode('%PDF-1.4\n%test\n');
+      final dio = Dio()
+        ..httpClientAdapter = _BytesAdapter({
+          'https://storage.example/report.pdf': pdfBytes,
+          'https://storage.example/bad.pdf': utf8.encode('<html>not a pdf</html>'),
+        });
+      final openedPaths = <({String path, String? type, String? uti})>[];
+      final documentFile = DocumentFile(
+        downloads: dio,
+        temporaryDirectory: () async => root,
+        openLocalFile: (path, {type, uti}) async {
+          openedPaths.add((path: path, type: type, uti: uti));
+          return OpenResult(type: ResultType.done);
+        },
+      );
+
+      late BuildContext capturedContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const Scaffold(body: Text('host'));
+            },
+          ),
+        ),
+      );
+
+      await tester.runAsync(() async {
+        await documentFile.open(
+          capturedContext,
+          url: 'https://storage.example/report.pdf',
+          fileName: 'Property Condition report_Scotts Square_1606_Alya_2024.pdf',
+          mimeType: 'application/pdf',
+        );
+      });
+      expect(openedPaths, hasLength(1));
+      expect(openedPaths.single.type, 'application/pdf');
+      expect(openedPaths.single.uti, 'com.adobe.pdf');
+      expect(
+        openedPaths.single.path,
+        endsWith('Property Condition report_Scotts Square_1606_Alya_2024.pdf'),
+      );
+      expect(File(openedPaths.single.path).readAsBytesSync(), pdfBytes);
+
+      await tester.runAsync(() async {
+        await expectLater(
+          documentFile.download(
+            'https://storage.example/bad.pdf',
+            fileName: 'bad.pdf',
+            mimeType: 'application/pdf',
+          ),
+          throwsA(isA<FormatException>()),
+        );
+      });
+
+      unawaited(
+        documentFile.open(
+          capturedContext,
+          url: 'https://storage.example/photo.jpg',
+          fileName: 'Scan.jpg',
+          mimeType: 'image/jpeg',
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(PhotoGalleryViewer), findsOneWidget);
+      expect(find.text('Scan.jpg'), findsOneWidget);
+    },
+  );
+}
+
+class _BytesAdapter implements HttpClientAdapter {
+  _BytesAdapter(this.payloads);
+  final Map<String, List<int>> payloads;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<dynamic>? requestStream,
+    Future<dynamic>? cancelFuture,
+  ) async {
+    final bytes = payloads[options.uri.toString()];
+    if (bytes == null) {
+      return ResponseBody.fromString('not found', 404);
+    }
+    return ResponseBody.fromBytes(bytes, 200);
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

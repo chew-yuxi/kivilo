@@ -10,6 +10,7 @@ import '../models/supporting_documents.dart';
 import '../services/api.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
+import '../services/document_file.dart';
 import '../services/supporting_document_photos.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -27,6 +28,7 @@ class SupportingDocumentsScreen extends StatefulWidget {
     this.api,
     this.photos,
     this.openUrl,
+    this.documentFile,
   });
 
   final String tenancyId;
@@ -34,6 +36,7 @@ class SupportingDocumentsScreen extends StatefulWidget {
   final Api? api;
   final SupportingDocumentPhotos? photos;
   final Future<void> Function(Uri)? openUrl;
+  final DocumentFile? documentFile;
 
   @override
   State<SupportingDocumentsScreen> createState() =>
@@ -300,6 +303,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
           api: _api,
           ownerId: _ownerId,
           openUrl: widget.openUrl,
+          documentFile: widget.documentFile,
         ),
       ),
     );
@@ -616,6 +620,28 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
     );
   }
 
+  Future<void> _openDocument(
+    String requestId,
+    SupportingDocumentFile file,
+  ) => _run(() async {
+    final url = await _api.supportingDocumentUrl(
+      widget.tenancyId,
+      requestId,
+      file.id,
+      ownerId: _ownerId,
+    );
+    if (_api.currentOwnerId != _ownerId) {
+      throw const ApiFailure('Account changed. Open this page again.', 401);
+    }
+    if (!mounted) return;
+    await (widget.documentFile ?? DocumentFile()).open(
+      context,
+      url: url,
+      fileName: file.fileName,
+      mimeType: file.mimeType,
+    );
+  });
+
   List<Widget> _files(String requestId, List<SupportingDocumentFile> files) => [
     for (final file in files)
       ListTile(
@@ -625,17 +651,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
           '${file.submittedBy} · ${_submittedAt(file.submittedAt)}',
         ),
         trailing: const Icon(Icons.chevron_right),
-        onTap: _busy
-            ? null
-            : () => _run(() async {
-                final url = await _api.supportingDocumentUrl(
-                  widget.tenancyId,
-                  requestId,
-                  file.id,
-                  ownerId: _ownerId,
-                );
-                await _launch(Uri.parse(url));
-              }),
+        onTap: _busy ? null : () => _openDocument(requestId, file),
       ),
   ];
 

@@ -2,10 +2,10 @@ import '../l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/supporting_documents.dart';
 import '../services/api.dart';
+import '../services/document_file.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
@@ -19,6 +19,7 @@ class AgreementTermsScreen extends StatefulWidget {
     required this.api,
     required this.ownerId,
     this.openUrl,
+    this.documentFile,
   });
   final String tenancyId;
   final TenancyAgreement agreement;
@@ -28,6 +29,7 @@ class AgreementTermsScreen extends StatefulWidget {
   final Api api;
   final String? ownerId;
   final Future<void> Function(Uri)? openUrl;
+  final DocumentFile? documentFile;
 
   @override
   State<AgreementTermsScreen> createState() => _AgreementTermsScreenState();
@@ -102,23 +104,26 @@ class _AgreementTermsScreenState extends State<AgreementTermsScreen> {
   Future<void> _openFile() async {
     setState(() => _busy = true);
     try {
-      final url = Uri.parse(
-        await widget.api.supportingDocumentUrl(
-          widget.tenancyId,
-          widget.agreement.requestId!,
-          widget.agreement.currentFileId!,
-          ownerId: widget.ownerId,
-        ),
+      final url = await widget.api.supportingDocumentUrl(
+        widget.tenancyId,
+        widget.agreement.requestId!,
+        widget.agreement.currentFileId!,
+        ownerId: widget.ownerId,
       );
       if (widget.api.currentOwnerId != widget.ownerId) {
         throw const ApiFailure('Account changed. Open this page again.', 401);
       }
       if (widget.openUrl != null) {
-        await widget.openUrl!(url);
-      } else if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-        throw const ApiFailure(
-          'Could not open the agreement. Try again.',
-          null,
+        await widget.openUrl!(Uri.parse(url));
+      } else if (mounted) {
+        final current = widget.agreement.files
+            .where((file) => file.id == widget.agreement.currentFileId)
+            .firstOrNull;
+        await (widget.documentFile ?? DocumentFile()).open(
+          context,
+          url: url,
+          fileName: current?.fileName ?? 'Tenancy agreement.pdf',
+          mimeType: current?.mimeType ?? 'application/pdf',
         );
       }
     } catch (error) {
