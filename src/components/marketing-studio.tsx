@@ -169,11 +169,27 @@ export function MarketingStudio({
         created.push((await regResponse.json()) as MarketingAssetView)
       }
       setAssets((current) => [...current, ...created])
-      setNotice(
-        created.length === 1
-          ? `Added 1 photo (${created[0].roomLabel}).`
-          : `Added ${created.length} photos.`,
-      )
+      if (created.length === 1) {
+        const detection = created[0].roomDetection
+        if (detection && detection.confidence === 'low') {
+          setNotice(
+            `Added 1 photo labeled Room (uncertain: try ${detection.alternatives.join(', ')}). Click Rename to confirm.`,
+          )
+        } else if (detection) {
+          setNotice(
+            `Added 1 photo (detected as ${created[0].roomLabel}; click Rename if needed).`,
+          )
+        } else {
+          setNotice(`Added 1 photo (${created[0].roomLabel}).`)
+        }
+      } else {
+        const uncertain = created.filter((item) => item.roomDetection?.confidence === 'low').length
+        setNotice(
+          uncertain > 0
+            ? `Added ${created.length} photos (${uncertain} labeled Room for quick confirmation).`
+            : `Added ${created.length} photos.`,
+        )
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed. Please try again.')
     } finally {

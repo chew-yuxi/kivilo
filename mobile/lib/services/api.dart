@@ -457,6 +457,17 @@ class Api {
     return MarketingAsset.fromJson(response.data!);
   });
 
+  Future<RoomDetection> detectMarketingRoom(
+    String propertyId,
+    String assetId,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/$assetId/detect-room',
+      data: const <String, dynamic>{},
+    );
+    return RoomDetection.fromJson(response.data!);
+  });
+
   Future<List<RenewalReminder>> renewals() async {
     final data = await _read('/api/v1/renewals', 'renewals');
     return (data as List<dynamic>)

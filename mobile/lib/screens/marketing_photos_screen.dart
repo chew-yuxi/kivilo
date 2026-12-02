@@ -285,6 +285,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
             groups,
             idx,
             initialHint: initialHint,
+            initialDetection: firstUploaded.roomDetection,
           );
         }
       }
@@ -414,6 +415,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     List<StudioPhotoGroup> groups,
     int index, {
     String? initialHint,
+    RoomDetection? initialDetection,
   }) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -431,6 +433,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           photoSharer: widget.photoSharer,
           watermarkComposer: widget.watermarkComposer,
           initialHint: initialHint,
+          initialDetection: initialDetection,
         ),
       ),
     );

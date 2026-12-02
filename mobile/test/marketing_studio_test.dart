@@ -46,6 +46,7 @@ class _FakeMarketingApi extends Api {
     this.overview,
     this.uploadRoomResult = 'Living room',
     this.onUploadRequest,
+    this.roomDetectionResult,
   }) : assets = List<MarketingAsset>.from(initial ?? const []),
        super(attachAuth: false);
 
@@ -54,10 +55,12 @@ class _FakeMarketingApi extends Api {
   final StudioOverview? overview;
   final String uploadRoomResult;
   final Future<void> Function(int index)? onUploadRequest;
+  final RoomDetection? roomDetectionResult;
   final List<String> enhancedIds = [];
   final List<(String, String, String)> stagedCalls = [];
   final List<(String, String?)> renamedCalls = [];
   final List<String> deletedIds = [];
+  final List<String> detectCalls = [];
   final List<String> uploadRoomRequests = [];
   int _uploadSeq = 0;
   int activeUploads = 0;
@@ -237,6 +240,21 @@ class _FakeMarketingApi extends Api {
   Future<void> deleteMarketingAsset(String propertyId, String assetId) async {
     deletedIds.add(assetId);
     assets.removeWhere((item) => item.id == assetId);
+  }
+
+  @override
+  Future<RoomDetection> detectMarketingRoom(
+    String propertyId,
+    String assetId,
+  ) async {
+    detectCalls.add(assetId);
+    return roomDetectionResult ??
+        const RoomDetection(
+          label: 'Room',
+          suggestedLabel: 'Room',
+          confidence: 'low',
+          alternatives: ['Bedroom', 'Living room', 'Study'],
+        );
   }
 
   @override
@@ -1394,6 +1412,166 @@ void main() {
       expect(sharedSheetBytes, isNotNull);
       expect(sharedOptions?.includeBranding, isFalse);
       expect(sharedOptions?.isVirtuallyStaged, isTrue);
+    },
+  );
+
+  testWidgets(
+    'Confirm room quick-pick strip renames uncertain Room shots in 1 tap',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final smallBytes = (await tester.runAsync(
+        () => _solidPng(120, 160, const Color(0xFF9CA3AF)),
+      ))!;
+
+      const roomAsset = MarketingAsset(
+        id: 'orig-uncertain',
+        propertyId: 'prop-1',
+        roomLabel: 'Room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-02T00:00:00Z',
+        url: 'mem://orig-uncertain',
+        width: 900,
+        height: 1200,
+        roomDetection: RoomDetection(
+          label: 'Room',
+          suggestedLabel: 'Bedroom',
+          confidence: 'low',
+          alternatives: ['Bedroom', 'Study', 'Living room'],
+        ),
+      );
+      final api = _FakeMarketingApi(initial: const [roomAsset]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: MarketingWorkspace(
+              propertyId: 'prop-1',
+              propertyAddress: '12 Marina Way #18-04',
+              country: 'SG',
+              stagingEnabled: true,
+              assets: List.of(api.assets),
+              stagingUsage: const StagingUsage(
+                used: 0,
+                limit: 60,
+                remaining: 60,
+                plan: 'PRO',
+                isTrial: false,
+                unlimited: true,
+              ),
+            ),
+            groups: buildStudioPhotoGroups(api.assets),
+            initialIndex: 0,
+            api: api,
+            imageFor: (_) => MemoryImage(smallBytes),
+            bytesFor: (_) async => smallBytes,
+            onWorkspaceChanged: () => api.marketingAssets('prop-1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Confirm room:'), findsOneWidget);
+      expect(find.text('Bedroom'), findsOneWidget);
+      expect(find.text('Study'), findsOneWidget);
+
+      await tester.tap(find.text('Bedroom'));
+      await tester.pumpAndSettle();
+
+      expect(api.renamedCalls, [('orig-uncertain', 'Bedroom')]);
+      expect(find.text('Bedroom'), findsOneWidget);
+      expect(find.text('Confirm room:'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Stage AI drawer warns on high-confidence room mismatch and switches in 1 tap',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final smallBytes = (await tester.runAsync(
+        () => _solidPng(120, 160, const Color(0xFF9CA3AF)),
+      ))!;
+
+      const mislabeledAsset = MarketingAsset(
+        id: 'orig-mismatch',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-02T00:00:00Z',
+        url: 'mem://orig-mismatch',
+        width: 900,
+        height: 1200,
+      );
+      final api = _FakeMarketingApi(
+        initial: const [mislabeledAsset],
+        roomDetectionResult: const RoomDetection(
+          label: 'Master bedroom',
+          suggestedLabel: 'Master bedroom',
+          confidence: 'high',
+          alternatives: ['Master bedroom', 'Bedroom', 'Living room'],
+          mismatch: true,
+          currentLabel: 'Living room',
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: MarketingWorkspace(
+              propertyId: 'prop-1',
+              propertyAddress: '12 Marina Way #18-04',
+              country: 'SG',
+              stagingEnabled: true,
+              assets: List.of(api.assets),
+              stagingUsage: const StagingUsage(
+                used: 0,
+                limit: 60,
+                remaining: 60,
+                plan: 'PRO',
+                isTrial: false,
+                unlimited: true,
+              ),
+            ),
+            groups: buildStudioPhotoGroups(api.assets),
+            initialIndex: 0,
+            api: api,
+            imageFor: (_) => MemoryImage(smallBytes),
+            bytesFor: (_) async => smallBytes,
+            onWorkspaceChanged: () => api.marketingAssets('prop-1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Stage AI'));
+      await tester.pumpAndSettle();
+
+      expect(api.detectCalls, ['orig-mismatch']);
+      expect(
+        find.text('This looks like a Master bedroom (labeled Living room).'),
+        findsOneWidget,
+      );
+      expect(find.text('Switch to Master bedroom'), findsOneWidget);
+
+      await tester.tap(find.text('Switch to Master bedroom'));
+      await tester.pumpAndSettle();
+
+      expect(api.renamedCalls, [('orig-mismatch', 'Master bedroom')]);
+      expect(find.text('Switch to Master bedroom'), findsNothing);
+      expect(find.text('Master bedroom'), findsOneWidget);
     },
   );
 }

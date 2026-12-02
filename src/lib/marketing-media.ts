@@ -113,6 +113,20 @@ export const marketingStageSchema = z.object({
   quality: z.enum(MARKETING_QUALITY_TIERS).default('STANDARD'),
 })
 
+export type RoomConfidence = 'high' | 'low'
+
+export type RoomClassification = {
+  label: string
+  suggestedLabel: string
+  confidence: RoomConfidence
+  alternatives: string[]
+}
+
+export type RoomDetectionResult = RoomClassification & {
+  currentLabel: string
+  mismatch: boolean
+}
+
 export type MarketingAssetView = {
   id: string
   propertyId: string
@@ -129,6 +143,7 @@ export type MarketingAssetView = {
   createdAt: string
   url: string
   posterUrl: string | null
+  roomDetection?: RoomClassification
 }
 
 export type StagingUsageView = {
@@ -455,12 +470,139 @@ export function normalizeDetectedRoomLabel(raw: string | null | undefined): stri
   return GENERIC_ROOM_LABEL
 }
 
-export async function detectRoomLabelFromImage(
+const DEFAULT_ROOM_ALTERNATIVES = ['Bedroom', 'Living room', 'Study'] as const
+
+const ROOM_FAMILY_BY_LABEL: Record<string, string> = {
+  'master bedroom': 'bedroom',
+  bedroom: 'bedroom',
+  'guest bedroom': 'bedroom',
+  'common bedroom': 'bedroom',
+  'living room': 'living',
+  lounge: 'living',
+  'dining room': 'dining',
+  dining: 'dining',
+  kitchen: 'kitchen',
+  'wet kitchen': 'kitchen',
+  'dry kitchen': 'kitchen',
+  bathroom: 'bathroom',
+  toilet: 'bathroom',
+  balcony: 'balcony',
+  patio: 'balcony',
+  terrace: 'balcony',
+  study: 'study',
+  office: 'study',
+  foyer: 'foyer',
+  exterior: 'exterior',
+}
+
+export function parseRoomClassification(
+  raw: string | null | undefined,
+): RoomClassification {
+  const trimmed = (raw ?? '').trim()
+  const unfenced = trimmed
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim()
+
+  let parsedJson: Record<string, unknown> | null = null
+  if (unfenced.startsWith('{') && unfenced.endsWith('}')) {
+    try {
+      const parsed = JSON.parse(unfenced)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        parsedJson = parsed as Record<string, unknown>
+      }
+    } catch {
+      parsedJson = null
+    }
+  }
+
+  let suggestedLabel = GENERIC_ROOM_LABEL
+  let isHigh = false
+  const rawAlternatives: unknown[] = []
+
+  if (parsedJson) {
+    suggestedLabel = normalizeDetectedRoomLabel(
+      typeof parsedJson.label === 'string' ? parsedJson.label : null,
+    )
+    const rawConf =
+      typeof parsedJson.confidence === 'string'
+        ? parsedJson.confidence.trim().toLowerCase()
+        : ''
+    isHigh = rawConf === 'high' && suggestedLabel !== GENERIC_ROOM_LABEL
+    if (Array.isArray(parsedJson.alternatives)) {
+      rawAlternatives.push(...parsedJson.alternatives)
+    }
+  } else {
+    suggestedLabel = normalizeDetectedRoomLabel(unfenced)
+    isHigh = suggestedLabel !== GENERIC_ROOM_LABEL
+  }
+
+  const alternatives: string[] = []
+  const pushConcrete = (candidate: string) => {
+    if (candidate === GENERIC_ROOM_LABEL) return
+    if (!alternatives.includes(candidate)) {
+      alternatives.push(candidate)
+    }
+  }
+
+  pushConcrete(suggestedLabel)
+  for (const alt of rawAlternatives) {
+    if (typeof alt === 'string') {
+      pushConcrete(normalizeDetectedRoomLabel(alt))
+    }
+  }
+  for (const fallback of DEFAULT_ROOM_ALTERNATIVES) {
+    if (alternatives.length >= 3) break
+    pushConcrete(fallback)
+  }
+
+  const trimmedAlternatives = alternatives.slice(0, 3)
+  const confidence: RoomConfidence = isHigh ? 'high' : 'low'
+  const label = isHigh ? suggestedLabel : GENERIC_ROOM_LABEL
+
+  return {
+    label,
+    suggestedLabel,
+    confidence,
+    alternatives: trimmedAlternatives,
+  }
+}
+
+export function isRoomLabelMismatch(
+  currentLabel: string,
+  classification: RoomClassification,
+): boolean {
+  if (classification.confidence !== 'high') return false
+  if (classification.label === GENERIC_ROOM_LABEL) return false
+
+  const normalizedCurrent = currentLabel.trim().toLowerCase()
+  if (!normalizedCurrent || normalizedCurrent === 'room' || normalizedCurrent === 'auto') {
+    return false
+  }
+  const currentFamily = ROOM_FAMILY_BY_LABEL[normalizedCurrent]
+  if (!currentFamily) return false
+
+  const detectedFamily = ROOM_FAMILY_BY_LABEL[classification.label.trim().toLowerCase()]
+  if (!detectedFamily) return false
+
+  return currentFamily !== detectedFamily
+}
+
+function lowConfidenceFallback(): RoomClassification {
+  return {
+    label: GENERIC_ROOM_LABEL,
+    suggestedLabel: GENERIC_ROOM_LABEL,
+    confidence: 'low',
+    alternatives: [...DEFAULT_ROOM_ALTERNATIVES],
+  }
+}
+
+export async function detectRoomClassificationFromImage(
   bytes: Uint8Array,
   mimeType: string,
-): Promise<string> {
+): Promise<RoomClassification> {
   const apiKey = process.env.GEMINI_API_KEY?.trim()
-  if (!apiKey) return GENERIC_ROOM_LABEL
+  if (!apiKey) return lowConfidenceFallback()
 
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 5000)
@@ -479,7 +621,15 @@ export async function detectRoomLabelFromImage(
             role: 'user',
             parts: [
               {
-                text: 'Classify this real estate interior/exterior photo into EXACTLY ONE of these labels: Living room, Dining room, Master bedroom, Bedroom, Kitchen, Bathroom, Balcony, Study, Foyer, Exterior, Room. Reply with ONLY the exact label and nothing else. If unsure, reply Room.',
+                text: [
+                  'Classify this Singapore/Malaysia real estate photo into ONE label from: Living room, Dining room, Master bedroom, Bedroom, Kitchen, Bathroom, Balcony, Study, Foyer, Exterior, Room.',
+                  'Use visual architectural cues:',
+                  '- Master bedroom / Bedroom (high confidence): bed frame, mattress, headboard, full-height built-in sliding or swing wardrobe panels, bedside tables, or ensuite door inside a bedroom.',
+                  '- Living room (high confidence): wide open-plan lounge span, sofa/TV console wall, wide multi-panel balcony sliding door opening onto a lounge, or open sightline to dining/main entrance.',
+                  '- Kitchen, Bathroom, Balcony, Dining room, Study, Foyer, Exterior (high confidence): clear permanent fixtures matching that space.',
+                  '- Bare empty room with NO bed, NO built-in wardrobe, and NO unmistakable living/kitchen/bathroom cues: set confidence to "low" and provide 2 to 3 likely room choices in "alternatives" (e.g. ["Bedroom", "Study", "Living room"]).',
+                  'Reply strictly with JSON matching {"label": string, "confidence": "high" | "low", "alternatives": string[]}.',
+                ].join('\n'),
               },
               {
                 inlineData: {
@@ -492,12 +642,13 @@ export async function detectRoomLabelFromImage(
         ],
         generationConfig: {
           temperature: 0,
-          maxOutputTokens: 128,
+          maxOutputTokens: 180,
+          responseMimeType: 'application/json',
           thinkingConfig: { thinkingLevel: 'minimal' },
         },
       }),
     })
-    if (!response.ok) return GENERIC_ROOM_LABEL
+    if (!response.ok) return lowConfidenceFallback()
     const payload = (await response.json()) as {
       candidates?: Array<{
         content?: { parts?: Array<{ text?: string }> }
@@ -506,12 +657,20 @@ export async function detectRoomLabelFromImage(
     const text = payload.candidates?.[0]?.content?.parts
       ?.map((part) => part.text ?? '')
       .join(' ')
-    return normalizeDetectedRoomLabel(text)
+    return parseRoomClassification(text)
   } catch {
-    return GENERIC_ROOM_LABEL
+    return lowConfidenceFallback()
   } finally {
     clearTimeout(timeout)
   }
+}
+
+export async function detectRoomLabelFromImage(
+  bytes: Uint8Array,
+  mimeType: string,
+): Promise<string> {
+  const result = await detectRoomClassificationFromImage(bytes, mimeType)
+  return result.label
 }
 
 const STYLE_DIRECTIONS: Record<MarketingStagingStyle, string> = {
@@ -601,10 +760,10 @@ async function geminiStagingTransport(
   })
 
   if (!response.ok) {
-    if (response.status === 429) {
+    if (response.status === 402 || response.status === 429) {
       throw new MarketingMediaError(
         'staging_unavailable',
-        'Virtual staging quota is temporarily unavailable. Check your AI Studio billing plan and retry.',
+        'Virtual staging is temporarily unavailable right now. Please try again shortly.',
       )
     }
     throw new MarketingMediaError(
@@ -774,9 +933,10 @@ export async function registerMarketingAsset(
     !input.roomLabel ||
     input.roomLabel.toLowerCase() === AUTO_ROOM_LABEL.toLowerCase() ||
     input.roomLabel.toLowerCase() === GENERIC_ROOM_LABEL.toLowerCase()
-  const resolvedRoomLabel = wantsAuto
-    ? await detectRoomLabelFromImage(posterBytes, 'image/webp')
-    : input.roomLabel
+  const roomDetection = wantsAuto
+    ? await detectRoomClassificationFromImage(posterBytes, 'image/webp')
+    : undefined
+  const resolvedRoomLabel = roomDetection ? roomDetection.label : input.roomLabel
 
   const created = await withMarketingProperty(propertyId, actorId, async (tx) => {
     const existing = await tx.marketingAsset.findUnique({ where: { id: input.assetId } })
@@ -816,7 +976,7 @@ export async function registerMarketingAsset(
   })
 
   const [view] = await signAssets([created])
-  return view
+  return roomDetection ? { ...view, roomDetection } : view
 }
 
 export async function updateMarketingAsset(
@@ -838,6 +998,12 @@ export async function updateMarketingAsset(
         ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
       },
     })
+    if (input.roomLabel !== undefined) {
+      await tx.marketingAsset.updateMany({
+        where: { propertyId, sourceAssetId: existing.id },
+        data: { roomLabel: input.roomLabel },
+      })
+    }
     await recordEvent(tx, {
       propertyId,
       tenancyId: null,
@@ -850,6 +1016,24 @@ export async function updateMarketingAsset(
   })
   const [view] = await signAssets([updated])
   return view
+}
+
+export async function detectMarketingAssetRoom(
+  propertyId: string,
+  assetId: string,
+  actorId: string,
+): Promise<RoomDetectionResult> {
+  await authorizeMarketingProperty(propertyId, actorId)
+  const original = await resolveOriginalAsset(propertyId, assetId)
+  const imagePath = original.posterPath ?? original.storagePath
+  const bytes = await downloadCapture(imagePath)
+  const mimeType = original.posterPath ? 'image/webp' : original.mimeType
+  const classification = await detectRoomClassificationFromImage(bytes, mimeType)
+  return {
+    ...classification,
+    currentLabel: original.roomLabel,
+    mismatch: isRoomLabelMismatch(original.roomLabel, classification),
+  }
 }
 
 export async function deleteMarketingAsset(

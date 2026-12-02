@@ -4,11 +4,13 @@ import {
   buildVirtualStagingPrompt,
   enhancePhotoBuffer,
   expectedMarketingPath,
+  isRoomLabelMismatch,
   isUnlimitedStagingEmail,
   MARKETING_STAGING_STYLES,
   marketingMagicMatches,
   marketingPosterPath,
   normalizeDetectedRoomLabel,
+  parseRoomClassification,
   pickGeminiAspectRatio,
 } from '@/lib/marketing-media'
 import { annotationInputSchema } from '@/lib/annotations'
@@ -91,6 +93,64 @@ describe('marketing-media helpers', () => {
     expect(normalizeDetectedRoomLabel('unknown hallway')).toBe('Room')
     expect(normalizeDetectedRoomLabel('')).toBe('Room')
     expect(normalizeDetectedRoomLabel(null)).toBe('Room')
+  })
+
+  it('parses structured room classification JSON and falls back honestly on low confidence', () => {
+    expect(
+      parseRoomClassification(
+        JSON.stringify({
+          label: 'Master bedroom',
+          confidence: 'high',
+          alternatives: ['Master bedroom', 'Bedroom'],
+        }),
+      ),
+    ).toEqual({
+      label: 'Master bedroom',
+      suggestedLabel: 'Master bedroom',
+      confidence: 'high',
+      alternatives: ['Master bedroom', 'Bedroom', 'Living room'],
+    })
+
+    expect(
+      parseRoomClassification(
+        '```json\n{"label":"Living room","confidence":"low","alternatives":["Bedroom","Study"]}\n```',
+      ),
+    ).toEqual({
+      label: 'Room',
+      suggestedLabel: 'Living room',
+      confidence: 'low',
+      alternatives: ['Living room', 'Bedroom', 'Study'],
+    })
+
+    expect(parseRoomClassification('Master bedroom.')).toEqual({
+      label: 'Master bedroom',
+      suggestedLabel: 'Master bedroom',
+      confidence: 'high',
+      alternatives: ['Master bedroom', 'Bedroom', 'Living room'],
+    })
+
+    expect(parseRoomClassification('completely unclear')).toEqual({
+      label: 'Room',
+      suggestedLabel: 'Room',
+      confidence: 'low',
+      alternatives: ['Bedroom', 'Living room', 'Study'],
+    })
+  })
+
+  it('flags mismatched room families only on high confidence and ignores Room or custom names', () => {
+    const highMaster = parseRoomClassification(
+      JSON.stringify({ label: 'Master bedroom', confidence: 'high', alternatives: [] }),
+    )
+    const lowBedroom = parseRoomClassification(
+      JSON.stringify({ label: 'Bedroom', confidence: 'low', alternatives: ['Bedroom', 'Study'] }),
+    )
+
+    expect(isRoomLabelMismatch('Living room', highMaster)).toBe(true)
+    expect(isRoomLabelMismatch('Bedroom', highMaster)).toBe(false)
+    expect(isRoomLabelMismatch('Room', highMaster)).toBe(false)
+    expect(isRoomLabelMismatch('Auto', highMaster)).toBe(false)
+    expect(isRoomLabelMismatch('Junior master', highMaster)).toBe(false)
+    expect(isRoomLabelMismatch('Living room', lowBedroom)).toBe(false)
   })
 
   it('picks closest supported Gemini aspect ratio to prevent cropping or room shrinkage', () => {

@@ -59,6 +59,54 @@ class MarketingUploadTarget {
       );
 }
 
+class RoomDetection {
+  const RoomDetection({
+    required this.label,
+    required this.suggestedLabel,
+    required this.confidence,
+    required this.alternatives,
+    this.mismatch = false,
+    this.currentLabel = '',
+  });
+
+  final String label;
+  final String suggestedLabel;
+  final String confidence; // high | low
+  final List<String> alternatives;
+  final bool mismatch;
+  final String currentLabel;
+
+  bool get isHighConfidence => confidence == 'high';
+
+  RoomDetection copyWith({
+    String? label,
+    String? suggestedLabel,
+    String? confidence,
+    List<String>? alternatives,
+    bool? mismatch,
+    String? currentLabel,
+  }) => RoomDetection(
+    label: label ?? this.label,
+    suggestedLabel: suggestedLabel ?? this.suggestedLabel,
+    confidence: confidence ?? this.confidence,
+    alternatives: alternatives ?? this.alternatives,
+    mismatch: mismatch ?? this.mismatch,
+    currentLabel: currentLabel ?? this.currentLabel,
+  );
+
+  factory RoomDetection.fromJson(Map<String, dynamic> json) => RoomDetection(
+    label: json['label'] as String? ?? 'Room',
+    suggestedLabel:
+        json['suggestedLabel'] as String? ?? json['label'] as String? ?? 'Room',
+    confidence: json['confidence'] as String? ?? 'low',
+    alternatives: (json['alternatives'] as List<dynamic>? ?? const [])
+        .whereType<String>()
+        .toList(),
+    mismatch: json['mismatch'] as bool? ?? false,
+    currentLabel: json['currentLabel'] as String? ?? '',
+  );
+}
+
 class MarketingAsset {
   const MarketingAsset({
     required this.id,
@@ -76,6 +124,7 @@ class MarketingAsset {
     this.posterUrl,
     this.width,
     this.height,
+    this.roomDetection,
   });
 
   final String id;
@@ -93,6 +142,7 @@ class MarketingAsset {
   final String createdAt;
   final String url;
   final String? posterUrl;
+  final RoomDetection? roomDetection;
 
   bool get isOriginal => variant == 'ORIGINAL';
   bool get isEnhanced => variant == 'ENHANCED';
@@ -114,6 +164,9 @@ class MarketingAsset {
     createdAt: json['createdAt'] as String,
     url: json['url'] as String,
     posterUrl: json['posterUrl'] as String?,
+    roomDetection: json['roomDetection'] is Map<String, dynamic>
+        ? RoomDetection.fromJson(json['roomDetection'] as Map<String, dynamic>)
+        : null,
   );
 }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -61,6 +62,7 @@ class PhotoStudioEditorScreen extends StatefulWidget {
     this.photoSharer,
     this.watermarkComposer,
     this.initialHint,
+    this.initialDetection,
   });
 
   final String propertyId;
@@ -76,6 +78,7 @@ class PhotoStudioEditorScreen extends StatefulWidget {
   final PhotoSharer? photoSharer;
   final WatermarkComposer? watermarkComposer;
   final String? initialHint;
+  final RoomDetection? initialDetection;
 
   @override
   State<PhotoStudioEditorScreen> createState() =>
@@ -99,6 +102,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   String? _busyMessage;
   String _stagingStyle = marketingStagingStyles.first;
   String _stagingQuality = 'STANDARD';
+  final Map<String, RoomDetection> _roomDetections = {};
 
   StudioPhotoGroup get _currentGroup => _groups[_index];
 
@@ -113,6 +117,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   void initState() {
     super.initState();
     _selectedAssetId = _currentGroup.heroAsset.id;
+    final initialDet = widget.initialDetection ?? _currentGroup.original.roomDetection;
+    if (initialDet != null) {
+      _roomDetections[_currentGroup.original.id] = initialDet;
+    }
   }
 
   void _goToIndex(int next) {
@@ -211,6 +219,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
 
   Future<void> _openStageSheet() async {
     if (_busyMessage != null) return;
+    final original = _currentGroup.original;
     final usage = _workspace.stagingUsage;
     final remaining = usage?.remaining ?? 1;
     final createdStyles = <String>{
@@ -221,16 +230,57 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     var chosenStyle = _stagingStyle;
     var chosenQuality =
         (usage?.unlimited == true || remaining >= 2) ? _stagingQuality : 'STANDARD';
+    var currentRoomLabel = original.roomLabel;
+    var detection = _roomDetections[original.id] ?? original.roomDetection;
+    var switchingRoom = false;
+    var sheetOpen = true;
+    StateSetter? sheetSetter;
+
+    if (detection == null) {
+      unawaited(() async {
+        try {
+          final fresh = await widget.api.detectMarketingRoom(
+            widget.propertyId,
+            original.id,
+          );
+          if (!mounted) return;
+          _roomDetections[original.id] = fresh;
+          detection = fresh;
+          if (sheetOpen) {
+            sheetSetter?.call(() {});
+          }
+        } catch (_) {
+          // Non-blocking safeguard: slow or offline detection never blocks staging.
+        }
+      }());
+    }
+
     final picked = await showKiviloDrawer<(String, String)>(
       context: context,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheetState) {
+          sheetSetter = setSheetState;
           final canHd =
               usage == null || usage.unlimited || usage.remaining >= 2;
           final cost = marketingQualityCreditCost(chosenQuality);
           final canAfford =
               usage == null || usage.unlimited || usage.remaining >= cost;
           final isRegenerate = createdStyles.contains(chosenStyle);
+          final activeDetection = detection;
+          final showMismatchWarning =
+              activeDetection != null &&
+              activeDetection.isHighConfidence &&
+              activeDetection.mismatch &&
+              activeDetection.label.toLowerCase() !=
+                  currentRoomLabel.trim().toLowerCase();
+          final showConfirmChoices =
+              !showMismatchWarning &&
+              currentRoomLabel.trim().toLowerCase() == 'room';
+          final roomChoices =
+              (activeDetection != null &&
+                      activeDetection.alternatives.isNotEmpty)
+                  ? activeDetection.alternatives
+                  : const ['Bedroom', 'Living room', 'Study'];
           final noticeText = usage == null
               ? null
               : usage.unlimited
@@ -250,6 +300,83 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (showMismatchWarning) ...[
+                  KiviloNotice(
+                    tone: KiviloTone.warning,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'This looks like a ${activeDetection.label} (labeled $currentRoomLabel).',
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton(
+                          onPressed: switchingRoom
+                              ? null
+                              : () async {
+                                  final target = activeDetection.label;
+                                  setSheetState(() => switchingRoom = true);
+                                  final ok = await _applyRoomLabel(
+                                    target,
+                                    showBusyOverlay: false,
+                                  );
+                                  if (!sheetOpen) return;
+                                  setSheetState(() {
+                                    switchingRoom = false;
+                                    if (ok) {
+                                      currentRoomLabel = target;
+                                      detection = activeDetection.copyWith(
+                                        mismatch: false,
+                                        currentLabel: target,
+                                      );
+                                    }
+                                  });
+                                },
+                          child: Text(
+                            switchingRoom
+                                ? 'Switching...'
+                                : 'Switch to ${activeDetection.label}',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ] else if (showConfirmChoices) ...[
+                  Text(
+                    'Confirm room (optional)',
+                    style: Theme.of(sheetContext).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final choice in roomChoices)
+                        ChoiceChip(
+                          label: Text(choice),
+                          selected: currentRoomLabel == choice,
+                          showCheckmark: true,
+                          onSelected: switchingRoom
+                              ? null
+                              : (_) async {
+                                  setSheetState(() => switchingRoom = true);
+                                  final ok = await _applyRoomLabel(
+                                    choice,
+                                    showBusyOverlay: false,
+                                  );
+                                  if (!sheetOpen) return;
+                                  setSheetState(() {
+                                    switchingRoom = false;
+                                    if (ok) currentRoomLabel = choice;
+                                  });
+                                },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (noticeText != null) ...[
                   KiviloNotice(
                     tone: canAfford ? KiviloTone.info : KiviloTone.warning,
@@ -426,15 +553,16 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
         },
       ),
     );
+    sheetOpen = false;
     if (picked == null || !mounted) return;
     final (selectedStyle, selectedQuality) = picked;
     _stagingStyle = selectedStyle;
     _stagingQuality = selectedQuality;
-    final original = _currentGroup.original;
-    final labelLower = original.roomLabel.trim().toLowerCase();
+    final activeOriginal = _currentGroup.original;
+    final labelLower = activeOriginal.roomLabel.trim().toLowerCase();
     final subject = (labelLower == 'room' || labelLower == 'auto')
         ? 'photo'
-        : original.roomLabel;
+        : activeOriginal.roomLabel;
     setState(
       () => _busyMessage =
           '${selectedQuality == 'STUDIO_HD' ? 'Rendering Studio HD' : 'Staging'} $subject in ${marketingStagingStyleLabel(selectedStyle)}...',
@@ -442,7 +570,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     try {
       final created = await widget.api.stageMarketingAsset(
         widget.propertyId,
-        original.id,
+        activeOriginal.id,
         style: selectedStyle,
         quality: selectedQuality,
       );
@@ -515,23 +643,44 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     if (nextLabel == null || nextLabel == original.roomLabel || !mounted) {
       return;
     }
-    setState(() => _busyMessage = 'Updating room label...');
+    await _applyRoomLabel(nextLabel);
+  }
+
+  Future<bool> _applyRoomLabel(
+    String nextLabel, {
+    bool showBusyOverlay = true,
+  }) async {
+    if (showBusyOverlay && _busyMessage != null) return false;
+    final original = _currentGroup.original;
+    if (nextLabel == original.roomLabel || !mounted) return true;
+    if (showBusyOverlay) {
+      setState(() => _busyMessage = 'Updating room label...');
+    }
     try {
       await widget.api.updateMarketingAsset(
         widget.propertyId,
         original.id,
         roomLabel: nextLabel,
       );
+      final priorDetection = _roomDetections[original.id];
+      if (priorDetection != null) {
+        _roomDetections[original.id] = priorDetection.copyWith(
+          currentLabel: nextLabel,
+          mismatch: false,
+        );
+      }
       if (mounted) setState(() => _hint = null);
       await _syncWorkspace(preferAssetId: _selectedAsset.id);
+      return true;
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
+      return false;
     } finally {
-      if (mounted) setState(() => _busyMessage = null);
+      if (showBusyOverlay && mounted) setState(() => _busyMessage = null);
     }
   }
 
@@ -794,47 +943,92 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                 child: Center(
-                  child: Material(
-                    color: _darkSurface,
-                    borderRadius: BorderRadius.circular(99),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => setState(() => _hint = null),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: _darkBorder),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                _hint!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _darkSurface,
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: _darkBorder),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: GestureDetector(
+                            onTap: busy ? null : _renameRoom,
+                            child: Text(
+                              _hint!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            const Icon(
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          onTap: () => setState(() => _hint = null),
+                          child: const Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Icon(
                               Icons.close,
                               size: 14,
                               color: Colors.white54,
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
+                ),
+              ),
+
+            if (!busy && group.original.roomLabel.trim().toLowerCase() == 'room')
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                child: Builder(
+                  builder: (context) {
+                    final cached =
+                        _roomDetections[group.original.id] ??
+                        group.original.roomDetection;
+                    final suggestions =
+                        (cached != null && cached.alternatives.isNotEmpty)
+                            ? cached.alternatives
+                            : const ['Bedroom', 'Living room', 'Study'];
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          const Text(
+                            'Confirm room:',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          for (final candidate in suggestions) ...[
+                            _DarkSuggestionChip(
+                              label: candidate,
+                              onTap: () => _applyRoomLabel(candidate),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          _DarkSuggestionChip(
+                            label: 'Other',
+                            onTap: _renameRoom,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
 
@@ -1386,6 +1580,39 @@ class _DarkCompareToggle extends StatelessWidget {
               color: active ? Colors.white : Colors.white70,
               fontSize: 12,
               fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DarkSuggestionChip extends StatelessWidget {
+  const _DarkSuggestionChip({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFF1A1D24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(99),
+        side: const BorderSide(color: Color(0xFF2B303B)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
