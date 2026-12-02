@@ -48,6 +48,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   String? _furnishing;
   bool _saving = false;
   bool _generating = false;
+  bool _showAgentDetails = false;
   String? _message;
 
   @override
@@ -78,6 +79,10 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     _agentName.text = l.agentName ?? '';
     _agentCea.text = l.agentCea ?? '';
     _agencyName.text = l.agencyName ?? '';
+    _showAgentDetails =
+        _agentName.text.trim().isEmpty &&
+        _agentCea.text.trim().isEmpty &&
+        _agencyName.text.trim().isEmpty;
     _description.text = l.description ?? '';
     _listingType = l.listingType;
     _furnishing = l.furnishing;
@@ -523,63 +528,76 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                   hintText: 'High floor, 5 min to MRT, unblocked view...',
                 ),
               ),
-              const SizedBox(height: 4),
-              Theme(
-                data: Theme.of(
-                  context,
-                ).copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(top: 6, bottom: 8),
-                  initiallyExpanded:
-                      _agentName.text.trim().isEmpty &&
-                      _agentCea.text.trim().isEmpty &&
-                      _agencyName.text.trim().isEmpty,
-                  title: Text('Agent details', style: text.titleSmall),
-                  subtitle: _agentName.text.trim().isEmpty
-                      ? null
-                      : Text(
-                          [
-                            _agentName.text.trim(),
-                            if (_agentCea.text.trim().isNotEmpty)
-                              _agentCea.text.trim(),
-                            if (_agencyName.text.trim().isNotEmpty)
-                              _agencyName.text.trim(),
-                          ].join(' · '),
-                          style: text.bodySmall,
+              const SizedBox(height: 8),
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () =>
+                    setState(() => _showAgentDetails = !_showAgentDetails),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Agent details', style: text.titleSmall),
+                            if (!_showAgentDetails &&
+                                _agentName.text.trim().isNotEmpty)
+                              Text(
+                                [
+                                  _agentName.text.trim(),
+                                  if (_agentCea.text.trim().isNotEmpty)
+                                    _agentCea.text.trim(),
+                                  if (_agencyName.text.trim().isNotEmpty)
+                                    _agencyName.text.trim(),
+                                ].join(' · '),
+                                style: text.bodySmall,
+                              ),
+                          ],
                         ),
+                      ),
+                      AnimatedRotation(
+                        turns: _showAgentDetails ? 0.25 : 0,
+                        duration: const Duration(milliseconds: 150),
+                        child: const Icon(
+                          Icons.chevron_right,
+                          color: KiviloColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_showAgentDetails) ...[
+                const SizedBox(height: 6),
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _agentName,
-                            decoration: const InputDecoration(
-                              labelText: 'Agent name',
-                            ),
-                          ),
+                    Expanded(
+                      child: TextField(
+                        controller: _agentName,
+                        decoration: const InputDecoration(
+                          labelText: 'Agent name',
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: _agentCea,
-                            decoration: const InputDecoration(
-                              labelText: 'CEA / REN',
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _agencyName,
-                      decoration: const InputDecoration(
-                        labelText: 'Agency name',
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _agentCea,
+                        decoration: const InputDecoration(
+                          labelText: 'CEA / REN',
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _agencyName,
+                  decoration: const InputDecoration(labelText: 'Agency name'),
+                ),
+              ],
               if (_message != null) ...[
                 const SizedBox(height: 12),
                 KiviloNotice(
