@@ -9564,6 +9564,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.'**
   String get checkOutUpdateDetail;
+
+  /// No description provided for @homeCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-out'**
+  String get homeCheckOut;
+
+  /// No description provided for @homeResumeDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume draft: {property}'**
+  String homeResumeDraft(String property);
+
+  /// No description provided for @homeSummaryReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition reports'**
+  String get homeSummaryReports;
+
+  /// No description provided for @homeSummaryRenewals.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewals'**
+  String get homeSummaryRenewals;
+
+  /// No description provided for @homeSummaryMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get homeSummaryMaintenance;
+
+  /// No description provided for @homeSummaryClientChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Client checks'**
+  String get homeSummaryClientChecks;
+
+  /// No description provided for @homeSummaryInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in progress'**
+  String homeSummaryInProgress(int count);
+
+  /// No description provided for @homeSummaryWaitingToSign.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting to sign'**
+  String homeSummaryWaitingToSign(int count);
+
+  /// No description provided for @homeSummaryAllUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'All up to date'**
+  String get homeSummaryAllUpToDate;
+
+  /// No description provided for @homeSummaryComingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coming up'**
+  String homeSummaryComingUp(int count);
+
+  /// No description provided for @homeSummaryOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String homeSummaryOverdue(int count);
+
+  /// No description provided for @homeSummaryNoneDue.
+  ///
+  /// In en, this message translates to:
+  /// **'None due'**
+  String get homeSummaryNoneDue;
+
+  /// No description provided for @homeSummaryOpenRepairOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 open repair'**
+  String get homeSummaryOpenRepairOne;
+
+  /// No description provided for @homeSummaryOpenRepairsMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open repairs'**
+  String homeSummaryOpenRepairsMany(int count);
+
+  /// No description provided for @homeSummaryNoOpenRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'No open repairs'**
+  String get homeSummaryNoOpenRepairs;
+
+  /// No description provided for @homeSummaryNeedsActionOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 needs action'**
+  String get homeSummaryNeedsActionOne;
+
+  /// No description provided for @homeSummaryNeedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} need action'**
+  String homeSummaryNeedAction(int count);
+
+  /// No description provided for @homeSummaryStartCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a check'**
+  String get homeSummaryStartCheck;
+
+  /// No description provided for @homeSummaryViewProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'View all properties'**
+  String get homeSummaryViewProperties;
+
+  /// No description provided for @filterOpenRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open repairs'**
+  String get filterOpenRepairs;
+
+  /// No description provided for @asIsSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'As-is, where-is (copy last check-out photos & inventory)'**
+  String get asIsSwitchTitle;
+
+  /// No description provided for @asIsSwitchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies the completed check-out from {date} ({count} photos) as your starting draft. Both parties will see an as-is handover note on the report.'**
+  String asIsSwitchSubtitle(String date, int count);
+
+  /// No description provided for @asIsSwitchSubtitleNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies the completed check-out inventory from {date} as your starting draft. Both parties will see an as-is handover note on the report.'**
+  String asIsSwitchSubtitleNoPhotos(String date);
+
+  /// No description provided for @asIsRoomsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms, inventory and photos will be copied from the last completed check-out so you can review and adjust anything before sending.'**
+  String get asIsRoomsHint;
+
+  /// No description provided for @asIsBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'As-is, where-is handover'**
+  String get asIsBannerTitle;
+
+  /// No description provided for @asIsBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This check-in reuses the previous tenancy\'s completed check-out photos and inventory. The property is handed over in its current condition as recorded in this report.'**
+  String get asIsBannerBody;
 }
 
 class _AppLocalizationsDelegate

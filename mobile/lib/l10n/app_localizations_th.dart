@@ -5451,4 +5451,103 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'เพิ่มบันทึกหรือรูปภาพในรายงานได้ โดยแต่ละบันทึกจะแสดงผู้เพิ่มและเวลา ไม่จำเป็นต้องลงนาม';
+
+  @override
+  String get homeCheckOut => 'ตรวจย้ายออก';
+
+  @override
+  String homeResumeDraft(String property) {
+    return 'ทำแบบร่างต่อ: $property';
+  }
+
+  @override
+  String get homeSummaryReports => 'รายงานสภาพห้อง';
+
+  @override
+  String get homeSummaryRenewals => 'การต่อสัญญา';
+
+  @override
+  String get homeSummaryMaintenance => 'การซ่อมบำรุง';
+
+  @override
+  String get homeSummaryClientChecks => 'ตรวจข้อมูลลูกค้า';
+
+  @override
+  String homeSummaryInProgress(int count) {
+    return 'กำลังทำ $count รายการ';
+  }
+
+  @override
+  String homeSummaryWaitingToSign(int count) {
+    return 'รอลงนาม $count รายการ';
+  }
+
+  @override
+  String get homeSummaryAllUpToDate => 'เรียบร้อยทั้งหมด';
+
+  @override
+  String homeSummaryComingUp(int count) {
+    return 'ใกล้ครบกำหนด $count รายการ';
+  }
+
+  @override
+  String homeSummaryOverdue(int count) {
+    return 'เกินกำหนด $count รายการ';
+  }
+
+  @override
+  String get homeSummaryNoneDue => 'ไม่มีรายการใกล้ครบกำหนด';
+
+  @override
+  String get homeSummaryOpenRepairOne => 'งานซ่อมค้าง 1 รายการ';
+
+  @override
+  String homeSummaryOpenRepairsMany(int count) {
+    return 'งานซ่อมค้าง $count รายการ';
+  }
+
+  @override
+  String get homeSummaryNoOpenRepairs => 'ไม่มีงานซ่อมค้าง';
+
+  @override
+  String get homeSummaryNeedsActionOne => 'ต้องจัดการ 1 รายการ';
+
+  @override
+  String homeSummaryNeedAction(int count) {
+    return 'ต้องจัดการ $count รายการ';
+  }
+
+  @override
+  String get homeSummaryStartCheck => 'เริ่มตรวจข้อมูล';
+
+  @override
+  String get homeSummaryViewProperties => 'ดูทรัพย์สินทั้งหมด';
+
+  @override
+  String get filterOpenRepairs => 'งานซ่อมค้าง';
+
+  @override
+  String get asIsSwitchTitle =>
+      'ส่งมอบตามสภาพเดิม (คัดลอกรูปและรายการจากการตรวจย้ายออกล่าสุด)';
+
+  @override
+  String asIsSwitchSubtitle(String date, int count) {
+    return 'คัดลอกผลการตรวจย้ายออกเมื่อ $date ($count รูป) เป็นแบบร่างเริ่มต้น ทั้งสองฝ่ายจะเห็นหมายเหตุส่งมอบตามสภาพเดิมในรายงาน';
+  }
+
+  @override
+  String asIsSwitchSubtitleNoPhotos(String date) {
+    return 'คัดลอกรายการจากการตรวจย้ายออกเมื่อ $date เป็นแบบร่างเริ่มต้น ทั้งสองฝ่ายจะเห็นหมายเหตุส่งมอบตามสภาพเดิมในรายงาน';
+  }
+
+  @override
+  String get asIsRoomsHint =>
+      'ระบบจะคัดลอกห้อง รายการ และรูปภาพจากการตรวจย้ายออกล่าสุด คุณตรวจสอบและแก้ไขได้ก่อนส่ง';
+
+  @override
+  String get asIsBannerTitle => 'ส่งมอบตามสภาพเดิม';
+
+  @override
+  String get asIsBannerBody =>
+      'การตรวจย้ายเข้านี้ใช้รูปภาพและรายการจากการตรวจย้ายออกที่เสร็จสมบูรณ์ของสัญญาก่อนหน้า โดยส่งมอบทรัพย์สินตามสภาพปัจจุบันที่บันทึกไว้ในรายงานนี้';
 }

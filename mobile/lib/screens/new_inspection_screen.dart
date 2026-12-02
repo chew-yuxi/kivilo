@@ -86,6 +86,13 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   /// that same person by the server.
   bool _sameLandlord = true;
 
+  /// With an existing property that has a completed check-out: copy its rooms,
+  /// inventory and reviewed photos into this new check-in ("as-is, where-is").
+  bool _asIs = false;
+
+  bool get _canAsIs => _existing?.hasCompletedCheckOut == true;
+  bool get _usingAsIs => _canAsIs && _asIs;
+
   /// The team this check-in will belong to: the existing property's, or the one chosen.
   String? get _teamId => _existing != null ? _existing!.agencyId : _agency?.id;
   AgencyDetail? _team;
@@ -151,6 +158,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         ..addAll(chosen.rooms);
       _usePreviousRooms = true;
       _sameLandlord = true;
+      _asIs = false;
       _furnishingLevel ??= chosen.furnishingLevel;
       _error = null;
     });
@@ -251,6 +259,8 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         );
       _usePreviousRooms = draft['usePreviousRooms'] as bool? ?? true;
       _sameLandlord = draft['sameLandlord'] as bool? ?? true;
+      _asIs = _existing?.hasCompletedCheckOut == true &&
+          (draft['asIs'] as bool? ?? false);
       _assigned
         ..clear()
         ..addAll(((draft['assigned'] as List?) ?? const []).cast<String>());
@@ -304,6 +314,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
       'previousRooms': [..._previousRooms],
       'usePreviousRooms': _usePreviousRooms,
       'sameLandlord': _sameLandlord,
+      'asIs': _asIs,
       'assigned': [..._assigned],
     };
     // Each write waits for the one before, so an older copy never replaces a newer one.
@@ -553,7 +564,11 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         'monthlyRent': value('monthlyRent'),
         'deposit': value('deposit'),
         'clientId': _clientId,
-        'rooms': _rooms,
+        if (_usingAsIs) ...{
+          'asIs': true,
+          'asIsFromInspectionId': _existing!.latestCompletedCheckOutId,
+        } else
+          'rooms': _rooms,
         if (_offersVerification) 'verifyParties': _verifyParties,
         if (memberIds.isNotEmpty) 'memberIds': memberIds,
       });
@@ -674,7 +689,10 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                       : (value) {
                           _change(() {
                             _choosingExisting = value!;
-                            if (!value) _existing = null;
+                            if (!value) {
+                              _existing = null;
+                              _asIs = false;
+                            }
                           });
                           if (value == false) unawaited(_loadTeam());
                           if (value! && _existing == null) {
@@ -684,7 +702,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                 ),
                 const SizedBox(height: 12),
                 if (_choosingExisting) ...[
-                  if (_existing case final property?)
+                  if (_existing case final property?) ...[
                     Card(
                       child: ListTile(
                         contentPadding: const EdgeInsets.symmetric(
@@ -700,8 +718,43 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                           child: Text(t.change),
                         ),
                       ),
-                    )
-                  else
+                    ),
+                    if (property.hasCompletedCheckOut) ...[
+                      const SizedBox(height: 12),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: SwitchListTile(
+                          contentPadding: const EdgeInsets.fromLTRB(
+                            16,
+                            6,
+                            12,
+                            6,
+                          ),
+                          title: Text(t.asIsSwitchTitle),
+                          subtitle: Text(
+                            property.latestCompletedCheckOutPhotoCount > 0
+                                ? t.asIsSwitchSubtitle(
+                                    calendarDate(
+                                      property.latestCompletedCheckOutDate ??
+                                          property.lastEndDate,
+                                    ),
+                                    property.latestCompletedCheckOutPhotoCount,
+                                  )
+                                : t.asIsSwitchSubtitleNoPhotos(
+                                    calendarDate(
+                                      property.latestCompletedCheckOutDate ??
+                                          property.lastEndDate,
+                                    ),
+                                  ),
+                          ),
+                          value: _asIs,
+                          onChanged: _busy
+                              ? null
+                              : (value) => _change(() => _asIs = value),
+                        ),
+                      ),
+                    ],
+                  ] else
                     OutlinedButton(
                       onPressed: _busy ? null : _chooseExisting,
                       child: Text(t.chooseAProperty),
@@ -1089,6 +1142,19 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   }
 
   List<Widget> _roomsSection() {
+    if (_usingAsIs) {
+      return [
+        KiviloSectionHeading(
+          title: t.stepRooms,
+          subtitle: t.asIsBannerTitle,
+        ),
+        const SizedBox(height: kiviloHeadingGap),
+        KiviloNotice(
+          tone: KiviloTone.info,
+          child: Text(t.asIsRoomsHint),
+        ),
+      ];
+    }
     final text = Theme.of(context).textTheme;
     final rooms = _rooms;
     return [

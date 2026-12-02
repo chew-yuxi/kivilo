@@ -5701,4 +5701,103 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.';
+
+  @override
+  String get homeCheckOut => 'Check-out';
+
+  @override
+  String homeResumeDraft(String property) {
+    return 'Resume draft: $property';
+  }
+
+  @override
+  String get homeSummaryReports => 'Condition reports';
+
+  @override
+  String get homeSummaryRenewals => 'Renewals';
+
+  @override
+  String get homeSummaryMaintenance => 'Maintenance';
+
+  @override
+  String get homeSummaryClientChecks => 'Client checks';
+
+  @override
+  String homeSummaryInProgress(int count) {
+    return '$count in progress';
+  }
+
+  @override
+  String homeSummaryWaitingToSign(int count) {
+    return '$count waiting to sign';
+  }
+
+  @override
+  String get homeSummaryAllUpToDate => 'All up to date';
+
+  @override
+  String homeSummaryComingUp(int count) {
+    return '$count coming up';
+  }
+
+  @override
+  String homeSummaryOverdue(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String get homeSummaryNoneDue => 'None due';
+
+  @override
+  String get homeSummaryOpenRepairOne => '1 open repair';
+
+  @override
+  String homeSummaryOpenRepairsMany(int count) {
+    return '$count open repairs';
+  }
+
+  @override
+  String get homeSummaryNoOpenRepairs => 'No open repairs';
+
+  @override
+  String get homeSummaryNeedsActionOne => '1 needs action';
+
+  @override
+  String homeSummaryNeedAction(int count) {
+    return '$count need action';
+  }
+
+  @override
+  String get homeSummaryStartCheck => 'Start a check';
+
+  @override
+  String get homeSummaryViewProperties => 'View all properties';
+
+  @override
+  String get filterOpenRepairs => 'Open repairs';
+
+  @override
+  String get asIsSwitchTitle =>
+      'As-is, where-is (copy last check-out photos & inventory)';
+
+  @override
+  String asIsSwitchSubtitle(String date, int count) {
+    return 'Copies the completed check-out from $date ($count photos) as your starting draft. Both parties will see an as-is handover note on the report.';
+  }
+
+  @override
+  String asIsSwitchSubtitleNoPhotos(String date) {
+    return 'Copies the completed check-out inventory from $date as your starting draft. Both parties will see an as-is handover note on the report.';
+  }
+
+  @override
+  String get asIsRoomsHint =>
+      'Rooms, inventory and photos will be copied from the last completed check-out so you can review and adjust anything before sending.';
+
+  @override
+  String get asIsBannerTitle => 'As-is, where-is handover';
+
+  @override
+  String get asIsBannerBody =>
+      'This check-in reuses the previous tenancy\'s completed check-out photos and inventory. The property is handed over in its current condition as recorded in this report.';
 }

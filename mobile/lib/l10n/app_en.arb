@@ -3116,5 +3116,97 @@
   "checkOutUpdates": "Dated check-out updates",
   "checkOutSavedBody": "Share the report or record something you found later.",
   "checkOutReady": "Ready to finish",
-  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional."
+  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.",
+  "homeCheckOut": "Check-out",
+  "homeResumeDraft": "Resume draft: {property}",
+  "@homeResumeDraft": {
+    "placeholders": {
+      "property": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryReports": "Condition reports",
+  "homeSummaryRenewals": "Renewals",
+  "homeSummaryMaintenance": "Maintenance",
+  "homeSummaryClientChecks": "Client checks",
+  "homeSummaryInProgress": "{count} in progress",
+  "@homeSummaryInProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryWaitingToSign": "{count} waiting to sign",
+  "@homeSummaryWaitingToSign": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryAllUpToDate": "All up to date",
+  "homeSummaryComingUp": "{count} coming up",
+  "@homeSummaryComingUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryOverdue": "{count} overdue",
+  "@homeSummaryOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryNoneDue": "None due",
+  "homeSummaryOpenRepairOne": "1 open repair",
+  "homeSummaryOpenRepairsMany": "{count} open repairs",
+  "@homeSummaryOpenRepairsMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryNoOpenRepairs": "No open repairs",
+  "homeSummaryNeedsActionOne": "1 needs action",
+  "homeSummaryNeedAction": "{count} need action",
+  "@homeSummaryNeedAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryStartCheck": "Start a check",
+  "homeSummaryViewProperties": "View all properties",
+  "filterOpenRepairs": "Open repairs",
+  "asIsSwitchTitle": "As-is, where-is (copy last check-out photos & inventory)",
+  "asIsSwitchSubtitle": "Copies the completed check-out from {date} ({count} photos) as your starting draft. Both parties will see an as-is handover note on the report.",
+  "@asIsSwitchSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "asIsSwitchSubtitleNoPhotos": "Copies the completed check-out inventory from {date} as your starting draft. Both parties will see an as-is handover note on the report.",
+  "@asIsSwitchSubtitleNoPhotos": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "asIsRoomsHint": "Rooms, inventory and photos will be copied from the last completed check-out so you can review and adjust anything before sending.",
+  "asIsBannerTitle": "As-is, where-is handover",
+  "asIsBannerBody": "This check-in reuses the previous tenancy's completed check-out photos and inventory. The property is handed over in its current condition as recorded in this report."
 }

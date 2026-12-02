@@ -40,6 +40,12 @@ export type HomeTask = {
   href: string
 }
 
+export type HomeSummary = {
+  reports: { inProgress: number; awaitingSignature: number }
+  renewals: { upcoming: number; overdue: number }
+  maintenance: { open: number; needsAction: number }
+}
+
 /// Each source is read with this bound. Reaching it marks the result truncated, so the
 /// app says "at least" rather than presenting a partial count as the whole.
 export const HOME_SOURCE_LIMIT = 100
@@ -95,7 +101,7 @@ export async function homeTasks(actorId: string, context: HomeContext, now = new
     ? { AND: [agentTenancies(actorId, now), workspaceTenancies(actorId, work)] }
     : own
 
-  const [open, awaiting, statements, addenda, cases, documents, defectTerms, checkOutsDue] = await Promise.all([
+  const [open, awaiting, statements, addenda, cases, documents, defectTerms, checkOutsDue, inProgressCount, awaitingSignatureCount, openMaintenanceCount] = await Promise.all([
     work
       ? db.inspection.findMany({
         where: { AND: [inspections, { status: { in: ['DRAFT', 'CAPTURING', 'PROCESSING', 'REVIEW', 'FAILED'] } }] },
@@ -207,6 +213,20 @@ export async function homeTasks(actorId: string, context: HomeContext, now = new
         },
       })
       : [],
+    work
+      ? db.inspection.count({
+        where: { AND: [inspections, { status: { in: ['DRAFT', 'CAPTURING', 'PROCESSING', 'REVIEW', 'FAILED'] } }] },
+      })
+      : 0,
+    db.inspection.count({
+      where: { AND: [inspections, { status: 'AWAITING_SIGNATURE' }] },
+    }),
+    db.maintenanceCase.count({
+      where: {
+        tenancy: repairTenancies,
+        status: { notIn: ['RESOLVED', 'CLOSED_NO_ACTION'] },
+      },
+    }),
   ])
   const renewals = work ? await dueRenewals(actorId, now, work) : []
 
@@ -367,6 +387,16 @@ export async function homeTasks(actorId: string, context: HomeContext, now = new
   const truncated = [open, awaiting, statements, addenda, cases, documents, defectTerms, checkOutsDue]
     .some((rows) => rows.length >= HOME_SOURCE_LIMIT)
   const sorted = sortHomeTasks(tasks)
+  const renewalsOverdue = renewals.filter((renewal) => renewal.endDate.slice(0, 10) < today).length
+  const renewalsUpcoming = renewals.length - renewalsOverdue
+  const maintenanceNeedsAction = sorted.filter((task) =>
+    task.group === 'ACTION' && (task.kind === 'REPAIR_REPORTED' || task.kind === 'REPAIR_COST' || task.kind === 'REPAIR_CONFIRMATION'),
+  ).length
+  const summary: HomeSummary = {
+    reports: { inProgress: inProgressCount, awaitingSignature: awaitingSignatureCount },
+    renewals: { upcoming: renewalsUpcoming, overdue: renewalsOverdue },
+    maintenance: { open: openMaintenanceCount, needsAction: maintenanceNeedsAction },
+  }
   return {
     context: context.kind,
     tasks: sorted,
@@ -375,6 +405,7 @@ export async function homeTasks(actorId: string, context: HomeContext, now = new
       WAITING: sorted.filter((task) => task.group === 'WAITING').length,
       COMING_UP: sorted.filter((task) => task.group === 'COMING_UP').length,
     },
+    summary,
     truncated,
   }
 }

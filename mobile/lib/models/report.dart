@@ -9,6 +9,8 @@ class SignedReport {
     required this.id,
     required this.kind,
     this.standaloneMoveOut = false,
+    this.isAsIs = false,
+    this.asIsFromInspectionId,
     required this.status,
     this.signingRound,
     this.signingClosedByAgent = false,
@@ -32,6 +34,8 @@ class SignedReport {
   final String id;
   final String kind;
   final bool standaloneMoveOut;
+  final bool isAsIs;
+  final String? asIsFromInspectionId;
 
   /// `AWAITING_SIGNATURE` until both parties have signed, then `COMPLETED`.
   final String status;
@@ -70,6 +74,8 @@ class SignedReport {
     id: json['id'] as String,
     kind: json['kind'] as String,
     standaloneMoveOut: json['standaloneMoveOut'] == true,
+    isAsIs: json['isAsIs'] == true,
+    asIsFromInspectionId: json['asIsFromInspectionId'] as String?,
     status: json['status'] as String,
     signingRound: json['signingRound'] as int?,
     signingClosedByAgent: json['signingClosedByAgent'] == true,
