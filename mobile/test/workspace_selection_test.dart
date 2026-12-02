@@ -255,9 +255,14 @@ void main() {
       expect(find.text('Teams'), findsOneWidget);
       expect(find.text('All my work'), findsOneWidget);
       expect(api.scopes, [(null, false)]);
-      await tester.tap(find.text('New check-in').first);
+      await tester.tap(find.text('New property').first);
       await tester.pumpAndSettle();
-      expect(find.text('Team: Jac and Nimin'), findsOneWidget);
+      expect(
+        tester
+            .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+            .groupValue,
+        _team.id,
+      );
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tap(find.byType(KiviloSelectField<String>));

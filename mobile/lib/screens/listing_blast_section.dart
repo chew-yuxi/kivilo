@@ -47,6 +47,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   String _listingType = 'RENT';
   String? _furnishing;
   bool _saving = false;
+  bool _generating = false;
   String? _message;
 
   @override
@@ -141,6 +142,42 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
       }
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _generateCopy() async {
+    if (_generating || _saving) return;
+    setState(() {
+      _generating = true;
+      _message = null;
+    });
+    try {
+      final result = await widget.api.generateListingCopy(widget.propertyId, {
+        'listingType': _listingType,
+        'askingPrice': int.tryParse(_price.text.trim()),
+        'bedrooms': int.tryParse(_beds.text.trim()),
+        'bathrooms': int.tryParse(_baths.text.trim()),
+        'areaSqft': int.tryParse(_sqft.text.trim()),
+        'furnishing': _furnishing,
+        'highlights': _description.text.trim().isEmpty
+            ? null
+            : _description.text.trim(),
+      });
+      if (!mounted) return;
+      if (result.headline.isNotEmpty) _title.text = result.headline;
+      if (result.description.isNotEmpty) _description.text = result.description;
+      setState(
+        () => _message =
+            'Drafted description with nearby MRT, schools and amenities. Review before publishing.',
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _generating = false);
     }
   }
 
@@ -468,9 +505,19 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 ),
               ),
               const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _generating || _saving ? null : _generateCopy,
+                icon: const Icon(Icons.description_outlined, size: 18),
+                label: Text(
+                  _generating
+                      ? 'Finding nearby MRT, schools & amenities...'
+                      : 'Generate description & nearby amenities',
+                ),
+              ),
+              const SizedBox(height: 10),
               TextField(
                 controller: _description,
-                maxLines: 3,
+                maxLines: 6,
                 decoration: const InputDecoration(
                   labelText: 'Highlights & description',
                   hintText: 'High floor, 5 min to MRT, unblocked view...',
