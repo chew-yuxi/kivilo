@@ -33,7 +33,7 @@ async function post(actorId: string, path: string, body: unknown) {
     throw new Error(
       json.message ||
         (json.error === 'plan_limit'
-          ? 'Your workspace has reached its property limit.'
+          ? 'This team has reached its property limit.'
           : 'Could not save. Check the details and try again.'),
     )
   return json.id as string

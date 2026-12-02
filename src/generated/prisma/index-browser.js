@@ -287,6 +287,11 @@ exports.Prisma.PropertyScalarFieldEnum = {
   postalCode: 'postalCode',
   type: 'type',
   country: 'country',
+  createdById: 'createdById',
+  agencyId: 'agencyId',
+  bedrooms: 'bedrooms',
+  bathrooms: 'bathrooms',
+  areaSqft: 'areaSqft',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   archivedAt: 'archivedAt',
@@ -1009,6 +1014,52 @@ exports.Prisma.MarketingAssetScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.PropertyListingScalarFieldEnum = {
+  id: 'id',
+  propertyId: 'propertyId',
+  slug: 'slug',
+  published: 'published',
+  listingType: 'listingType',
+  title: 'title',
+  askingPrice: 'askingPrice',
+  bedrooms: 'bedrooms',
+  bathrooms: 'bathrooms',
+  areaSqft: 'areaSqft',
+  furnishing: 'furnishing',
+  availableFrom: 'availableFrom',
+  description: 'description',
+  whatsappNumber: 'whatsappNumber',
+  agentName: 'agentName',
+  agentCea: 'agentCea',
+  agencyName: 'agencyName',
+  featuredAssetIds: 'featuredAssetIds',
+  createdById: 'createdById',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ListingEventScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  kind: 'kind',
+  source: 'source',
+  visitorHash: 'visitorHash',
+  referrerHost: 'referrerHost',
+  meta: 'meta',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ListingEnquiryScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  source: 'source',
+  name: 'name',
+  contact: 'contact',
+  message: 'message',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1250,7 +1301,8 @@ exports.NotificationKind = exports.$Enums.NotificationKind = {
   REPEAT_REPAIR: 'REPEAT_REPAIR',
   REPORT_UPDATED: 'REPORT_UPDATED',
   RENEWAL_DUE: 'RENEWAL_DUE',
-  CDD_REQUEST: 'CDD_REQUEST'
+  CDD_REQUEST: 'CDD_REQUEST',
+  LISTING_ENQUIRY: 'LISTING_ENQUIRY'
 };
 
 exports.ChangeType = exports.$Enums.ChangeType = {
@@ -1424,7 +1476,10 @@ exports.Prisma.ModelName = {
   CddRiskAssessment: 'CddRiskAssessment',
   CddEvent: 'CddEvent',
   SanctionsList: 'SanctionsList',
-  MarketingAsset: 'MarketingAsset'
+  MarketingAsset: 'MarketingAsset',
+  PropertyListing: 'PropertyListing',
+  ListingEvent: 'ListingEvent',
+  ListingEnquiry: 'ListingEnquiry'
 };
 
 /**

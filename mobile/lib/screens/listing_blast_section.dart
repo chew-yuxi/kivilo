@@ -188,12 +188,6 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Shareable listing & blast',
-                      style: text.titleLarge,
-                    ),
-                  ),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -215,12 +209,14 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       ),
                     ),
                   ),
+                  const Spacer(),
+                  if (listing.published && listing.publicUrl != null)
+                    TextButton.icon(
+                      onPressed: () => _openExternal(listing.publicUrl!),
+                      icon: const Icon(Icons.visibility_outlined, size: 16),
+                      label: const Text('Preview'),
+                    ),
                 ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Publish a Kivilo listing page with your staged photos, copy tracked links for each portal, and track views and enquiries by source.',
-                style: text.bodySmall,
               ),
               if (listing.slug != null) ...[
                 const SizedBox(height: 16),
@@ -310,67 +306,82 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 const KiviloSectionHeading(
                   title: 'Portal blast kit',
                   subtitle:
-                      'Copy a tracked link or full description, then open your signed-in portal account to post.',
+                      'Copy a tracked link or listing text, then post on your portal.',
                 ),
                 const SizedBox(height: 8),
-                for (final ch in data.channels) ...[
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                Card(
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < data.channels.length; i++) ...[
+                        if (i > 0) const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Text(ch.label, style: text.titleSmall),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      data.channels[i].label,
+                                      style: text.titleSmall,
+                                    ),
+                                  ),
+                                  if (data.channels[i].portalUrl != null &&
+                                      data.channels[i].portalCta != null)
+                                    TextButton.icon(
+                                      onPressed: () => _openExternal(
+                                        data.channels[i].portalUrl!,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.open_in_new,
+                                        size: 15,
+                                      ),
+                                      label: Text(data.channels[i].portalCta!),
+                                    ),
+                                ],
                               ),
-                              if (ch.portalUrl != null && ch.portalCta != null)
-                                TextButton.icon(
-                                  onPressed: () => _openExternal(ch.portalUrl!),
-                                  icon: const Icon(Icons.open_in_new, size: 16),
-                                  label: Text(ch.portalCta!),
-                                ),
+                              const SizedBox(height: 6),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  if (data.channels[i].trackedUrl != null)
+                                    OutlinedButton.icon(
+                                      onPressed: () => _copy(
+                                        data.channels[i].trackedUrl!,
+                                        'Copied ${data.channels[i].label} tracked link',
+                                      ),
+                                      icon: const Icon(
+                                        Icons.link_outlined,
+                                        size: 16,
+                                      ),
+                                      label: const Text('Copy link'),
+                                    ),
+                                  if (data.channels[i].portalCopy != null)
+                                    OutlinedButton.icon(
+                                      onPressed: () => _copy(
+                                        data.channels[i].portalCopy!,
+                                        'Copied ${data.channels[i].label} listing text',
+                                      ),
+                                      icon: const Icon(
+                                        Icons.share_outlined,
+                                        size: 16,
+                                      ),
+                                      label: const Text('Copy text'),
+                                    ),
+                                ],
+                              ),
                             ],
                           ),
-                          if (ch.trackedUrl != null)
-                            Text(
-                              ch.trackedUrl!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall,
-                            ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              if (ch.trackedUrl != null)
-                                OutlinedButton.icon(
-                                  onPressed: () => _copy(
-                                    ch.trackedUrl!,
-                                    'Copied ${ch.label} tracked link',
-                                  ),
-                                  icon: const Icon(Icons.link_outlined, size: 16),
-                                  label: const Text('Copy link'),
-                                ),
-                              if (ch.portalCopy != null)
-                                OutlinedButton.icon(
-                                  onPressed: () => _copy(
-                                    ch.portalCopy!,
-                                    'Copied ${ch.label} listing text',
-                                  ),
-                                  icon: const Icon(Icons.share_outlined, size: 16),
-                                  label: const Text('Copy portal text'),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                ],
+                ),
               ],
               const SizedBox(height: kiviloSectionGap),
               const KiviloSectionHeading(title: 'Listing details'),
@@ -457,35 +468,69 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 ),
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _agentName,
-                      decoration: const InputDecoration(labelText: 'Agent name'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _agentCea,
-                      decoration: const InputDecoration(labelText: 'CEA / REN'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _agencyName,
-                decoration: const InputDecoration(labelText: 'Agency name'),
-              ),
-              const SizedBox(height: 10),
               TextField(
                 controller: _description,
                 maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'Highlights & description',
                   hintText: 'High floor, 5 min to MRT, unblocked view...',
+                ),
+              ),
+              const SizedBox(height: 4),
+              Theme(
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(top: 6, bottom: 8),
+                  initiallyExpanded:
+                      _agentName.text.trim().isEmpty &&
+                      _agentCea.text.trim().isEmpty &&
+                      _agencyName.text.trim().isEmpty,
+                  title: Text('Agent details', style: text.titleSmall),
+                  subtitle: _agentName.text.trim().isEmpty
+                      ? null
+                      : Text(
+                          [
+                            _agentName.text.trim(),
+                            if (_agentCea.text.trim().isNotEmpty)
+                              _agentCea.text.trim(),
+                            if (_agencyName.text.trim().isNotEmpty)
+                              _agencyName.text.trim(),
+                          ].join(' · '),
+                          style: text.bodySmall,
+                        ),
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _agentName,
+                            decoration: const InputDecoration(
+                              labelText: 'Agent name',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: _agentCea,
+                            decoration: const InputDecoration(
+                              labelText: 'CEA / REN',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _agencyName,
+                      decoration: const InputDecoration(
+                        labelText: 'Agency name',
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (_message != null) ...[
@@ -508,18 +553,12 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 ),
               ),
               const SizedBox(height: 8),
-              if (listing.published && listing.publicUrl != null) ...[
-                OutlinedButton.icon(
-                  onPressed: () => _openExternal(listing.publicUrl!),
-                  icon: const Icon(Icons.visibility_outlined, size: 18),
-                  label: const Text('Preview public listing'),
-                ),
-                const SizedBox(height: 8),
+              if (listing.published)
                 TextButton(
                   onPressed: _saving ? null : () => _save(data, publish: false),
                   child: const Text('Unpublish listing'),
-                ),
-              ] else
+                )
+              else
                 OutlinedButton(
                   onPressed: _saving ? null : () => _save(data, publish: false),
                   child: const Text('Save draft'),

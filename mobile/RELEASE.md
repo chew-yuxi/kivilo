@@ -5,6 +5,20 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## New property pivot, Studio tab, trackable listings, staging caps and report recall · 2 December 2026
+
+Home and Properties now lead with **New property** so agents can onboard pre-lease properties (with OneMap SG lookup and auto property-type detection), shoot or stage listing photos and publish a shareable listing before any tenancy exists. A dedicated **Studio** tab gives 1-tap access to Marketing Studio across all marketable properties (hidden for landlord/tenant-only accounts). Inside Marketing Studio, a **Listing & blast** tab publishes a public listing page (`/l/<slug>`) with signed photo URLs, mandatory CEA "Virtually staged" badges, channel-tagged links and ready-to-paste copy for PropertyGuru, 99.co, PropNex, EdgeProp, WhatsApp and Instagram, quick portal sign-in links, privacy-safe channel analytics (views, unique visitors, photo clicks, WhatsApp/call taps) and prospect enquiries. Virtual staging now enforces monthly credit caps (Free: 3/month, Pro: 30/month; HDR lighting polish remains free and unlimited). Unsigned Check-ins now support **Recall and edit**, and 0-signature finished Check-outs (before any update or deposit statement) support **Reopen to edit**.
+
+Additive database migration `20261202140000_property_first_and_listings` (RLS enabled and zero `anon`/`authenticated`/`PUBLIC` grants verified on `PropertyListing`, `ListingEvent`, `ListingEnquiry`) and Vercel Production (`3d7febb`, `dpl_8iGbsZHSFu1DDNNVYXmom6B7rhWw`, `sin1`) went live on `my.kivilo.app` before the stable phone patches.
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 12 | 866042 | `eba4f39` |
+| iPhone build 31 | 1.0.1+31 | 13 | 866053 | `597314d` |
+| Public App Store iPhone build 26 | 1.0.0+26 | 21 | 866054 | `d136ffc` |
+
+Verification passed `next typegen && tsc --noEmit`, targeted ESLint (0 warnings), 49/49 unit test files (347 tests), 23/23 isolated PG16 integration tests (including `property-first-and-listings`, `marketing-media`, `addenda`, `singapore-hashes`), `flutter analyze` and 642/642 Flutter tests. Zero new Material icons were added (build 31 font remained 15,760 bytes with zero asset diffs). Shorebird reported 55.9% Dart code sharing on iPhone 31 and 45.9% on iPhone 26. Physical handset verification remains pending.
+
 ## Delete maintenance report · 2 December 2026
 
 Agents and landlords can now permanently delete a maintenance report from its detail screen, and a reporter can delete an unworked `REPORTED` report before any visit or cost proposal is logged. Reports linked to a move-in defect notice cannot be deleted. Deleting removes the report, clears its `/maintenance/<id>` notifications, records `MAINTENANCE_DELETED` in property history and queues `StoragePurge` tombstones for unreferenced photos. No database migration was required; `DELETE /api/v1/maintenance/[caseId]` and the production API (`d1b52d6`, Vercel `kivilo-gxklpbk5d`) went live before the stable phone patches.

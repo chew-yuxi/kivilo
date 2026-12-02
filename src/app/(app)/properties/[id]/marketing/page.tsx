@@ -9,7 +9,7 @@ import { MarketingStudio } from '@/components/marketing-studio'
 import { ListingBlastPanel } from '@/components/listing-blast-panel'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Marketing Studio' }
+export const metadata = { title: 'Marketing' }
 
 export default async function PropertyMarketingPage({
   params,
@@ -36,7 +36,7 @@ export default async function PropertyMarketingPage({
       <div>
         <div className="flex items-center gap-4">
           <Link href="/studio" className="text-link inline-flex min-h-11 items-center text-sm">
-            Studio
+            Marketing
           </Link>
           <Link href={`/properties/${id}`} className="text-link inline-flex min-h-11 items-center text-sm">
             {w.propertyLabel}

@@ -49,7 +49,7 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
           )}
           {property.canOpenMarketing && (
             <Link href={`/properties/${property.id}/marketing`} className={property.nextInspectionId ? 'action-secondary' : 'action-primary'}>
-              Marketing Studio &amp; listing
+              Marketing &amp; listing
             </Link>
           )}
           {!current && property.state === 'ACTIVE' && (
