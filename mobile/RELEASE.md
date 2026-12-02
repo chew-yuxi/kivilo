@@ -5,19 +5,18 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
-## Darkroom UX overhaul, WhatsApp share, clean export & room confidence guard · 2 December 2026 (ROLLED BACK)
+## Hard-block UpdateGate, env.json Shorebird guardrail & Darkroom UX · 2 December 2026
 
-Vercel Production (`29369a0`, `dpl_DTfp45K8RyYGiMJd3qwEs8YHq5Jz`, `sin1`) remains live for server/web changes (note: production `GEMINI_API_KEY` hit HTTP `402` prepayment credits depleted in AI Studio).
+Vercel Production (`29369a0`, `dpl_DTfp45K8RyYGiMJd3qwEs8YHq5Jz`, `sin1`) is live for the Darkroom server routes and room-confidence endpoint (note: production `GEMINI_API_KEY` hit HTTP `402` prepayment credits depleted in AI Studio).
 
-The initial phone patches (`Android 31 #26` `867824` `d354a37`, `iPhone 31 #27` `867855` `7a2862e`, `iPhone 26 #28` `867899` `3c413bd`) were built from clean `/tmp` worktrees without `-- --dart-define-from-file=env.json`, causing an immediate config-missing crash screen (`Built without SUPABASE_URL, SUPABASE_ANON_KEY and API_BASE`). All three patches were **rolled back immediately** (`is_rolled_back: true`), reverting active STABLE patches to the previous working build:
+- **Restored hard-block `UpdateGate` (`f8d3bf1`):** Removed the dismissible `HomePatchNotice` banner and restored the full-screen branded update gate (`lib/screens/update_gate.dart` + `lib/services/patch_update.dart`). On Android it downloads the patch, closes Kivilo, and posts a tap-to-reopen notification (`id: 41022`); on iOS or when notifications are muted it shows manual swipe-restart instructions. Offline launches and mid-inspection resumes stay uninterrupted.
+- **Mandatory `env.json` & AOT snapshot guardrail (`4782d4f`):** Added `mobile/scripts/shorebird_patch.sh` to enforce `-- --dart-define-from-file` and extract `libapp.so` (Android) / `App.framework/App` (iOS) to verify both `kivilo.nottoosweetlabs.com` and `ezisetpbwmentmdqvdjz.supabase.co` are compiled in, auto-rolling back if absent. Earlier patches `#26` (`867824`), `#27` (`867855`), and `#28` (`867899`) shipped without `env.json` and crashed on launch; Android `#28` (`868029`) auto-rolled back during script rollout and all four bad patches remain `is_rolled_back: true`.
 
-| Distribution | Release | Rolled back patch | Restored active STABLE patch |
-| --- | --- | --- | --- |
-| Google Play build 31 | 1.0.1+31 | #26 (`867824`, rolled back) | #24 (`867409`, `062618a`) |
-| iPhone build 31 | 1.0.1+31 | #27 (`867855`, rolled back) | #25 (`867425`, `7b69ef0`) |
-| Public App Store iPhone build 26 | 1.0.0+26 | #28 (`867899`, rolled back) | #27 (`867426`, `eaab2d0`) |
-
-Re-cutting the fixed mobile patches is held pending `env.json` build guardrails and silent OTA update UX changes.
+| Distribution | Release | Live STABLE patch | Branch commit | Rolled back | AOT snapshot check |
+| --- | --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | #29 (`868041`) | `release/kivilo-next-android31` (`1b1c280`) | #26 (`867824`), #28 (`868029`) | Verified (`libapp.so`) |
+| iPhone build 31 | 1.0.1+31 | #30 (`868084`) | `release/kivilo-next-ios31` (`4cb16a4`) | #27 (`867855`) | Verified (`App`) |
+| Public App Store iPhone build 26 | 1.0.0+26 | #29 (`868108`) | `release/kivilo-next-ios26` (`3ddfe61`) | #28 (`867899`) | Verified (`App`) |
 
 ## Auto room detection, Luxury clearance lock & darkroom loading fix · 2 December 2026
 
