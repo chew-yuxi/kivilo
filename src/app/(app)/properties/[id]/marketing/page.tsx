@@ -49,7 +49,11 @@ export default async function PropertyMarketingPage({
           {workspace.propertyAddress} · {w.marketingPhotosSubtitle}
         </p>
         <p className="mt-2 inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-          Virtual staging credits: {workspace.stagingUsage.remaining} of {workspace.stagingUsage.limit} left this month ({workspace.stagingUsage.plan})
+          {workspace.stagingUsage.unlimited
+            ? 'Virtual staging credits: Unlimited'
+            : workspace.stagingUsage.isTrial
+              ? `Virtual staging credits: ${workspace.stagingUsage.remaining} of ${workspace.stagingUsage.limit} free trial credit left`
+              : `Virtual staging credits: ${workspace.stagingUsage.remaining} of ${workspace.stagingUsage.limit} left this month (${workspace.stagingUsage.plan})`}
         </p>
       </div>
 

@@ -1,12 +1,14 @@
 import sharp from 'sharp'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildVirtualStagingPrompt,
   enhancePhotoBuffer,
   expectedMarketingPath,
+  isUnlimitedStagingEmail,
   MARKETING_STAGING_STYLES,
   marketingMagicMatches,
   marketingPosterPath,
+  pickGeminiAspectRatio,
 } from '@/lib/marketing-media'
 import { annotationInputSchema } from '@/lib/annotations'
 
@@ -66,10 +68,31 @@ describe('marketing-media helpers', () => {
     for (const style of MARKETING_STAGING_STYLES) {
       const prompt = buildVirtualStagingPrompt(style, 'Living room')
       expect(prompt).toContain('Living room')
-      expect(prompt).toContain('STRICT ARCHITECTURAL PRESERVATION RULES')
+      expect(prompt).toContain('CRITICAL GEOMETRY, DIMENSION & SCALE LOCK')
       expect(prompt).toContain('air-conditioning units')
       expect(prompt).toContain('Do not add watermarks')
     }
+  })
+
+  it('picks closest supported Gemini aspect ratio to prevent cropping or room shrinkage', () => {
+    expect(pickGeminiAspectRatio(1500, 2000)).toBe('3:4')
+    expect(pickGeminiAspectRatio(2000, 1500)).toBe('4:3')
+    expect(pickGeminiAspectRatio(1920, 1080)).toBe('16:9')
+    expect(pickGeminiAspectRatio(1080, 1080)).toBe('1:1')
+  })
+
+  it('matches STAGING_UNLIMITED_EMAILS and ADMIN_EMAILS case-insensitively', () => {
+    vi.stubEnv('STAGING_UNLIMITED_EMAILS', ' PartnerA@example.com , partnerb@example.com ')
+    vi.stubEnv('ADMIN_EMAILS', 'boss@example.com')
+    expect(isUnlimitedStagingEmail('partnera@example.com')).toBe(true)
+    expect(isUnlimitedStagingEmail('PARTNERB@example.com')).toBe(true)
+    expect(isUnlimitedStagingEmail('boss@example.com')).toBe(true)
+    expect(isUnlimitedStagingEmail('agent@example.com')).toBe(false)
+    expect(isUnlimitedStagingEmail(null)).toBe(false)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
   })
 
   it('accepts backwards-compatible caliper measurement marks in annotations schema', () => {

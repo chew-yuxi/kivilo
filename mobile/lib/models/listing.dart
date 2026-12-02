@@ -4,19 +4,29 @@ class StagingUsage {
     required this.limit,
     required this.remaining,
     required this.plan,
+    this.isTrial = false,
+    this.unlimited = false,
   });
 
   final int used;
   final int limit;
   final int remaining;
   final String plan; // FREE | PRO
+  final bool isTrial;
+  final bool unlimited;
 
-  factory StagingUsage.fromJson(Map<String, dynamic> json) => StagingUsage(
-    used: (json['used'] as num?)?.toInt() ?? 0,
-    limit: (json['limit'] as num?)?.toInt() ?? 3,
-    remaining: (json['remaining'] as num?)?.toInt() ?? 0,
-    plan: json['plan'] as String? ?? 'FREE',
-  );
+  factory StagingUsage.fromJson(Map<String, dynamic> json) {
+    final plan = json['plan'] as String? ?? 'FREE';
+    final unlimited = json['unlimited'] == true;
+    return StagingUsage(
+      used: (json['used'] as num?)?.toInt() ?? 0,
+      limit: (json['limit'] as num?)?.toInt() ?? (plan == 'PRO' ? 30 : 1),
+      remaining: (json['remaining'] as num?)?.toInt() ?? 0,
+      plan: plan,
+      isTrial: !unlimited && (json['isTrial'] == true || plan == 'FREE'),
+      unlimited: unlimited,
+    );
+  }
 }
 
 class PropertyListingSummary {
@@ -122,7 +132,13 @@ class StudioOverview {
   factory StudioOverview.fromJson(Map<String, dynamic> json) => StudioOverview(
     stagingEnabled: json['stagingEnabled'] == true,
     stagingUsage: json['stagingUsage'] == null
-        ? const StagingUsage(used: 0, limit: 3, remaining: 3, plan: 'FREE')
+        ? const StagingUsage(
+            used: 0,
+            limit: 1,
+            remaining: 1,
+            plan: 'FREE',
+            isTrial: true,
+          )
         : StagingUsage.fromJson(json['stagingUsage'] as Map<String, dynamic>),
     origin: json['origin'] as String? ?? 'https://my.kivilo.app',
     properties: ((json['properties'] as List<dynamic>?) ?? const [])

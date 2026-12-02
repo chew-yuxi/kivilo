@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:kivilo/models/agency.dart';
+import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/marketing_asset.dart';
 import 'package:kivilo/models/property_work.dart';
@@ -12,6 +13,7 @@ import 'package:kivilo/screens/marketing_photos_screen.dart';
 import 'package:kivilo/screens/new_property_screen.dart';
 import 'package:kivilo/screens/photo_studio_editor_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
+import 'package:kivilo/screens/studio_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/watermark_exporter.dart';
 import 'package:kivilo/ui/kivilo_format.dart';
@@ -34,16 +36,47 @@ Future<Uint8List> _solidPng(int width, int height, Color color) async {
 }
 
 class _FakeMarketingApi extends Api {
-  _FakeMarketingApi({this.canOpenMarketing = true, List<MarketingAsset>? initial})
-    : assets = List<MarketingAsset>.from(initial ?? const []),
-      super(attachAuth: false);
+  _FakeMarketingApi({
+    this.canOpenMarketing = true,
+    List<MarketingAsset>? initial,
+    this.overview,
+  }) : assets = List<MarketingAsset>.from(initial ?? const []),
+       super(attachAuth: false);
 
   final bool canOpenMarketing;
   final List<MarketingAsset> assets;
+  final StudioOverview? overview;
   final List<String> enhancedIds = [];
-  final List<(String, String)> stagedCalls = [];
+  final List<(String, String, String)> stagedCalls = [];
   final List<(String, String?)> renamedCalls = [];
   final List<String> deletedIds = [];
+
+  @override
+  Future<AgencyIndex> agencies() async {
+    if (readingSavedCopy) throw StateError('nothing saved');
+    return const AgencyIndex(agencies: [], invitations: []);
+  }
+
+  @override
+  Future<StudioOverview> studioOverview({
+    String? agencyId,
+    bool personal = false,
+  }) async {
+    if (readingSavedCopy) throw StateError('nothing saved');
+    return overview ??
+        const StudioOverview(
+          stagingEnabled: true,
+          stagingUsage: StagingUsage(
+            used: 0,
+            limit: 1,
+            remaining: 1,
+            plan: 'FREE',
+            isTrial: true,
+          ),
+          origin: 'https://my.kivilo.app',
+          properties: [],
+        );
+  }
 
   @override
   Future<UserProfile> me() async {
@@ -132,14 +165,17 @@ class _FakeMarketingApi extends Api {
     String propertyId,
     String assetId, {
     required String style,
+    String quality = 'STANDARD',
   }) async {
-    stagedCalls.add((assetId, style));
+    stagedCalls.add((assetId, style, quality));
     final created = MarketingAsset(
       id: 'stg-${assets.length + 1}',
       propertyId: propertyId,
       roomLabel: 'Living room',
       variant: 'STAGED',
       stagingStyle: style,
+      qualityTier: quality,
+      creditsCost: marketingQualityCreditCost(quality),
       sourceAssetId: assetId,
       mimeType: 'image/jpeg',
       sortOrder: 0,
@@ -361,13 +397,18 @@ void main() {
       // Before / After comparison viewer should now be visible in the editor
       expect(find.byType(BeforeAfterComparisonViewer), findsOneWidget);
 
-      // Tap Stage AI -> opens style drawer -> confirm staging
+      // Tap Stage AI -> opens style + quality drawer -> select Studio HD & confirm
       await tester.tap(find.text('Stage AI'));
       await tester.pumpAndSettle();
       expect(find.text('Virtual staging'), findsOneWidget);
+      expect(find.text('Render quality'), findsOneWidget);
+      expect(find.text('Studio HD'), findsOneWidget);
+      expect(find.text('Blue sky & twilight'), findsOneWidget);
+      await tester.tap(find.text('Studio HD'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Declutter & stage'));
       await tester.pumpAndSettle();
-      expect(api.stagedCalls, [('orig-1', 'MODERN_CONDO')]);
+      expect(api.stagedCalls, [('orig-1', 'MODERN_CONDO', 'STUDIO_HD')]);
 
       // Tap room label in darkroom header to rename room
       await tester.tap(find.text('Living room').first);
@@ -453,6 +494,101 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Create property'), findsOneWidget);
   });
+
+  testWidgets(
+    'StudioScreen Campaign Hub hides bare properties, shows interactive showcase and campaign picker',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final demoBytes = (await tester.runAsync(
+        () => _solidPng(400, 300, const Color(0xFFE5E7EB)),
+      ))!;
+
+      final api = _FakeMarketingApi(
+        overview: const StudioOverview(
+          stagingEnabled: true,
+          stagingUsage: StagingUsage(
+            used: 0,
+            limit: 1,
+            remaining: 1,
+            plan: 'FREE',
+            isTrial: true,
+          ),
+          origin: 'https://my.kivilo.app',
+          properties: [
+            StudioPropertyCard(
+              id: 'bare-prop',
+              address: '99 Bare Unit #02-01',
+              country: 'SG',
+              currency: 'SGD',
+              propertyType: 'PRIVATE_NON_LANDED',
+              hasTenancy: true,
+              totalPhotos: 0,
+              originalCount: 0,
+              enhancedCount: 0,
+              stagedCount: 0,
+            ),
+            StudioPropertyCard(
+              id: 'active-prop',
+              address: '12 Marina Way #18-04',
+              country: 'SG',
+              currency: 'SGD',
+              propertyType: 'PRIVATE_NON_LANDED',
+              hasTenancy: false,
+              totalPhotos: 4,
+              originalCount: 4,
+              enhancedCount: 1,
+              stagedCount: 0,
+              listing: PropertyListingSummary(
+                id: 'lst-1',
+                slug: 'marina-way',
+                published: true,
+                listingType: 'RENT',
+                views: 42,
+                enquiries: 5,
+              ),
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: StudioScreen(
+            api: api,
+            demoImageProviderBuilder: (_) => MemoryImage(demoBytes),
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+
+      // Credit badge + interactive demo + 3-step ROI walkthrough are shown
+      expect(find.text('1 free staging credit left · HDR free'), findsOneWidget);
+      expect(find.byType(BeforeAfterComparisonViewer), findsOneWidget);
+      expect(find.text('Try on your own photo (1 free)'), findsOneWidget);
+      expect(find.text('Stage & brighten in 10 seconds'), findsOneWidget);
+
+      // Bare property is NOT dumped into the Marketing feed
+      expect(find.text('99 Bare Unit #02-01'), findsNothing);
+
+      // Active campaign & performance strip ARE visible
+      expect(find.text('42'), findsOneWidget);
+      expect(find.text('5'), findsOneWidget);
+
+      // Tapping New campaign opens the property picker showing bare properties + Add new property
+      await tester.tap(find.text('New campaign'));
+      await tester.pumpAndSettle();
+      expect(find.text('Start a marketing campaign'), findsOneWidget);
+      expect(find.text('Add new property'), findsOneWidget);
+      expect(find.text('99 Bare Unit #02-01'), findsOneWidget);
+    },
+  );
 
   test('capitalizeRoomName capitalizes lowercase room names cleanly', () {
     expect(capitalizeRoomName('living room'), 'Living Room');

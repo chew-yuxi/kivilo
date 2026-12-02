@@ -32,7 +32,10 @@ const STAGING_STYLES: Array<{ value: MarketingStagingStyle; label: string }> = [
   { value: 'LUXURY_GCB', label: 'Luxury GCB' },
   { value: 'MINIMALIST', label: 'Minimalist' },
   { value: 'DECLUTTER_ONLY', label: 'Declutter only' },
+  { value: 'DAY_TO_DUSK', label: 'Blue sky & twilight' },
 ]
+
+type StagingQuality = 'STANDARD' | 'STUDIO_HD'
 
 export function MarketingStudio({
   propertyId,
@@ -59,6 +62,7 @@ export function MarketingStudio({
   const [busyId, setBusyId] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [stagingStyle, setStagingStyle] = useState<MarketingStagingStyle>('MODERN_CONDO')
+  const [stagingQuality, setStagingQuality] = useState<StagingQuality>('STANDARD')
   const [placement, setPlacement] = useState<WatermarkPlacement>('bottom-right')
   const [opacity, setOpacity] = useState(0.85)
   const [compareGroupId, setCompareGroupId] = useState<string | null>(null)
@@ -205,7 +209,7 @@ export function MarketingStudio({
         {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ style: stagingStyle }),
+          body: JSON.stringify({ style: stagingStyle, quality: stagingQuality }),
         },
       )
       const data = await response.json().catch(() => ({}))
@@ -426,6 +430,20 @@ export function MarketingStudio({
               {STAGING_STYLES.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="marketing-quality-select" className="block text-sm font-medium text-gray-700">
+              Render quality
+            </label>
+            <select
+              id="marketing-quality-select"
+              value={stagingQuality}
+              onChange={(event) => setStagingQuality(event.target.value as StagingQuality)}
+              className="field mt-1.5"
+            >
+              <option value="STANDARD">Standard (Fast · 1 credit)</option>
+              <option value="STUDIO_HD">Studio HD (2K detail · 2 credits)</option>
             </select>
           </div>
         </div>

@@ -1004,6 +1004,8 @@ exports.Prisma.MarketingAssetScalarFieldEnum = {
   roomLabel: 'roomLabel',
   variant: 'variant',
   stagingStyle: 'stagingStyle',
+  qualityTier: 'qualityTier',
+  creditsCost: 'creditsCost',
   sourceAssetId: 'sourceAssetId',
   storagePath: 'storagePath',
   posterPath: 'posterPath',
@@ -1407,7 +1409,8 @@ exports.MarketingStagingStyle = exports.$Enums.MarketingStagingStyle = {
   JAPANDI: 'JAPANDI',
   LUXURY_GCB: 'LUXURY_GCB',
   MINIMALIST: 'MINIMALIST',
-  DECLUTTER_ONLY: 'DECLUTTER_ONLY'
+  DECLUTTER_ONLY: 'DECLUTTER_ONLY',
+  DAY_TO_DUSK: 'DAY_TO_DUSK'
 };
 
 exports.Prisma.ModelName = {

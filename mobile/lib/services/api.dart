@@ -425,10 +425,11 @@ class Api {
     String propertyId,
     String assetId, {
     required String style,
+    String quality = 'STANDARD',
   }) => _call(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/properties/$propertyId/marketing/$assetId/stage',
-      data: {'style': style},
+      data: {'style': style, 'quality': quality},
     );
     return MarketingAsset.fromJson(response.data!);
   });

@@ -38,6 +38,7 @@ const _styleDescriptions = <String, String>{
   'LUXURY_GCB': 'Tailored designer furniture, marble, walnut & brass accents',
   'MINIMALIST': 'Pared-back geometric lines & generous open floor space',
   'DECLUTTER_ONLY': 'Removes boxes, cables & loose items without adding furniture',
+  'DAY_TO_DUSK': 'Crisp blue sky or golden-hour twilight glow for balconies & exteriors',
 };
 
 /// Dedicated full-screen darkroom Photo Studio Editor for one property's shoot.
@@ -91,6 +92,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   double _split = 0.5;
   String? _busyMessage;
   String _stagingStyle = marketingStagingStyles.first;
+  String _stagingQuality = 'STANDARD';
 
   StudioPhotoGroup get _currentGroup => _groups[_index];
 
@@ -172,123 +174,179 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   Future<void> _openStageSheet() async {
     if (_busyMessage != null) return;
     final usage = _workspace.stagingUsage;
-    var chosen = _stagingStyle;
-    final selectedStyle = await showKiviloDrawer<String>(
+    final remaining = usage?.remaining ?? 1;
+    var chosenStyle = _stagingStyle;
+    var chosenQuality =
+        (usage?.unlimited == true || remaining >= 2) ? _stagingQuality : 'STANDARD';
+    final picked = await showKiviloDrawer<(String, String)>(
       context: context,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => KiviloDrawer(
-          title: const Text('Virtual staging'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (usage != null) ...[
-                KiviloNotice(
-                  tone: usage.remaining > 0
-                      ? KiviloTone.info
-                      : KiviloTone.warning,
-                  child: Text(
-                    '${usage.remaining} of ${usage.limit} stagings left this month (${usage.plan}). Architectural layout and fixtures stay unchanged.',
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              for (final style in marketingStagingStyles) ...[
-                Material(
-                  color: chosen == style ? KiviloColors.pinkSoft : Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: chosen == style
-                          ? KiviloColors.pink
-                          : KiviloColors.border,
-                      width: chosen == style ? 1.5 : 1,
+        builder: (sheetContext, setSheetState) {
+          final canHd =
+              usage == null || usage.unlimited || usage.remaining >= 2;
+          final cost = marketingQualityCreditCost(chosenQuality);
+          return KiviloDrawer(
+            title: const Text('Virtual staging'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (usage != null) ...[
+                  KiviloNotice(
+                    tone: usage.unlimited || usage.remaining >= cost
+                        ? KiviloTone.info
+                        : KiviloTone.warning,
+                    child: Text(
+                      usage.unlimited
+                          ? 'Unlimited staging credits enabled. Walls, ceiling & room size stay locked.'
+                          : usage.isTrial
+                              ? '${usage.remaining} of ${usage.limit} free trial credit left. Walls, ceiling & room size stay locked.'
+                              : '${usage.remaining} of ${usage.limit} credits left this month (${usage.plan}). Walls, ceiling & room size stay locked.',
                     ),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => setSheetState(() => chosen = style),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                  const SizedBox(height: 12),
+                ],
+                Text(
+                  'Render quality',
+                  style: Theme.of(sheetContext).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QualityOptionCard(
+                        title: 'Standard',
+                        subtitle: 'Fast · 1 credit',
+                        selected: chosenQuality == 'STANDARD',
+                        enabled: true,
+                        onTap: () =>
+                            setSheetState(() => chosenQuality = 'STANDARD'),
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  marketingStagingStyleLabel(style),
-                                  style: Theme.of(sheetContext)
-                                      .textTheme
-                                      .titleSmall
-                                      ?.copyWith(
-                                        color: chosen == style
-                                            ? KiviloColors.pinkDark
-                                            : KiviloColors.ink,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _styleDescriptions[style] ?? '',
-                                  style: Theme.of(
-                                    sheetContext,
-                                  ).textTheme.bodySmall,
-                                ),
-                              ],
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _QualityOptionCard(
+                        title: 'Studio HD',
+                        subtitle: canHd
+                            ? '2K detail · 2 credits'
+                            : 'Needs 2 credits (Pro)',
+                        selected: chosenQuality == 'STUDIO_HD',
+                        enabled: canHd,
+                        onTap: () =>
+                            setSheetState(() => chosenQuality = 'STUDIO_HD'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Style',
+                  style: Theme.of(sheetContext).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 6),
+                for (final style in marketingStagingStyles) ...[
+                  Material(
+                    color: chosenStyle == style
+                        ? KiviloColors.pinkSoft
+                        : Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(
+                        color: chosenStyle == style
+                            ? KiviloColors.pink
+                            : KiviloColors.border,
+                        width: chosenStyle == style ? 1.5 : 1,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => setSheetState(() => chosenStyle = style),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    marketingStagingStyleLabel(style),
+                                    style: Theme.of(sheetContext)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(
+                                          color: chosenStyle == style
+                                              ? KiviloColors.pinkDark
+                                              : KiviloColors.ink,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _styleDescriptions[style] ?? '',
+                                    style: Theme.of(
+                                      sheetContext,
+                                    ).textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          Icon(
-                            chosen == style
-                                ? Icons.check_circle
-                                : Icons.circle_outlined,
-                            color: chosen == style
-                                ? KiviloColors.pink
-                                : KiviloColors.subtle,
-                            size: 20,
-                          ),
-                        ],
+                            Icon(
+                              chosenStyle == style
+                                  ? Icons.check_circle
+                                  : Icons.circle_outlined,
+                              color: chosenStyle == style
+                                  ? KiviloColors.pink
+                                  : KiviloColors.subtle,
+                              size: 20,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                ],
+                const SizedBox(height: 4),
+                Text(
+                  t.marketingStagedDisclosure,
+                  style: Theme.of(sheetContext).textTheme.bodySmall,
                 ),
-                const SizedBox(height: 8),
               ],
-              const SizedBox(height: 4),
-              Text(
-                t.marketingStagedDisclosure,
-                style: Theme.of(sheetContext).textTheme.bodySmall,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(sheetContext),
+                child: Text(t.cancel),
+              ),
+              FilledButton(
+                onPressed: () =>
+                    Navigator.pop(sheetContext, (chosenStyle, chosenQuality)),
+                child: Text(t.marketingStageRoom),
               ),
             ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(sheetContext),
-              child: Text(t.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(sheetContext, chosen),
-              child: Text(t.marketingStageRoom),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
-    if (selectedStyle == null || !mounted) return;
+    if (picked == null || !mounted) return;
+    final (selectedStyle, selectedQuality) = picked;
     _stagingStyle = selectedStyle;
+    _stagingQuality = selectedQuality;
     final original = _currentGroup.original;
     setState(
       () => _busyMessage =
-          'Staging ${original.roomLabel} in ${marketingStagingStyleLabel(selectedStyle)}...',
+          '${selectedQuality == 'STUDIO_HD' ? 'Rendering Studio HD' : 'Staging'} ${original.roomLabel} in ${marketingStagingStyleLabel(selectedStyle)}...',
     );
     try {
       final created = await widget.api.stageMarketingAsset(
         widget.propertyId,
         original.id,
         style: selectedStyle,
+        quality: selectedQuality,
       );
       await _syncWorkspace(preferAssetId: created.id);
     } catch (error) {
@@ -789,7 +847,11 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                     child: _StudioDockTool(
                       icon: Icons.home_outlined,
                       label: 'Stage AI',
-                      badge: usage != null ? '${usage.remaining} left' : null,
+                      badge: usage == null
+                          ? null
+                          : usage.unlimited
+                              ? 'Unlimited'
+                              : '${usage.remaining} left',
                       primary: true,
                       onTap: busy ? null : _openStageSheet,
                     ),
@@ -908,4 +970,89 @@ List<StudioPhotoGroup> buildStudioPhotoGroups(List<MarketingAsset> assets) {
         variants: derived[root.id] ?? const [],
       ),
   ];
+}
+
+class _QualityOptionCard extends StatelessWidget {
+  const _QualityOptionCard({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Material(
+      color: selected
+          ? KiviloColors.pinkSoft
+          : enabled
+              ? Colors.white
+              : KiviloColors.canvas,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selected ? KiviloColors.pink : KiviloColors.border,
+          width: selected ? 1.5 : 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall?.copyWith(
+                        color: !enabled
+                            ? KiviloColors.muted
+                            : selected
+                                ? KiviloColors.pinkDark
+                                : KiviloColors.ink,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    selected ? Icons.check_circle : Icons.circle_outlined,
+                    size: 16,
+                    color: !enabled
+                        ? KiviloColors.border
+                        : selected
+                            ? KiviloColors.pink
+                            : KiviloColors.subtle,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall?.copyWith(
+                  color: !enabled ? KiviloColors.muted : KiviloColors.subtle,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

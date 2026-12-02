@@ -3,7 +3,12 @@ import sharp from 'sharp'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { actsAsAgent, managedTenancies, standalonePropertyScope } from '@/lib/auth'
-import { FREE_MONTHLY_STAGINGS, PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
+import {
+  FREE_MONTHLY_STAGINGS,
+  PRO_MONTHLY_STAGINGS,
+  STAGING_CREDIT_COST,
+  type StagingQualityTier,
+} from '@/lib/plan-limits'
 import { workspacePlan } from '@/lib/plan'
 import { propertyLabel } from '@/lib/format'
 import { getBranding } from '@/lib/branding'
@@ -27,6 +32,11 @@ import type {
 export const MARKETING_MAX_BYTES = 15 * 1024 * 1024
 export const STAGING_HOURLY_LIMIT = 20
 export const GEMINI_STAGING_MODEL = 'gemini-3.1-flash-image'
+export const GEMINI_STAGING_MODELS: Record<StagingQualityTier, string> = {
+  STANDARD: 'gemini-3.1-flash-image',
+  STUDIO_HD: 'gemini-3-pro-image-preview',
+}
+export const MARKETING_QUALITY_TIERS = ['STANDARD', 'STUDIO_HD'] as const satisfies readonly StagingQualityTier[]
 
 export const MARKETING_ROOM_PRESETS = [
   'Living room',
@@ -43,6 +53,7 @@ export const MARKETING_STAGING_STYLES = [
   'LUXURY_GCB',
   'MINIMALIST',
   'DECLUTTER_ONLY',
+  'DAY_TO_DUSK',
 ] as const satisfies readonly MarketingStagingStyle[]
 
 const MIME_EXTENSIONS = {
@@ -79,6 +90,7 @@ export const marketingUpdateSchema = z.object({
 
 export const marketingStageSchema = z.object({
   style: z.enum(MARKETING_STAGING_STYLES),
+  quality: z.enum(MARKETING_QUALITY_TIERS).default('STANDARD'),
 })
 
 export type MarketingAssetView = {
@@ -87,6 +99,8 @@ export type MarketingAssetView = {
   roomLabel: string
   variant: MarketingAssetVariant
   stagingStyle: MarketingStagingStyle | null
+  qualityTier: string
+  creditsCost: number
   sourceAssetId: string | null
   mimeType: string
   width: number | null
@@ -102,6 +116,8 @@ export type StagingUsageView = {
   limit: number
   remaining: number
   plan: 'FREE' | 'PRO'
+  isTrial: boolean
+  unlimited: boolean
 }
 
 export type MarketingWorkspaceView = {
@@ -118,6 +134,8 @@ export type StagingTransportInput = {
   mimeType: string
   prompt: string
   style: MarketingStagingStyle
+  quality: StagingQualityTier
+  aspectRatio: string
   roomLabel: string
 }
 
@@ -151,6 +169,21 @@ export function singaporeMonthStart(now = new Date()): Date {
   return new Date(startUtcMs)
 }
 
+/// Accounts exempted from staging credit caps (marketing ambassadors + admins).
+export function isUnlimitedStagingEmail(email: string | null | undefined): boolean {
+  if (!email) return false
+  const normalized = email.trim().toLowerCase()
+  if (!normalized) return false
+  const raw = [process.env.STAGING_UNLIMITED_EMAILS, process.env.ADMIN_EMAILS]
+    .filter(Boolean)
+    .join(',')
+  const allowed = raw
+    .split(',')
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean)
+  return allowed.includes(normalized)
+}
+
 export async function stagingUsageForActor(
   actorId: string,
   agencyId: string | null = null,
@@ -159,25 +192,33 @@ export async function stagingUsageForActor(
 ): Promise<StagingUsageView> {
   const actor = await client.stakeholder.findUnique({
     where: { id: actorId },
-    select: { id: true, teamId: true },
+    select: { id: true, teamId: true, email: true },
   })
-  const planInfo = actor
-    ? await workspacePlan(actor, agencyId, client).catch(() => ({ plan: 'FREE' as const }))
-    : { plan: 'FREE' as const }
+  const unlimited = isUnlimitedStagingEmail(actor?.email)
+  const planInfo = unlimited
+    ? { plan: 'PRO' as const }
+    : actor
+      ? await workspacePlan(actor, agencyId, client).catch(() => ({ plan: 'FREE' as const }))
+      : { plan: 'FREE' as const }
   const plan = planInfo.plan
-  const limit = plan === 'PRO' ? PRO_MONTHLY_STAGINGS : FREE_MONTHLY_STAGINGS
-  const used = await client.marketingAsset.count({
+  const limit = unlimited ? 999 : plan === 'PRO' ? PRO_MONTHLY_STAGINGS : FREE_MONTHLY_STAGINGS
+  const agg = await client.marketingAsset.aggregate({
+    _sum: { creditsCost: true },
     where: {
       uploadedById: actorId,
       variant: 'STAGED',
-      createdAt: { gte: singaporeMonthStart(now) },
+      // Free plan gets 1 one-time trial credit; Pro resets monthly in Singapore time.
+      ...(plan === 'PRO' ? { createdAt: { gte: singaporeMonthStart(now) } } : {}),
     },
   })
+  const used = agg._sum.creditsCost ?? 0
   return {
     used,
     limit,
-    remaining: Math.max(0, limit - used),
+    remaining: unlimited ? 999 : Math.max(0, limit - used),
     plan,
+    isTrial: !unlimited && plan === 'FREE',
+    unlimited,
   }
 }
 
@@ -343,6 +384,35 @@ export async function enhancePhotoBuffer(
   }
 }
 
+const GEMINI_ASPECT_RATIOS: Array<{ label: string; ratio: number }> = [
+  { label: '1:1', ratio: 1 },
+  { label: '2:3', ratio: 2 / 3 },
+  { label: '3:2', ratio: 3 / 2 },
+  { label: '3:4', ratio: 3 / 4 },
+  { label: '4:3', ratio: 4 / 3 },
+  { label: '4:5', ratio: 4 / 5 },
+  { label: '5:4', ratio: 5 / 4 },
+  { label: '9:16', ratio: 9 / 16 },
+  { label: '16:9', ratio: 16 / 9 },
+]
+
+/// Returns the closest Gemini-supported aspect ratio string to preserve exact
+/// framing and prevent aspect-ratio cropping or room shrinkage.
+export function pickGeminiAspectRatio(width: number, height: number): string {
+  if (!width || !height) return '4:3'
+  const target = width / height
+  let best = GEMINI_ASPECT_RATIOS[0]
+  let bestDiff = Math.abs(target - best.ratio)
+  for (const candidate of GEMINI_ASPECT_RATIOS.slice(1)) {
+    const diff = Math.abs(target - candidate.ratio)
+    if (diff < bestDiff) {
+      best = candidate
+      bestDiff = diff
+    }
+  }
+  return best.label
+}
+
 const STYLE_DIRECTIONS: Record<MarketingStagingStyle, string> = {
   MODERN_CONDO:
     'Stage this Singapore/Malaysia condominium space with clean modern contemporary furniture, warm neutral upholstery, sleek timber accents, subtle soft textiles, and tasteful greenery.',
@@ -354,6 +424,8 @@ const STYLE_DIRECTIONS: Record<MarketingStagingStyle, string> = {
     'Stage this space with pared-back minimalist furniture, clean geometric lines, generous open floor space, monochrome neutral tones, and minimal accessories.',
   DECLUTTER_ONLY:
     'Remove all loose personal clutter, boxes, cables, laundry, toiletries, and temporary items to leave the room clean, tidy, and bright without adding new furniture.',
+  DAY_TO_DUSK:
+    'Transform the exterior sky and ambient lighting into a crisp blue sky or warm golden-hour twilight glow with welcoming interior light warmth while keeping the building, balcony, railings, glass, floor, and interior geometry completely unchanged.',
 }
 
 export function buildVirtualStagingPrompt(
@@ -361,14 +433,15 @@ export function buildVirtualStagingPrompt(
   roomLabel: string,
 ): string {
   return [
-    `You are editing a real estate listing photograph of a ${roomLabel}.`,
+    `You are performing architectural virtual staging on a real estate listing photograph of a ${roomLabel}.`,
     STYLE_DIRECTIONS[style],
-    'STRICT ARCHITECTURAL PRESERVATION RULES:',
-    '1. Keep the exact room geometry, walls, corners, ceiling height, beams, columns, and camera perspective unchanged.',
-    '2. Keep the exact flooring material, tile/wood pattern, skirting boards, windows, window frames, exterior view, and doors unchanged.',
-    '3. Keep all permanent fixtures intact: air-conditioning units, ceiling fans, recessed lights, power sockets, switches, built-in wardrobes, and kitchen cabinetry.',
-    '4. Do not add watermarks, text overlays, logos, or borders.',
-    '5. Output a realistic, natural-light architectural photograph faithful to the real unit.',
+    'CRITICAL GEOMETRY, DIMENSION & SCALE LOCK (DO NOT VIOLATE):',
+    '1. Keep the EXACT camera position, lens focal length, field of view, and framing of the input photo. Do NOT zoom in, crop, widen, pan, tilt, or shift perspective.',
+    '2. Every wall corner, wall-to-floor seam, wall-to-ceiling junction, doorway, window edge, column, and beam MUST stay in the exact same pixel position as the input photo. Never pull walls closer or make the room appear smaller or larger.',
+    '3. Keep the exact flooring material, tile/wood grid lines, skirting boards, windows, window frames, exterior view (except sky tone if Day-to-Dusk), and doors unchanged.',
+    '4. Keep all permanent fixtures intact in their exact positions: air-conditioning units, ceiling fans, recessed lights, power sockets, switches, built-in wardrobes, and kitchen cabinetry.',
+    '5. Use realistic, compact Singapore/Malaysia apartment-scale furniture proportional to the actual floor tiles and doorway height. Leave generous visible floor space and clear walkways so the room feels true-to-size and open, never cramped or oversized.',
+    '6. Do not add watermarks, text overlays, logos, or borders. Output a realistic, natural-light architectural photograph faithful to the real unit.',
   ].join('\n')
 }
 
@@ -383,7 +456,8 @@ async function geminiStagingTransport(
     )
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_STAGING_MODEL}:generateContent`
+  const model = GEMINI_STAGING_MODELS[input.quality] ?? GEMINI_STAGING_MODEL
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: {
@@ -407,6 +481,10 @@ async function geminiStagingTransport(
       ],
       generationConfig: {
         responseModalities: ['IMAGE'],
+        imageConfig: {
+          aspectRatio: input.aspectRatio,
+          imageSize: input.quality === 'STUDIO_HD' ? '2K' : '1K',
+        },
       },
     }),
   })
@@ -459,6 +537,8 @@ async function signAssets(
     roomLabel: string
     variant: MarketingAssetVariant
     stagingStyle: MarketingStagingStyle | null
+    qualityTier: string
+    creditsCost: number
     sourceAssetId: string | null
     storagePath: string
     posterPath: string | null
@@ -479,6 +559,8 @@ async function signAssets(
     roomLabel: row.roomLabel,
     variant: row.variant,
     stagingStyle: row.stagingStyle,
+    qualityTier: row.qualityTier,
+    creditsCost: row.creditsCost,
     sourceAssetId: row.sourceAssetId,
     mimeType: row.mimeType,
     width: row.width,
@@ -764,7 +846,8 @@ export async function stageMarketingAsset(
   raw: unknown,
   options: { transport?: StagingTransport; hourlyLimit?: number; monthlyLimit?: number } = {},
 ): Promise<MarketingAssetView> {
-  const { style } = marketingStageSchema.parse(raw)
+  const { style, quality } = marketingStageSchema.parse(raw)
+  const creditCost = STAGING_CREDIT_COST[quality]
   const authorizedProperty = await authorizeMarketingProperty(propertyId, actorId)
 
   const transport = options.transport ?? geminiStagingTransport
@@ -777,16 +860,21 @@ export async function stageMarketingAsset(
 
   const usage = await stagingUsageForActor(actorId, authorizedProperty.effectiveAgencyId)
   const effectiveMonthlyLimit = options.monthlyLimit ?? usage.limit
-  if (usage.used >= effectiveMonthlyLimit) {
+  if (!usage.unlimited && usage.used + creditCost > effectiveMonthlyLimit) {
+    const remaining = Math.max(0, effectiveMonthlyLimit - usage.used)
     throw new MarketingMediaError(
       'staging_limit_reached',
       usage.plan === 'PRO'
-        ? `You have used all ${effectiveMonthlyLimit} virtual stagings for this month.`
-        : `You have used all ${effectiveMonthlyLimit} free virtual stagings this month. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} a month.`,
+        ? remaining > 0
+          ? `Studio HD needs ${creditCost} credits, and you have ${remaining} left this month. Choose Standard (1 credit) or wait for next month.`
+          : `You have used all ${effectiveMonthlyLimit} staging credits for this month.`
+        : remaining > 0
+          ? `Your free plan includes ${effectiveMonthlyLimit} Standard credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month and Studio HD.`
+          : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
     )
   }
 
-  const limit = options.hourlyLimit ?? STAGING_HOURLY_LIMIT
+  const limit = options.hourlyLimit ?? (usage.unlimited ? 100 : STAGING_HOURLY_LIMIT)
   const recentCount = await db.marketingAsset.count({
     where: {
       uploadedById: actorId,
@@ -802,21 +890,37 @@ export async function stageMarketingAsset(
   }
 
   const original = await resolveOriginalAsset(propertyId, assetId)
-  const sourceBytes = await downloadCapture(original.storagePath)
+  const rawSourceBytes = await downloadCapture(original.storagePath)
+  // Normalize EXIF orientation before sending to Gemini so walls/aspect match exactly.
+  const uprightSource = await sharp(rawSourceBytes)
+    .rotate()
+    .resize(2048, 2048, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 92, mozjpeg: true })
+    .toBuffer({ resolveWithObject: true })
+  const aspectRatio = pickGeminiAspectRatio(uprightSource.info.width, uprightSource.info.height)
   const prompt = buildVirtualStagingPrompt(style, original.roomLabel)
 
   const stagedRaw = await transport({
-    imageBytes: sourceBytes,
-    mimeType: original.mimeType,
+    imageBytes: new Uint8Array(uprightSource.data),
+    mimeType: 'image/jpeg',
     prompt,
     style,
+    quality,
+    aspectRatio,
     roomLabel: original.roomLabel,
   })
 
-  // Validate and normalize returned image bytes via sharp.
+  // Validate and normalize returned image bytes via sharp, preserving the exact
+  // aspect ratio of the upright original so before/after overlays align cleanly.
+  const targetWidth = uprightSource.info.width
+  const targetHeight = uprightSource.info.height
   const normalized = await sharp(stagedRaw.bytes)
     .rotate()
-    .resize(2048, 2048, { fit: 'inside', withoutEnlargement: true })
+    .resize(targetWidth, targetHeight, {
+      fit: 'cover',
+      position: 'centre',
+      withoutEnlargement: false,
+    })
     .jpeg({ quality: 90, mozjpeg: true })
     .toBuffer({ resolveWithObject: true })
     .catch(() => {
@@ -839,12 +943,15 @@ export async function stageMarketingAsset(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`staging-quota:${actorId}`}))`
     const lockedUsage = await stagingUsageForActor(actorId, lockedProperty.effectiveAgencyId, tx)
     const lockedLimit = options.monthlyLimit ?? lockedUsage.limit
-    if (lockedUsage.used >= lockedLimit) {
+    if (lockedUsage.used + creditCost > lockedLimit) {
+      const remaining = Math.max(0, lockedLimit - lockedUsage.used)
       throw new MarketingMediaError(
         'staging_limit_reached',
         lockedUsage.plan === 'PRO'
-          ? `You have used all ${lockedLimit} virtual stagings for this month.`
-          : `You have used all ${lockedLimit} free virtual stagings this month. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} a month.`,
+          ? remaining > 0
+            ? `Studio HD needs ${creditCost} credits, and you have ${remaining} left this month.`
+            : `You have used all ${lockedLimit} staging credits for this month.`
+          : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
       )
     }
     const stillThere = await tx.marketingAsset.findFirst({
@@ -861,6 +968,8 @@ export async function stageMarketingAsset(
         roomLabel: stillThere.roomLabel,
         variant: 'STAGED',
         stagingStyle: style,
+        qualityTier: quality,
+        creditsCost: creditCost,
         sourceAssetId: stillThere.id,
         storagePath,
         posterPath,
@@ -876,7 +985,7 @@ export async function stageMarketingAsset(
       inspectionId: null,
       actorId,
       kind: 'MARKETING_PHOTO_STAGED',
-      summary: `virtually staged marketing photo (${stillThere.roomLabel})`,
+      summary: `virtually staged marketing photo (${stillThere.roomLabel}, ${quality === 'STUDIO_HD' ? 'Studio HD' : 'Standard'})`,
     })
     return asset
   })

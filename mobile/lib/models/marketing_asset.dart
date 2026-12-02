@@ -17,7 +17,13 @@ const marketingStagingStyles = <String>[
   'LUXURY_GCB',
   'MINIMALIST',
   'DECLUTTER_ONLY',
+  'DAY_TO_DUSK',
 ];
+
+const marketingQualityTiers = <String>['STANDARD', 'STUDIO_HD'];
+
+int marketingQualityCreditCost(String quality) =>
+    quality == 'STUDIO_HD' ? 2 : 1;
 
 String marketingStagingStyleLabel(String style) => switch (style) {
   'MODERN_CONDO' => t.marketingStyleModernCondo,
@@ -25,6 +31,7 @@ String marketingStagingStyleLabel(String style) => switch (style) {
   'LUXURY_GCB' => t.marketingStyleLuxuryGcb,
   'MINIMALIST' => t.marketingStyleMinimalist,
   'DECLUTTER_ONLY' => t.marketingStyleDeclutterOnly,
+  'DAY_TO_DUSK' => 'Blue sky & twilight',
   _ => style,
 };
 
@@ -58,6 +65,8 @@ class MarketingAsset {
     required this.createdAt,
     required this.url,
     this.stagingStyle,
+    this.qualityTier = 'STANDARD',
+    this.creditsCost = 1,
     this.sourceAssetId,
     this.posterUrl,
     this.width,
@@ -69,6 +78,8 @@ class MarketingAsset {
   final String roomLabel;
   final String variant; // ORIGINAL | ENHANCED | STAGED
   final String? stagingStyle;
+  final String qualityTier;
+  final int creditsCost;
   final String? sourceAssetId;
   final String mimeType;
   final int? width;
@@ -88,6 +99,8 @@ class MarketingAsset {
     roomLabel: json['roomLabel'] as String,
     variant: json['variant'] as String,
     stagingStyle: json['stagingStyle'] as String?,
+    qualityTier: json['qualityTier'] as String? ?? 'STANDARD',
+    creditsCost: (json['creditsCost'] as num?)?.toInt() ?? 1,
     sourceAssetId: json['sourceAssetId'] as String?,
     mimeType: json['mimeType'] as String,
     width: (json['width'] as num?)?.toInt(),

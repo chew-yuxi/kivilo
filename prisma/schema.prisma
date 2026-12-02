@@ -1938,6 +1938,7 @@ enum MarketingStagingStyle {
   LUXURY_GCB
   MINIMALIST
   DECLUTTER_ONLY
+  DAY_TO_DUSK
 }
 
 /// Listing and marketing photography for a property. Strictly separated from
@@ -1949,6 +1950,8 @@ model MarketingAsset {
   roomLabel     String
   variant       MarketingAssetVariant  @default(ORIGINAL)
   stagingStyle  MarketingStagingStyle?
+  qualityTier   String                 @default("STANDARD")
+  creditsCost   Int                    @default(1)
   sourceAssetId String?
   storagePath   String                 @unique
   posterPath    String?                @unique

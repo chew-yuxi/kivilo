@@ -886,7 +886,8 @@ export const MarketingStagingStyle: {
   JAPANDI: 'JAPANDI',
   LUXURY_GCB: 'LUXURY_GCB',
   MINIMALIST: 'MINIMALIST',
-  DECLUTTER_ONLY: 'DECLUTTER_ONLY'
+  DECLUTTER_ONLY: 'DECLUTTER_ONLY',
+  DAY_TO_DUSK: 'DAY_TO_DUSK'
 };
 
 export type MarketingStagingStyle = (typeof MarketingStagingStyle)[keyof typeof MarketingStagingStyle]
@@ -89115,12 +89116,14 @@ export namespace Prisma {
   }
 
   export type MarketingAssetAvgAggregateOutputType = {
+    creditsCost: number | null
     width: number | null
     height: number | null
     sortOrder: number | null
   }
 
   export type MarketingAssetSumAggregateOutputType = {
+    creditsCost: number | null
     width: number | null
     height: number | null
     sortOrder: number | null
@@ -89133,6 +89136,8 @@ export namespace Prisma {
     roomLabel: string | null
     variant: $Enums.MarketingAssetVariant | null
     stagingStyle: $Enums.MarketingStagingStyle | null
+    qualityTier: string | null
+    creditsCost: number | null
     sourceAssetId: string | null
     storagePath: string | null
     posterPath: string | null
@@ -89150,6 +89155,8 @@ export namespace Prisma {
     roomLabel: string | null
     variant: $Enums.MarketingAssetVariant | null
     stagingStyle: $Enums.MarketingStagingStyle | null
+    qualityTier: string | null
+    creditsCost: number | null
     sourceAssetId: string | null
     storagePath: string | null
     posterPath: string | null
@@ -89167,6 +89174,8 @@ export namespace Prisma {
     roomLabel: number
     variant: number
     stagingStyle: number
+    qualityTier: number
+    creditsCost: number
     sourceAssetId: number
     storagePath: number
     posterPath: number
@@ -89180,12 +89189,14 @@ export namespace Prisma {
 
 
   export type MarketingAssetAvgAggregateInputType = {
+    creditsCost?: true
     width?: true
     height?: true
     sortOrder?: true
   }
 
   export type MarketingAssetSumAggregateInputType = {
+    creditsCost?: true
     width?: true
     height?: true
     sortOrder?: true
@@ -89198,6 +89209,8 @@ export namespace Prisma {
     roomLabel?: true
     variant?: true
     stagingStyle?: true
+    qualityTier?: true
+    creditsCost?: true
     sourceAssetId?: true
     storagePath?: true
     posterPath?: true
@@ -89215,6 +89228,8 @@ export namespace Prisma {
     roomLabel?: true
     variant?: true
     stagingStyle?: true
+    qualityTier?: true
+    creditsCost?: true
     sourceAssetId?: true
     storagePath?: true
     posterPath?: true
@@ -89232,6 +89247,8 @@ export namespace Prisma {
     roomLabel?: true
     variant?: true
     stagingStyle?: true
+    qualityTier?: true
+    creditsCost?: true
     sourceAssetId?: true
     storagePath?: true
     posterPath?: true
@@ -89336,6 +89353,8 @@ export namespace Prisma {
     roomLabel: string
     variant: $Enums.MarketingAssetVariant
     stagingStyle: $Enums.MarketingStagingStyle | null
+    qualityTier: string
+    creditsCost: number
     sourceAssetId: string | null
     storagePath: string
     posterPath: string | null
@@ -89372,6 +89391,8 @@ export namespace Prisma {
     roomLabel?: boolean
     variant?: boolean
     stagingStyle?: boolean
+    qualityTier?: boolean
+    creditsCost?: boolean
     sourceAssetId?: boolean
     storagePath?: boolean
     posterPath?: boolean
@@ -89394,6 +89415,8 @@ export namespace Prisma {
     roomLabel?: boolean
     variant?: boolean
     stagingStyle?: boolean
+    qualityTier?: boolean
+    creditsCost?: boolean
     sourceAssetId?: boolean
     storagePath?: boolean
     posterPath?: boolean
@@ -89414,6 +89437,8 @@ export namespace Prisma {
     roomLabel?: boolean
     variant?: boolean
     stagingStyle?: boolean
+    qualityTier?: boolean
+    creditsCost?: boolean
     sourceAssetId?: boolean
     storagePath?: boolean
     posterPath?: boolean
@@ -89434,6 +89459,8 @@ export namespace Prisma {
     roomLabel?: boolean
     variant?: boolean
     stagingStyle?: boolean
+    qualityTier?: boolean
+    creditsCost?: boolean
     sourceAssetId?: boolean
     storagePath?: boolean
     posterPath?: boolean
@@ -89444,7 +89471,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type MarketingAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "uploadedById" | "roomLabel" | "variant" | "stagingStyle" | "sourceAssetId" | "storagePath" | "posterPath" | "mimeType" | "width" | "height" | "sortOrder" | "createdAt", ExtArgs["result"]["marketingAsset"]>
+  export type MarketingAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "uploadedById" | "roomLabel" | "variant" | "stagingStyle" | "qualityTier" | "creditsCost" | "sourceAssetId" | "storagePath" | "posterPath" | "mimeType" | "width" | "height" | "sortOrder" | "createdAt", ExtArgs["result"]["marketingAsset"]>
   export type MarketingAssetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     property?: boolean | PropertyDefaultArgs<ExtArgs>
     uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
@@ -89478,6 +89505,8 @@ export namespace Prisma {
       roomLabel: string
       variant: $Enums.MarketingAssetVariant
       stagingStyle: $Enums.MarketingStagingStyle | null
+      qualityTier: string
+      creditsCost: number
       sourceAssetId: string | null
       storagePath: string
       posterPath: string | null
@@ -89919,6 +89948,8 @@ export namespace Prisma {
     readonly roomLabel: FieldRef<"MarketingAsset", 'String'>
     readonly variant: FieldRef<"MarketingAsset", 'MarketingAssetVariant'>
     readonly stagingStyle: FieldRef<"MarketingAsset", 'MarketingStagingStyle'>
+    readonly qualityTier: FieldRef<"MarketingAsset", 'String'>
+    readonly creditsCost: FieldRef<"MarketingAsset", 'Int'>
     readonly sourceAssetId: FieldRef<"MarketingAsset", 'String'>
     readonly storagePath: FieldRef<"MarketingAsset", 'String'>
     readonly posterPath: FieldRef<"MarketingAsset", 'String'>
@@ -95099,6 +95130,8 @@ export namespace Prisma {
     roomLabel: 'roomLabel',
     variant: 'variant',
     stagingStyle: 'stagingStyle',
+    qualityTier: 'qualityTier',
+    creditsCost: 'creditsCost',
     sourceAssetId: 'sourceAssetId',
     storagePath: 'storagePath',
     posterPath: 'posterPath',
@@ -101951,6 +101984,8 @@ export namespace Prisma {
     roomLabel?: StringFilter<"MarketingAsset"> | string
     variant?: EnumMarketingAssetVariantFilter<"MarketingAsset"> | $Enums.MarketingAssetVariant
     stagingStyle?: EnumMarketingStagingStyleNullableFilter<"MarketingAsset"> | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFilter<"MarketingAsset"> | string
+    creditsCost?: IntFilter<"MarketingAsset"> | number
     sourceAssetId?: StringNullableFilter<"MarketingAsset"> | string | null
     storagePath?: StringFilter<"MarketingAsset"> | string
     posterPath?: StringNullableFilter<"MarketingAsset"> | string | null
@@ -101972,6 +102007,8 @@ export namespace Prisma {
     roomLabel?: SortOrder
     variant?: SortOrder
     stagingStyle?: SortOrderInput | SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
     sourceAssetId?: SortOrderInput | SortOrder
     storagePath?: SortOrder
     posterPath?: SortOrderInput | SortOrder
@@ -101998,6 +102035,8 @@ export namespace Prisma {
     roomLabel?: StringFilter<"MarketingAsset"> | string
     variant?: EnumMarketingAssetVariantFilter<"MarketingAsset"> | $Enums.MarketingAssetVariant
     stagingStyle?: EnumMarketingStagingStyleNullableFilter<"MarketingAsset"> | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFilter<"MarketingAsset"> | string
+    creditsCost?: IntFilter<"MarketingAsset"> | number
     sourceAssetId?: StringNullableFilter<"MarketingAsset"> | string | null
     mimeType?: StringFilter<"MarketingAsset"> | string
     width?: IntNullableFilter<"MarketingAsset"> | number | null
@@ -102017,6 +102056,8 @@ export namespace Prisma {
     roomLabel?: SortOrder
     variant?: SortOrder
     stagingStyle?: SortOrderInput | SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
     sourceAssetId?: SortOrderInput | SortOrder
     storagePath?: SortOrder
     posterPath?: SortOrderInput | SortOrder
@@ -102042,6 +102083,8 @@ export namespace Prisma {
     roomLabel?: StringWithAggregatesFilter<"MarketingAsset"> | string
     variant?: EnumMarketingAssetVariantWithAggregatesFilter<"MarketingAsset"> | $Enums.MarketingAssetVariant
     stagingStyle?: EnumMarketingStagingStyleNullableWithAggregatesFilter<"MarketingAsset"> | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringWithAggregatesFilter<"MarketingAsset"> | string
+    creditsCost?: IntWithAggregatesFilter<"MarketingAsset"> | number
     sourceAssetId?: StringNullableWithAggregatesFilter<"MarketingAsset"> | string | null
     storagePath?: StringWithAggregatesFilter<"MarketingAsset"> | string
     posterPath?: StringNullableWithAggregatesFilter<"MarketingAsset"> | string | null
@@ -108858,6 +108901,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     storagePath: string
     posterPath?: string | null
     mimeType: string
@@ -108878,6 +108923,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     sourceAssetId?: string | null
     storagePath: string
     posterPath?: string | null
@@ -108894,6 +108941,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
@@ -108914,6 +108963,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -108932,6 +108983,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     sourceAssetId?: string | null
     storagePath: string
     posterPath?: string | null
@@ -108947,6 +109000,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
@@ -108963,6 +109018,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -114323,6 +114380,8 @@ export namespace Prisma {
     roomLabel?: SortOrder
     variant?: SortOrder
     stagingStyle?: SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
     sourceAssetId?: SortOrder
     storagePath?: SortOrder
     posterPath?: SortOrder
@@ -114334,6 +114393,7 @@ export namespace Prisma {
   }
 
   export type MarketingAssetAvgOrderByAggregateInput = {
+    creditsCost?: SortOrder
     width?: SortOrder
     height?: SortOrder
     sortOrder?: SortOrder
@@ -114346,6 +114406,8 @@ export namespace Prisma {
     roomLabel?: SortOrder
     variant?: SortOrder
     stagingStyle?: SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
     sourceAssetId?: SortOrder
     storagePath?: SortOrder
     posterPath?: SortOrder
@@ -114363,6 +114425,8 @@ export namespace Prisma {
     roomLabel?: SortOrder
     variant?: SortOrder
     stagingStyle?: SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
     sourceAssetId?: SortOrder
     storagePath?: SortOrder
     posterPath?: SortOrder
@@ -114374,6 +114438,7 @@ export namespace Prisma {
   }
 
   export type MarketingAssetSumOrderByAggregateInput = {
+    creditsCost?: SortOrder
     width?: SortOrder
     height?: SortOrder
     sortOrder?: SortOrder
@@ -124875,6 +124940,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     storagePath: string
     posterPath?: string | null
     mimeType: string
@@ -124893,6 +124960,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     sourceAssetId?: string | null
     storagePath: string
     posterPath?: string | null
@@ -126273,6 +126342,8 @@ export namespace Prisma {
     roomLabel?: StringFilter<"MarketingAsset"> | string
     variant?: EnumMarketingAssetVariantFilter<"MarketingAsset"> | $Enums.MarketingAssetVariant
     stagingStyle?: EnumMarketingStagingStyleNullableFilter<"MarketingAsset"> | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFilter<"MarketingAsset"> | string
+    creditsCost?: IntFilter<"MarketingAsset"> | number
     sourceAssetId?: StringNullableFilter<"MarketingAsset"> | string | null
     storagePath?: StringFilter<"MarketingAsset"> | string
     posterPath?: StringNullableFilter<"MarketingAsset"> | string | null
@@ -130341,6 +130412,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     storagePath: string
     posterPath?: string | null
     mimeType: string
@@ -130359,6 +130432,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     sourceAssetId?: string | null
     storagePath: string
     posterPath?: string | null
@@ -150373,6 +150448,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     storagePath: string
     posterPath?: string | null
     mimeType: string
@@ -150392,6 +150469,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     sourceAssetId?: string | null
     storagePath: string
     posterPath?: string | null
@@ -150412,6 +150491,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     storagePath: string
     posterPath?: string | null
     mimeType: string
@@ -150431,6 +150512,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     storagePath: string
     posterPath?: string | null
     mimeType: string
@@ -150655,6 +150738,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
@@ -150674,6 +150759,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -151955,6 +152042,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     sourceAssetId?: string | null
     storagePath: string
     posterPath?: string | null
@@ -153751,6 +153840,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
@@ -153769,6 +153860,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -153786,6 +153879,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -154914,6 +155009,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     sourceAssetId?: string | null
     storagePath: string
     posterPath?: string | null
@@ -155260,6 +155357,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
@@ -155278,6 +155377,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -155295,6 +155396,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -158380,6 +158483,8 @@ export namespace Prisma {
     roomLabel: string
     variant?: $Enums.MarketingAssetVariant
     stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
     storagePath: string
     posterPath?: string | null
     mimeType: string
@@ -158394,6 +158499,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
@@ -158413,6 +158520,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
@@ -158430,6 +158539,8 @@ export namespace Prisma {
     roomLabel?: StringFieldUpdateOperationsInput | string
     variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
     stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
