@@ -58,7 +58,9 @@ class PhotoStudioEditorScreen extends StatefulWidget {
     required this.onWorkspaceChanged,
     this.agentName,
     this.photoSaver,
+    this.photoSharer,
     this.watermarkComposer,
+    this.initialHint,
   });
 
   final String propertyId;
@@ -71,7 +73,9 @@ class PhotoStudioEditorScreen extends StatefulWidget {
   final Future<MarketingWorkspace?> Function() onWorkspaceChanged;
   final String? agentName;
   final PhotoLibrarySaver? photoSaver;
+  final PhotoSharer? photoSharer;
   final WatermarkComposer? watermarkComposer;
+  final String? initialHint;
 
   @override
   State<PhotoStudioEditorScreen> createState() =>
@@ -87,8 +91,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   late List<StudioPhotoGroup> _groups = List.of(widget.groups);
   late int _index = widget.initialIndex.clamp(0, widget.groups.length - 1);
   late String _selectedAssetId;
+  late String? _hint = widget.initialHint;
 
   bool _compareMode = true;
+  bool _holdingOriginal = false;
   double _split = 0.5;
   String? _busyMessage;
   String _stagingStyle = marketingStagingStyles.first;
@@ -116,6 +122,8 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
       _selectedAssetId = _groups[next].heroAsset.id;
       _split = 0.5;
       _compareMode = true;
+      _holdingOriginal = false;
+      _hint = null;
     });
   }
 
@@ -137,6 +145,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
       _index = matchedIndex >= 0
           ? matchedIndex
           : _index.clamp(0, nextGroups.length - 1);
+      _holdingOriginal = false;
       if (preferAssetId != null &&
           _groups[_index].allLooks.any((a) => a.id == preferAssetId)) {
         _selectedAssetId = preferAssetId;
@@ -165,6 +174,20 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
 
   Future<void> _enhance() async {
     if (_busyMessage != null) return;
+    for (final variant in _currentGroup.variants) {
+      if (variant.isEnhanced) {
+        setState(() {
+          _selectedAssetId = variant.id;
+          _compareMode = true;
+          _split = 0.5;
+          _holdingOriginal = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Showing existing HDR look')),
+        );
+        return;
+      }
+    }
     final original = _currentGroup.original;
     setState(() => _busyMessage = 'Polishing lighting and shadows...');
     try {
@@ -190,6 +213,11 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     if (_busyMessage != null) return;
     final usage = _workspace.stagingUsage;
     final remaining = usage?.remaining ?? 1;
+    final createdStyles = <String>{
+      for (final variant in _currentGroup.variants)
+        if (variant.isStaged && variant.stagingStyle != null)
+          variant.stagingStyle!,
+    };
     var chosenStyle = _stagingStyle;
     var chosenQuality =
         (usage?.unlimited == true || remaining >= 2) ? _stagingQuality : 'STANDARD';
@@ -202,6 +230,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
           final cost = marketingQualityCreditCost(chosenQuality);
           final canAfford =
               usage == null || usage.unlimited || usage.remaining >= cost;
+          final isRegenerate = createdStyles.contains(chosenStyle);
           final noticeText = usage == null
               ? null
               : usage.unlimited
@@ -294,17 +323,49 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    marketingStagingStyleLabel(style),
-                                    style: Theme.of(sheetContext)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(
-                                          color: chosenStyle == style
-                                              ? KiviloColors.pinkDark
-                                              : KiviloColors.ink,
-                                          fontWeight: FontWeight.w700,
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          marketingStagingStyleLabel(style),
+                                          style: Theme.of(sheetContext)
+                                              .textTheme
+                                              .titleSmall
+                                              ?.copyWith(
+                                                color: chosenStyle == style
+                                                    ? KiviloColors.pinkDark
+                                                    : KiviloColors.ink,
+                                                fontWeight: FontWeight.w700,
+                                              ),
                                         ),
+                                      ),
+                                      if (createdStyles.contains(style)) ...[
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: KiviloColors.greenSoft,
+                                            borderRadius: BorderRadius.circular(
+                                              99,
+                                            ),
+                                            border: Border.all(
+                                              color: KiviloColors.greenBorder,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'Created',
+                                            style: TextStyle(
+                                              color: KiviloColors.green,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -316,6 +377,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Icon(
                               chosenStyle == style
                                   ? Icons.check_circle
@@ -352,7 +414,11 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                       )
                     : null,
                 child: Text(
-                  canAfford ? t.marketingStageRoom : 'Not enough credits',
+                  !canAfford
+                      ? 'Not enough credits'
+                      : isRegenerate
+                      ? 'Regenerate style'
+                      : t.marketingStageRoom,
                 ),
               ),
             ],
@@ -456,6 +522,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
         original.id,
         roomLabel: nextLabel,
       );
+      if (mounted) setState(() => _hint = null);
       await _syncWorkspace(preferAssetId: _selectedAsset.id);
     } catch (error) {
       if (mounted) {
@@ -483,6 +550,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
             ? null
             : () => widget.bytesFor(_workspace.branding!.logoUrl!),
         photoSaver: widget.photoSaver,
+        photoSharer: widget.photoSharer,
         watermarkComposer: widget.watermarkComposer,
       ),
     );
@@ -545,20 +613,80 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     final canCompare = !selected.isOriginal;
     final busy = _busyMessage != null;
     final usage = _workspace.stagingUsage;
+    final photoRatio = aspectRatioForAsset(selected, fallback: group.original);
+    final canPeekOriginal = !_compareMode && canCompare;
+    final showingOriginal = canPeekOriginal && _holdingOriginal;
+    final displayAsset = showingOriginal ? group.original : selected;
 
     return Scaffold(
       backgroundColor: _darkBg,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          decoration: const BoxDecoration(
+            color: _darkSurface,
+            border: Border(top: BorderSide(color: _darkBorder)),
+          ),
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: _StudioDockTool(
+                  icon: Icons.flash_on,
+                  label: 'Lighting',
+                  badge: 'Free',
+                  onTap: busy ? null : _enhance,
+                ),
+              ),
+              Expanded(
+                child: _StudioDockTool(
+                  icon: Icons.home_outlined,
+                  label: 'Stage AI',
+                  badge: usage == null
+                      ? null
+                      : usage.unlimited
+                      ? 'Unlimited'
+                      : '${usage.remaining} left',
+                  primary: true,
+                  onTap: busy ? null : _openStageSheet,
+                ),
+              ),
+              Expanded(
+                child: _StudioDockTool(
+                  icon: Icons.share_outlined,
+                  label: 'Export',
+                  onTap: busy ? null : _exportWatermark,
+                ),
+              ),
+              Expanded(
+                child: _StudioDockTool(
+                  icon: Icons.delete_outline,
+                  label: 'Delete',
+                  danger: true,
+                  onTap: busy ? null : _confirmDelete,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top darkroom bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
               child: Row(
                 children: [
                   IconButton(
                     icon: const Icon(Icons.arrow_back, color: Colors.white),
                     tooltip: 'Back',
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
+                    ),
+                    padding: const EdgeInsets.all(6),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   Expanded(
@@ -567,47 +695,42 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                       borderRadius: BorderRadius.circular(10),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
+                          horizontal: 6,
                           vertical: 6,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          group.original.roomLabel,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      const Icon(
-                                        Icons.edit_outlined,
-                                        color: Colors.white70,
-                                        size: 15,
-                                      ),
-                                    ],
-                                  ),
-                                  Text(
-                                    'Shot ${_index + 1} of ${_groups.length}',
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    group.original.roomLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Colors.white60,
-                                      fontSize: 12,
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                ],
+                                ),
+                                const SizedBox(width: 5),
+                                const Icon(
+                                  Icons.edit_outlined,
+                                  color: Colors.white70,
+                                  size: 15,
+                                ),
+                              ],
+                            ),
+                            Text(
+                              'Shot ${_index + 1} of ${_groups.length}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white60,
+                                fontSize: 12,
                               ),
                             ),
                           ],
@@ -618,55 +741,46 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                   if (canCompare)
                     Padding(
                       padding: const EdgeInsets.only(right: 4),
-                      child: InkWell(
-                        onTap: () =>
-                            setState(() => _compareMode = !_compareMode),
-                        borderRadius: BorderRadius.circular(99),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _compareMode
-                                ? KiviloColors.pink
-                                : _darkSurface,
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(
-                              color: _compareMode
-                                  ? KiviloColors.pink
-                                  : _darkBorder,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.compare_arrows_outlined,
-                                size: 15,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                _compareMode ? 'Compare' : 'Full',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      child: _DarkCompareToggle(
+                        compareMode: _compareMode,
+                        onChanged: (compare) => setState(() {
+                          _compareMode = compare;
+                          _holdingOriginal = false;
+                        }),
                       ),
                     ),
                   if (_groups.length > 1) ...[
+                    IconButton(
+                      icon: Transform.flip(
+                        flipX: true,
+                        child: const Icon(
+                          Icons.chevron_right,
+                          color: Colors.white,
+                        ),
+                      ),
+                      tooltip: 'Previous shot',
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      padding: const EdgeInsets.all(6),
+                      onPressed: busy
+                          ? null
+                          : () => _goToIndex(
+                              (_index - 1 + _groups.length) % _groups.length,
+                            ),
+                    ),
                     IconButton(
                       icon: const Icon(
                         Icons.chevron_right,
                         color: Colors.white,
                       ),
                       tooltip: 'Next shot',
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      padding: const EdgeInsets.all(6),
                       onPressed: busy
                           ? null
                           : () => _goToIndex((_index + 1) % _groups.length),
@@ -675,6 +789,54 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                 ],
               ),
             ),
+
+            if (_hint != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Center(
+                  child: Material(
+                    color: _darkSurface,
+                    borderRadius: BorderRadius.circular(99),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => setState(() => _hint = null),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: _darkBorder),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                _hint!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Icon(
+                              Icons.close,
+                              size: 14,
+                              color: Colors.white54,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
 
             // Center interactive darkroom canvas
             Expanded(
@@ -696,6 +858,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                                   ? t.marketingStaged
                                   : t.marketingEnhanced,
                               split: _split,
+                              aspectRatio: photoRatio,
                               onSplitChanged: (next) =>
                                   setState(() => _split = next),
                             )
@@ -711,10 +874,25 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                                         _goToIndex(_index - 1);
                                       }
                                     },
+                              onLongPressStart: canPeekOriginal
+                                  ? (_) => setState(
+                                        () => _holdingOriginal = true,
+                                      )
+                                  : null,
+                              onLongPressEnd: canPeekOriginal
+                                  ? (_) => setState(
+                                        () => _holdingOriginal = false,
+                                      )
+                                  : null,
+                              onLongPressCancel: canPeekOriginal
+                                  ? () => setState(
+                                        () => _holdingOriginal = false,
+                                      )
+                                  : null,
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(14),
                                 child: AspectRatio(
-                                  aspectRatio: 4 / 3,
+                                  aspectRatio: photoRatio,
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
@@ -722,106 +900,151 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                                       InteractiveViewer(
                                         minScale: 1,
                                         maxScale: 4,
-                                        child: Image(
-                                          image: widget.imageFor(selected.url),
-                                          fit: BoxFit.cover,
-                                          frameBuilder:
-                                              (_, child, frame, wasSync) {
-                                                if (wasSync || frame != null) {
-                                                  return child;
-                                                }
-                                                return const ColoredBox(
+                                        child: SizedBox.expand(
+                                          child: Image(
+                                            image: widget.imageFor(
+                                              displayAsset.url,
+                                            ),
+                                            fit: BoxFit.contain,
+                                            frameBuilder:
+                                                (_, child, frame, wasSync) {
+                                                  if (wasSync ||
+                                                      frame != null) {
+                                                    return child;
+                                                  }
+                                                  return const ColoredBox(
+                                                    color: Color(0xFF1A1F2B),
+                                                    child: Center(
+                                                      child: Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          Icon(
+                                                            Icons
+                                                                .photo_camera_outlined,
+                                                            size: 16,
+                                                            color:
+                                                                Colors.white70,
+                                                          ),
+                                                          SizedBox(width: 6),
+                                                          Text(
+                                                            'Loading photo...',
+                                                            style: TextStyle(
+                                                              color: Colors
+                                                                  .white70,
+                                                              fontSize: 12,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w500,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                            errorBuilder: (_, _, _) =>
+                                                const ColoredBox(
                                                   color: Color(0xFF1A1F2B),
                                                   child: Center(
-                                                    child: Row(
+                                                    child: Column(
                                                       mainAxisSize:
                                                           MainAxisSize.min,
                                                       children: [
                                                         Icon(
                                                           Icons
                                                               .photo_camera_outlined,
-                                                          size: 16,
-                                                          color: Colors.white70,
+                                                          color: Colors.white54,
+                                                          size: 28,
                                                         ),
-                                                        SizedBox(width: 6),
+                                                        SizedBox(height: 6),
                                                         Text(
-                                                          'Loading photo...',
+                                                          'Could not load photo',
                                                           style: TextStyle(
                                                             color:
-                                                                Colors.white70,
+                                                                Colors.white60,
                                                             fontSize: 12,
-                                                            fontWeight:
-                                                                FontWeight.w500,
                                                           ),
                                                         ),
                                                       ],
                                                     ),
                                                   ),
-                                                );
-                                              },
-                                          errorBuilder: (_, _, _) =>
-                                              const ColoredBox(
-                                                color: Color(0xFF1A1F2B),
-                                                child: Center(
-                                                  child: Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      Icon(
-                                                        Icons
-                                                            .photo_camera_outlined,
-                                                        color: Colors.white54,
-                                                        size: 28,
-                                                      ),
-                                                      SizedBox(height: 6),
-                                                      Text(
-                                                        'Could not load photo',
-                                                        style: TextStyle(
-                                                          color: Colors.white60,
-                                                          fontSize: 12,
-                                                        ),
-                                                      ),
-                                                    ],
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 10,
+                                        left: 10,
+                                        child: IgnorePointer(
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: showingOriginal
+                                                  ? Colors.black.withValues(
+                                                      alpha: 0.78,
+                                                    )
+                                                  : selected.isStaged
+                                                  ? KiviloColors.pink
+                                                  : Colors.black.withValues(
+                                                      alpha: 0.72,
+                                                    ),
+                                              borderRadius: BorderRadius.circular(
+                                                99,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              showingOriginal
+                                                  ? 'Original (holding)'
+                                                  : selected.isStaged
+                                                  ? t.marketingStaged
+                                                  : _lookName(selected),
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      if (canPeekOriginal && !showingOriginal)
+                                        Positioned(
+                                          top: 10,
+                                          right: 10,
+                                          child: IgnorePointer(
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 9,
+                                                    vertical: 5,
                                                   ),
+                                              decoration: BoxDecoration(
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.62,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(99),
+                                              ),
+                                              child: const Text(
+                                                'Hold to peek original',
+                                                style: TextStyle(
+                                                  color: Colors.white70,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w500,
                                                 ),
                                               ),
-                                        ),
-                                      ),
-                                    Positioned(
-                                      top: 10,
-                                      left: 10,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: selected.isStaged
-                                              ? KiviloColors.pink
-                                              : Colors.black.withValues(
-                                                  alpha: 0.72,
-                                                ),
-                                          borderRadius: BorderRadius.circular(
-                                            99,
+                                            ),
                                           ),
                                         ),
-                                        child: Text(
-                                          selected.isStaged
-                                              ? t.marketingStaged
-                                              : _lookName(selected),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
                     ),
                     if (_busyMessage != null)
                       Positioned.fill(
@@ -879,6 +1102,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                             _selectedAssetId = look.id;
                             _split = 0.5;
                             _compareMode = !look.isOriginal;
+                            _holdingOriginal = false;
                           }),
                     child: Column(
                       children: [
@@ -930,55 +1154,6 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                     ),
                   );
                 },
-              ),
-            ),
-
-            // Bottom 4-tool pro studio dock
-            Container(
-              decoration: const BoxDecoration(
-                color: _darkSurface,
-                border: Border(top: BorderSide(color: _darkBorder)),
-              ),
-              padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _StudioDockTool(
-                      icon: Icons.flash_on,
-                      label: 'Lighting',
-                      badge: 'Free',
-                      onTap: busy ? null : _enhance,
-                    ),
-                  ),
-                  Expanded(
-                    child: _StudioDockTool(
-                      icon: Icons.home_outlined,
-                      label: 'Stage AI',
-                      badge: usage == null
-                          ? null
-                          : usage.unlimited
-                              ? 'Unlimited'
-                              : '${usage.remaining} left',
-                      primary: true,
-                      onTap: busy ? null : _openStageSheet,
-                    ),
-                  ),
-                  Expanded(
-                    child: _StudioDockTool(
-                      icon: Icons.share_outlined,
-                      label: 'Export',
-                      onTap: busy ? null : _exportWatermark,
-                    ),
-                  ),
-                  Expanded(
-                    child: _StudioDockTool(
-                      icon: Icons.delete_outline,
-                      label: 'Delete',
-                      danger: true,
-                      onTap: busy ? null : _confirmDelete,
-                    ),
-                  ),
-                ],
               ),
             ),
           ],
@@ -1157,6 +1332,61 @@ class _QualityOptionCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DarkCompareToggle extends StatelessWidget {
+  const _DarkCompareToggle({
+    required this.compareMode,
+    required this.onChanged,
+  });
+
+  final bool compareMode;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A1D24),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: const Color(0xFF2B303B)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _segment('Split', active: compareMode, onTap: () => onChanged(true)),
+          _segment('Full', active: !compareMode, onTap: () => onChanged(false)),
+        ],
+      ),
+    );
+  }
+
+  Widget _segment(
+    String label, {
+    required bool active,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: active ? KiviloColors.pink : Colors.transparent,
+      borderRadius: BorderRadius.circular(99),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: active ? Colors.white : Colors.white70,
+              fontSize: 12,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ),
       ),

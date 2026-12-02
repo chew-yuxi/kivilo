@@ -37,7 +37,9 @@ class MarketingPhotosScreen extends StatefulWidget {
     this.imageProviderBuilder,
     this.bytesLoader,
     this.photoSaver,
+    this.photoSharer,
     this.watermarkComposer,
+    this.picker,
     this.initialExportAssetId,
   });
 
@@ -47,7 +49,9 @@ class MarketingPhotosScreen extends StatefulWidget {
   final MarketingImageProviderBuilder? imageProviderBuilder;
   final MarketingBytesLoader? bytesLoader;
   final PhotoLibrarySaver? photoSaver;
+  final PhotoSharer? photoSharer;
   final WatermarkComposer? watermarkComposer;
+  final ImagePicker? picker;
   final String? initialExportAssetId;
 
   @override
@@ -68,6 +72,11 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   String _uploadRoomChoice = marketingAutoRoomLabel;
   final _customRoomController = TextEditingController();
   bool _uploading = false;
+  int _uploadCompleted = 0;
+  int _uploadTotal = 0;
+  bool _savingAll = false;
+  int _savedCount = 0;
+  int _saveTotal = 0;
   String? _agentName;
   int _activeTab = 0;
 
@@ -227,8 +236,8 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     required bool camera,
     required String roomLabel,
   }) async {
-    if (_uploading) return;
-    final picker = ImagePicker();
+    if (_uploading || _savingAll) return;
+    final picker = widget.picker ?? ImagePicker();
     final files = <XFile>[];
     if (camera) {
       final shot = await picker.pickImage(
@@ -241,39 +250,140 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     }
     if (files.isEmpty || !mounted) return;
 
-    setState(() => _uploading = true);
-    String? firstUploadedId;
+    setState(() {
+      _uploading = true;
+      _uploadCompleted = 0;
+      _uploadTotal = files.length;
+    });
     try {
-      for (final file in files) {
-        final bytes = await file.readAsBytes();
-        final mime = _mimeFromPath(file.path);
-        final target = await _api.requestMarketingUpload(
-          widget.propertyId,
-          mimeType: mime,
-          roomLabel: roomLabel,
-        );
-        await _api.uploadBytesToSignedUrl(
-          target.signedUrl,
-          bytes,
-          mime,
-        );
-        final created = await _api.registerMarketingAsset(
-          widget.propertyId,
-          assetId: target.assetId,
-          storagePath: target.storagePath,
-          mimeType: mime,
-          roomLabel: roomLabel,
-        );
-        firstUploadedId ??= created.id;
+      final uploadedAssets = <MarketingAsset>[];
+      for (var start = 0; start < files.length; start += 2) {
+        final chunk = files.sublist(start, math.min(start + 2, files.length));
+        final chunkResults = await Future.wait([
+          for (final file in chunk) _uploadSingleFile(file, roomLabel),
+        ]);
+        uploadedAssets.addAll(chunkResults);
       }
+      final firstUploaded = uploadedAssets.isNotEmpty
+          ? uploadedAssets.first
+          : null;
       final updated = await _refresh();
-      if (mounted && updated != null && firstUploadedId != null) {
+      if (mounted && updated != null && firstUploaded != null) {
         // Open the newly shot/imported photo right inside the darkroom studio editor.
         final groups = buildStudioPhotoGroups(updated.assets);
-        final idx = groups.indexWhere((g) => g.original.id == firstUploadedId);
+        final idx = groups.indexWhere((g) => g.original.id == firstUploaded.id);
         if (idx >= 0) {
-          await _openEditor(updated, groups, idx);
+          final effectiveRoom = groups[idx].original.roomLabel;
+          final String? initialHint = roomLabel == marketingAutoRoomLabel
+              ? ((effectiveRoom.toLowerCase() == 'room' ||
+                        effectiveRoom.toLowerCase() == 'auto')
+                    ? 'Tap Room above to set the room name'
+                    : 'Detected as $effectiveRoom · Tap name to edit')
+              : null;
+          await _openEditor(
+            updated,
+            groups,
+            idx,
+            initialHint: initialHint,
+          );
         }
+      }
+    } catch (error) {
+      if (_uploadCompleted > 0 && mounted) {
+        await _refresh();
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _uploading = false;
+          _uploadCompleted = 0;
+          _uploadTotal = 0;
+        });
+      }
+    }
+  }
+
+  Future<MarketingAsset> _uploadSingleFile(XFile file, String roomLabel) async {
+    final bytes = await file.readAsBytes();
+    final mime = _mimeFromPath(file.path);
+    final target = await _api.requestMarketingUpload(
+      widget.propertyId,
+      mimeType: mime,
+      roomLabel: roomLabel,
+    );
+    await _api.uploadBytesToSignedUrl(
+      target.signedUrl,
+      bytes,
+      mime,
+    );
+    final created = await _api.registerMarketingAsset(
+      widget.propertyId,
+      assetId: target.assetId,
+      storagePath: target.storagePath,
+      mimeType: mime,
+      roomLabel: roomLabel,
+    );
+    if (mounted) {
+      setState(() => _uploadCompleted += 1);
+    }
+    return created;
+  }
+
+  String get _uploadButtonLabel {
+    if (!_uploading) return 'Add photos';
+    if (_uploadTotal <= 1) return t.marketingUploading;
+    final current = math.min(_uploadCompleted + 1, _uploadTotal);
+    return 'Uploading $current of $_uploadTotal...';
+  }
+
+  Future<void> _saveAll(
+    MarketingWorkspace workspace,
+    List<StudioPhotoGroup> allGroups,
+  ) async {
+    if (_savingAll || _uploading || allGroups.isEmpty) return;
+    setState(() {
+      _savingAll = true;
+      _savedCount = 0;
+      _saveTotal = allGroups.length;
+    });
+    try {
+      for (var i = 0; i < allGroups.length; i++) {
+        final asset = allGroups[i].heroAsset;
+        final photoBytes = await _bytesFor(asset.url);
+        final options = WatermarkOptions(
+          agentName: _agentName,
+          branding: workspace.branding,
+          country: workspace.country,
+          includeBranding: false,
+          isVirtuallyStaged: asset.isStaged,
+        );
+        await _savePhotoBytes(
+          photoBytes: photoBytes,
+          options: options,
+          filePrefix: 'Kivilo-Marketing-${i + 1}',
+          composer: widget.watermarkComposer,
+          saver: widget.photoSaver,
+        );
+        if (mounted) setState(() => _savedCount = i + 1);
+      }
+      if (mounted) {
+        final count = allGroups.length;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Saved $count ${count == 1 ? 'photo' : 'photos'}'),
+          ),
+        );
+      }
+    } on GalException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_galErrorMessage(error))));
       }
     } catch (error) {
       if (mounted) {
@@ -282,7 +392,13 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
         ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     } finally {
-      if (mounted) setState(() => _uploading = false);
+      if (mounted) {
+        setState(() {
+          _savingAll = false;
+          _savedCount = 0;
+          _saveTotal = 0;
+        });
+      }
     }
   }
 
@@ -296,8 +412,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   Future<void> _openEditor(
     MarketingWorkspace workspace,
     List<StudioPhotoGroup> groups,
-    int index,
-  ) async {
+    int index, {
+    String? initialHint,
+  }) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => PhotoStudioEditorScreen(
@@ -311,7 +428,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           onWorkspaceChanged: _refresh,
           agentName: _agentName,
           photoSaver: widget.photoSaver,
+          photoSharer: widget.photoSharer,
           watermarkComposer: widget.watermarkComposer,
+          initialHint: initialHint,
         ),
       ),
     );
@@ -344,11 +463,11 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                   children: [
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: _uploading ? null : _openAddPhotosDrawer,
+                        onPressed: (_uploading || _savingAll)
+                            ? null
+                            : _openAddPhotosDrawer,
                         icon: const Icon(Icons.add_a_photo_outlined, size: 18),
-                        label: Text(
-                          _uploading ? t.marketingUploading : 'Add photos',
-                        ),
+                        label: Text(_uploadButtonLabel),
                       ),
                     ),
                     const SizedBox(width: kiviloButtonGap),
@@ -446,18 +565,61 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
-                                      child: Text(
-                                        [
-                                          '${allGroups.length} ${allGroups.length == 1 ? 'shot' : 'shots'}',
-                                          if (stagedCount > 0)
-                                            '$stagedCount staged',
-                                          if (usage != null)
-                                            '${usage.remaining}/${usage.limit} AI left (${usage.plan})',
-                                          'HDR free',
-                                        ].join(' · '),
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodySmall,
+                                      child: Wrap(
+                                        alignment: WrapAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: 8,
+                                        runSpacing: 6,
+                                        children: [
+                                          Text(
+                                            [
+                                              '${allGroups.length} ${allGroups.length == 1 ? 'shot' : 'shots'}',
+                                              if (stagedCount > 0)
+                                                '$stagedCount staged',
+                                              if (usage != null)
+                                                '${usage.remaining}/${usage.limit} AI left (${usage.plan})',
+                                              'HDR free',
+                                            ].join(' · '),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodySmall,
+                                          ),
+                                          if (allGroups.isNotEmpty)
+                                            TextButton.icon(
+                                              style: TextButton.styleFrom(
+                                                minimumSize: const Size(0, 32),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 5,
+                                                    ),
+                                                textStyle: const TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                                tapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                              ),
+                                              onPressed:
+                                                  (_savingAll || _uploading)
+                                                  ? null
+                                                  : () => _saveAll(
+                                                      workspace,
+                                                      allGroups,
+                                                    ),
+                                              icon: const Icon(
+                                                Icons.save_alt,
+                                                size: 15,
+                                              ),
+                                              label: Text(
+                                                _savingAll
+                                                    ? 'Saving ${math.min(_savedCount + 1, _saveTotal)}/$_saveTotal...'
+                                                    : 'Save all',
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -719,6 +881,7 @@ class BeforeAfterComparisonViewer extends StatelessWidget {
     required this.afterLabel,
     required this.split,
     required this.onSplitChanged,
+    this.aspectRatio = 4 / 3,
   });
 
   final ImageProvider beforeImage;
@@ -727,106 +890,120 @@ class BeforeAfterComparisonViewer extends StatelessWidget {
   final String afterLabel;
   final double split;
   final ValueChanged<double> onSplitChanged;
+  final double aspectRatio;
 
   @override
   Widget build(BuildContext context) {
     final clamped = split.clamp(0.05, 0.95).toDouble();
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final dividerX = width * clamped;
+    final ratio = aspectRatio.clamp(0.5, 2.0).toDouble();
+    return LayoutBuilder(
+      builder: (context, outer) {
+        final hasWidth = outer.maxWidth.isFinite && outer.maxWidth > 0;
+        final hasHeight = outer.maxHeight.isFinite && outer.maxHeight > 0;
+        var width = hasWidth ? outer.maxWidth : 320.0;
+        var height = width / ratio;
+        if (hasHeight && height > outer.maxHeight) {
+          height = outer.maxHeight;
+          width = height * ratio;
+        }
+        final dividerX = width * clamped;
 
-          void updateFromDx(double dx) {
-            if (width <= 0) return;
-            onSplitChanged((dx / width).clamp(0.05, 0.95).toDouble());
-          }
+        void updateFromDx(double dx) {
+          if (width <= 0) return;
+          onSplitChanged((dx / width).clamp(0.05, 0.95).toDouble());
+        }
 
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragUpdate: (details) =>
-                  updateFromDx(details.localPosition.dx),
-              onTapDown: (details) => updateFromDx(details.localPosition.dx),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: Color(0xFF1A1F2B)),
-                  Image(
-                    image: afterImage,
-                    fit: BoxFit.cover,
-                    frameBuilder: (_, child, frame, wasSync) {
-                      if (wasSync || frame != null) return child;
-                      return _ComparisonPlaceholder(
-                        alignment: Alignment(
-                          ((clamped + 1.0) / 2.0) * 2.0 - 1.0,
-                          0,
-                        ),
-                      );
-                    },
-                    errorBuilder: (_, _, _) => const _ComparisonError(),
-                  ),
-                  ClipRect(
-                    clipper: _LeftSplitClipper(clamped),
-                    child: Image(
-                      image: beforeImage,
-                      fit: BoxFit.cover,
+        return Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragUpdate: (details) =>
+                    updateFromDx(details.localPosition.dx),
+                onTapDown: (details) => updateFromDx(details.localPosition.dx),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    const ColoredBox(color: Color(0xFF1A1F2B)),
+                    Image(
+                      image: afterImage,
+                      fit: BoxFit.contain,
                       frameBuilder: (_, child, frame, wasSync) {
                         if (wasSync || frame != null) return child;
-                        return const _ComparisonPlaceholder(
-                          alignment: Alignment.center,
+                        return _ComparisonPlaceholder(
+                          alignment: Alignment(
+                            ((clamped + 1.0) / 2.0) * 2.0 - 1.0,
+                            0,
+                          ),
                         );
                       },
                       errorBuilder: (_, _, _) => const _ComparisonError(),
                     ),
-                  ),
-                  Positioned(
-                    left: dividerX - 1.5,
-                    top: 0,
-                    bottom: 0,
-                    child: Container(width: 3, color: Colors.white),
-                  ),
-                  Positioned(
-                    left: dividerX - 18,
-                    top: (constraints.maxHeight - 36) / 2,
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.28),
-                            blurRadius: 6,
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.compare_arrows_outlined,
-                        size: 20,
-                        color: KiviloColors.ink,
+                    ClipRect(
+                      clipper: _LeftSplitClipper(clamped),
+                      child: Image(
+                        image: beforeImage,
+                        fit: BoxFit.contain,
+                        frameBuilder: (_, child, frame, wasSync) {
+                          if (wasSync || frame != null) return child;
+                          return const _ComparisonPlaceholder(
+                            alignment: Alignment.center,
+                          );
+                        },
+                        errorBuilder: (_, _, _) => const _ComparisonError(),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    top: 10,
-                    left: 10,
-                    child: _DarkPill(label: beforeLabel),
-                  ),
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: _DarkPill(label: afterLabel),
-                  ),
-                ],
+                    Positioned(
+                      left: dividerX - 1.5,
+                      top: 0,
+                      bottom: 0,
+                      child: Container(width: 3, color: Colors.white),
+                    ),
+                    Positioned(
+                      left: dividerX - 18,
+                      top: (height - 36) / 2,
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.28),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.compare_arrows_outlined,
+                          size: 20,
+                          color: KiviloColors.ink,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: _DarkPill(label: beforeLabel),
+                    ),
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: _DarkPill(label: afterLabel),
+                    ),
+                  ],
+                ),
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -933,6 +1110,38 @@ class _DarkPill extends StatelessWidget {
   }
 }
 
+String _galErrorMessage(GalException error) => switch (error.type) {
+  GalExceptionType.permissionDenied => t.photoCopyPermission,
+  GalExceptionType.notEnoughSpace => t.photoCopyStorage,
+  _ => t.photoCopyFailed,
+};
+
+Future<void> _savePhotoBytes({
+  required Uint8List photoBytes,
+  required WatermarkOptions options,
+  String? filePrefix,
+  WatermarkComposer? composer,
+  PhotoLibrarySaver? saver,
+}) async {
+  if (composer != null) {
+    final composed = await composer(photoBytes, options);
+    final name =
+        '${filePrefix ?? 'Kivilo-Marketing'}-${DateTime.now().microsecondsSinceEpoch}';
+    if (saver != null) {
+      await saver(composed, name: name);
+    } else {
+      await Gal.putImageBytes(composed, name: name);
+    }
+  } else {
+    await WatermarkExporter.exportAndSave(
+      photoBytes: photoBytes,
+      options: options,
+      filePrefix: filePrefix,
+      saver: saver,
+    );
+  }
+}
+
 /// Shared Watermark & CEA disclosure export drawer used by PhotoStudioEditorScreen.
 class MarketingWatermarkSheet extends StatefulWidget {
   const MarketingWatermarkSheet({
@@ -944,6 +1153,7 @@ class MarketingWatermarkSheet extends StatefulWidget {
     required this.loadBytes,
     this.loadLogoBytes,
     this.photoSaver,
+    this.photoSharer,
     this.watermarkComposer,
   });
 
@@ -954,6 +1164,7 @@ class MarketingWatermarkSheet extends StatefulWidget {
   final Future<Uint8List> Function() loadBytes;
   final Future<Uint8List> Function()? loadLogoBytes;
   final PhotoLibrarySaver? photoSaver;
+  final PhotoSharer? photoSharer;
   final WatermarkComposer? watermarkComposer;
 
   @override
@@ -962,113 +1173,144 @@ class MarketingWatermarkSheet extends StatefulWidget {
 }
 
 class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
+  bool _includeBranding = true;
   WatermarkPlacement _placement = WatermarkPlacement.bottomRight;
   double _opacity = 0.85;
-  bool _saving = false;
+  String? _activeAction; // 'save' | 'share'
   String? _error;
 
-  WatermarkOptions get _options => WatermarkOptions(
+  bool get _busy => _activeAction != null;
+
+  WatermarkOptions _buildOptions({Uint8List? logoBytes}) => WatermarkOptions(
     agentName: widget.agentName,
     branding: widget.workspace.branding,
+    logoBytes: logoBytes,
     country: widget.workspace.country,
     placement: _placement,
     opacity: _opacity,
     isVirtuallyStaged: widget.asset.isStaged,
+    includeBranding: _includeBranding,
   );
 
-  Future<void> _export() async {
-    if (_saving) return;
+  Future<void> _export({required bool share}) async {
+    if (_busy) return;
     setState(() {
-      _saving = true;
+      _activeAction = share ? 'share' : 'save';
       _error = null;
     });
     try {
       final photoBytes = await widget.loadBytes();
       Uint8List? logoBytes;
-      if (widget.loadLogoBytes != null) {
+      if (_includeBranding && widget.loadLogoBytes != null) {
         try {
           logoBytes = await widget.loadLogoBytes!();
         } catch (_) {
           logoBytes = null;
         }
       }
-      final options = WatermarkOptions(
-        agentName: widget.agentName,
-        branding: widget.workspace.branding,
-        logoBytes: logoBytes,
-        country: widget.workspace.country,
-        placement: _placement,
-        opacity: _opacity,
-        isVirtuallyStaged: widget.asset.isStaged,
-      );
-      if (widget.watermarkComposer != null) {
-        final composed = await widget.watermarkComposer!(photoBytes, options);
-        final name =
-            'Kivilo-Marketing-${DateTime.now().microsecondsSinceEpoch}';
-        if (widget.photoSaver != null) {
-          await widget.photoSaver!(composed, name: name);
+      final options = _buildOptions(logoBytes: logoBytes);
+      if (share) {
+        final shareText = widget.asset.roomLabel;
+        if (widget.watermarkComposer != null) {
+          final composed = await widget.watermarkComposer!(photoBytes, options);
+          final name =
+              'Kivilo-Marketing-${DateTime.now().microsecondsSinceEpoch}';
+          if (widget.photoSharer != null) {
+            await widget.photoSharer!(composed, name: name, text: shareText);
+          } else {
+            await WatermarkExporter.shareBytes(
+              composed,
+              name: name,
+              text: shareText,
+            );
+          }
         } else {
-          await Gal.putImageBytes(composed, name: name);
+          await WatermarkExporter.composeAndShare(
+            photoBytes: photoBytes,
+            options: options,
+            text: shareText,
+            sharer: widget.photoSharer,
+          );
         }
+        if (!mounted) return;
+        Navigator.pop(context);
       } else {
-        await WatermarkExporter.exportAndSave(
+        await _savePhotoBytes(
           photoBytes: photoBytes,
           options: options,
+          composer: widget.watermarkComposer,
           saver: widget.photoSaver,
         );
+        if (!mounted) return;
+        Navigator.pop(context);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(t.marketingExportSaved)));
       }
-      if (!mounted) return;
-      Navigator.pop(context);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(t.marketingExportSaved)));
     } on GalException catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = switch (error.type) {
-            GalExceptionType.permissionDenied => t.photoCopyPermission,
-            GalExceptionType.notEnoughSpace => t.photoCopyStorage,
-            _ => t.photoCopyFailed,
-          };
-        });
-      }
+      if (mounted) setState(() => _error = _galErrorMessage(error));
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _activeAction = null);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final lines = _options.lines;
+    final lines = _buildOptions().lines;
+    MarketingAsset? fallbackSource;
+    final sourceId = widget.asset.sourceAssetId;
+    if (sourceId != null) {
+      for (final item in widget.workspace.assets) {
+        if (item.id == sourceId) {
+          fallbackSource = item;
+          break;
+        }
+      }
+    }
+    final previewRatio = aspectRatioForAsset(
+      widget.asset,
+      fallback: fallbackSource,
+    );
+    final previewMaxHeight = math.min(
+      280.0,
+      MediaQuery.sizeOf(context).height * 0.34,
+    );
     return KiviloDrawer(
       title: Text(t.marketingExportTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image(image: widget.imageProvider, fit: BoxFit.cover),
-                  if (widget.asset.isStaged)
-                    const Positioned(
-                      top: 10,
-                      left: 10,
-                      child: _DarkPill(label: 'Virtually staged'),
-                    ),
-                  if (lines.isNotEmpty)
-                    _WatermarkPreviewOverlay(
-                      lines: lines,
-                      placement: _placement,
-                      opacity: _opacity,
-                    ),
-                ],
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: previewMaxHeight),
+            child: Center(
+              heightFactor: 1,
+              child: AspectRatio(
+                aspectRatio: previewRatio,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const ColoredBox(color: Color(0xFF1A1F2B)),
+                      Image(image: widget.imageProvider, fit: BoxFit.contain),
+                      if (widget.asset.isStaged)
+                        const Positioned(
+                          top: 10,
+                          left: 10,
+                          child: _DarkPill(label: 'Virtually staged'),
+                        ),
+                      if (_includeBranding && lines.isNotEmpty)
+                        _WatermarkPreviewOverlay(
+                          lines: lines,
+                          placement: _placement,
+                          opacity: _opacity,
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -1079,50 +1321,79 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
               child: Text(t.marketingStagedDisclosure),
             ),
           ],
-          const SizedBox(height: 14),
-          Text(
-            t.marketingWatermarkPlacement,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: 8),
-          KiviloSegmentedControl<WatermarkPlacement>(
-            value: _placement,
-            options: [
-              KiviloSegmentOption(
-                value: WatermarkPlacement.bottomRight,
-                label: t.marketingWatermarkBottomRight,
-              ),
-              KiviloSegmentOption(
-                value: WatermarkPlacement.bottomLeft,
-                label: t.marketingWatermarkBottomLeft,
-              ),
-              KiviloSegmentOption(
-                value: WatermarkPlacement.diagonal,
-                label: t.marketingWatermarkDiagonal,
-              ),
-            ],
-            onChanged: (next) {
-              if (next != null) setState(() => _placement = next);
-            },
-          ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Text(
-                t.marketingWatermarkOpacity,
-                style: Theme.of(context).textTheme.titleSmall,
+          InkWell(
+            onTap: _busy
+                ? null
+                : () => setState(() => _includeBranding = !_includeBranding),
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Include agency watermark',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                  Switch.adaptive(
+                    value: _includeBranding,
+                    activeTrackColor: KiviloColors.pink,
+                    onChanged: _busy
+                        ? null
+                        : (value) => setState(() => _includeBranding = value),
+                  ),
+                ],
               ),
-              const Spacer(),
-              Text('${(_opacity * 100).round()}%'),
-            ],
+            ),
           ),
-          Slider(
-            value: _opacity,
-            min: 0.35,
-            max: 1.0,
-            activeColor: KiviloColors.pink,
-            onChanged: (value) => setState(() => _opacity = value),
-          ),
+          if (_includeBranding) ...[
+            const SizedBox(height: 10),
+            Text(
+              t.marketingWatermarkPlacement,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            KiviloSegmentedControl<WatermarkPlacement>(
+              value: _placement,
+              options: [
+                KiviloSegmentOption(
+                  value: WatermarkPlacement.bottomRight,
+                  label: t.marketingWatermarkBottomRight,
+                ),
+                KiviloSegmentOption(
+                  value: WatermarkPlacement.bottomLeft,
+                  label: t.marketingWatermarkBottomLeft,
+                ),
+                KiviloSegmentOption(
+                  value: WatermarkPlacement.diagonal,
+                  label: t.marketingWatermarkDiagonal,
+                ),
+              ],
+              onChanged: (next) {
+                if (next != null) setState(() => _placement = next);
+              },
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(
+                  t.marketingWatermarkOpacity,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const Spacer(),
+                Text('${(_opacity * 100).round()}%'),
+              ],
+            ),
+            Slider(
+              value: _opacity,
+              min: 0.35,
+              max: 1.0,
+              activeColor: KiviloColors.pink,
+              onChanged: (value) => setState(() => _opacity = value),
+            ),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 8),
             KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
@@ -1131,18 +1402,25 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
       ),
       actions: [
         TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context),
-          child: Text(t.cancel),
+          onPressed: _busy ? null : () => Navigator.pop(context),
+          child: Text(t.cancel, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : () => _export(share: false),
+          icon: const Icon(Icons.save_alt, size: 18),
+          label: Text(
+            _activeAction == 'save' ? t.saving : 'Save',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         FilledButton.icon(
-          onPressed: _saving ? null : _export,
+          onPressed: _busy ? null : () => _export(share: true),
           icon: const Icon(Icons.share_outlined, size: 18),
           label: Text(
-            _saving
-                ? t.saving
-                : Platform.isIOS
-                ? t.saveCopyPhotos
-                : t.saveCopyGallery,
+            _activeAction == 'share' ? 'Sharing...' : 'Share',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],

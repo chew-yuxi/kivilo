@@ -155,3 +155,24 @@ class MarketingWorkspace {
         branding: AgentBranding.fromResponse(json),
       );
 }
+
+/// Returns a clamped display aspect ratio (`[0.62, 1.8]`) from [asset]'s pixel
+/// dimensions, falling back to [fallback] and finally `4 / 3`.
+double aspectRatioForAsset(
+  MarketingAsset asset, {
+  MarketingAsset? fallback,
+}) {
+  final w = asset.width;
+  final h = asset.height;
+  if (w != null && h != null && w > 0 && h > 0) {
+    return (w / h).clamp(0.62, 1.8).toDouble();
+  }
+  if (fallback != null) {
+    final fw = fallback.width;
+    final fh = fallback.height;
+    if (fw != null && fh != null && fw > 0 && fh > 0) {
+      return (fw / fh).clamp(0.62, 1.8).toDouble();
+    }
+  }
+  return 4 / 3;
+}

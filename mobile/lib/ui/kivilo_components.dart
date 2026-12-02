@@ -244,14 +244,51 @@ class KiviloDrawer extends StatelessWidget {
           Flexible(child: SingleChildScrollView(child: content)),
           if (actions.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Row(
-              children: [
-                for (var index = 0; index < actions.length; index++) ...[
-                  if (index > 0) const SizedBox(width: 10),
-                  Expanded(child: actions[index]),
+            if (actions.length <= 2)
+              Row(
+                children: [
+                  for (var index = 0; index < actions.length; index++) ...[
+                    if (index > 0) const SizedBox(width: 10),
+                    Expanded(child: actions[index]),
+                  ],
                 ],
-              ],
-            ),
+              )
+            else
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth >= 420) {
+                    return Row(
+                      children: [
+                        for (var index = 0; index < actions.length; index++) ...[
+                          if (index > 0) const SizedBox(width: 10),
+                          Expanded(child: actions[index]),
+                        ],
+                      ],
+                    );
+                  }
+                  final trailing = actions.sublist(1);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < trailing.length; i += 2) ...[
+                        if (i > 0) const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(child: trailing[i]),
+                            if (i + 1 < trailing.length) ...[
+                              const SizedBox(width: 10),
+                              Expanded(child: trailing[i + 1]),
+                            ],
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      actions.first,
+                    ],
+                  );
+                },
+              ),
           ],
         ],
       ),

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -5,6 +6,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 import 'package:image/image.dart' as img;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../models/maintenance.dart';
 
@@ -19,6 +22,7 @@ class WatermarkOptions {
     this.placement = WatermarkPlacement.bottomRight,
     this.opacity = 0.85,
     this.isVirtuallyStaged = false,
+    this.includeBranding = true,
   });
 
   final String? agentName;
@@ -32,7 +36,12 @@ class WatermarkOptions {
   /// "Virtually staged" pill badge on exported staged photos.
   final bool isVirtuallyStaged;
 
+  /// When false, omits agency branding lines and logo while retaining the
+  /// mandatory "Virtually staged" pill when [isVirtuallyStaged] is true.
+  final bool includeBranding;
+
   List<String> get lines {
+    if (!includeBranding) return const [];
     final regLabel = country == 'MY' ? 'REN' : 'CEA';
     final reg = branding?.ceaRegistration?.trim();
     final name = agentName?.trim();
@@ -59,6 +68,12 @@ typedef PhotoLibrarySaver = Future<void> Function(
   required String name,
 });
 
+typedef PhotoSharer = Future<void> Function(
+  Uint8List bytes, {
+  required String name,
+  String? text,
+});
+
 /// Pure Dart watermark compositor using `dart:ui` Canvas and `package:image`.
 /// Zero new native plugins; saves directly via the existing `gal` plugin.
 class WatermarkExporter {
@@ -78,9 +93,14 @@ class WatermarkExporter {
     Uint8List photoBytes,
     WatermarkOptions options,
   ) async {
+    if (!options.includeBranding && !options.isVirtuallyStaged) {
+      return photoBytes;
+    }
     final baseImage = await _decodeUiImage(photoBytes);
     ui.Image? logoImage;
-    if (options.logoBytes != null && options.logoBytes!.isNotEmpty) {
+    if (options.includeBranding &&
+        options.logoBytes != null &&
+        options.logoBytes!.isNotEmpty) {
       try {
         logoImage = await _decodeUiImage(options.logoBytes!);
       } catch (_) {
@@ -113,7 +133,7 @@ class WatermarkExporter {
           ? stagedPillHeight + 10.0
           : 0.0;
 
-      if (lines.isNotEmpty || logoImage != null) {
+      if (options.includeBranding && (lines.isNotEmpty || logoImage != null)) {
         if (options.placement == WatermarkPlacement.diagonal) {
           _drawDiagonalWatermark(
             canvas,
@@ -366,6 +386,43 @@ class WatermarkExporter {
       await saver(composited, name: name);
     } else {
       await Gal.putImageBytes(composited, name: name);
+    }
+    return composited;
+  }
+
+  static Future<void> shareBytes(
+    Uint8List bytes, {
+    required String name,
+    String? text,
+  }) async {
+    final dir = await getTemporaryDirectory();
+    final safeName = name.endsWith('.jpg') || name.endsWith('.jpeg')
+        ? name
+        : '$name.jpg';
+    final file = File('${dir.path}/$safeName');
+    await file.writeAsBytes(bytes, flush: true);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'image/jpeg')],
+        text: text,
+      ),
+    );
+  }
+
+  static Future<Uint8List> composeAndShare({
+    required Uint8List photoBytes,
+    required WatermarkOptions options,
+    String? filePrefix,
+    String? text,
+    PhotoSharer? sharer,
+  }) async {
+    final composited = await compose(photoBytes, options);
+    final name =
+        '${filePrefix ?? 'Kivilo-Marketing'}-${DateTime.now().microsecondsSinceEpoch}';
+    if (sharer != null) {
+      await sharer(composited, name: name, text: text);
+    } else {
+      await shareBytes(composited, name: name, text: text);
     }
     return composited;
   }
