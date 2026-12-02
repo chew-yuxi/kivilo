@@ -17,6 +17,7 @@ import '../models/property_settings.dart';
 import '../models/handover.dart';
 import '../models/home_tasks.dart';
 import '../models/inspection.dart';
+import '../models/listing.dart';
 import '../models/maintenance.dart';
 import '../models/marketing_asset.dart';
 import '../models/report.dart';
@@ -1938,6 +1939,84 @@ class Api {
 
   Future<void> requestDeletion() => _call(() async {
     await _dio.post('/api/v1/account/deletion-request');
+  });
+
+  /// Creates a standalone pre-lease property so an agent can market and stage it
+  /// before any tenancy or check-in exists.
+  Future<Map<String, dynamic>> createProperty({
+    required String line1,
+    required String postalCode,
+    required String propertyType,
+    String? unit,
+    String? country,
+    String? agencyId,
+    int? bedrooms,
+    int? bathrooms,
+    int? areaSqft,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties',
+      data: {
+        'line1': line1,
+        'unit': ?unit,
+        'postalCode': postalCode,
+        'propertyType': propertyType,
+        'country': ?country,
+        'agencyId': ?agencyId,
+        'bedrooms': ?bedrooms,
+        'bathrooms': ?bathrooms,
+        'areaSqft': ?areaSqft,
+      },
+    );
+    return response.data!;
+  });
+
+  /// Top-level Marketing Studio index: all marketable properties and monthly staging credits.
+  Future<StudioOverview> studioOverview({
+    String? agencyId,
+    bool personal = false,
+  }) async {
+    final query = <String, String>{
+      'agencyId': ?agencyId,
+      if (personal) 'personal': 'true',
+    };
+    final path = Uri(
+      path: '/api/v1/studio',
+      queryParameters: query.isEmpty ? null : query,
+    ).toString();
+    final key = 'studio:${agencyId ?? (personal ? 'personal' : 'all')}';
+    final data = await _read(path, key) as Map<String, dynamic>;
+    return StudioOverview.fromJson(data);
+  }
+
+  Future<PropertyListingWorkspace> propertyListing(String propertyId) async {
+    final data = await _read(
+      '/api/v1/properties/$propertyId/listing',
+      'listing:$propertyId',
+    ) as Map<String, dynamic>;
+    return PropertyListingWorkspace.fromJson(data);
+  }
+
+  Future<PropertyListingWorkspace> savePropertyListing(
+    String propertyId,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/listing',
+      data: body,
+    );
+    return PropertyListingWorkspace.fromJson(response.data!);
+  });
+
+  /// Recalls an unsigned check-in or check-out, or reopens a 0-signature finished check-out.
+  Future<void> recallOrReopenInspection(
+    String inspectionId, {
+    required int round,
+  }) => _call(() async {
+    await _dio.post(
+      '/api/v1/inspections/$inspectionId/recall',
+      data: {'round': round},
+    );
   });
 }
 

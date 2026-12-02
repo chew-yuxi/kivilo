@@ -159,7 +159,12 @@ void main() {
       expect(find.text('1 in progress'), findsOneWidget);
       expect(api.homeReads, 1);
 
-      await tester.tap(find.text('Properties').last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('Properties'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         find.text('Property 1 at a long Cairnhill Rise address'),
@@ -167,7 +172,12 @@ void main() {
       );
       expect(api.propertyReads, 1);
 
-      await tester.tap(find.text('Home').last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('Home'),
+        ),
+      );
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(
@@ -176,7 +186,12 @@ void main() {
       );
       expect(api.homeReads, 1);
 
-      await tester.tap(find.text('Properties').last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('Properties'),
+        ),
+      );
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(
@@ -234,7 +249,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BottomNavigationBar), findsNothing);
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.destinations, hasLength(3));
+      expect(rail.destinations, hasLength(4));
       expect(rail.selectedIndex, 1);
       expect(tester.state(find.byType(PropertiesScreen)), same(original));
       expect(scrollable.position.pixels, scrollOffset);

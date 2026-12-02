@@ -63,6 +63,8 @@ class InspectionDetail {
     this.isAsIs = false,
     this.asIsFromInspectionId,
     this.signingRound,
+    this.canRecall = false,
+    this.canReopenUnsignedCheckOut = false,
     this.signingClosedByAgent = false,
     required this.property,
     required this.landlord,
@@ -112,6 +114,8 @@ class InspectionDetail {
   final bool isAsIs;
   final String? asIsFromInspectionId;
   final int? signingRound;
+  final bool canRecall;
+  final bool canReopenUnsignedCheckOut;
   final bool signingClosedByAgent;
   final String property;
   final String landlord;
@@ -165,6 +169,8 @@ class InspectionDetail {
         isAsIs: json['isAsIs'] == true,
         asIsFromInspectionId: json['asIsFromInspectionId'] as String?,
         signingRound: json['signingRound'] as int?,
+        canRecall: json['canRecall'] == true,
+        canReopenUnsignedCheckOut: json['canReopenUnsignedCheckOut'] == true,
         signingClosedByAgent: json['signingClosedByAgent'] == true,
         property: json['property'] as String,
         landlord: json['landlord'] as String,
