@@ -43,4 +43,19 @@ describe('API error mapping', () => {
       stakeholderId: 'synthetic-agent',
     })
   })
+
+  it('includes curated human-readable messages on conflict and state refusals', async () => {
+    const route = authed(async () => {
+      throw new Error('Save your agency name before sending this report.')
+    })
+    const response = await route(new Request('https://kivilo.example/api/v1/synthetic'), {
+      params: Promise.resolve({}),
+    })
+
+    expect(response.status).toBe(409)
+    expect(await response.json()).toEqual({
+      error: 'invalid_state',
+      message: 'Save your agency name before sending this report.',
+    })
+  })
 })

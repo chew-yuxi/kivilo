@@ -76,4 +76,68 @@ void main() {
       'Something went wrong. Please try again.',
     );
   });
+
+  test('every curated server message is shown instead of generic Error 4xx', () {
+    Response<dynamic> resp(int status, Map<String, dynamic> body) => Response(
+      requestOptions: RequestOptions(path: '/api/v1/x'),
+      statusCode: status,
+      data: body,
+    );
+    DioException err(int status, Map<String, dynamic> body) => DioException(
+      requestOptions: RequestOptions(path: '/api/v1/x'),
+      response: resp(status, body),
+    );
+
+    expect(
+      plainError(
+        err(403, {
+          'error': 'staging_limit_reached',
+          'message': 'You have used your free staging credit.',
+        }),
+      ),
+      'You have used your free staging credit.',
+    );
+    expect(
+      plainError(
+        err(400, {
+          'error': 'invalid_request',
+          'message': 'The landlord and tenant need different email addresses',
+        }),
+      ),
+      'The landlord and tenant need different email addresses',
+    );
+    expect(
+      plainError(
+        err(409, {
+          'error': 'signing_changed',
+          'message': 'Someone has already signed this report.',
+        }),
+      ),
+      'Someone has already signed this report.',
+    );
+    expect(
+      plainError(
+        err(429, {
+          'error': 'rate_limited',
+          'message': 'Too many address lookups. Wait a minute.',
+        }),
+      ),
+      'Too many address lookups. Wait a minute.',
+    );
+    // Future unknown server code carrying a message still displays its message verbatim.
+    expect(
+      plainError(
+        err(409, {
+          'error': 'future_domain_error',
+          'message': 'A clear future server explanation.',
+        }),
+      ),
+      'A clear future server explanation.',
+    );
+    // Unknown server code without a message includes the error code for fast diagnosis.
+    expect(
+      plainError(err(409, {'error': 'mystery_code'})),
+      contains('[mystery_code]'),
+    );
+  });
 }

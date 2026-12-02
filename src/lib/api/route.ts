@@ -103,25 +103,25 @@ export function authed<P>(
         return Response.json({ error: 'evidence_missing' }, { status: 409 })
       }
       if (/Finding photos are still uploading|finding photo draft is closed/i.test(message)) {
-        return Response.json({ error: 'finding_photos_pending' }, { status: 409 })
+        return Response.json({ error: 'finding_photos_pending', message }, { status: 409 })
       }
       if (/Restore the room first/.test(message)) {
         return Response.json({ error: 'restore_room_first', message }, { status: 409 })
       }
       if (/^Finding save conflict/.test(message)) {
-        return Response.json({ error: 'finding_save_conflict' }, { status: 409 })
+        return Response.json({ error: 'finding_save_conflict', message }, { status: 409 })
       }
       if (/rooms? still need review|Add and review at least one room|Review every room with new captures|Finish capturing this room|Add at least one item/i.test(message)) {
-        return Response.json({ error: 'review_incomplete' }, { status: 409 })
+        return Response.json({ error: 'review_incomplete', message }, { status: 409 })
       }
       if (/^The tenancy now has|^Review liability and enter|^Walkthrough save conflict|^Walkthrough photos are still/.test(message)) {
         return Response.json({ error: 'review_required', message }, { status: 409 })
       }
       if (/Review every finding before publishing/i.test(message)) {
-        return Response.json({ error: 'assessment_review_incomplete' }, { status: 409 })
+        return Response.json({ error: 'assessment_review_incomplete', message }, { status: 409 })
       }
       if (/A revised statement has been published|already been answered/i.test(message)) {
-        return Response.json({ error: 'statement_changed' }, { status: 409 })
+        return Response.json({ error: 'statement_changed', message }, { status: 409 })
       }
       if (/^Enter the tenancy deposit/.test(message)) {
         return Response.json({ error: 'deposit_required', message }, { status: 409 })
@@ -133,25 +133,25 @@ export function authed<P>(
         return Response.json({ error: 'no_damage_unconfirmed' }, { status: 409 })
       }
       if (/Capture client id already registered|Capture is already registered with different media|Capture was deleted/i.test(message)) {
-        return Response.json({ error: 'capture_conflict' }, { status: 409 })
+        return Response.json({ error: 'capture_conflict', message }, { status: 409 })
       }
       if (/Maintenance .* conflict|already verified/i.test(message)) {
-        return Response.json({ error: 'maintenance_conflict' }, { status: 409 })
+        return Response.json({ error: 'maintenance_conflict', message }, { status: 409 })
       }
       if (/Renewal dates must follow|Invalid maintenance status transition|Closing without action requires a reason|Only a completed visit can be verified|After evidence requires a completed visit|Only a human-reviewed inspection item can be linked/i.test(message)) {
-        return Response.json({ error: 'invalid_state' }, { status: 409 })
+        return Response.json({ error: 'invalid_state', message }, { status: 409 })
       }
       if (/Only a completed report can be updated|Only a resolved repair|Give the update a title|Add at least one change|Each item can change only once|no longer in the report/i.test(message)) {
-        return Response.json({ error: 'invalid_state' }, { status: 409 })
+        return Response.json({ error: 'invalid_state', message }, { status: 409 })
       }
       if (error instanceof MoveInDefectStaleTargetError) {
         return Response.json({ error: 'move_in_defect_stale_target' }, { status: 409 })
       }
       if (/move-in (?:defect window|notice|notices|defect)|repair was not recorded as a move-in/i.test(message)) {
-        return Response.json({ error: 'invalid_state' }, { status: 409 })
+        return Response.json({ error: 'invalid_state', message }, { status: 409 })
       }
       if (/not awaiting signature|already countersigned|already signed|no email on file|Only a completed check-in|Only a countersigned report|Findings require a reviewed|Share link changed|Save your agency name/i.test(message)) {
-        return Response.json({ error: 'invalid_state' }, { status: 409 })
+        return Response.json({ error: 'invalid_state', message }, { status: 409 })
       }
       console.error('API route failed:', error)
       // Caught here, so Next never sees it and onRequestError never fires. Recorded after

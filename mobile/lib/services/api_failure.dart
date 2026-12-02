@@ -35,91 +35,99 @@ class ApiFailure implements Exception {
 
   factory ApiFailure.fromDio(DioException error) {
     final status = error.response?.statusCode;
-    final code = error.response?.data is Map
-        ? (error.response!.data as Map)['error']
+    final data = error.response?.data;
+    final code = data is Map ? data['error'] : null;
+    final rawMessage = data is Map ? data['message'] : null;
+    final serverMessage = rawMessage is String && rawMessage.trim().isNotEmpty
+        ? rawMessage.trim()
         : null;
     final message = switch (code) {
       'unauthorized' => t.errorSignedOut,
       'not_found' => t.errorNotFound,
-      'report_frozen' =>
-        t.errorReportFrozen,
-      'invalid_request' => t.errorInvalidRequest,
-      'review_incomplete' =>
-        t.errorReviewIncomplete,
+      'report_frozen' => t.errorReportFrozen,
+      'invalid_request' => serverMessage ?? t.errorInvalidRequest,
+      'review_incomplete' => serverMessage ?? t.errorReviewIncomplete,
       'assessment_review_incomplete' =>
-        t.errorAssessmentReviewIncomplete,
-      'deposit_required' => 'Enter the deposit, or 0 if none was paid, before publishing.',
-      'deposit_changed' => 'Refresh and review the deposit before publishing.',
-      'no_damage_unconfirmed' =>
-        t.errorNoDamageUnconfirmed,
-      // Due diligence explains itself: show the server's message when there is one.
-      'invalid_input' || 'invalid_state' || 'review_required'
-          when error.response?.data is Map &&
-              (error.response!.data as Map)['message'] is String =>
-        (error.response!.data as Map)['message'] as String,
-      'invalid_state' => t.errorInvalidState,
-      'capture_conflict' =>
-        t.errorCaptureConflict,
-      'capture_missing' =>
-        t.errorCaptureMissing,
-      'evidence_missing' =>
-        t.errorEvidenceMissing,
+        serverMessage ?? t.errorAssessmentReviewIncomplete,
+      'deposit_required' =>
+        serverMessage ??
+            'Enter the deposit, or 0 if none was paid, before publishing.',
+      'deposit_changed' =>
+        serverMessage ??
+            'Refresh and review the deposit before publishing.',
+      'no_damage_unconfirmed' => t.errorNoDamageUnconfirmed,
+      'invalid_input' || 'review_required' =>
+        serverMessage ?? t.errorInvalidRequest,
+      'invalid_state' => serverMessage ?? t.errorInvalidState,
+      'signing_changed' =>
+        serverMessage ??
+            'This signing request has changed. Refresh and check the latest status.',
+      'statement_changed' =>
+        serverMessage ??
+            'This deposit statement has been updated. Refresh to view the latest version.',
+      'rate_limited' =>
+        serverMessage ?? 'Too many requests right now. Wait a moment and try again.',
+      'capture_conflict' => serverMessage ?? t.errorCaptureConflict,
+      'capture_missing' => t.errorCaptureMissing,
+      'evidence_missing' => t.errorEvidenceMissing,
+      'finding_photos_pending' =>
+        serverMessage ??
+            'Finding photos are still uploading. Wait a moment and try again.',
       'document_missing' =>
-        'The document upload did not finish. Your photo is still on this phone. Retry the upload.',
+        serverMessage ??
+            'The document upload did not finish. Your photo is still on this phone. Retry the upload.',
       'document_conflict' =>
-        error.response?.data is Map &&
-                (error.response!.data as Map)['message'] is String
-            ? (error.response!.data as Map)['message'] as String
-            : 'This document changed. Refresh and check the latest file.',
+        serverMessage ??
+            'This document changed. Refresh and check the latest file.',
       'invalid_document' =>
-        'Choose a PDF, JPEG, PNG or WebP file smaller than 10 MB.',
+        serverMessage ??
+            'Choose a PDF, JPEG, PNG or WebP file smaller than 10 MB.',
+      'invalid_floor_plan' =>
+        serverMessage ??
+            'Choose a valid PDF, JPEG, PNG or WebP floor plan.',
+      'floor_plan_missing' || 'floor_plan_conflict' =>
+        serverMessage ??
+            'This floor plan changed or could not be saved. Refresh and try again.',
       'staging_limit_reached' ||
           'staging_unavailable' ||
           'staging_rate_limited' ||
           'staging_failed' ||
           'invalid_marketing_media' ||
-          'marketing_media_missing'
-          when error.response?.data is Map &&
-              (error.response!.data as Map)['message'] is String =>
-        (error.response!.data as Map)['message'] as String,
+          'marketing_media_missing' =>
+        serverMessage ?? 'Virtual staging could not run right now. Please try again.',
       // Says what happened and nothing about buying: store rules forbid pointing an
       // app user at a purchase made outside the store.
-      'plan_limit' =>
-        t.errorPlanLimit,
+      'plan_limit' => t.errorPlanLimit,
       // Like plan_limit: what happened, and nothing about buying.
       'check_limit' =>
         'The Free plan includes 3 client checks per agent, and all 3 are used.',
-      'maintenance_conflict' =>
-        t.errorMaintenanceConflict,
-      'move_in_defect_stale_target' =>
-        t.errorMoveInDefectStale,
+      'maintenance_conflict' => serverMessage ?? t.errorMaintenanceConflict,
+      'move_in_defect_stale_target' => t.errorMoveInDefectStale,
       'agency_conflict' =>
-        switch ((error.response!.data as Map)['message'] ) {
-        final String
-            message => _agencyMessages[message] ?? message,
-        _ => t.errorAgencyConflict,
-      },
-'billing_conflict' || 'billing_unavailable' || 'invalid_purchase' =>
-        error.response?.data is Map &&
-                (error.response!.data as Map)['message'] is String
-            ? (error.response!.data as Map)['message'] as String
-            : 'Your subscription could not be updated. Restore purchases and try again.',
+        serverMessage != null
+            ? (_agencyMessages[serverMessage] ?? serverMessage)
+            : t.errorAgencyConflict,
+      'billing_conflict' || 'billing_unavailable' || 'invalid_purchase' =>
+        serverMessage ??
+            'Your subscription could not be updated. Restore purchases and try again.',
       'purchase_not_found' =>
         'This purchase belongs to another Kivilo account. Sign in to the account that bought it to restore access.',
-      'property_history' =>
-        t.errorPropertyHistory,
-      'property_restore_expired' =>
-        t.errorPropertyRestoreExpired,
+      'property_history' => t.errorPropertyHistory,
+      'property_restore_expired' => t.errorPropertyRestoreExpired,
       'property_trashed' =>
-        'This property was deleted. Restore it from Properties → Recently deleted before continuing.',
+        serverMessage ??
+            'This property was deleted. Restore it from Properties -> Recently deleted before continuing.',
       'restore_room_first' =>
-        'Its room was deleted too. Restore the room first, then this.',
-      'finding_save_conflict' =>
-        t.errorFindingSaveConflict,
+        serverMessage ??
+            'Its room was deleted too. Restore the room first, then this.',
+      'finding_save_conflict' => serverMessage ?? t.errorFindingSaveConflict,
       _ =>
-        status == null
-            ? noConnection.message
-            : t.errorServer(status),
+        serverMessage ??
+            (status == null
+                ? noConnection.message
+                : code is String && code.isNotEmpty
+                ? '${t.errorServer(status)} [$code]'
+                : t.errorServer(status)),
     };
     return ApiFailure(message, status);
   }
