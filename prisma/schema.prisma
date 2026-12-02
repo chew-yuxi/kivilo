@@ -85,6 +85,7 @@ model Stakeholder {
   appleBillingAccounts AppleBillingAccount[]
   cddCasesAsAgent  CddCase[] @relation("CddCaseAgent")
   cddCasesAsClient CddCase[] @relation("CddCaseClient")
+  marketingAssets  MarketingAsset[] @relation("MarketingAssetUploader")
 
   @@index([name])
   @@index([teamId])
@@ -369,6 +370,7 @@ model Property {
   events PropertyEvent[]
   bin BinItem[]
   cddCases CddCase[]
+  marketingAssets MarketingAsset[]
 
   @@index([postalCode])
 }
@@ -1901,4 +1903,50 @@ model SanctionsList {
 
   @@unique([source, checksum])
   @@index([source, fetchedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Marketing Studio (strictly separated from legal condition reports)
+// ---------------------------------------------------------------------------
+
+enum MarketingAssetVariant {
+  ORIGINAL
+  ENHANCED
+  STAGED
+}
+
+enum MarketingStagingStyle {
+  MODERN_CONDO
+  JAPANDI
+  LUXURY_GCB
+  MINIMALIST
+  DECLUTTER_ONLY
+}
+
+/// Listing and marketing photography for a property. Strictly separated from
+/// legal Condition Reports, report fingerprints, and PDFs.
+model MarketingAsset {
+  id            String                 @id @default(cuid())
+  propertyId    String
+  uploadedById  String?
+  roomLabel     String
+  variant       MarketingAssetVariant  @default(ORIGINAL)
+  stagingStyle  MarketingStagingStyle?
+  sourceAssetId String?
+  storagePath   String                 @unique
+  posterPath    String?                @unique
+  mimeType      String
+  width         Int?
+  height        Int?
+  sortOrder     Int                    @default(0)
+  createdAt     DateTime               @default(now())
+
+  property      Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  uploadedBy    Stakeholder?     @relation("MarketingAssetUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  sourceAsset   MarketingAsset?  @relation("MarketingAssetDerived", fields: [sourceAssetId], references: [id], onDelete: SetNull)
+  derivedAssets MarketingAsset[] @relation("MarketingAssetDerived")
+
+  @@index([propertyId, sortOrder, createdAt])
+  @@index([sourceAssetId])
+  @@index([uploadedById, createdAt])
 }

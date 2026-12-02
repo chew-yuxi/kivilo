@@ -18,6 +18,7 @@ import '../models/handover.dart';
 import '../models/home_tasks.dart';
 import '../models/inspection.dart';
 import '../models/maintenance.dart';
+import '../models/marketing_asset.dart';
 import '../models/report.dart';
 import '../models/renewal.dart';
 import '../models/tenancy_access.dart';
@@ -349,6 +350,94 @@ class Api {
     );
     return PropertyOverview.fromJson(data as Map<String, dynamic>);
   }
+
+  Future<MarketingWorkspace> marketingAssets(String propertyId) async {
+    final data = await _read(
+      '/api/v1/properties/$propertyId/marketing',
+      'property-marketing:$propertyId',
+    );
+    return MarketingWorkspace.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<MarketingUploadTarget> requestMarketingUpload(
+    String propertyId, {
+    required String mimeType,
+    String? roomLabel,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/upload-url',
+      data: {'mimeType': mimeType, 'roomLabel': ?roomLabel},
+    );
+    return MarketingUploadTarget.fromJson(response.data!);
+  });
+
+  Future<void> uploadBytesToSignedUrl(
+    String signedUrl,
+    Uint8List bytes,
+    String mimeType,
+  ) => _call(() async {
+    await Dio().put<void>(
+      signedUrl,
+      data: Stream.fromIterable([bytes]),
+      options: Options(
+        headers: {
+          'content-type': mimeType,
+          'content-length': bytes.length,
+        },
+      ),
+    );
+  });
+
+  Future<MarketingAsset> registerMarketingAsset(
+    String propertyId, {
+    required String assetId,
+    required String storagePath,
+    required String mimeType,
+    required String roomLabel,
+    int? sortOrder,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing',
+      data: {
+        'assetId': assetId,
+        'storagePath': storagePath,
+        'mimeType': mimeType,
+        'roomLabel': roomLabel,
+        'sortOrder': ?sortOrder,
+      },
+    );
+    return MarketingAsset.fromJson(response.data!);
+  });
+
+  Future<MarketingAsset> enhanceMarketingAsset(
+    String propertyId,
+    String assetId,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/$assetId/enhance',
+      data: const <String, dynamic>{},
+    );
+    return MarketingAsset.fromJson(response.data!);
+  });
+
+  Future<MarketingAsset> stageMarketingAsset(
+    String propertyId,
+    String assetId, {
+    required String style,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/$assetId/stage',
+      data: {'style': style},
+    );
+    return MarketingAsset.fromJson(response.data!);
+  });
+
+  Future<void> deleteMarketingAsset(String propertyId, String assetId) =>
+      _call(() async {
+        await _dio.delete<void>(
+          '/api/v1/properties/$propertyId/marketing/$assetId',
+        );
+      });
 
   Future<List<RenewalReminder>> renewals() async {
     final data = await _read('/api/v1/renewals', 'renewals');

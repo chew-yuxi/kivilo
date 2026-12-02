@@ -76,6 +76,9 @@ export async function purgeStorageEntry(purge: StoragePurge) {
         where: { storagePath: purge.path }, select: { id: true },
       }) ?? await db.propertyFloorPlan.findFirst({
         where: { OR: [{ storagePath: purge.path }, { posterPath: purge.path }] }, select: { id: true },
+      }) ?? await db.marketingAsset.findFirst({
+        where: { OR: [{ storagePath: purge.path }, { posterPath: purge.path }] },
+        select: { id: true },
       }) ?? await db.assessmentVersion.findFirst({
         where: { snapshot: { path: ['findings'], array_contains: [{ photos: [{ storagePath: purge.path }] }] } },
         select: { id: true },

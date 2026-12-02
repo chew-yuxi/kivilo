@@ -10,6 +10,7 @@ import { AgencyActionError } from '@/lib/agency-errors'
 import { PropertyLifecycleError } from '@/lib/property-errors'
 import { SupportingDocumentError } from '@/lib/supporting-documents-errors'
 import { FloorPlanError } from '@/lib/floor-plan-errors'
+import { MarketingMediaError } from '@/lib/marketing-media-errors'
 import { CddInputError, CddStateError } from '@/lib/cdd/errors'
 
 /// Transport for the native client. These handlers are deliberately thin: they resolve
@@ -50,6 +51,15 @@ export function authed<P>(
       }
       if (error instanceof FloorPlanError) {
         return Response.json({ error: error.code, message: error.message }, { status: error.code === 'invalid_floor_plan' ? 400 : 409 })
+      }
+      if (error instanceof MarketingMediaError) {
+        const status =
+          error.code === 'invalid_marketing_media' ? 400
+          : error.code === 'staging_unavailable' ? 503
+          : error.code === 'staging_rate_limited' ? 429
+          : error.code === 'staging_failed' ? 502
+          : 409
+        return Response.json({ error: error.code, message: error.message }, { status })
       }
       if (error instanceof CddInputError) {
         return Response.json({ error: 'invalid_input', message: error.message }, { status: 400 })

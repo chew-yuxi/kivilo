@@ -992,6 +992,23 @@ exports.Prisma.SanctionsListScalarFieldEnum = {
   fetchedAt: 'fetchedAt'
 };
 
+exports.Prisma.MarketingAssetScalarFieldEnum = {
+  id: 'id',
+  propertyId: 'propertyId',
+  uploadedById: 'uploadedById',
+  roomLabel: 'roomLabel',
+  variant: 'variant',
+  stagingStyle: 'stagingStyle',
+  sourceAssetId: 'sourceAssetId',
+  storagePath: 'storagePath',
+  posterPath: 'posterPath',
+  mimeType: 'mimeType',
+  width: 'width',
+  height: 'height',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1327,6 +1344,20 @@ exports.ScreeningDecision = exports.$Enums.ScreeningDecision = {
   CONFIRMED_MATCH: 'CONFIRMED_MATCH'
 };
 
+exports.MarketingAssetVariant = exports.$Enums.MarketingAssetVariant = {
+  ORIGINAL: 'ORIGINAL',
+  ENHANCED: 'ENHANCED',
+  STAGED: 'STAGED'
+};
+
+exports.MarketingStagingStyle = exports.$Enums.MarketingStagingStyle = {
+  MODERN_CONDO: 'MODERN_CONDO',
+  JAPANDI: 'JAPANDI',
+  LUXURY_GCB: 'LUXURY_GCB',
+  MINIMALIST: 'MINIMALIST',
+  DECLUTTER_ONLY: 'DECLUTTER_ONLY'
+};
+
 exports.Prisma.ModelName = {
   Stakeholder: 'Stakeholder',
   AccountAcquisition: 'AccountAcquisition',
@@ -1392,7 +1423,8 @@ exports.Prisma.ModelName = {
   ScreeningCandidate: 'ScreeningCandidate',
   CddRiskAssessment: 'CddRiskAssessment',
   CddEvent: 'CddEvent',
-  SanctionsList: 'SanctionsList'
+  SanctionsList: 'SanctionsList',
+  MarketingAsset: 'MarketingAsset'
 };
 
 /**
