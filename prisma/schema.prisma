@@ -86,6 +86,8 @@ model Stakeholder {
   cddCasesAsAgent  CddCase[] @relation("CddCaseAgent")
   cddCasesAsClient CddCase[] @relation("CddCaseClient")
   marketingAssets  MarketingAsset[] @relation("MarketingAssetUploader")
+  propertiesCreated Property[] @relation("PropertyCreator")
+  listingsCreated PropertyListing[] @relation("ListingCreator")
 
   @@index([name])
   @@index([teamId])
@@ -154,6 +156,7 @@ model Agency {
   subscription Subscription?
   reportInspections Inspection[] @relation("InspectionReportAgency")
   cddCases CddCase[]
+  properties Property[] @relation("AgencyProperties")
 }
 
 /// The shared identity on reports prepared in this operational team's workspace.
@@ -357,6 +360,13 @@ model Property {
   type       PropertyType
   /// Chosen when the property is made and never changed.
   country    Country      @default(SG)
+  /// Owner/creator for pre-lease properties before any tenancy exists.
+  createdById String?
+  /// Optional team workspace for pre-lease properties before any tenancy exists.
+  agencyId    String?
+  bedrooms    Int?
+  bathrooms   Int?
+  areaSqft    Int?
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
   archivedAt DateTime?
@@ -364,6 +374,8 @@ model Property {
   trashExpiresAt DateTime?
   trashedById String?
 
+  createdBy Stakeholder? @relation("PropertyCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  agency    Agency?      @relation("AgencyProperties", fields: [agencyId], references: [id], onDelete: SetNull)
   tenancies Tenancy[]
   assets PropertyAsset[]
   floorPlans PropertyFloorPlan[]
@@ -371,8 +383,11 @@ model Property {
   bin BinItem[]
   cddCases CddCase[]
   marketingAssets MarketingAsset[]
+  listing PropertyListing?
 
   @@index([postalCode])
+  @@index([createdById])
+  @@index([agencyId])
 }
 
 /// One append-only line of a property's history: who changed or deleted what, and when.
@@ -1075,6 +1090,8 @@ enum NotificationKind {
   RENEWAL_DUE
   /// An agent asks their client for CEA due-diligence particulars (plans/compliance-pack.md).
   CDD_REQUEST
+  /// A prospect submitted an enquiry on a published property listing.
+  LISTING_ENQUIRY
 }
 
 /// Optional private tenancy paperwork, separate from the signed condition report.
@@ -1949,4 +1966,70 @@ model MarketingAsset {
   @@index([propertyId, sortOrder, createdAt])
   @@index([sourceAssetId])
   @@index([uploadedById, createdAt])
+}
+
+/// Shareable, trackable public property listing for portal blast and analytics.
+/// Strictly separate from legal condition reports and tenancy agreements.
+model PropertyListing {
+  id               String    @id @default(cuid())
+  propertyId       String    @unique
+  slug             String    @unique
+  published        Boolean   @default(false)
+  listingType      String    @default("RENT")
+  title            String
+  askingPrice      Int?
+  bedrooms         Int?
+  bathrooms        Int?
+  areaSqft         Int?
+  furnishing       String?
+  availableFrom    DateTime? @db.Date
+  description      String?
+  whatsappNumber   String?
+  agentName        String?
+  agentCea         String?
+  agencyName       String?
+  featuredAssetIds String[]  @default([])
+  createdById      String?
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  property  Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdBy Stakeholder?     @relation("ListingCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  events    ListingEvent[]
+  enquiries ListingEnquiry[]
+
+  @@index([published, updatedAt])
+}
+
+/// Privacy-safe analytics event for a published PropertyListing (no raw IP stored).
+model ListingEvent {
+  id           String   @id @default(cuid())
+  listingId    String
+  kind         String
+  source       String   @default("direct")
+  visitorHash  String?
+  referrerHost String?
+  meta         Json?
+  createdAt    DateTime @default(now())
+
+  listing PropertyListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, createdAt])
+  @@index([listingId, source, kind])
+}
+
+/// Prospect enquiry submitted from a public PropertyListing page.
+model ListingEnquiry {
+  id        String   @id @default(cuid())
+  listingId String
+  source    String   @default("direct")
+  name      String
+  contact   String
+  message   String?
+  createdAt DateTime @default(now())
+
+  listing PropertyListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, createdAt])
 }

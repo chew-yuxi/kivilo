@@ -152,6 +152,33 @@ export function managedTenancies(stakeholderId: string): Prisma.TenancyWhereInpu
   ] }
 }
 
+/// Pre-lease properties that have no tenancy yet. Personal ones belong to their creator;
+/// team ones belong to their creator while still an active member, plus active team
+/// owners and managers.
+export function standalonePropertyScope(stakeholderId: string): Prisma.PropertyWhereInput {
+  return {
+    trashedAt: null,
+    tenancies: { none: {} },
+    OR: [
+      { agencyId: null, createdById: stakeholderId },
+      { agency: { members: { some: { stakeholderId, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } } } } },
+      { createdById: stakeholderId, agency: { members: { some: { stakeholderId, status: 'ACTIVE' } } } },
+    ],
+  }
+}
+
+/// Management scope for pre-lease properties (includes trash so restore/delete work).
+/// An agency's ordinary agent cannot delete/trash a team property; only owners/managers can.
+export function managedStandalonePropertyScope(stakeholderId: string): Prisma.PropertyWhereInput {
+  return {
+    tenancies: { none: {} },
+    OR: [
+      { agencyId: null, createdById: stakeholderId },
+      { agency: { members: { some: { stakeholderId, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } } } } },
+    ],
+  }
+}
+
 /// The responsible lead and an agency's managers may share and renew its records.
 export function leadTenancies(stakeholderId: string): Prisma.TenancyWhereInput {
   return { AND: [managedTenancies(stakeholderId), { property: { trashedAt: null } }] }

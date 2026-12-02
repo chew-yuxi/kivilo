@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { actsAsAgent, managedTenancies } from '@/lib/auth'
+import { actsAsAgent, managedTenancies, standalonePropertyScope } from '@/lib/auth'
+import { FREE_MONTHLY_STAGINGS, PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
+import { workspacePlan } from '@/lib/plan'
 import { propertyLabel } from '@/lib/format'
 import { getBranding } from '@/lib/branding'
 import { recordEvent } from '@/lib/property-history'
@@ -95,11 +97,19 @@ export type MarketingAssetView = {
   posterUrl: string | null
 }
 
+export type StagingUsageView = {
+  used: number
+  limit: number
+  remaining: number
+  plan: 'FREE' | 'PRO'
+}
+
 export type MarketingWorkspaceView = {
   propertyId: string
   propertyAddress: string
   country: string
   stagingEnabled: boolean
+  stagingUsage: StagingUsageView
   assets: MarketingAssetView[]
 }
 
@@ -115,16 +125,59 @@ export type StagingTransport = (
   input: StagingTransportInput,
 ) => Promise<{ bytes: Uint8Array; mimeType: string }>
 
-/// Agents working or managing any tenancy on a non-trashed property may access
-/// its marketing studio. Trashed properties deny all working access.
+/// Agents working or managing any tenancy on a non-trashed property, or owning a
+/// pre-lease property, may access its marketing studio. Trashed properties deny access.
 export function marketingPropertyScope(actorId: string): Prisma.PropertyWhereInput {
   return {
     trashedAt: null,
-    tenancies: {
-      some: {
-        OR: [actsAsAgent(actorId), managedTenancies(actorId)],
+    OR: [
+      {
+        tenancies: {
+          some: {
+            OR: [actsAsAgent(actorId), managedTenancies(actorId)],
+          },
+        },
       },
+      standalonePropertyScope(actorId),
+    ],
+  }
+}
+
+/// Start of the current calendar month in Singapore time (UTC+8).
+export function singaporeMonthStart(now = new Date()): Date {
+  const sgMs = now.getTime() + 8 * 3600_000
+  const sg = new Date(sgMs)
+  const startUtcMs = Date.UTC(sg.getUTCFullYear(), sg.getUTCMonth(), 1, 0, 0, 0, 0) - 8 * 3600_000
+  return new Date(startUtcMs)
+}
+
+export async function stagingUsageForActor(
+  actorId: string,
+  agencyId: string | null = null,
+  client: Prisma.TransactionClient = db,
+  now = new Date(),
+): Promise<StagingUsageView> {
+  const actor = await client.stakeholder.findUnique({
+    where: { id: actorId },
+    select: { id: true, teamId: true },
+  })
+  const planInfo = actor
+    ? await workspacePlan(actor, agencyId, client).catch(() => ({ plan: 'FREE' as const }))
+    : { plan: 'FREE' as const }
+  const plan = planInfo.plan
+  const limit = plan === 'PRO' ? PRO_MONTHLY_STAGINGS : FREE_MONTHLY_STAGINGS
+  const used = await client.marketingAsset.count({
+    where: {
+      uploadedById: actorId,
+      variant: 'STAGED',
+      createdAt: { gte: singaporeMonthStart(now) },
     },
+  })
+  return {
+    used,
+    limit,
+    remaining: Math.max(0, limit - used),
+    plan,
   }
 }
 
@@ -141,10 +194,19 @@ async function authorizeMarketingProperty(
       unit: true,
       postalCode: true,
       country: true,
+      agencyId: true,
+      tenancies: {
+        orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+        take: 1,
+        select: { agencyId: true },
+      },
     },
   })
   if (!property) throw new Error('Property not found')
-  return property
+  return {
+    ...property,
+    effectiveAgencyId: property.tenancies[0]?.agencyId ?? property.agencyId ?? null,
+  }
 }
 
 /// Follows Kivilo's strict lock order: agency (shared) -> property (key share).
@@ -155,15 +217,19 @@ async function lockMarketingProperty(
   propertyId: string,
   actorId: string,
 ) {
-  const tenancies = await tx.tenancy.findMany({
-    where: { propertyId, agencyId: { not: null } },
-    select: { agencyId: true },
-    distinct: ['agencyId'],
-    orderBy: { agencyId: 'asc' },
-  })
-  const agencyIds = tenancies
-    .map((row) => row.agencyId)
-    .filter((id): id is string => Boolean(id))
+  const [propRow, tenancies] = await Promise.all([
+    tx.property.findUnique({ where: { id: propertyId }, select: { agencyId: true } }),
+    tx.tenancy.findMany({
+      where: { propertyId, agencyId: { not: null } },
+      select: { agencyId: true },
+      distinct: ['agencyId'],
+      orderBy: { agencyId: 'asc' },
+    }),
+  ])
+  const agencyIds = [...new Set([
+    ...(propRow?.agencyId ? [propRow.agencyId] : []),
+    ...tenancies.map((row) => row.agencyId).filter((id): id is string => Boolean(id)),
+  ])].sort()
   for (const agencyId of agencyIds) {
     await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${agencyId} FOR SHARE`
   }
@@ -346,6 +412,12 @@ async function geminiStagingTransport(
   })
 
   if (!response.ok) {
+    if (response.status === 429) {
+      throw new MarketingMediaError(
+        'staging_unavailable',
+        'Virtual staging quota is temporarily unavailable. Check your AI Studio billing plan and retry.',
+      )
+    }
     throw new MarketingMediaError(
       'staging_failed',
       'Virtual staging could not process this photo right now. Try again in a moment.',
@@ -423,18 +495,20 @@ export async function listMarketingAssets(
   actorId: string,
 ): Promise<MarketingWorkspaceView & { branding: Awaited<ReturnType<typeof getBranding>> }> {
   const property = await authorizeMarketingProperty(propertyId, actorId)
-  const [rows, branding] = await Promise.all([
+  const [rows, branding, stagingUsage] = await Promise.all([
     db.marketingAsset.findMany({
       where: { propertyId },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     }),
     getBranding(actorId),
+    stagingUsageForActor(actorId, property.effectiveAgencyId),
   ])
   return {
     propertyId: property.id,
     propertyAddress: propertyLabel(property),
     country: property.country,
     stagingEnabled: Boolean(process.env.GEMINI_API_KEY?.trim()),
+    stagingUsage,
     assets: await signAssets(rows),
     branding,
   }
@@ -688,16 +762,27 @@ export async function stageMarketingAsset(
   assetId: string,
   actorId: string,
   raw: unknown,
-  options: { transport?: StagingTransport; hourlyLimit?: number } = {},
+  options: { transport?: StagingTransport; hourlyLimit?: number; monthlyLimit?: number } = {},
 ): Promise<MarketingAssetView> {
   const { style } = marketingStageSchema.parse(raw)
-  await authorizeMarketingProperty(propertyId, actorId)
+  const authorizedProperty = await authorizeMarketingProperty(propertyId, actorId)
 
   const transport = options.transport ?? geminiStagingTransport
   if (!options.transport && !process.env.GEMINI_API_KEY?.trim()) {
     throw new MarketingMediaError(
       'staging_unavailable',
       'Virtual staging is not enabled on this server yet.',
+    )
+  }
+
+  const usage = await stagingUsageForActor(actorId, authorizedProperty.effectiveAgencyId)
+  const effectiveMonthlyLimit = options.monthlyLimit ?? usage.limit
+  if (usage.used >= effectiveMonthlyLimit) {
+    throw new MarketingMediaError(
+      'staging_limit_reached',
+      usage.plan === 'PRO'
+        ? `You have used all ${effectiveMonthlyLimit} virtual stagings for this month.`
+        : `You have used all ${effectiveMonthlyLimit} free virtual stagings this month. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} a month.`,
     )
   }
 
@@ -750,7 +835,18 @@ export async function stageMarketingAsset(
   await uploadBytes(storagePath, normalizedBytes, 'image/jpeg')
   await uploadBytes(posterPath, posterBytes, 'image/webp')
 
-  const created = await withMarketingProperty(propertyId, actorId, async (tx) => {
+  const created = await withMarketingProperty(propertyId, actorId, async (tx, lockedProperty) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`staging-quota:${actorId}`}))`
+    const lockedUsage = await stagingUsageForActor(actorId, lockedProperty.effectiveAgencyId, tx)
+    const lockedLimit = options.monthlyLimit ?? lockedUsage.limit
+    if (lockedUsage.used >= lockedLimit) {
+      throw new MarketingMediaError(
+        'staging_limit_reached',
+        lockedUsage.plan === 'PRO'
+          ? `You have used all ${lockedLimit} virtual stagings for this month.`
+          : `You have used all ${lockedLimit} free virtual stagings this month. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} a month.`,
+      )
+    }
     const stillThere = await tx.marketingAsset.findFirst({
       where: { id: original.id, propertyId },
       select: { id: true, roomLabel: true, sortOrder: true },

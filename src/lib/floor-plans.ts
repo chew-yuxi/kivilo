@@ -1,7 +1,7 @@
 import sharp from 'sharp'
 import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
-import { actsAsAgent, inspectionScope, managedTenancies } from '@/lib/auth'
+import { actsAsAgent, inspectionScope, managedTenancies, standalonePropertyScope } from '@/lib/auth'
 import { recordEvent } from '@/lib/property-history'
 import { CAPTURE_BUCKET, captureExists, createDownloadUrls, createUploadUrl, serviceClient, uploadBytes } from '@/lib/storage'
 import { supportingDocumentMagicMatches } from '@/lib/supporting-documents'
@@ -27,8 +27,8 @@ const extensionByMime: Record<FloorPlanMimeType, string> = {
   'application/pdf': 'pdf',
 }
 
-/// Read access: anyone working a tenancy at the property, or holding an exact
-/// inspection access grant on one of its inspections.
+/// Read access: anyone working a tenancy at the property, holding an exact
+/// inspection access grant on one of its inspections, or owning a pre-lease property.
 function floorPlanReadWhere(propertyId: string, actorId: string): Prisma.PropertyWhereInput {
   return {
     id: propertyId,
@@ -37,11 +37,13 @@ function floorPlanReadWhere(propertyId: string, actorId: string): Prisma.Propert
       { tenancies: { some: actsAsAgent(actorId) } },
       { tenancies: { some: managedTenancies(actorId) } },
       { tenancies: { some: { inspections: { some: inspectionScope(actorId) } } } },
+      standalonePropertyScope(actorId),
     ],
   }
 }
 
-/// Write access: full tenancy agent (lead, collaborator, or active agency owner/manager).
+/// Write access: full tenancy agent (lead, collaborator, or active agency owner/manager),
+/// or owner/manager of a pre-lease property.
 function floorPlanWriteWhere(propertyId: string, actorId: string): Prisma.PropertyWhereInput {
   return {
     id: propertyId,
@@ -49,6 +51,7 @@ function floorPlanWriteWhere(propertyId: string, actorId: string): Prisma.Proper
     OR: [
       { tenancies: { some: actsAsAgent(actorId) } },
       { tenancies: { some: managedTenancies(actorId) } },
+      standalonePropertyScope(actorId),
     ],
   }
 }

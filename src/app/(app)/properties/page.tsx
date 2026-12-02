@@ -18,6 +18,7 @@ export async function generateMetadata() {
 /// Archived and Recently deleted are lists of their own.
 const filters = [
   { key: 'all' },
+  { key: 'ready-to-lease', stages: ['PRE_LEASE'] },
   { key: 'in-progress', stages: ['CHECK_IN_IN_PROGRESS', 'CHECK_OUT_IN_PROGRESS'] },
   { key: 'awaiting', stages: ['CHECK_IN_AWAITING', 'CHECK_OUT_AWAITING'] },
   { key: 'check-out-due', stages: ['CHECK_OUT_DUE'] },
@@ -58,6 +59,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
           <p className="mt-1 text-sm text-gray-500">{w.everyAddressYouWorkAtTheStage}</p>
         </div>
         <div className="flex flex-wrap w-full gap-2 sm:w-auto">
+          <Link href="/properties/new" className="action-primary flex-1 sm:flex-none">New property</Link>
           <Link href={chosen.newHref} className="action-secondary flex-1 sm:flex-none">{w.newCheckIn}</Link>
           <Link href={chosen.moveOutHref} className="action-secondary flex-1 sm:flex-none">{w.startCheckOut}</Link>
         </div>
@@ -113,8 +115,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium break-words">{property.address}</p>
                   <p className="mt-0.5 text-xs text-gray-500">
-                    {property.tenant} · {property.agencyName ?? 'Personal'}
-                    {property.leadAgentName && ` · ${property.leadAgentName}`}
+                    {[property.tenant || null, property.agencyName ?? 'Personal', property.leadAgentName].filter(Boolean).join(' · ')}
                   </p>
                   {property.trashExpiresAt && (
                     <p className="mt-1 text-xs text-red-700">{w.restoreBefore(new Date(property.trashExpiresAt).toLocaleDateString(m.intl, { dateStyle: 'long', timeZone: 'Asia/Singapore' }))}</p>

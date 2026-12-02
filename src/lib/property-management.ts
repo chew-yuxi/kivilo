@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { inspectionScope, managedTenancies, tenancyAccessScope } from '@/lib/auth'
+import { inspectionScope, managedStandalonePropertyScope, managedTenancies, standalonePropertyScope, tenancyAccessScope } from '@/lib/auth'
 import { propertyLabel } from '@/lib/format'
 import type { Prisma } from '@/generated/prisma'
 
@@ -29,17 +29,21 @@ export const protectedPropertyHistory: Prisma.PropertyWhereInput = {
 }
 
 // Managing one term is never authority to remove another person's history at the
-// same address. The nonempty check also prevents vacuous ownership of orphan rows.
+// same address. Pre-lease properties without tenancies use their creator or team managers.
 export function manageableProperty(stakeholderId: string): Prisma.PropertyWhereInput {
-  return { tenancies: { some: {}, every: { OR: [
-    { agencyId: null, agentId: stakeholderId },
-    { agency: { members: { some: { stakeholderId, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } } } } },
-  ] } } }
+  return { OR: [
+    { tenancies: { some: {}, every: { OR: [
+      { agencyId: null, agentId: stakeholderId },
+      { agency: { members: { some: { stakeholderId, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } } } } },
+    ] } } },
+    managedStandalonePropertyScope(stakeholderId),
+  ] }
 }
 
 function visibleProperty(stakeholderId: string): Prisma.PropertyWhereInput {
   return { OR: [
     { trashedAt: null, tenancies: { some: tenancyAccessScope(stakeholderId) } },
+    standalonePropertyScope(stakeholderId),
     manageableProperty(stakeholderId),
   ] }
 }

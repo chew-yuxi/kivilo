@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { changeCheckOutSigning, completeReview } from '@/lib/actions'
+import { changeCheckOutSigning, completeReview, recallOrReopenInspection } from '@/lib/actions'
 import { useUploadQueue } from '@/components/upload-queue'
 import { listPending } from '@/lib/offline-queue'
 import { usePwa } from '@/components/locale'
@@ -9,13 +9,14 @@ import { usePwa } from '@/components/locale'
 export function CompleteReviewButton({
   inspectionId,
   roomCount,
-  checkOut = false, round = 0, awaiting = false, canRecall = false,
+  checkOut = false, round = 0, awaiting = false, canRecall = false, canReopen = false,
 }: {
   inspectionId: string
   checkOut?: boolean
   round?: number
   awaiting?: boolean
   canRecall?: boolean
+  canReopen?: boolean
   roomCount: number
 }) {
   const w = usePwa()
@@ -37,6 +38,7 @@ export function CompleteReviewButton({
       startTransition(async () => {
         try {
           if (action === 'send') await completeReview(inspectionId, round)
+          else if (action === 'recall') await recallOrReopenInspection(inspectionId, round)
           else await changeCheckOutSigning(inspectionId, action, round)
         } catch (error) {
           setQueueError(error instanceof Error ? error.message : String(error))
@@ -60,9 +62,13 @@ export function CompleteReviewButton({
           {w.retryUploads}
         </button>
       )}
-      {canRecall && <button type="button" disabled={pending || !online} className="action-secondary" onClick={() => void apply('recall')}>{w.recallAndEdit}</button>}
-      {!awaiting && <button type="button" disabled={pending || !online || unsent > 0} onClick={() => void apply('send')} className={checkOut ? 'action-secondary' : 'action-primary'}>{w.sendForSignature}</button>}
-      {checkOut && <button type="button" disabled={pending || !online || unsent > 0} onClick={() => void apply(awaiting ? 'close' : 'finish')} className="action-primary">{w.finishCheckOut}</button>}
+      {(canRecall || canReopen) && (
+        <button type="button" disabled={pending || !online} className="action-secondary" onClick={() => void apply('recall')}>
+          {canReopen ? 'Reopen to edit' : w.recallAndEdit}
+        </button>
+      )}
+      {!awaiting && !canReopen && <button type="button" disabled={pending || !online || unsent > 0} onClick={() => void apply('send')} className={checkOut ? 'action-secondary' : 'action-primary'}>{w.sendForSignature}</button>}
+      {checkOut && !canReopen && <button type="button" disabled={pending || !online || unsent > 0} onClick={() => void apply(awaiting ? 'close' : 'finish')} className="action-primary">{w.finishCheckOut}</button>}
     </div>
   )
 }

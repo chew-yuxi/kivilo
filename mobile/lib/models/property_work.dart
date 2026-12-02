@@ -1,6 +1,7 @@
 import '../ui/kivilo_format.dart';
 import 'cdd.dart';
 import 'floor_plan.dart';
+import 'listing.dart';
 import 'maintenance.dart';
 
 /// One property in the Properties tab, at the stage of its newest term.
@@ -22,6 +23,11 @@ class PropertyWorkItem {
     this.coverUrl,
     this.nextStep,
     this.attention = const PropertyAttention(),
+    this.marketingPhotoCount = 0,
+    this.listingSlug,
+    this.listingPublished = false,
+    this.listingViews = 0,
+    this.listingEnquiries = 0,
   });
   final String id;
   final String address;
@@ -46,16 +52,21 @@ class PropertyWorkItem {
   /// What is next and who it waits on, where the stage label alone would be vague.
   final String? nextStep;
   final PropertyAttention attention;
+  final int marketingPhotoCount;
+  final String? listingSlug;
+  final bool listingPublished;
+  final int listingViews;
+  final int listingEnquiries;
 
   factory PropertyWorkItem.fromJson(Map<String, dynamic> json) =>
       PropertyWorkItem(
         id: json['id'] as String,
         address: json['address'] as String,
         state: json['state'] as String,
-        tenant: json['tenant'] as String,
+        tenant: json['tenant'] as String? ?? '',
         stage: json['stage'] as String,
         stageLabel: json['stageLabel'] as String,
-        reports: json['reports'] as int,
+        reports: (json['reports'] as num?)?.toInt() ?? 0,
         agencyName: json['agencyName'] as String?,
         leadAgentName: json['leadAgentName'] as String?,
         nextInspectionId: json['nextInspectionId'] as String?,
@@ -69,6 +80,11 @@ class PropertyWorkItem {
             : PropertyAttention.fromJson(
                 json['attention'] as Map<String, dynamic>,
               ),
+        marketingPhotoCount: (json['marketingPhotoCount'] as num?)?.toInt() ?? 0,
+        listingSlug: json['listingSlug'] as String?,
+        listingPublished: json['listingPublished'] == true,
+        listingViews: (json['listingViews'] as num?)?.toInt() ?? 0,
+        listingEnquiries: (json['listingEnquiries'] as num?)?.toInt() ?? 0,
       );
 }
 
@@ -214,6 +230,13 @@ class PropertyOverview {
     this.currency = 'SGD',
     this.floorPlans = const [],
     this.canEditFloorPlans = false,
+    this.bedrooms,
+    this.bathrooms,
+    this.areaSqft,
+    this.agencyId,
+    this.agencyName,
+    this.marketingPhotoCount = 0,
+    this.listing,
   });
   final String id;
   final String address;
@@ -223,6 +246,13 @@ class PropertyOverview {
   final String currency;
   final List<PropertyFloorPlan> floorPlans;
   final bool canEditFloorPlans;
+  final int? bedrooms;
+  final int? bathrooms;
+  final int? areaSqft;
+  final String? agencyId;
+  final String? agencyName;
+  final int marketingPhotoCount;
+  final PropertyListingSummary? listing;
   final String line1;
   final String? unit;
   final String postalCode;
@@ -251,6 +281,17 @@ class PropertyOverview {
     currency: currencyOf(json),
     floorPlans: PropertyFloorPlan.listFromJson(json['floorPlans']),
     canEditFloorPlans: json['canEditFloorPlans'] == true,
+    bedrooms: (json['bedrooms'] as num?)?.toInt(),
+    bathrooms: (json['bathrooms'] as num?)?.toInt(),
+    areaSqft: (json['areaSqft'] as num?)?.toInt(),
+    agencyId: json['agencyId'] as String?,
+    agencyName: json['agencyName'] as String?,
+    marketingPhotoCount: (json['marketingPhotoCount'] as num?)?.toInt() ?? 0,
+    listing: json['listing'] == null
+        ? null
+        : PropertyListingSummary.fromJson(
+            json['listing'] as Map<String, dynamic>,
+          ),
     line1: json['line1'] as String? ?? json['address'] as String,
     unit: json['unit'] as String?,
     postalCode: json['postalCode'] as String? ?? '',
@@ -324,8 +365,8 @@ class StartableProperty {
         address: json['address'] as String,
         propertyType: json['propertyType'] as String,
         country: countryOf(json),
-        lastTenant: json['lastTenant'] as String,
-        lastEndDate: json['lastEndDate'] as String,
+        lastTenant: json['lastTenant'] as String? ?? '',
+        lastEndDate: json['lastEndDate'] as String? ?? '',
         agencyId: json['agencyId'] as String?,
         agencyName: json['agencyName'] as String?,
         furnishingLevel: json['furnishingLevel'] as String?,

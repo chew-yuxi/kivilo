@@ -28,22 +28,54 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
     if (error instanceof Error && /not found/i.test(error.message)) notFound()
     throw error
   }
-  const current = property.terms[0]
+  const current = property.terms[0] ?? null
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div>
         <Link href="/properties" className="text-link inline-flex min-h-11 items-center text-sm">{w.backToProperties}</Link>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight break-words">{property.address}</h1>
-        <p className="mt-1 text-sm text-gray-500">{current.tenant} · {current.agencyName ?? 'Personal'}</p>
+        <p className="mt-1 text-sm text-gray-500">
+          {[current?.tenant ?? null, current?.agencyName ?? property.agencyName ?? 'Personal'].filter(Boolean).join(' · ')}
+        </p>
         <div className="mt-3">
           <PropertyStagePill stage={property.stage} label={w.propertyStageLabels[property.stage]} />
         </div>
-        {property.nextInspectionId && property.state !== 'TRASHED' && (
-          <Link href={`/inspections/${property.nextInspectionId}`} className="action-primary mt-4">{w.open} {property.nextInspectionKind === 'CHECK_OUT' ? 'check-out' : 'check-in'}
-          </Link>
-        )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {property.nextInspectionId && property.state !== 'TRASHED' && (
+            <Link href={`/inspections/${property.nextInspectionId}`} className="action-primary">
+              {w.open} {property.nextInspectionKind === 'CHECK_OUT' ? 'check-out' : 'check-in'}
+            </Link>
+          )}
+          {property.canOpenMarketing && (
+            <Link href={`/properties/${property.id}/marketing`} className={property.nextInspectionId ? 'action-secondary' : 'action-primary'}>
+              Marketing Studio &amp; listing
+            </Link>
+          )}
+          {!current && property.state === 'ACTIVE' && (
+            <Link href="/inspections/new" className="action-secondary">
+              {w.newCheckIn}
+            </Link>
+          )}
+        </div>
       </div>
+
+      {!current && (
+        <section className="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 className="font-semibold text-gray-900">Ready to market &amp; lease</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            Upload and stage listing photos, publish a tracked link for PropertyGuru, 99.co or PropNex, or start a check-in once a tenant signs.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-600">
+            <span>{property.marketingPhotoCount} marketing {property.marketingPhotoCount === 1 ? 'photo' : 'photos'}</span>
+            {property.listing?.published && (
+              <span className="font-semibold text-emerald-700">
+                Listing live · {property.listing.views} views · {property.listing.enquiries} enquiries
+              </span>
+            )}
+          </div>
+        </section>
+      )}
 
       {property.terms.map((term) => (
         <section key={term.tenancyId} aria-label={term === current ? 'Current tenancy' : 'Earlier tenancy'}>

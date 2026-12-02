@@ -1,6 +1,6 @@
 import { recordedAmount } from '@/lib/tenancy-amounts'
 import { db } from '@/lib/db'
-import { actsAsAgent, inspectionScope, managedTenancies, supportingDocumentTenancies } from '@/lib/auth'
+import { actsAsAgent, inspectionScope, managedStandalonePropertyScope, managedTenancies, standalonePropertyScope, supportingDocumentTenancies } from '@/lib/auth'
 import { inspectionWorkScope, type InspectionWorkFilters } from '@/lib/inspection-work'
 import { listTenancies } from '@/lib/maintenance'
 import { propertyState } from '@/lib/property-management'
@@ -15,6 +15,7 @@ import { Prisma, type InspectionStatus } from '@/generated/prisma'
 /// new tenancy on the same property, so the card follows the work in front of the agent;
 /// the property page lists every term.
 export type PropertyStage =
+  | 'PRE_LEASE'
   | 'CHECK_IN_IN_PROGRESS'
   | 'CHECK_IN_AWAITING'
   | 'RUNNING'
@@ -24,6 +25,7 @@ export type PropertyStage =
   | 'ENDED'
 
 const stageLabels: Record<PropertyStage, string> = {
+  PRE_LEASE: 'Ready to lease',
   CHECK_IN_IN_PROGRESS: 'Check-in in progress',
   CHECK_IN_AWAITING: 'Check-in awaiting signatures',
   RUNNING: 'Tenancy running',
@@ -111,22 +113,50 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
       },
     }
     : inspectionWorkScope(actorId, { ...narrow, state })
-  const inspections = await db.inspection.findMany({
-    where,
-    select: {
-      id: true, kind: true, status: true, createdAt: true, conductedAt: true,
-      tenancy: {
-        select: {
-          id: true, startDate: true, endDate: true, createdAt: true,
-          property: true, landlordId: true, tenantId: true,
-          landlord: { select: { name: true } },
-          tenant: { select: { name: true } },
-          agency: { select: { name: true } },
-          agent: { select: { name: true } },
+  const standaloneWhere: Prisma.PropertyWhereInput = {
+    ...(state === 'trash'
+      ? { AND: [managedStandalonePropertyScope(actorId), { trashedAt: { not: null } }] }
+      : {
+          AND: [
+            standalonePropertyScope(actorId),
+            state === 'archived' ? { archivedAt: { not: null } } : { archivedAt: null },
+          ],
+        }),
+    ...(narrow.agencyId ? { agencyId: narrow.agencyId } : {}),
+    ...(narrow.personal ? { agencyId: null } : {}),
+    ...(narrow.assigneeId ? { createdById: narrow.assigneeId } : {}),
+  }
+
+  const [inspections, standaloneProperties] = await Promise.all([
+    db.inspection.findMany({
+      where,
+      select: {
+        id: true, kind: true, status: true, createdAt: true, conductedAt: true,
+        tenancy: {
+          select: {
+            id: true, startDate: true, endDate: true, createdAt: true,
+            property: true, landlordId: true, tenantId: true,
+            landlord: { select: { name: true } },
+            tenant: { select: { name: true } },
+            agency: { select: { name: true } },
+            agent: { select: { name: true } },
+          },
         },
       },
-    },
-  })
+    }),
+    db.property.findMany({
+      where: standaloneWhere,
+      include: {
+        agency: { select: { name: true } },
+        createdBy: { select: { name: true } },
+        listing: { select: { slug: true, published: true, _count: { select: { events: { where: { kind: 'VIEW' } }, enquiries: true } } } },
+        marketingAssets: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+          select: { id: true, variant: true, storagePath: true, posterPath: true },
+        },
+      },
+    }),
+  ])
   const card = await cardDetails(actorId, inspections)
 
   const byProperty = new Map<string, typeof inspections>()
@@ -135,7 +165,49 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
     byProperty.set(id, [...(byProperty.get(id) ?? []), inspection])
   }
 
-  return [...byProperty.values()].map((rows) => {
+  const inspectionPropertyIds = [...byProperty.keys()]
+  const [tenancyListingRows, standaloneCoverEntries] = await Promise.all([
+    inspectionPropertyIds.length === 0
+      ? []
+      : db.property.findMany({
+          where: { id: { in: inspectionPropertyIds } },
+          select: {
+            id: true,
+            listing: { select: { slug: true, published: true, _count: { select: { events: { where: { kind: 'VIEW' } }, enquiries: true } } } },
+            _count: { select: { marketingAssets: true } },
+            marketingAssets: {
+              orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+              take: 3,
+              select: { variant: true, storagePath: true, posterPath: true },
+            },
+          },
+        }),
+    Promise.all(standaloneProperties.map(async (property) => {
+      const preferred =
+        property.marketingAssets.find((a) => a.variant === 'STAGED')
+        ?? property.marketingAssets.find((a) => a.variant === 'ENHANCED')
+        ?? property.marketingAssets[0]
+      const url = preferred ? await createDownloadUrl(preferred.posterPath ?? preferred.storagePath) : null
+      return [property.id, url] as const
+    })),
+  ])
+  const standaloneCovers = new Map(standaloneCoverEntries)
+  const tenancyMarketingMeta = new Map(await Promise.all(tenancyListingRows.map(async (row) => {
+    const preferred =
+      row.marketingAssets.find((a) => a.variant === 'STAGED')
+      ?? row.marketingAssets.find((a) => a.variant === 'ENHANCED')
+      ?? row.marketingAssets[0]
+    return [row.id, {
+      marketingPhotoCount: row._count.marketingAssets,
+      listingSlug: row.listing?.slug ?? null,
+      listingPublished: row.listing?.published ?? false,
+      listingViews: row.listing?._count.events ?? 0,
+      listingEnquiries: row.listing?._count.enquiries ?? 0,
+      fallbackCover: preferred ? await createDownloadUrl(preferred.posterPath ?? preferred.storagePath) : null,
+    }] as const
+  })))
+
+  const tenancyCards = [...byProperty.values()].map((rows) => {
     const tenancies = new Map(rows.map((row) => [row.tenancy.id, row.tenancy]))
     const current = [...tenancies.values()].sort((a, b) =>
       b.startDate.getTime() - a.startDate.getTime() || b.createdAt.getTime() - a.createdAt.getTime())[0]
@@ -148,19 +220,20 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
     const newestFirst = [...rows].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     const covered = newestFirst.find((row) => row.kind === 'CHECK_IN' && card.covers.has(row.id))
       ?? newestFirst.find((row) => card.covers.has(row.id))
+    const meta = tenancyMarketingMeta.get(current.property.id)
     return {
       id: current.property.id,
       address: propertyLabel(current.property),
       country: current.property.country,
       state: propertyState(current.property),
       trashExpiresAt: current.property.trashExpiresAt?.toISOString() ?? null,
-      tenancyId: current.id,
+      tenancyId: current.id as string | null,
       tenant: current.tenant.name,
       agencyName: current.agency?.name ?? null,
       leadAgentName: current.agent?.name ?? null,
-      startDate: current.startDate.toISOString(),
-      endDate: current.endDate.toISOString(),
-      coverUrl: covered ? card.covers.get(covered.id)! : null,
+      startDate: current.startDate.toISOString() as string | null,
+      endDate: current.endDate.toISOString() as string | null,
+      coverUrl: covered ? card.covers.get(covered.id)! : (meta?.fallbackCover ?? null),
       stage,
       stageLabel: stageLabels[stage],
       ...nextAndWaiting(card, current, reports, stage, next, now),
@@ -168,9 +241,55 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
       nextInspectionKind: next?.kind ?? null,
       reports: rows.length,
       tenancies: tenancies.size,
+      marketingPhotoCount: meta?.marketingPhotoCount ?? 0,
+      listingSlug: meta?.listingSlug ?? null,
+      listingPublished: meta?.listingPublished ?? false,
+      listingViews: meta?.listingViews ?? 0,
+      listingEnquiries: meta?.listingEnquiries ?? 0,
       lastActivityAt: lastActivity.toISOString(),
     }
-  }).sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt))
+  })
+
+  const standaloneCards = standaloneProperties.map((property) => {
+    const photos = property.marketingAssets.length
+    const listingLive = property.listing?.published ?? false
+    const views = property.listing?._count.events ?? 0
+    const nextStep = listingLive
+      ? `Listing live · ${views} ${views === 1 ? 'view' : 'views'}`
+      : photos > 0
+        ? `${photos} marketing ${photos === 1 ? 'photo' : 'photos'} · ready to publish`
+        : 'Add marketing photos or start check-in'
+    return {
+      id: property.id,
+      address: propertyLabel(property),
+      country: property.country,
+      state: propertyState(property),
+      trashExpiresAt: property.trashExpiresAt?.toISOString() ?? null,
+      tenancyId: null as string | null,
+      tenant: '',
+      agencyName: property.agency?.name ?? null,
+      leadAgentName: property.createdBy?.name ?? null,
+      startDate: null as string | null,
+      endDate: null as string | null,
+      coverUrl: standaloneCovers.get(property.id) ?? null,
+      stage: 'PRE_LEASE' as PropertyStage,
+      stageLabel: stageLabels.PRE_LEASE,
+      nextStep,
+      attention: { openRepairs: 0, pendingUpdates: 0, depositAnswersMissing: 0 },
+      nextInspectionId: null as string | null,
+      nextInspectionKind: null as 'CHECK_IN' | 'CHECK_OUT' | null,
+      reports: 0,
+      tenancies: 0,
+      marketingPhotoCount: photos,
+      listingSlug: property.listing?.slug ?? null,
+      listingPublished: listingLive,
+      listingViews: views,
+      listingEnquiries: property.listing?._count.enquiries ?? 0,
+      lastActivityAt: property.updatedAt.toISOString(),
+    }
+  })
+
+  return [...tenancyCards, ...standaloneCards].sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt))
 }
 
 type WorkRow = {
@@ -262,9 +381,17 @@ async function cardDetails(actorId: string, rows: WorkRow[]) {
 /// rule under the property lock; this list is only what the picker offers.
 export async function startableProperties(actorId: string) {
   const properties = await db.property.findMany({
-    where: { trashedAt: null, archivedAt: null, tenancies: { some: managedTenancies(actorId) } },
+    where: {
+      trashedAt: null,
+      archivedAt: null,
+      OR: [
+        { tenancies: { some: managedTenancies(actorId) } },
+        standalonePropertyScope(actorId),
+      ],
+    },
     select: {
       id: true, line1: true, unit: true, postalCode: true, type: true, country: true,
+      agency: { select: { id: true, name: true } },
       tenancies: {
         orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
         take: 1,
@@ -318,7 +445,7 @@ export async function startableProperties(actorId: string) {
     latestCheckOutByProperty.set(propertyId, { id: checkOut.id, date, photoCount })
   }
   return properties.map((property) => {
-    const latest = property.tenancies[0]
+    const latest = property.tenancies[0] ?? null
     const lastCheckOut = latestCheckOutByProperty.get(property.id) ?? null
     return {
       id: property.id,
@@ -327,13 +454,13 @@ export async function startableProperties(actorId: string) {
       /// A new tenancy at this property is in its country and currency.
       country: property.country,
       currency: currency(property.country),
-      agencyId: latest.agency?.id ?? null,
-      agencyName: latest.agency?.name ?? null,
-      lastTenant: latest.tenant.name,
+      agencyId: latest?.agency?.id ?? property.agency?.id ?? null,
+      agencyName: latest?.agency?.name ?? property.agency?.name ?? null,
+      lastTenant: latest?.tenant.name ?? '',
       /// Offered as the new tenancy's landlord; `sameLandlord` links exactly this person.
-      lastLandlord: { name: latest.landlord.name, email: latest.landlord.email },
-      lastEndDate: latest.endDate.toISOString().slice(0, 10),
-      furnishingLevel: latest.inspections[0]?.furnishingLevel ?? null,
+      lastLandlord: latest ? { name: latest.landlord.name, email: latest.landlord.email } : null,
+      lastEndDate: latest ? latest.endDate.toISOString().slice(0, 10) : '',
+      furnishingLevel: latest?.inspections[0]?.furnishingLevel ?? null,
       rooms: rooms.get(property.id) ?? [],
       /// Additive metadata for starting an as-is check-in from the latest completed check-out.
       latestCompletedCheckOutId: lastCheckOut?.id ?? null,
@@ -381,30 +508,104 @@ function nextAndWaiting(
 /// Everything at one address the viewer works: every term, newest first, with the
 /// reports in each that they can open, and which linked screens they may open.
 export async function propertyOverview(propertyId: string, actorId: string, now = new Date()) {
-  const property = await db.property.findUnique({ where: { id: propertyId } })
-  const inspections = await db.inspection.findMany({
-    where: {
-      AND: [
-        { tenancy: { propertyId } },
-        { OR: [inspectionScope(actorId), { tenancy: managedTenancies(actorId) }] },
-      ],
-    },
-    orderBy: { createdAt: 'desc' },
-    select: {
-      id: true, kind: true, status: true, createdAt: true, conductedAt: true,
-      tenancy: {
-        select: {
-          id: true, startDate: true, endDate: true, createdAt: true, monthlyRent: true, deposit: true, monthlyRentEntered: true, depositEntered: true,
-          landlordId: true, tenantId: true,
-          tenant: { select: { name: true, email: true } },
-          landlord: { select: { name: true, email: true } },
-          agency: { select: { name: true } },
-          agent: { select: { name: true } },
+  const [property, inspections, standaloneMatch, marketingCount, listingSummary] = await Promise.all([
+    db.property.findUnique({
+      where: { id: propertyId },
+      include: { agency: { select: { id: true, name: true } } },
+    }),
+    db.inspection.findMany({
+      where: {
+        AND: [
+          { tenancy: { propertyId } },
+          { OR: [inspectionScope(actorId), { tenancy: managedTenancies(actorId) }] },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true, kind: true, status: true, createdAt: true, conductedAt: true,
+        tenancy: {
+          select: {
+            id: true, startDate: true, endDate: true, createdAt: true, monthlyRent: true, deposit: true, monthlyRentEntered: true, depositEntered: true,
+            landlordId: true, tenantId: true,
+            tenant: { select: { name: true, email: true } },
+            landlord: { select: { name: true, email: true } },
+            agency: { select: { name: true } },
+            agent: { select: { name: true } },
+          },
         },
       },
-    },
-  })
-  if (!property || inspections.length === 0) throw new Error('Property not found')
+    }),
+    db.property.findFirst({
+      where: { id: propertyId, OR: [standalonePropertyScope(actorId), managedStandalonePropertyScope(actorId)] },
+      select: { id: true },
+    }),
+    db.marketingAsset.count({ where: { propertyId } }),
+    db.propertyListing.findUnique({
+      where: { propertyId },
+      select: {
+        id: true,
+        slug: true,
+        published: true,
+        listingType: true,
+        askingPrice: true,
+        _count: { select: { events: { where: { kind: 'VIEW' } }, enquiries: true } },
+      },
+    }),
+  ])
+  if (!property || (inspections.length === 0 && !standaloneMatch)) throw new Error('Property not found')
+
+  if (inspections.length === 0) {
+    const floorPlanData = property.trashedAt
+      ? { floorPlans: [], canEdit: false }
+      : await listPropertyFloorPlans(propertyId, actorId).catch(() => ({ floorPlans: [], canEdit: false }))
+    const listingLive = listingSummary?.published ?? false
+    const views = listingSummary?._count.events ?? 0
+    return {
+      id: property.id,
+      address: propertyLabel(property),
+      line1: property.line1,
+      unit: property.unit,
+      postalCode: property.postalCode,
+      propertyType: property.type,
+      bedrooms: property.bedrooms,
+      bathrooms: property.bathrooms,
+      areaSqft: property.areaSqft,
+      agencyId: property.agencyId,
+      agencyName: property.agency?.name ?? null,
+      country: property.country,
+      currency: currency(property.country),
+      state: propertyState(property),
+      stage: 'PRE_LEASE' as PropertyStage,
+      stageLabel: stageLabels.PRE_LEASE,
+      nextStep: listingLive
+        ? `Listing live · ${views} ${views === 1 ? 'view' : 'views'}`
+        : marketingCount > 0
+          ? `${marketingCount} marketing ${marketingCount === 1 ? 'photo' : 'photos'} · ready to publish`
+          : 'Add marketing photos or start check-in',
+      attention: { openRepairs: 0, pendingUpdates: 0, depositAnswersMissing: 0 },
+      nextInspectionId: null as string | null,
+      nextInspectionKind: null as 'CHECK_IN' | 'CHECK_OUT' | null,
+      floorPlans: floorPlanData.floorPlans,
+      canEditFloorPlans: floorPlanData.canEdit,
+      canOpenTimeline: false,
+      canOpenMarketing: !property.trashedAt,
+      canEditPropertyDetails: !property.trashedAt,
+      propertyDetailsLockedReason: null as string | null,
+      marketingPhotoCount: marketingCount,
+      listing: listingSummary
+        ? {
+            id: listingSummary.id,
+            slug: listingSummary.slug,
+            published: listingSummary.published,
+            listingType: listingSummary.listingType,
+            askingPrice: listingSummary.askingPrice,
+            views: listingSummary._count.events,
+            enquiries: listingSummary._count.enquiries,
+          }
+        : null,
+      terms: [],
+    }
+  }
   const propertyDetailsFrozen = await db.inspection.count({ where: {
     tenancy: { propertyId }, status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
   } }) > 0
@@ -462,6 +663,23 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
     canOpenTimeline: openable.size > 0,
     canOpenMarketing: editableTenancies.size > 0 && !property.trashedAt,
     canEditPropertyDetails: editableTenancies.has(ordered[0].id) && !propertyDetailsFrozen,
+    bedrooms: property.bedrooms,
+    bathrooms: property.bathrooms,
+    areaSqft: property.areaSqft,
+    agencyId: property.agencyId,
+    agencyName: ordered[0].agency?.name ?? property.agency?.name ?? null,
+    marketingPhotoCount: marketingCount,
+    listing: listingSummary
+      ? {
+          id: listingSummary.id,
+          slug: listingSummary.slug,
+          published: listingSummary.published,
+          listingType: listingSummary.listingType,
+          askingPrice: listingSummary.askingPrice,
+          views: listingSummary._count.events,
+          enquiries: listingSummary._count.enquiries,
+        }
+      : null,
     propertyDetailsLockedReason: !editableTenancies.has(ordered[0].id)
       ? 'Only an agent working this tenancy can edit the property details.'
       : propertyDetailsFrozen ? 'Property details are fixed because a report was sent for signature.' : null,

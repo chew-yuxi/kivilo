@@ -1,0 +1,738 @@
+import { createHash, randomBytes } from 'node:crypto'
+import { z } from 'zod'
+import { db } from '@/lib/db'
+import { marketingPropertyScope, stagingUsageForActor } from '@/lib/marketing-media'
+import { propertyLabel } from '@/lib/format'
+import { currency } from '@/lib/country'
+import { getBranding } from '@/lib/branding'
+import { createDownloadUrls } from '@/lib/storage'
+import { recordEvent } from '@/lib/property-history'
+import type { Prisma } from '@/generated/prisma'
+
+export const LISTING_CHANNELS = [
+  {
+    key: 'propertyguru',
+    label: 'PropertyGuru',
+    portalUrl: 'https://agentnet.propertyguru.com.sg/',
+    portalCta: 'Open AgentNet',
+  },
+  {
+    key: '99co',
+    label: '99.co',
+    portalUrl: 'https://www.99.co/agent',
+    portalCta: 'Open 99.co Agent',
+  },
+  {
+    key: 'propnex',
+    label: 'PropNex',
+    portalUrl: 'https://investment.propnex.com/',
+    portalCta: 'Open PropNex',
+  },
+  {
+    key: 'edgeprop',
+    label: 'EdgeProp',
+    portalUrl: 'https://www.edgeprop.sg/',
+    portalCta: 'Open EdgeProp',
+  },
+  {
+    key: 'whatsapp',
+    label: 'WhatsApp',
+    portalUrl: null,
+    portalCta: null,
+  },
+  {
+    key: 'instagram',
+    label: 'Instagram',
+    portalUrl: null,
+    portalCta: null,
+  },
+  {
+    key: 'facebook',
+    label: 'Facebook',
+    portalUrl: null,
+    portalCta: null,
+  },
+  {
+    key: 'direct',
+    label: 'Direct link',
+    portalUrl: null,
+    portalCta: null,
+  },
+] as const
+
+export const ALLOWED_LISTING_EVENT_KINDS = [
+  'VIEW',
+  'PHOTO_CLICK',
+  'WHATSAPP_CLICK',
+  'CALL_CLICK',
+  'SHARE_COPY',
+] as const
+
+export const upsertListingSchema = z.object({
+  published: z.boolean().optional(),
+  listingType: z.enum(['RENT', 'SALE']).optional(),
+  title: z.string().trim().min(2).max(160),
+  askingPrice: z.number().int().min(0).max(500_000_000).nullable().optional(),
+  bedrooms: z.number().int().min(0).max(20).nullable().optional(),
+  bathrooms: z.number().int().min(0).max(20).nullable().optional(),
+  areaSqft: z.number().int().min(100).max(100_000).nullable().optional(),
+  furnishing: z.enum(['FULLY_FURNISHED', 'PARTIALLY_FURNISHED', 'UNFURNISHED']).nullable().optional(),
+  availableFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  description: z.string().trim().max(4000).nullable().optional(),
+  whatsappNumber: z.string().trim().max(32).nullable().optional(),
+  agentName: z.string().trim().max(120).nullable().optional(),
+  agentCea: z.string().trim().max(64).nullable().optional(),
+  agencyName: z.string().trim().max(120).nullable().optional(),
+  featuredAssetIds: z.array(z.string().min(1).max(64)).max(40).optional(),
+})
+
+export const recordListingEventSchema = z.object({
+  kind: z.enum(ALLOWED_LISTING_EVENT_KINDS),
+  source: z.string().trim().max(48).optional(),
+  assetId: z.string().trim().max(64).optional(),
+})
+
+export const submitListingEnquirySchema = z.object({
+  name: z.string().trim().min(1, 'Enter your name').max(120),
+  contact: z.string().trim().min(4, 'Enter your phone number or email').max(160),
+  message: z.string().trim().max(1500).optional().nullable(),
+  source: z.string().trim().max(48).optional(),
+})
+
+export function sanitizeListingSource(raw?: string | null): string {
+  const cleaned = (raw ?? '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32)
+  return cleaned || 'direct'
+}
+
+export function buildListingSlug(address: string): string {
+  const base = address
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 36)
+  const suffix = randomBytes(3).toString('hex')
+  return `${base || 'property'}-${suffix}`
+}
+
+export function listingOrigin(): string {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim()
+  if (raw) return raw.replace(/\/+$/, '')
+  return 'https://my.kivilo.app'
+}
+
+export function formatPortalCopy(input: {
+  title: string
+  address: string
+  country: string
+  listingType: string
+  askingPrice: number | null
+  bedrooms: number | null
+  bathrooms: number | null
+  areaSqft: number | null
+  furnishing: string | null
+  description: string | null
+  trackedUrl: string
+  agentName: string | null
+  agentCea: string | null
+  agencyName: string | null
+}): string {
+  const cur = currency(input.country === 'MY' ? 'MY' : 'SG')
+  const priceText = input.askingPrice
+    ? `${cur} ${input.askingPrice.toLocaleString('en-SG')}${input.listingType === 'RENT' ? '/month' : ''}`
+    : null
+  const specs = [
+    input.bedrooms != null ? `${input.bedrooms} Bed` : null,
+    input.bathrooms != null ? `${input.bathrooms} Bath` : null,
+    input.areaSqft != null ? `${input.areaSqft.toLocaleString('en-SG')} sqft` : null,
+    input.furnishing === 'FULLY_FURNISHED'
+      ? 'Fully furnished'
+      : input.furnishing === 'PARTIALLY_FURNISHED'
+        ? 'Partially furnished'
+        : input.furnishing === 'UNFURNISHED'
+          ? 'Unfurnished'
+          : null,
+  ].filter(Boolean).join(' · ')
+
+  const lines = [
+    `${input.title}`,
+    `${input.address}`,
+    priceText ? `Asking: ${priceText}` : null,
+    specs || null,
+    input.description?.trim() ? `\n${input.description.trim()}` : null,
+    `\nPhotos, floor plan and viewing enquiry:\n${input.trackedUrl}`,
+    [input.agentName, input.agentCea ? `CEA ${input.agentCea}` : null, input.agencyName]
+      .filter(Boolean)
+      .join(' | ') || null,
+  ].filter((line): line is string => Boolean(line))
+
+  return lines.join('\n')
+}
+
+async function authorizeListingProperty(
+  propertyId: string,
+  actorId: string,
+  client: Prisma.TransactionClient = db,
+) {
+  const property = await client.property.findFirst({
+    where: { AND: [{ id: propertyId }, marketingPropertyScope(actorId)] },
+    include: {
+      agency: { select: { id: true, name: true } },
+      tenancies: {
+        orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+        take: 1,
+        select: { agencyId: true, agency: { select: { name: true } } },
+      },
+    },
+  })
+  if (!property) throw new Error('Property not found')
+  return property
+}
+
+async function lockListingProperty(
+  tx: Prisma.TransactionClient,
+  propertyId: string,
+  actorId: string,
+) {
+  const [propRow, tenancies] = await Promise.all([
+    tx.property.findUnique({ where: { id: propertyId }, select: { agencyId: true } }),
+    tx.tenancy.findMany({
+      where: { propertyId, agencyId: { not: null } },
+      select: { agencyId: true },
+      distinct: ['agencyId'],
+      orderBy: { agencyId: 'asc' },
+    }),
+  ])
+  const agencyIds = [...new Set([
+    ...(propRow?.agencyId ? [propRow.agencyId] : []),
+    ...tenancies.map((row) => row.agencyId).filter((id): id is string => Boolean(id)),
+  ])].sort()
+  for (const agencyId of agencyIds) {
+    await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${agencyId} FOR SHARE`
+  }
+  await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${propertyId} FOR KEY SHARE`
+  return authorizeListingProperty(propertyId, actorId, tx)
+}
+
+export async function getStudioOverview(
+  actorId: string,
+  filters: { agencyId?: string; personal?: boolean } = {},
+) {
+  const scope: Prisma.PropertyWhereInput = {
+    AND: [
+      marketingPropertyScope(actorId),
+      { archivedAt: null },
+      ...(filters.agencyId
+        ? [{ OR: [{ agencyId: filters.agencyId }, { tenancies: { some: { agencyId: filters.agencyId } } }] }]
+        : filters.personal
+          ? [{ agencyId: null, tenancies: { none: { agencyId: { not: null } } } }]
+          : []),
+    ],
+  }
+
+  const [properties, stagingUsage] = await Promise.all([
+    db.property.findMany({
+      where: scope,
+      orderBy: { updatedAt: 'desc' },
+      include: {
+        agency: { select: { name: true } },
+        tenancies: {
+          orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+          take: 1,
+          select: { agency: { select: { name: true } } },
+        },
+        marketingAssets: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+          select: { id: true, variant: true, storagePath: true, posterPath: true },
+        },
+        listing: {
+          select: {
+            id: true,
+            slug: true,
+            published: true,
+            listingType: true,
+            askingPrice: true,
+            _count: {
+              select: {
+                events: { where: { kind: 'VIEW' } },
+                enquiries: true,
+              },
+            },
+          },
+        },
+      },
+    }),
+    stagingUsageForActor(actorId, filters.agencyId ?? null),
+  ])
+
+  const preferredPaths: Array<{ propertyId: string; path: string }> = []
+  for (const p of properties) {
+    const cover =
+      p.marketingAssets.find((a) => a.variant === 'STAGED')
+      ?? p.marketingAssets.find((a) => a.variant === 'ENHANCED')
+      ?? p.marketingAssets[0]
+    if (cover) preferredPaths.push({ propertyId: p.id, path: cover.posterPath ?? cover.storagePath })
+  }
+  const signedUrls = preferredPaths.length
+    ? await createDownloadUrls(preferredPaths.map((item) => item.path))
+    : new Map<string, string>()
+  const coverByProperty = new Map(
+    preferredPaths.map((item) => [item.propertyId, signedUrls.get(item.path) ?? null]),
+  )
+
+  return {
+    stagingEnabled: Boolean(process.env.GEMINI_API_KEY?.trim()),
+    stagingUsage,
+    origin: listingOrigin(),
+    properties: properties.map((p) => {
+      const stagedCount = p.marketingAssets.filter((a) => a.variant === 'STAGED').length
+      const enhancedCount = p.marketingAssets.filter((a) => a.variant === 'ENHANCED').length
+      const originalCount = p.marketingAssets.filter((a) => a.variant === 'ORIGINAL').length
+      return {
+        id: p.id,
+        address: propertyLabel(p),
+        country: p.country,
+        currency: currency(p.country),
+        propertyType: p.type,
+        agencyName: p.tenancies[0]?.agency?.name ?? p.agency?.name ?? null,
+        hasTenancy: p.tenancies.length > 0,
+        coverUrl: coverByProperty.get(p.id) ?? null,
+        totalPhotos: p.marketingAssets.length,
+        originalCount,
+        enhancedCount,
+        stagedCount,
+        listing: p.listing
+          ? {
+              id: p.listing.id,
+              slug: p.listing.slug,
+              published: p.listing.published,
+              listingType: p.listing.listingType,
+              askingPrice: p.listing.askingPrice,
+              views: p.listing._count.events,
+              enquiries: p.listing._count.enquiries,
+              url: `${listingOrigin()}/l/${p.listing.slug}`,
+            }
+          : null,
+        updatedAt: p.updatedAt.toISOString(),
+      }
+    }),
+  }
+}
+
+export async function getPropertyListingWorkspace(propertyId: string, actorId: string) {
+  const property = await authorizeListingProperty(propertyId, actorId)
+  const [listing, branding, actor] = await Promise.all([
+    db.propertyListing.findUnique({
+      where: { propertyId },
+      include: {
+        events: {
+          orderBy: { createdAt: 'desc' },
+          take: 5000,
+          select: { kind: true, source: true, visitorHash: true, createdAt: true },
+        },
+        enquiries: {
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        },
+      },
+    }),
+    getBranding(actorId),
+    db.stakeholder.findUnique({ where: { id: actorId }, select: { name: true, phone: true } }),
+  ])
+
+  const address = propertyLabel(property)
+  const origin = listingOrigin()
+  const agencyName = property.tenancies[0]?.agency?.name ?? property.agency?.name ?? branding?.agencyName ?? null
+  const defaultTitle = address
+
+  const channelStatsMap = new Map<
+    string,
+    { source: string; views: number; uniqueVisitors: Set<string>; whatsappClicks: number; callClicks: number; photoClicks: number; enquiries: number }
+  >()
+  const uniqueAll = new Set<string>()
+  let totalViews = 0
+  let totalWhatsappClicks = 0
+  let totalCallClicks = 0
+  let totalPhotoClicks = 0
+
+  for (const ev of listing?.events ?? []) {
+    const src = sanitizeListingSource(ev.source)
+    let row = channelStatsMap.get(src)
+    if (!row) {
+      row = {
+        source: src,
+        views: 0,
+        uniqueVisitors: new Set<string>(),
+        whatsappClicks: 0,
+        callClicks: 0,
+        photoClicks: 0,
+        enquiries: 0,
+      }
+      channelStatsMap.set(src, row)
+    }
+    if (ev.kind === 'VIEW') {
+      totalViews += 1
+      row.views += 1
+      if (ev.visitorHash) {
+        uniqueAll.add(ev.visitorHash)
+        row.uniqueVisitors.add(ev.visitorHash)
+      }
+    } else if (ev.kind === 'WHATSAPP_CLICK') {
+      totalWhatsappClicks += 1
+      row.whatsappClicks += 1
+    } else if (ev.kind === 'CALL_CLICK') {
+      totalCallClicks += 1
+      row.callClicks += 1
+    } else if (ev.kind === 'PHOTO_CLICK') {
+      totalPhotoClicks += 1
+      row.photoClicks += 1
+    } else if (ev.kind === 'ENQUIRY_SUBMIT') {
+      row.enquiries += 1
+    }
+  }
+
+  const slug = listing?.slug ?? null
+  const publicUrl = slug ? `${origin}/l/${slug}` : null
+
+  return {
+    propertyId: property.id,
+    propertyAddress: address,
+    country: property.country,
+    currency: currency(property.country),
+    listing: listing
+      ? {
+          id: listing.id,
+          slug: listing.slug,
+          published: listing.published,
+          listingType: listing.listingType,
+          title: listing.title,
+          askingPrice: listing.askingPrice,
+          bedrooms: listing.bedrooms,
+          bathrooms: listing.bathrooms,
+          areaSqft: listing.areaSqft,
+          furnishing: listing.furnishing,
+          availableFrom: listing.availableFrom?.toISOString().slice(0, 10) ?? null,
+          description: listing.description,
+          whatsappNumber: listing.whatsappNumber,
+          agentName: listing.agentName,
+          agentCea: listing.agentCea,
+          agencyName: listing.agencyName,
+          featuredAssetIds: listing.featuredAssetIds,
+          publishedAt: listing.publishedAt?.toISOString() ?? null,
+          publicUrl,
+        }
+      : {
+          id: null,
+          slug: null,
+          published: false,
+          listingType: 'RENT',
+          title: defaultTitle,
+          askingPrice: null,
+          bedrooms: property.bedrooms,
+          bathrooms: property.bathrooms,
+          areaSqft: property.areaSqft,
+          furnishing: null,
+          availableFrom: null,
+          description: null,
+          whatsappNumber: branding?.phone ?? actor?.phone ?? null,
+          agentName: actor?.name ?? null,
+          agentCea: branding?.ceaRegistration ?? null,
+          agencyName,
+          featuredAssetIds: [],
+          publishedAt: null,
+          publicUrl: null,
+        },
+    channels: LISTING_CHANNELS.map((ch) => ({
+      ...ch,
+      trackedUrl: slug ? `${origin}/l/${slug}?src=${ch.key}` : null,
+      portalCopy: slug
+        ? formatPortalCopy({
+            title: listing?.title ?? defaultTitle,
+            address,
+            country: property.country,
+            listingType: listing?.listingType ?? 'RENT',
+            askingPrice: listing?.askingPrice ?? null,
+            bedrooms: listing?.bedrooms ?? property.bedrooms,
+            bathrooms: listing?.bathrooms ?? property.bathrooms,
+            areaSqft: listing?.areaSqft ?? property.areaSqft,
+            furnishing: listing?.furnishing ?? null,
+            description: listing?.description ?? null,
+            trackedUrl: `${origin}/l/${slug}?src=${ch.key}`,
+            agentName: listing?.agentName ?? actor?.name ?? null,
+            agentCea: listing?.agentCea ?? branding?.ceaRegistration ?? null,
+            agencyName: listing?.agencyName ?? agencyName,
+          })
+        : null,
+    })),
+    analytics: {
+      totalViews,
+      uniqueVisitors: uniqueAll.size,
+      photoClicks: totalPhotoClicks,
+      whatsappClicks: totalWhatsappClicks,
+      callClicks: totalCallClicks,
+      enquiriesCount: listing?.enquiries.length ?? 0,
+      bySource: [...channelStatsMap.values()]
+        .map((row) => ({
+          source: row.source,
+          label: LISTING_CHANNELS.find((c) => c.key === row.source)?.label ?? row.source,
+          views: row.views,
+          uniqueVisitors: row.uniqueVisitors.size,
+          photoClicks: row.photoClicks,
+          whatsappClicks: row.whatsappClicks,
+          callClicks: row.callClicks,
+          enquiries: row.enquiries,
+        }))
+        .sort((a, b) => b.views - a.views || b.enquiries - a.enquiries),
+    },
+    enquiries: (listing?.enquiries ?? []).map((e) => ({
+      id: e.id,
+      source: e.source,
+      sourceLabel: LISTING_CHANNELS.find((c) => c.key === e.source)?.label ?? e.source,
+      name: e.name,
+      contact: e.contact,
+      message: e.message,
+      createdAt: e.createdAt.toISOString(),
+    })),
+  }
+}
+
+export async function upsertPropertyListing(propertyId: string, actorId: string, raw: unknown) {
+  const input = upsertListingSchema.parse(raw)
+  await authorizeListingProperty(propertyId, actorId)
+
+  await db.$transaction(async (tx) => {
+    if (
+      await tx.accountDeletionRequest.findFirst({
+        where: { stakeholderId: actorId, status: { in: ['PROCESSING', 'COMPLETED'] } },
+        select: { id: true },
+      })
+    ) {
+      throw new Error('Property not found')
+    }
+    const property = await lockListingProperty(tx, propertyId, actorId)
+    const existing = await tx.propertyListing.findUnique({ where: { propertyId } })
+    const address = propertyLabel(property)
+    const published = input.published ?? existing?.published ?? false
+    const now = new Date()
+
+    const data = {
+      published,
+      listingType: input.listingType ?? existing?.listingType ?? 'RENT',
+      title: input.title,
+      askingPrice: input.askingPrice === undefined ? existing?.askingPrice ?? null : input.askingPrice,
+      bedrooms: input.bedrooms === undefined ? existing?.bedrooms ?? property.bedrooms : input.bedrooms,
+      bathrooms: input.bathrooms === undefined ? existing?.bathrooms ?? property.bathrooms : input.bathrooms,
+      areaSqft: input.areaSqft === undefined ? existing?.areaSqft ?? property.areaSqft : input.areaSqft,
+      furnishing: input.furnishing === undefined ? existing?.furnishing ?? null : input.furnishing,
+      availableFrom:
+        input.availableFrom === undefined
+          ? existing?.availableFrom ?? null
+          : input.availableFrom
+            ? new Date(`${input.availableFrom}T00:00:00.000Z`)
+            : null,
+      description: input.description === undefined ? existing?.description ?? null : input.description,
+      whatsappNumber: input.whatsappNumber === undefined ? existing?.whatsappNumber ?? null : input.whatsappNumber,
+      agentName: input.agentName === undefined ? existing?.agentName ?? null : input.agentName,
+      agentCea: input.agentCea === undefined ? existing?.agentCea ?? null : input.agentCea,
+      agencyName: input.agencyName === undefined ? existing?.agencyName ?? null : input.agencyName,
+      ...(input.featuredAssetIds !== undefined ? { featuredAssetIds: input.featuredAssetIds } : {}),
+      publishedAt: published ? (existing?.publishedAt ?? now) : existing?.publishedAt ?? null,
+    }
+
+    if (existing) {
+      await tx.propertyListing.update({ where: { id: existing.id }, data })
+    } else {
+      await tx.propertyListing.create({
+        data: {
+          propertyId,
+          slug: buildListingSlug(address),
+          createdById: actorId,
+          ...data,
+        },
+      })
+    }
+
+    await recordEvent(tx, {
+      propertyId,
+      tenancyId: null,
+      inspectionId: null,
+      actorId,
+      kind: published && !existing?.published ? 'LISTING_PUBLISHED' : 'LISTING_UPDATED',
+      summary: published && !existing?.published ? 'published the property listing' : 'updated the property listing',
+    })
+  })
+
+  return getPropertyListingWorkspace(propertyId, actorId)
+}
+
+export async function getPublicListing(slug: string) {
+  const listing = await db.propertyListing.findFirst({
+    where: {
+      slug,
+      published: true,
+      property: { trashedAt: null, archivedAt: null },
+    },
+    include: {
+      property: {
+        include: {
+          marketingAssets: {
+            orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+          },
+        },
+      },
+    },
+  })
+  if (!listing) return null
+
+  const allAssets = listing.property.marketingAssets
+  let chosen = listing.featuredAssetIds.length > 0
+    ? listing.featuredAssetIds
+        .map((id) => allAssets.find((a) => a.id === id))
+        .filter((a): a is (typeof allAssets)[number] => Boolean(a))
+    : []
+
+  if (chosen.length === 0) {
+    // Prefer staged/enhanced variants over their raw originals so the public gallery looks crisp.
+    const supersededOriginals = new Set(
+      allAssets.filter((a) => a.sourceAssetId).map((a) => a.sourceAssetId!),
+    )
+    chosen = allAssets.filter((a) => !supersededOriginals.has(a.id))
+  }
+
+  const paths = chosen.flatMap((a) => (a.posterPath ? [a.storagePath, a.posterPath] : [a.storagePath]))
+  const urls = paths.length ? await createDownloadUrls(paths) : new Map<string, string>()
+
+  return {
+    id: listing.id,
+    slug: listing.slug,
+    title: listing.title,
+    address: propertyLabel(listing.property),
+    postalCode: listing.property.postalCode,
+    propertyType: listing.property.type,
+    country: listing.property.country,
+    currency: currency(listing.property.country),
+    listingType: listing.listingType,
+    askingPrice: listing.askingPrice,
+    bedrooms: listing.bedrooms,
+    bathrooms: listing.bathrooms,
+    areaSqft: listing.areaSqft,
+    furnishing: listing.furnishing,
+    availableFrom: listing.availableFrom?.toISOString().slice(0, 10) ?? null,
+    description: listing.description,
+    whatsappNumber: listing.whatsappNumber,
+    agentName: listing.agentName,
+    agentCea: listing.agentCea,
+    agencyName: listing.agencyName,
+    photos: chosen.map((a) => ({
+      id: a.id,
+      roomLabel: a.roomLabel,
+      variant: a.variant,
+      isVirtuallyStaged: a.variant === 'STAGED',
+      url: urls.get(a.storagePath)!,
+      posterUrl: a.posterPath ? (urls.get(a.posterPath) ?? null) : null,
+    })),
+  }
+}
+
+export async function recordListingEvent(
+  slug: string,
+  raw: unknown,
+  context: { ip?: string | null; userAgent?: string | null; referer?: string | null } = {},
+) {
+  const input = recordListingEventSchema.parse(raw)
+  const listing = await db.propertyListing.findFirst({
+    where: { slug, published: true, property: { trashedAt: null, archivedAt: null } },
+    select: { id: true },
+  })
+  if (!listing) return { ok: false }
+
+  const day = new Date().toISOString().slice(0, 10)
+  const visitorHash =
+    context.ip || context.userAgent
+      ? createHash('sha256')
+          .update(`${day}|${context.ip ?? ''}|${context.userAgent ?? ''}`)
+          .digest('hex')
+          .slice(0, 24)
+      : null
+
+  let referrerHost: string | null = null
+  if (context.referer) {
+    try {
+      referrerHost = new URL(context.referer).hostname.slice(0, 120)
+    } catch {
+      referrerHost = null
+    }
+  }
+
+  await db.listingEvent.create({
+    data: {
+      listingId: listing.id,
+      kind: input.kind,
+      source: sanitizeListingSource(input.source),
+      visitorHash,
+      referrerHost,
+      meta: input.assetId ? { assetId: input.assetId } : undefined,
+    },
+  })
+  return { ok: true }
+}
+
+export async function submitListingEnquiry(slug: string, raw: unknown) {
+  const input = submitListingEnquirySchema.parse(raw)
+  const listing = await db.propertyListing.findFirst({
+    where: { slug, published: true, property: { trashedAt: null, archivedAt: null } },
+    select: {
+      id: true,
+      propertyId: true,
+      title: true,
+      createdById: true,
+      property: {
+        select: {
+          createdById: true,
+          tenancies: {
+            orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+            take: 1,
+            select: { agentId: true },
+          },
+        },
+      },
+    },
+  })
+  if (!listing) throw new Error('Listing not found')
+
+  const source = sanitizeListingSource(input.source)
+  const recipientId =
+    listing.createdById ?? listing.property.tenancies[0]?.agentId ?? listing.property.createdById ?? null
+
+  const enquiry = await db.$transaction(async (tx) => {
+    const created = await tx.listingEnquiry.create({
+      data: {
+        listingId: listing.id,
+        source,
+        name: input.name,
+        contact: input.contact,
+        message: input.message || null,
+      },
+    })
+    await tx.listingEvent.create({
+      data: {
+        listingId: listing.id,
+        kind: 'ENQUIRY_SUBMIT',
+        source,
+      },
+    })
+    if (recipientId) {
+      await tx.notification.create({
+        data: {
+          recipientId,
+          kind: 'LISTING_ENQUIRY',
+          title: `New listing enquiry (${source})`,
+          body: `${input.name} (${input.contact}) enquired on ${listing.title}`,
+          href: `/properties/${listing.propertyId}/marketing`,
+        },
+      })
+    }
+    return created
+  })
+
+  return { id: enquiry.id, ok: true }
+}

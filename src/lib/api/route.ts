@@ -55,6 +55,7 @@ export function authed<P>(
       if (error instanceof MarketingMediaError) {
         const status =
           error.code === 'invalid_marketing_media' ? 400
+          : error.code === 'staging_limit_reached' ? 403
           : error.code === 'staging_unavailable' ? 503
           : error.code === 'staging_rate_limited' ? 429
           : error.code === 'staging_failed' ? 502
@@ -77,8 +78,8 @@ export function authed<P>(
         return Response.json({ error: 'agency_conflict', message: error.message }, { status: 409 })
       }
       if (error instanceof ZodError || error instanceof SyntaxError ||
-          /^(Invalid signature image|Invalid capture client id|Unsupported capture file type|Capture path|Photo path|Unsupported logo|The landlord and tenant need different email addresses|That property type is not offered|A Malaysian postcode has 5 digits|As-is check-in)/.test(message)) {
-        return Response.json({ error: 'invalid_request' }, { status: 400 })
+          /^(Invalid signature image|Invalid capture client id|Unsupported capture file type|Capture path|Photo path|Unsupported logo|The landlord and tenant need different email addresses|That property type is not offered|A Malaysian postcode has 5 digits|Enter a 5-digit postcode|Enter a 6-digit postal code|As-is check-in)/.test(message)) {
+        return Response.json({ error: 'invalid_request', ...(message && !(error instanceof ZodError) && !(error instanceof SyntaxError) ? { message } : {}) }, { status: 400 })
       }
       if (/^Too many address lookups/.test(message)) {
         return Response.json({ error: 'rate_limited', message }, { status: 429 })
@@ -89,7 +90,7 @@ export function authed<P>(
       if (/^Client check limit reached/.test(message)) {
         return Response.json({ error: 'check_limit' }, { status: 403 })
       }
-      if (/^This signing request has changed|^Someone has signed|^The agent finished this check-out/.test(message)) {
+      if (/^This signing request has changed|^Someone has signed|^Someone has already signed|^A signed check-out cannot be reopened|^This check-out already has a published update|^This report cannot be recalled|^The agent finished this check-out/.test(message)) {
         return Response.json({ error: 'signing_changed', message }, { status: 409 })
       }
       if (/no longer be changed/i.test(message)) {

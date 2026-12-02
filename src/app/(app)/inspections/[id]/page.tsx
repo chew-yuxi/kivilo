@@ -343,7 +343,18 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
             </div>
           </details>
 
-          {status === 'AWAITING_SIGNATURE' && kind === 'CHECK_OUT' && <CompleteReviewButton inspectionId={id} roomCount={rooms.length} checkOut awaiting canRecall={signedCount === 0} round={inspection.signingRound} />}
+          {((status === 'AWAITING_SIGNATURE' && (kind === 'CHECK_OUT' || signedCount === 0)) ||
+            (status === 'COMPLETED' && kind === 'CHECK_OUT' && signedCount === 0 && !published && (addenda?.published.length ?? 0) === 0)) && (
+            <CompleteReviewButton
+              inspectionId={id}
+              roomCount={rooms.length}
+              checkOut={kind === 'CHECK_OUT'}
+              awaiting={status === 'AWAITING_SIGNATURE'}
+              canRecall={status === 'AWAITING_SIGNATURE' && signedCount === 0}
+              canReopen={status === 'COMPLETED' && kind === 'CHECK_OUT' && signedCount === 0 && !published && (addenda?.published.length ?? 0) === 0}
+              round={inspection.signingRound}
+            />
+          )}
           <section id="signatures" className="scroll-mt-4 space-y-3">
             <h2 className="text-sm font-medium">{w.signatures}</h2>
             {status === 'AWAITING_SIGNATURE' && (

@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { actsAsAgent, inspectionScope, managedTenancies } from '@/lib/auth'
+import { actsAsAgent, inspectionScope, managedStandalonePropertyScope, managedTenancies, standalonePropertyScope } from '@/lib/auth'
 import { restoreAllowed } from '@/lib/bin-rules'
 import type { Prisma } from '@/generated/prisma'
 
@@ -126,7 +126,7 @@ export function fieldChanges(
 /// an old inspection, who sees that inspection's lines only. Landlords and tenants read
 /// signed reports, not the agents' working log.
 export async function propertyHistory(propertyId: string, viewerId: string, filter: 'all' | 'deletions' = 'all') {
-  const [property, fullTenancies, grantedInspections] = await Promise.all([
+  const [property, fullTenancies, grantedInspections, standaloneMatch] = await Promise.all([
     db.property.findUnique({ where: { id: propertyId }, select: { id: true, line1: true, unit: true, postalCode: true } }),
     db.tenancy.findMany({
       where: { propertyId, OR: [actsAsAgent(viewerId), managedTenancies(viewerId)] },
@@ -136,8 +136,12 @@ export async function propertyHistory(propertyId: string, viewerId: string, filt
       where: { tenancy: { propertyId, property: { trashedAt: null } }, accessGrants: { some: { stakeholderId: viewerId } } },
       select: { id: true },
     }),
+    db.property.findFirst({
+      where: { id: propertyId, OR: [standalonePropertyScope(viewerId), managedStandalonePropertyScope(viewerId)] },
+      select: { id: true },
+    }),
   ])
-  if (!property || (fullTenancies.length === 0 && grantedInspections.length === 0)) {
+  if (!property || (fullTenancies.length === 0 && grantedInspections.length === 0 && !standaloneMatch)) {
     throw new Error('Property not found')
   }
   const tenancyIds = fullTenancies.map((tenancy) => tenancy.id)
@@ -145,7 +149,7 @@ export async function propertyHistory(propertyId: string, viewerId: string, filt
     { tenancyId: { in: tenancyIds } },
     { inspectionId: { in: grantedInspections.map((inspection) => inspection.id) } },
   ]
-  if (tenancyIds.length) visible.push({ tenancyId: null })
+  if (tenancyIds.length || standaloneMatch) visible.push({ tenancyId: null })
   const events = await db.propertyEvent.findMany({
     where: {
       propertyId,

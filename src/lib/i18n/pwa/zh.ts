@@ -732,6 +732,8 @@ export const pwa: typeof en = {
   filesSubmitted: (count) => `已提交 ${count} 份`,
   propertyStageLabels: {
     "all": "全部",
+    "ready-to-lease": "待出租",
+    "PRE_LEASE": "待出租",
     "in-progress": "进行中",
     "awaiting": "等待签署",
     "check-out-due": "退租检查将至",

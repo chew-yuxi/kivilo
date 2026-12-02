@@ -58,7 +58,10 @@ class PropertyCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${property.tenant} · ${property.agencyName ?? 'Personal'}',
+                          [
+                            if (property.tenant.isNotEmpty) property.tenant,
+                            property.agencyName ?? 'Personal',
+                          ].join(' · '),
                           style: text.bodyMedium,
                         ),
                         if (property.leadAgentName != null) ...[

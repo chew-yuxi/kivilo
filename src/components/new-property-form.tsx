@@ -1,0 +1,294 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+
+type AddressSuggestion = {
+  line1: string
+  postalCode: string
+  building?: string | null
+  suggestedPropertyType?: string | null
+  suggestedCategoryLabel?: string | null
+}
+
+const PROPERTY_TYPES = [
+  { value: 'PRIVATE_NON_LANDED', label: 'Condo / Apartment' },
+  { value: 'HDB', label: 'HDB' },
+  { value: 'LANDED', label: 'Landed / GCB' },
+  { value: 'COMMERCIAL', label: 'Commercial' },
+] as const
+
+export function NewPropertyForm({
+  defaultCountry,
+  agencies,
+}: {
+  defaultCountry: 'SG' | 'MY'
+  agencies: Array<{ id: string; name: string }>
+}) {
+  const router = useRouter()
+  const [country] = useState<'SG' | 'MY'>(defaultCountry)
+  const [query, setQuery] = useState('')
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
+  const [searching, setSearching] = useState(false)
+  const [line1, setLine1] = useState('')
+  const [unit, setUnit] = useState('')
+  const [postalCode, setPostalCode] = useState('')
+  const [propertyType, setPropertyType] = useState<string>('PRIVATE_NON_LANDED')
+  const [suggestedNote, setSuggestedNote] = useState<string | null>(null)
+  const [bedrooms, setBedrooms] = useState('')
+  const [bathrooms, setBathrooms] = useState('')
+  const [areaSqft, setAreaSqft] = useState('')
+  const [agencyId, setAgencyId] = useState<string>(agencies[0]?.id ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleSearch(value: string) {
+    setQuery(value)
+    if (country !== 'SG' || value.trim().length < 3) {
+      setSuggestions([])
+      return
+    }
+    setSearching(true)
+    try {
+      const response = await fetch(`/api/v1/addresses?q=${encodeURIComponent(value.trim())}`)
+      if (response.ok) {
+        const data = (await response.json()) as { results?: AddressSuggestion[] }
+        setSuggestions(data.results ?? [])
+      }
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  function pickSuggestion(item: AddressSuggestion) {
+    setLine1(item.line1)
+    setPostalCode(item.postalCode)
+    if (item.suggestedPropertyType) {
+      setPropertyType(item.suggestedPropertyType)
+      setSuggestedNote(item.suggestedCategoryLabel ?? null)
+    }
+    setSuggestions([])
+    setQuery(item.line1)
+  }
+
+  async function handleSubmit(event: React.FormEvent, nextTarget: 'property' | 'studio') {
+    event.preventDefault()
+    setError(null)
+    setSaving(true)
+    try {
+      const response = await fetch('/api/v1/properties', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          line1: line1.trim(),
+          unit: unit.trim() || null,
+          postalCode: postalCode.trim(),
+          propertyType,
+          country,
+          agencyId: agencyId || null,
+          bedrooms: bedrooms.trim() ? Number(bedrooms) : null,
+          bathrooms: bathrooms.trim() ? Number(bathrooms) : null,
+          areaSqft: areaSqft.trim() ? Number(areaSqft) : null,
+        }),
+      })
+      const data = (await response.json().catch(() => ({}))) as { id?: string; message?: string; error?: string }
+      if (!response.ok || !data.id) {
+        setError(data.message || 'Check the address and postal code and try again.')
+        return
+      }
+      router.push(nextTarget === 'studio' ? `/properties/${data.id}/marketing` : `/properties/${data.id}`)
+      router.refresh()
+    } catch {
+      setError('Could not save this property right now.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e, 'property')} className="space-y-5 rounded-xl border border-gray-200 bg-white p-6">
+      {agencies.length > 0 && (
+        <div>
+          <label htmlFor="prop-workspace" className="block text-sm font-medium text-gray-700">
+            Workspace
+          </label>
+          <select
+            id="prop-workspace"
+            value={agencyId}
+            onChange={(e) => setAgencyId(e.target.value)}
+            className="field mt-1 w-full"
+          >
+            <option value="">Personal</option>
+            {agencies.map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {country === 'SG' && (
+        <div>
+          <label htmlFor="prop-search" className="block text-sm font-medium text-gray-700">
+            Find Singapore address or postal code
+          </label>
+          <input
+            id="prop-search"
+            type="text"
+            value={query}
+            onChange={(e) => void handleSearch(e.target.value)}
+            placeholder="e.g. 8 Scotts Road or 228238"
+            className="field mt-1 w-full"
+          />
+          {searching && <p className="mt-1 text-xs text-gray-500">Searching OneMap...</p>}
+          {suggestions.length > 0 && (
+            <ul className="mt-1 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm">
+              {suggestions.slice(0, 5).map((item, idx) => (
+                <li key={`${item.postalCode}-${idx}`}>
+                  <button
+                    type="button"
+                    onClick={() => pickSuggestion(item)}
+                    className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-50"
+                  >
+                    <span className="font-medium text-gray-900">{item.line1}</span>
+                    <span className="text-xs text-gray-500">
+                      {item.suggestedCategoryLabel ? `${item.suggestedCategoryLabel} · ` : ''}
+                      {item.postalCode}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <div>
+        <label htmlFor="prop-line1" className="block text-sm font-medium text-gray-700">
+          Street address
+        </label>
+        <input
+          id="prop-line1"
+          type="text"
+          required
+          value={line1}
+          onChange={(e) => setLine1(e.target.value)}
+          placeholder="8 Scotts Road"
+          className="field mt-1 w-full"
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="prop-unit" className="block text-sm font-medium text-gray-700">
+            Unit (optional)
+          </label>
+          <input
+            id="prop-unit"
+            type="text"
+            value={unit}
+            onChange={(e) => setUnit(e.target.value)}
+            placeholder="#16-06"
+            className="field mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label htmlFor="prop-postal" className="block text-sm font-medium text-gray-700">
+            {country === 'MY' ? 'Postcode' : 'Postal code'}
+          </label>
+          <input
+            id="prop-postal"
+            type="text"
+            required
+            value={postalCode}
+            onChange={(e) => setPostalCode(e.target.value)}
+            placeholder={country === 'MY' ? '50450' : '228238'}
+            className="field mt-1 w-full"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="prop-type" className="block text-sm font-medium text-gray-700">
+          Property type
+        </label>
+        <select
+          id="prop-type"
+          value={propertyType}
+          onChange={(e) => setPropertyType(e.target.value)}
+          className="field mt-1 w-full"
+        >
+          {PROPERTY_TYPES.filter((t) => country === 'SG' || t.value !== 'HDB').map((t) => (
+            <option key={t.value} value={t.value}>{t.label}</option>
+          ))}
+        </select>
+        {suggestedNote && (
+          <p className="mt-1 text-xs text-brand-700">Auto-detected: {suggestedNote} (tap to change anytime)</p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        <div>
+          <label htmlFor="prop-beds" className="block text-xs font-medium text-gray-600">
+            Bedrooms
+          </label>
+          <input
+            id="prop-beds"
+            type="number"
+            min={0}
+            max={20}
+            value={bedrooms}
+            onChange={(e) => setBedrooms(e.target.value)}
+            placeholder="3"
+            className="field mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label htmlFor="prop-baths" className="block text-xs font-medium text-gray-600">
+            Bathrooms
+          </label>
+          <input
+            id="prop-baths"
+            type="number"
+            min={0}
+            max={20}
+            value={bathrooms}
+            onChange={(e) => setBathrooms(e.target.value)}
+            placeholder="2"
+            className="field mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label htmlFor="prop-sqft" className="block text-xs font-medium text-gray-600">
+            Size (sqft)
+          </label>
+          <input
+            id="prop-sqft"
+            type="number"
+            min={100}
+            max={100000}
+            value={areaSqft}
+            onChange={(e) => setAreaSqft(e.target.value)}
+            placeholder="1250"
+            className="field mt-1 w-full"
+          />
+        </div>
+      </div>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      <div className="flex flex-col gap-2 pt-2 sm:flex-row">
+        <button type="submit" disabled={saving} className="action-primary flex-1">
+          {saving ? 'Saving...' : 'Create property'}
+        </button>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={(e) => void handleSubmit(e, 'studio')}
+          className="action-secondary flex-1"
+        >
+          Create & open Studio
+        </button>
+      </div>
+    </form>
+  )
+}

@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import {
+  buildListingSlug,
+  formatPortalCopy,
+  sanitizeListingSource,
+  submitListingEnquirySchema,
+  upsertListingSchema,
+} from '@/lib/listings'
+import { singaporeMonthStart } from '@/lib/marketing-media'
+import { createPropertyInput } from '@/lib/properties'
+
+describe('listings and property-first helpers', () => {
+  it('sanitizes channel source tags safely', () => {
+    expect(sanitizeListingSource('PropertyGuru')).toBe('propertyguru')
+    expect(sanitizeListingSource(' 99.co ')).toBe('99co')
+    expect(sanitizeListingSource('propnex_vip!!')).toBe('propnex_vip')
+    expect(sanitizeListingSource('')).toBe('direct')
+    expect(sanitizeListingSource(null)).toBe('direct')
+  })
+
+  it('builds URL-safe unique listing slugs', () => {
+    const a = buildListingSlug('8 Scotts Road #16-06')
+    const b = buildListingSlug('8 Scotts Road #16-06')
+    expect(a).toMatch(/^8-scotts-road-16-06-[a-f0-9]{6}$/)
+    expect(a).not.toBe(b)
+  })
+
+  it('formats ready-to-paste portal copy with tracked URL and CEA details', () => {
+    const text = formatPortalCopy({
+      title: 'Scotts Square 2-Bed High Floor',
+      address: '8 Scotts Road #16-06, 228238',
+      country: 'SG',
+      listingType: 'RENT',
+      askingPrice: 6800,
+      bedrooms: 2,
+      bathrooms: 2,
+      areaSqft: 950,
+      furnishing: 'FULLY_FURNISHED',
+      description: 'Bright corner stack near Orchard MRT.',
+      trackedUrl: 'https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru',
+      agentName: 'Jacq Tan',
+      agentCea: 'R012345A',
+      agencyName: 'PropNex',
+    })
+    expect(text).toContain('SGD 6,800/month')
+    expect(text).toContain('2 Bed · 2 Bath · 950 sqft · Fully furnished')
+    expect(text).toContain('https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru')
+    expect(text).toContain('Jacq Tan | CEA R012345A | PropNex')
+  })
+
+  it('computes calendar month start in Singapore time (UTC+8)', () => {
+    // 2026-12-01 00:30 SGT is 2026-11-30 16:30 UTC -> still December in SGT.
+    const start = singaporeMonthStart(new Date('2026-11-30T16:30:00.000Z'))
+    expect(start.toISOString()).toBe('2026-11-30T16:00:00.000Z')
+  })
+
+  it('validates createPropertyInput, upsertListingSchema and enquiries', () => {
+    expect(
+      createPropertyInput.parse({
+        line1: '8 Scotts Road',
+        unit: '#16-06',
+        postalCode: '228238',
+        propertyType: 'PRIVATE_NON_LANDED',
+        bedrooms: 2,
+      }).line1,
+    ).toBe('8 Scotts Road')
+
+    expect(
+      upsertListingSchema.parse({
+        title: '8 Scotts Road',
+        listingType: 'RENT',
+        askingPrice: 6800,
+        published: true,
+      }).published,
+    ).toBe(true)
+
+    expect(
+      submitListingEnquirySchema.parse({
+        name: 'Alex',
+        contact: '+65 9123 4567',
+        source: 'propnex',
+      }).name,
+    ).toBe('Alex')
+  })
+})

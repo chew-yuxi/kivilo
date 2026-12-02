@@ -8,7 +8,7 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { requireAgent, requireStakeholder, authorizeInspection, authorizeOwnSignature, authorizeRoom, inspectionScope, managedTenancies, tenancyScope } from '@/lib/auth'
+import { requireAgent, requireStakeholder, authorizeInspection, authorizeOwnSignature, authorizeRoom, inspectionScope, managedTenancies, standalonePropertyScope, tenancyScope } from '@/lib/auth'
 import { captureExists, createUploadUrl, removeCaptures, removePrefix } from '@/lib/storage'
 import { buildAsIsCopyPlan, copyAsIsMedia, findAsIsSource, insertAsIsRooms, type AsIsCopyPlan } from '@/lib/as-is-check-in'
 import { makePhotoCapturePoster } from '@/lib/capture-poster'
@@ -290,13 +290,22 @@ export async function createInspection(input: {
       // Agency, then property, as every action adding to a property locks them. The
       // property's lifecycle takes an update lock, so it cannot be trashed meanwhile.
       await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${input.propertyId} FOR KEY SHARE`
-      // Managing a tenancy there is what may start another, never an old report grant.
+      // Managing a tenancy there or owning a pre-lease property may start another, never an old report grant.
       const managed = await tx.property.findFirst({
-        where: { id: input.propertyId, trashedAt: null, archivedAt: null, tenancies: { some: managedTenancies(agent.id) } },
-        select: { tenancies: { orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }], take: 1, select: { agencyId: true, landlordId: true, landlord: { select: { email: true } } } } },
+        where: {
+          id: input.propertyId,
+          trashedAt: null,
+          archivedAt: null,
+          OR: [{ tenancies: { some: managedTenancies(agent.id) } }, standalonePropertyScope(agent.id)],
+        },
+        select: {
+          agencyId: true,
+          tenancies: { orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }], take: 1, select: { agencyId: true, landlordId: true, landlord: { select: { email: true } } } },
+        },
       })
       if (!managed) throw new Error('Property not found')
-      if (managed.tenancies[0].agencyId !== (input.agencyId ?? null)) {
+      const currentAgencyId = managed.tenancies[0]?.agencyId ?? managed.agencyId ?? null
+      if (currentAgencyId !== (input.agencyId ?? null)) {
         throw new Error('A new tenancy keeps the same team or stays Personal')
       }
       if (asIsPlan) {
@@ -312,6 +321,9 @@ export async function createInspection(input: {
         if (!stillValid) throw new Error('Completed check-out not found')
       }
       if (input.sameLandlord) {
+        if (!managed.tenancies[0]) {
+          throw new Error('No previous landlord on file for this property')
+        }
         if (tenantEmail && tenantEmail === managed.tenancies[0].landlord.email) {
           throw new Error('The landlord and tenant need different email addresses')
         }
@@ -357,6 +369,8 @@ export async function createInspection(input: {
                 postalCode: input.postalCode.trim(),
                 type: input.propertyType,
                 country,
+                createdById: agent.id,
+                agencyId: input.agencyId || null,
               },
             },
           landlord: landlordId ? { connect: { id: landlordId } } : party(input.landlordName, landlordEmail),
@@ -1139,6 +1153,76 @@ export async function changeCheckOutSigning(inspectionId: string, action: 'finis
       kind: action === 'recall' ? 'SIGNING_RECALLED' : 'CHECK_OUT_FINISHED',
       summary: action === 'recall' ? 'recalled the unsigned check-out for editing' : 'finished the check-out without collecting further signatures',
     })
+  })
+  revalidate(inspectionId)
+}
+
+/// Recalls an unsigned report (Check-in or Check-out) back to REVIEW, or reopens a
+/// 0-signature finished Check-out that has no published updates or deposit statement yet.
+export async function recallOrReopenInspection(inspectionId: string, round: number) {
+  const agent = await requireAgent()
+  await db.$transaction(async (tx) => {
+    const current = await lockAgentInspection(tx, inspectionId, agent.id)
+    if (current.status === 'REVIEW' && current.signingRound === round + 1) return
+    checkSigningRound(current, round)
+
+    const sigCount = await tx.signature.count({ where: { inspectionId } })
+    if (sigCount > 0) {
+      throw new Error('Someone has already signed this report. Use Write update to add a dated note.')
+    }
+
+    if (current.status === 'AWAITING_SIGNATURE') {
+      if (current.kind === 'CHECK_OUT') {
+        await recallMoveOutFindings(tx, inspectionId)
+      }
+      await tx.inspection.update({
+        where: { id: inspectionId },
+        data: {
+          status: 'REVIEW',
+          signingRound: { increment: 1 },
+          shareToken: null,
+          sharedAt: null,
+        },
+      })
+      await tx.reportEmail.deleteMany({ where: { inspectionId, kind: 'SIGNATURE_REQUEST', sentAt: null } })
+      await recordEvent(tx, {
+        ...await inspectionPlace(tx, inspectionId),
+        actorId: agent.id,
+        kind: 'SIGNING_RECALLED',
+        summary: `recalled the unsigned ${current.kind === 'CHECK_OUT' ? 'check-out' : 'check-in'} for editing`,
+      })
+      return
+    }
+
+    if (current.kind === 'CHECK_OUT' && current.status === 'COMPLETED') {
+      const [assessmentCount, addendumCount] = await Promise.all([
+        tx.assessmentVersion.count({ where: { inspectionId } }),
+        tx.reportAddendum.count({ where: { inspectionId, publishedAt: { not: null } } }),
+      ])
+      if (assessmentCount > 0 || addendumCount > 0) {
+        throw new Error('This check-out already has a published update or deposit statement and cannot be reopened.')
+      }
+      await recallMoveOutFindings(tx, inspectionId)
+      await tx.inspection.update({
+        where: { id: inspectionId },
+        data: {
+          status: 'REVIEW',
+          signingClosedByAgent: false,
+          signingRound: { increment: 1 },
+          shareToken: null,
+          sharedAt: null,
+        },
+      })
+      await recordEvent(tx, {
+        ...await inspectionPlace(tx, inspectionId),
+        actorId: agent.id,
+        kind: 'CHECK_OUT_REOPENED',
+        summary: 'reopened the unsigned check-out for editing',
+      })
+      return
+    }
+
+    throw new Error('This report cannot be recalled or reopened.')
   })
   revalidate(inspectionId)
 }

@@ -1,0 +1,417 @@
+'use client'
+
+import { useState } from 'react'
+
+export type ListingWorkspaceData = {
+  propertyId: string
+  propertyAddress: string
+  country: string
+  currency: string
+  listing: {
+    id: string | null
+    slug: string | null
+    published: boolean
+    listingType: string
+    title: string
+    askingPrice: number | null
+    bedrooms: number | null
+    bathrooms: number | null
+    areaSqft: number | null
+    furnishing: string | null
+    availableFrom: string | null
+    description: string | null
+    whatsappNumber: string | null
+    agentName: string | null
+    agentCea: string | null
+    agencyName: string | null
+    publicUrl: string | null
+  }
+  channels: Array<{
+    key: string
+    label: string
+    portalUrl: string | null
+    portalCta: string | null
+    trackedUrl: string | null
+    portalCopy: string | null
+  }>
+  analytics: {
+    totalViews: number
+    uniqueVisitors: number
+    photoClicks: number
+    whatsappClicks: number
+    callClicks: number
+    enquiriesCount: number
+    bySource: Array<{
+      source: string
+      label: string
+      views: number
+      uniqueVisitors: number
+      photoClicks: number
+      whatsappClicks: number
+      callClicks: number
+      enquiries: number
+    }>
+  }
+  enquiries: Array<{
+    id: string
+    source: string
+    sourceLabel: string
+    name: string
+    contact: string
+    message: string | null
+    createdAt: string
+  }>
+}
+
+export function ListingBlastPanel({
+  initial,
+}: {
+  initial: ListingWorkspaceData
+}) {
+  const [data, setData] = useState<ListingWorkspaceData>(initial)
+  const [title, setTitle] = useState(initial.listing.title)
+  const [listingType, setListingType] = useState(initial.listing.listingType)
+  const [askingPrice, setAskingPrice] = useState(initial.listing.askingPrice?.toString() ?? '')
+  const [bedrooms, setBedrooms] = useState(initial.listing.bedrooms?.toString() ?? '')
+  const [bathrooms, setBathrooms] = useState(initial.listing.bathrooms?.toString() ?? '')
+  const [areaSqft, setAreaSqft] = useState(initial.listing.areaSqft?.toString() ?? '')
+  const [furnishing, setFurnishing] = useState(initial.listing.furnishing ?? '')
+  const [availableFrom, setAvailableFrom] = useState(initial.listing.availableFrom ?? '')
+  const [description, setDescription] = useState(initial.listing.description ?? '')
+  const [whatsappNumber, setWhatsappNumber] = useState(initial.listing.whatsappNumber ?? '')
+  const [agentName, setAgentName] = useState(initial.listing.agentName ?? '')
+  const [agentCea, setAgentCea] = useState(initial.listing.agentCea ?? '')
+  const [agencyName, setAgencyName] = useState(initial.listing.agencyName ?? '')
+  const [saving, setSaving] = useState(false)
+  const [statusMsg, setStatusMsg] = useState<string | null>(null)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+
+  async function saveListing(publishedOverride?: boolean) {
+    setSaving(true)
+    setStatusMsg(null)
+    try {
+      const response = await fetch(`/api/v1/properties/${data.propertyId}/listing`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          published: publishedOverride ?? data.listing.published,
+          listingType,
+          title: title.trim() || data.propertyAddress,
+          askingPrice: askingPrice.trim() ? Number(askingPrice) : null,
+          bedrooms: bedrooms.trim() ? Number(bedrooms) : null,
+          bathrooms: bathrooms.trim() ? Number(bathrooms) : null,
+          areaSqft: areaSqft.trim() ? Number(areaSqft) : null,
+          furnishing: furnishing || null,
+          availableFrom: availableFrom || null,
+          description: description.trim() || null,
+          whatsappNumber: whatsappNumber.trim() || null,
+          agentName: agentName.trim() || null,
+          agentCea: agentCea.trim() || null,
+          agencyName: agencyName.trim() || null,
+        }),
+      })
+      if (!response.ok) {
+        setStatusMsg('Could not save listing. Check the fields and try again.')
+        return
+      }
+      const updated = (await response.json()) as ListingWorkspaceData
+      setData(updated)
+      setStatusMsg(updated.listing.published ? 'Listing is live and ready to blast.' : 'Listing saved as draft.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function copyText(key: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedKey(key)
+      setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 2000)
+    } catch {
+      // Ignore clipboard failure
+    }
+  }
+
+  return (
+    <section className="space-y-6 rounded-2xl border border-gray-200 bg-white p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">Shareable listing &amp; portal blast</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Publish a Kivilo listing link, copy tracked links for PropertyGuru, 99.co, PropNex and WhatsApp, and see which channel brings enquiries.
+          </p>
+        </div>
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            data.listing.published ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600'
+          }`}
+        >
+          {data.listing.published ? 'Published' : 'Draft'}
+        </span>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-medium text-gray-600">Headline</label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="field mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">Listing type</label>
+          <select
+            value={listingType}
+            onChange={(e) => setListingType(e.target.value)}
+            className="field mt-1 w-full"
+          >
+            <option value="RENT">For Rent</option>
+            <option value="SALE">For Sale</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">
+            Asking price ({data.currency})
+          </label>
+          <input
+            type="number"
+            min={0}
+            value={askingPrice}
+            onChange={(e) => setAskingPrice(e.target.value)}
+            placeholder={listingType === 'RENT' ? '6800' : '2400000'}
+            className="field mt-1 w-full"
+          />
+        </div>
+        <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+          <div>
+            <label className="block text-xs font-medium text-gray-600">Beds</label>
+            <input type="number" min={0} value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} className="field mt-1 w-full" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600">Baths</label>
+            <input type="number" min={0} value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} className="field mt-1 w-full" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600">Size (sqft)</label>
+            <input type="number" min={100} value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className="field mt-1 w-full" />
+          </div>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">Furnishing</label>
+          <select value={furnishing} onChange={(e) => setFurnishing(e.target.value)} className="field mt-1 w-full">
+            <option value="">Not specified</option>
+            <option value="FULLY_FURNISHED">Fully furnished</option>
+            <option value="PARTIALLY_FURNISHED">Partially furnished</option>
+            <option value="UNFURNISHED">Unfurnished</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">Available from</label>
+          <input type="date" value={availableFrom} onChange={(e) => setAvailableFrom(e.target.value)} className="field mt-1 w-full" />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">WhatsApp / contact number</label>
+          <input type="text" value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} placeholder="+65 9123 4567" className="field mt-1 w-full" />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">Agent name</label>
+          <input type="text" value={agentName} onChange={(e) => setAgentName(e.target.value)} className="field mt-1 w-full" />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">CEA / REN registration</label>
+          <input type="text" value={agentCea} onChange={(e) => setAgentCea(e.target.value)} placeholder="R012345A" className="field mt-1 w-full" />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">Agency name</label>
+          <input type="text" value={agencyName} onChange={(e) => setAgencyName(e.target.value)} placeholder="PropNex / ERA / Huttons" className="field mt-1 w-full" />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-medium text-gray-600">Highlights &amp; description</label>
+          <textarea
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Bright corner unit, 5 min walk to MRT, unblocked city view..."
+            className="field mt-1 w-full"
+          />
+        </div>
+      </div>
+
+      {statusMsg && <p className="text-sm font-medium text-brand-700">{statusMsg}</p>}
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => void saveListing(true)}
+          className="action-primary"
+        >
+          {saving ? 'Saving...' : data.listing.published ? 'Save & update listing' : 'Publish listing'}
+        </button>
+        {data.listing.published ? (
+          <>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void saveListing(false)}
+              className="action-secondary"
+            >
+              Unpublish
+            </button>
+            {data.listing.publicUrl && (
+              <a
+                href={data.listing.publicUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="action-secondary"
+              >
+                Preview public page
+              </a>
+            )}
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void saveListing(false)}
+            className="action-secondary"
+          >
+            Save draft
+          </button>
+        )}
+      </div>
+
+      {data.listing.slug && (
+        <div className="space-y-4 border-t border-gray-200 pt-5">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900">Portal blast kit (tracked per channel)</h3>
+            <p className="mt-0.5 text-xs text-gray-500">
+              Copy the tracked link or ready-to-paste description for each portal, then open your signed-in portal account to post.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {data.channels.map((ch) => (
+              <div key={ch.key} className="rounded-xl border border-gray-200 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-gray-900">{ch.label}</p>
+                  {ch.portalUrl && ch.portalCta && (
+                    <a
+                      href={ch.portalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-semibold text-brand-600 hover:underline"
+                    >
+                      {ch.portalCta} ↗
+                    </a>
+                  )}
+                </div>
+                {ch.trackedUrl && (
+                  <p className="mt-1 truncate text-xs text-gray-500">{ch.trackedUrl}</p>
+                )}
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {ch.trackedUrl && (
+                    <button
+                      type="button"
+                      onClick={() => void copyText(`link:${ch.key}`, ch.trackedUrl!)}
+                      className="rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      {copiedKey === `link:${ch.key}` ? 'Copied link' : 'Copy link'}
+                    </button>
+                  )}
+                  {ch.portalCopy && (
+                    <button
+                      type="button"
+                      onClick={() => void copyText(`copy:${ch.key}`, ch.portalCopy!)}
+                      className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
+                    >
+                      {copiedKey === `copy:${ch.key}` ? 'Copied text' : 'Copy portal text'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {data.listing.slug && (
+        <div className="space-y-4 border-t border-gray-200 pt-5">
+          <h3 className="text-sm font-semibold text-gray-900">Listing analytics</h3>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl bg-gray-50 p-3.5">
+              <p className="text-xs text-gray-500">Views</p>
+              <p className="mt-1 text-xl font-bold text-gray-900">{data.analytics.totalViews}</p>
+              <p className="text-[11px] text-gray-500">{data.analytics.uniqueVisitors} unique</p>
+            </div>
+            <div className="rounded-xl bg-gray-50 p-3.5">
+              <p className="text-xs text-gray-500">Photo clicks</p>
+              <p className="mt-1 text-xl font-bold text-gray-900">{data.analytics.photoClicks}</p>
+            </div>
+            <div className="rounded-xl bg-gray-50 p-3.5">
+              <p className="text-xs text-gray-500">WhatsApp &amp; Calls</p>
+              <p className="mt-1 text-xl font-bold text-gray-900">
+                {data.analytics.whatsappClicks + data.analytics.callClicks}
+              </p>
+            </div>
+            <div className="rounded-xl bg-brand-50 p-3.5">
+              <p className="text-xs text-brand-700">Enquiries</p>
+              <p className="mt-1 text-xl font-bold text-brand-700">{data.analytics.enquiriesCount}</p>
+            </div>
+          </div>
+
+          {data.analytics.bySource.length > 0 && (
+            <div className="overflow-x-auto rounded-xl border border-gray-200">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-gray-50 text-gray-500">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">Channel</th>
+                    <th className="px-3 py-2 font-medium">Views</th>
+                    <th className="px-3 py-2 font-medium">Unique</th>
+                    <th className="px-3 py-2 font-medium">WhatsApp/Call</th>
+                    <th className="px-3 py-2 font-medium">Enquiries</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {data.analytics.bySource.map((row) => (
+                    <tr key={row.source}>
+                      <td className="px-3 py-2 font-medium text-gray-900">{row.label}</td>
+                      <td className="px-3 py-2">{row.views}</td>
+                      <td className="px-3 py-2">{row.uniqueVisitors}</td>
+                      <td className="px-3 py-2">{row.whatsappClicks + row.callClicks}</td>
+                      <td className="px-3 py-2 font-semibold text-brand-700">{row.enquiries}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {data.enquiries.length > 0 && (
+            <div className="space-y-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Recent enquiries
+              </h4>
+              <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+                {data.enquiries.map((e) => (
+                  <li key={e.id} className="p-3 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-semibold text-gray-900">
+                        {e.name} <span className="font-normal text-gray-500">({e.contact})</span>
+                      </p>
+                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-700">
+                        {e.sourceLabel}
+                      </span>
+                    </div>
+                    {e.message && <p className="mt-1 text-xs text-gray-600">{e.message}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}

@@ -80,6 +80,11 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
         take: 1,
         select: { version: true, publishedAt: true, snapshot: true },
       },
+      _count: {
+        select: {
+          addenda: { where: { publishedAt: { not: null } } },
+        },
+      },
     },
   })
   const maintenanceHistory = await db.maintenanceCase.findMany({
@@ -173,6 +178,13 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
           publishedAt: inspection.assessments[0].publishedAt.toISOString(),
         }
       : null,
+    canRecall: inspection.status === 'AWAITING_SIGNATURE' && inspection.signatures.length === 0,
+    canReopenUnsignedCheckOut:
+      inspection.kind === 'CHECK_OUT' &&
+      inspection.status === 'COMPLETED' &&
+      inspection.signatures.length === 0 &&
+      inspection.assessments.length === 0 &&
+      inspection._count.addenda === 0,
     assessmentDraftChanged: inspection.kind === 'CHECK_OUT' && draftChanged,
     maintenanceHistory: maintenanceHistory.map((item) => {
       const agreed = item.responsibilityProposals.find((proposal) => proposal.status === 'ACCEPTED')

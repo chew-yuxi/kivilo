@@ -731,6 +731,8 @@ export const pwa = {
   filesSubmitted: (count: number) => `${count} submitted`,
   propertyStageLabels: {
     "all": "All",
+    "ready-to-lease": "Ready to lease",
+    "PRE_LEASE": "Ready to lease",
     "in-progress": "In progress",
     "awaiting": "Awaiting signatures",
     "check-out-due": "Check-out due",

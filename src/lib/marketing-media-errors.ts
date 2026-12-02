@@ -3,6 +3,7 @@ export type MarketingMediaErrorCode =
   | 'marketing_media_missing'
   | 'staging_unavailable'
   | 'staging_rate_limited'
+  | 'staging_limit_reached'
   | 'staging_failed'
   | 'invalid_state'
 
