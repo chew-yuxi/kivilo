@@ -5658,4 +5658,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String markCaliperQuickSizeHint(String size) {
     return '已选尺寸 $size。在照片上画出标记即可附带。';
   }
+
+  @override
+  String get deleteMaintenanceReport => '删除报修记录';
+
+  @override
+  String deleteMaintenanceReportBody(Object title) {
+    return '要从此租约中移除“$title”及其维修记录吗？此操作无法撤销。';
+  }
 }

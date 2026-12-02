@@ -575,6 +575,7 @@ class MaintenanceCaseDetail {
     required this.createdAt,
     required this.role,
     required this.canManage,
+    this.canDelete = false,
     required this.canLogVisit,
     required this.canVerify,
     required this.responsibility,
@@ -600,6 +601,7 @@ class MaintenanceCaseDetail {
   final String? resolutionReason;
   final String role;
   final bool canManage;
+  final bool canDelete;
   final bool canLogVisit;
   final bool canVerify;
   final Responsibility responsibility;
@@ -624,6 +626,7 @@ class MaintenanceCaseDetail {
     resolutionReason: json['resolutionReason'] as String?,
     role: json['role'] as String,
     canManage: json['canManage'] as bool,
+    canDelete: json['canDelete'] as bool? ?? false,
     canLogVisit: json['canLogVisit'] as bool,
     canVerify: json['canVerify'] as bool,
     // The server sends the case's currency beside the case, not inside this.

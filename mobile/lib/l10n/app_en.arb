@@ -3384,5 +3384,14 @@
         "type": "String"
       }
     }
+  },
+  "deleteMaintenanceReport": "Delete report",
+  "deleteMaintenanceReportBody": "Remove \"{title}\" and its repair history from this tenancy? This cannot be undone.",
+  "@deleteMaintenanceReportBody": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
   }
 }

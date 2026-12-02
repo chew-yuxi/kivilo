@@ -281,6 +281,43 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
     );
   }
 
+  Future<void> _deleteCase(MaintenanceCaseDetail item) async {
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (context) => KiviloDrawer(
+        title: Text(t.deleteMaintenanceReport),
+        content: Text(t.deleteMaintenanceReportBody(item.title)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            style: kiviloDangerFilled,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.deleteMaintenanceReport),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await _api.deleteMaintenanceCase(item.id);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = plainError(error);
+          _busy = false;
+        });
+      }
+    }
+  }
+
   Future<String?> _ask(String title, {String? hint}) async {
     var value = '';
     final result = await showKiviloDrawer<String>(
@@ -703,6 +740,14 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                     ),
                   ),
                 ),
+                if (item.canDelete) ...[
+                  const SizedBox(height: kiviloSectionGap),
+                  OutlinedButton(
+                    style: kiviloDangerOutlined,
+                    onPressed: _busy ? null : () => _deleteCase(item),
+                    child: Text(t.deleteMaintenanceReport),
+                  ),
+                ],
               ],
             ),
           );
