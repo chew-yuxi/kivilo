@@ -1306,7 +1306,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
             runSpacing: 8,
             children: [
               for (final level in landedLevelOptions)
-                FilterChip(
+                ChoiceChip(
                   label: Text(level),
                   selected: _levels.contains(level),
                   showCheckmark: true,
