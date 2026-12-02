@@ -44,11 +44,11 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   final _description = TextEditingController();
 
   bool _hydrated = false;
-  bool _agentDetailsOpen = false;
   String _listingType = 'RENT';
   String? _furnishing;
   bool _saving = false;
   bool _generating = false;
+  bool _showAgentDetails = false;
   String? _message;
 
   @override
@@ -79,7 +79,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     _agentName.text = l.agentName ?? '';
     _agentCea.text = l.agentCea ?? '';
     _agencyName.text = l.agencyName ?? '';
-    _agentDetailsOpen =
+    _showAgentDetails =
         _agentName.text.trim().isEmpty &&
         _agentCea.text.trim().isEmpty &&
         _agencyName.text.trim().isEmpty;
@@ -98,10 +98,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     await next.fresh;
   }
 
-  Future<void> _save(
-    PropertyListingWorkspace current, {
-    required bool publish,
-  }) async {
+  Future<void> _save(PropertyListingWorkspace current, {required bool publish}) async {
     setState(() {
       _saving = true;
       _message = null;
@@ -144,8 +141,9 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(plainError(error))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(plainError(error))),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -174,12 +172,14 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
       if (result.headline.isNotEmpty) _title.text = result.headline;
       if (result.description.isNotEmpty) _description.text = result.description;
       setState(
-        () => _message = 'Drafted description with nearby MRT, schools and amenities. Review before publishing.',
+        () => _message =
+            'Drafted description with nearby MRT, schools and amenities. Review before publishing.',
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(plainError(error))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     } finally {
       if (mounted) setState(() => _generating = false);
@@ -189,8 +189,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   Future<void> _copy(String text, String toast) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(toast)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
     }
   }
 
@@ -348,7 +347,8 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 const SizedBox(height: kiviloSectionGap),
                 const KiviloSectionHeading(
                   title: 'Portal blast kit',
-                  subtitle: 'Copy a tracked link or listing text, then post on your portal.',
+                  subtitle:
+                      'Copy a tracked link or listing text, then post on your portal.',
                 ),
                 const SizedBox(height: 8),
                 Card(
@@ -494,8 +494,9 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       label: Text(label),
                       selected: _furnishing == value,
                       showCheckmark: true,
-                      onSelected: (selected) =>
-                          setState(() => _furnishing = selected ? value : null),
+                      onSelected: (selected) => setState(
+                        () => _furnishing = selected ? value : null,
+                      ),
                     ),
                 ],
               ),
@@ -527,71 +528,82 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                   hintText: 'High floor, 5 min to MRT, unblocked view...',
                 ),
               ),
-              const SizedBox(height: 4),
-              Semantics(
-                expanded: _agentDetailsOpen,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  onTap: () =>
-                      setState(() => _agentDetailsOpen = !_agentDetailsOpen),
-                  trailing: RotatedBox(
-                    quarterTurns: _agentDetailsOpen ? 2 : 0,
-                    child: const Icon(Icons.keyboard_arrow_down_rounded),
-                  ),
-                  title: Text('Agent details', style: text.titleSmall),
-                  subtitle: _agentName.text.trim().isEmpty
-                      ? null
-                      : Text(
-                          [
-                            _agentName.text.trim(),
-                            if (_agentCea.text.trim().isNotEmpty)
-                              _agentCea.text.trim(),
-                            if (_agencyName.text.trim().isNotEmpty)
-                              _agencyName.text.trim(),
-                          ].join(' · '),
-                          style: text.bodySmall,
-                        ),
-                ),
-              ),
-              if (_agentDetailsOpen)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6, bottom: 8),
-                  child: Column(
+              const SizedBox(height: 8),
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () =>
+                    setState(() => _showAgentDetails = !_showAgentDetails),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _agentName,
-                              decoration: const InputDecoration(
-                                labelText: 'Agent name',
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Agent details', style: text.titleSmall),
+                            if (!_showAgentDetails &&
+                                _agentName.text.trim().isNotEmpty)
+                              Text(
+                                [
+                                  _agentName.text.trim(),
+                                  if (_agentCea.text.trim().isNotEmpty)
+                                    _agentCea.text.trim(),
+                                  if (_agencyName.text.trim().isNotEmpty)
+                                    _agencyName.text.trim(),
+                                ].join(' · '),
+                                style: text.bodySmall,
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: TextField(
-                              controller: _agentCea,
-                              decoration: const InputDecoration(
-                                labelText: 'CEA / REN',
-                              ),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: _agencyName,
-                        decoration: const InputDecoration(
-                          labelText: 'Agency name',
+                      AnimatedRotation(
+                        turns: _showAgentDetails ? 0.25 : 0,
+                        duration: const Duration(milliseconds: 150),
+                        child: const Icon(
+                          Icons.chevron_right,
+                          color: KiviloColors.muted,
                         ),
                       ),
                     ],
                   ),
                 ),
+              ),
+              if (_showAgentDetails) ...[
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _agentName,
+                        decoration: const InputDecoration(
+                          labelText: 'Agent name',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _agentCea,
+                        decoration: const InputDecoration(
+                          labelText: 'CEA / REN',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _agencyName,
+                  decoration: const InputDecoration(labelText: 'Agency name'),
+                ),
+              ],
               if (_message != null) ...[
                 const SizedBox(height: 12),
-                KiviloNotice(tone: KiviloTone.success, child: Text(_message!)),
+                KiviloNotice(
+                  tone: KiviloTone.success,
+                  child: Text(_message!),
+                ),
               ],
               const SizedBox(height: 14),
               FilledButton.icon(
