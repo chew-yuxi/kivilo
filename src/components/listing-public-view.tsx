@@ -125,7 +125,8 @@ export function ListingPublicView({
         }),
       })
       if (!response.ok) {
-        setError('Could not send your enquiry right now. Try again.')
+        const body = (await response.json().catch(() => ({}))) as { message?: string }
+        setError(body.message ?? `Could not send your enquiry right now (HTTP ${response.status}).`)
         return
       }
       setSubmitted(true)

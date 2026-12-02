@@ -293,10 +293,13 @@ export function TeamWorkspace({ data, viewerId }: { data: Workspace; viewerId: s
                       setLogoError(null)
                       try {
                         const response = await fetch(`/api/v1/agencies/${data.id}/branding/logo`, { method: 'POST', body: file })
-                        if (!response.ok) throw new Error('upload')
+                        if (!response.ok) {
+                          const body = (await response.json().catch(() => ({}))) as { message?: string }
+                          throw new Error(body.message ?? `Could not upload the logo (HTTP ${response.status}). Use a PNG, JPEG or WebP under 1 MB.`)
+                        }
                         router.refresh()
-                      } catch {
-                        setLogoError('Could not upload the logo. Use a PNG, JPEG or WebP under 1 MB.')
+                      } catch (err) {
+                        setLogoError(err instanceof Error ? err.message : 'Could not upload the logo. Use a PNG, JPEG or WebP under 1 MB.')
                       } finally {
                         setLogoBusy(false)
                         event.target.value = ''
@@ -313,10 +316,13 @@ export function TeamWorkspace({ data, viewerId }: { data: Workspace; viewerId: s
                       setLogoError(null)
                       try {
                         const response = await fetch(`/api/v1/agencies/${data.id}/branding/logo`, { method: 'DELETE' })
-                        if (!response.ok) throw new Error('remove')
+                        if (!response.ok) {
+                          const body = (await response.json().catch(() => ({}))) as { message?: string }
+                          throw new Error(body.message ?? `Could not remove the logo (HTTP ${response.status}). Please try again.`)
+                        }
                         router.refresh()
-                      } catch {
-                        setLogoError('Could not remove the logo. Please try again.')
+                      } catch (err) {
+                        setLogoError(err instanceof Error ? err.message : 'Could not remove the logo. Please try again.')
                       } finally {
                         setLogoBusy(false)
                       }

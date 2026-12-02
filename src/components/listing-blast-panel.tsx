@@ -105,7 +105,11 @@ export function ListingBlastPanel({
         }),
       })
       if (!response.ok) {
-        setStatusMsg('Could not generate description right now. Try again shortly.')
+        const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string }
+        setStatusMsg(
+          body.message ??
+            `Could not generate description right now (HTTP ${response.status}${body.error ? ` · ${body.error}` : ''}).`,
+        )
         return
       }
       const generated = (await response.json()) as {
@@ -115,6 +119,8 @@ export function ListingBlastPanel({
       if (generated.headline) setTitle(generated.headline)
       if (generated.description) setDescription(generated.description)
       setStatusMsg('Drafted headline, description and nearby MRT, schools and amenities. Review before publishing.')
+    } catch (error) {
+      setStatusMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
     } finally {
       setGenerating(false)
     }
@@ -145,12 +151,18 @@ export function ListingBlastPanel({
         }),
       })
       if (!response.ok) {
-        setStatusMsg('Could not save listing. Check the fields and try again.')
+        const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string }
+        setStatusMsg(
+          body.message ??
+            `Could not save listing (HTTP ${response.status}${body.error ? ` · ${body.error}` : ''}). Check the fields and try again.`,
+        )
         return
       }
       const updated = (await response.json()) as ListingWorkspaceData
       setData(updated)
       setStatusMsg(updated.listing.published ? 'Listing is live and ready to blast.' : 'Listing saved as draft.')
+    } catch (error) {
+      setStatusMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
     } finally {
       setSaving(false)
     }

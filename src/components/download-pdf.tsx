@@ -23,7 +23,8 @@ export function DownloadPdf({ inspectionId }: { inspectionId: string }) {
           setError(null)
           const response = await fetch(`/api/v1/inspections/${inspectionId}/pdf`, { method: 'POST' })
           if (!response.ok) {
-            setError(w.pdfFailed)
+            const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string }
+            setError(body.message ?? `${w.pdfFailed} (HTTP ${response.status}${body.error ? ` · ${body.error}` : ''})`)
             return
           }
           const { url } = await response.json() as { url: string }
