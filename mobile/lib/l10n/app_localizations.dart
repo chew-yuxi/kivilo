@@ -935,8 +935,14 @@ abstract class AppLocalizations {
   /// No description provided for @patchReadyNotice.
   ///
   /// In en, this message translates to:
-  /// **'Update ready. It will apply next time you open Kivilo.'**
+  /// **'Update ready. Close Kivilo, then tap the notification to reopen it.'**
   String get patchReadyNotice;
+
+  /// No description provided for @patchManualRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready. Open your recent apps, swipe Kivilo away, then tap its icon to reopen.'**
+  String get patchManualRestart;
 
   /// No description provided for @updateReady.
   ///
