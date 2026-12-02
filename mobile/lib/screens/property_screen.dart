@@ -14,6 +14,7 @@ import '../widgets/floor_plan_map.dart';
 import 'cdd_screen.dart';
 import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
+import 'new_inspection_screen.dart';
 import 'property_history_screen.dart';
 import 'property_settings_screen.dart';
 import 'property_timeline_screen.dart';
@@ -27,6 +28,7 @@ import 'property_card.dart';
 /// A stage's text and fill colours, shared by the pill and the property card.
 (Color, Color) propertyStageColors(String stage) => switch (stage) {
   'RUNNING' => (KiviloColors.green, KiviloColors.greenSoft),
+  'PRE_LEASE' ||
   'CHECK_IN_AWAITING' ||
   'CHECK_OUT_AWAITING' => (KiviloColors.pinkDark, KiviloColors.pinkSoft),
   'ENDED' => (KiviloColors.muted, KiviloColors.canvas),
@@ -137,7 +139,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
           }
           final property = snapshot.data!;
           final text = Theme.of(context).textTheme;
-          final current = property.terms.first;
+          final current = property.terms.firstOrNull;
           final accessTerms = property.terms
               .where((term) => term.tenancy?.role == 'AGENT')
               .toList();
@@ -148,17 +150,31 @@ class _PropertyScreenState extends State<PropertyScreen> {
               children: [
                 Text(property.address, style: text.headlineMedium),
                 const SizedBox(height: 8),
-                // The current tenancy, its people and what is next, before anything else.
-                Text('Landlord: ${current.landlord}', style: text.bodyMedium),
-                Text('Tenant: ${current.tenant}', style: text.bodyMedium),
-                const SizedBox(height: 3),
-                Text(
-                  [
-                    '${shortDate(current.startDate)} to ${shortDate(current.endDate)}',
-                    ?current.agencyName,
-                  ].join(' · '),
-                  style: text.bodySmall,
-                ),
+                if (current != null) ...[
+                  // The current tenancy, its people and what is next, before anything else.
+                  Text('Landlord: ${current.landlord}', style: text.bodyMedium),
+                  Text('Tenant: ${current.tenant}', style: text.bodyMedium),
+                  const SizedBox(height: 3),
+                  Text(
+                    [
+                      '${shortDate(current.startDate)} to ${shortDate(current.endDate)}',
+                      ?current.agencyName,
+                    ].join(' · '),
+                    style: text.bodySmall,
+                  ),
+                ] else ...[
+                  Text(
+                    [
+                      property.agencyName ?? 'Personal',
+                      if (property.bedrooms != null) '${property.bedrooms} bed',
+                      if (property.bathrooms != null)
+                        '${property.bathrooms} bath',
+                      if (property.areaSqft != null)
+                        '${property.areaSqft} sqft',
+                    ].join(' · '),
+                    style: text.bodyMedium,
+                  ),
+                ],
                 const SizedBox(height: 12),
                 PropertyNextStep(
                   stage: property.state == 'TRASHED' ? 'ENDED' : property.stage,
@@ -174,6 +190,111 @@ class _PropertyScreenState extends State<PropertyScreen> {
                   KiviloNotice(
                     tone: KiviloTone.warning,
                     child: Text(t.offlineShowingWhatWasLastLoaded),
+                  ),
+                ],
+                if (property.canOpenMarketing && property.state != 'TRASHED') ...[
+                  const SizedBox(height: kiviloSectionGap),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.photo_camera_outlined,
+                                color: KiviloColors.pinkDark,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Marketing Studio & listing',
+                                  style: text.titleMedium,
+                                ),
+                              ),
+                              if (property.listing?.published == true)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: KiviloColors.greenSoft,
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: Text(
+                                    'Live',
+                                    style: text.labelSmall?.copyWith(
+                                      color: KiviloColors.green,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            property.listing?.published == true
+                                ? '${property.marketingPhotoCount} photos · ${property.listing!.views} views · ${property.listing!.enquiries} enquiries'
+                                : '${property.marketingPhotoCount} marketing ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} · enhance lighting, stage rooms or blast a tracked listing',
+                            style: text.bodySmall,
+                          ),
+                          const SizedBox(height: 12),
+                          if (current == null) ...[
+                            FilledButton.icon(
+                              onPressed: () => _open(
+                                MarketingPhotosScreen(
+                                  propertyId: property.id,
+                                  propertyAddress: property.address,
+                                  api: _api,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.photo_camera_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Open Marketing Studio'),
+                            ),
+                            if (property.state == 'ACTIVE') ...[
+                              const SizedBox(height: kiviloButtonGap),
+                              OutlinedButton(
+                                onPressed: () async {
+                                  final id = await Navigator.of(context)
+                                      .push<String>(
+                                        MaterialPageRoute(
+                                          builder: (_) => NewInspectionScreen(
+                                            api: _api,
+                                            country: property.country,
+                                          ),
+                                        ),
+                                      );
+                                  if (!mounted || id == null) return;
+                                  await _open(
+                                    InspectionScreen(id: id, api: _api),
+                                  );
+                                },
+                                child: Text(t.newCheckIn),
+                              ),
+                            ],
+                          ] else
+                            OutlinedButton.icon(
+                              onPressed: () => _open(
+                                MarketingPhotosScreen(
+                                  propertyId: property.id,
+                                  propertyAddress: property.address,
+                                  api: _api,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.photo_camera_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Open Marketing Studio'),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
                 for (final term in property.terms) ...[
@@ -206,7 +327,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                     onFloorPlansChanged: (_) => _refresh(),
                   ),
                 ],
-                if (current.tenancy case final tenancy?) ...[
+                if (current?.tenancy case final tenancy?) ...[
                   const SizedBox(height: kiviloSectionGap),
                   TenancyScreen(tenancy: tenancy, api: _api, embedded: true),
                 ],

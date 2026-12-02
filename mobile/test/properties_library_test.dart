@@ -696,10 +696,10 @@ void main() {
       home: PropertiesScreen(api: _LibraryApi()),
     ));
     await tester.pumpAndSettle();
-    final checkIn = find.widgetWithText(OutlinedButton, 'New check-in');
-    final checkOut = find.widgetWithText(OutlinedButton, 'Start check-out');
-    final first = tester.getRect(checkIn);
-    final second = tester.getRect(checkOut);
+    final newProperty = find.widgetWithText(FilledButton, 'New property');
+    final handover = find.widgetWithText(OutlinedButton, 'Handover');
+    final first = tester.getRect(newProperty);
+    final second = tester.getRect(handover);
     expect(first.center.dy, second.center.dy);
     expect(first.height, greaterThanOrEqualTo(48));
     expect(second.height, greaterThanOrEqualTo(48));
@@ -715,10 +715,10 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -480));
     await tester.pumpAndSettle();
-    expect(checkIn.hitTestable(), findsOneWidget);
-    expect(checkOut.hitTestable(), findsOneWidget);
-    expect(tester.getRect(checkIn), first);
-    expect(tester.getRect(checkOut), second);
+    expect(newProperty.hitTestable(), findsOneWidget);
+    expect(handover.hitTestable(), findsOneWidget);
+    expect(tester.getRect(newProperty), first);
+    expect(tester.getRect(handover), second);
   });
 
   testWidgets('narrow phones with large text show both starts at full width', (
@@ -736,19 +736,19 @@ void main() {
       home: PropertiesScreen(api: _LibraryApi(active: [])),
     ));
     await tester.pumpAndSettle();
-    final first = tester.getRect(find.text('New check-in').hitTestable());
-    final second = tester.getRect(find.text('Start check-out').hitTestable());
+    final first = tester.getRect(find.text('New property').hitTestable());
+    final second = tester.getRect(find.text('Handover').hitTestable());
     expect(first.bottom, lessThan(second.top));
-    expect(tester.getSize(find.widgetWithText(OutlinedButton, 'New check-in')).width, 288);
-    expect(tester.getSize(find.widgetWithText(OutlinedButton, 'Start check-out')).width, 288);
+    expect(tester.getSize(find.widgetWithText(FilledButton, 'New property')).width, 288);
+    expect(tester.getSize(find.widgetWithText(OutlinedButton, 'Handover')).width, 288);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('an empty list offers the first check-in and keeps archived properties reachable', (tester) async {
     await _open(tester, _LibraryApi(active: []));
     expect(find.text('No properties yet'), findsOneWidget);
-    expect(find.text('New check-in'), findsOneWidget);
-    expect(find.text('Start check-out'), findsOneWidget);
+    expect(find.text('New property'), findsOneWidget);
+    expect(find.text('Handover'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     await _chip(tester, 'Archived');
     expect(find.text('1 Archive Walk'), findsOneWidget);

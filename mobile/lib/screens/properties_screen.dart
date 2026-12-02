@@ -14,6 +14,8 @@ import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
 import '../models/property_work.dart';
 import 'inspection_screen.dart';
+import 'marketing_photos_screen.dart';
+import 'new_property_screen.dart';
 import 'property_card.dart';
 import 'property_screen.dart';
 import 'new_inspection_screen.dart';
@@ -26,6 +28,7 @@ import 'team_screen.dart';
 /// lists the server returns on their own, so choosing one fetches it.
 enum PropertyFilter {
   all,
+  readyToLease,
   inProgress,
   awaiting,
   checkOutDue,
@@ -40,6 +43,7 @@ enum PropertyFilter {
 
   String get label => switch (this) {
     all => t.filterAll,
+    readyToLease => 'Ready to lease',
     inProgress => t.filterInProgress,
     awaiting => t.statusAwaitingSignatures,
     checkOutDue => t.filterCheckOutDue,
@@ -52,6 +56,7 @@ enum PropertyFilter {
 
   bool includes(PropertyWorkItem property) => switch (this) {
     all || archived || trash => true,
+    readyToLease => property.stage == 'PRE_LEASE',
     inProgress => const {
       'CHECK_IN_IN_PROGRESS',
       'CHECK_OUT_IN_PROGRESS',
@@ -205,6 +210,75 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     }
   }
 
+  Future<void> _createProperty() async {
+    if (_creating) return;
+    setState(() => _creating = true);
+    try {
+      await _loading.fresh;
+      if (!mounted) return;
+      final agency = _workspace.all
+          ? _workspace.index.agencies.firstOrNull
+          : _agency;
+      final result = await Navigator.of(context).push<NewPropertyResult>(
+        MaterialPageRoute(
+          builder: (_) => NewPropertyScreen(
+            api: _api,
+            initialAgency: agency,
+            agencies: _workspace.index.agencies,
+            country: _workspace.profile?.country ?? 'SG',
+          ),
+        ),
+      );
+      if (!mounted || result == null) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => result.openStudio
+              ? MarketingPhotosScreen(
+                  propertyId: result.propertyId,
+                  propertyAddress: result.address,
+                  api: _api,
+                )
+              : PropertyScreen(propertyId: result.propertyId, api: _api),
+        ),
+      );
+      if (mounted) await _refresh();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _creating = false);
+    }
+  }
+
+  Future<void> _openHandoverChoices() async {
+    final choice = await showKiviloDrawer<String>(
+      context: context,
+      builder: (sheetContext) => KiviloDrawer(
+        title: const Text('Start a handover'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton(
+              onPressed: () => Navigator.pop(sheetContext, 'check_in'),
+              child: Text(t.newCheckIn),
+            ),
+            const SizedBox(height: kiviloButtonGap),
+            OutlinedButton(
+              onPressed: () => Navigator.pop(sheetContext, 'check_out'),
+              child: Text(t.startCheckOut),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    await _create(moveOut: choice == 'check_out');
+  }
+
   Future<void> _create({bool moveOut = false}) async {
     if (_creating) return;
     setState(() => _creating = true);
@@ -290,19 +364,26 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               return Wrap(
                 spacing: kiviloButtonGap,
                 runSpacing: kiviloButtonGap,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   SizedBox(
                     width: buttonWidth,
-                    child: OutlinedButton(
-                      onPressed: _creating ? null : _create,
-                      child: Text(t.newCheckIn, textAlign: TextAlign.center),
+                    child: FilledButton(
+                      onPressed: _creating ? null : _createProperty,
+                      child: const Text(
+                        'New property',
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                   SizedBox(
                     width: buttonWidth,
                     child: OutlinedButton(
-                      onPressed: _creating ? null : () => _create(moveOut: true),
-                      child: Text(t.startCheckOut, textAlign: TextAlign.center),
+                      onPressed: _creating ? null : _openHandoverChoices,
+                      child: const Text(
+                        'Handover',
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ],

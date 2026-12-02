@@ -1,0 +1,362 @@
+class StagingUsage {
+  const StagingUsage({
+    required this.used,
+    required this.limit,
+    required this.remaining,
+    required this.plan,
+  });
+
+  final int used;
+  final int limit;
+  final int remaining;
+  final String plan; // FREE | PRO
+
+  factory StagingUsage.fromJson(Map<String, dynamic> json) => StagingUsage(
+    used: (json['used'] as num?)?.toInt() ?? 0,
+    limit: (json['limit'] as num?)?.toInt() ?? 3,
+    remaining: (json['remaining'] as num?)?.toInt() ?? 0,
+    plan: json['plan'] as String? ?? 'FREE',
+  );
+}
+
+class PropertyListingSummary {
+  const PropertyListingSummary({
+    required this.id,
+    required this.slug,
+    required this.published,
+    required this.listingType,
+    this.askingPrice,
+    this.views = 0,
+    this.enquiries = 0,
+    this.url,
+  });
+
+  final String id;
+  final String slug;
+  final bool published;
+  final String listingType;
+  final int? askingPrice;
+  final int views;
+  final int enquiries;
+  final String? url;
+
+  factory PropertyListingSummary.fromJson(Map<String, dynamic> json) =>
+      PropertyListingSummary(
+        id: json['id'] as String,
+        slug: json['slug'] as String,
+        published: json['published'] == true,
+        listingType: json['listingType'] as String? ?? 'RENT',
+        askingPrice: (json['askingPrice'] as num?)?.toInt(),
+        views: (json['views'] as num?)?.toInt() ?? 0,
+        enquiries: (json['enquiries'] as num?)?.toInt() ?? 0,
+        url: json['url'] as String?,
+      );
+}
+
+class StudioPropertyCard {
+  const StudioPropertyCard({
+    required this.id,
+    required this.address,
+    required this.country,
+    required this.currency,
+    required this.propertyType,
+    required this.hasTenancy,
+    required this.totalPhotos,
+    required this.originalCount,
+    required this.enhancedCount,
+    required this.stagedCount,
+    this.agencyName,
+    this.coverUrl,
+    this.listing,
+  });
+
+  final String id;
+  final String address;
+  final String country;
+  final String currency;
+  final String propertyType;
+  final String? agencyName;
+  final bool hasTenancy;
+  final String? coverUrl;
+  final int totalPhotos;
+  final int originalCount;
+  final int enhancedCount;
+  final int stagedCount;
+  final PropertyListingSummary? listing;
+
+  factory StudioPropertyCard.fromJson(Map<String, dynamic> json) =>
+      StudioPropertyCard(
+        id: json['id'] as String,
+        address: json['address'] as String,
+        country: json['country'] as String? ?? 'SG',
+        currency: json['currency'] as String? ?? 'SGD',
+        propertyType: json['propertyType'] as String? ?? 'PRIVATE_NON_LANDED',
+        agencyName: json['agencyName'] as String?,
+        hasTenancy: json['hasTenancy'] == true,
+        coverUrl: json['coverUrl'] as String?,
+        totalPhotos: (json['totalPhotos'] as num?)?.toInt() ?? 0,
+        originalCount: (json['originalCount'] as num?)?.toInt() ?? 0,
+        enhancedCount: (json['enhancedCount'] as num?)?.toInt() ?? 0,
+        stagedCount: (json['stagedCount'] as num?)?.toInt() ?? 0,
+        listing: json['listing'] == null
+            ? null
+            : PropertyListingSummary.fromJson(
+                json['listing'] as Map<String, dynamic>,
+              ),
+      );
+}
+
+class StudioOverview {
+  const StudioOverview({
+    required this.stagingEnabled,
+    required this.stagingUsage,
+    required this.origin,
+    required this.properties,
+  });
+
+  final bool stagingEnabled;
+  final StagingUsage stagingUsage;
+  final String origin;
+  final List<StudioPropertyCard> properties;
+
+  factory StudioOverview.fromJson(Map<String, dynamic> json) => StudioOverview(
+    stagingEnabled: json['stagingEnabled'] == true,
+    stagingUsage: json['stagingUsage'] == null
+        ? const StagingUsage(used: 0, limit: 3, remaining: 3, plan: 'FREE')
+        : StagingUsage.fromJson(json['stagingUsage'] as Map<String, dynamic>),
+    origin: json['origin'] as String? ?? 'https://my.kivilo.app',
+    properties: ((json['properties'] as List<dynamic>?) ?? const [])
+        .map((e) => StudioPropertyCard.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
+}
+
+class ListingChannel {
+  const ListingChannel({
+    required this.key,
+    required this.label,
+    this.portalUrl,
+    this.portalCta,
+    this.trackedUrl,
+    this.portalCopy,
+  });
+
+  final String key;
+  final String label;
+  final String? portalUrl;
+  final String? portalCta;
+  final String? trackedUrl;
+  final String? portalCopy;
+
+  factory ListingChannel.fromJson(Map<String, dynamic> json) => ListingChannel(
+    key: json['key'] as String,
+    label: json['label'] as String,
+    portalUrl: json['portalUrl'] as String?,
+    portalCta: json['portalCta'] as String?,
+    trackedUrl: json['trackedUrl'] as String?,
+    portalCopy: json['portalCopy'] as String?,
+  );
+}
+
+class ListingSourceMetric {
+  const ListingSourceMetric({
+    required this.source,
+    required this.label,
+    required this.views,
+    required this.uniqueVisitors,
+    required this.photoClicks,
+    required this.whatsappClicks,
+    required this.callClicks,
+    required this.enquiries,
+  });
+
+  final String source;
+  final String label;
+  final int views;
+  final int uniqueVisitors;
+  final int photoClicks;
+  final int whatsappClicks;
+  final int callClicks;
+  final int enquiries;
+
+  factory ListingSourceMetric.fromJson(Map<String, dynamic> json) =>
+      ListingSourceMetric(
+        source: json['source'] as String,
+        label: json['label'] as String,
+        views: (json['views'] as num?)?.toInt() ?? 0,
+        uniqueVisitors: (json['uniqueVisitors'] as num?)?.toInt() ?? 0,
+        photoClicks: (json['photoClicks'] as num?)?.toInt() ?? 0,
+        whatsappClicks: (json['whatsappClicks'] as num?)?.toInt() ?? 0,
+        callClicks: (json['callClicks'] as num?)?.toInt() ?? 0,
+        enquiries: (json['enquiries'] as num?)?.toInt() ?? 0,
+      );
+}
+
+class ListingAnalytics {
+  const ListingAnalytics({
+    this.totalViews = 0,
+    this.uniqueVisitors = 0,
+    this.photoClicks = 0,
+    this.whatsappClicks = 0,
+    this.callClicks = 0,
+    this.enquiriesCount = 0,
+    this.bySource = const [],
+  });
+
+  final int totalViews;
+  final int uniqueVisitors;
+  final int photoClicks;
+  final int whatsappClicks;
+  final int callClicks;
+  final int enquiriesCount;
+  final List<ListingSourceMetric> bySource;
+
+  factory ListingAnalytics.fromJson(Map<String, dynamic> json) =>
+      ListingAnalytics(
+        totalViews: (json['totalViews'] as num?)?.toInt() ?? 0,
+        uniqueVisitors: (json['uniqueVisitors'] as num?)?.toInt() ?? 0,
+        photoClicks: (json['photoClicks'] as num?)?.toInt() ?? 0,
+        whatsappClicks: (json['whatsappClicks'] as num?)?.toInt() ?? 0,
+        callClicks: (json['callClicks'] as num?)?.toInt() ?? 0,
+        enquiriesCount: (json['enquiriesCount'] as num?)?.toInt() ?? 0,
+        bySource: ((json['bySource'] as List<dynamic>?) ?? const [])
+            .map((e) => ListingSourceMetric.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+class ListingEnquiryItem {
+  const ListingEnquiryItem({
+    required this.id,
+    required this.source,
+    required this.sourceLabel,
+    required this.name,
+    required this.contact,
+    required this.createdAt,
+    this.message,
+  });
+
+  final String id;
+  final String source;
+  final String sourceLabel;
+  final String name;
+  final String contact;
+  final String? message;
+  final String createdAt;
+
+  factory ListingEnquiryItem.fromJson(Map<String, dynamic> json) =>
+      ListingEnquiryItem(
+        id: json['id'] as String,
+        source: json['source'] as String,
+        sourceLabel: json['sourceLabel'] as String? ?? json['source'] as String,
+        name: json['name'] as String,
+        contact: json['contact'] as String,
+        message: json['message'] as String?,
+        createdAt: json['createdAt'] as String,
+      );
+}
+
+class PropertyListingInfo {
+  const PropertyListingInfo({
+    required this.published,
+    required this.listingType,
+    required this.title,
+    this.id,
+    this.slug,
+    this.askingPrice,
+    this.bedrooms,
+    this.bathrooms,
+    this.areaSqft,
+    this.furnishing,
+    this.availableFrom,
+    this.description,
+    this.whatsappNumber,
+    this.agentName,
+    this.agentCea,
+    this.agencyName,
+    this.publicUrl,
+  });
+
+  final String? id;
+  final String? slug;
+  final bool published;
+  final String listingType;
+  final String title;
+  final int? askingPrice;
+  final int? bedrooms;
+  final int? bathrooms;
+  final int? areaSqft;
+  final String? furnishing;
+  final String? availableFrom;
+  final String? description;
+  final String? whatsappNumber;
+  final String? agentName;
+  final String? agentCea;
+  final String? agencyName;
+  final String? publicUrl;
+
+  factory PropertyListingInfo.fromJson(Map<String, dynamic> json) =>
+      PropertyListingInfo(
+        id: json['id'] as String?,
+        slug: json['slug'] as String?,
+        published: json['published'] == true,
+        listingType: json['listingType'] as String? ?? 'RENT',
+        title: json['title'] as String? ?? '',
+        askingPrice: (json['askingPrice'] as num?)?.toInt(),
+        bedrooms: (json['bedrooms'] as num?)?.toInt(),
+        bathrooms: (json['bathrooms'] as num?)?.toInt(),
+        areaSqft: (json['areaSqft'] as num?)?.toInt(),
+        furnishing: json['furnishing'] as String?,
+        availableFrom: json['availableFrom'] as String?,
+        description: json['description'] as String?,
+        whatsappNumber: json['whatsappNumber'] as String?,
+        agentName: json['agentName'] as String?,
+        agentCea: json['agentCea'] as String?,
+        agencyName: json['agencyName'] as String?,
+        publicUrl: json['publicUrl'] as String?,
+      );
+}
+
+class PropertyListingWorkspace {
+  const PropertyListingWorkspace({
+    required this.propertyId,
+    required this.propertyAddress,
+    required this.country,
+    required this.currency,
+    required this.listing,
+    required this.channels,
+    required this.analytics,
+    required this.enquiries,
+  });
+
+  final String propertyId;
+  final String propertyAddress;
+  final String country;
+  final String currency;
+  final PropertyListingInfo listing;
+  final List<ListingChannel> channels;
+  final ListingAnalytics analytics;
+  final List<ListingEnquiryItem> enquiries;
+
+  factory PropertyListingWorkspace.fromJson(Map<String, dynamic> json) =>
+      PropertyListingWorkspace(
+        propertyId: json['propertyId'] as String,
+        propertyAddress: json['propertyAddress'] as String,
+        country: json['country'] as String? ?? 'SG',
+        currency: json['currency'] as String? ?? 'SGD',
+        listing: PropertyListingInfo.fromJson(
+          json['listing'] as Map<String, dynamic>,
+        ),
+        channels: ((json['channels'] as List<dynamic>?) ?? const [])
+            .map((e) => ListingChannel.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        analytics: json['analytics'] == null
+            ? const ListingAnalytics()
+            : ListingAnalytics.fromJson(
+                json['analytics'] as Map<String, dynamic>,
+              ),
+        enquiries: ((json['enquiries'] as List<dynamic>?) ?? const [])
+            .map((e) => ListingEnquiryItem.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}

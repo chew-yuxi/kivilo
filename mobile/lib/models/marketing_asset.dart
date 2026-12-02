@@ -1,4 +1,5 @@
 import '../l10n/l10n.dart';
+import 'listing.dart';
 import 'maintenance.dart';
 
 const marketingRoomPresets = <String>[
@@ -105,6 +106,7 @@ class MarketingWorkspace {
     required this.country,
     required this.stagingEnabled,
     required this.assets,
+    this.stagingUsage,
     this.branding,
   });
 
@@ -112,6 +114,7 @@ class MarketingWorkspace {
   final String propertyAddress;
   final String country;
   final bool stagingEnabled;
+  final StagingUsage? stagingUsage;
   final List<MarketingAsset> assets;
   final AgentBranding? branding;
 
@@ -121,6 +124,11 @@ class MarketingWorkspace {
         propertyAddress: json['propertyAddress'] as String,
         country: json['country'] as String? ?? 'SG',
         stagingEnabled: json['stagingEnabled'] as bool? ?? false,
+        stagingUsage: json['stagingUsage'] == null
+            ? null
+            : StagingUsage.fromJson(
+                json['stagingUsage'] as Map<String, dynamic>,
+              ),
         assets: (json['assets'] as List<dynamic>)
             .map(
               (item) => MarketingAsset.fromJson(item as Map<String, dynamic>),
