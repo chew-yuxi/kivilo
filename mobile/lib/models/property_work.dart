@@ -197,6 +197,7 @@ class PropertyOverview {
     required this.stageLabel,
     required this.canOpenTimeline,
     required this.terms,
+    this.canOpenMarketing = false,
     this.unit,
     this.canEditPropertyDetails = false,
     this.propertyDetailsLockedReason,
@@ -221,6 +222,7 @@ class PropertyOverview {
   final String stage;
   final String stageLabel;
   final bool canOpenTimeline;
+  final bool canOpenMarketing;
   final bool canEditPropertyDetails;
   final String? propertyDetailsLockedReason;
   final List<PropertyTerm> terms;
@@ -246,6 +248,7 @@ class PropertyOverview {
     stage: json['stage'] as String,
     stageLabel: json['stageLabel'] as String,
     canOpenTimeline: json['canOpenTimeline'] as bool,
+    canOpenMarketing: json['canOpenMarketing'] as bool? ?? false,
     canEditPropertyDetails: json['canEditPropertyDetails'] as bool? ?? false,
     propertyDetailsLockedReason: json['propertyDetailsLockedReason'] as String?,
     nextInspectionId: json['nextInspectionId'] as String?,

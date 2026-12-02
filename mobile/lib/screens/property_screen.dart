@@ -11,6 +11,7 @@ import '../ui/kivilo_theme.dart';
 import '../ui/page_context_title.dart';
 import 'cdd_screen.dart';
 import 'inspection_screen.dart';
+import 'marketing_photos_screen.dart';
 import 'property_history_screen.dart';
 import 'property_settings_screen.dart';
 import 'property_timeline_screen.dart';
@@ -193,6 +194,22 @@ class _PropertyScreenState extends State<PropertyScreen> {
                   clipBehavior: Clip.antiAlias,
                   child: Column(
                     children: [
+                      if (property.canOpenMarketing) ...[
+                        ListTile(
+                          leading: const Icon(Icons.photo_camera_outlined),
+                          title: Text(t.marketingPhotos),
+                          subtitle: Text(t.marketingPhotosSubtitle),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _open(
+                            MarketingPhotosScreen(
+                              propertyId: property.id,
+                              propertyAddress: property.address,
+                              api: _api,
+                            ),
+                          ),
+                        ),
+                        const Divider(height: 1),
+                      ],
                       if (property.canOpenTimeline) ...[
                         ListTile(
                           leading: const Icon(Icons.schedule_rounded),

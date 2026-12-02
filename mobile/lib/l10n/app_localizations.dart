@@ -9564,6 +9564,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.'**
   String get checkOutUpdateDetail;
+
+  /// No description provided for @marketingPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing photos'**
+  String get marketingPhotos;
+
+  /// No description provided for @marketingPhotosSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing shots, lighting polish and virtual staging'**
+  String get marketingPhotosSubtitle;
+
+  /// No description provided for @marketingPhotosSeparateNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing photos stay separate from condition reports and signed PDFs.'**
+  String get marketingPhotosSeparateNotice;
+
+  /// No description provided for @marketingRoomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get marketingRoomLabel;
+
+  /// No description provided for @marketingCustomRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom room'**
+  String get marketingCustomRoom;
+
+  /// No description provided for @marketingCustomRoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Study or Master bedroom'**
+  String get marketingCustomRoomHint;
+
+  /// No description provided for @marketingTakePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get marketingTakePhotos;
+
+  /// No description provided for @marketingChoosePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get marketingChoosePhotos;
+
+  /// No description provided for @marketingUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photos…'**
+  String get marketingUploading;
+
+  /// No description provided for @marketingNoPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No marketing photos yet'**
+  String get marketingNoPhotosTitle;
+
+  /// No description provided for @marketingNoPhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot or choose listing photos by room. Originals stay untouched when you enhance lighting or stage a room.'**
+  String get marketingNoPhotosBody;
+
+  /// No description provided for @marketingOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get marketingOriginal;
+
+  /// No description provided for @marketingEnhanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhanced'**
+  String get marketingEnhanced;
+
+  /// No description provided for @marketingStaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtually staged'**
+  String get marketingStaged;
+
+  /// No description provided for @marketingEnhanceFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhance lighting (Free)'**
+  String get marketingEnhanceFree;
+
+  /// No description provided for @marketingEnhancing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhancing lighting…'**
+  String get marketingEnhancing;
+
+  /// No description provided for @marketingStageRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Declutter & stage'**
+  String get marketingStageRoom;
+
+  /// No description provided for @marketingStaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Staging room…'**
+  String get marketingStaging;
+
+  /// No description provided for @marketingStagingStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staging style'**
+  String get marketingStagingStyle;
+
+  /// No description provided for @marketingCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare before & after'**
+  String get marketingCompare;
+
+  /// No description provided for @marketingExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export watermark'**
+  String get marketingExport;
+
+  /// No description provided for @marketingExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export watermarked photo'**
+  String get marketingExportTitle;
+
+  /// No description provided for @marketingWatermarkPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark placement'**
+  String get marketingWatermarkPlacement;
+
+  /// No description provided for @marketingWatermarkBottomRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom right'**
+  String get marketingWatermarkBottomRight;
+
+  /// No description provided for @marketingWatermarkBottomLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom left'**
+  String get marketingWatermarkBottomLeft;
+
+  /// No description provided for @marketingWatermarkDiagonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal'**
+  String get marketingWatermarkDiagonal;
+
+  /// No description provided for @marketingWatermarkOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity'**
+  String get marketingWatermarkOpacity;
+
+  /// No description provided for @marketingStagedDisclosure.
+  ///
+  /// In en, this message translates to:
+  /// **'A \"Virtually staged\" label is added automatically for CEA compliance.'**
+  String get marketingStagedDisclosure;
+
+  /// No description provided for @marketingExportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermarked photo saved'**
+  String get marketingExportSaved;
+
+  /// No description provided for @marketingDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete marketing photo?'**
+  String get marketingDeleteTitle;
+
+  /// No description provided for @marketingDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the photo from the property\'s marketing gallery. Condition reports are unaffected.'**
+  String get marketingDeleteBody;
+
+  /// No description provided for @marketingStyleModernCondo.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern condo'**
+  String get marketingStyleModernCondo;
+
+  /// No description provided for @marketingStyleJapandi.
+  ///
+  /// In en, this message translates to:
+  /// **'Japandi'**
+  String get marketingStyleJapandi;
+
+  /// No description provided for @marketingStyleLuxuryGcb.
+  ///
+  /// In en, this message translates to:
+  /// **'Luxury landed'**
+  String get marketingStyleLuxuryGcb;
+
+  /// No description provided for @marketingStyleMinimalist.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimalist'**
+  String get marketingStyleMinimalist;
+
+  /// No description provided for @marketingStyleDeclutterOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Declutter only'**
+  String get marketingStyleDeclutterOnly;
+
+  /// No description provided for @markMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure'**
+  String get markMeasure;
+
+  /// No description provided for @markQuickSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick size'**
+  String get markQuickSize;
+
+  /// No description provided for @markCaliperCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card · 8.56 cm'**
+  String get markCaliperCard;
+
+  /// No description provided for @markCaliperCoin.
+  ///
+  /// In en, this message translates to:
+  /// **'SG \$1 coin · 2.47 cm'**
+  String get markCaliperCoin;
+
+  /// No description provided for @markCaliperResetRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset ref'**
+  String get markCaliperResetRef;
+
+  /// No description provided for @markCaliperHintCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: Drag across the credit or CEA card (8.56 cm)'**
+  String get markCaliperHintCard;
+
+  /// No description provided for @markCaliperHintCoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: Drag across the SG \$1 coin (2.47 cm)'**
+  String get markCaliperHintCoin;
+
+  /// No description provided for @markCaliperHintMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2: Drag across the scratch or mark to measure'**
+  String get markCaliperHintMeasure;
+
+  /// No description provided for @markCaliperQuickSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Size {size} ready. Draw on the photo to mark it.'**
+  String markCaliperQuickSizeHint(String size);
 }
 
 class _AppLocalizationsDelegate

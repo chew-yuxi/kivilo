@@ -5451,4 +5451,149 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'เพิ่มบันทึกหรือรูปภาพในรายงานได้ โดยแต่ละบันทึกจะแสดงผู้เพิ่มและเวลา ไม่จำเป็นต้องลงนาม';
+
+  @override
+  String get marketingPhotos => 'รูปภาพทำการตลาด';
+
+  @override
+  String get marketingPhotosSubtitle =>
+      'รูปประกาศเช่าหรือขาย ปรับแสง และจัดห้องเสมือนจริง';
+
+  @override
+  String get marketingPhotosSeparateNotice =>
+      'รูปภาพทำการตลาดเก็บแยกจากรายงานสภาพที่พักและ PDF ที่ลงนามแล้ว';
+
+  @override
+  String get marketingRoomLabel => 'ห้อง';
+
+  @override
+  String get marketingCustomRoom => 'ชื่อห้องกำหนดเอง';
+
+  @override
+  String get marketingCustomRoomHint => 'เช่น ห้องทำงาน หรือ ห้องนอนใหญ่';
+
+  @override
+  String get marketingTakePhotos => 'ถ่ายรูป';
+
+  @override
+  String get marketingChoosePhotos => 'เลือกรูป';
+
+  @override
+  String get marketingUploading => 'กำลังอัปโหลดรูป…';
+
+  @override
+  String get marketingNoPhotosTitle => 'ยังไม่มีรูปภาพทำการตลาด';
+
+  @override
+  String get marketingNoPhotosBody =>
+      'ถ่ายหรือเลือกรูปประกาศแยกตามห้อง รูปต้นฉบับจะยังอยู่ครบเมื่อปรับแสงหรือจัดห้องเสมือนจริง';
+
+  @override
+  String get marketingOriginal => 'ต้นฉบับ';
+
+  @override
+  String get marketingEnhanced => 'ปรับแสงแล้ว';
+
+  @override
+  String get marketingStaged => 'จัดห้องเสมือนจริง';
+
+  @override
+  String get marketingEnhanceFree => 'ปรับแสงให้สว่าง (ฟรี)';
+
+  @override
+  String get marketingEnhancing => 'กำลังปรับแสง…';
+
+  @override
+  String get marketingStageRoom => 'เคลียร์ของและจัดห้อง';
+
+  @override
+  String get marketingStaging => 'กำลังจัดห้องเสมือนจริง…';
+
+  @override
+  String get marketingStagingStyle => 'สไตล์การจัดห้อง';
+
+  @override
+  String get marketingCompare => 'เปรียบเทียบก่อนและหลัง';
+
+  @override
+  String get marketingExport => 'ส่งออกพร้อมลายน้ำ';
+
+  @override
+  String get marketingExportTitle => 'ส่งออกรูปพร้อมลายน้ำ';
+
+  @override
+  String get marketingWatermarkPlacement => 'ตำแหน่งลายน้ำ';
+
+  @override
+  String get marketingWatermarkBottomRight => 'มุมขวาล่าง';
+
+  @override
+  String get marketingWatermarkBottomLeft => 'มุมซ้ายล่าง';
+
+  @override
+  String get marketingWatermarkDiagonal => 'แนวทแยง';
+
+  @override
+  String get marketingWatermarkOpacity => 'ความทึบ';
+
+  @override
+  String get marketingStagedDisclosure =>
+      'เพิ่มป้าย \"Virtually staged\" ให้อัตโนมัติเพื่อให้สอดคล้องกับเกณฑ์ CEA';
+
+  @override
+  String get marketingExportSaved => 'บันทึกรูปพร้อมลายน้ำแล้ว';
+
+  @override
+  String get marketingDeleteTitle => 'ลบรูปภาพทำการตลาดนี้ใช่ไหม';
+
+  @override
+  String get marketingDeleteBody =>
+      'การลบนี้จะนำรูปออกจากแกลเลอรีทำการตลาดของที่พักเท่านั้น ไม่กระทบรายงานสภาพที่พัก';
+
+  @override
+  String get marketingStyleModernCondo => 'คอนโดสมัยใหม่';
+
+  @override
+  String get marketingStyleJapandi => 'แจแปนดิ';
+
+  @override
+  String get marketingStyleLuxuryGcb => 'บ้านหรู';
+
+  @override
+  String get marketingStyleMinimalist => 'มินิมอล';
+
+  @override
+  String get marketingStyleDeclutterOnly => 'เคลียร์ของอย่างเดียว';
+
+  @override
+  String get markMeasure => 'วัดขนาด';
+
+  @override
+  String get markQuickSize => 'ขนาดด่วน';
+
+  @override
+  String get markCaliperCard => 'บัตร · 8.56 cm';
+
+  @override
+  String get markCaliperCoin => 'เหรียญ SG \$1 · 2.47 cm';
+
+  @override
+  String get markCaliperResetRef => 'รีเซ็ตอ้างอิง';
+
+  @override
+  String get markCaliperHintCard =>
+      'ขั้นที่ 1: ลากเส้นพาดบัตรเครดิตหรือบัตร CEA (8.56 cm)';
+
+  @override
+  String get markCaliperHintCoin =>
+      'ขั้นที่ 1: ลากเส้นพาดเหรียญ SG \$1 (2.47 cm)';
+
+  @override
+  String get markCaliperHintMeasure =>
+      'ขั้นที่ 2: ลากเส้นพาดรอยขีดข่วนหรือจุดเสียหายเพื่อวัดขนาด';
+
+  @override
+  String markCaliperQuickSizeHint(String size) {
+    return 'เลือกขนาด $size แล้ว วาดบนรูปเพื่อทำเครื่องหมายได้เลย';
+  }
 }

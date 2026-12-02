@@ -5701,4 +5701,149 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.';
+
+  @override
+  String get marketingPhotos => 'Marketing photos';
+
+  @override
+  String get marketingPhotosSubtitle =>
+      'Listing shots, lighting polish and virtual staging';
+
+  @override
+  String get marketingPhotosSeparateNotice =>
+      'Marketing photos stay separate from condition reports and signed PDFs.';
+
+  @override
+  String get marketingRoomLabel => 'Room';
+
+  @override
+  String get marketingCustomRoom => 'Custom room';
+
+  @override
+  String get marketingCustomRoomHint => 'e.g. Study or Master bedroom';
+
+  @override
+  String get marketingTakePhotos => 'Take photo';
+
+  @override
+  String get marketingChoosePhotos => 'Choose photos';
+
+  @override
+  String get marketingUploading => 'Uploading photos…';
+
+  @override
+  String get marketingNoPhotosTitle => 'No marketing photos yet';
+
+  @override
+  String get marketingNoPhotosBody =>
+      'Shoot or choose listing photos by room. Originals stay untouched when you enhance lighting or stage a room.';
+
+  @override
+  String get marketingOriginal => 'Original';
+
+  @override
+  String get marketingEnhanced => 'Enhanced';
+
+  @override
+  String get marketingStaged => 'Virtually staged';
+
+  @override
+  String get marketingEnhanceFree => 'Enhance lighting (Free)';
+
+  @override
+  String get marketingEnhancing => 'Enhancing lighting…';
+
+  @override
+  String get marketingStageRoom => 'Declutter & stage';
+
+  @override
+  String get marketingStaging => 'Staging room…';
+
+  @override
+  String get marketingStagingStyle => 'Staging style';
+
+  @override
+  String get marketingCompare => 'Compare before & after';
+
+  @override
+  String get marketingExport => 'Export watermark';
+
+  @override
+  String get marketingExportTitle => 'Export watermarked photo';
+
+  @override
+  String get marketingWatermarkPlacement => 'Watermark placement';
+
+  @override
+  String get marketingWatermarkBottomRight => 'Bottom right';
+
+  @override
+  String get marketingWatermarkBottomLeft => 'Bottom left';
+
+  @override
+  String get marketingWatermarkDiagonal => 'Diagonal';
+
+  @override
+  String get marketingWatermarkOpacity => 'Opacity';
+
+  @override
+  String get marketingStagedDisclosure =>
+      'A \"Virtually staged\" label is added automatically for CEA compliance.';
+
+  @override
+  String get marketingExportSaved => 'Watermarked photo saved';
+
+  @override
+  String get marketingDeleteTitle => 'Delete marketing photo?';
+
+  @override
+  String get marketingDeleteBody =>
+      'This removes the photo from the property\'s marketing gallery. Condition reports are unaffected.';
+
+  @override
+  String get marketingStyleModernCondo => 'Modern condo';
+
+  @override
+  String get marketingStyleJapandi => 'Japandi';
+
+  @override
+  String get marketingStyleLuxuryGcb => 'Luxury landed';
+
+  @override
+  String get marketingStyleMinimalist => 'Minimalist';
+
+  @override
+  String get marketingStyleDeclutterOnly => 'Declutter only';
+
+  @override
+  String get markMeasure => 'Measure';
+
+  @override
+  String get markQuickSize => 'Quick size';
+
+  @override
+  String get markCaliperCard => 'Card · 8.56 cm';
+
+  @override
+  String get markCaliperCoin => 'SG \$1 coin · 2.47 cm';
+
+  @override
+  String get markCaliperResetRef => 'Reset ref';
+
+  @override
+  String get markCaliperHintCard =>
+      'Step 1: Drag across the credit or CEA card (8.56 cm)';
+
+  @override
+  String get markCaliperHintCoin =>
+      'Step 1: Drag across the SG \$1 coin (2.47 cm)';
+
+  @override
+  String get markCaliperHintMeasure =>
+      'Step 2: Drag across the scratch or mark to measure';
+
+  @override
+  String markCaliperQuickSizeHint(String size) {
+    return 'Size $size ready. Draw on the photo to mark it.';
+  }
 }

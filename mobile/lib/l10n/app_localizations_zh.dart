@@ -5204,4 +5204,142 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get checkOutUpdateDetail => '可以为报告补充备注或照片。每次更新都会显示记录人和时间，无需签名。';
+
+  @override
+  String get marketingPhotos => '房源宣传照片';
+
+  @override
+  String get marketingPhotosSubtitle => '放盘照片、免费光影优化和虚拟软装';
+
+  @override
+  String get marketingPhotosSeparateNotice => '房源宣传照片与房屋状况报告及已签署的 PDF 完全分开。';
+
+  @override
+  String get marketingRoomLabel => '房间';
+
+  @override
+  String get marketingCustomRoom => '自定义房间';
+
+  @override
+  String get marketingCustomRoomHint => '例如：书房或主人房';
+
+  @override
+  String get marketingTakePhotos => '拍摄照片';
+
+  @override
+  String get marketingChoosePhotos => '选择照片';
+
+  @override
+  String get marketingUploading => '正在上传照片…';
+
+  @override
+  String get marketingNoPhotosTitle => '还没有房源宣传照片';
+
+  @override
+  String get marketingNoPhotosBody => '按房间拍摄或选择放盘照片。优化光线或虚拟软装时，原图都会完好保留。';
+
+  @override
+  String get marketingOriginal => '原图';
+
+  @override
+  String get marketingEnhanced => '光线优化';
+
+  @override
+  String get marketingStaged => '虚拟软装';
+
+  @override
+  String get marketingEnhanceFree => '优化光线（免费）';
+
+  @override
+  String get marketingEnhancing => '正在优化光线…';
+
+  @override
+  String get marketingStageRoom => '清理杂物并软装';
+
+  @override
+  String get marketingStaging => '正在生成虚拟软装…';
+
+  @override
+  String get marketingStagingStyle => '软装风格';
+
+  @override
+  String get marketingCompare => '前后对比';
+
+  @override
+  String get marketingExport => '导出水印图';
+
+  @override
+  String get marketingExportTitle => '导出带水印照片';
+
+  @override
+  String get marketingWatermarkPlacement => '水印位置';
+
+  @override
+  String get marketingWatermarkBottomRight => '右下角';
+
+  @override
+  String get marketingWatermarkBottomLeft => '左下角';
+
+  @override
+  String get marketingWatermarkDiagonal => '斜向水印';
+
+  @override
+  String get marketingWatermarkOpacity => '透明度';
+
+  @override
+  String get marketingStagedDisclosure =>
+      '导出虚拟软装照片时，会自动加上“Virtually staged”合规标注。';
+
+  @override
+  String get marketingExportSaved => '已保存带水印照片';
+
+  @override
+  String get marketingDeleteTitle => '删除这张宣传照片？';
+
+  @override
+  String get marketingDeleteBody => '这只会从房产宣传相册中删除照片，不会影响房屋状况报告。';
+
+  @override
+  String get marketingStyleModernCondo => '现代公寓';
+
+  @override
+  String get marketingStyleJapandi => '日式原木风';
+
+  @override
+  String get marketingStyleLuxuryGcb => '高端有地住宅';
+
+  @override
+  String get marketingStyleMinimalist => '极简风';
+
+  @override
+  String get marketingStyleDeclutterOnly => '仅清理杂物';
+
+  @override
+  String get markMeasure => '测量';
+
+  @override
+  String get markQuickSize => '快速尺寸';
+
+  @override
+  String get markCaliperCard => '银行卡 · 8.56 cm';
+
+  @override
+  String get markCaliperCoin => '新币 1 元 · 2.47 cm';
+
+  @override
+  String get markCaliperResetRef => '重设参照';
+
+  @override
+  String get markCaliperHintCard => '第 1 步：沿信用卡或 CEA 证件拖动（8.56 cm）';
+
+  @override
+  String get markCaliperHintCoin => '第 1 步：沿新币 1 元硬币直径拖动（2.47 cm）';
+
+  @override
+  String get markCaliperHintMeasure => '第 2 步：沿划痕或损坏处拖动以计算尺寸';
+
+  @override
+  String markCaliperQuickSizeHint(String size) {
+    return '已选尺寸 $size。在照片上画出标记即可附带。';
+  }
 }
