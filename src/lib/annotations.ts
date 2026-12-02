@@ -20,6 +20,7 @@ export const markSchema = z.discriminatedUnion('shape', [
     shape: z.literal('freehand'),
     points: z.array(point).min(2).max(256),
     note: markNote,
+    measureLabel: z.string().trim().min(1).max(32).optional(),
   }),
 ])
 

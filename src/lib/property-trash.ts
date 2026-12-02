@@ -25,6 +25,9 @@ export async function purgeExpiredProperty(propertyId: string, now = new Date())
     const documents = await tx.supportingDocumentRequest.findMany({
       where: { tenancy: { propertyId } }, select: { id: true, tenancyId: true },
     })
+    const marketingAssets = await tx.marketingAsset.findMany({
+      where: { propertyId }, select: { storagePath: true, posterPath: true },
+    })
     const readyAt = new Date(now.getTime() + 3 * 3600_000)
     await tx.storagePurge.createMany({
       data: [
@@ -33,6 +36,10 @@ export async function purgeExpiredProperty(propertyId: string, now = new Date())
         ...documents.map(({ id, tenancyId }) => ({
           path: `supporting-documents/${tenancyId}/${id}`, isPrefix: true, readyAt,
         })),
+        ...marketingAssets.flatMap(({ storagePath, posterPath }) => [
+          { path: storagePath, isPrefix: false, readyAt },
+          ...(posterPath ? [{ path: posterPath, isPrefix: false, readyAt }] : []),
+        ]),
       ],
       skipDuplicates: true,
     })

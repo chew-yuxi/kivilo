@@ -390,6 +390,12 @@ export type CddEvent = $Result.DefaultSelection<Prisma.$CddEventPayload>
  * newest per source; older versions stay so a past check can say exactly what it used.
  */
 export type SanctionsList = $Result.DefaultSelection<Prisma.$SanctionsListPayload>
+/**
+ * Model MarketingAsset
+ * Listing and marketing photography for a property. Strictly separated from
+ * legal Condition Reports, report fingerprints, and PDFs.
+ */
+export type MarketingAsset = $Result.DefaultSelection<Prisma.$MarketingAssetPayload>
 
 /**
  * Enums
@@ -826,6 +832,26 @@ export const SanctionsSource: {
 
 export type SanctionsSource = (typeof SanctionsSource)[keyof typeof SanctionsSource]
 
+
+export const MarketingAssetVariant: {
+  ORIGINAL: 'ORIGINAL',
+  ENHANCED: 'ENHANCED',
+  STAGED: 'STAGED'
+};
+
+export type MarketingAssetVariant = (typeof MarketingAssetVariant)[keyof typeof MarketingAssetVariant]
+
+
+export const MarketingStagingStyle: {
+  MODERN_CONDO: 'MODERN_CONDO',
+  JAPANDI: 'JAPANDI',
+  LUXURY_GCB: 'LUXURY_GCB',
+  MINIMALIST: 'MINIMALIST',
+  DECLUTTER_ONLY: 'DECLUTTER_ONLY'
+};
+
+export type MarketingStagingStyle = (typeof MarketingStagingStyle)[keyof typeof MarketingStagingStyle]
+
 }
 
 export type StakeholderKind = $Enums.StakeholderKind
@@ -1003,6 +1029,14 @@ export const ScreeningDecision: typeof $Enums.ScreeningDecision
 export type SanctionsSource = $Enums.SanctionsSource
 
 export const SanctionsSource: typeof $Enums.SanctionsSource
+
+export type MarketingAssetVariant = $Enums.MarketingAssetVariant
+
+export const MarketingAssetVariant: typeof $Enums.MarketingAssetVariant
+
+export type MarketingStagingStyle = $Enums.MarketingStagingStyle
+
+export const MarketingStagingStyle: typeof $Enums.MarketingStagingStyle
 
 /**
  * ##  Prisma Client ʲˢ
@@ -1754,6 +1788,16 @@ export class PrismaClient<
     * ```
     */
   get sanctionsList(): Prisma.SanctionsListDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.marketingAsset`: Exposes CRUD operations for the **MarketingAsset** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more MarketingAssets
+    * const marketingAssets = await prisma.marketingAsset.findMany()
+    * ```
+    */
+  get marketingAsset(): Prisma.MarketingAssetDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2263,7 +2307,8 @@ export namespace Prisma {
     ScreeningCandidate: 'ScreeningCandidate',
     CddRiskAssessment: 'CddRiskAssessment',
     CddEvent: 'CddEvent',
-    SanctionsList: 'SanctionsList'
+    SanctionsList: 'SanctionsList',
+    MarketingAsset: 'MarketingAsset'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2279,7 +2324,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6945,6 +6990,80 @@ export namespace Prisma {
           }
         }
       }
+      MarketingAsset: {
+        payload: Prisma.$MarketingAssetPayload<ExtArgs>
+        fields: Prisma.MarketingAssetFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.MarketingAssetFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.MarketingAssetFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>
+          }
+          findFirst: {
+            args: Prisma.MarketingAssetFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.MarketingAssetFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>
+          }
+          findMany: {
+            args: Prisma.MarketingAssetFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>[]
+          }
+          create: {
+            args: Prisma.MarketingAssetCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>
+          }
+          createMany: {
+            args: Prisma.MarketingAssetCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.MarketingAssetCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>[]
+          }
+          delete: {
+            args: Prisma.MarketingAssetDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>
+          }
+          update: {
+            args: Prisma.MarketingAssetUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>
+          }
+          deleteMany: {
+            args: Prisma.MarketingAssetDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.MarketingAssetUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.MarketingAssetUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>[]
+          }
+          upsert: {
+            args: Prisma.MarketingAssetUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingAssetPayload>
+          }
+          aggregate: {
+            args: Prisma.MarketingAssetAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMarketingAsset>
+          }
+          groupBy: {
+            args: Prisma.MarketingAssetGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MarketingAssetGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.MarketingAssetCountArgs<ExtArgs>
+            result: $Utils.Optional<MarketingAssetCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -7131,6 +7250,7 @@ export namespace Prisma {
     cddRiskAssessment?: CddRiskAssessmentOmit
     cddEvent?: CddEventOmit
     sanctionsList?: SanctionsListOmit
+    marketingAsset?: MarketingAssetOmit
   }
 
   /* Types for Logging */
@@ -7246,6 +7366,7 @@ export namespace Prisma {
     appleBillingAccounts: number
     cddCasesAsAgent: number
     cddCasesAsClient: number
+    marketingAssets: number
   }
 
   export type StakeholderCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7284,6 +7405,7 @@ export namespace Prisma {
     appleBillingAccounts?: boolean | StakeholderCountOutputTypeCountAppleBillingAccountsArgs
     cddCasesAsAgent?: boolean | StakeholderCountOutputTypeCountCddCasesAsAgentArgs
     cddCasesAsClient?: boolean | StakeholderCountOutputTypeCountCddCasesAsClientArgs
+    marketingAssets?: boolean | StakeholderCountOutputTypeCountMarketingAssetsArgs
   }
 
   // Custom InputTypes
@@ -7542,6 +7664,13 @@ export namespace Prisma {
     where?: CddCaseWhereInput
   }
 
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountMarketingAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MarketingAssetWhereInput
+  }
+
 
   /**
    * Count Type TeamCountOutputType
@@ -7744,6 +7873,7 @@ export namespace Prisma {
     events: number
     bin: number
     cddCases: number
+    marketingAssets: number
   }
 
   export type PropertyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7752,6 +7882,7 @@ export namespace Prisma {
     events?: boolean | PropertyCountOutputTypeCountEventsArgs
     bin?: boolean | PropertyCountOutputTypeCountBinArgs
     cddCases?: boolean | PropertyCountOutputTypeCountCddCasesArgs
+    marketingAssets?: boolean | PropertyCountOutputTypeCountMarketingAssetsArgs
   }
 
   // Custom InputTypes
@@ -7798,6 +7929,13 @@ export namespace Prisma {
    */
   export type PropertyCountOutputTypeCountCddCasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CddCaseWhereInput
+  }
+
+  /**
+   * PropertyCountOutputType without action
+   */
+  export type PropertyCountOutputTypeCountMarketingAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MarketingAssetWhereInput
   }
 
 
@@ -8745,6 +8883,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type MarketingAssetCountOutputType
+   */
+
+  export type MarketingAssetCountOutputType = {
+    derivedAssets: number
+  }
+
+  export type MarketingAssetCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    derivedAssets?: boolean | MarketingAssetCountOutputTypeCountDerivedAssetsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * MarketingAssetCountOutputType without action
+   */
+  export type MarketingAssetCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAssetCountOutputType
+     */
+    select?: MarketingAssetCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * MarketingAssetCountOutputType without action
+   */
+  export type MarketingAssetCountOutputTypeCountDerivedAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MarketingAssetWhereInput
+  }
+
+
+  /**
    * Models
    */
 
@@ -9007,6 +9176,7 @@ export namespace Prisma {
     appleBillingAccounts?: boolean | Stakeholder$appleBillingAccountsArgs<ExtArgs>
     cddCasesAsAgent?: boolean | Stakeholder$cddCasesAsAgentArgs<ExtArgs>
     cddCasesAsClient?: boolean | Stakeholder$cddCasesAsClientArgs<ExtArgs>
+    marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
     _count?: boolean | StakeholderCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["stakeholder"]>
 
@@ -9098,6 +9268,7 @@ export namespace Prisma {
     appleBillingAccounts?: boolean | Stakeholder$appleBillingAccountsArgs<ExtArgs>
     cddCasesAsAgent?: boolean | Stakeholder$cddCasesAsAgentArgs<ExtArgs>
     cddCasesAsClient?: boolean | Stakeholder$cddCasesAsClientArgs<ExtArgs>
+    marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
     _count?: boolean | StakeholderCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type StakeholderIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9152,6 +9323,7 @@ export namespace Prisma {
       appleBillingAccounts: Prisma.$AppleBillingAccountPayload<ExtArgs>[]
       cddCasesAsAgent: Prisma.$CddCasePayload<ExtArgs>[]
       cddCasesAsClient: Prisma.$CddCasePayload<ExtArgs>[]
+      marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -9620,6 +9792,7 @@ export namespace Prisma {
     appleBillingAccounts<T extends Stakeholder$appleBillingAccountsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$appleBillingAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AppleBillingAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCasesAsAgent<T extends Stakeholder$cddCasesAsAgentArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cddCasesAsAgentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCasesAsClient<T extends Stakeholder$cddCasesAsClientArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cddCasesAsClientArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    marketingAssets<T extends Stakeholder$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10975,6 +11148,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CddCaseScalarFieldEnum | CddCaseScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.marketingAssets
+   */
+  export type Stakeholder$marketingAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    where?: MarketingAssetWhereInput
+    orderBy?: MarketingAssetOrderByWithRelationInput | MarketingAssetOrderByWithRelationInput[]
+    cursor?: MarketingAssetWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
   }
 
   /**
@@ -25249,6 +25446,7 @@ export namespace Prisma {
     events?: boolean | Property$eventsArgs<ExtArgs>
     bin?: boolean | Property$binArgs<ExtArgs>
     cddCases?: boolean | Property$cddCasesArgs<ExtArgs>
+    marketingAssets?: boolean | Property$marketingAssetsArgs<ExtArgs>
     _count?: boolean | PropertyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["property"]>
 
@@ -25304,6 +25502,7 @@ export namespace Prisma {
     events?: boolean | Property$eventsArgs<ExtArgs>
     bin?: boolean | Property$binArgs<ExtArgs>
     cddCases?: boolean | Property$cddCasesArgs<ExtArgs>
+    marketingAssets?: boolean | Property$marketingAssetsArgs<ExtArgs>
     _count?: boolean | PropertyCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type PropertyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -25317,6 +25516,7 @@ export namespace Prisma {
       events: Prisma.$PropertyEventPayload<ExtArgs>[]
       bin: Prisma.$BinItemPayload<ExtArgs>[]
       cddCases: Prisma.$CddCasePayload<ExtArgs>[]
+      marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -25733,6 +25933,7 @@ export namespace Prisma {
     events<T extends Property$eventsArgs<ExtArgs> = {}>(args?: Subset<T, Property$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     bin<T extends Property$binArgs<ExtArgs> = {}>(args?: Subset<T, Property$binArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BinItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCases<T extends Property$cddCasesArgs<ExtArgs> = {}>(args?: Subset<T, Property$cddCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    marketingAssets<T extends Property$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Property$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -26284,6 +26485,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CddCaseScalarFieldEnum | CddCaseScalarFieldEnum[]
+  }
+
+  /**
+   * Property.marketingAssets
+   */
+  export type Property$marketingAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    where?: MarketingAssetWhereInput
+    orderBy?: MarketingAssetOrderByWithRelationInput | MarketingAssetOrderByWithRelationInput[]
+    cursor?: MarketingAssetWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
   }
 
   /**
@@ -31651,13 +31876,13 @@ export namespace Prisma {
     _avg?: InspectionAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
     **/
     _sum?: InspectionSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: InspectionMinAggregateInputType
@@ -85409,6 +85634,1312 @@ export namespace Prisma {
 
 
   /**
+   * Model MarketingAsset
+   */
+
+  export type AggregateMarketingAsset = {
+    _count: MarketingAssetCountAggregateOutputType | null
+    _avg: MarketingAssetAvgAggregateOutputType | null
+    _sum: MarketingAssetSumAggregateOutputType | null
+    _min: MarketingAssetMinAggregateOutputType | null
+    _max: MarketingAssetMaxAggregateOutputType | null
+  }
+
+  export type MarketingAssetAvgAggregateOutputType = {
+    width: number | null
+    height: number | null
+    sortOrder: number | null
+  }
+
+  export type MarketingAssetSumAggregateOutputType = {
+    width: number | null
+    height: number | null
+    sortOrder: number | null
+  }
+
+  export type MarketingAssetMinAggregateOutputType = {
+    id: string | null
+    propertyId: string | null
+    uploadedById: string | null
+    roomLabel: string | null
+    variant: $Enums.MarketingAssetVariant | null
+    stagingStyle: $Enums.MarketingStagingStyle | null
+    sourceAssetId: string | null
+    storagePath: string | null
+    posterPath: string | null
+    mimeType: string | null
+    width: number | null
+    height: number | null
+    sortOrder: number | null
+    createdAt: Date | null
+  }
+
+  export type MarketingAssetMaxAggregateOutputType = {
+    id: string | null
+    propertyId: string | null
+    uploadedById: string | null
+    roomLabel: string | null
+    variant: $Enums.MarketingAssetVariant | null
+    stagingStyle: $Enums.MarketingStagingStyle | null
+    sourceAssetId: string | null
+    storagePath: string | null
+    posterPath: string | null
+    mimeType: string | null
+    width: number | null
+    height: number | null
+    sortOrder: number | null
+    createdAt: Date | null
+  }
+
+  export type MarketingAssetCountAggregateOutputType = {
+    id: number
+    propertyId: number
+    uploadedById: number
+    roomLabel: number
+    variant: number
+    stagingStyle: number
+    sourceAssetId: number
+    storagePath: number
+    posterPath: number
+    mimeType: number
+    width: number
+    height: number
+    sortOrder: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type MarketingAssetAvgAggregateInputType = {
+    width?: true
+    height?: true
+    sortOrder?: true
+  }
+
+  export type MarketingAssetSumAggregateInputType = {
+    width?: true
+    height?: true
+    sortOrder?: true
+  }
+
+  export type MarketingAssetMinAggregateInputType = {
+    id?: true
+    propertyId?: true
+    uploadedById?: true
+    roomLabel?: true
+    variant?: true
+    stagingStyle?: true
+    sourceAssetId?: true
+    storagePath?: true
+    posterPath?: true
+    mimeType?: true
+    width?: true
+    height?: true
+    sortOrder?: true
+    createdAt?: true
+  }
+
+  export type MarketingAssetMaxAggregateInputType = {
+    id?: true
+    propertyId?: true
+    uploadedById?: true
+    roomLabel?: true
+    variant?: true
+    stagingStyle?: true
+    sourceAssetId?: true
+    storagePath?: true
+    posterPath?: true
+    mimeType?: true
+    width?: true
+    height?: true
+    sortOrder?: true
+    createdAt?: true
+  }
+
+  export type MarketingAssetCountAggregateInputType = {
+    id?: true
+    propertyId?: true
+    uploadedById?: true
+    roomLabel?: true
+    variant?: true
+    stagingStyle?: true
+    sourceAssetId?: true
+    storagePath?: true
+    posterPath?: true
+    mimeType?: true
+    width?: true
+    height?: true
+    sortOrder?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type MarketingAssetAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MarketingAsset to aggregate.
+     */
+    where?: MarketingAssetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MarketingAssets to fetch.
+     */
+    orderBy?: MarketingAssetOrderByWithRelationInput | MarketingAssetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: MarketingAssetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MarketingAssets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MarketingAssets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned MarketingAssets
+    **/
+    _count?: true | MarketingAssetCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: MarketingAssetAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MarketingAssetSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: MarketingAssetMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: MarketingAssetMaxAggregateInputType
+  }
+
+  export type GetMarketingAssetAggregateType<T extends MarketingAssetAggregateArgs> = {
+        [P in keyof T & keyof AggregateMarketingAsset]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMarketingAsset[P]>
+      : GetScalarType<T[P], AggregateMarketingAsset[P]>
+  }
+
+
+
+
+  export type MarketingAssetGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MarketingAssetWhereInput
+    orderBy?: MarketingAssetOrderByWithAggregationInput | MarketingAssetOrderByWithAggregationInput[]
+    by: MarketingAssetScalarFieldEnum[] | MarketingAssetScalarFieldEnum
+    having?: MarketingAssetScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: MarketingAssetCountAggregateInputType | true
+    _avg?: MarketingAssetAvgAggregateInputType
+    _sum?: MarketingAssetSumAggregateInputType
+    _min?: MarketingAssetMinAggregateInputType
+    _max?: MarketingAssetMaxAggregateInputType
+  }
+
+  export type MarketingAssetGroupByOutputType = {
+    id: string
+    propertyId: string
+    uploadedById: string | null
+    roomLabel: string
+    variant: $Enums.MarketingAssetVariant
+    stagingStyle: $Enums.MarketingStagingStyle | null
+    sourceAssetId: string | null
+    storagePath: string
+    posterPath: string | null
+    mimeType: string
+    width: number | null
+    height: number | null
+    sortOrder: number
+    createdAt: Date
+    _count: MarketingAssetCountAggregateOutputType | null
+    _avg: MarketingAssetAvgAggregateOutputType | null
+    _sum: MarketingAssetSumAggregateOutputType | null
+    _min: MarketingAssetMinAggregateOutputType | null
+    _max: MarketingAssetMaxAggregateOutputType | null
+  }
+
+  type GetMarketingAssetGroupByPayload<T extends MarketingAssetGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<MarketingAssetGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof MarketingAssetGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], MarketingAssetGroupByOutputType[P]>
+            : GetScalarType<T[P], MarketingAssetGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type MarketingAssetSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    propertyId?: boolean
+    uploadedById?: boolean
+    roomLabel?: boolean
+    variant?: boolean
+    stagingStyle?: boolean
+    sourceAssetId?: boolean
+    storagePath?: boolean
+    posterPath?: boolean
+    mimeType?: boolean
+    width?: boolean
+    height?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAsset$sourceAssetArgs<ExtArgs>
+    derivedAssets?: boolean | MarketingAsset$derivedAssetsArgs<ExtArgs>
+    _count?: boolean | MarketingAssetCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["marketingAsset"]>
+
+  export type MarketingAssetSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    propertyId?: boolean
+    uploadedById?: boolean
+    roomLabel?: boolean
+    variant?: boolean
+    stagingStyle?: boolean
+    sourceAssetId?: boolean
+    storagePath?: boolean
+    posterPath?: boolean
+    mimeType?: boolean
+    width?: boolean
+    height?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAsset$sourceAssetArgs<ExtArgs>
+  }, ExtArgs["result"]["marketingAsset"]>
+
+  export type MarketingAssetSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    propertyId?: boolean
+    uploadedById?: boolean
+    roomLabel?: boolean
+    variant?: boolean
+    stagingStyle?: boolean
+    sourceAssetId?: boolean
+    storagePath?: boolean
+    posterPath?: boolean
+    mimeType?: boolean
+    width?: boolean
+    height?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAsset$sourceAssetArgs<ExtArgs>
+  }, ExtArgs["result"]["marketingAsset"]>
+
+  export type MarketingAssetSelectScalar = {
+    id?: boolean
+    propertyId?: boolean
+    uploadedById?: boolean
+    roomLabel?: boolean
+    variant?: boolean
+    stagingStyle?: boolean
+    sourceAssetId?: boolean
+    storagePath?: boolean
+    posterPath?: boolean
+    mimeType?: boolean
+    width?: boolean
+    height?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+  }
+
+  export type MarketingAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "uploadedById" | "roomLabel" | "variant" | "stagingStyle" | "sourceAssetId" | "storagePath" | "posterPath" | "mimeType" | "width" | "height" | "sortOrder" | "createdAt", ExtArgs["result"]["marketingAsset"]>
+  export type MarketingAssetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAsset$sourceAssetArgs<ExtArgs>
+    derivedAssets?: boolean | MarketingAsset$derivedAssetsArgs<ExtArgs>
+    _count?: boolean | MarketingAssetCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type MarketingAssetIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAsset$sourceAssetArgs<ExtArgs>
+  }
+  export type MarketingAssetIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAsset$sourceAssetArgs<ExtArgs>
+  }
+
+  export type $MarketingAssetPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "MarketingAsset"
+    objects: {
+      property: Prisma.$PropertyPayload<ExtArgs>
+      uploadedBy: Prisma.$StakeholderPayload<ExtArgs> | null
+      sourceAsset: Prisma.$MarketingAssetPayload<ExtArgs> | null
+      derivedAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      propertyId: string
+      uploadedById: string | null
+      roomLabel: string
+      variant: $Enums.MarketingAssetVariant
+      stagingStyle: $Enums.MarketingStagingStyle | null
+      sourceAssetId: string | null
+      storagePath: string
+      posterPath: string | null
+      mimeType: string
+      width: number | null
+      height: number | null
+      sortOrder: number
+      createdAt: Date
+    }, ExtArgs["result"]["marketingAsset"]>
+    composites: {}
+  }
+
+  type MarketingAssetGetPayload<S extends boolean | null | undefined | MarketingAssetDefaultArgs> = $Result.GetResult<Prisma.$MarketingAssetPayload, S>
+
+  type MarketingAssetCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MarketingAssetFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MarketingAssetCountAggregateInputType | true
+    }
+
+  export interface MarketingAssetDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['MarketingAsset'], meta: { name: 'MarketingAsset' } }
+    /**
+     * Find zero or one MarketingAsset that matches the filter.
+     * @param {MarketingAssetFindUniqueArgs} args - Arguments to find a MarketingAsset
+     * @example
+     * // Get one MarketingAsset
+     * const marketingAsset = await prisma.marketingAsset.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MarketingAssetFindUniqueArgs>(args: SelectSubset<T, MarketingAssetFindUniqueArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one MarketingAsset that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MarketingAssetFindUniqueOrThrowArgs} args - Arguments to find a MarketingAsset
+     * @example
+     * // Get one MarketingAsset
+     * const marketingAsset = await prisma.marketingAsset.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MarketingAssetFindUniqueOrThrowArgs>(args: SelectSubset<T, MarketingAssetFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MarketingAsset that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingAssetFindFirstArgs} args - Arguments to find a MarketingAsset
+     * @example
+     * // Get one MarketingAsset
+     * const marketingAsset = await prisma.marketingAsset.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MarketingAssetFindFirstArgs>(args?: SelectSubset<T, MarketingAssetFindFirstArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MarketingAsset that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingAssetFindFirstOrThrowArgs} args - Arguments to find a MarketingAsset
+     * @example
+     * // Get one MarketingAsset
+     * const marketingAsset = await prisma.marketingAsset.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MarketingAssetFindFirstOrThrowArgs>(args?: SelectSubset<T, MarketingAssetFindFirstOrThrowArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more MarketingAssets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingAssetFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all MarketingAssets
+     * const marketingAssets = await prisma.marketingAsset.findMany()
+     * 
+     * // Get first 10 MarketingAssets
+     * const marketingAssets = await prisma.marketingAsset.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const marketingAssetWithIdOnly = await prisma.marketingAsset.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MarketingAssetFindManyArgs>(args?: SelectSubset<T, MarketingAssetFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a MarketingAsset.
+     * @param {MarketingAssetCreateArgs} args - Arguments to create a MarketingAsset.
+     * @example
+     * // Create one MarketingAsset
+     * const MarketingAsset = await prisma.marketingAsset.create({
+     *   data: {
+     *     // ... data to create a MarketingAsset
+     *   }
+     * })
+     * 
+     */
+    create<T extends MarketingAssetCreateArgs>(args: SelectSubset<T, MarketingAssetCreateArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many MarketingAssets.
+     * @param {MarketingAssetCreateManyArgs} args - Arguments to create many MarketingAssets.
+     * @example
+     * // Create many MarketingAssets
+     * const marketingAsset = await prisma.marketingAsset.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MarketingAssetCreateManyArgs>(args?: SelectSubset<T, MarketingAssetCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many MarketingAssets and returns the data saved in the database.
+     * @param {MarketingAssetCreateManyAndReturnArgs} args - Arguments to create many MarketingAssets.
+     * @example
+     * // Create many MarketingAssets
+     * const marketingAsset = await prisma.marketingAsset.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many MarketingAssets and only return the `id`
+     * const marketingAssetWithIdOnly = await prisma.marketingAsset.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MarketingAssetCreateManyAndReturnArgs>(args?: SelectSubset<T, MarketingAssetCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a MarketingAsset.
+     * @param {MarketingAssetDeleteArgs} args - Arguments to delete one MarketingAsset.
+     * @example
+     * // Delete one MarketingAsset
+     * const MarketingAsset = await prisma.marketingAsset.delete({
+     *   where: {
+     *     // ... filter to delete one MarketingAsset
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MarketingAssetDeleteArgs>(args: SelectSubset<T, MarketingAssetDeleteArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one MarketingAsset.
+     * @param {MarketingAssetUpdateArgs} args - Arguments to update one MarketingAsset.
+     * @example
+     * // Update one MarketingAsset
+     * const marketingAsset = await prisma.marketingAsset.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MarketingAssetUpdateArgs>(args: SelectSubset<T, MarketingAssetUpdateArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more MarketingAssets.
+     * @param {MarketingAssetDeleteManyArgs} args - Arguments to filter MarketingAssets to delete.
+     * @example
+     * // Delete a few MarketingAssets
+     * const { count } = await prisma.marketingAsset.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MarketingAssetDeleteManyArgs>(args?: SelectSubset<T, MarketingAssetDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MarketingAssets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingAssetUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many MarketingAssets
+     * const marketingAsset = await prisma.marketingAsset.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MarketingAssetUpdateManyArgs>(args: SelectSubset<T, MarketingAssetUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MarketingAssets and returns the data updated in the database.
+     * @param {MarketingAssetUpdateManyAndReturnArgs} args - Arguments to update many MarketingAssets.
+     * @example
+     * // Update many MarketingAssets
+     * const marketingAsset = await prisma.marketingAsset.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more MarketingAssets and only return the `id`
+     * const marketingAssetWithIdOnly = await prisma.marketingAsset.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MarketingAssetUpdateManyAndReturnArgs>(args: SelectSubset<T, MarketingAssetUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one MarketingAsset.
+     * @param {MarketingAssetUpsertArgs} args - Arguments to update or create a MarketingAsset.
+     * @example
+     * // Update or create a MarketingAsset
+     * const marketingAsset = await prisma.marketingAsset.upsert({
+     *   create: {
+     *     // ... data to create a MarketingAsset
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the MarketingAsset we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MarketingAssetUpsertArgs>(args: SelectSubset<T, MarketingAssetUpsertArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of MarketingAssets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingAssetCountArgs} args - Arguments to filter MarketingAssets to count.
+     * @example
+     * // Count the number of MarketingAssets
+     * const count = await prisma.marketingAsset.count({
+     *   where: {
+     *     // ... the filter for the MarketingAssets we want to count
+     *   }
+     * })
+    **/
+    count<T extends MarketingAssetCountArgs>(
+      args?: Subset<T, MarketingAssetCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MarketingAssetCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a MarketingAsset.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingAssetAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MarketingAssetAggregateArgs>(args: Subset<T, MarketingAssetAggregateArgs>): Prisma.PrismaPromise<GetMarketingAssetAggregateType<T>>
+
+    /**
+     * Group by MarketingAsset.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingAssetGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MarketingAssetGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MarketingAssetGroupByArgs['orderBy'] }
+        : { orderBy?: MarketingAssetGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MarketingAssetGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMarketingAssetGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the MarketingAsset model
+   */
+  readonly fields: MarketingAssetFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for MarketingAsset.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MarketingAssetClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    property<T extends PropertyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PropertyDefaultArgs<ExtArgs>>): Prisma__PropertyClient<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    uploadedBy<T extends MarketingAsset$uploadedByArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAsset$uploadedByArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    sourceAsset<T extends MarketingAsset$sourceAssetArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAsset$sourceAssetArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    derivedAssets<T extends MarketingAsset$derivedAssetsArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAsset$derivedAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the MarketingAsset model
+   */
+  interface MarketingAssetFieldRefs {
+    readonly id: FieldRef<"MarketingAsset", 'String'>
+    readonly propertyId: FieldRef<"MarketingAsset", 'String'>
+    readonly uploadedById: FieldRef<"MarketingAsset", 'String'>
+    readonly roomLabel: FieldRef<"MarketingAsset", 'String'>
+    readonly variant: FieldRef<"MarketingAsset", 'MarketingAssetVariant'>
+    readonly stagingStyle: FieldRef<"MarketingAsset", 'MarketingStagingStyle'>
+    readonly sourceAssetId: FieldRef<"MarketingAsset", 'String'>
+    readonly storagePath: FieldRef<"MarketingAsset", 'String'>
+    readonly posterPath: FieldRef<"MarketingAsset", 'String'>
+    readonly mimeType: FieldRef<"MarketingAsset", 'String'>
+    readonly width: FieldRef<"MarketingAsset", 'Int'>
+    readonly height: FieldRef<"MarketingAsset", 'Int'>
+    readonly sortOrder: FieldRef<"MarketingAsset", 'Int'>
+    readonly createdAt: FieldRef<"MarketingAsset", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * MarketingAsset findUnique
+   */
+  export type MarketingAssetFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingAsset to fetch.
+     */
+    where: MarketingAssetWhereUniqueInput
+  }
+
+  /**
+   * MarketingAsset findUniqueOrThrow
+   */
+  export type MarketingAssetFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingAsset to fetch.
+     */
+    where: MarketingAssetWhereUniqueInput
+  }
+
+  /**
+   * MarketingAsset findFirst
+   */
+  export type MarketingAssetFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingAsset to fetch.
+     */
+    where?: MarketingAssetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MarketingAssets to fetch.
+     */
+    orderBy?: MarketingAssetOrderByWithRelationInput | MarketingAssetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MarketingAssets.
+     */
+    cursor?: MarketingAssetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MarketingAssets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MarketingAssets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MarketingAssets.
+     */
+    distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingAsset findFirstOrThrow
+   */
+  export type MarketingAssetFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingAsset to fetch.
+     */
+    where?: MarketingAssetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MarketingAssets to fetch.
+     */
+    orderBy?: MarketingAssetOrderByWithRelationInput | MarketingAssetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MarketingAssets.
+     */
+    cursor?: MarketingAssetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MarketingAssets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MarketingAssets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MarketingAssets.
+     */
+    distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingAsset findMany
+   */
+  export type MarketingAssetFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingAssets to fetch.
+     */
+    where?: MarketingAssetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MarketingAssets to fetch.
+     */
+    orderBy?: MarketingAssetOrderByWithRelationInput | MarketingAssetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing MarketingAssets.
+     */
+    cursor?: MarketingAssetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MarketingAssets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MarketingAssets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MarketingAssets.
+     */
+    distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingAsset create
+   */
+  export type MarketingAssetCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * The data needed to create a MarketingAsset.
+     */
+    data: XOR<MarketingAssetCreateInput, MarketingAssetUncheckedCreateInput>
+  }
+
+  /**
+   * MarketingAsset createMany
+   */
+  export type MarketingAssetCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many MarketingAssets.
+     */
+    data: MarketingAssetCreateManyInput | MarketingAssetCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MarketingAsset createManyAndReturn
+   */
+  export type MarketingAssetCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * The data used to create many MarketingAssets.
+     */
+    data: MarketingAssetCreateManyInput | MarketingAssetCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MarketingAsset update
+   */
+  export type MarketingAssetUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * The data needed to update a MarketingAsset.
+     */
+    data: XOR<MarketingAssetUpdateInput, MarketingAssetUncheckedUpdateInput>
+    /**
+     * Choose, which MarketingAsset to update.
+     */
+    where: MarketingAssetWhereUniqueInput
+  }
+
+  /**
+   * MarketingAsset updateMany
+   */
+  export type MarketingAssetUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update MarketingAssets.
+     */
+    data: XOR<MarketingAssetUpdateManyMutationInput, MarketingAssetUncheckedUpdateManyInput>
+    /**
+     * Filter which MarketingAssets to update
+     */
+    where?: MarketingAssetWhereInput
+    /**
+     * Limit how many MarketingAssets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MarketingAsset updateManyAndReturn
+   */
+  export type MarketingAssetUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * The data used to update MarketingAssets.
+     */
+    data: XOR<MarketingAssetUpdateManyMutationInput, MarketingAssetUncheckedUpdateManyInput>
+    /**
+     * Filter which MarketingAssets to update
+     */
+    where?: MarketingAssetWhereInput
+    /**
+     * Limit how many MarketingAssets to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MarketingAsset upsert
+   */
+  export type MarketingAssetUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * The filter to search for the MarketingAsset to update in case it exists.
+     */
+    where: MarketingAssetWhereUniqueInput
+    /**
+     * In case the MarketingAsset found by the `where` argument doesn't exist, create a new MarketingAsset with this data.
+     */
+    create: XOR<MarketingAssetCreateInput, MarketingAssetUncheckedCreateInput>
+    /**
+     * In case the MarketingAsset was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MarketingAssetUpdateInput, MarketingAssetUncheckedUpdateInput>
+  }
+
+  /**
+   * MarketingAsset delete
+   */
+  export type MarketingAssetDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    /**
+     * Filter which MarketingAsset to delete.
+     */
+    where: MarketingAssetWhereUniqueInput
+  }
+
+  /**
+   * MarketingAsset deleteMany
+   */
+  export type MarketingAssetDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MarketingAssets to delete
+     */
+    where?: MarketingAssetWhereInput
+    /**
+     * Limit how many MarketingAssets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * MarketingAsset.uploadedBy
+   */
+  export type MarketingAsset$uploadedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Stakeholder
+     */
+    select?: StakeholderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Stakeholder
+     */
+    omit?: StakeholderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StakeholderInclude<ExtArgs> | null
+    where?: StakeholderWhereInput
+  }
+
+  /**
+   * MarketingAsset.sourceAsset
+   */
+  export type MarketingAsset$sourceAssetArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    where?: MarketingAssetWhereInput
+  }
+
+  /**
+   * MarketingAsset.derivedAssets
+   */
+  export type MarketingAsset$derivedAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    where?: MarketingAssetWhereInput
+    orderBy?: MarketingAssetOrderByWithRelationInput | MarketingAssetOrderByWithRelationInput[]
+    cursor?: MarketingAssetWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingAsset without action
+   */
+  export type MarketingAssetDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -86450,6 +87981,26 @@ export namespace Prisma {
   export type SanctionsListScalarFieldEnum = (typeof SanctionsListScalarFieldEnum)[keyof typeof SanctionsListScalarFieldEnum]
 
 
+  export const MarketingAssetScalarFieldEnum: {
+    id: 'id',
+    propertyId: 'propertyId',
+    uploadedById: 'uploadedById',
+    roomLabel: 'roomLabel',
+    variant: 'variant',
+    stagingStyle: 'stagingStyle',
+    sourceAssetId: 'sourceAssetId',
+    storagePath: 'storagePath',
+    posterPath: 'posterPath',
+    mimeType: 'mimeType',
+    width: 'width',
+    height: 'height',
+    sortOrder: 'sortOrder',
+    createdAt: 'createdAt'
+  };
+
+  export type MarketingAssetScalarFieldEnum = (typeof MarketingAssetScalarFieldEnum)[keyof typeof MarketingAssetScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -87208,6 +88759,34 @@ export namespace Prisma {
    */
   export type ListEnumScreeningDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScreeningDecision[]'>
     
+
+
+  /**
+   * Reference to a field of type 'MarketingAssetVariant'
+   */
+  export type EnumMarketingAssetVariantFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MarketingAssetVariant'>
+    
+
+
+  /**
+   * Reference to a field of type 'MarketingAssetVariant[]'
+   */
+  export type ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MarketingAssetVariant[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'MarketingStagingStyle'
+   */
+  export type EnumMarketingStagingStyleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MarketingStagingStyle'>
+    
+
+
+  /**
+   * Reference to a field of type 'MarketingStagingStyle[]'
+   */
+  export type ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MarketingStagingStyle[]'>
+    
   /**
    * Deep Input Types
    */
@@ -87268,6 +88847,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountListRelationFilter
     cddCasesAsAgent?: CddCaseListRelationFilter
     cddCasesAsClient?: CddCaseListRelationFilter
+    marketingAssets?: MarketingAssetListRelationFilter
   }
 
   export type StakeholderOrderByWithRelationInput = {
@@ -87322,6 +88902,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountOrderByRelationAggregateInput
     cddCasesAsAgent?: CddCaseOrderByRelationAggregateInput
     cddCasesAsClient?: CddCaseOrderByRelationAggregateInput
+    marketingAssets?: MarketingAssetOrderByRelationAggregateInput
   }
 
   export type StakeholderWhereUniqueInput = Prisma.AtLeast<{
@@ -87379,6 +88960,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountListRelationFilter
     cddCasesAsAgent?: CddCaseListRelationFilter
     cddCasesAsClient?: CddCaseListRelationFilter
+    marketingAssets?: MarketingAssetListRelationFilter
   }, "id" | "email" | "authUserId">
 
   export type StakeholderOrderByWithAggregationInput = {
@@ -88403,6 +89985,7 @@ export namespace Prisma {
     events?: PropertyEventListRelationFilter
     bin?: BinItemListRelationFilter
     cddCases?: CddCaseListRelationFilter
+    marketingAssets?: MarketingAssetListRelationFilter
   }
 
   export type PropertyOrderByWithRelationInput = {
@@ -88423,6 +90006,7 @@ export namespace Prisma {
     events?: PropertyEventOrderByRelationAggregateInput
     bin?: BinItemOrderByRelationAggregateInput
     cddCases?: CddCaseOrderByRelationAggregateInput
+    marketingAssets?: MarketingAssetOrderByRelationAggregateInput
   }
 
   export type PropertyWhereUniqueInput = Prisma.AtLeast<{
@@ -88446,6 +90030,7 @@ export namespace Prisma {
     events?: PropertyEventListRelationFilter
     bin?: BinItemListRelationFilter
     cddCases?: CddCaseListRelationFilter
+    marketingAssets?: MarketingAssetListRelationFilter
   }, "id">
 
   export type PropertyOrderByWithAggregationInput = {
@@ -92914,6 +94499,117 @@ export namespace Prisma {
     fetchedAt?: DateTimeWithAggregatesFilter<"SanctionsList"> | Date | string
   }
 
+  export type MarketingAssetWhereInput = {
+    AND?: MarketingAssetWhereInput | MarketingAssetWhereInput[]
+    OR?: MarketingAssetWhereInput[]
+    NOT?: MarketingAssetWhereInput | MarketingAssetWhereInput[]
+    id?: StringFilter<"MarketingAsset"> | string
+    propertyId?: StringFilter<"MarketingAsset"> | string
+    uploadedById?: StringNullableFilter<"MarketingAsset"> | string | null
+    roomLabel?: StringFilter<"MarketingAsset"> | string
+    variant?: EnumMarketingAssetVariantFilter<"MarketingAsset"> | $Enums.MarketingAssetVariant
+    stagingStyle?: EnumMarketingStagingStyleNullableFilter<"MarketingAsset"> | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: StringNullableFilter<"MarketingAsset"> | string | null
+    storagePath?: StringFilter<"MarketingAsset"> | string
+    posterPath?: StringNullableFilter<"MarketingAsset"> | string | null
+    mimeType?: StringFilter<"MarketingAsset"> | string
+    width?: IntNullableFilter<"MarketingAsset"> | number | null
+    height?: IntNullableFilter<"MarketingAsset"> | number | null
+    sortOrder?: IntFilter<"MarketingAsset"> | number
+    createdAt?: DateTimeFilter<"MarketingAsset"> | Date | string
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    uploadedBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
+    sourceAsset?: XOR<MarketingAssetNullableScalarRelationFilter, MarketingAssetWhereInput> | null
+    derivedAssets?: MarketingAssetListRelationFilter
+  }
+
+  export type MarketingAssetOrderByWithRelationInput = {
+    id?: SortOrder
+    propertyId?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    roomLabel?: SortOrder
+    variant?: SortOrder
+    stagingStyle?: SortOrderInput | SortOrder
+    sourceAssetId?: SortOrderInput | SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrderInput | SortOrder
+    mimeType?: SortOrder
+    width?: SortOrderInput | SortOrder
+    height?: SortOrderInput | SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    property?: PropertyOrderByWithRelationInput
+    uploadedBy?: StakeholderOrderByWithRelationInput
+    sourceAsset?: MarketingAssetOrderByWithRelationInput
+    derivedAssets?: MarketingAssetOrderByRelationAggregateInput
+  }
+
+  export type MarketingAssetWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    storagePath?: string
+    posterPath?: string
+    AND?: MarketingAssetWhereInput | MarketingAssetWhereInput[]
+    OR?: MarketingAssetWhereInput[]
+    NOT?: MarketingAssetWhereInput | MarketingAssetWhereInput[]
+    propertyId?: StringFilter<"MarketingAsset"> | string
+    uploadedById?: StringNullableFilter<"MarketingAsset"> | string | null
+    roomLabel?: StringFilter<"MarketingAsset"> | string
+    variant?: EnumMarketingAssetVariantFilter<"MarketingAsset"> | $Enums.MarketingAssetVariant
+    stagingStyle?: EnumMarketingStagingStyleNullableFilter<"MarketingAsset"> | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: StringNullableFilter<"MarketingAsset"> | string | null
+    mimeType?: StringFilter<"MarketingAsset"> | string
+    width?: IntNullableFilter<"MarketingAsset"> | number | null
+    height?: IntNullableFilter<"MarketingAsset"> | number | null
+    sortOrder?: IntFilter<"MarketingAsset"> | number
+    createdAt?: DateTimeFilter<"MarketingAsset"> | Date | string
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    uploadedBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
+    sourceAsset?: XOR<MarketingAssetNullableScalarRelationFilter, MarketingAssetWhereInput> | null
+    derivedAssets?: MarketingAssetListRelationFilter
+  }, "id" | "storagePath" | "posterPath">
+
+  export type MarketingAssetOrderByWithAggregationInput = {
+    id?: SortOrder
+    propertyId?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    roomLabel?: SortOrder
+    variant?: SortOrder
+    stagingStyle?: SortOrderInput | SortOrder
+    sourceAssetId?: SortOrderInput | SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrderInput | SortOrder
+    mimeType?: SortOrder
+    width?: SortOrderInput | SortOrder
+    height?: SortOrderInput | SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    _count?: MarketingAssetCountOrderByAggregateInput
+    _avg?: MarketingAssetAvgOrderByAggregateInput
+    _max?: MarketingAssetMaxOrderByAggregateInput
+    _min?: MarketingAssetMinOrderByAggregateInput
+    _sum?: MarketingAssetSumOrderByAggregateInput
+  }
+
+  export type MarketingAssetScalarWhereWithAggregatesInput = {
+    AND?: MarketingAssetScalarWhereWithAggregatesInput | MarketingAssetScalarWhereWithAggregatesInput[]
+    OR?: MarketingAssetScalarWhereWithAggregatesInput[]
+    NOT?: MarketingAssetScalarWhereWithAggregatesInput | MarketingAssetScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"MarketingAsset"> | string
+    propertyId?: StringWithAggregatesFilter<"MarketingAsset"> | string
+    uploadedById?: StringNullableWithAggregatesFilter<"MarketingAsset"> | string | null
+    roomLabel?: StringWithAggregatesFilter<"MarketingAsset"> | string
+    variant?: EnumMarketingAssetVariantWithAggregatesFilter<"MarketingAsset"> | $Enums.MarketingAssetVariant
+    stagingStyle?: EnumMarketingStagingStyleNullableWithAggregatesFilter<"MarketingAsset"> | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: StringNullableWithAggregatesFilter<"MarketingAsset"> | string | null
+    storagePath?: StringWithAggregatesFilter<"MarketingAsset"> | string
+    posterPath?: StringNullableWithAggregatesFilter<"MarketingAsset"> | string | null
+    mimeType?: StringWithAggregatesFilter<"MarketingAsset"> | string
+    width?: IntNullableWithAggregatesFilter<"MarketingAsset"> | number | null
+    height?: IntNullableWithAggregatesFilter<"MarketingAsset"> | number | null
+    sortOrder?: IntWithAggregatesFilter<"MarketingAsset"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"MarketingAsset"> | Date | string
+  }
+
   export type StakeholderCreateInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -92965,6 +94661,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateInput = {
@@ -93018,6 +94715,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUpdateInput = {
@@ -93071,6 +94769,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateInput = {
@@ -93124,6 +94823,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderCreateManyInput = {
@@ -94243,6 +95943,7 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyUncheckedCreateInput = {
@@ -94263,6 +95964,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyUpdateInput = {
@@ -94283,6 +95985,7 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyUncheckedUpdateInput = {
@@ -94303,6 +96006,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyCreateManyInput = {
@@ -99129,6 +100833,126 @@ export namespace Prisma {
     fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type MarketingAssetCreateInput = {
+    id?: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    property: PropertyCreateNestedOneWithoutMarketingAssetsInput
+    uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
+    sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
+    derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetUncheckedCreateInput = {
+    id?: string
+    propertyId: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
+    uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
+    derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetCreateManyInput = {
+    id?: string
+    propertyId: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+  }
+
+  export type MarketingAssetUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MarketingAssetUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -99366,6 +101190,12 @@ export namespace Prisma {
     none?: CddCaseWhereInput
   }
 
+  export type MarketingAssetListRelationFilter = {
+    every?: MarketingAssetWhereInput
+    some?: MarketingAssetWhereInput
+    none?: MarketingAssetWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -99476,6 +101306,10 @@ export namespace Prisma {
   }
 
   export type CddCaseOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type MarketingAssetOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -103898,6 +105732,108 @@ export namespace Prisma {
     entryCount?: SortOrder
   }
 
+  export type EnumMarketingAssetVariantFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingAssetVariant | EnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    in?: $Enums.MarketingAssetVariant[] | ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    notIn?: $Enums.MarketingAssetVariant[] | ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    not?: NestedEnumMarketingAssetVariantFilter<$PrismaModel> | $Enums.MarketingAssetVariant
+  }
+
+  export type EnumMarketingStagingStyleNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingStagingStyle | EnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel> | $Enums.MarketingStagingStyle | null
+  }
+
+  export type MarketingAssetNullableScalarRelationFilter = {
+    is?: MarketingAssetWhereInput | null
+    isNot?: MarketingAssetWhereInput | null
+  }
+
+  export type MarketingAssetCountOrderByAggregateInput = {
+    id?: SortOrder
+    propertyId?: SortOrder
+    uploadedById?: SortOrder
+    roomLabel?: SortOrder
+    variant?: SortOrder
+    stagingStyle?: SortOrder
+    sourceAssetId?: SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrder
+    mimeType?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type MarketingAssetAvgOrderByAggregateInput = {
+    width?: SortOrder
+    height?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type MarketingAssetMaxOrderByAggregateInput = {
+    id?: SortOrder
+    propertyId?: SortOrder
+    uploadedById?: SortOrder
+    roomLabel?: SortOrder
+    variant?: SortOrder
+    stagingStyle?: SortOrder
+    sourceAssetId?: SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrder
+    mimeType?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type MarketingAssetMinOrderByAggregateInput = {
+    id?: SortOrder
+    propertyId?: SortOrder
+    uploadedById?: SortOrder
+    roomLabel?: SortOrder
+    variant?: SortOrder
+    stagingStyle?: SortOrder
+    sourceAssetId?: SortOrder
+    storagePath?: SortOrder
+    posterPath?: SortOrder
+    mimeType?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type MarketingAssetSumOrderByAggregateInput = {
+    width?: SortOrder
+    height?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type EnumMarketingAssetVariantWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingAssetVariant | EnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    in?: $Enums.MarketingAssetVariant[] | ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    notIn?: $Enums.MarketingAssetVariant[] | ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    not?: NestedEnumMarketingAssetVariantWithAggregatesFilter<$PrismaModel> | $Enums.MarketingAssetVariant
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumMarketingAssetVariantFilter<$PrismaModel>
+    _max?: NestedEnumMarketingAssetVariantFilter<$PrismaModel>
+  }
+
+  export type EnumMarketingStagingStyleNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingStagingStyle | EnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMarketingStagingStyleNullableWithAggregatesFilter<$PrismaModel> | $Enums.MarketingStagingStyle | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel>
+    _max?: NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel>
+  }
+
   export type TeamCreateNestedOneWithoutMembersInput = {
     create?: XOR<TeamCreateWithoutMembersInput, TeamUncheckedCreateWithoutMembersInput>
     connectOrCreate?: TeamCreateOrConnectWithoutMembersInput
@@ -104167,6 +106103,13 @@ export namespace Prisma {
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
   }
 
+  export type MarketingAssetCreateNestedManyWithoutUploadedByInput = {
+    create?: XOR<MarketingAssetCreateWithoutUploadedByInput, MarketingAssetUncheckedCreateWithoutUploadedByInput> | MarketingAssetCreateWithoutUploadedByInput[] | MarketingAssetUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
+    createMany?: MarketingAssetCreateManyUploadedByInputEnvelope
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
   export type AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput = {
     create?: XOR<AgencyMembershipCreateWithoutStakeholderInput, AgencyMembershipUncheckedCreateWithoutStakeholderInput> | AgencyMembershipCreateWithoutStakeholderInput[] | AgencyMembershipUncheckedCreateWithoutStakeholderInput[]
     connectOrCreate?: AgencyMembershipCreateOrConnectWithoutStakeholderInput | AgencyMembershipCreateOrConnectWithoutStakeholderInput[]
@@ -104428,6 +106371,13 @@ export namespace Prisma {
     connectOrCreate?: CddCaseCreateOrConnectWithoutClientInput | CddCaseCreateOrConnectWithoutClientInput[]
     createMany?: CddCaseCreateManyClientInputEnvelope
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
+  }
+
+  export type MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput = {
+    create?: XOR<MarketingAssetCreateWithoutUploadedByInput, MarketingAssetUncheckedCreateWithoutUploadedByInput> | MarketingAssetCreateWithoutUploadedByInput[] | MarketingAssetUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
+    createMany?: MarketingAssetCreateManyUploadedByInputEnvelope
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -104980,6 +106930,20 @@ export namespace Prisma {
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
   }
 
+  export type MarketingAssetUpdateManyWithoutUploadedByNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutUploadedByInput, MarketingAssetUncheckedCreateWithoutUploadedByInput> | MarketingAssetCreateWithoutUploadedByInput[] | MarketingAssetUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
+    upsert?: MarketingAssetUpsertWithWhereUniqueWithoutUploadedByInput | MarketingAssetUpsertWithWhereUniqueWithoutUploadedByInput[]
+    createMany?: MarketingAssetCreateManyUploadedByInputEnvelope
+    set?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    disconnect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    delete?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    update?: MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput | MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput[]
+    updateMany?: MarketingAssetUpdateManyWithWhereWithoutUploadedByInput | MarketingAssetUpdateManyWithWhereWithoutUploadedByInput[]
+    deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
   export type AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput = {
     create?: XOR<AgencyMembershipCreateWithoutStakeholderInput, AgencyMembershipUncheckedCreateWithoutStakeholderInput> | AgencyMembershipCreateWithoutStakeholderInput[] | AgencyMembershipUncheckedCreateWithoutStakeholderInput[]
     connectOrCreate?: AgencyMembershipCreateOrConnectWithoutStakeholderInput | AgencyMembershipCreateOrConnectWithoutStakeholderInput[]
@@ -105498,6 +107462,20 @@ export namespace Prisma {
     update?: CddCaseUpdateWithWhereUniqueWithoutClientInput | CddCaseUpdateWithWhereUniqueWithoutClientInput[]
     updateMany?: CddCaseUpdateManyWithWhereWithoutClientInput | CddCaseUpdateManyWithWhereWithoutClientInput[]
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
+  }
+
+  export type MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutUploadedByInput, MarketingAssetUncheckedCreateWithoutUploadedByInput> | MarketingAssetCreateWithoutUploadedByInput[] | MarketingAssetUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
+    upsert?: MarketingAssetUpsertWithWhereUniqueWithoutUploadedByInput | MarketingAssetUpsertWithWhereUniqueWithoutUploadedByInput[]
+    createMany?: MarketingAssetCreateManyUploadedByInputEnvelope
+    set?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    disconnect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    delete?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    update?: MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput | MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput[]
+    updateMany?: MarketingAssetUpdateManyWithWhereWithoutUploadedByInput | MarketingAssetUpdateManyWithWhereWithoutUploadedByInput[]
+    deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
   }
 
   export type StakeholderCreateNestedOneWithoutAcquisitionInput = {
@@ -106349,6 +108327,13 @@ export namespace Prisma {
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
   }
 
+  export type MarketingAssetCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<MarketingAssetCreateWithoutPropertyInput, MarketingAssetUncheckedCreateWithoutPropertyInput> | MarketingAssetCreateWithoutPropertyInput[] | MarketingAssetUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutPropertyInput | MarketingAssetCreateOrConnectWithoutPropertyInput[]
+    createMany?: MarketingAssetCreateManyPropertyInputEnvelope
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
   export type TenancyUncheckedCreateNestedManyWithoutPropertyInput = {
     create?: XOR<TenancyCreateWithoutPropertyInput, TenancyUncheckedCreateWithoutPropertyInput> | TenancyCreateWithoutPropertyInput[] | TenancyUncheckedCreateWithoutPropertyInput[]
     connectOrCreate?: TenancyCreateOrConnectWithoutPropertyInput | TenancyCreateOrConnectWithoutPropertyInput[]
@@ -106382,6 +108367,13 @@ export namespace Prisma {
     connectOrCreate?: CddCaseCreateOrConnectWithoutPropertyInput | CddCaseCreateOrConnectWithoutPropertyInput[]
     createMany?: CddCaseCreateManyPropertyInputEnvelope
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
+  }
+
+  export type MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<MarketingAssetCreateWithoutPropertyInput, MarketingAssetUncheckedCreateWithoutPropertyInput> | MarketingAssetCreateWithoutPropertyInput[] | MarketingAssetUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutPropertyInput | MarketingAssetCreateOrConnectWithoutPropertyInput[]
+    createMany?: MarketingAssetCreateManyPropertyInputEnvelope
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
   }
 
   export type EnumPropertyTypeFieldUpdateOperationsInput = {
@@ -106462,6 +108454,20 @@ export namespace Prisma {
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
   }
 
+  export type MarketingAssetUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutPropertyInput, MarketingAssetUncheckedCreateWithoutPropertyInput> | MarketingAssetCreateWithoutPropertyInput[] | MarketingAssetUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutPropertyInput | MarketingAssetCreateOrConnectWithoutPropertyInput[]
+    upsert?: MarketingAssetUpsertWithWhereUniqueWithoutPropertyInput | MarketingAssetUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: MarketingAssetCreateManyPropertyInputEnvelope
+    set?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    disconnect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    delete?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    update?: MarketingAssetUpdateWithWhereUniqueWithoutPropertyInput | MarketingAssetUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: MarketingAssetUpdateManyWithWhereWithoutPropertyInput | MarketingAssetUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
   export type TenancyUncheckedUpdateManyWithoutPropertyNestedInput = {
     create?: XOR<TenancyCreateWithoutPropertyInput, TenancyUncheckedCreateWithoutPropertyInput> | TenancyCreateWithoutPropertyInput[] | TenancyUncheckedCreateWithoutPropertyInput[]
     connectOrCreate?: TenancyCreateOrConnectWithoutPropertyInput | TenancyCreateOrConnectWithoutPropertyInput[]
@@ -106530,6 +108536,20 @@ export namespace Prisma {
     update?: CddCaseUpdateWithWhereUniqueWithoutPropertyInput | CddCaseUpdateWithWhereUniqueWithoutPropertyInput[]
     updateMany?: CddCaseUpdateManyWithWhereWithoutPropertyInput | CddCaseUpdateManyWithWhereWithoutPropertyInput[]
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
+  }
+
+  export type MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutPropertyInput, MarketingAssetUncheckedCreateWithoutPropertyInput> | MarketingAssetCreateWithoutPropertyInput[] | MarketingAssetUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutPropertyInput | MarketingAssetCreateOrConnectWithoutPropertyInput[]
+    upsert?: MarketingAssetUpsertWithWhereUniqueWithoutPropertyInput | MarketingAssetUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: MarketingAssetCreateManyPropertyInputEnvelope
+    set?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    disconnect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    delete?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    update?: MarketingAssetUpdateWithWhereUniqueWithoutPropertyInput | MarketingAssetUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: MarketingAssetUpdateManyWithWhereWithoutPropertyInput | MarketingAssetUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
   }
 
   export type PropertyCreateNestedOneWithoutEventsInput = {
@@ -110523,6 +112543,102 @@ export namespace Prisma {
     update?: XOR<XOR<CddCaseUpdateToOneWithWhereWithoutEventsInput, CddCaseUpdateWithoutEventsInput>, CddCaseUncheckedUpdateWithoutEventsInput>
   }
 
+  export type PropertyCreateNestedOneWithoutMarketingAssetsInput = {
+    create?: XOR<PropertyCreateWithoutMarketingAssetsInput, PropertyUncheckedCreateWithoutMarketingAssetsInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutMarketingAssetsInput
+    connect?: PropertyWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutMarketingAssetsInput = {
+    create?: XOR<StakeholderCreateWithoutMarketingAssetsInput, StakeholderUncheckedCreateWithoutMarketingAssetsInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutMarketingAssetsInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type MarketingAssetCreateNestedOneWithoutDerivedAssetsInput = {
+    create?: XOR<MarketingAssetCreateWithoutDerivedAssetsInput, MarketingAssetUncheckedCreateWithoutDerivedAssetsInput>
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutDerivedAssetsInput
+    connect?: MarketingAssetWhereUniqueInput
+  }
+
+  export type MarketingAssetCreateNestedManyWithoutSourceAssetInput = {
+    create?: XOR<MarketingAssetCreateWithoutSourceAssetInput, MarketingAssetUncheckedCreateWithoutSourceAssetInput> | MarketingAssetCreateWithoutSourceAssetInput[] | MarketingAssetUncheckedCreateWithoutSourceAssetInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutSourceAssetInput | MarketingAssetCreateOrConnectWithoutSourceAssetInput[]
+    createMany?: MarketingAssetCreateManySourceAssetInputEnvelope
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
+  export type MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput = {
+    create?: XOR<MarketingAssetCreateWithoutSourceAssetInput, MarketingAssetUncheckedCreateWithoutSourceAssetInput> | MarketingAssetCreateWithoutSourceAssetInput[] | MarketingAssetUncheckedCreateWithoutSourceAssetInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutSourceAssetInput | MarketingAssetCreateOrConnectWithoutSourceAssetInput[]
+    createMany?: MarketingAssetCreateManySourceAssetInputEnvelope
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
+  export type EnumMarketingAssetVariantFieldUpdateOperationsInput = {
+    set?: $Enums.MarketingAssetVariant
+  }
+
+  export type NullableEnumMarketingStagingStyleFieldUpdateOperationsInput = {
+    set?: $Enums.MarketingStagingStyle | null
+  }
+
+  export type PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput = {
+    create?: XOR<PropertyCreateWithoutMarketingAssetsInput, PropertyUncheckedCreateWithoutMarketingAssetsInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutMarketingAssetsInput
+    upsert?: PropertyUpsertWithoutMarketingAssetsInput
+    connect?: PropertyWhereUniqueInput
+    update?: XOR<XOR<PropertyUpdateToOneWithWhereWithoutMarketingAssetsInput, PropertyUpdateWithoutMarketingAssetsInput>, PropertyUncheckedUpdateWithoutMarketingAssetsInput>
+  }
+
+  export type StakeholderUpdateOneWithoutMarketingAssetsNestedInput = {
+    create?: XOR<StakeholderCreateWithoutMarketingAssetsInput, StakeholderUncheckedCreateWithoutMarketingAssetsInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutMarketingAssetsInput
+    upsert?: StakeholderUpsertWithoutMarketingAssetsInput
+    disconnect?: StakeholderWhereInput | boolean
+    delete?: StakeholderWhereInput | boolean
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutMarketingAssetsInput, StakeholderUpdateWithoutMarketingAssetsInput>, StakeholderUncheckedUpdateWithoutMarketingAssetsInput>
+  }
+
+  export type MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutDerivedAssetsInput, MarketingAssetUncheckedCreateWithoutDerivedAssetsInput>
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutDerivedAssetsInput
+    upsert?: MarketingAssetUpsertWithoutDerivedAssetsInput
+    disconnect?: MarketingAssetWhereInput | boolean
+    delete?: MarketingAssetWhereInput | boolean
+    connect?: MarketingAssetWhereUniqueInput
+    update?: XOR<XOR<MarketingAssetUpdateToOneWithWhereWithoutDerivedAssetsInput, MarketingAssetUpdateWithoutDerivedAssetsInput>, MarketingAssetUncheckedUpdateWithoutDerivedAssetsInput>
+  }
+
+  export type MarketingAssetUpdateManyWithoutSourceAssetNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutSourceAssetInput, MarketingAssetUncheckedCreateWithoutSourceAssetInput> | MarketingAssetCreateWithoutSourceAssetInput[] | MarketingAssetUncheckedCreateWithoutSourceAssetInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutSourceAssetInput | MarketingAssetCreateOrConnectWithoutSourceAssetInput[]
+    upsert?: MarketingAssetUpsertWithWhereUniqueWithoutSourceAssetInput | MarketingAssetUpsertWithWhereUniqueWithoutSourceAssetInput[]
+    createMany?: MarketingAssetCreateManySourceAssetInputEnvelope
+    set?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    disconnect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    delete?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    update?: MarketingAssetUpdateWithWhereUniqueWithoutSourceAssetInput | MarketingAssetUpdateWithWhereUniqueWithoutSourceAssetInput[]
+    updateMany?: MarketingAssetUpdateManyWithWhereWithoutSourceAssetInput | MarketingAssetUpdateManyWithWhereWithoutSourceAssetInput[]
+    deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
+  export type MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutSourceAssetInput, MarketingAssetUncheckedCreateWithoutSourceAssetInput> | MarketingAssetCreateWithoutSourceAssetInput[] | MarketingAssetUncheckedCreateWithoutSourceAssetInput[]
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutSourceAssetInput | MarketingAssetCreateOrConnectWithoutSourceAssetInput[]
+    upsert?: MarketingAssetUpsertWithWhereUniqueWithoutSourceAssetInput | MarketingAssetUpsertWithWhereUniqueWithoutSourceAssetInput[]
+    createMany?: MarketingAssetCreateManySourceAssetInputEnvelope
+    set?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    disconnect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    delete?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+    update?: MarketingAssetUpdateWithWhereUniqueWithoutSourceAssetInput | MarketingAssetUpdateWithWhereUniqueWithoutSourceAssetInput[]
+    updateMany?: MarketingAssetUpdateManyWithWhereWithoutSourceAssetInput | MarketingAssetUpdateManyWithWhereWithoutSourceAssetInput[]
+    deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -111700,6 +113816,40 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCddRiskLevelFilter<$PrismaModel>
     _max?: NestedEnumCddRiskLevelFilter<$PrismaModel>
+  }
+
+  export type NestedEnumMarketingAssetVariantFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingAssetVariant | EnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    in?: $Enums.MarketingAssetVariant[] | ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    notIn?: $Enums.MarketingAssetVariant[] | ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    not?: NestedEnumMarketingAssetVariantFilter<$PrismaModel> | $Enums.MarketingAssetVariant
+  }
+
+  export type NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingStagingStyle | EnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel> | $Enums.MarketingStagingStyle | null
+  }
+
+  export type NestedEnumMarketingAssetVariantWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingAssetVariant | EnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    in?: $Enums.MarketingAssetVariant[] | ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    notIn?: $Enums.MarketingAssetVariant[] | ListEnumMarketingAssetVariantFieldRefInput<$PrismaModel>
+    not?: NestedEnumMarketingAssetVariantWithAggregatesFilter<$PrismaModel> | $Enums.MarketingAssetVariant
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumMarketingAssetVariantFilter<$PrismaModel>
+    _max?: NestedEnumMarketingAssetVariantFilter<$PrismaModel>
+  }
+
+  export type NestedEnumMarketingStagingStyleNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingStagingStyle | EnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMarketingStagingStyleNullableWithAggregatesFilter<$PrismaModel> | $Enums.MarketingStagingStyle | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel>
+    _max?: NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel>
   }
 
   export type TeamCreateWithoutMembersInput = {
@@ -113332,6 +115482,50 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type MarketingAssetCreateWithoutUploadedByInput = {
+    id?: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    property: PropertyCreateNestedOneWithoutMarketingAssetsInput
+    sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
+    derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetUncheckedCreateWithoutUploadedByInput = {
+    id?: string
+    propertyId: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetCreateOrConnectWithoutUploadedByInput = {
+    where: MarketingAssetWhereUniqueInput
+    create: XOR<MarketingAssetCreateWithoutUploadedByInput, MarketingAssetUncheckedCreateWithoutUploadedByInput>
+  }
+
+  export type MarketingAssetCreateManyUploadedByInputEnvelope = {
+    data: MarketingAssetCreateManyUploadedByInput | MarketingAssetCreateManyUploadedByInput[]
+    skipDuplicates?: boolean
+  }
+
   export type TeamUpsertWithoutMembersInput = {
     update: XOR<TeamUpdateWithoutMembersInput, TeamUncheckedUpdateWithoutMembersInput>
     create: XOR<TeamCreateWithoutMembersInput, TeamUncheckedCreateWithoutMembersInput>
@@ -114498,6 +116692,42 @@ export namespace Prisma {
     data: XOR<CddCaseUpdateManyMutationInput, CddCaseUncheckedUpdateManyWithoutClientInput>
   }
 
+  export type MarketingAssetUpsertWithWhereUniqueWithoutUploadedByInput = {
+    where: MarketingAssetWhereUniqueInput
+    update: XOR<MarketingAssetUpdateWithoutUploadedByInput, MarketingAssetUncheckedUpdateWithoutUploadedByInput>
+    create: XOR<MarketingAssetCreateWithoutUploadedByInput, MarketingAssetUncheckedCreateWithoutUploadedByInput>
+  }
+
+  export type MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput = {
+    where: MarketingAssetWhereUniqueInput
+    data: XOR<MarketingAssetUpdateWithoutUploadedByInput, MarketingAssetUncheckedUpdateWithoutUploadedByInput>
+  }
+
+  export type MarketingAssetUpdateManyWithWhereWithoutUploadedByInput = {
+    where: MarketingAssetScalarWhereInput
+    data: XOR<MarketingAssetUpdateManyMutationInput, MarketingAssetUncheckedUpdateManyWithoutUploadedByInput>
+  }
+
+  export type MarketingAssetScalarWhereInput = {
+    AND?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+    OR?: MarketingAssetScalarWhereInput[]
+    NOT?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+    id?: StringFilter<"MarketingAsset"> | string
+    propertyId?: StringFilter<"MarketingAsset"> | string
+    uploadedById?: StringNullableFilter<"MarketingAsset"> | string | null
+    roomLabel?: StringFilter<"MarketingAsset"> | string
+    variant?: EnumMarketingAssetVariantFilter<"MarketingAsset"> | $Enums.MarketingAssetVariant
+    stagingStyle?: EnumMarketingStagingStyleNullableFilter<"MarketingAsset"> | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: StringNullableFilter<"MarketingAsset"> | string | null
+    storagePath?: StringFilter<"MarketingAsset"> | string
+    posterPath?: StringNullableFilter<"MarketingAsset"> | string | null
+    mimeType?: StringFilter<"MarketingAsset"> | string
+    width?: IntNullableFilter<"MarketingAsset"> | number | null
+    height?: IntNullableFilter<"MarketingAsset"> | number | null
+    sortOrder?: IntFilter<"MarketingAsset"> | number
+    createdAt?: DateTimeFilter<"MarketingAsset"> | Date | string
+  }
+
   export type StakeholderCreateWithoutAcquisitionInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -114548,6 +116778,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutAcquisitionInput = {
@@ -114600,6 +116831,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutAcquisitionInput = {
@@ -114668,6 +116900,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAcquisitionInput = {
@@ -114720,6 +116953,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderCreateWithoutTeamInput = {
@@ -114772,6 +117006,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutTeamInput = {
@@ -114824,6 +117059,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutTeamInput = {
@@ -115611,6 +117847,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutAgencyMembershipsInput = {
@@ -115663,6 +117900,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutAgencyMembershipsInput = {
@@ -115816,6 +118054,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAgencyMembershipsInput = {
@@ -115868,6 +118107,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type NotificationUpsertWithWhereUniqueWithoutAgencyMembershipInput = {
@@ -116056,6 +118296,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutSubscriptionInput = {
@@ -116108,6 +118349,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutSubscriptionInput = {
@@ -116165,6 +118407,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutSubscriptionsManagedInput = {
@@ -116217,6 +118460,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutSubscriptionsManagedInput = {
@@ -116431,6 +118675,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSubscriptionInput = {
@@ -116483,6 +118728,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUpsertWithoutSubscriptionsManagedInput = {
@@ -116546,6 +118792,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSubscriptionsManagedInput = {
@@ -116598,6 +118845,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type GooglePlayPurchaseUpsertWithoutSubscriptionInput = {
@@ -116744,6 +118992,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutAppleBillingAccountsInput = {
@@ -116796,6 +119045,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutAppleBillingAccountsInput = {
@@ -116906,6 +119156,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAppleBillingAccountsInput = {
@@ -116958,6 +119209,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type ApplePurchaseUpsertWithWhereUniqueWithoutAccountInput = {
@@ -117181,6 +119433,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutGooglePlayBillingAccountsInput = {
@@ -117233,6 +119486,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutGooglePlayBillingAccountsInput = {
@@ -117351,6 +119605,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutGooglePlayBillingAccountsInput = {
@@ -117403,6 +119658,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type GooglePlayPurchaseUpsertWithWhereUniqueWithoutAccountInput = {
@@ -117630,6 +119886,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutBrandingInput = {
@@ -117682,6 +119939,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutBrandingInput = {
@@ -117750,6 +120008,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutBrandingInput = {
@@ -117802,6 +120061,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type TenancyCreateWithoutPropertyInput = {
@@ -118046,6 +120306,50 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type MarketingAssetCreateWithoutPropertyInput = {
+    id?: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
+    sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
+    derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetUncheckedCreateWithoutPropertyInput = {
+    id?: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetCreateOrConnectWithoutPropertyInput = {
+    where: MarketingAssetWhereUniqueInput
+    create: XOR<MarketingAssetCreateWithoutPropertyInput, MarketingAssetUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type MarketingAssetCreateManyPropertyInputEnvelope = {
+    data: MarketingAssetCreateManyPropertyInput | MarketingAssetCreateManyPropertyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type TenancyUpsertWithWhereUniqueWithoutPropertyInput = {
     where: TenancyWhereUniqueInput
     update: XOR<TenancyUpdateWithoutPropertyInput, TenancyUncheckedUpdateWithoutPropertyInput>
@@ -118178,6 +120482,22 @@ export namespace Prisma {
     data: XOR<CddCaseUpdateManyMutationInput, CddCaseUncheckedUpdateManyWithoutPropertyInput>
   }
 
+  export type MarketingAssetUpsertWithWhereUniqueWithoutPropertyInput = {
+    where: MarketingAssetWhereUniqueInput
+    update: XOR<MarketingAssetUpdateWithoutPropertyInput, MarketingAssetUncheckedUpdateWithoutPropertyInput>
+    create: XOR<MarketingAssetCreateWithoutPropertyInput, MarketingAssetUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type MarketingAssetUpdateWithWhereUniqueWithoutPropertyInput = {
+    where: MarketingAssetWhereUniqueInput
+    data: XOR<MarketingAssetUpdateWithoutPropertyInput, MarketingAssetUncheckedUpdateWithoutPropertyInput>
+  }
+
+  export type MarketingAssetUpdateManyWithWhereWithoutPropertyInput = {
+    where: MarketingAssetScalarWhereInput
+    data: XOR<MarketingAssetUpdateManyMutationInput, MarketingAssetUncheckedUpdateManyWithoutPropertyInput>
+  }
+
   export type PropertyCreateWithoutEventsInput = {
     id?: string
     line1: string
@@ -118195,6 +120515,7 @@ export namespace Prisma {
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyUncheckedCreateWithoutEventsInput = {
@@ -118214,6 +120535,7 @@ export namespace Prisma {
     assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyCreateOrConnectWithoutEventsInput = {
@@ -118284,6 +120606,7 @@ export namespace Prisma {
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyUncheckedUpdateWithoutEventsInput = {
@@ -118303,6 +120626,7 @@ export namespace Prisma {
     assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
   }
 
   export type BinItemUpsertWithoutEventsInput = {
@@ -118363,6 +120687,7 @@ export namespace Prisma {
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyUncheckedCreateWithoutBinInput = {
@@ -118382,6 +120707,7 @@ export namespace Prisma {
     assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyCreateOrConnectWithoutBinInput = {
@@ -118457,6 +120783,7 @@ export namespace Prisma {
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyUncheckedUpdateWithoutBinInput = {
@@ -118476,6 +120803,7 @@ export namespace Prisma {
     assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyEventUpsertWithWhereUniqueWithoutBinItemInput = {
@@ -118511,6 +120839,7 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyUncheckedCreateWithoutTenanciesInput = {
@@ -118530,6 +120859,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyCreateOrConnectWithoutTenanciesInput = {
@@ -118587,6 +120917,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsLandlordInput = {
@@ -118639,6 +120970,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsLandlordInput = {
@@ -118696,6 +121028,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsTenantInput = {
@@ -118748,6 +121081,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsTenantInput = {
@@ -118805,6 +121139,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsAgentInput = {
@@ -118857,6 +121192,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsAgentInput = {
@@ -119359,6 +121695,7 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyUncheckedUpdateWithoutTenanciesInput = {
@@ -119378,6 +121715,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
   }
 
   export type StakeholderUpsertWithoutTenanciesAsLandlordInput = {
@@ -119441,6 +121779,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsLandlordInput = {
@@ -119493,6 +121832,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUpsertWithoutTenanciesAsTenantInput = {
@@ -119556,6 +121896,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsTenantInput = {
@@ -119608,6 +121949,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUpsertWithoutTenanciesAsAgentInput = {
@@ -119671,6 +122013,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsAgentInput = {
@@ -119723,6 +122066,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type AgencyUpsertWithoutTenanciesInput = {
@@ -120115,6 +122459,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenancyCollaborationsInput = {
@@ -120167,6 +122512,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenancyCollaborationsInput = {
@@ -120224,6 +122570,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenancyAccessGrantedInput = {
@@ -120276,6 +122623,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenancyAccessGrantedInput = {
@@ -120415,6 +122763,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenancyCollaborationsInput = {
@@ -120467,6 +122816,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUpsertWithoutTenancyAccessGrantedInput = {
@@ -120530,6 +122880,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenancyAccessGrantedInput = {
@@ -120582,6 +122933,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type TenancyCreateWithoutInspectionsInput = {
@@ -120699,6 +123051,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutInspectionsRunInput = {
@@ -120751,6 +123104,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutInspectionsRunInput = {
@@ -120808,6 +123162,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutReportInspectionsInput = {
@@ -120860,6 +123215,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutReportInspectionsInput = {
@@ -121570,6 +123926,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutInspectionsRunInput = {
@@ -121622,6 +123979,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUpsertWithoutReportInspectionsInput = {
@@ -121685,6 +124043,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutReportInspectionsInput = {
@@ -121737,6 +124096,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type AgencyUpsertWithoutReportInspectionsInput = {
@@ -122303,6 +124663,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutInspectionAccessGrantsInput = {
@@ -122355,6 +124716,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutInspectionAccessGrantsInput = {
@@ -122510,6 +124872,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutInspectionAccessGrantsInput = {
@@ -122562,6 +124925,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type RoomCreateWithoutCapturesInput = {
@@ -123730,6 +126094,7 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyUncheckedCreateWithoutAssetsInput = {
@@ -123749,6 +126114,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyCreateOrConnectWithoutAssetsInput = {
@@ -123948,6 +126314,7 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyUncheckedUpdateWithoutAssetsInput = {
@@ -123967,6 +126334,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
   }
 
   export type InspectionItemUpsertWithWhereUniqueWithoutPropertyAssetInput = {
@@ -124186,6 +126554,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceCasesReportedInput = {
@@ -124238,6 +126607,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceCasesReportedInput = {
@@ -124782,6 +127152,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceCasesReportedInput = {
@@ -124834,6 +127205,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type MaintenanceEventUpsertWithWhereUniqueWithoutMaintenanceCaseInput = {
@@ -125198,6 +127570,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceEventsInput = {
@@ -125250,6 +127623,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceEventsInput = {
@@ -125383,6 +127757,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceEventsInput = {
@@ -125435,6 +127810,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type MaintenanceCaseCreateWithoutVisitsInput = {
@@ -125875,6 +128251,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceEvidenceUploadedInput = {
@@ -125927,6 +128304,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceEvidenceUploadedInput = {
@@ -126097,6 +128475,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceEvidenceUploadedInput = {
@@ -126149,6 +128528,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type MaintenanceVisitCreateWithoutVerificationInput = {
@@ -126232,6 +128612,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceVerificationsInput = {
@@ -126284,6 +128665,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceVerificationsInput = {
@@ -126389,6 +128771,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceVerificationsInput = {
@@ -126441,6 +128824,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type MaintenanceCaseCreateWithoutResponsibilityProposalsInput = {
@@ -126552,6 +128936,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutResponsibilityProposedInput = {
@@ -126604,6 +128989,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutResponsibilityProposedInput = {
@@ -126661,6 +129047,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutResponsibilityRespondedInput = {
@@ -126713,6 +129100,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutResponsibilityRespondedInput = {
@@ -126846,6 +129234,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutResponsibilityProposedInput = {
@@ -126898,6 +129287,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUpsertWithoutResponsibilityRespondedInput = {
@@ -126961,6 +129351,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutResponsibilityRespondedInput = {
@@ -127013,6 +129404,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type MaintenanceVisitCreateWithoutProviderInput = {
@@ -127182,6 +129574,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutSupportingDocumentRequestsInput = {
@@ -127234,6 +129627,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutSupportingDocumentRequestsInput = {
@@ -127407,6 +129801,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSupportingDocumentRequestsInput = {
@@ -127459,6 +129854,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type SupportingDocumentFileUpsertWithWhereUniqueWithoutRequestInput = {
@@ -127552,6 +129948,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutSupportingDocumentFilesInput = {
@@ -127604,6 +130001,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutSupportingDocumentFilesInput = {
@@ -127703,6 +130101,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSupportingDocumentFilesInput = {
@@ -127755,6 +130154,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderCreateWithoutDeviceInstallationsInput = {
@@ -127807,6 +130207,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutDeviceInstallationsInput = {
@@ -127859,6 +130260,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutDeviceInstallationsInput = {
@@ -127959,6 +130361,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutDeviceInstallationsInput = {
@@ -128011,6 +130414,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type NotificationPushDeliveryUpsertWithWhereUniqueWithoutInstallationInput = {
@@ -128094,6 +130498,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutNotificationsInput = {
@@ -128146,6 +130551,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutNotificationsInput = {
@@ -128344,6 +130750,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutNotificationsInput = {
@@ -128396,6 +130803,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type TenancyUpsertWithoutNotificationsInput = {
@@ -129430,6 +131838,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutFindingPhotoDraftsInput = {
@@ -129482,6 +131891,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutFindingPhotoDraftsInput = {
@@ -129718,6 +132128,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutFindingPhotoDraftsInput = {
@@ -129770,6 +132181,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type FindingUpsertWithoutPhotoDraftsInput = {
@@ -130114,6 +132526,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutSignaturesInput = {
@@ -130166,6 +132579,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutSignaturesInput = {
@@ -130321,6 +132735,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSignaturesInput = {
@@ -130373,6 +132788,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type InspectionCreateWithoutReportEmailsInput = {
@@ -130506,6 +132922,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutReportEmailsInput = {
@@ -130558,6 +132975,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutReportEmailsInput = {
@@ -130713,6 +133131,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutReportEmailsInput = {
@@ -130765,6 +133184,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type InspectionCreateWithoutAssessmentsInput = {
@@ -131114,6 +133534,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaCreatedInput = {
@@ -131166,6 +133587,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaCreatedInput = {
@@ -131223,6 +133645,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaPublishedInput = {
@@ -131275,6 +133698,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaPublishedInput = {
@@ -131465,6 +133889,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaDisputedInput = {
@@ -131517,6 +133942,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaDisputedInput = {
@@ -131672,6 +134098,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaCreatedInput = {
@@ -131724,6 +134151,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUpsertWithoutAddendaPublishedInput = {
@@ -131787,6 +134215,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaPublishedInput = {
@@ -131839,6 +134268,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type ReportAddendumEntryUpsertWithWhereUniqueWithoutAddendumInput = {
@@ -131999,6 +134429,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaDisputedInput = {
@@ -132051,6 +134482,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type ReportAddendumCreateWithoutEntriesInput = {
@@ -132606,6 +135038,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendumAcknowledgementsInput = {
@@ -132658,6 +135091,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendumAcknowledgementsInput = {
@@ -132781,6 +135215,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendumAcknowledgementsInput = {
@@ -132833,6 +135268,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderCreateWithoutDeletionRequestsInput = {
@@ -132885,6 +135321,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutDeletionRequestsInput = {
@@ -132937,6 +135374,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutDeletionRequestsInput = {
@@ -133029,6 +135467,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutDeletionRequestsInput = {
@@ -133081,6 +135520,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type AccountDeletionStoragePurgeUpsertWithWhereUniqueWithoutRequestInput = {
@@ -133228,6 +135668,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutErrorEventsInput = {
@@ -133280,6 +135721,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutErrorEventsInput = {
@@ -133348,6 +135790,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutErrorEventsInput = {
@@ -133400,6 +135843,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderCreateWithoutProductEventsInput = {
@@ -133452,6 +135896,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutProductEventsInput = {
@@ -133504,6 +135949,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutProductEventsInput = {
@@ -133572,6 +136018,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutProductEventsInput = {
@@ -133624,6 +136071,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type InspectionCreateWithoutIssuedReportFilesInput = {
@@ -133869,6 +136317,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutAssessmentResponsesInput = {
@@ -133921,6 +136370,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutAssessmentResponsesInput = {
@@ -134020,6 +136470,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAssessmentResponsesInput = {
@@ -134072,6 +136523,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderCreateWithoutCddCasesAsAgentInput = {
@@ -134124,6 +136576,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutCddCasesAsAgentInput = {
@@ -134176,6 +136629,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutCddCasesAsAgentInput = {
@@ -134233,6 +136687,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderUncheckedCreateWithoutCddCasesAsClientInput = {
@@ -134285,6 +136740,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
   }
 
   export type StakeholderCreateOrConnectWithoutCddCasesAsClientInput = {
@@ -134309,6 +136765,7 @@ export namespace Prisma {
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyUncheckedCreateWithoutCddCasesInput = {
@@ -134328,6 +136785,7 @@ export namespace Prisma {
     assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyCreateOrConnectWithoutCddCasesInput = {
@@ -134654,6 +137112,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutCddCasesAsAgentInput = {
@@ -134706,6 +137165,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUpsertWithoutCddCasesAsClientInput = {
@@ -134769,6 +137229,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutCddCasesAsClientInput = {
@@ -134821,6 +137282,7 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type PropertyUpsertWithoutCddCasesInput = {
@@ -134851,6 +137313,7 @@ export namespace Prisma {
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyUncheckedUpdateWithoutCddCasesInput = {
@@ -134870,6 +137333,7 @@ export namespace Prisma {
     assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
   }
 
   export type TenancyUpsertWithoutCddCasesInput = {
@@ -135918,6 +138382,474 @@ export namespace Prisma {
     riskAssessment?: CddRiskAssessmentUncheckedUpdateOneWithoutCaseNestedInput
   }
 
+  export type PropertyCreateWithoutMarketingAssetsInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    tenancies?: TenancyCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventCreateNestedManyWithoutPropertyInput
+    bin?: BinItemCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+  }
+
+  export type PropertyUncheckedCreateWithoutMarketingAssetsInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
+    bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+  }
+
+  export type PropertyCreateOrConnectWithoutMarketingAssetsInput = {
+    where: PropertyWhereUniqueInput
+    create: XOR<PropertyCreateWithoutMarketingAssetsInput, PropertyUncheckedCreateWithoutMarketingAssetsInput>
+  }
+
+  export type StakeholderCreateWithoutMarketingAssetsInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutMarketingAssetsInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutMarketingAssetsInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutMarketingAssetsInput, StakeholderUncheckedCreateWithoutMarketingAssetsInput>
+  }
+
+  export type MarketingAssetCreateWithoutDerivedAssetsInput = {
+    id?: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    property: PropertyCreateNestedOneWithoutMarketingAssetsInput
+    uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
+    sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
+  }
+
+  export type MarketingAssetUncheckedCreateWithoutDerivedAssetsInput = {
+    id?: string
+    propertyId: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+  }
+
+  export type MarketingAssetCreateOrConnectWithoutDerivedAssetsInput = {
+    where: MarketingAssetWhereUniqueInput
+    create: XOR<MarketingAssetCreateWithoutDerivedAssetsInput, MarketingAssetUncheckedCreateWithoutDerivedAssetsInput>
+  }
+
+  export type MarketingAssetCreateWithoutSourceAssetInput = {
+    id?: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    property: PropertyCreateNestedOneWithoutMarketingAssetsInput
+    uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
+    derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetUncheckedCreateWithoutSourceAssetInput = {
+    id?: string
+    propertyId: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetCreateOrConnectWithoutSourceAssetInput = {
+    where: MarketingAssetWhereUniqueInput
+    create: XOR<MarketingAssetCreateWithoutSourceAssetInput, MarketingAssetUncheckedCreateWithoutSourceAssetInput>
+  }
+
+  export type MarketingAssetCreateManySourceAssetInputEnvelope = {
+    data: MarketingAssetCreateManySourceAssetInput | MarketingAssetCreateManySourceAssetInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PropertyUpsertWithoutMarketingAssetsInput = {
+    update: XOR<PropertyUpdateWithoutMarketingAssetsInput, PropertyUncheckedUpdateWithoutMarketingAssetsInput>
+    create: XOR<PropertyCreateWithoutMarketingAssetsInput, PropertyUncheckedCreateWithoutMarketingAssetsInput>
+    where?: PropertyWhereInput
+  }
+
+  export type PropertyUpdateToOneWithWhereWithoutMarketingAssetsInput = {
+    where?: PropertyWhereInput
+    data: XOR<PropertyUpdateWithoutMarketingAssetsInput, PropertyUncheckedUpdateWithoutMarketingAssetsInput>
+  }
+
+  export type PropertyUpdateWithoutMarketingAssetsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+  }
+
+  export type PropertyUncheckedUpdateWithoutMarketingAssetsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+  }
+
+  export type StakeholderUpsertWithoutMarketingAssetsInput = {
+    update: XOR<StakeholderUpdateWithoutMarketingAssetsInput, StakeholderUncheckedUpdateWithoutMarketingAssetsInput>
+    create: XOR<StakeholderCreateWithoutMarketingAssetsInput, StakeholderUncheckedCreateWithoutMarketingAssetsInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutMarketingAssetsInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutMarketingAssetsInput, StakeholderUncheckedUpdateWithoutMarketingAssetsInput>
+  }
+
+  export type StakeholderUpdateWithoutMarketingAssetsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutMarketingAssetsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+  }
+
+  export type MarketingAssetUpsertWithoutDerivedAssetsInput = {
+    update: XOR<MarketingAssetUpdateWithoutDerivedAssetsInput, MarketingAssetUncheckedUpdateWithoutDerivedAssetsInput>
+    create: XOR<MarketingAssetCreateWithoutDerivedAssetsInput, MarketingAssetUncheckedCreateWithoutDerivedAssetsInput>
+    where?: MarketingAssetWhereInput
+  }
+
+  export type MarketingAssetUpdateToOneWithWhereWithoutDerivedAssetsInput = {
+    where?: MarketingAssetWhereInput
+    data: XOR<MarketingAssetUpdateWithoutDerivedAssetsInput, MarketingAssetUncheckedUpdateWithoutDerivedAssetsInput>
+  }
+
+  export type MarketingAssetUpdateWithoutDerivedAssetsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
+    uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateWithoutDerivedAssetsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MarketingAssetUpsertWithWhereUniqueWithoutSourceAssetInput = {
+    where: MarketingAssetWhereUniqueInput
+    update: XOR<MarketingAssetUpdateWithoutSourceAssetInput, MarketingAssetUncheckedUpdateWithoutSourceAssetInput>
+    create: XOR<MarketingAssetCreateWithoutSourceAssetInput, MarketingAssetUncheckedCreateWithoutSourceAssetInput>
+  }
+
+  export type MarketingAssetUpdateWithWhereUniqueWithoutSourceAssetInput = {
+    where: MarketingAssetWhereUniqueInput
+    data: XOR<MarketingAssetUpdateWithoutSourceAssetInput, MarketingAssetUncheckedUpdateWithoutSourceAssetInput>
+  }
+
+  export type MarketingAssetUpdateManyWithWhereWithoutSourceAssetInput = {
+    where: MarketingAssetScalarWhereInput
+    data: XOR<MarketingAssetUpdateManyMutationInput, MarketingAssetUncheckedUpdateManyWithoutSourceAssetInput>
+  }
+
   export type AgencyMembershipCreateManyStakeholderInput = {
     id?: string
     agencyId: string
@@ -136421,6 +139353,22 @@ export namespace Prisma {
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type MarketingAssetCreateManyUploadedByInput = {
+    id?: string
+    propertyId: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
   }
 
   export type AgencyMembershipUpdateWithoutStakeholderInput = {
@@ -138086,6 +141034,56 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type MarketingAssetUpdateWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
+    derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateManyWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StakeholderCreateManyTeamInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -138150,6 +141148,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTeamInput = {
@@ -138202,6 +141201,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type StakeholderUncheckedUpdateManyWithoutTeamInput = {
@@ -138920,6 +141920,22 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type MarketingAssetCreateManyPropertyInput = {
+    id?: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+  }
+
   export type TenancyUpdateWithoutPropertyInput = {
     id?: StringFieldUpdateOperationsInput | string
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -139190,6 +142206,56 @@ export namespace Prisma {
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MarketingAssetUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
+    derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateManyWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PropertyEventCreateManyBinItemInput = {
@@ -142068,6 +145134,72 @@ export namespace Prisma {
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type MarketingAssetCreateManySourceAssetInput = {
+    id?: string
+    propertyId: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+  }
+
+  export type MarketingAssetUpdateWithoutSourceAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
+    uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
+    derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateWithoutSourceAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateManyWithoutSourceAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

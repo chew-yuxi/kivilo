@@ -407,6 +407,7 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
     nextInspectionId: next?.id ?? null,
     nextInspectionKind: next?.kind ?? null,
     canOpenTimeline: openable.size > 0,
+    canOpenMarketing: editableTenancies.size > 0 && !property.trashedAt,
     canEditPropertyDetails: editableTenancies.has(ordered[0].id) && !propertyDetailsFrozen,
     propertyDetailsLockedReason: !editableTenancies.has(ordered[0].id)
       ? 'Only an agent working this tenancy can edit the property details.'

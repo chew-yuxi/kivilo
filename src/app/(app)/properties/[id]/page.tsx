@@ -73,7 +73,10 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
 
       <section aria-label={w.more}>
         <h2 className="font-semibold">{w.more}</h2>
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {property.canOpenMarketing && (
+            <Link href={`/properties/${property.id}/marketing`} className="action-secondary">{w.marketingPhotos}</Link>
+          )}
           <Link href={`/properties/${property.id}/history`} className="action-secondary">{w.history}</Link>
           <Link href={`/properties/${property.id}/settings`} className="action-secondary">{w.settingsAndDangerZone}</Link>
         </div>
