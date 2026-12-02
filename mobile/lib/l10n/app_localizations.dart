@@ -10380,6 +10380,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Size {size} ready. Draw on the photo to mark it.'**
   String markCaliperQuickSizeHint(String size);
+
+  /// No description provided for @deleteMaintenanceReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete report'**
+  String get deleteMaintenanceReport;
+
+  /// No description provided for @deleteMaintenanceReportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{title}\" and its repair history from this tenancy? This cannot be undone.'**
+  String deleteMaintenanceReportBody(Object title);
 }
 
 class _AppLocalizationsDelegate

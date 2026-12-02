@@ -1136,6 +1136,10 @@ class Api {
     );
   });
 
+  Future<void> deleteMaintenanceCase(String caseId) => _call(() async {
+    await _dio.delete('/api/v1/maintenance/$caseId');
+  });
+
   Future<void> recordMoveInDefect(String caseId, Map<String, dynamic> body) =>
       _call(() async {
         await _dio.post(
