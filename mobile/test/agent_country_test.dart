@@ -181,7 +181,7 @@ void main() {
       final api = _Api()..failSaves = 1;
       await _pump(tester, HomeScreen(api: api));
       expect(find.text('Where do you work?'), findsOneWidget);
-      expect(find.text('New check-in'), findsNothing);
+      expect(find.text('New property'), findsNothing);
 
       await tester.tap(find.text('Malaysia'));
       await tester.pumpAndSettle();
@@ -192,13 +192,13 @@ void main() {
         find.textContaining('Could not save where you work.'),
         findsOneWidget,
       );
-      expect(find.text('New check-in'), findsNothing);
+      expect(find.text('New property'), findsNothing);
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
 
       expect(api.saves, ['MY', 'MY']);
       expect(find.text('Where do you work?'), findsNothing);
-      expect(find.text('New check-in'), findsOneWidget);
+      expect(find.text('New property'), findsOneWidget);
       // Client checks are CEA due diligence, which a Malaysian agent is not offered.
       expect(find.text('Client checks'), findsNothing);
     },
