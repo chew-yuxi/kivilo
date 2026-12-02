@@ -95,7 +95,11 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
       children: [
         Offstage(
           offstage: blocked,
-          child: PatchDownloads(updater: widget.patchUpdate, child: widget.child),
+          child: PatchDownloads(
+            updater: widget.patchUpdate,
+            visible: !blocked,
+            child: widget.child,
+          ),
         ),
         if (storeUrl != null || optionalUrl != null)
           _UpdateRequired(

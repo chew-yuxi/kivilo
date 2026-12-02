@@ -28,13 +28,17 @@ class _FakeApi extends Api {
   Future<Map<String, dynamic>> appConfig() => _respond();
 }
 
-const _ready = 'Update ready. It will apply next time you open Kivilo.';
+const _ready =
+    'Update ready. Close Kivilo, then tap the notification to reopen it.';
 
 class _FakePatchUpdate implements PatchUpdate {
   _FakePatchUpdate([this.respond]);
   final Future<bool> Function()? respond;
   int checks = 0;
-
+  Future<bool> Function(bool Function())? onClose;
+  @override
+  Future<bool> closeWithNotification(bool Function() stillOnHome) async =>
+      await onClose?.call(stillOnHome) ?? false;
   @override
   Future<bool> prepare() async {
     checks++;
@@ -306,6 +310,58 @@ void main() {
         expect(find.text('count 1'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'offers a manual restart when Android cannot post the notification',
+      (tester) async {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        final patch = _FakePatchUpdate(() async => true);
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Close and update'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('swipe Kivilo away'), findsOneWidget);
+        expect(find.text('Close and update'), findsNothing);
+        expect(find.text('count 0'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'opening an inspection while posting prevents the app from closing',
+      (tester) async {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        final gate = Completer<void>();
+        bool? closeAllowed;
+        final patch = _FakePatchUpdate(() async => true)
+          ..onClose = (stillOnHome) async {
+            await gate.future;
+            closeAllowed = stillOnHome();
+            return false;
+          };
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Close and update'));
+        await tester.pump();
+        await tester.tap(find.text('Open inspection'));
+        await tester.pumpAndSettle();
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(closeAllowed, isFalse);
+        expect(find.text('Inspection'), findsOneWidget);
+      },
+    );
+
+    testWidgets('iPhone explains how to reopen a staged patch', (tester) async {
+      final patch = _FakePatchUpdate(() async => true);
+      await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('swipe Kivilo away'), findsOneWidget);
+      expect(find.text('Close and update'), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('a patch finishing during an inspection waits for Home', (
       tester,
