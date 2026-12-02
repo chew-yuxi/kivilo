@@ -5,6 +5,20 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Auto room detection, Luxury clearance lock & darkroom loading fix · 2 December 2026
+
+Updated Marketing Studio uploads on web and mobile to default to **Auto-detect** (`Auto`), identifying rooms automatically on upload via `gemini-3.5-flash-lite` (`thinkingLevel: 'minimal'`, live-verified `"Master bedroom"` in 1.28 s) instead of defaulting to `Living room`; also updated AI listing copy (`src/lib/listing-copy.ts`) off the deprecated `gemini-2.5-flash` endpoint to `gemini-3.5-flash-lite`. Tightened virtual staging prompts (`LUXURY_GCB` and `buildVirtualStagingPrompt`) with room-function fidelity, 80-90 cm walkway clearance rules, and an explicit ban on squeezing foot-of-bed benches or extra bulky furniture into tight bedrooms (live-verified HTTP 200 on `orig_0_bedroom.jpg` with zero bench and pixel-identical room walls). Eliminated the blacked-out flash while newly staged/enhanced images finish downloading in `PhotoStudioEditorScreen` by precaching before hiding the progress overlay, added dark charcoal loading placeholders in `BeforeAfterComparisonViewer` and thumbnails, and widened filmstrip labels so `"Luxury landed"` never clips on narrow screens.
+
+Vercel Production (`0905766`, `dpl_2w9CMsf6DRmyq2ZUC4XGTNzKTmyN`, `sin1`) went live before the stable phone patches.
+
+| Distribution | Release | Stable patch | Shorebird ID | Source |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | 24 | 867409 | `062618a` |
+| iPhone build 31 | 1.0.1+31 | 25 | 867425 | `7b69ef0` |
+| Public App Store iPhone build 26 | 1.0.0+26 | 27 | 867426 | `eaab2d0` |
+
+Verification passed ESLint (0 warnings), 51/51 Vitest unit test files (356 tests), `flutter analyze` (0 issues across all 3 release branches), 31/31 targeted Flutter tests, live `gemini-3.5-flash-lite` room classification and `LUXURY_GCB` staging visual check on `orig_0_bedroom.jpg`, zero new Material icons vs build 31, and zero em dashes. Physical handset verification remains pending.
+
 ## Marketing Campaign Hub, room-locked staging quality tiers, 60 Pro credits, verbose errors & 3-tab Home · 2 December 2026
 
 Redesigned the **Marketing** tab (`StudioScreen`) into a dedicated Campaign Hub showing active campaigns, total views/staged photos/enquiries, a live draggable Before/After interactive demo (`Master bedroom` and `Living room`), a 3-step ROI walkthrough, and a **New campaign** property picker. Upgraded virtual staging with upright EXIF normalization, locked Gemini aspect ratios and Singapore apartment-scale geometry constraints (eliminating room shrinkage, live-verified on Standard 1K and Studio HD 2K), hidden **Render quality** tiers (`Standard · 1 credit` vs `Studio HD · 2 credits`), and **Blue sky & twilight** (`DAY_TO_DUSK`). Enforced strictly 1 FOC lifetime staging trial credit on Free, raised Pro to 60 credits/month, exempted marketing ambassadors (`STAGING_UNLIMITED_EMAILS`), added a clear out-of-credits state in the staging drawer, and audited/surfaced all verbose server and client error messages across `route.ts`, `api_failure.dart` and web fetch handlers. Also includes `9f0627a` (native in-app PDF/photo document viewer, renewal minor repair cap, item edit enum fix, and merged 3-tab Home) and preserves the Android build 31 optional restart flow (`ba3150a`).
