@@ -50,7 +50,7 @@ Future<void> _open(
   CaptureQueue? queue,
   Map<String, dynamic>? pickerIntent,
 }) async {
-  tester.view.physicalSize = const Size(1179, 4000);
+  tester.view.physicalSize = const Size(1179, 5000);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final captures = queue ?? CaptureQueue(NativeDatabase.memory());

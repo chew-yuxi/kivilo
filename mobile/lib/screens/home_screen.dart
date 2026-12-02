@@ -38,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final _api = widget.api ?? Api();
   late final _workspace = Workspace(_api)..addListener(_contextChanged);
   final _dismissed = ValueNotifier<Set<String>>({});
+  final _propertiesFilter = ValueNotifier<PropertyFilter>(PropertyFilter.all);
   late final _reminderOwner = _api.currentOwnerId;
   late final _remindersReady = _api.dismissedInspectionReminders(_reminderOwner).then((ids) {
     if (mounted) _dismissed.value = ids;
@@ -57,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _workspace.removeListener(_contextChanged);
     _dismissed.dispose();
+    _propertiesFilter.dispose();
     super.dispose();
   }
 
@@ -264,7 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _viewAll(String group) async {
+  Future<void> _viewAll(String group, {bool includeDrafts = true}) async {
     final fetch = _fetch;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -274,10 +276,16 @@ class _HomeScreenState extends State<HomeScreen> {
           fetch: fetch,
           dismissed: _dismissed,
           onDismiss: (task) => _setDismissed(task, true),
+          includeInspectionReminders: includeDrafts,
         ),
       ),
     );
     if (mounted) await _refresh();
+  }
+
+  void _openProperties(PropertyFilter filter) {
+    _propertiesFilter.value = filter;
+    _selectTab(1);
   }
 
   void _selectTab(int index) {
@@ -388,6 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           api: _api,
                                           trackView: false,
                                           workspace: _workspace,
+                                          filterController: _propertiesFilter,
                                         )
                                       : PartyHomesScreen(
                                           key: ValueKey(_workspace.party),
@@ -485,13 +494,14 @@ class _HomeScreenState extends State<HomeScreen> {
           final text = Theme.of(context).textTheme;
           final work = _workspace.party == null;
           final firstUse = work && !_workspace.contexts.work;
-          final open = data.tasks.where(
+          final summary = data.effectiveSummary;
+          final openDrafts = data.tasks.where(
             (task) => work && !firstUse &&
                 task.isInspectionReminder && !_dismissed.value.contains(task.id),
           );
-          final latest = open.isEmpty
+          final latestDraft = openDrafts.isEmpty
               ? null
-              : open.reduce(
+              : openDrafts.reduce(
                   (a, b) => (b.date ?? '').compareTo(a.date ?? '') > 0 ? b : a,
                 );
           final name = _workspace.profile?.name.trim() ?? '';
@@ -502,11 +512,26 @@ class _HomeScreenState extends State<HomeScreen> {
               : hour < 18
               ? t.homeGoodAfternoon
               : t.homeGoodEvening;
+          // In the agent dashboard, open draft reports are summarised in the Condition
+          // reports card (plus a compact resume link) rather than repeated row by row.
           final groups = [
             for (final group in homeTaskGroups.keys)
-              if (data.group(group, dismissed: _dismissed.value)
-                  .any((task) => task.id != latest?.id)) group,
+              if (data
+                  .group(
+                    group,
+                    dismissed: _dismissed.value,
+                    includeInspectionReminders: !work,
+                  )
+                  .isNotEmpty)
+                group,
           ];
+          final hasDashboardActivity =
+              work &&
+              (!summary.isEmpty ||
+                  (_dueDiligence &&
+                      data.dueDiligenceCounts != null &&
+                      (data.dueDiligenceCounts!.needsYou > 0 ||
+                          data.dueDiligenceCounts!.waiting > 0)));
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: kiviloScreenPadding,
@@ -547,8 +572,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 16),
                 firstUse
                     ? _startCard()
-                    : _shortcuts(
-                        latest,
+                    : _dashboard(
+                        summary: summary,
+                        latestDraft: latestDraft,
                         dueDiligence: _dueDiligence,
                         checks: data.dueDiligenceCounts,
                       ),
@@ -557,19 +583,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: kiviloSectionGap),
                 HomeTaskSection(
                   group: group,
-                  tasks: data.group(group, dismissed: _dismissed.value),
-                  excludedTaskId: latest?.id,
+                  tasks: data.group(
+                    group,
+                    dismissed: _dismissed.value,
+                    includeInspectionReminders: !work,
+                  ),
                   truncated: data.truncated,
                   onOpen: _open,
-                  onViewAll: () => _viewAll(group),
+                  onViewAll: () => _viewAll(group, includeDrafts: !work),
                   onDismiss: (task) => _setDismissed(task, true),
                 ),
               ],
-              if (data.tasks.isEmpty && !firstUse) ...[
+              if (groups.isEmpty && !firstUse && !hasDashboardActivity) ...[
                 const SizedBox(height: kiviloSectionGap),
                 _allClear(),
-              ] else if (groups.isNotEmpty && !groups.contains('ACTION') &&
-                  latest == null &&
+              ] else if (groups.isNotEmpty &&
+                  !groups.contains('ACTION') &&
+                  !hasDashboardActivity &&
                   !firstUse) ...[
                 const SizedBox(height: kiviloSectionGap),
                 Text(t.nothingNeedsYourActionRightNow, style: text.bodyMedium),
@@ -587,138 +617,212 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   );
 
-  /// The newest inspection still open, and a new one: the two things an agent does
-  /// most, without repeating the rows below.
-  Widget _shortcuts(
-    HomeTask? latest, {
+  /// Fast top actions (New check-in, Check-out, optional 1-line resume link) followed
+  /// by a clean 2x2 summary grid so open drafts never block new entry or repeat below.
+  Widget _dashboard({
+    required HomeSummary summary,
+    required HomeTask? latestDraft,
     required bool dueDiligence,
     ({int needsYou, int waiting, int? freeLeft})? checks,
   }) {
-    final text = Theme.of(context).textTheme;
+    final reportsSubtitle = [
+      if (summary.reportsInProgress > 0)
+        t.homeSummaryInProgress(summary.reportsInProgress),
+      if (summary.reportsAwaitingSignature > 0)
+        t.homeSummaryWaitingToSign(summary.reportsAwaitingSignature),
+    ].join(' · ');
+
+    final renewalsSubtitle = [
+      if (summary.renewalsOverdue > 0)
+        t.homeSummaryOverdue(summary.renewalsOverdue),
+      if (summary.renewalsUpcoming > 0)
+        t.homeSummaryComingUp(summary.renewalsUpcoming),
+    ].join(' · ');
+
+    final maintenanceSubtitle = summary.maintenanceOpen == 0
+        ? t.homeSummaryNoOpenRepairs
+        : [
+            summary.maintenanceOpen == 1
+                ? t.homeSummaryOpenRepairOne
+                : t.homeSummaryOpenRepairsMany(summary.maintenanceOpen),
+            if (summary.maintenanceNeedsAction > 0)
+              summary.maintenanceNeedsAction == 1
+                  ? t.homeSummaryNeedsActionOne
+                  : t.homeSummaryNeedAction(summary.maintenanceNeedsAction),
+          ].join(' · ');
+
+    final checksHasItems =
+        checks != null && (checks.needsYou > 0 || checks.waiting > 0);
+    final checksSubtitle = checksHasItems
+        ? [
+            if (checks.needsYou > 0)
+              '${checks.needsYou} need${checks.needsYou == 1 ? 's' : ''} you',
+            if (checks.waiting > 0) '${checks.waiting} waiting',
+          ].join(' · ')
+        : t.homeSummaryStartCheck;
+
+    final cards = [
+      _SummaryTileData(
+        icon: Icons.description_outlined,
+        title: t.homeSummaryReports,
+        subtitle:
+            reportsSubtitle.isEmpty ? t.homeSummaryAllUpToDate : reportsSubtitle,
+        accent: summary.reportsInProgress > 0
+            ? KiviloColors.pinkDark
+            : null,
+        onTap: () => _openProperties(
+          summary.reportsInProgress > 0
+              ? PropertyFilter.inProgress
+              : summary.reportsAwaitingSignature > 0
+              ? PropertyFilter.awaiting
+              : PropertyFilter.all,
+        ),
+      ),
+      _SummaryTileData(
+        icon: Icons.calendar_today_outlined,
+        title: t.homeSummaryRenewals,
+        subtitle:
+            renewalsSubtitle.isEmpty ? t.homeSummaryNoneDue : renewalsSubtitle,
+        accent: summary.renewalsOverdue > 0
+            ? KiviloColors.red
+            : summary.renewalsUpcoming > 0
+            ? KiviloColors.pinkDark
+            : null,
+        onTap: () => _openProperties(PropertyFilter.all),
+      ),
+      _SummaryTileData(
+        icon: Icons.build_outlined,
+        title: t.homeSummaryMaintenance,
+        subtitle: maintenanceSubtitle,
+        accent: summary.maintenanceNeedsAction > 0
+            ? KiviloColors.pinkDark
+            : null,
+        onTap: () => _openProperties(
+          summary.maintenanceOpen > 0
+              ? PropertyFilter.openRepairs
+              : PropertyFilter.all,
+        ),
+      ),
+      if (dueDiligence)
+        _SummaryTileData(
+          icon: Icons.fact_check_outlined,
+          title: t.homeSummaryClientChecks,
+          subtitle: checksSubtitle,
+          accent: (checks?.needsYou ?? 0) > 0 ? KiviloColors.pinkDark : null,
+          onTap: _clientChecks,
+        )
+      else
+        _SummaryTileData(
+          icon: Icons.apartment_rounded,
+          title: t.settingsProperties,
+          subtitle: t.homeSummaryViewProperties,
+          onTap: () => _openProperties(PropertyFilter.all),
+        ),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (latest != null) ...[
-          Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+            final buttonWidth =
+                width < 270 * scale ? width : (width - kiviloButtonGap) / 2;
+            return Wrap(
+              spacing: kiviloButtonGap,
+              runSpacing: kiviloButtonGap,
               children: [
-                ReminderHeading(
-                  heading: KiviloEyebrow(t.continueWhereYouLeftOff),
-                  property: latest.property,
-                  onDismiss: () => _setDismissed(latest, true),
+                SizedBox(
+                  width: buttonWidth,
+                  child: FilledButton.icon(
+                    onPressed: _create,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(t.newCheckIn, textAlign: TextAlign.center),
+                  ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        latest.property,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleMedium,
-                      ),
-                      if (latest.person != null) ...[
-                        const SizedBox(height: 2),
-                        Text(latest.person!, style: text.bodySmall),
-                      ],
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        onPressed: () => _open(latest),
-                        icon: const Icon(Icons.chevron_right, size: 20),
-                        iconAlignment: IconAlignment.end,
-                        label: Text(latest.title),
-                      ),
-                    ],
+                SizedBox(
+                  width: buttonWidth,
+                  child: OutlinedButton(
+                    onPressed: () => _create(moveOut: true),
+                    child: Text(t.homeCheckOut, textAlign: TextAlign.center),
                   ),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: kiviloButtonGap),
-          OutlinedButton.icon(
-            onPressed: _create,
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(t.newCheckIn),
-          ),
-        ] else
-          OutlinedButton.icon(
-            onPressed: _create,
-            icon: const Icon(Icons.add, size: 20),
-            label: Text(t.newCheckIn),
-          ),
-        const SizedBox(height: kiviloButtonGap),
-        OutlinedButton(onPressed: () => _create(moveOut: true), child: Text(t.startCheckOut)),
-        if (dueDiligence) ...[
-          const SizedBox(height: kiviloButtonGap),
-          // A card while clients need the agent or the agent is waiting on them; a quiet
-          // button when nothing is due.
-          if (checks != null && (checks.needsYou > 0 || checks.waiting > 0))
-            Card(
-              margin: EdgeInsets.zero,
-              child: InkWell(
-                onTap: _clientChecks,
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: checks.needsYou > 0
-                              ? KiviloColors.pinkSoft
-                              : KiviloColors.canvas,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.fact_check_outlined,
-                          color: checks.needsYou > 0
-                              ? KiviloColors.pinkDark
-                              : KiviloColors.muted,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(t.clientChecksKycCdd, style: text.titleMedium),
-                            const SizedBox(height: 2),
-                            Text(
-                              [
-                                if (checks.needsYou > 0)
-                                  '${checks.needsYou} need${checks.needsYou == 1 ? 's' : ''} you',
-                                if (checks.waiting > 0)
-                                  '${checks.waiting} waiting on clients',
-                              ].join(' · '),
-                              style: text.bodySmall?.copyWith(
-                                color: checks.needsYou > 0
-                                    ? KiviloColors.pinkDark
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: KiviloColors.subtle,
-                      ),
-                    ],
-                  ),
+            );
+          },
+        ),
+        if (latestDraft != null) ...[
+          const SizedBox(height: 6),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              style: kiviloTertiary.copyWith(
+                padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 ),
+                minimumSize: const WidgetStatePropertyAll(Size(44, 44)),
               ),
-            )
-          else
-            OutlinedButton.icon(
-              onPressed: _clientChecks,
-              icon: const Icon(Icons.fact_check_outlined, size: 18),
-              label: Text(t.verifyClientsKycCdd),
+              onPressed: () => _open(latestDraft),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      t.homeResumeDraft(latestDraft.property),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right, size: 18),
+                ],
+              ),
             ),
+          ),
         ],
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final twoColumns = width >= 300 && scale < 1.65;
+            const gap = 12.0;
+            if (!twoColumns) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(height: gap),
+                    _SummaryCard(data: cards[i]),
+                  ],
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < cards.length; i += 2) ...[
+                  if (i > 0) const SizedBox(height: gap),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: _SummaryCard(data: cards[i])),
+                        const SizedBox(width: gap),
+                        Expanded(
+                          child: i + 1 < cards.length
+                              ? _SummaryCard(data: cards[i + 1])
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -744,14 +848,17 @@ class _HomeScreenState extends State<HomeScreen> {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
+          FilledButton.icon(
             onPressed: _create,
             icon: const Icon(Icons.chevron_right, size: 20),
             iconAlignment: IconAlignment.end,
             label: Text(t.homeStartCheckIn),
           ),
           const SizedBox(height: kiviloButtonGap),
-          OutlinedButton(onPressed: () => _create(moveOut: true), child: Text(t.startCheckOut)),
+          OutlinedButton(
+            onPressed: () => _create(moveOut: true),
+            child: Text(t.startCheckOut),
+          ),
         ],
       ),
     ),
@@ -784,4 +891,91 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ),
   );
+}
+
+class _SummaryTileData {
+  const _SummaryTileData({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.accent,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color? accent;
+  final VoidCallback onTap;
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.data});
+  final _SummaryTileData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final hasAccent = data.accent != null;
+    final badgeFill = data.accent == KiviloColors.red
+        ? KiviloColors.redSoft
+        : hasAccent
+        ? KiviloColors.pinkSoft
+        : KiviloColors.canvas;
+    final iconColor = data.accent ?? KiviloColors.muted;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: data.onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: badgeFill,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(data.icon, size: 18, color: iconColor),
+                  ),
+                  const Spacer(),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: KiviloColors.subtle,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                data.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: KiviloColors.ink,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                data.subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall?.copyWith(
+                  color: data.accent ?? KiviloColors.muted,
+                  fontWeight: hasAccent ? FontWeight.w600 : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

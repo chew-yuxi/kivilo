@@ -1,6 +1,8 @@
 import '../ui/kivilo_format.dart';
 import '../l10n/l10n.dart';
+import 'floor_plan.dart';
 import 'report.dart' show ReportPhoto;
+import 'supporting_documents.dart';
 import 'tenancy_access.dart';
 
 class InspectionSummary {
@@ -11,6 +13,8 @@ class InspectionSummary {
     this.leadAgent,
     required this.kind,
     required this.status,
+    this.isAsIs = false,
+    this.asIsFromInspectionId,
     required this.property,
     required this.tenant,
     required this.rooms,
@@ -22,6 +26,8 @@ class InspectionSummary {
   final Map<String, dynamic>? leadAgent;
   final String kind;
   final String status;
+  final bool isAsIs;
+  final String? asIsFromInspectionId;
   final String property;
   final String tenant;
   final int rooms;
@@ -34,6 +40,8 @@ class InspectionSummary {
         leadAgent: json['leadAgent'] as Map<String, dynamic>?,
         kind: json['kind'] as String,
         status: json['status'] as String,
+        isAsIs: json['isAsIs'] == true,
+        asIsFromInspectionId: json['asIsFromInspectionId'] as String?,
         property: json['property'] as String,
         tenant: json['tenant'] as String,
         rooms: json['rooms'] as int,
@@ -52,6 +60,8 @@ class InspectionDetail {
     this.access,
     required this.kind,
     required this.status,
+    this.isAsIs = false,
+    this.asIsFromInspectionId,
     this.signingRound,
     this.signingClosedByAgent = false,
     required this.property,
@@ -76,6 +86,10 @@ class InspectionDetail {
     this.needsDeposit = false,
     this.country = 'SG',
     this.currency = 'SGD',
+    this.standaloneMoveOut = false,
+    this.floorPlans = const [],
+    this.canEditFloorPlans = false,
+    this.priorConditionReport,
   });
 
   final String id;
@@ -84,6 +98,10 @@ class InspectionDetail {
   final String country;
   final String currency;
   final bool needsDeposit;
+  final bool standaloneMoveOut;
+  final List<PropertyFloorPlan> floorPlans;
+  final bool canEditFloorPlans;
+  final PriorConditionReportSlot? priorConditionReport;
   final String? tenancyRecordId;
   final bool clientChecksEnabled;
   final String? propertyId;
@@ -91,6 +109,8 @@ class InspectionDetail {
   final TenancyAccess? access;
   final String kind;
   final String status;
+  final bool isAsIs;
+  final String? asIsFromInspectionId;
   final int? signingRound;
   final bool signingClosedByAgent;
   final String property;
@@ -125,6 +145,14 @@ class InspectionDetail {
         country: countryOf(json),
         currency: currencyOf(json),
         needsDeposit: json['needsDeposit'] as bool? ?? false,
+        standaloneMoveOut: json['standaloneMoveOut'] == true,
+        floorPlans: PropertyFloorPlan.listFromJson(json['floorPlans']),
+        canEditFloorPlans: json['canEditFloorPlans'] == true,
+        priorConditionReport: json['priorConditionReport'] == null
+            ? null
+            : PriorConditionReportSlot.fromJson(
+                json['priorConditionReport'] as Map<String, dynamic>,
+              ),
         tenancyRecordId: json['tenancyRecordId'] as String?,
         clientChecksEnabled: json['clientChecksEnabled'] == true,
         propertyId: json['propertyId'] as String?,
@@ -134,6 +162,8 @@ class InspectionDetail {
             : TenancyAccess.fromJson(json['access'] as Map<String, dynamic>),
         kind: json['kind'] as String,
         status: json['status'] as String,
+        isAsIs: json['isAsIs'] == true,
+        asIsFromInspectionId: json['asIsFromInspectionId'] as String?,
         signingRound: json['signingRound'] as int?,
         signingClosedByAgent: json['signingClosedByAgent'] == true,
         property: json['property'] as String,

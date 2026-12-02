@@ -9564,6 +9564,822 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.'**
   String get checkOutUpdateDetail;
+
+  /// No description provided for @propertyTypeGcb.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Class Bungalow (GCB)'**
+  String get propertyTypeGcb;
+
+  /// No description provided for @propertyTypeGcbDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Large detached bungalow with grounds'**
+  String get propertyTypeGcbDetail;
+
+  /// No description provided for @guessedFromAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Guessed from address · tap to change'**
+  String get guessedFromAddress;
+
+  /// No description provided for @guessedFromAddressReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Guessed from address ({reason}) · tap to change'**
+  String guessedFromAddressReason(String reason);
+
+  /// No description provided for @landedHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed house'**
+  String get landedHouse;
+
+  /// No description provided for @gcbShort.
+  ///
+  /// In en, this message translates to:
+  /// **'GCB'**
+  String get gcbShort;
+
+  /// No description provided for @walkthroughLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels'**
+  String get walkthroughLevels;
+
+  /// No description provided for @walkthroughLevelsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the floors to walk through'**
+  String get walkthroughLevelsHint;
+
+  /// No description provided for @walkthroughSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get walkthroughSpaces;
+
+  /// No description provided for @walkthroughHdbPrefilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms pre-filled from HDB block details'**
+  String get walkthroughHdbPrefilled;
+
+  /// No description provided for @walkthroughGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Room walkthrough'**
+  String get walkthroughGuide;
+
+  /// No description provided for @walkthroughStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 4'**
+  String walkthroughStepOf(int step);
+
+  /// No description provided for @walkthroughHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide guide'**
+  String get walkthroughHide;
+
+  /// No description provided for @walkthroughShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show walkthrough guide'**
+  String get walkthroughShow;
+
+  /// No description provided for @walkthroughStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm room name'**
+  String get walkthroughStep1Title;
+
+  /// No description provided for @walkthroughStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the name matches this space before shooting.'**
+  String get walkthroughStep1Body;
+
+  /// No description provided for @walkthroughConfirmRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm room'**
+  String get walkthroughConfirmRoom;
+
+  /// No description provided for @walkthroughStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Take 2 to 4 wide shots'**
+  String get walkthroughStep2Title;
+
+  /// No description provided for @walkthroughStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture the whole room from corners first so everything has context.'**
+  String get walkthroughStep2Body;
+
+  /// No description provided for @walkthroughWideCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No wide shots yet} =1{1 wide shot taken} other{{count} wide shots taken}}'**
+  String walkthroughWideCount(int count);
+
+  /// No description provided for @walkthroughTakeWideShots.
+  ///
+  /// In en, this message translates to:
+  /// **'Take wide shots'**
+  String get walkthroughTakeWideShots;
+
+  /// No description provided for @walkthroughSkipToItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to items'**
+  String get walkthroughSkipToItems;
+
+  /// No description provided for @walkthroughStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check items in order'**
+  String get walkthroughStep3Title;
+
+  /// No description provided for @walkthroughStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk through surfaces, fixtures, appliances and furniture one by one.'**
+  String get walkthroughStep3Body;
+
+  /// No description provided for @walkthroughItemsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{checked} of {total} checked'**
+  String walkthroughItemsProgress(int checked, int total);
+
+  /// No description provided for @walkthroughChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get walkthroughChecked;
+
+  /// No description provided for @walkthroughCloseUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Close-up and details'**
+  String get walkthroughCloseUp;
+
+  /// No description provided for @walkthroughNextItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Next item'**
+  String get walkthroughNextItem;
+
+  /// No description provided for @walkthroughStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and move on'**
+  String get walkthroughStep4Title;
+
+  /// No description provided for @walkthroughStep4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your lines against the photos, then jump to the next room.'**
+  String get walkthroughStep4Body;
+
+  /// No description provided for @walkthroughReviewAndNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and open {room}'**
+  String walkthroughReviewAndNext(String room);
+
+  /// No description provided for @walkthroughNextRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {room}'**
+  String walkthroughNextRoom(String room);
+
+  /// No description provided for @walkthroughAllRoomsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the last room to review.'**
+  String get walkthroughAllRoomsDone;
+
+  /// No description provided for @walkthroughMatchCheckInAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match check-in angle'**
+  String get walkthroughMatchCheckInAngle;
+
+  /// No description provided for @walkthroughMatchCheckInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand where these check-in wide photos were taken so changes are easy to compare.'**
+  String get walkthroughMatchCheckInBody;
+
+  /// No description provided for @walkthroughSameAsCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as check-in'**
+  String get walkthroughSameAsCheckIn;
+
+  /// No description provided for @walkthroughRecordChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Record change + close-up'**
+  String get walkthroughRecordChange;
+
+  /// No description provided for @floorPlanTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plan'**
+  String get floorPlanTab;
+
+  /// No description provided for @roomListTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Room list'**
+  String get roomListTab;
+
+  /// No description provided for @floorPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plans'**
+  String get floorPlansTitle;
+
+  /// No description provided for @addFloorPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add floor plan'**
+  String get addFloorPlan;
+
+  /// No description provided for @uploadLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload layout'**
+  String get uploadLayout;
+
+  /// No description provided for @scanRoomWithLidar.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan room with LiDAR'**
+  String get scanRoomWithLidar;
+
+  /// No description provided for @editPins.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pins'**
+  String get editPins;
+
+  /// No description provided for @savePins.
+  ///
+  /// In en, this message translates to:
+  /// **'Save pins'**
+  String get savePins;
+
+  /// No description provided for @pinChangesFlagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes flagged'**
+  String get pinChangesFlagged;
+
+  /// No description provided for @tapLayoutToPlacePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on the floor plan to place {room}. Drag any pin to adjust.'**
+  String tapLayoutToPlacePin(String room);
+
+  /// No description provided for @selectRoomChipToPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a room below, then tap the layout to place its pin.'**
+  String get selectRoomChipToPin;
+
+  /// No description provided for @noFloorPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.'**
+  String get noFloorPlanBody;
+
+  /// No description provided for @openFloorPlanPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Open floor plan PDF'**
+  String get openFloorPlanPdf;
+
+  /// No description provided for @deleteFloorPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete floor plan'**
+  String get deleteFloorPlan;
+
+  /// No description provided for @deleteFloorPlanConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this floor plan and its room pins from the property?'**
+  String get deleteFloorPlanConfirm;
+
+  /// No description provided for @levelNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level name'**
+  String get levelNameLabel;
+
+  /// No description provided for @floorPlanDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plan'**
+  String get floorPlanDefaultLabel;
+
+  /// No description provided for @lidarScanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'LiDAR scan'**
+  String get lidarScanLabel;
+
+  /// No description provided for @priorConditionReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded condition report'**
+  String get priorConditionReportTitle;
+
+  /// No description provided for @priorConditionReportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a prior check-in PDF or photos prepared outside Kivilo so everyone has it for move-out.'**
+  String get priorConditionReportBody;
+
+  /// No description provided for @priorConditionReportCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current uploaded report'**
+  String get priorConditionReportCurrent;
+
+  /// No description provided for @priorConditionReportPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous uploaded reports'**
+  String get priorConditionReportPrevious;
+
+  /// No description provided for @hidePreviousConditionReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide previous uploaded reports'**
+  String get hidePreviousConditionReports;
+
+  /// No description provided for @attachPriorConditionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach prior condition report'**
+  String get attachPriorConditionReport;
+
+  /// No description provided for @openPriorConditionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Open uploaded condition report'**
+  String get openPriorConditionReport;
+
+  /// No description provided for @uploadPdfOrImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload PDF or image'**
+  String get uploadPdfOrImage;
+
+  /// No description provided for @priorConditionReportAttachedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 uploaded condition report} other{{count} uploaded condition reports}}'**
+  String priorConditionReportAttachedCount(int count);
+
+  /// No description provided for @priorConditionReportMoveOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a paper or PDF check-in from outside Kivilo? You can attach it right after starting or open it from the report.'**
+  String get priorConditionReportMoveOutHint;
+
+  /// No description provided for @homeCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-out'**
+  String get homeCheckOut;
+
+  /// No description provided for @homeResumeDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume draft: {property}'**
+  String homeResumeDraft(String property);
+
+  /// No description provided for @homeSummaryReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition reports'**
+  String get homeSummaryReports;
+
+  /// No description provided for @homeSummaryRenewals.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewals'**
+  String get homeSummaryRenewals;
+
+  /// No description provided for @homeSummaryMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get homeSummaryMaintenance;
+
+  /// No description provided for @homeSummaryClientChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Client checks'**
+  String get homeSummaryClientChecks;
+
+  /// No description provided for @homeSummaryInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in progress'**
+  String homeSummaryInProgress(int count);
+
+  /// No description provided for @homeSummaryWaitingToSign.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting to sign'**
+  String homeSummaryWaitingToSign(int count);
+
+  /// No description provided for @homeSummaryAllUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'All up to date'**
+  String get homeSummaryAllUpToDate;
+
+  /// No description provided for @homeSummaryComingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coming up'**
+  String homeSummaryComingUp(int count);
+
+  /// No description provided for @homeSummaryOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String homeSummaryOverdue(int count);
+
+  /// No description provided for @homeSummaryNoneDue.
+  ///
+  /// In en, this message translates to:
+  /// **'None due'**
+  String get homeSummaryNoneDue;
+
+  /// No description provided for @homeSummaryOpenRepairOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 open repair'**
+  String get homeSummaryOpenRepairOne;
+
+  /// No description provided for @homeSummaryOpenRepairsMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open repairs'**
+  String homeSummaryOpenRepairsMany(int count);
+
+  /// No description provided for @homeSummaryNoOpenRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'No open repairs'**
+  String get homeSummaryNoOpenRepairs;
+
+  /// No description provided for @homeSummaryNeedsActionOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 needs action'**
+  String get homeSummaryNeedsActionOne;
+
+  /// No description provided for @homeSummaryNeedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} need action'**
+  String homeSummaryNeedAction(int count);
+
+  /// No description provided for @homeSummaryStartCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a check'**
+  String get homeSummaryStartCheck;
+
+  /// No description provided for @homeSummaryViewProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'View all properties'**
+  String get homeSummaryViewProperties;
+
+  /// No description provided for @filterOpenRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open repairs'**
+  String get filterOpenRepairs;
+
+  /// No description provided for @asIsSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'As-is, where-is (copy last check-out photos & inventory)'**
+  String get asIsSwitchTitle;
+
+  /// No description provided for @asIsSwitchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies the completed check-out from {date} ({count} photos) as your starting draft. Both parties will see an as-is handover note on the report.'**
+  String asIsSwitchSubtitle(String date, int count);
+
+  /// No description provided for @asIsSwitchSubtitleNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies the completed check-out inventory from {date} as your starting draft. Both parties will see an as-is handover note on the report.'**
+  String asIsSwitchSubtitleNoPhotos(String date);
+
+  /// No description provided for @asIsRoomsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms, inventory and photos will be copied from the last completed check-out so you can review and adjust anything before sending.'**
+  String get asIsRoomsHint;
+
+  /// No description provided for @asIsBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'As-is, where-is handover'**
+  String get asIsBannerTitle;
+
+  /// No description provided for @asIsBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This check-in reuses the previous tenancy\'s completed check-out photos and inventory. The property is handed over in its current condition as recorded in this report.'**
+  String get asIsBannerBody;
+
+  /// No description provided for @marketingPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing photos'**
+  String get marketingPhotos;
+
+  /// No description provided for @marketingPhotosSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing shots, lighting polish and virtual staging'**
+  String get marketingPhotosSubtitle;
+
+  /// No description provided for @marketingPhotosSeparateNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing photos stay separate from condition reports and signed PDFs.'**
+  String get marketingPhotosSeparateNotice;
+
+  /// No description provided for @marketingRoomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get marketingRoomLabel;
+
+  /// No description provided for @marketingCustomRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom room'**
+  String get marketingCustomRoom;
+
+  /// No description provided for @marketingCustomRoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Study or Master bedroom'**
+  String get marketingCustomRoomHint;
+
+  /// No description provided for @marketingTakePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get marketingTakePhotos;
+
+  /// No description provided for @marketingChoosePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get marketingChoosePhotos;
+
+  /// No description provided for @marketingUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photos…'**
+  String get marketingUploading;
+
+  /// No description provided for @marketingNoPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No marketing photos yet'**
+  String get marketingNoPhotosTitle;
+
+  /// No description provided for @marketingNoPhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot or choose listing photos by room. Originals stay untouched when you enhance lighting or stage a room.'**
+  String get marketingNoPhotosBody;
+
+  /// No description provided for @marketingOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get marketingOriginal;
+
+  /// No description provided for @marketingEnhanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhanced'**
+  String get marketingEnhanced;
+
+  /// No description provided for @marketingStaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtually staged'**
+  String get marketingStaged;
+
+  /// No description provided for @marketingEnhanceFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhance lighting (Free)'**
+  String get marketingEnhanceFree;
+
+  /// No description provided for @marketingEnhancing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhancing lighting…'**
+  String get marketingEnhancing;
+
+  /// No description provided for @marketingStageRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Declutter & stage'**
+  String get marketingStageRoom;
+
+  /// No description provided for @marketingStaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Staging room…'**
+  String get marketingStaging;
+
+  /// No description provided for @marketingStagingStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staging style'**
+  String get marketingStagingStyle;
+
+  /// No description provided for @marketingCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare before & after'**
+  String get marketingCompare;
+
+  /// No description provided for @marketingExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export watermark'**
+  String get marketingExport;
+
+  /// No description provided for @marketingExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export watermarked photo'**
+  String get marketingExportTitle;
+
+  /// No description provided for @marketingWatermarkPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark placement'**
+  String get marketingWatermarkPlacement;
+
+  /// No description provided for @marketingWatermarkBottomRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom right'**
+  String get marketingWatermarkBottomRight;
+
+  /// No description provided for @marketingWatermarkBottomLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom left'**
+  String get marketingWatermarkBottomLeft;
+
+  /// No description provided for @marketingWatermarkDiagonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal'**
+  String get marketingWatermarkDiagonal;
+
+  /// No description provided for @marketingWatermarkOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity'**
+  String get marketingWatermarkOpacity;
+
+  /// No description provided for @marketingStagedDisclosure.
+  ///
+  /// In en, this message translates to:
+  /// **'A \"Virtually staged\" label is added automatically for CEA compliance.'**
+  String get marketingStagedDisclosure;
+
+  /// No description provided for @marketingExportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermarked photo saved'**
+  String get marketingExportSaved;
+
+  /// No description provided for @marketingDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete marketing photo?'**
+  String get marketingDeleteTitle;
+
+  /// No description provided for @marketingDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the photo from the property\'s marketing gallery. Condition reports are unaffected.'**
+  String get marketingDeleteBody;
+
+  /// No description provided for @marketingStyleModernCondo.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern condo'**
+  String get marketingStyleModernCondo;
+
+  /// No description provided for @marketingStyleJapandi.
+  ///
+  /// In en, this message translates to:
+  /// **'Japandi'**
+  String get marketingStyleJapandi;
+
+  /// No description provided for @marketingStyleLuxuryGcb.
+  ///
+  /// In en, this message translates to:
+  /// **'Luxury landed'**
+  String get marketingStyleLuxuryGcb;
+
+  /// No description provided for @marketingStyleMinimalist.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimalist'**
+  String get marketingStyleMinimalist;
+
+  /// No description provided for @marketingStyleDeclutterOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Declutter only'**
+  String get marketingStyleDeclutterOnly;
+
+  /// No description provided for @markMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure'**
+  String get markMeasure;
+
+  /// No description provided for @markQuickSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick size'**
+  String get markQuickSize;
+
+  /// No description provided for @markCaliperCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card · 8.56 cm'**
+  String get markCaliperCard;
+
+  /// No description provided for @markCaliperCoin.
+  ///
+  /// In en, this message translates to:
+  /// **'SG \$1 coin · 2.47 cm'**
+  String get markCaliperCoin;
+
+  /// No description provided for @markCaliperResetRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset ref'**
+  String get markCaliperResetRef;
+
+  /// No description provided for @markCaliperHintCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: Drag across the credit or CEA card (8.56 cm)'**
+  String get markCaliperHintCard;
+
+  /// No description provided for @markCaliperHintCoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: Drag across the SG \$1 coin (2.47 cm)'**
+  String get markCaliperHintCoin;
+
+  /// No description provided for @markCaliperHintMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2: Drag across the scratch or mark to measure'**
+  String get markCaliperHintMeasure;
+
+  /// No description provided for @markCaliperQuickSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Size {size} ready. Draw on the photo to mark it.'**
+  String markCaliperQuickSizeHint(String size);
 }
 
 class _AppLocalizationsDelegate

@@ -24,17 +24,18 @@ import 'team_screen.dart';
 
 /// Filters on a property's current stage. Archived and Recently deleted are separate
 /// lists the server returns on their own, so choosing one fetches it.
-enum _PropertyFilter {
+enum PropertyFilter {
   all,
   inProgress,
   awaiting,
   checkOutDue,
+  openRepairs,
   running,
   ended,
   archived(state: 'archived'),
   trash(state: 'trash');
 
-  const _PropertyFilter({this.state = 'active'});
+  const PropertyFilter({this.state = 'active'});
   final String state;
 
   String get label => switch (this) {
@@ -42,6 +43,7 @@ enum _PropertyFilter {
     inProgress => t.filterInProgress,
     awaiting => t.statusAwaitingSignatures,
     checkOutDue => t.filterCheckOutDue,
+    openRepairs => t.filterOpenRepairs,
     running => t.filterRunning,
     ended => t.filterEnded,
     archived => t.propertyArchived,
@@ -59,6 +61,7 @@ enum _PropertyFilter {
       'CHECK_OUT_AWAITING',
     }.contains(property.stage),
     checkOutDue => property.stage == 'CHECK_OUT_DUE',
+    openRepairs => property.attention.openRepairs > 0,
     running => property.stage == 'RUNNING',
     ended => property.stage == 'ENDED',
   };
@@ -71,10 +74,12 @@ class PropertiesScreen extends StatefulWidget {
     this.api,
     this.trackView = true,
     this.workspace,
+    this.filterController,
   });
   final Workspace? workspace;
   final Api? api;
   final bool trackView;
+  final ValueNotifier<PropertyFilter>? filterController;
 
   @override
   State<PropertiesScreen> createState() => _PropertiesScreenState();
@@ -89,7 +94,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   /// deleted), so the previous list's rows never show while the new one loads.
   int _scope = 0;
   final _search = TextEditingController();
-  _PropertyFilter _filter = _PropertyFilter.all;
+  late PropertyFilter _filter =
+      widget.filterController?.value ?? PropertyFilter.all;
   int _renewalsVersion = 0;
   bool _creating = false;
   AgencySummary? get _agency => _workspace.agency;
@@ -104,14 +110,22 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   void initState() {
     super.initState();
     _workspace.addListener(_workspaceChanged);
+    widget.filterController?.addListener(_externalFilterChanged);
     _loading = _api.load(_load, retainKey: _retainKey);
   }
 
   @override
   void dispose() {
     _workspace.removeListener(_workspaceChanged);
+    widget.filterController?.removeListener(_externalFilterChanged);
     _search.dispose();
     super.dispose();
+  }
+
+  void _externalFilterChanged() {
+    final next = widget.filterController?.value;
+    if (next == null || next == _filter || !mounted) return;
+    _selectFilter(next);
   }
 
   /// Home and this tab share the selection; Home swaps this tab out for a party's
@@ -236,9 +250,13 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     if (mounted) await _refresh();
   }
 
-  void _selectFilter(_PropertyFilter filter) {
+  void _selectFilter(PropertyFilter filter) {
     final refetch = filter.state != _filter.state;
     setState(() => _filter = filter);
+    if (widget.filterController != null &&
+        widget.filterController!.value != filter) {
+      widget.filterController!.value = filter;
+    }
     if (refetch) _refresh(newScope: true);
   }
 
@@ -453,7 +471,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                         ],
                         KiviloViewTabs(
                           labels: [
-                            for (final filter in _PropertyFilter.values)
+                            for (final filter in PropertyFilter.values)
                               filter.state != 'active' ||
                                       _filter.state != 'active'
                                   ? filter.label
@@ -461,16 +479,16 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                           ],
                           selected: _filter.index,
                           onChanged: (index) =>
-                              _selectFilter(_PropertyFilter.values[index]),
+                              _selectFilter(PropertyFilter.values[index]),
                         ),
                         const SizedBox(height: 16),
                         if (properties.isEmpty &&
-                            _filter == _PropertyFilter.all)
+                            _filter == PropertyFilter.all)
                           _messageCard()
                         else ...[
                           Text(
                             '${visible.length} ${visible.length == 1 ? t.property : t.properties}'
-                            '${query.isNotEmpty || _filter != _PropertyFilter.all ? t.found : ''}',
+                            '${query.isNotEmpty || _filter != PropertyFilter.all ? t.found : ''}',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           const SizedBox(height: 8),
@@ -487,9 +505,9 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                                     ),
                                     const SizedBox(height: 12),
                                     Text(
-                                      _filter == _PropertyFilter.trash
+                                      _filter == PropertyFilter.trash
                                           ? t.nothingInRecentlyDeleted
-                                          : _filter == _PropertyFilter.archived
+                                          : _filter == PropertyFilter.archived
                                           ? t.noArchivedProperties
                                           : t.noMatchingProperties,
                                       textAlign: TextAlign.center,
@@ -508,7 +526,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                                       child: TextButton(
                                         onPressed: () {
                                           _search.clear();
-                                          _selectFilter(_PropertyFilter.all);
+                                          _selectFilter(PropertyFilter.all);
                                         },
                                         child: Text(t.homeShowAllProperties),
                                       ),

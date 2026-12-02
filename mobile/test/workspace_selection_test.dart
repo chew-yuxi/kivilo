@@ -354,7 +354,11 @@ void main() {
         ),
       );
       // Home's tasks were never saved before the update; the work list was.
-      expect(find.text('Previously loaded home'), findsOneWidget);
+      expect(
+        find.text('Resume draft: Previously loaded home'),
+        findsOneWidget,
+      );
+      expect(find.text('1 in progress'), findsOneWidget);
       expect(
         find.text(
           'Offline. Showing tasks as they were last loaded; '
@@ -362,7 +366,6 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Continue the check-in'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

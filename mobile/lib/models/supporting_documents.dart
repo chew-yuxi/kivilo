@@ -12,6 +12,7 @@ class SupportingDocuments {
     required this.canUpload,
     required this.requests,
     required this.agreement,
+    this.priorConditionReport = const PriorConditionReportSlot(),
     this.currentMinorRepairCap,
     this.currency = 'SGD',
   });
@@ -29,6 +30,7 @@ class SupportingDocuments {
   final bool canUpload;
   final List<SupportingDocumentRequest> requests;
   final TenancyAgreement agreement;
+  final PriorConditionReportSlot priorConditionReport;
   final String? currentMinorRepairCap;
 
   factory SupportingDocuments.fromJson(Map<String, dynamic> json) =>
@@ -44,12 +46,45 @@ class SupportingDocuments {
         agreement: TenancyAgreement.fromJson(
           json['agreement'] as Map<String, dynamic>,
         ),
+        priorConditionReport: json['priorConditionReport'] == null
+            ? const PriorConditionReportSlot()
+            : PriorConditionReportSlot.fromJson(
+                json['priorConditionReport'] as Map<String, dynamic>,
+              ),
         currentMinorRepairCap: json['currentMinorRepairCap'] as String?,
         currency: currencyOf(json),
         requests: (json['requests'] as List<dynamic>)
             .map(
               (row) => SupportingDocumentRequest.fromJson(
                 row as Map<String, dynamic>,
+              ),
+            )
+            .toList(),
+      );
+}
+
+class PriorConditionReportSlot {
+  const PriorConditionReportSlot({
+    this.requestId,
+    this.files = const [],
+    this.currentFileId,
+    this.canUpload = false,
+  });
+
+  final String? requestId;
+  final List<SupportingDocumentFile> files;
+  final String? currentFileId;
+  final bool canUpload;
+
+  factory PriorConditionReportSlot.fromJson(Map<String, dynamic> json) =>
+      PriorConditionReportSlot(
+        requestId: json['requestId'] as String?,
+        currentFileId: json['currentFileId'] as String?,
+        canUpload: json['canUpload'] as bool? ?? false,
+        files: ((json['files'] as List<dynamic>?) ?? const [])
+            .map(
+              (file) => SupportingDocumentFile.fromJson(
+                file as Map<String, dynamic>,
               ),
             )
             .toList(),
