@@ -12,6 +12,7 @@ import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/handover_guide.dart';
 import '../ui/kivilo_illustration.dart';
+import '../ui/marketing_icon.dart';
 import 'cdd_screen.dart';
 import 'country_screen.dart';
 import 'inspection_screen.dart';
@@ -468,8 +469,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 label: Text(t.settingsProperties),
                               ),
                               'studio' => const NavigationRailDestination(
-                                icon: Icon(Icons.photo_camera_outlined),
-                                selectedIcon: Icon(Icons.camera_alt),
+                                icon: MarketingIcon(),
+                                selectedIcon: MarketingIcon(filled: true),
                                 label: Text('Marketing'),
                               ),
                               'account' => NavigationRailDestination(
@@ -547,8 +548,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           label: t.settingsProperties,
                         ),
                         'studio' => const BottomNavigationBarItem(
-                          icon: Icon(Icons.photo_camera_outlined),
-                          activeIcon: Icon(Icons.camera_alt),
+                          icon: MarketingIcon(),
+                          activeIcon: MarketingIcon(filled: true),
                           label: 'Marketing',
                         ),
                         'account' => BottomNavigationBarItem(
@@ -833,10 +834,18 @@ class _HomeScreenState extends State<HomeScreen> {
         )
       else
         _SummaryTileData(
-          icon: Icons.apartment_rounded,
-          title: t.settingsProperties,
-          subtitle: t.homeSummaryViewProperties,
-          onTap: () => _openProperties(PropertyFilter.all),
+          icon: Icons.photo_camera_outlined,
+          iconWidget: const MarketingIcon(
+            size: 18,
+            color: KiviloColors.pinkDark,
+          ),
+          title: 'Marketing',
+          subtitle: 'Photos, staging & portal links',
+          accent: KiviloColors.pinkDark,
+          onTap: () {
+            final idx = _tabs.indexOf('studio');
+            if (idx >= 0) _selectTab(idx);
+          },
         ),
     ];
 
@@ -986,6 +995,7 @@ class _HomeScreenState extends State<HomeScreen> {
 class _SummaryTileData {
   const _SummaryTileData({
     required this.icon,
+    this.iconWidget,
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -993,6 +1003,7 @@ class _SummaryTileData {
   });
 
   final IconData icon;
+  final Widget? iconWidget;
   final String title;
   final String subtitle;
   final Color? accent;
@@ -1032,7 +1043,11 @@ class _SummaryCard extends StatelessWidget {
                       color: badgeFill,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(data.icon, size: 18, color: iconColor),
+                    child: Center(
+                      child:
+                          data.iconWidget ??
+                          Icon(data.icon, size: 18, color: iconColor),
+                    ),
                   ),
                   const Spacer(),
                   const Icon(
