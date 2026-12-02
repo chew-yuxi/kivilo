@@ -516,13 +516,13 @@ export async function detectRoomLabelFromImage(
 
 const STYLE_DIRECTIONS: Record<MarketingStagingStyle, string> = {
   MODERN_CONDO:
-    'Stage this Singapore/Malaysia condominium space with clean modern contemporary furniture, warm neutral upholstery, sleek timber accents, subtle soft textiles, and tasteful greenery.',
+    'Stage this Singapore/Malaysia condominium space with a few restrained, true-to-scale modern contemporary essentials (clean neutral upholstery, sleek timber accents, subtle soft textiles, and at most one modest plant), keeping floor space open and uncluttered.',
   JAPANDI:
-    'Stage this space in calm Japandi style with light oak timber furniture, low-profile linen seating, warm off-white textiles, ceramic accents, and uncluttered zen balance.',
+    'Stage this space in calm Japandi style using only a few restrained, true-to-scale pieces (light oak timber, low-profile linen seating, warm off-white textiles, minimal ceramic accents) with generous open floor space and uncluttered balance.',
   LUXURY_GCB:
-    'Stage this space in refined luxury Singapore residential style using elevated materials and finishes (crisp hotel-grade linen bedding, warm walnut and subtle marble accents, soft brass bedside lighting, tasteful framed art) rather than oversized or extra furniture pieces.',
+    'Stage this space in refined luxury Singapore residential style using elevated materials and finishes (crisp hotel-grade linen bedding, warm walnut and subtle marble accents, soft brass bedside lighting, tasteful framed art) on a few restrained, true-to-scale essentials rather than oversized or extra furniture pieces.',
   MINIMALIST:
-    'Stage this space with pared-back minimalist furniture, clean geometric lines, generous open floor space, monochrome neutral tones, and minimal accessories.',
+    'Stage this space with only the bare essential pared-back minimalist furniture at true real-world scale, clean geometric lines, generous open floor space, monochrome neutral tones, and almost no decorative accessories.',
   DECLUTTER_ONLY:
     'Remove all loose personal clutter, boxes, cables, laundry, toiletries, and temporary items to leave the room clean, tidy, and bright without adding new furniture.',
   DAY_TO_DUSK:
@@ -550,8 +550,8 @@ export function buildVirtualStagingPrompt(
     '2. Every wall corner, wall-to-floor seam, wall-to-ceiling junction, doorway, window edge, column, and beam MUST stay in the exact same pixel position as the input photo. Never pull walls closer or make the room appear smaller or larger.',
     '3. Keep the exact flooring material, tile/wood grid lines, skirting boards, windows, window frames, exterior view (except sky tone if Day-to-Dusk), and doors unchanged.',
     '4. Keep all permanent fixtures intact in their exact positions: air-conditioning units, ceiling fans, recessed lights, power sockets, switches, built-in wardrobes, and kitchen cabinetry.',
-    '5. REALISTIC SINGAPORE FLOOR SPACE & CLEARANCE: Judge exact clearances from visible floor tiles, bed frames, wardrobe doors, doorways, and balcony sliding doors. Keep at least 80-90 cm of clear unobstructed walking space around beds, doorways, sliding glass doors, and swing-open wardrobe doors. NEVER add a foot-of-bed bench, ottoman, extra chair, oversized rug, or side console unless there is at least 1.5 metres of wide open floor space beyond it.',
-    '6. STYLE EXISTING FURNITURE FIRST: When the room already contains a bed frame, desk, wardrobe, or sofa, dress and elevate those exact pieces (crisp hotel bedding, pillows, throw, bedside lamp, minimal framed art) instead of cramming extra bulky furniture into tight walkways. Leave open bare floor visible so the room feels spacious, natural, and honest to the real unit.',
+    '5. TRUE REAL-WORLD SCALE & CLEARANCE (NO MISREPRESENTATION): Match every added piece to real standard Singapore furniture dimensions calibrated against visible doors (~85-90 cm wide), ceiling height, floor tiles, skirting boards, power sockets, and any existing bed frame or built-in wardrobe. NEVER shrink or miniaturize furniture (no undersized beds, narrow toy sofas, or tiny tables) to make a compact room look falsely bigger, and NEVER oversize furniture. Keep at least 80-90 cm of clear unobstructed walking space around beds, doorways, sliding glass doors, and swing-open wardrobe doors. NEVER add a foot-of-bed bench, ottoman, pouf, extra accent chair, oversized rug, or side console unless there is at least 1.5 metres of wide open floor space beyond it.',
+    '6. LESS IS MORE, STYLE EXISTING FURNITURE FIRST: Across every style, furnish with restraint using only the core essential pieces for the room; never cram corners or walkways with extra chairs, benches, consoles, dense decor, or multiple plants. When the room already contains a bed frame, desk, wardrobe, or sofa, dress and elevate those exact pieces (crisp hotel bedding, pillows, throw, bedside lamp, minimal framed art) instead of adding extra bulky items. Leave clear bare floor visible so the photo stays honest, natural, and faithful to the real unit.',
     '7. Do not add watermarks, text overlays, logos, or borders. Output a realistic, natural-light architectural photograph faithful to the real unit.',
   ].join('\n')
 }

@@ -71,9 +71,15 @@ describe('marketing-media helpers', () => {
       expect(prompt).toContain('Living room')
       expect(prompt).toContain('CRITICAL GEOMETRY, DIMENSION & SCALE LOCK')
       expect(prompt).toContain('ROOM FUNCTION FIDELITY')
+      expect(prompt).toContain('TRUE REAL-WORLD SCALE & CLEARANCE (NO MISREPRESENTATION)')
+      expect(prompt).toContain('NEVER shrink or miniaturize furniture')
       expect(prompt).toContain('NEVER add a foot-of-bed bench')
+      expect(prompt).toContain('LESS IS MORE, STYLE EXISTING FURNITURE FIRST')
       expect(prompt).toContain('air-conditioning units')
       expect(prompt).toContain('Do not add watermarks')
+    }
+    for (const style of ['MODERN_CONDO', 'JAPANDI', 'LUXURY_GCB', 'MINIMALIST'] as const) {
+      expect(buildVirtualStagingPrompt(style, 'Bedroom')).toMatch(/true-to-scale|true real-world scale/i)
     }
     expect(buildVirtualStagingPrompt('LUXURY_GCB', 'Auto')).not.toContain('(agent label:')
   })
