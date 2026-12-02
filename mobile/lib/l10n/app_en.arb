@@ -3116,5 +3116,273 @@
   "checkOutUpdates": "Dated check-out updates",
   "checkOutSavedBody": "Share the report or record something you found later.",
   "checkOutReady": "Ready to finish",
-  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional."
+  "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.",
+  "propertyTypeGcb": "Good Class Bungalow (GCB)",
+  "propertyTypeGcbDetail": "Large detached bungalow with grounds",
+  "guessedFromAddress": "Guessed from address · tap to change",
+  "guessedFromAddressReason": "Guessed from address ({reason}) · tap to change",
+  "@guessedFromAddressReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "landedHouse": "Landed house",
+  "gcbShort": "GCB",
+  "walkthroughLevels": "Levels",
+  "walkthroughLevelsHint": "Choose the floors to walk through",
+  "walkthroughSpaces": "Spaces",
+  "walkthroughHdbPrefilled": "Rooms pre-filled from HDB block details",
+  "walkthroughGuide": "Room walkthrough",
+  "walkthroughStepOf": "Step {step} of 4",
+  "@walkthroughStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "walkthroughHide": "Hide guide",
+  "walkthroughShow": "Show walkthrough guide",
+  "walkthroughStep1Title": "Confirm room name",
+  "walkthroughStep1Body": "Check the name matches this space before shooting.",
+  "walkthroughConfirmRoom": "Confirm room",
+  "walkthroughStep2Title": "Take 2 to 4 wide shots",
+  "walkthroughStep2Body": "Capture the whole room from corners first so everything has context.",
+  "walkthroughWideCount": "{count, plural, =0{No wide shots yet} =1{1 wide shot taken} other{{count} wide shots taken}}",
+  "@walkthroughWideCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walkthroughTakeWideShots": "Take wide shots",
+  "walkthroughSkipToItems": "Skip to items",
+  "walkthroughStep3Title": "Check items in order",
+  "walkthroughStep3Body": "Walk through surfaces, fixtures, appliances and furniture one by one.",
+  "walkthroughItemsProgress": "{checked} of {total} checked",
+  "@walkthroughItemsProgress": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "walkthroughChecked": "Checked",
+  "walkthroughCloseUp": "Close-up and details",
+  "walkthroughNextItem": "Next item",
+  "walkthroughStep4Title": "Review and move on",
+  "walkthroughStep4Body": "Confirm your lines against the photos, then jump to the next room.",
+  "walkthroughReviewAndNext": "Review and open {room}",
+  "@walkthroughReviewAndNext": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "walkthroughNextRoom": "Next: {room}",
+  "@walkthroughNextRoom": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "walkthroughAllRoomsDone": "This is the last room to review.",
+  "walkthroughMatchCheckInAngle": "Match check-in angle",
+  "walkthroughMatchCheckInBody": "Stand where these check-in wide photos were taken so changes are easy to compare.",
+  "walkthroughSameAsCheckIn": "Same as check-in",
+  "walkthroughRecordChange": "Record change + close-up",
+  "floorPlanTab": "Floor plan",
+  "roomListTab": "Room list",
+  "floorPlansTitle": "Floor plans",
+  "addFloorPlan": "Add floor plan",
+  "uploadLayout": "Upload layout",
+  "scanRoomWithLidar": "Scan room with LiDAR",
+  "editPins": "Edit pins",
+  "savePins": "Save pins",
+  "pinChangesFlagged": "Changes flagged",
+  "tapLayoutToPlacePin": "Tap on the floor plan to place {room}. Drag any pin to adjust.",
+  "@tapLayoutToPlacePin": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "selectRoomChipToPin": "Choose a room below, then tap the layout to place its pin.",
+  "noFloorPlanBody": "Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.",
+  "openFloorPlanPdf": "Open floor plan PDF",
+  "deleteFloorPlan": "Delete floor plan",
+  "deleteFloorPlanConfirm": "Remove this floor plan and its room pins from the property?",
+  "levelNameLabel": "Level name",
+  "floorPlanDefaultLabel": "Floor plan",
+  "lidarScanLabel": "LiDAR scan",
+  "priorConditionReportTitle": "Uploaded condition report",
+  "priorConditionReportBody": "Attach a prior check-in PDF or photos prepared outside Kivilo so everyone has it for move-out.",
+  "priorConditionReportCurrent": "Current uploaded report",
+  "priorConditionReportPrevious": "Previous uploaded reports",
+  "hidePreviousConditionReports": "Hide previous uploaded reports",
+  "attachPriorConditionReport": "Attach prior condition report",
+  "openPriorConditionReport": "Open uploaded condition report",
+  "uploadPdfOrImage": "Upload PDF or image",
+  "priorConditionReportAttachedCount": "{count, plural, =1{1 uploaded condition report} other{{count} uploaded condition reports}}",
+  "@priorConditionReportAttachedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priorConditionReportMoveOutHint": "Have a paper or PDF check-in from outside Kivilo? You can attach it right after starting or open it from the report.",
+  "homeCheckOut": "Check-out",
+  "homeResumeDraft": "Resume draft: {property}",
+  "@homeResumeDraft": {
+    "placeholders": {
+      "property": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryReports": "Condition reports",
+  "homeSummaryRenewals": "Renewals",
+  "homeSummaryMaintenance": "Maintenance",
+  "homeSummaryClientChecks": "Client checks",
+  "homeSummaryInProgress": "{count} in progress",
+  "@homeSummaryInProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryWaitingToSign": "{count} waiting to sign",
+  "@homeSummaryWaitingToSign": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryAllUpToDate": "All up to date",
+  "homeSummaryComingUp": "{count} coming up",
+  "@homeSummaryComingUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryOverdue": "{count} overdue",
+  "@homeSummaryOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryNoneDue": "None due",
+  "homeSummaryOpenRepairOne": "1 open repair",
+  "homeSummaryOpenRepairsMany": "{count} open repairs",
+  "@homeSummaryOpenRepairsMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryNoOpenRepairs": "No open repairs",
+  "homeSummaryNeedsActionOne": "1 needs action",
+  "homeSummaryNeedAction": "{count} need action",
+  "@homeSummaryNeedAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryStartCheck": "Start a check",
+  "homeSummaryViewProperties": "View all properties",
+  "filterOpenRepairs": "Open repairs",
+  "asIsSwitchTitle": "As-is, where-is (copy last check-out photos & inventory)",
+  "asIsSwitchSubtitle": "Copies the completed check-out from {date} ({count} photos) as your starting draft. Both parties will see an as-is handover note on the report.",
+  "@asIsSwitchSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "asIsSwitchSubtitleNoPhotos": "Copies the completed check-out inventory from {date} as your starting draft. Both parties will see an as-is handover note on the report.",
+  "@asIsSwitchSubtitleNoPhotos": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "asIsRoomsHint": "Rooms, inventory and photos will be copied from the last completed check-out so you can review and adjust anything before sending.",
+  "asIsBannerTitle": "As-is, where-is handover",
+  "asIsBannerBody": "This check-in reuses the previous tenancy's completed check-out photos and inventory. The property is handed over in its current condition as recorded in this report.",
+  "marketingPhotos": "Marketing photos",
+  "marketingPhotosSubtitle": "Listing shots, lighting polish and virtual staging",
+  "marketingPhotosSeparateNotice": "Marketing photos stay separate from condition reports and signed PDFs.",
+  "marketingRoomLabel": "Room",
+  "marketingCustomRoom": "Custom room",
+  "marketingCustomRoomHint": "e.g. Study or Master bedroom",
+  "marketingTakePhotos": "Take photo",
+  "marketingChoosePhotos": "Choose photos",
+  "marketingUploading": "Uploading photos…",
+  "marketingNoPhotosTitle": "No marketing photos yet",
+  "marketingNoPhotosBody": "Shoot or choose listing photos by room. Originals stay untouched when you enhance lighting or stage a room.",
+  "marketingOriginal": "Original",
+  "marketingEnhanced": "Enhanced",
+  "marketingStaged": "Virtually staged",
+  "marketingEnhanceFree": "Enhance lighting (Free)",
+  "marketingEnhancing": "Enhancing lighting…",
+  "marketingStageRoom": "Declutter & stage",
+  "marketingStaging": "Staging room…",
+  "marketingStagingStyle": "Staging style",
+  "marketingCompare": "Compare before & after",
+  "marketingExport": "Export watermark",
+  "marketingExportTitle": "Export watermarked photo",
+  "marketingWatermarkPlacement": "Watermark placement",
+  "marketingWatermarkBottomRight": "Bottom right",
+  "marketingWatermarkBottomLeft": "Bottom left",
+  "marketingWatermarkDiagonal": "Diagonal",
+  "marketingWatermarkOpacity": "Opacity",
+  "marketingStagedDisclosure": "A \"Virtually staged\" label is added automatically for CEA compliance.",
+  "marketingExportSaved": "Watermarked photo saved",
+  "marketingDeleteTitle": "Delete marketing photo?",
+  "marketingDeleteBody": "This removes the photo from the property's marketing gallery. Condition reports are unaffected.",
+  "marketingStyleModernCondo": "Modern condo",
+  "marketingStyleJapandi": "Japandi",
+  "marketingStyleLuxuryGcb": "Luxury landed",
+  "marketingStyleMinimalist": "Minimalist",
+  "marketingStyleDeclutterOnly": "Declutter only",
+  "markMeasure": "Measure",
+  "markQuickSize": "Quick size",
+  "markCaliperCard": "Card · 8.56 cm",
+  "markCaliperCoin": "SG $1 coin · 2.47 cm",
+  "markCaliperResetRef": "Reset ref",
+  "markCaliperHintCard": "Step 1: Drag across the credit or CEA card (8.56 cm)",
+  "markCaliperHintCoin": "Step 1: Drag across the SG $1 coin (2.47 cm)",
+  "markCaliperHintMeasure": "Step 2: Drag across the scratch or mark to measure",
+  "markCaliperQuickSizeHint": "Size {size} ready. Draw on the photo to mark it.",
+  "@markCaliperQuickSizeHint": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  }
 }

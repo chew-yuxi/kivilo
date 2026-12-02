@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import '../models/cdd.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
+import '../services/lidar_scanner.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/page_context_title.dart';
+import '../widgets/floor_plan_map.dart';
 import 'cdd_screen.dart';
 import 'inspection_screen.dart';
+import 'marketing_photos_screen.dart';
 import 'property_history_screen.dart';
 import 'property_settings_screen.dart';
 import 'property_timeline_screen.dart';
@@ -62,9 +65,15 @@ class PropertyStagePill extends StatelessWidget {
 /// Everything at one address: every term's reports, newest first, and the way to its
 /// repairs, timeline, history and settings. The server decides what this viewer may see.
 class PropertyScreen extends StatefulWidget {
-  const PropertyScreen({super.key, required this.propertyId, this.api});
+  const PropertyScreen({
+    super.key,
+    required this.propertyId,
+    this.api,
+    this.lidarScanner,
+  });
   final String propertyId;
   final Api? api;
+  final LidarScanner? lidarScanner;
 
   @override
   State<PropertyScreen> createState() => _PropertyScreenState();
@@ -182,6 +191,21 @@ class _PropertyScreenState extends State<PropertyScreen> {
                     card,
                   ],
                 ],
+                if (property.state != 'TRASHED' &&
+                    (property.floorPlans.isNotEmpty ||
+                        property.canEditFloorPlans)) ...[
+                  const SizedBox(height: kiviloSectionGap),
+                  KiviloSectionHeading(title: t.floorPlansTitle),
+                  const SizedBox(height: kiviloHeadingGap),
+                  FloorPlanMapWidget(
+                    propertyId: property.id,
+                    floorPlans: property.floorPlans,
+                    canEdit: property.canEditFloorPlans,
+                    api: _api,
+                    lidarScanner: widget.lidarScanner,
+                    onFloorPlansChanged: (_) => _refresh(),
+                  ),
+                ],
                 if (current.tenancy case final tenancy?) ...[
                   const SizedBox(height: kiviloSectionGap),
                   TenancyScreen(tenancy: tenancy, api: _api, embedded: true),
@@ -193,6 +217,22 @@ class _PropertyScreenState extends State<PropertyScreen> {
                   clipBehavior: Clip.antiAlias,
                   child: Column(
                     children: [
+                      if (property.canOpenMarketing) ...[
+                        ListTile(
+                          leading: const Icon(Icons.photo_camera_outlined),
+                          title: Text(t.marketingPhotos),
+                          subtitle: Text(t.marketingPhotosSubtitle),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _open(
+                            MarketingPhotosScreen(
+                              propertyId: property.id,
+                              propertyAddress: property.address,
+                              api: _api,
+                            ),
+                          ),
+                        ),
+                        const Divider(height: 1),
+                      ],
                       if (property.canOpenTimeline) ...[
                         ListTile(
                           leading: const Icon(Icons.schedule_rounded),
@@ -486,7 +526,11 @@ class _PropertyScreenState extends State<PropertyScreen> {
           ),
           leading: const Icon(Icons.description_outlined),
           title: Text(t.documents),
-          subtitle: Text(t.tenancyAgreementAndSupportingFiles),
+          subtitle: Text(
+            term.priorConditionReportCount > 0
+                ? '${t.tenancyAgreementAndSupportingFiles} · ${t.priorConditionReportAttachedCount(term.priorConditionReportCount)}'
+                : t.tenancyAgreementAndSupportingFiles,
+          ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => _open(
             SupportingDocumentsScreen(tenancyId: term.tenancyId, api: _api),

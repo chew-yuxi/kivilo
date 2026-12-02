@@ -5451,4 +5451,476 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get checkOutUpdateDetail =>
       'เพิ่มบันทึกหรือรูปภาพในรายงานได้ โดยแต่ละบันทึกจะแสดงผู้เพิ่มและเวลา ไม่จำเป็นต้องลงนาม';
+
+  @override
+  String get propertyTypeGcb => 'บ้านเดี่ยวระดับพรีเมียม (GCB)';
+
+  @override
+  String get propertyTypeGcbDetail => 'บ้านเดี่ยวขนาดใหญ่พร้อมพื้นที่รอบบ้าน';
+
+  @override
+  String get guessedFromAddress => 'คาดเดาจากที่อยู่ · แตะเพื่อเปลี่ยน';
+
+  @override
+  String guessedFromAddressReason(String reason) {
+    return 'คาดเดาจากที่อยู่ ($reason) · แตะเพื่อเปลี่ยน';
+  }
+
+  @override
+  String get landedHouse => 'บ้านแนวราบ';
+
+  @override
+  String get gcbShort => 'GCB';
+
+  @override
+  String get walkthroughLevels => 'ชั้น';
+
+  @override
+  String get walkthroughLevelsHint => 'เลือกชั้นที่ต้องการตรวจ';
+
+  @override
+  String get walkthroughSpaces => 'พื้นที่';
+
+  @override
+  String get walkthroughHdbPrefilled => 'เติมจำนวนห้องจากข้อมูลอาคาร HDB แล้ว';
+
+  @override
+  String get walkthroughGuide => 'ขั้นตอนตรวจห้อง';
+
+  @override
+  String walkthroughStepOf(int step) {
+    return 'ขั้นตอนที่ $step จาก 4';
+  }
+
+  @override
+  String get walkthroughHide => 'ซ่อนคำแนะนำ';
+
+  @override
+  String get walkthroughShow => 'แสดงคำแนะนำการตรวจ';
+
+  @override
+  String get walkthroughStep1Title => 'ยืนยันชื่อห้อง';
+
+  @override
+  String get walkthroughStep1Body =>
+      'ตรวจสอบให้ชื่อตรงกับห้องนี้ก่อนเริ่มถ่ายรูป';
+
+  @override
+  String get walkthroughConfirmRoom => 'ยืนยันชื่อห้อง';
+
+  @override
+  String get walkthroughStep2Title => 'ถ่ายภาพมุมกว้าง 2 ถึง 4 รูป';
+
+  @override
+  String get walkthroughStep2Body =>
+      'ถ่ายภาพรวมห้องจากมุมต่างๆ ก่อนเพื่อให้เห็นบริบททั้งหมด';
+
+  @override
+  String walkthroughWideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ถ่ายภาพมุมกว้างแล้ว $count รูป',
+      one: 'ถ่ายภาพมุมกว้างแล้ว 1 รูป',
+      zero: 'ยังไม่มีภาพมุมกว้าง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkthroughTakeWideShots => 'ถ่ายภาพมุมกว้าง';
+
+  @override
+  String get walkthroughSkipToItems => 'ข้ามไปที่รายการ';
+
+  @override
+  String get walkthroughStep3Title => 'ตรวจรายการตามลำดับ';
+
+  @override
+  String get walkthroughStep3Body =>
+      'ไล่ตรวจพื้นผิว อุปกรณ์ติดตั้ง เครื่องใช้ไฟฟ้า และเฟอร์นิเจอร์ทีละรายการ';
+
+  @override
+  String walkthroughItemsProgress(int checked, int total) {
+    return 'ตรวจแล้ว $checked จาก $total รายการ';
+  }
+
+  @override
+  String get walkthroughChecked => 'ตรวจแล้ว';
+
+  @override
+  String get walkthroughCloseUp => 'ถ่ายใกล้และรายละเอียด';
+
+  @override
+  String get walkthroughNextItem => 'รายการถัดไป';
+
+  @override
+  String get walkthroughStep4Title => 'ตรวจทานและไปห้องถัดไป';
+
+  @override
+  String get walkthroughStep4Body =>
+      'ตรวจทานรายการเทียบกับรูปภาพ แล้วไปห้องถัดไปได้เลย';
+
+  @override
+  String walkthroughReviewAndNext(String room) {
+    return 'ตรวจทานแล้วเปิด $room';
+  }
+
+  @override
+  String walkthroughNextRoom(String room) {
+    return 'ถัดไป: $room';
+  }
+
+  @override
+  String get walkthroughAllRoomsDone => 'นี่คือห้องสุดท้ายที่ต้องตรวจทาน';
+
+  @override
+  String get walkthroughMatchCheckInAngle => 'ถ่ายให้ตรงมุมตอนย้ายเข้า';
+
+  @override
+  String get walkthroughMatchCheckInBody =>
+      'ยืนในมุมเดียวกับรูปมุมกว้างตอนย้ายเข้าเพื่อให้เทียบความเปลี่ยนแปลงได้ง่าย';
+
+  @override
+  String get walkthroughSameAsCheckIn => 'เหมือนตอนย้ายเข้า';
+
+  @override
+  String get walkthroughRecordChange => 'บันทึกความเปลี่ยนแปลง + ถ่ายใกล้';
+
+  @override
+  String get floorPlanTab => 'ผังห้อง';
+
+  @override
+  String get roomListTab => 'รายการห้อง';
+
+  @override
+  String get floorPlansTitle => 'ผังห้อง';
+
+  @override
+  String get addFloorPlan => 'เพิ่มผังห้อง';
+
+  @override
+  String get uploadLayout => 'อัปโหลดผังห้อง';
+
+  @override
+  String get scanRoomWithLidar => 'สแกนห้องด้วย LiDAR';
+
+  @override
+  String get editPins => 'แก้ไขหมุดห้อง';
+
+  @override
+  String get savePins => 'บันทึกหมุดห้อง';
+
+  @override
+  String get pinChangesFlagged => 'พบการเปลี่ยนแปลง';
+
+  @override
+  String tapLayoutToPlacePin(String room) {
+    return 'แตะบนผังห้องเพื่อวางหมุดสำหรับ $room ลากหมุดเพื่อปรับตำแหน่งได้';
+  }
+
+  @override
+  String get selectRoomChipToPin =>
+      'เลือกห้องด้านล่าง แล้วแตะบนผังห้องเพื่อวางหมุด';
+
+  @override
+  String get noFloorPlanBody =>
+      'อัปโหลดไฟล์ PDF หรือรูปผังห้อง เพื่อแตะเปิดแต่ละห้องจากแผนผังได้ทั้งตอนรับเข้าและตรวจคืน';
+
+  @override
+  String get openFloorPlanPdf => 'เปิดไฟล์ PDF ผังห้อง';
+
+  @override
+  String get deleteFloorPlan => 'ลบผังห้อง';
+
+  @override
+  String get deleteFloorPlanConfirm =>
+      'ลบผังห้องนี้และหมุดห้องทั้งหมดออกจากที่พักใช่ไหม';
+
+  @override
+  String get levelNameLabel => 'ชื่อชั้น';
+
+  @override
+  String get floorPlanDefaultLabel => 'ผังห้อง';
+
+  @override
+  String get lidarScanLabel => 'สแกน LiDAR';
+
+  @override
+  String get priorConditionReportTitle => 'รายงานสภาพที่พักที่อัปโหลด';
+
+  @override
+  String get priorConditionReportBody =>
+      'แนบไฟล์ PDF หรือรูปรายงานตรวจรับเข้าเดิมจากภายนอก Kivilo เพื่อให้เปิดดูได้ตอนตรวจคืน';
+
+  @override
+  String get priorConditionReportCurrent => 'รายงานที่อัปโหลดล่าสุด';
+
+  @override
+  String get priorConditionReportPrevious => 'รายงานที่อัปโหลดก่อนหน้า';
+
+  @override
+  String get hidePreviousConditionReports => 'ซ่อนรายงานที่อัปโหลดก่อนหน้า';
+
+  @override
+  String get attachPriorConditionReport => 'แนบรายงานตรวจรับเข้าเดิม';
+
+  @override
+  String get openPriorConditionReport => 'เปิดรายงานสภาพที่พักที่อัปโหลด';
+
+  @override
+  String get uploadPdfOrImage => 'อัปโหลด PDF หรือรูปภาพ';
+
+  @override
+  String priorConditionReportAttachedCount(int count) {
+    return 'รายงานสภาพที่พักที่อัปโหลด $count ไฟล์';
+  }
+
+  @override
+  String get priorConditionReportMoveOutHint =>
+      'หากมีรายงานตรวจรับเข้าเดิมแบบกระดาษหรือ PDF นอก Kivilo คุณสามารถแนบไฟล์ได้ทันทีหลังสร้างหรือเปิดจากหน้ารายงาน';
+
+  @override
+  String get homeCheckOut => 'ตรวจย้ายออก';
+
+  @override
+  String homeResumeDraft(String property) {
+    return 'ทำแบบร่างต่อ: $property';
+  }
+
+  @override
+  String get homeSummaryReports => 'รายงานสภาพห้อง';
+
+  @override
+  String get homeSummaryRenewals => 'การต่อสัญญา';
+
+  @override
+  String get homeSummaryMaintenance => 'การซ่อมบำรุง';
+
+  @override
+  String get homeSummaryClientChecks => 'ตรวจข้อมูลลูกค้า';
+
+  @override
+  String homeSummaryInProgress(int count) {
+    return 'กำลังทำ $count รายการ';
+  }
+
+  @override
+  String homeSummaryWaitingToSign(int count) {
+    return 'รอลงนาม $count รายการ';
+  }
+
+  @override
+  String get homeSummaryAllUpToDate => 'เรียบร้อยทั้งหมด';
+
+  @override
+  String homeSummaryComingUp(int count) {
+    return 'ใกล้ครบกำหนด $count รายการ';
+  }
+
+  @override
+  String homeSummaryOverdue(int count) {
+    return 'เกินกำหนด $count รายการ';
+  }
+
+  @override
+  String get homeSummaryNoneDue => 'ไม่มีรายการใกล้ครบกำหนด';
+
+  @override
+  String get homeSummaryOpenRepairOne => 'งานซ่อมค้าง 1 รายการ';
+
+  @override
+  String homeSummaryOpenRepairsMany(int count) {
+    return 'งานซ่อมค้าง $count รายการ';
+  }
+
+  @override
+  String get homeSummaryNoOpenRepairs => 'ไม่มีงานซ่อมค้าง';
+
+  @override
+  String get homeSummaryNeedsActionOne => 'ต้องจัดการ 1 รายการ';
+
+  @override
+  String homeSummaryNeedAction(int count) {
+    return 'ต้องจัดการ $count รายการ';
+  }
+
+  @override
+  String get homeSummaryStartCheck => 'เริ่มตรวจข้อมูล';
+
+  @override
+  String get homeSummaryViewProperties => 'ดูทรัพย์สินทั้งหมด';
+
+  @override
+  String get filterOpenRepairs => 'งานซ่อมค้าง';
+
+  @override
+  String get asIsSwitchTitle =>
+      'ส่งมอบตามสภาพเดิม (คัดลอกรูปและรายการจากการตรวจย้ายออกล่าสุด)';
+
+  @override
+  String asIsSwitchSubtitle(String date, int count) {
+    return 'คัดลอกผลการตรวจย้ายออกเมื่อ $date ($count รูป) เป็นแบบร่างเริ่มต้น ทั้งสองฝ่ายจะเห็นหมายเหตุส่งมอบตามสภาพเดิมในรายงาน';
+  }
+
+  @override
+  String asIsSwitchSubtitleNoPhotos(String date) {
+    return 'คัดลอกรายการจากการตรวจย้ายออกเมื่อ $date เป็นแบบร่างเริ่มต้น ทั้งสองฝ่ายจะเห็นหมายเหตุส่งมอบตามสภาพเดิมในรายงาน';
+  }
+
+  @override
+  String get asIsRoomsHint =>
+      'ระบบจะคัดลอกห้อง รายการ และรูปภาพจากการตรวจย้ายออกล่าสุด คุณตรวจสอบและแก้ไขได้ก่อนส่ง';
+
+  @override
+  String get asIsBannerTitle => 'ส่งมอบตามสภาพเดิม';
+
+  @override
+  String get asIsBannerBody =>
+      'การตรวจย้ายเข้านี้ใช้รูปภาพและรายการจากการตรวจย้ายออกที่เสร็จสมบูรณ์ของสัญญาก่อนหน้า โดยส่งมอบทรัพย์สินตามสภาพปัจจุบันที่บันทึกไว้ในรายงานนี้';
+
+  @override
+  String get marketingPhotos => 'รูปภาพทำการตลาด';
+
+  @override
+  String get marketingPhotosSubtitle =>
+      'รูปประกาศเช่าหรือขาย ปรับแสง และจัดห้องเสมือนจริง';
+
+  @override
+  String get marketingPhotosSeparateNotice =>
+      'รูปภาพทำการตลาดเก็บแยกจากรายงานสภาพที่พักและ PDF ที่ลงนามแล้ว';
+
+  @override
+  String get marketingRoomLabel => 'ห้อง';
+
+  @override
+  String get marketingCustomRoom => 'ชื่อห้องกำหนดเอง';
+
+  @override
+  String get marketingCustomRoomHint => 'เช่น ห้องทำงาน หรือ ห้องนอนใหญ่';
+
+  @override
+  String get marketingTakePhotos => 'ถ่ายรูป';
+
+  @override
+  String get marketingChoosePhotos => 'เลือกรูป';
+
+  @override
+  String get marketingUploading => 'กำลังอัปโหลดรูป…';
+
+  @override
+  String get marketingNoPhotosTitle => 'ยังไม่มีรูปภาพทำการตลาด';
+
+  @override
+  String get marketingNoPhotosBody =>
+      'ถ่ายหรือเลือกรูปประกาศแยกตามห้อง รูปต้นฉบับจะยังอยู่ครบเมื่อปรับแสงหรือจัดห้องเสมือนจริง';
+
+  @override
+  String get marketingOriginal => 'ต้นฉบับ';
+
+  @override
+  String get marketingEnhanced => 'ปรับแสงแล้ว';
+
+  @override
+  String get marketingStaged => 'จัดห้องเสมือนจริง';
+
+  @override
+  String get marketingEnhanceFree => 'ปรับแสงให้สว่าง (ฟรี)';
+
+  @override
+  String get marketingEnhancing => 'กำลังปรับแสง…';
+
+  @override
+  String get marketingStageRoom => 'เคลียร์ของและจัดห้อง';
+
+  @override
+  String get marketingStaging => 'กำลังจัดห้องเสมือนจริง…';
+
+  @override
+  String get marketingStagingStyle => 'สไตล์การจัดห้อง';
+
+  @override
+  String get marketingCompare => 'เปรียบเทียบก่อนและหลัง';
+
+  @override
+  String get marketingExport => 'ส่งออกพร้อมลายน้ำ';
+
+  @override
+  String get marketingExportTitle => 'ส่งออกรูปพร้อมลายน้ำ';
+
+  @override
+  String get marketingWatermarkPlacement => 'ตำแหน่งลายน้ำ';
+
+  @override
+  String get marketingWatermarkBottomRight => 'มุมขวาล่าง';
+
+  @override
+  String get marketingWatermarkBottomLeft => 'มุมซ้ายล่าง';
+
+  @override
+  String get marketingWatermarkDiagonal => 'แนวทแยง';
+
+  @override
+  String get marketingWatermarkOpacity => 'ความทึบ';
+
+  @override
+  String get marketingStagedDisclosure =>
+      'เพิ่มป้าย \"Virtually staged\" ให้อัตโนมัติเพื่อให้สอดคล้องกับเกณฑ์ CEA';
+
+  @override
+  String get marketingExportSaved => 'บันทึกรูปพร้อมลายน้ำแล้ว';
+
+  @override
+  String get marketingDeleteTitle => 'ลบรูปภาพทำการตลาดนี้ใช่ไหม';
+
+  @override
+  String get marketingDeleteBody =>
+      'การลบนี้จะนำรูปออกจากแกลเลอรีทำการตลาดของที่พักเท่านั้น ไม่กระทบรายงานสภาพที่พัก';
+
+  @override
+  String get marketingStyleModernCondo => 'คอนโดสมัยใหม่';
+
+  @override
+  String get marketingStyleJapandi => 'แจแปนดิ';
+
+  @override
+  String get marketingStyleLuxuryGcb => 'บ้านหรู';
+
+  @override
+  String get marketingStyleMinimalist => 'มินิมอล';
+
+  @override
+  String get marketingStyleDeclutterOnly => 'เคลียร์ของอย่างเดียว';
+
+  @override
+  String get markMeasure => 'วัดขนาด';
+
+  @override
+  String get markQuickSize => 'ขนาดด่วน';
+
+  @override
+  String get markCaliperCard => 'บัตร · 8.56 cm';
+
+  @override
+  String get markCaliperCoin => 'เหรียญ SG \$1 · 2.47 cm';
+
+  @override
+  String get markCaliperResetRef => 'รีเซ็ตอ้างอิง';
+
+  @override
+  String get markCaliperHintCard =>
+      'ขั้นที่ 1: ลากเส้นพาดบัตรเครดิตหรือบัตร CEA (8.56 cm)';
+
+  @override
+  String get markCaliperHintCoin =>
+      'ขั้นที่ 1: ลากเส้นพาดเหรียญ SG \$1 (2.47 cm)';
+
+  @override
+  String get markCaliperHintMeasure =>
+      'ขั้นที่ 2: ลากเส้นพาดรอยขีดข่วนหรือจุดเสียหายเพื่อวัดขนาด';
+
+  @override
+  String markCaliperQuickSizeHint(String size) {
+    return 'เลือกขนาด $size แล้ว วาดบนรูปเพื่อทำเครื่องหมายได้เลย';
+  }
 }
