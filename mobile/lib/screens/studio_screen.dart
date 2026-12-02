@@ -10,6 +10,7 @@ import '../ui/kivilo_theme.dart';
 import '../ui/workspace_picker.dart';
 import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
+import 'move_out_screen.dart';
 import 'new_inspection_screen.dart';
 import 'new_property_screen.dart';
 import 'property_screen.dart';
@@ -114,6 +115,31 @@ class _StudioScreenState extends State<StudioScreen> {
               initialProperty: result.toStartableProperty(),
               initialAgency: agency,
               country: result.country,
+            ),
+          ),
+        );
+        if (!mounted || id == null) {
+          if (mounted) await _refresh();
+          return;
+        }
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => InspectionScreen(id: id, api: _api),
+          ),
+        );
+      case NewPropertyGoal.checkOut:
+        final selectedAgency = result.agencyId == null
+            ? null
+            : _workspace.index.agencies
+                  .where((a) => a.id == result.agencyId)
+                  .firstOrNull;
+        final id = await Navigator.of(context).push<String>(
+          MaterialPageRoute(
+            builder: (_) => MoveOutScreen(
+              api: _api,
+              agency: selectedAgency,
+              country: result.country,
+              initialAddress: result.address,
             ),
           ),
         );

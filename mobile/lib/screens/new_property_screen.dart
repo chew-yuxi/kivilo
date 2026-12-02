@@ -11,7 +11,7 @@ import '../ui/kivilo_theme.dart';
 
 enum _PropertyStep { team, address, details, goal }
 
-enum NewPropertyGoal { marketing, checkIn, propertyOnly }
+enum NewPropertyGoal { marketing, checkIn, checkOut, propertyOnly }
 
 class NewPropertyResult {
   const NewPropertyResult({
@@ -244,6 +244,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   String get _submitLabel => switch (_goal) {
     NewPropertyGoal.marketing => 'Create & open Marketing',
     NewPropertyGoal.checkIn => 'Create & start check-in',
+    NewPropertyGoal.checkOut => 'Create & start check-out',
     NewPropertyGoal.propertyOnly => 'Create property',
   };
 
@@ -509,6 +510,17 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                     onTap: _saving
                         ? null
                         : () => setState(() => _goal = NewPropertyGoal.checkIn),
+                  ),
+                  const SizedBox(height: 8),
+                  _GoalCard(
+                    icon: Icons.compare_arrows_outlined,
+                    title: 'Check-out report',
+                    subtitle: 'Walk through the unit and record end-of-lease issues.',
+                    selected: _goal == NewPropertyGoal.checkOut,
+                    onTap: _saving
+                        ? null
+                        : () =>
+                              setState(() => _goal = NewPropertyGoal.checkOut),
                   ),
                   const SizedBox(height: 8),
                   _GoalCard(
