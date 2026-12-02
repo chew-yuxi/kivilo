@@ -26,7 +26,6 @@ import 'new_inspection_screen.dart';
 import 'new_property_screen.dart';
 import 'notifications_screen.dart';
 import 'party_homes_screen.dart';
-import 'patch_ready_notice.dart';
 import 'properties_screen.dart';
 import 'property_card.dart';
 import 'property_screen.dart';
@@ -805,7 +804,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: text.bodyMedium,
                     ),
                   ],
-                  if (work && _activeTabIndex == 0) const HomePatchNotice(),
                   if (_workspace.showPicker) ...[
                     const SizedBox(height: 16),
                     WorkspacePicker(

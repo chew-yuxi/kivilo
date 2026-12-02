@@ -9,10 +9,16 @@ class Updater implements ShorebirdUpdater {
   bool fails = false;
   bool stages = true;
   int downloads = 0;
+
   @override
   bool get isAvailable => true;
+
   @override
-  Future<UpdateStatus> checkForUpdate({UpdateTrack? track}) async => status;
+  Future<UpdateStatus> checkForUpdate({UpdateTrack? track}) async {
+    if (fails) throw StateError('No connection');
+    return status;
+  }
+
   @override
   Future<void> update({UpdateTrack? track}) async {
     downloads++;
@@ -22,6 +28,7 @@ class Updater implements ShorebirdUpdater {
 
   @override
   Future<Patch?> readCurrentPatch() async => null;
+
   @override
   Future<Patch?> readNextPatch() async =>
       status == UpdateStatus.restartRequired ? Patch(number: 2) : null;
@@ -29,6 +36,7 @@ class Updater implements ShorebirdUpdater {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
   group('Android close and notify', () {
     const channel = MethodChannel('dexterous.com/flutter/local_notifications');
     final messenger =
@@ -36,11 +44,11 @@ void main() {
     late Updater updater;
     late DevicePatchUpdate device;
     late List<String> calls;
-    bool enabled = true, posted = true, home = true, closed = false;
+    bool enabled = true, posted = true, foreground = true, closed = false;
     VoidCallback? afterPost;
 
     setUp(() {
-      enabled = posted = home = true;
+      enabled = posted = foreground = true;
       closed = false;
       afterPost = null;
       calls = [];
@@ -70,14 +78,16 @@ void main() {
         }
       });
     });
+
     tearDown(() {
       debugDefaultTargetPlatformOverride = null;
       messenger.setMockMethodCallHandler(channel, null);
     });
+
     test(
       'a staged update closes only after Android confirms the notification',
       () async {
-        expect(await device.closeWithNotification(() => home), isTrue);
+        expect(await device.closeWithNotification(() => foreground), isTrue);
         expect(calls, [
           'areNotificationsEnabled',
           'show',
@@ -86,71 +96,66 @@ void main() {
         expect(closed, isTrue);
       },
     );
+
     test(
       'denied notifications or no staged patch keep the app running',
       () async {
         enabled = false;
-        expect(await device.closeWithNotification(() => home), isFalse);
+        expect(await device.closeWithNotification(() => foreground), isFalse);
         enabled = true;
         updater.status = UpdateStatus.upToDate;
-        expect(await device.closeWithNotification(() => home), isFalse);
+        expect(await device.closeWithNotification(() => foreground), isFalse);
         expect(calls, isNot(contains('show')));
         expect(closed, isFalse);
       },
     );
+
     test(
-      'an undelivered notification or leaving Home cancels the restart',
+      'an undelivered notification or backgrounding cancels the restart',
       () async {
         posted = false;
-        expect(await device.closeWithNotification(() => home), isFalse);
+        expect(await device.closeWithNotification(() => foreground), isFalse);
         expect(calls.last, 'cancel');
         posted = true;
-        afterPost = () => home = false;
-        expect(await device.closeWithNotification(() => home), isFalse);
+        afterPost = () => foreground = false;
+        expect(await device.closeWithNotification(() => foreground), isFalse);
         expect(calls.last, 'cancel');
         expect(closed, isFalse);
       },
     );
+
     test('iPhone never posts a reopen notification or exits', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      expect(await device.closeWithNotification(() => home), isFalse);
+      expect(await device.closeWithNotification(() => foreground), isFalse);
       expect(calls, isEmpty);
       expect(closed, isFalse);
     });
   });
-  test(
-    'downloads in the background and confirms readiness with Shorebird',
-    () async {
-      final updater = Updater();
-      expect(await DevicePatchUpdate(updater: updater).prepare(), isTrue);
-      expect(updater.downloads, 1);
-    },
-  );
 
-  test('a download that is not staged does not announce readiness', () async {
-    final updater = Updater()..stages = false;
-    expect(await DevicePatchUpdate(updater: updater).prepare(), isFalse);
+  test('check maps Shorebird statuses cleanly and fails open offline', () async {
+    final updater = Updater()..status = UpdateStatus.outdated;
+    final device = DevicePatchUpdate(updater: updater);
+    expect(await device.check(), PatchAvailability.downloadRequired);
+
+    updater.status = UpdateStatus.restartRequired;
+    expect(await device.check(), PatchAvailability.restartRequired);
+
+    updater.status = UpdateStatus.upToDate;
+    expect(await device.check(), PatchAvailability.none);
+
+    updater.fails = true;
+    expect(await device.check(), PatchAvailability.none);
   });
 
-  test('keeps a failed download retryable', () async {
-    final updater = Updater()..fails = true;
-    final service = DevicePatchUpdate(updater: updater);
-    await expectLater(service.prepare(), throwsStateError);
-    updater.fails = false;
-    expect(await service.prepare(), isTrue);
-  });
+  test('install downloads outdated patch and verifies restartRequired', () async {
+    final updater = Updater();
+    await DevicePatchUpdate(updater: updater).install();
+    expect(updater.downloads, 1);
 
-  test('an already staged patch does not download again', () async {
-    final updater = Updater()..status = UpdateStatus.restartRequired;
-    expect(await DevicePatchUpdate(updater: updater).prepare(), isTrue);
-    expect(updater.downloads, 0);
-  });
-
-  test('a current or unavailable release stays quiet', () async {
-    for (final status in [UpdateStatus.upToDate, UpdateStatus.unavailable]) {
-      final updater = Updater()..status = status;
-      expect(await DevicePatchUpdate(updater: updater).prepare(), isFalse);
-      expect(updater.downloads, 0);
-    }
+    final broken = Updater()..stages = false;
+    await expectLater(
+      DevicePatchUpdate(updater: broken).install(),
+      throwsStateError,
+    );
   });
 }

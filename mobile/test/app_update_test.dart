@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kivilo/screens/update_gate.dart';
-import 'package:kivilo/screens/patch_ready_notice.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/app_update.dart';
 import 'package:kivilo/services/patch_update.dart';
@@ -28,26 +27,35 @@ class _FakeApi extends Api {
   Future<Map<String, dynamic>> appConfig() => _respond();
 }
 
-const _ready =
-    'Update ready. Close Kivilo, then tap the notification to reopen it.';
-
 class _FakePatchUpdate implements PatchUpdate {
   _FakePatchUpdate([this.respond]);
-  final Future<bool> Function()? respond;
+
+  final Future<PatchAvailability> Function()? respond;
   int checks = 0;
+  int installs = 0;
+  Future<void> Function()? onInstall;
   Future<bool> Function(bool Function())? onClose;
+
   @override
-  Future<bool> closeWithNotification(bool Function() stillOnHome) async =>
-      await onClose?.call(stillOnHome) ?? false;
-  @override
-  Future<bool> prepare() async {
+  Future<PatchAvailability> check() async {
     checks++;
-    return await respond?.call() ?? false;
+    return await respond?.call() ?? PatchAvailability.none;
   }
+
+  @override
+  Future<void> install() async {
+    installs++;
+    if (onInstall != null) await onInstall!();
+  }
+
+  @override
+  Future<bool> closeWithNotification(bool Function() stillForeground) async =>
+      await onClose?.call(stillForeground) ?? false;
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
   test(
     'Google Play eligibility includes beta offers with the same version name',
     () async {
@@ -93,6 +101,7 @@ void main() {
       isFalse,
     );
   });
+
   group('updateUrlFor', () {
     test('sends a build below its platform floor to its own store', () {
       expect(
@@ -235,35 +244,19 @@ void main() {
       expect(find.text('count 0'), findsOneWidget);
     });
 
-    testWidgets('a downloadable patch does not hide a pending store offer', (
-      tester,
-    ) async {
-      final store = Completer<String?>();
-      await tester.pumpWidget(
-        app(
-          () async => null,
-          store: () => store.future,
-          patchUpdate: _FakePatchUpdate(() async => true),
-        ),
-      );
-      await tester.pump();
-      store.complete(_play);
-      await tester.pumpAndSettle();
-      expect(find.text('Open Google Play'), findsOneWidget);
-      await tester.tap(find.text('Not now'));
-      await tester.pumpAndSettle();
-      expect(find.text('count 0'), findsOneWidget);
-    });
-
     testWidgets(
-      'a required update still wins when a store update is optional',
+      'a required store release wins over both optional store and patch gates',
       (tester) async {
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.downloadRequired,
+        );
         await tester.pumpWidget(
-          app(() async => _play, store: () async => _play),
+          app(() async => _play, store: () async => _play, patchUpdate: patch),
         );
         await tester.pumpAndSettle();
         expect(find.text('Open Google Play'), findsOneWidget);
         expect(find.text('Not now'), findsNothing);
+        expect(find.text('Update'), findsNothing);
       },
     );
 
@@ -285,151 +278,177 @@ void main() {
     });
 
     testWidgets(
-      'keeps Home usable during download and shows a dismissible ready notice',
-      (tester) async {
-        final downloaded = Completer<bool>();
-        final patch = _FakePatchUpdate(() => downloaded.future);
-        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('count 0'));
-        await tester.pump();
-        expect(find.text(_ready), findsNothing);
-        expect(find.text('Update Kivilo'), findsNothing);
-        expect(patch.checks, 1);
-        downloaded.complete(true);
-        await tester.pumpAndSettle();
-        expect(find.text(_ready), findsOneWidget);
-        expect(find.text('count 1'), findsOneWidget);
-        await tester.tap(find.byTooltip('Close'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Open inspection'));
-        await tester.pumpAndSettle();
-        await tester.pageBack();
-        await tester.pumpAndSettle();
-        expect(find.text(_ready), findsNothing);
-        expect(find.text('count 1'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'offers a manual restart when Android cannot post the notification',
+      'hard-blocks for an available Android patch, downloads and auto-closes to notify',
       (tester) async {
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
         );
-        final patch = _FakePatchUpdate(() async => true);
+
+        var closed = false;
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.downloadRequired,
+        )..onClose = (stillForeground) async {
+            if (!stillForeground()) return false;
+            closed = true;
+            return true;
+          };
+
         await tester.pumpWidget(app(() async => null, patchUpdate: patch));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Close and update'));
+
+        expect(find.text('Update Kivilo'), findsOneWidget);
+        expect(find.text('Update'), findsOneWidget);
+        expect(find.text('Not now'), findsNothing);
+        expect(find.text('count 0'), findsNothing);
+        expect(find.text('count 0', skipOffstage: false), findsOneWidget);
+
+        await tester.tap(find.text('Update'));
         await tester.pumpAndSettle();
+
+        expect(patch.installs, 1);
+        expect(closed, isTrue);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'falls back cleanly to manual restart when Android notifications are off',
+      (tester) async {
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.downloadRequired,
+        )..onClose = (_) async => false;
+
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Update'));
+        await tester.pumpAndSettle();
+
+        expect(patch.installs, 1);
+        expect(find.text('Update ready'), findsOneWidget);
         expect(find.textContaining('swipe Kivilo away'), findsOneWidget);
         expect(find.text('Close and update'), findsNothing);
-        expect(find.text('count 0'), findsOneWidget);
+        expect(find.text('Not now'), findsNothing);
       },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
     );
 
     testWidgets(
-      'opening an inspection while posting prevents the app from closing',
+      'staged patch on Android offers Close and update button directly',
       (tester) async {
+        var closed = false;
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.restartRequired,
+        )..onClose = (_) async {
+            closed = true;
+            return true;
+          };
+
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Update ready'), findsOneWidget);
+        expect(find.text('Close and update'), findsOneWidget);
+        expect(find.text('Not now'), findsNothing);
+
+        await tester.tap(find.text('Close and update'));
+        await tester.pumpAndSettle();
+        expect(closed, isTrue);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'iPhone shows Update then manual swipe-restart instructions after staging',
+      (tester) async {
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.downloadRequired,
+        );
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Update Kivilo'), findsOneWidget);
+        expect(find.text('Update'), findsOneWidget);
+        expect(find.text('Not now'), findsNothing);
+
+        await tester.tap(find.text('Update'));
+        await tester.pumpAndSettle();
+
+        expect(patch.installs, 1);
+        expect(find.text('Update ready'), findsOneWidget);
+        expect(find.textContaining('swipe Kivilo away'), findsOneWidget);
+        expect(find.text('Close and update'), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'keeps error visible and Update retryable when patch download fails',
+      (tester) async {
+        var shouldFail = true;
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.downloadRequired,
+        )..onInstall = () async {
+            if (shouldFail) throw StateError('No network');
+          };
+
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Update'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Update'), findsOneWidget);
+        expect(find.text('Update ready'), findsNothing);
+
+        shouldFail = false;
+        var closed = false;
+        patch.onClose = (_) async {
+          closed = true;
+          return true;
+        };
+        await tester.tap(find.text('Update'));
+        await tester.pumpAndSettle();
+        expect(closed, isTrue);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'resume check stays quiet during an open inspection and gates once back on Home',
+      (tester) async {
+        var ready = PatchAvailability.none;
+        var atHome = true;
+        final patch = _FakePatchUpdate(() async => ready);
+
+        await tester.pumpWidget(
+          app(
+            () async => null,
+            patchUpdate: patch,
+            canOffer: () => atHome,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('count 0'), findsOneWidget);
+
+        ready = PatchAvailability.downloadRequired;
+        atHome = false;
+        await tester.pump(const Duration(minutes: 6));
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
         );
-        final gate = Completer<void>();
-        bool? closeAllowed;
-        final patch = _FakePatchUpdate(() async => true)
-          ..onClose = (stillOnHome) async {
-            await gate.future;
-            closeAllowed = stillOnHome();
-            return false;
-          };
-        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Close and update'));
-        await tester.pump();
-        await tester.tap(find.text('Open inspection'));
+        expect(find.text('Update Kivilo'), findsNothing);
+
+        atHome = true;
+        await tester.pump(const Duration(minutes: 6));
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
         await tester.pumpAndSettle();
-        gate.complete();
-        await tester.pumpAndSettle();
-        expect(closeAllowed, isFalse);
-        expect(find.text('Inspection'), findsOneWidget);
+        expect(find.text('Update Kivilo'), findsOneWidget);
       },
     );
-
-    testWidgets('iPhone explains how to reopen a staged patch', (tester) async {
-      final patch = _FakePatchUpdate(() async => true);
-      await tester.pumpWidget(app(() async => null, patchUpdate: patch));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('swipe Kivilo away'), findsOneWidget);
-      expect(find.text('Close and update'), findsNothing);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-    testWidgets('a patch finishing during an inspection waits for Home', (
-      tester,
-    ) async {
-      final downloaded = Completer<bool>();
-      await tester.pumpWidget(
-        app(
-          () async => null,
-          patchUpdate: _FakePatchUpdate(() => downloaded.future),
-        ),
-      );
-      await tester.tap(find.text('Open inspection'));
-      await tester.pumpAndSettle();
-      downloaded.complete(true);
-      await tester.pumpAndSettle();
-      expect(find.text(_ready, skipOffstage: false), findsNothing);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text(_ready), findsOneWidget);
-    });
-
-    testWidgets('an offline failure is silent and retries on resume', (
-      tester,
-    ) async {
-      var online = false;
-      final patch = _FakePatchUpdate(() async {
-        if (!online) throw StateError('offline');
-        return true;
-      });
-      await tester.pumpWidget(app(() async => null, patchUpdate: patch));
-      await tester.pumpAndSettle();
-      expect(find.text(_ready), findsNothing);
-      online = true;
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pumpAndSettle();
-      expect(find.text(_ready), findsOneWidget);
-      expect(patch.checks, 2);
-    });
-
-    testWidgets('a long inspection triggers a fresh check on return', (
-      tester,
-    ) async {
-      var ready = false;
-      final patch = _FakePatchUpdate(() async => ready);
-      await tester.pumpWidget(app(() async => null, patchUpdate: patch));
-      await tester.pumpAndSettle();
-      expect(find.text(_ready), findsNothing);
-      await tester.tap(find.text('Open inspection'));
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(minutes: 31));
-      ready = true;
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text(_ready), findsOneWidget);
-      expect(patch.checks, 2);
-    });
-
-    testWidgets('a required store release takes precedence over a patch', (
-      tester,
-    ) async {
-      final patch = _FakePatchUpdate(() async => true);
-      await tester.pumpWidget(app(() async => _play, patchUpdate: patch));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Open Google Play'), findsOneWidget);
-      expect(find.text('Update', findRichText: true), findsNothing);
-    });
   });
 }
 
@@ -447,19 +466,9 @@ class _CounterState extends State<_Counter> {
   Widget build(BuildContext context) => Scaffold(
     body: Column(
       children: [
-        const HomePatchNotice(),
         TextButton(
           onPressed: () => setState(() => _count++),
           child: Text('count $_count'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  Scaffold(appBar: AppBar(title: const Text('Inspection'))),
-            ),
-          ),
-          child: const Text('Open inspection'),
         ),
       ],
     ),

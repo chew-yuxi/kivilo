@@ -6,12 +6,15 @@ import 'package:shorebird_code_push/shorebird_code_push.dart';
 
 import '../l10n/l10n.dart';
 
-abstract interface class PatchUpdate {
-  /// Returns true only when the next launch will use different code.
-  Future<bool> prepare();
+enum PatchAvailability { none, downloadRequired, restartRequired }
 
-  /// The caller must still be on Home when the reopen notification is posted.
-  Future<bool> closeWithNotification(bool Function() stillOnHome);
+abstract interface class PatchUpdate {
+  Future<PatchAvailability> check();
+
+  Future<void> install();
+
+  /// The caller must still be in the foreground when posting the reopen notice.
+  Future<bool> closeWithNotification(bool Function() stillForeground);
 }
 
 class DevicePatchUpdate implements PatchUpdate {
@@ -23,19 +26,32 @@ class DevicePatchUpdate implements PatchUpdate {
   final VoidCallback _closeProcess;
 
   @override
-  Future<bool> prepare() async {
-    if (!_updater.isAvailable) return false;
-    final status = await _updater.checkForUpdate();
-    if (status != UpdateStatus.outdated) {
-      return status == UpdateStatus.restartRequired;
+  Future<PatchAvailability> check() async {
+    if (!_updater.isAvailable) return PatchAvailability.none;
+    try {
+      return _availability(await _updater.checkForUpdate());
+    } catch (error) {
+      // Offline work continues; return/resume retries the patch check safely.
+      debugPrint('Shorebird update check error: $error');
+      return PatchAvailability.none;
     }
-    await _updater.update();
-    return await _updater.checkForUpdate() == UpdateStatus.restartRequired;
   }
 
   @override
-  Future<bool> closeWithNotification(bool Function() stillOnHome) async {
-    if (defaultTargetPlatform != TargetPlatform.android || !stillOnHome()) {
+  Future<void> install() async {
+    final status = await _updater.checkForUpdate();
+    if (status == UpdateStatus.outdated) {
+      await _updater.update();
+    }
+    if (await _updater.checkForUpdate() != UpdateStatus.restartRequired) {
+      throw StateError('Shorebird did not stage the downloaded patch');
+    }
+  }
+
+  @override
+  Future<bool> closeWithNotification(bool Function() stillForeground) async {
+    if (defaultTargetPlatform != TargetPlatform.android ||
+        !stillForeground()) {
       return false;
     }
     const id = 41022;
@@ -47,7 +63,7 @@ class DevicePatchUpdate implements PatchUpdate {
       _updater.readNextPatch(),
     ).wait;
     if (current?.number == next?.number) return false;
-    if (!stillOnHome()) return false;
+    if (!stillForeground()) return false;
     await notifications.show(
       id: id,
       title: t.updateReady,
@@ -63,11 +79,17 @@ class DevicePatchUpdate implements PatchUpdate {
     // Android may have muted this particular channel. Only close once there
     // is a visible notification the agent can actually use to return.
     final active = await notifications.getActiveNotifications();
-    if (!active.any((notice) => notice.id == id) || !stillOnHome()) {
+    if (!active.any((notice) => notice.id == id) || !stillForeground()) {
       await notifications.cancel(id: id);
       return false;
     }
     _closeProcess();
     return true;
   }
+
+  static PatchAvailability _availability(UpdateStatus status) => switch (status) {
+    UpdateStatus.outdated => PatchAvailability.downloadRequired,
+    UpdateStatus.restartRequired => PatchAvailability.restartRequired,
+    UpdateStatus.upToDate || UpdateStatus.unavailable => PatchAvailability.none,
+  };
 }

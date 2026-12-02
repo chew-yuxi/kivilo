@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
+import '../services/api_failure.dart';
 import '../services/patch_update.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_theme.dart';
-import 'patch_ready_notice.dart';
 
-/// Store offers cover the app while its capture queue continues draining.
+/// Covers every route when the store requires a release or Shorebird has a patch.
+/// The app stays mounted offstage rather than being replaced, so the durable upload
+/// queue in the root continues draining behind the wall.
 class UpdateGate extends StatefulWidget {
   const UpdateGate({
     super.key,
@@ -32,21 +36,26 @@ class UpdateGate extends StatefulWidget {
 class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   String? _storeUrl;
   String? _optionalUrl;
+  PatchAvailability _patch = PatchAvailability.none;
   bool _checkingStore = false;
+  bool _checkingPatch = false;
   bool _deferred = false;
   bool _wasPaused = false;
+  Timer? _patchCooldown;
+  late final Future<void> _initialStoreCheck;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _checkStore();
+    _initialStoreCheck = _checkStore();
     _check();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _patchCooldown?.cancel();
     super.dispose();
   }
 
@@ -56,6 +65,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed && _wasPaused) {
       _wasPaused = false;
       _checkStore();
+      _recheckPatch();
     }
   }
 
@@ -69,6 +79,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
           _deferred ||
           _wasPaused ||
           _storeUrl != null ||
+          _patch != PatchAvailability.none ||
           widget.canOfferStoreUpdate?.call() == false) {
         return;
       }
@@ -81,26 +92,79 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   }
 
   Future<void> _check() async {
-    final url = await widget.check();
-    if (mounted) setState(() => _storeUrl = url);
+    final results = await Future.wait<Object?>([
+      widget.check(),
+      _safePatchCheck(),
+    ]);
+    final storeUrl = results[0] as String?;
+    final patch = results[1] as PatchAvailability;
+    if (storeUrl == null && patch == PatchAvailability.none) {
+      await _initialStoreCheck;
+    }
+    if (!mounted) return;
+    _startPatchCooldown();
+    setState(() {
+      _storeUrl = storeUrl;
+      _patch = patch;
+      if (patch != PatchAvailability.none) {
+        _optionalUrl = null;
+      }
+    });
+  }
+
+  Future<void> _recheckPatch() async {
+    if (_checkingPatch ||
+        _patchCooldown != null ||
+        _storeUrl != null ||
+        _patch != PatchAvailability.none ||
+        widget.canOfferStoreUpdate?.call() == false) {
+      return;
+    }
+    _checkingPatch = true;
+    try {
+      final patch = await _safePatchCheck();
+      if (!mounted ||
+          _wasPaused ||
+          _storeUrl != null ||
+          patch == PatchAvailability.none) {
+        return;
+      }
+      _startPatchCooldown();
+      setState(() {
+        _patch = patch;
+        _optionalUrl = null;
+      });
+    } finally {
+      _checkingPatch = false;
+    }
+  }
+
+  Future<PatchAvailability> _safePatchCheck() async {
+    try {
+      return await widget.patchUpdate.check();
+    } catch (error) {
+      debugPrint('Shorebird check failed: $error');
+      return PatchAvailability.none;
+    }
+  }
+
+  void _startPatchCooldown() {
+    _patchCooldown?.cancel();
+    _patchCooldown = Timer(const Duration(minutes: 5), () {
+      _patchCooldown = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final storeUrl = _storeUrl;
-    final optionalUrl = _optionalUrl;
-    final blocked = storeUrl != null || optionalUrl != null;
+    final patchGate = storeUrl == null && _patch != PatchAvailability.none;
+    final optionalUrl = storeUrl == null && !patchGate ? _optionalUrl : null;
+    final blocked = storeUrl != null || patchGate || optionalUrl != null;
     return Stack(
       fit: StackFit.expand,
       children: [
-        Offstage(
-          offstage: blocked,
-          child: PatchDownloads(
-            updater: widget.patchUpdate,
-            visible: !blocked,
-            child: widget.child,
-          ),
-        ),
+        Offstage(offstage: blocked, child: widget.child),
         if (storeUrl != null || optionalUrl != null)
           _UpdateRequired(
             storeUrl: storeUrl ?? optionalUrl!,
@@ -110,8 +174,148 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
                     _deferred = true;
                     _optionalUrl = null;
                   }),
-          ),
+          )
+        else if (patchGate)
+          _PatchUpdateGate(patchUpdate: widget.patchUpdate, initial: _patch),
       ],
+    );
+  }
+}
+
+class _PatchUpdateGate extends StatefulWidget {
+  const _PatchUpdateGate({required this.patchUpdate, required this.initial});
+
+  final PatchUpdate patchUpdate;
+  final PatchAvailability initial;
+
+  @override
+  State<_PatchUpdateGate> createState() => _PatchUpdateGateState();
+}
+
+class _PatchUpdateGateState extends State<_PatchUpdateGate> {
+  late PatchAvailability _state = widget.initial;
+  bool _busy = false;
+  bool _manual = false;
+  String? _error;
+
+  bool _canAutoClose() {
+    if (!mounted) return false;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return lifecycle == null || lifecycle == AppLifecycleState.resumed;
+  }
+
+  Future<void> _downloadAndRestart() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.patchUpdate.install();
+      if (!mounted) return;
+      final closed = await widget.patchUpdate.closeWithNotification(
+        _canAutoClose,
+      );
+      if (!mounted) return;
+      setState(() {
+        _state = PatchAvailability.restartRequired;
+        _manual = !closed;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = plainError(error));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _closeAndRestart() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final closed = await widget.patchUpdate.closeWithNotification(
+        _canAutoClose,
+      );
+      if (!mounted) return;
+      if (!closed) {
+        setState(() => _manual = true);
+      }
+    } catch (error) {
+      debugPrint('Reopen notification error: $error');
+      if (mounted) setState(() => _manual = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    final isRestart = _state == PatchAvailability.restartRequired;
+    final manualRestart = isRestart && (!android || _manual);
+
+    final title = isRestart ? t.updateReady : t.updateKivilo;
+    final body = manualRestart
+        ? t.patchManualRestart
+        : isRestart
+        ? t.updateRestartBody
+        : android
+        ? t.updateDownloadBody
+        : 'A Kivilo update is available. Tap Update to download the latest fixes.';
+    final buttonLabel = isRestart ? t.updateCloseAndUpdate : t.update;
+    final action = isRestart ? _closeAndRestart : _downloadAndRestart;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Center(child: KiviloMark(size: 68)),
+                  const SizedBox(height: 48),
+                  Text(title, style: Theme.of(context).textTheme.headlineLarge),
+                  const SizedBox(height: 8),
+                  Text(body, style: Theme.of(context).textTheme.bodyLarge),
+                  if (_error != null) ...[
+                    const SizedBox(height: 16),
+                    KiviloNotice(
+                      tone: KiviloTone.error,
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(color: KiviloColors.red),
+                      ),
+                    ),
+                  ],
+                  if (!manualRestart) ...[
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: _busy ? null : action,
+                      child: _busy
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(buttonLabel),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
