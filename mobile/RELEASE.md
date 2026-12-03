@@ -5,6 +5,21 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Dark default, look chooser, animated speed-dial & dashboard refresh · 3 December 2026
+
+Shipped mobile polish (`9e21c21`) across all three live builds with STABLE Shorebird OTA patches (`docs/ux/kivilo-dark-motion-20261203.png`).
+
+- **Dark Mode default & first-launch look chooser (`kivilo_theme.dart`, `appearance_onboarding_screen.dart`, `main.dart`):** Switched the default appearance to OLED Dark (`ThemeMode.dark`) with soft rose (`#F59BC0`) active top pill styling matching the `+` circle, moved `Dark` first in `SettingsScreen`, and added `AppearanceOnboardingScreen` ("Choose your look" / "You can switch anytime in Settings.") with live interactive Dark/Light mini-phone preview cards on initial launch before auth.
+- **Animated speed-dial & clean bottom search bar (`kivilo_speed_dial.dart`):** Replaced the static backdrop + search fog vignette with `KiviloFloatingSpeedDial`, removing the vignette band completely and adding spring-animated `+` to `x` rotation (`pi / 4`), frosted `BackdropFilter` fade, and staggered action rows (`340ms` forward / `210ms` reverse) with haptic feedback and Reduce Motion support.
+- **Scaled controls, `PageView` slide nav, dashboard tiles & `Support` footer (`home_screen.dart`, `property_card.dart`, `kivilo_components.dart`):** Replaced `IndexedStack` with horizontal swipeable `PageView` (`280ms easeOutCubic`), restored the 2x2 portfolio summary grid (`Needs action`, `Renewals`, `Signatures`, `Repairs`), scaled up pills, headers (`34pt`), rows (`56x56`), and hero CTAs (`56px`), added the Phantom-style `"Create your first property"` empty-portfolio card, and added the bottom `Support` section (`View guides`, `Chat with us`, `Privacy & terms`).
+- **Verification & OTA safety:** `flutter analyze` (0 issues), `729/729` Flutter unit/widget tests, pure-Python OpenType cmap diff verified `ADDED_IN_PATCH: []` on every binary (`120` vs `121` on build 31, `116` vs `119` on build 26), zero native iOS diffs (`git diff` empty before CocoaPods `FirebaseCoreInternal` recompile prompt), `0` em dashes, and all AOT snapshots verified `kivilo.nottoosweetlabs.com` + `ezisetpbwmentmdqvdjz.supabase.co`. Note: `1.0.1+31` (iOS) shared `50.9%` Dart code and `1.0.0+26` shared `39.4%`.
+
+| Distribution | Release | Live STABLE patch | Branch commit | AOT snapshot check |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | #35 (`872364`) | `release/kivilo-next-android31` (`6bc19a0`) | Verified (`libapp.so`) |
+| iPhone build 31 | 1.0.1+31 | #36 (`872400`) | `release/kivilo-next-ios31` (`381b985`) | Verified (`App`) |
+| Public App Store iPhone build 26 | 1.0.0+26 | #32 (`872433`) | `release/kivilo-next-ios26` (`983936b`) | Verified (`App`) |
+
 ## Open Door brand redesign, Light canvas & 2-pill Properties shell · 3 December 2026
 
 Vercel Production (`a3d9f9b`, `dpl_DDbpqjdn6JEtJYLoPVQ9uhRX97wG`, `sin1`) is live at `https://my.kivilo.app`, and `marketing/` is live on Cloudflare at `https://kivilo.app` (`0b83b9c8-ef1c-46d2-bec4-5bec9d4a971e`, with `https://kivilo.app` and `https://kivilo.app/app` verified HTTP/2 200). Production `GEMINI_API_KEY` still needs Google AI Studio prepayment credits topped up for live virtual staging, AI room detection, and AI listing copy.
