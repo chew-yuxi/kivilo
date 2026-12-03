@@ -189,13 +189,12 @@ export async function createInspection(input: {
   const wantsAsIs = Boolean(input.asIs || input.asIsFromInspectionId)
   if (visit) {
     z.uuid().parse(input.clientId)
-    if (input.propertyId) throw new Error('Select the tenancy for this check-out')
     if (wantsAsIs) throw new Error('As-is check-in cannot be combined with a move-out walkthrough')
   }
   if (wantsAsIs && !input.propertyId) {
     throw new Error('As-is check-in requires an existing property')
   }
-  const requestHash = visit && moveOutHash(visit, [input.agencyId, input.country, input.line1, input.unit,
+  const requestHash = visit && moveOutHash(visit, [input.agencyId, input.propertyId ?? null, input.country, input.line1, input.unit,
     input.postalCode, input.propertyType, input.landlordName, input.landlordEmail, input.tenantName, input.tenantEmail,
     input.startDate, input.endDate, input.monthlyRent, input.deposit])
   if (input.clientId) {
@@ -304,6 +303,7 @@ export async function createInspection(input: {
         },
       })
       if (!managed) throw new Error('Property not found')
+      if (visit && managed.tenancies.length > 0) throw new Error('Select the tenancy for this check-out')
       const currentAgencyId = managed.tenancies[0]?.agencyId ?? managed.agencyId ?? null
       if (currentAgencyId !== (input.agencyId ?? null)) {
         throw new Error('A new tenancy keeps the same team or stays Personal')

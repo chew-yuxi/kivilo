@@ -1,15 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-
-type AddressSuggestion = {
-  line1: string
-  postalCode: string
-  building?: string | null
-  suggestedPropertyType?: string | null
-  suggestedCategoryLabel?: string | null
-}
+import type { AddressMatch } from '@/lib/address-lookup'
 
 const PROPERTY_TYPES = [
   { value: 'PRIVATE_NON_LANDED', label: 'Condo / Apartment' },
@@ -29,8 +22,10 @@ export function NewPropertyForm({
   const [goal, setGoal] = useState<'marketing' | 'check_in' | 'property'>('marketing')
   const [country] = useState<'SG' | 'MY'>(defaultCountry)
   const [query, setQuery] = useState('')
-  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
+  const [suggestions, setSuggestions] = useState<AddressMatch[]>([])
   const [searching, setSearching] = useState(false)
+  const searchSeq = useRef(0)
+  const skipSearchRef = useRef(false)
   const [line1, setLine1] = useState('')
   const [unit, setUnit] = useState('')
   const [postalCode, setPostalCode] = useState('')
@@ -43,32 +38,50 @@ export function NewPropertyForm({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function handleSearch(value: string) {
-    setQuery(value)
-    if (country !== 'SG' || value.trim().length < 3) {
-      setSuggestions([])
+  useEffect(() => {
+    if (skipSearchRef.current) {
+      skipSearchRef.current = false
       return
     }
-    setSearching(true)
-    try {
-      const response = await fetch(`/api/v1/addresses?q=${encodeURIComponent(value.trim())}`)
-      if (response.ok) {
-        const data = (await response.json()) as { results?: AddressSuggestion[] }
-        setSuggestions(data.results ?? [])
+    const trimmed = query.trim()
+    if (country !== 'SG' || trimmed.length < 2) return
+    const seq = ++searchSeq.current
+    const timer = setTimeout(async () => {
+      setSearching(true)
+      try {
+        const response = await fetch(`/api/v1/addresses?q=${encodeURIComponent(trimmed)}`)
+        if (!response.ok) return
+        const data = (await response.json()) as AddressMatch[]
+        if (searchSeq.current === seq) setSuggestions(Array.isArray(data) ? data : [])
+      } catch {
+        // Leave manual entry unaffected if address lookup is unavailable.
+      } finally {
+        if (searchSeq.current === seq) setSearching(false)
       }
-    } finally {
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [query, country])
+
+  function handleSearchChange(value: string) {
+    setQuery(value)
+    if (country !== 'SG' || value.trim().length < 2) {
+      searchSeq.current++
+      setSuggestions([])
       setSearching(false)
     }
   }
 
-  function pickSuggestion(item: AddressSuggestion) {
+  function pickSuggestion(item: AddressMatch) {
+    searchSeq.current++
+    skipSearchRef.current = true
     setLine1(item.line1)
     setPostalCode(item.postalCode)
     if (item.suggestedPropertyType) {
       setPropertyType(item.suggestedPropertyType)
-      setSuggestedNote(item.suggestedCategoryLabel ?? null)
+      setSuggestedNote(item.suggestionReason ?? null)
     }
     setSuggestions([])
+    setSearching(false)
     setQuery(item.line1)
   }
 
@@ -100,7 +113,8 @@ export function NewPropertyForm({
       if (goal === 'marketing') {
         router.push(`/properties/${data.id}/marketing`)
       } else if (goal === 'check_in') {
-        router.push('/inspections/new')
+        const workspace = agencyId || 'personal'
+        router.push(`/inspections/new?propertyId=${encodeURIComponent(data.id)}&workspace=${encodeURIComponent(workspace)}`)
       } else {
         router.push(`/properties/${data.id}`)
       }
@@ -125,7 +139,7 @@ export function NewPropertyForm({
         <p className="block text-sm font-medium text-gray-700">What are you starting?</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           {([
-            ['marketing', 'Marketing & listing', 'Stage photos & blast links'],
+            ['marketing', 'Marketing & listing', 'Stage photos & share links'],
             ['check_in', 'Condition report', 'Start a check-in handover'],
             ['property', 'Property record', 'Save address for later'],
           ] as const).map(([key, title, desc]) => (
@@ -173,11 +187,11 @@ export function NewPropertyForm({
             id="prop-search"
             type="text"
             value={query}
-            onChange={(e) => void handleSearch(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="e.g. 8 Scotts Road or 228238"
             className="field mt-1 w-full"
           />
-          {searching && <p className="mt-1 text-xs text-gray-500">Searching OneMap...</p>}
+          {searching && <p className="mt-1 text-xs text-gray-500">Searching...</p>}
           {suggestions.length > 0 && (
             <ul className="mt-1 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm">
               {suggestions.slice(0, 5).map((item, idx) => (
@@ -189,8 +203,7 @@ export function NewPropertyForm({
                   >
                     <span className="font-medium text-gray-900">{item.line1}</span>
                     <span className="text-xs text-gray-500">
-                      {item.suggestedCategoryLabel ? `${item.suggestedCategoryLabel} · ` : ''}
-                      {item.postalCode}
+                      {[item.building, item.suggestionReason, item.postalCode].filter(Boolean).join(' · ')}
                     </span>
                   </button>
                 </li>

@@ -85,11 +85,13 @@ export function ListingBlastPanel({
   const [saving, setSaving] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
   async function generateCopy() {
     setGenerating(true)
     setStatusMsg(null)
+    setErrorMsg(null)
     try {
       const response = await fetch(`/api/v1/properties/${data.propertyId}/listing/generate`, {
         method: 'POST',
@@ -105,11 +107,8 @@ export function ListingBlastPanel({
         }),
       })
       if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string }
-        setStatusMsg(
-          body.message ??
-            `Could not generate description right now (HTTP ${response.status}${body.error ? ` · ${body.error}` : ''}).`,
-        )
+        const body = (await response.json().catch(() => ({}))) as { message?: string }
+        setErrorMsg(body.message ?? 'Could not generate description right now. Please try again.')
         return
       }
       const generated = (await response.json()) as {
@@ -120,7 +119,7 @@ export function ListingBlastPanel({
       if (generated.description) setDescription(generated.description)
       setStatusMsg('Drafted headline, description and nearby MRT, schools and amenities. Review before publishing.')
     } catch (error) {
-      setStatusMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
+      setErrorMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
     } finally {
       setGenerating(false)
     }
@@ -129,6 +128,7 @@ export function ListingBlastPanel({
   async function saveListing(publishedOverride?: boolean) {
     setSaving(true)
     setStatusMsg(null)
+    setErrorMsg(null)
     try {
       const response = await fetch(`/api/v1/properties/${data.propertyId}/listing`, {
         method: 'PUT',
@@ -151,18 +151,15 @@ export function ListingBlastPanel({
         }),
       })
       if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string }
-        setStatusMsg(
-          body.message ??
-            `Could not save listing (HTTP ${response.status}${body.error ? ` · ${body.error}` : ''}). Check the fields and try again.`,
-        )
+        const body = (await response.json().catch(() => ({}))) as { message?: string }
+        setErrorMsg(body.message ?? 'Could not save listing. Check the fields and try again.')
         return
       }
       const updated = (await response.json()) as ListingWorkspaceData
       setData(updated)
-      setStatusMsg(updated.listing.published ? 'Listing is live and ready to blast.' : 'Listing saved as draft.')
+      setStatusMsg(updated.listing.published ? 'Listing is live and ready to share.' : 'Listing saved as draft.')
     } catch (error) {
-      setStatusMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
+      setErrorMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
     } finally {
       setSaving(false)
     }
@@ -280,7 +277,7 @@ export function ListingBlastPanel({
               type="button"
               disabled={generating || saving}
               onClick={() => void generateCopy()}
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+              className="text-link inline-flex min-h-11 items-center text-xs font-semibold disabled:opacity-50"
             >
               {generating ? 'Drafting nearby MRT & schools...' : 'Generate description & nearby amenities'}
             </button>
@@ -295,9 +292,18 @@ export function ListingBlastPanel({
         </div>
       </div>
 
-      {statusMsg && <p className="text-sm font-medium text-brand-700">{statusMsg}</p>}
+      {errorMsg && (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+          {errorMsg}
+        </p>
+      )}
+      {statusMsg && (
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
+          {statusMsg}
+        </p>
+      )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="action-group">
         <button
           type="button"
           disabled={saving}
@@ -342,11 +348,16 @@ export function ListingBlastPanel({
       {data.listing.slug && (
         <div className="space-y-4 border-t border-gray-200 pt-5">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Portal blast kit (tracked per channel)</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Portal share kit (tracked per channel)</h3>
             <p className="mt-0.5 text-xs text-gray-500">
               Copy the tracked link or ready-to-paste description for each portal, then open your signed-in portal account to post.
             </p>
           </div>
+          {!data.listing.published && (
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950">
+              Publish this listing first so the tracked link works.
+            </p>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {data.channels.map((ch) => (
               <div key={ch.key} className="rounded-xl border border-gray-200 p-3.5">
@@ -357,7 +368,7 @@ export function ListingBlastPanel({
                       href={ch.portalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-semibold text-brand-600 hover:underline"
+                      className="text-link inline-flex min-h-11 items-center text-xs font-semibold"
                     >
                       {ch.portalCta} ↗
                     </a>
@@ -366,12 +377,13 @@ export function ListingBlastPanel({
                 {ch.trackedUrl && (
                   <p className="mt-1 truncate text-xs text-gray-500">{ch.trackedUrl}</p>
                 )}
-                <div className="mt-2.5 flex flex-wrap gap-2">
+                <div className="action-group mt-2.5">
                   {ch.trackedUrl && (
                     <button
                       type="button"
+                      disabled={!data.listing.published}
                       onClick={() => void copyText(`link:${ch.key}`, ch.trackedUrl!)}
-                      className="rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {copiedKey === `link:${ch.key}` ? 'Copied link' : 'Copy link'}
                     </button>
@@ -379,8 +391,9 @@ export function ListingBlastPanel({
                   {ch.portalCopy && (
                     <button
                       type="button"
+                      disabled={!data.listing.published}
                       onClick={() => void copyText(`copy:${ch.key}`, ch.portalCopy!)}
-                      className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
+                      className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {copiedKey === `copy:${ch.key}` ? 'Copied text' : 'Copy portal text'}
                     </button>

@@ -97,6 +97,7 @@ function ItemRow({
   // Held here as well as saved, so a tap shows at once rather than after the round trip.
   const [condition, setCondition] = useState(item.condition)
   const [evidence, setEvidence] = useState(item.evidenceCaptureIds)
+  const [confirmRemove, setConfirmRemove] = useState(false)
 
   const save = (data: Parameters<typeof updateItem>[2]) =>
     startTransition(() => void updateItem(item.id, inspectionId, data))
@@ -162,7 +163,7 @@ function ItemRow({
             className="w-full rounded border border-gray-200 px-2 py-1.5 text-sm font-medium focus:border-brand-500 focus:outline-none"
           />
 
-          <div role="radiogroup" aria-label={w.conditionLabel} className="flex gap-1.5">
+          <div role="radiogroup" aria-label={w.conditionLabel} className="flex flex-wrap gap-1.5">
             {CONDITIONS.map((c) => (
               <button
                 key={c}
@@ -174,8 +175,8 @@ function ItemRow({
                   setCondition(c)
                   save({ condition: c })
                 }}
-                className={`min-w-0 flex-1 rounded px-0.5 py-2 text-[11px] font-medium ${
-                  condition === c ? `${CONDITION_TONE[c]} ring-1 ring-current` : 'bg-gray-50 text-gray-500'
+                className={`min-w-[4.25rem] flex-1 rounded px-2 py-2 text-xs font-medium ${
+                  condition === c ? `${CONDITION_TONE[c]} ring-1 ring-current` : 'bg-gray-50 text-gray-600'
                 }`}
               >
                 {w.conditionTag(c)}
@@ -317,14 +318,35 @@ function ItemRow({
             </p>
           )}
 
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => startTransition(() => void deleteItem(item.id, inspectionId))}
-              className="action-danger px-3 text-xs"
-            >
-              {w.remove}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {confirmRemove ? (
+              <div className="action-group">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => startTransition(() => void deleteItem(item.id, inspectionId))}
+                  className="action-danger-confirm px-3 text-xs"
+                >
+                  {w.remove} {item.name}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setConfirmRemove(false)}
+                  className="action-secondary px-3 text-xs"
+                >
+                  {w.cancel}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmRemove(true)}
+                className="action-danger px-3 text-xs"
+              >
+                {w.remove}
+              </button>
+            )}
             <button
               type="button"
               onClick={onToggle}
@@ -592,7 +614,7 @@ export function ReviewEditor({
                             }}
                             className="action-primary"
                           >
-                            {w.walkthroughRecordChange}
+                            {w.walkthroughEditItem}
                           </button>
                           <button
                             type="button"

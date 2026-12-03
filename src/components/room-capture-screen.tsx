@@ -548,6 +548,7 @@ export function RoomCaptureScreen({
   const [justShot, setJustShot] = useState<number | null>(null)
   const [finishing, startFinish] = useTransition()
   const [busy, startTransition] = useTransition()
+  const [confirmRemoveRoom, setConfirmRemoveRoom] = useState(false)
 
   const queued = pending.filter((c) => c.roomId === room.id)
   const finished = room.status === 'REVIEW' || room.status === 'REVIEWED'
@@ -627,7 +628,7 @@ export function RoomCaptureScreen({
       router.push(reviewHref)
     })
 
-  const canFinish = online && queued.length === 0 && captures.length > 0 && !saving && !finishing
+  const canFinish = online && queued.length === 0 && !saving && !finishing
   const uploadStatus =
     queued.length > 0
       ? online
@@ -756,19 +757,41 @@ export function RoomCaptureScreen({
       )}
 
       {tiles.length === 0 && !finished && (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            startTransition(async () => {
-              await deleteRoom(room.id, inspectionId)
-              router.push(inspectionHref)
-            })
-          }
-          className="px-1 text-sm text-gray-600 hover:text-red-600"
-        >
-          {w.removeThisRoom}
-        </button>
+        confirmRemoveRoom ? (
+          <div className="action-group rounded-lg border border-red-200 bg-red-50 p-3">
+            <span className="text-sm text-red-900">{w.removeThisRoom}?</span>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirmRemoveRoom(false)}
+              className="action-secondary"
+            >
+              {w.cancel}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                startTransition(async () => {
+                  await deleteRoom(room.id, inspectionId)
+                  router.push(inspectionHref)
+                })
+              }
+              className="action-danger-confirm"
+            >
+              {w.removeThisRoom}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setConfirmRemoveRoom(true)}
+            className="action-danger"
+          >
+            {w.removeThisRoom}
+          </button>
+        )
       )}
 
       <div className="sticky bottom-0 -mx-4 border-t border-gray-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">

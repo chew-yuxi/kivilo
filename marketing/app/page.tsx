@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website', url: 'https://kivilo.app', siteName: 'Kivilo', locale: 'en_SG',
     title: socialTitle, description,
-    images: [{ url: socialImage, width: 1200, height: 630, alt: 'Kivilo — Give every tenancy an upgrade.' }],
+    images: [{ url: socialImage, width: 1200, height: 630, alt: 'Kivilo: Give every tenancy an upgrade.' }],
   },
   twitter: { card: 'summary_large_image', title: socialTitle, description, images: [socialImage] },
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { rememberWorkspace, type WorkspaceTeam } from '@/lib/web-workspace'
 import { usePwa } from '@/components/locale'
 
@@ -20,6 +20,7 @@ export function WorkspaceSelector({
 }) {
   const w = usePwa()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [pending, startTransition] = useTransition()
   useEffect(() => {
     if (rememberInitial) rememberWorkspace(agentId, workspace)
@@ -35,7 +36,9 @@ export function WorkspaceSelector({
         onChange={(event) => {
           const next = event.target.value
           rememberWorkspace(agentId, next)
-          startTransition(() => router.push(`${path}?workspace=${encodeURIComponent(next)}`))
+          const params = new URLSearchParams(searchParams.toString())
+          params.set('workspace', next)
+          startTransition(() => router.push(`${path}?${params.toString()}`))
         }}
       >
         <option value="all">{w.allProperties}</option>

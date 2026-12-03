@@ -209,9 +209,9 @@ export function PropertySettings({ property }: { property: Property }) {
                         onChange={(event) => setConfirmation(event.target.value)}
                         disabled={pending}
                       />
-                      <div className="flex flex-wrap gap-2">
+                      <div className="action-group">
                         <button
-                          className="action-danger"
+                          className="action-danger-confirm"
                           disabled={pending || confirmation !== property.confirmationLabel}
                         >
                           {w.moveToRecentlyDeleted}

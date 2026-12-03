@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { attachMoveOutPhotos, enqueue, listPending } from '@/lib/offline-queue'
+import { attachMoveOutPhotos, enqueue, listPending, take } from '@/lib/offline-queue'
 import { useUploadQueue } from '@/components/upload-queue'
 import type { MoveOutVisit } from '@/lib/move-out'
 import type { moveOutTargets } from '@/lib/move-out-tenancies'
@@ -21,7 +21,7 @@ type Draft = {
   details: Record<string, string>
 }
 const emptyIssue = (): Issue => ({ id: crypto.randomUUID(), label: '', change: 'DAMAGE', note: '' })
-const input = 'block w-full mt-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-base'
+const input = 'field mt-1'
 async function post(actorId: string, path: string, body: unknown) {
   const result = await fetch(path, {
     method: 'POST',
@@ -59,6 +59,8 @@ export function MoveOutWalkthrough({
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmDeleteIssueId, setConfirmDeleteIssueId] = useState<string | null>(null)
+  const [confirmDeletePhotoId, setConfirmDeletePhotoId] = useState<number | null>(null)
   useEffect(() => {
     try {
       last.current = localStorage.getItem(key)
@@ -251,17 +253,62 @@ export function MoveOutWalkthrough({
             {d.issues.length > 0 && (
               <ul className="divide-y rounded-lg border border-gray-200 px-4">
                 {d.issues.map((i) => (
-                  <li key={i.id} className="py-3">
-                    <strong>{i.label}</strong>
-                    <p>{i.note}</p>
-                    <small>
-                      {i.change === 'MISSING' ? 'Missing' : i.change === 'WEAR' ? 'Wear' : 'Damage'} ·{' '}
-                      {photos.filter((p) => p.itemId === i.id).length} photos
-                    </small>
+                  <li key={i.id} className="space-y-2 py-3">
+                    <div>
+                      <strong>{i.label}</strong>
+                      {i.note && <p>{i.note}</p>}
+                      <small className="text-gray-600">
+                        {i.change === 'MISSING' ? 'Missing' : i.change === 'WEAR' ? 'Wear' : 'Damage'} ·{' '}
+                        {photos.filter((p) => p.itemId === i.id).length} photos
+                      </small>
+                    </div>
                     {d.step === 'walk' && !edit && (
-                      <button className="text-link ml-3" onClick={() => save({ ...d, editing: i })}>
-                        Edit
-                      </button>
+                      confirmDeleteIssueId === i.id ? (
+                        <div className="action-group">
+                          <button
+                            type="button"
+                            className="action-secondary"
+                            onClick={() => setConfirmDeleteIssueId(null)}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="action-danger-confirm"
+                            onClick={() =>
+                              void run(async () => {
+                                for (const photo of photos.filter((p) => p.itemId === i.id)) {
+                                  if (photo.id !== undefined) await take(photo.id)
+                                }
+                                save({
+                                  ...d,
+                                  issues: d.issues.filter((row) => row.id !== i.id),
+                                })
+                                setConfirmDeleteIssueId(null)
+                              })
+                            }
+                          >
+                            Remove {i.label}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="action-group">
+                          <button
+                            type="button"
+                            className="action-secondary"
+                            onClick={() => save({ ...d, editing: i })}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="action-danger"
+                            onClick={() => setConfirmDeleteIssueId(i.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      )
                     )}
                   </li>
                 ))}
@@ -357,28 +404,87 @@ export function MoveOutWalkthrough({
                     {photos.filter((p) => p.itemId === edit.id).length === 1 ? 'photo' : 'photos'} saved on
                     this device
                   </p>
-                  <button className="action-primary" disabled={!edit.label.trim()}>
-                    Save issue
-                  </button>
-                  {!photos.some((p) => p.itemId === edit.id) && (
+                  {photos.some((p) => p.itemId === edit.id) && (
+                    <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white px-3">
+                      {photos
+                        .filter((p) => p.itemId === edit.id)
+                        .map((photo, index) => (
+                          <li key={photo.id ?? index} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                            <span className="truncate text-gray-700">{photo.filename || `Photo ${index + 1}`}</span>
+                            {photo.id !== undefined && (
+                              confirmDeletePhotoId === photo.id ? (
+                                <div className="action-group">
+                                  <button
+                                    type="button"
+                                    className="action-secondary"
+                                    onClick={() => setConfirmDeletePhotoId(null)}
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="action-danger-confirm"
+                                    onClick={() =>
+                                      void run(async () => {
+                                        await take(photo.id!)
+                                        setConfirmDeletePhotoId(null)
+                                      })
+                                    }
+                                  >
+                                    Delete photo
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="action-danger"
+                                  onClick={() => setConfirmDeletePhotoId(photo.id!)}
+                                >
+                                  Delete
+                                </button>
+                              )
+                            )}
+                          </li>
+                        ))}
+                    </ul>
+                  )}
+                  <div className="action-group">
+                    <button className="action-primary" disabled={!edit.label.trim()}>
+                      Save issue
+                    </button>
                     <button
                       type="button"
-                      className="action-secondary ml-2"
-                      onClick={() => save({ ...d, editing: null })}
+                      className="action-secondary"
+                      onClick={() => {
+                        setConfirmDeletePhotoId(null)
+                        const isExistingIssue = d.issues.some((row) => row.id === edit.id)
+                        if (isExistingIssue) {
+                          save({ ...d, editing: null })
+                          return
+                        }
+                        void run(async () => {
+                          for (const photo of photos.filter((p) => p.itemId === edit.id)) {
+                            if (photo.id !== undefined) await take(photo.id)
+                          }
+                          save({ ...d, editing: null })
+                        })
+                      }}
                     >
                       Cancel
                     </button>
-                  )}
+                  </div>
                 </form>
               ) : (
                 <div className="space-y-3">
                   <p>Record damage or missing items as you walk. Costs can be entered later.</p>
-                  <button className="action-primary" onClick={() => save({ ...d, editing: emptyIssue() })}>
-                    Record an issue
-                  </button>
-                  <button className="action-secondary ml-2" onClick={() => save({ ...d, step: 'details' })}>
-                    {d.issues.length ? 'Review visit' : 'Finish with no issues'}
-                  </button>
+                  <div className="action-group">
+                    <button className="action-primary" onClick={() => save({ ...d, editing: emptyIssue() })}>
+                      Record an issue
+                    </button>
+                    <button className="action-secondary" onClick={() => save({ ...d, step: 'details' })}>
+                      {d.issues.length ? 'Review visit' : 'Finish with no issues'}
+                    </button>
+                  </div>
                   <p className="text-sm text-gray-600">Walkthrough saved on this device.</p>
                 </div>
               )
@@ -394,7 +500,7 @@ export function MoveOutWalkthrough({
                 {!d.tenancyId && (
                   <>
                     <h2 className="font-semibold">Tenancy details for the report</h2>
-                    {detail('postalCode', 'Postal code')}
+                    {detail('postalCode', country === 'MY' ? 'Postcode' : 'Postal code')}
                     <label>
                       Property type
                       <select

@@ -4,11 +4,58 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
-type DemoProperty = {
+export type DemoProperty = {
   id: string
   address: string
   agencyName: string | null
   totalPhotos: number
+}
+
+export function NewCampaignPicker({ properties }: { properties: DemoProperty[] }) {
+  const [open, setOpen] = useState(false)
+
+  if (properties.length === 0) return null
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="action-secondary"
+      >
+        New campaign
+      </button>
+      {open && (
+        <div className="mt-2 w-full rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:absolute sm:right-0 sm:z-20 sm:w-80">
+          <div className="flex items-center justify-between gap-2 pb-2">
+            <p className="text-xs font-semibold text-gray-700">Choose an existing property</p>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="text-link text-xs"
+            >
+              Close
+            </button>
+          </div>
+          <div className="max-h-56 space-y-1.5 overflow-y-auto">
+            {properties.map((property) => (
+              <Link
+                key={property.id}
+                href={`/properties/${property.id}/marketing`}
+                className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2 text-xs text-ink hover:bg-gray-50"
+              >
+                <span className="truncate font-medium">{property.address}</span>
+                <span className="ml-2 shrink-0 text-[11px] text-gray-500">
+                  {property.totalPhotos > 0 ? `${property.totalPhotos} photos` : 'Start'}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export function MarketingDemoShowcase({
@@ -24,6 +71,12 @@ export function MarketingDemoShowcase({
   const [room, setRoom] = useState<'bedroom' | 'living'>('bedroom')
   const [split, setSplit] = useState(50)
   const [pickerOpen, setPickerOpen] = useState(false)
+
+  function updateSplitFromPointer(clientX: number, rect: DOMRect) {
+    if (!rect.width) return
+    const pct = Math.min(95, Math.max(5, ((clientX - rect.left) / rect.width) * 100))
+    setSplit(Math.round(pct))
+  }
 
   return (
     <div className="space-y-4">
@@ -50,19 +103,42 @@ export function MarketingDemoShowcase({
                 </span>
               </div>
 
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-black select-none">
+              <div
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  updateSplitFromPointer(event.clientX, event.currentTarget.getBoundingClientRect())
+                }}
+                onPointerMove={(event) => {
+                  if (event.buttons > 0 || event.currentTarget.hasPointerCapture(event.pointerId)) {
+                    updateSplitFromPointer(event.clientX, event.currentTarget.getBoundingClientRect())
+                  }
+                }}
+                onPointerUp={(event) => {
+                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                    event.currentTarget.releasePointerCapture(event.pointerId)
+                  }
+                }}
+                onPointerCancel={(event) => {
+                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                    event.currentTarget.releasePointerCapture(event.pointerId)
+                  }
+                }}
+                className="relative aspect-[4/3] w-full touch-none cursor-ew-resize overflow-hidden rounded-xl bg-black select-none"
+              >
                 <img
                   src={`/marketing-demo/${room}-after.jpg`}
-                  alt="Studio HD staged"
-                  className="h-full w-full object-cover"
+                  alt="HD (2K) staged"
+                  draggable={false}
+                  className="pointer-events-none h-full w-full object-cover"
                 />
                 <div
-                  className="absolute inset-0 overflow-hidden"
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
                   style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
                 >
                   <img
                     src={`/marketing-demo/${room}-before.jpg`}
                     alt="Empty unit"
+                    draggable={false}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -70,11 +146,11 @@ export function MarketingDemoShowcase({
                   className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white shadow"
                   style={{ left: `${split}%` }}
                 />
-                <span className="absolute top-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
+                <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
                   Empty unit
                 </span>
-                <span className="absolute top-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
-                  Studio HD staged
+                <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
+                  HD (2K) staged
                 </span>
               </div>
 
@@ -138,7 +214,7 @@ export function MarketingDemoShowcase({
                   <div>
                     <p className="font-semibold text-white">Stage & brighten in 10 seconds</p>
                     <p className="text-xs text-gray-300">
-                      Free HDR lighting polish, 6 furnishing styles, plus Blue sky & twilight.
+                      Free HDR lighting polish, 4 furnishing styles, plus Declutter and Blue sky &amp; twilight.
                     </p>
                   </div>
                 </li>

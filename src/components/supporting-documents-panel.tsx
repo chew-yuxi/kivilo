@@ -219,7 +219,8 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
     setError(null)
     try {
       const result = await documentRequest<{ url: string }>(`${base}/${requestId}/files/${file.id}`, viewerId)
-      window.location.assign(result.url)
+      const opened = window.open(result.url, '_blank', 'noopener,noreferrer')
+      if (!opened) window.location.assign(result.url)
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not open this document. Please try again.')
     } finally { setOpening(null) }
@@ -274,7 +275,7 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
         )}
         {previousAgreements.length > 0 && agreement.requestId && (
           <details className="mt-5 border-t border-gray-100 pt-4">
-            <summary className="cursor-pointer text-sm font-medium text-gray-600">{w.previousAgreements}{previousAgreements.length})</summary>
+            <summary className="cursor-pointer text-sm font-medium text-gray-600">{w.previousAgreements(previousAgreements.length)}</summary>
             <DocumentFiles country={workspace.country} files={previousAgreements} opening={opening} onDownload={(file) => downloadFile(agreement.requestId!, file)} />
           </details>
         )}
@@ -303,7 +304,7 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
         )}
         {previousPriorReports.length > 0 && priorReport.requestId && (
           <details className="mt-5 border-t border-gray-100 pt-4">
-            <summary className="cursor-pointer text-sm font-medium text-gray-600">{w.previousConditionReports}{previousPriorReports.length})</summary>
+            <summary className="cursor-pointer text-sm font-medium text-gray-600">{w.previousConditionReports(previousPriorReports.length)}</summary>
             <DocumentFiles
               country={workspace.country}
               files={previousPriorReports}

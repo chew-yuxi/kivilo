@@ -52,6 +52,7 @@ export function ListingPublicView({
   source: string
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
@@ -70,12 +71,32 @@ export function ListingPublicView({
     }).catch(() => {})
   }
 
+  function stepPhoto(delta: number) {
+    if (listing.photos.length <= 1) return
+    const nextIndex = (selectedIndex + delta + listing.photos.length) % listing.photos.length
+    setSelectedIndex(nextIndex)
+    const nextPhoto = listing.photos[nextIndex]
+    if (nextPhoto) track('PHOTO_CLICK', nextPhoto.id)
+  }
+
   useEffect(() => {
     if (viewedRef.current) return
     viewedRef.current = true
     track('VIEW')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listing.slug, source])
+
+  useEffect(() => {
+    if (!lightboxOpen) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setLightboxOpen(false)
+      else if (e.key === 'ArrowLeft') stepPhoto(-1)
+      else if (e.key === 'ArrowRight') stepPhoto(1)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightboxOpen, selectedIndex, listing.photos.length])
 
   const activePhoto = listing.photos[selectedIndex] ?? listing.photos[0] ?? null
   const waDigits = cleanWhatsAppDigits(listing.whatsappNumber, listing.country)
@@ -154,7 +175,7 @@ export function ListingPublicView({
           <button
             type="button"
             onClick={handleCopyShare}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
           >
             {copied ? 'Link copied' : 'Share'}
           </button>
@@ -165,13 +186,43 @@ export function ListingPublicView({
         {activePhoto ? (
           <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
             <div className="relative aspect-[16/10] w-full bg-gray-900">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={activePhoto.url}
-                alt={activePhoto.roomLabel}
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLightboxOpen(true)
+                  track('PHOTO_CLICK', activePhoto.id)
+                }}
+                aria-label={`Open ${activePhoto.roomLabel} full size`}
+                className="block h-full w-full cursor-zoom-in"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={activePhoto.url}
+                  alt={activePhoto.roomLabel}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+              {listing.photos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => stepPhoto(-1)}
+                    aria-label="Previous photo"
+                    className="absolute left-3 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-lg font-semibold text-white backdrop-blur-sm hover:bg-black/80"
+                  >
+                    &#8249;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepPhoto(1)}
+                    aria-label="Next photo"
+                    className="absolute right-3 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-lg font-semibold text-white backdrop-blur-sm hover:bg-black/80"
+                  >
+                    &#8250;
+                  </button>
+                </>
+              )}
+              <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
                 <span className="rounded-full bg-black/65 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
                   {activePhoto.roomLabel}
                 </span>
@@ -181,7 +232,7 @@ export function ListingPublicView({
                   </span>
                 )}
               </div>
-              <div className="absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white">
+              <div className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white">
                 {selectedIndex + 1} / {listing.photos.length}
               </div>
             </div>
@@ -298,7 +349,10 @@ export function ListingPublicView({
               </p>
               {(listing.agencyName || listing.agentCea) && (
                 <p className="mt-0.5 text-xs text-gray-600">
-                  {[listing.agencyName, listing.agentCea ? `CEA ${listing.agentCea}` : null]
+                  {[
+                    listing.agencyName,
+                    listing.agentCea ? `${listing.country === 'MY' ? 'REN' : 'CEA'} ${listing.agentCea}` : null,
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
@@ -335,29 +389,47 @@ export function ListingPublicView({
                   </p>
                 ) : (
                   <>
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Your name"
-                      className="field w-full"
-                    />
-                    <input
-                      type="text"
-                      required
-                      value={contact}
-                      onChange={(e) => setContact(e.target.value)}
-                      placeholder="Phone or email"
-                      className="field w-full"
-                    />
-                    <textarea
-                      rows={3}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Preferred viewing dates or questions"
-                      className="field w-full"
-                    />
+                    <div className="space-y-1">
+                      <label htmlFor="enquiry-name" className="block text-xs font-medium text-gray-700">
+                        Your name
+                      </label>
+                      <input
+                        id="enquiry-name"
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Your name"
+                        className="field w-full"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="enquiry-contact" className="block text-xs font-medium text-gray-700">
+                        Phone or email
+                      </label>
+                      <input
+                        id="enquiry-contact"
+                        type="text"
+                        required
+                        value={contact}
+                        onChange={(e) => setContact(e.target.value)}
+                        placeholder="Phone or email"
+                        className="field w-full"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="enquiry-message" className="block text-xs font-medium text-gray-700">
+                        Message (optional)
+                      </label>
+                      <textarea
+                        id="enquiry-message"
+                        rows={3}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="Preferred viewing dates or questions"
+                        className="field w-full"
+                      />
+                    </div>
                     {error && <p className="text-xs text-red-600">{error}</p>}
                     <button
                       type="submit"
@@ -373,6 +445,72 @@ export function ListingPublicView({
           </aside>
         </div>
       </main>
+      {lightboxOpen && activePhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Property photo viewer"
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[90vh] w-full max-w-5xl flex-col items-center"
+          >
+            <div className="mb-3 flex w-full items-center justify-between text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
+                  {activePhoto.roomLabel}
+                </span>
+                {activePhoto.isVirtuallyStaged && (
+                  <span className="rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold">
+                    Virtually staged
+                  </span>
+                )}
+                <span className="text-xs text-gray-300">
+                  {selectedIndex + 1} / {listing.photos.length}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close photo viewer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 px-3 text-sm font-medium text-white hover:bg-white/25"
+              >
+                Close
+              </button>
+            </div>
+            <div className="relative flex max-h-[78vh] w-full items-center justify-center">
+              {listing.photos.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => stepPhoto(-1)}
+                  aria-label="Previous photo"
+                  className="absolute left-2 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/70 text-xl font-semibold text-white hover:bg-black"
+                >
+                  &#8249;
+                </button>
+              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activePhoto.url}
+                alt={activePhoto.roomLabel}
+                className="max-h-[78vh] max-w-full rounded-xl object-contain"
+              />
+              {listing.photos.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => stepPhoto(1)}
+                  aria-label="Next photo"
+                  className="absolute right-2 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/70 text-xl font-semibold text-white hover:bg-black"
+                >
+                  &#8250;
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -295,7 +295,7 @@ export function TeamWorkspace({ data, viewerId }: { data: Workspace; viewerId: s
                         const response = await fetch(`/api/v1/agencies/${data.id}/branding/logo`, { method: 'POST', body: file })
                         if (!response.ok) {
                           const body = (await response.json().catch(() => ({}))) as { message?: string }
-                          throw new Error(body.message ?? `Could not upload the logo (HTTP ${response.status}). Use a PNG, JPEG or WebP under 1 MB.`)
+                          throw new Error(body.message ?? 'Could not upload the logo. Use a PNG, JPEG or WebP under 1 MB.')
                         }
                         router.refresh()
                       } catch (err) {
@@ -318,7 +318,7 @@ export function TeamWorkspace({ data, viewerId }: { data: Workspace; viewerId: s
                         const response = await fetch(`/api/v1/agencies/${data.id}/branding/logo`, { method: 'DELETE' })
                         if (!response.ok) {
                           const body = (await response.json().catch(() => ({}))) as { message?: string }
-                          throw new Error(body.message ?? `Could not remove the logo (HTTP ${response.status}). Please try again.`)
+                          throw new Error(body.message ?? 'Could not remove the logo. Please try again.')
                         }
                         router.refresh()
                       } catch (err) {
@@ -670,9 +670,9 @@ function TeamMember({
               </select>
             </label>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="action-group">
             <button
-              className="action-danger"
+              className="action-danger-confirm"
               disabled={mutation.pending || (active && member.assignedTenancies > 0 && !reassignTo)}
               onClick={() =>
                 mutation.run(

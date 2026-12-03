@@ -11,7 +11,7 @@ import {
 } from '@/lib/plan-limits'
 import { workspacePlan } from '@/lib/plan'
 import { propertyLabel } from '@/lib/format'
-import { getBranding } from '@/lib/branding'
+import type { getBranding } from '@/lib/branding'
 import { recordEvent } from '@/lib/property-history'
 import {
   CAPTURE_BUCKET,
@@ -271,17 +271,38 @@ async function authorizeMarketingProperty(
       postalCode: true,
       country: true,
       agencyId: true,
+      createdById: true,
+      agency: {
+        select: {
+          id: true,
+          name: true,
+          branding: { select: { agencyLicence: true, phone: true, logoPath: true } },
+        },
+      },
       tenancies: {
         orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
         take: 1,
-        select: { agencyId: true },
+        select: {
+          agencyId: true,
+          agentId: true,
+          agency: {
+            select: {
+              id: true,
+              name: true,
+              branding: { select: { agencyLicence: true, phone: true, logoPath: true } },
+            },
+          },
+        },
       },
     },
   })
   if (!property) throw new Error('Property not found')
+  const effectiveAgency = property.tenancies[0]?.agency ?? property.agency ?? null
   return {
     ...property,
-    effectiveAgencyId: property.tenancies[0]?.agencyId ?? property.agencyId ?? null,
+    effectiveAgencyId: effectiveAgency?.id ?? null,
+    effectiveAgency,
+    responsibleAgentId: property.tenancies[0]?.agentId ?? property.createdById ?? actorId,
   }
 }
 
@@ -568,6 +589,28 @@ export function parseRoomClassification(
   }
 }
 
+function roomFamilyForLabel(label: string): string | null {
+  const normalized = label.trim().toLowerCase()
+  if (!normalized || normalized === 'room' || normalized === 'auto') return null
+  if (ROOM_FAMILY_BY_LABEL[normalized]) return ROOM_FAMILY_BY_LABEL[normalized]
+
+  const tokens = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean))
+  const hasAny = (...keys: string[]) =>
+    keys.some((key) => tokens.has(key) || normalized.includes(key))
+
+  if (/\ben[-\s]?suite\b/.test(normalized) || hasAny('bath', 'toilet', 'powder')) return 'bathroom'
+  if (hasAny('kitchen', 'yard')) return 'kitchen'
+  if (tokens.has('suite') || hasAny('bed')) return 'bedroom'
+  if (hasAny('living', 'lounge')) return 'living'
+  if (hasAny('dining')) return 'dining'
+  if (hasAny('hall')) return 'living'
+  if (hasAny('balcony', 'patio', 'terrace')) return 'balcony'
+  if (hasAny('study', 'office')) return 'study'
+  if (hasAny('foyer')) return 'foyer'
+  if (hasAny('exterior')) return 'exterior'
+  return null
+}
+
 export function isRoomLabelMismatch(
   currentLabel: string,
   classification: RoomClassification,
@@ -575,14 +618,10 @@ export function isRoomLabelMismatch(
   if (classification.confidence !== 'high') return false
   if (classification.label === GENERIC_ROOM_LABEL) return false
 
-  const normalizedCurrent = currentLabel.trim().toLowerCase()
-  if (!normalizedCurrent || normalizedCurrent === 'room' || normalizedCurrent === 'auto') {
-    return false
-  }
-  const currentFamily = ROOM_FAMILY_BY_LABEL[normalizedCurrent]
+  const currentFamily = roomFamilyForLabel(currentLabel)
   if (!currentFamily) return false
 
-  const detectedFamily = ROOM_FAMILY_BY_LABEL[classification.label.trim().toLowerCase()]
+  const detectedFamily = roomFamilyForLabel(classification.label)
   if (!detectedFamily) return false
 
   return currentFamily !== detectedFamily
@@ -728,51 +767,10 @@ async function geminiStagingTransport(
 
   const model = GEMINI_STAGING_MODELS[input.quality] ?? GEMINI_STAGING_MODEL
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify({
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { text: input.prompt },
-            {
-              inlineData: {
-                mimeType: input.mimeType,
-                data: Buffer.from(input.imageBytes).toString('base64'),
-              },
-            },
-          ],
-        },
-      ],
-      generationConfig: {
-        responseModalities: ['IMAGE'],
-        imageConfig: {
-          aspectRatio: input.aspectRatio,
-          imageSize: input.quality === 'STUDIO_HD' ? '2K' : '1K',
-        },
-      },
-    }),
-  })
-
-  if (!response.ok) {
-    if (response.status === 402 || response.status === 429) {
-      throw new MarketingMediaError(
-        'staging_unavailable',
-        'Virtual staging is temporarily unavailable right now. Please try again shortly.',
-      )
-    }
-    throw new MarketingMediaError(
-      'staging_failed',
-      'Virtual staging could not process this photo right now. Try again in a moment.',
-    )
-  }
-
-  const payload = (await response.json()) as {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 45_000)
+  let response: Response
+  let payload: {
     candidates?: Array<{
       content?: {
         parts?: Array<{
@@ -781,6 +779,68 @@ async function geminiStagingTransport(
         }>
       }
     }>
+  }
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'content-type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: input.prompt },
+              {
+                inlineData: {
+                  mimeType: input.mimeType,
+                  data: Buffer.from(input.imageBytes).toString('base64'),
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+          imageConfig: {
+            aspectRatio: input.aspectRatio,
+            imageSize: input.quality === 'STUDIO_HD' ? '2K' : '1K',
+          },
+        },
+      }),
+    })
+
+    if (!response.ok) {
+      if (response.status === 402 || response.status === 429) {
+        throw new MarketingMediaError(
+          'staging_unavailable',
+          'Virtual staging is temporarily unavailable right now. Please try again shortly.',
+        )
+      }
+      throw new MarketingMediaError(
+        'staging_failed',
+        'Virtual staging could not process this photo right now. Try again in a moment.',
+      )
+    }
+
+    payload = (await response.json()) as typeof payload
+  } catch (error) {
+    if (error instanceof MarketingMediaError) throw error
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new MarketingMediaError(
+        'staging_failed',
+        'Virtual staging took too long to respond. Try again in a moment.',
+      )
+    }
+    throw new MarketingMediaError(
+      'staging_failed',
+      'Virtual staging could not process this photo right now. Try again in a moment.',
+    )
+  } finally {
+    clearTimeout(timeout)
   }
 
   const parts = payload.candidates?.[0]?.content?.parts ?? []
@@ -842,19 +902,63 @@ async function signAssets(
   }))
 }
 
+export function resolveMarketingBranding(input: {
+  agency: {
+    name: string
+    branding: { agencyLicence: string | null; phone: string | null; logoPath: string | null } | null
+  } | null
+  agentBranding: {
+    agencyName: string
+    agencyLicence: string | null
+    ceaRegistration: string | null
+    phone: string | null
+    logoPath: string | null
+  } | null
+  logoUrls: Map<string, string>
+}): Awaited<ReturnType<typeof getBranding>> {
+  if (input.agency) {
+    const logoPath = input.agency.branding?.logoPath ?? null
+    return {
+      agencyName: input.agency.name,
+      agencyLicence: input.agency.branding?.agencyLicence ?? null,
+      ceaRegistration: input.agentBranding?.ceaRegistration ?? null,
+      phone: input.agentBranding?.phone ?? input.agency.branding?.phone ?? null,
+      logoUrl: logoPath ? (input.logoUrls.get(logoPath) ?? null) : null,
+    }
+  }
+  if (!input.agentBranding) return null
+  const logoPath = input.agentBranding.logoPath
+  return {
+    agencyName: input.agentBranding.agencyName,
+    agencyLicence: input.agentBranding.agencyLicence,
+    ceaRegistration: input.agentBranding.ceaRegistration,
+    phone: input.agentBranding.phone,
+    logoUrl: logoPath ? (input.logoUrls.get(logoPath) ?? null) : null,
+  }
+}
+
 export async function listMarketingAssets(
   propertyId: string,
   actorId: string,
 ): Promise<MarketingWorkspaceView & { branding: Awaited<ReturnType<typeof getBranding>> }> {
   const property = await authorizeMarketingProperty(propertyId, actorId)
-  const [rows, branding, stagingUsage] = await Promise.all([
+  const [rows, agentBranding, stagingUsage] = await Promise.all([
     db.marketingAsset.findMany({
       where: { propertyId },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     }),
-    getBranding(actorId),
+    db.agentBranding.findUnique({ where: { stakeholderId: property.responsibleAgentId } }),
     stagingUsageForActor(actorId, property.effectiveAgencyId),
   ])
+  const logoPath = property.effectiveAgency
+    ? (property.effectiveAgency.branding?.logoPath ?? null)
+    : (agentBranding?.logoPath ?? null)
+  const logoUrls = logoPath ? await createDownloadUrls([logoPath]) : new Map<string, string>()
+  const branding = resolveMarketingBranding({
+    agency: property.effectiveAgency,
+    agentBranding,
+    logoUrls,
+  })
   return {
     propertyId: property.id,
     propertyAddress: propertyLabel(property),
@@ -1169,10 +1273,10 @@ export async function stageMarketingAsset(
       'staging_limit_reached',
       usage.plan === 'PRO'
         ? remaining > 0
-          ? `Studio HD needs ${creditCost} credits, and you have ${remaining} left this month. Choose Standard (1 credit) or wait for next month.`
+          ? `HD (2K) needs ${creditCost} credits, and you have ${remaining} left this month. Choose Standard (1 credit) or wait for next month.`
           : `You have used all ${effectiveMonthlyLimit} staging credits for this month.`
         : remaining > 0
-          ? `Your free plan includes ${effectiveMonthlyLimit} Standard credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month and Studio HD.`
+          ? `Your free plan includes ${effectiveMonthlyLimit} Standard credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month and HD (2K).`
           : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
     )
   }
@@ -1246,13 +1350,13 @@ export async function stageMarketingAsset(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`staging-quota:${actorId}`}))`
     const lockedUsage = await stagingUsageForActor(actorId, lockedProperty.effectiveAgencyId, tx)
     const lockedLimit = options.monthlyLimit ?? lockedUsage.limit
-    if (lockedUsage.used + creditCost > lockedLimit) {
+    if (!lockedUsage.unlimited && lockedUsage.used + creditCost > lockedLimit) {
       const remaining = Math.max(0, lockedLimit - lockedUsage.used)
       throw new MarketingMediaError(
         'staging_limit_reached',
         lockedUsage.plan === 'PRO'
           ? remaining > 0
-            ? `Studio HD needs ${creditCost} credits, and you have ${remaining} left this month.`
+            ? `HD (2K) needs ${creditCost} credits, and you have ${remaining} left this month.`
             : `You have used all ${lockedLimit} staging credits for this month.`
           : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
       )
@@ -1288,7 +1392,7 @@ export async function stageMarketingAsset(
       inspectionId: null,
       actorId,
       kind: 'MARKETING_PHOTO_STAGED',
-      summary: `virtually staged marketing photo (${stillThere.roomLabel}, ${quality === 'STUDIO_HD' ? 'Studio HD' : 'Standard'})`,
+      summary: `virtually staged marketing photo (${stillThere.roomLabel}, ${quality === 'STUDIO_HD' ? 'HD (2K)' : 'Standard'})`,
     })
     return asset
   })

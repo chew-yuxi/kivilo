@@ -19,6 +19,10 @@ export async function generateMetadata({
   const description = [price, listing.address, listing.description?.slice(0, 140)]
     .filter(Boolean)
     .join(' · ')
+  const previewImage = listing.photos[0]?.url
+  const ogImages = previewImage
+    ? [{ url: previewImage, alt: listing.photos[0]?.roomLabel || listing.title }]
+    : undefined
   return {
     title: `${listing.title} | Kivilo`,
     description,
@@ -26,6 +30,13 @@ export async function generateMetadata({
       title: listing.title,
       description,
       type: 'website',
+      ...(ogImages ? { images: ogImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: listing.title,
+      description,
+      ...(previewImage ? { images: [previewImage] } : {}),
     },
   }
 }

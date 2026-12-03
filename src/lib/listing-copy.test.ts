@@ -1,5 +1,24 @@
-import { describe, expect, it } from 'vitest'
-import { extractJsonObject, formatGeneratedListingCopy } from './listing-copy'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const propertyFindFirstMock = vi.fn()
+
+vi.mock('@/lib/db', () => ({
+  db: {
+    property: {
+      findFirst: (...args: unknown[]) => propertyFindFirstMock(...args),
+    },
+  },
+}))
+
+vi.mock('@/lib/marketing-media', () => ({
+  marketingPropertyScope: vi.fn(() => ({})),
+}))
+
+import {
+  extractJsonObject,
+  formatGeneratedListingCopy,
+  generatePropertyListingCopy,
+} from './listing-copy'
 
 describe('listing-copy formatting', () => {
   it('extracts JSON wrapped in markdown fences and builds structured description', () => {
@@ -34,5 +53,76 @@ describe('listing-copy formatting', () => {
     expect(formatted.headline).toBe('2BR at Newton')
     expect(formatted.description).not.toContain('\u2014')
     expect(formatted.description).toContain('Newton MRT - 6 min walk')
+  })
+})
+
+describe('generatePropertyListingCopy timeout and quota error handling', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+    vi.clearAllMocks()
+  })
+
+  function stubProperty() {
+    propertyFindFirstMock.mockResolvedValue({
+      id: 'prop-1',
+      line1: '8 Scotts Road',
+      unit: '#10-01',
+      postalCode: '228238',
+      country: 'SG',
+      type: 'PRIVATE_NON_LANDED',
+      bedrooms: 2,
+      bathrooms: 2,
+      areaSqft: 900,
+      listing: null,
+    })
+  }
+
+  it.each([402, 429])('does not retry fallback when Gemini returns HTTP %s', async (status) => {
+    stubProperty()
+    vi.stubEnv('GEMINI_API_KEY', 'test-key')
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(generatePropertyListingCopy('prop-1', 'agent-1', {})).rejects.toThrow(
+      `Gemini returned HTTP ${status}`,
+    )
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal)
+  })
+
+  it('retries once without search grounding when first call fails with HTTP 500', async () => {
+    stubProperty()
+    vi.stubEnv('GEMINI_API_KEY', 'test-key')
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 500 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        headline: '2BR at 8 Scotts Road',
+                        summary: 'Bright unit.',
+                        mrt: ['Orchard MRT'],
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await generatePropertyListingCopy('prop-1', 'agent-1', {})
+    expect(result.headline).toBe('2BR at 8 Scotts Road')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })

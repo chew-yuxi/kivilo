@@ -9,8 +9,24 @@ import { shortFingerprint } from '@/lib/report-fingerprint'
 import { verifiedParties, type reportInclude } from '@/lib/report'
 import { addendumView } from '@/lib/addenda'
 import { AddendumSection } from '@/components/addendum-section'
-import type { Country, Prisma } from '@/generated/prisma'
+import type { Country, ItemCondition, Prisma } from '@/generated/prisma'
 import { reportAgent, reportBranding } from '@/lib/report-agent'
+
+const CONDITION_LABEL: Record<ItemCondition, string> = {
+  NEW: 'New',
+  GOOD: 'Good',
+  FAIR: 'Fair',
+  POOR: 'Poor',
+  MISSING: 'Missing',
+  WORN: 'Worn',
+  DAMAGED: 'Damaged',
+}
+
+function formatCondition(condition: string): string {
+  if (condition in CONDITION_LABEL) return CONDITION_LABEL[condition as ItemCondition]
+  const clean = condition.replace(/_/g, ' ').toLowerCase()
+  return clean.charAt(0).toUpperCase() + clean.slice(1)
+}
 
 const VERDICT_LABEL = {
   TENANT_LIABLE: 'Tenant liable',
@@ -98,7 +114,7 @@ export async function ReportDocument({
   const statement = assessment && depositStatement(assessment)
   const itemCount = inspection.rooms.reduce((n, room) => n + room.items.length, 0)
 
-  const dateFormat = new Intl.DateTimeFormat('en-SG', { dateStyle: 'long' })
+  const dateFormat = new Intl.DateTimeFormat('en-SG', { dateStyle: 'long', timeZone: 'Asia/Singapore' })
   // The agent on the deal heads the report with their agency, if they have set one.
   const agent = reportAgent(inspection)
   const branding = reportBranding(inspection)
@@ -234,8 +250,8 @@ export async function ReportDocument({
                           )}
                         />
                       </td>
-                      <td className="w-24 py-2 pr-3 align-top text-xs uppercase tracking-wide text-gray-600">
-                        {item.condition}
+                      <td className="w-24 py-2 pr-3 align-top text-xs tracking-wide text-gray-600">
+                        {formatCondition(item.condition)}
                       </td>
                       <td className="py-2 align-top text-gray-700">
                         {item.meterReading && (
@@ -300,7 +316,7 @@ export async function ReportDocument({
                 {signature.stakeholder.name}
               </p>
               <p className="text-xs text-gray-500">
-                Signed {signature.signedAt.toLocaleString('en-SG')}
+                Signed {signature.signedAt.toLocaleString('en-SG', { timeZone: 'Asia/Singapore' })}
               </p>
               {signature.contentHash && (
                 <p className="text-xs text-gray-500">
@@ -335,7 +351,7 @@ export async function ReportDocument({
             Separate post-signature assessment · version {published.version}
           </h2>
           <p className="mt-2 text-xs text-gray-500">
-            Reviewed and published {published.publishedAt.toLocaleString('en-SG')}.
+            Reviewed and published {published.publishedAt.toLocaleString('en-SG', { timeZone: 'Asia/Singapore' })}.
             This assessment is separate from the inventory above.
           </p>
           {assessment.summary && (
@@ -406,6 +422,8 @@ export async function ReportDocument({
                           <a
                             key={item.id}
                             href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="rounded border border-gray-200 p-3 text-xs text-brand-700 underline"
                           >
                             {item.purpose.toLowerCase()} evidence

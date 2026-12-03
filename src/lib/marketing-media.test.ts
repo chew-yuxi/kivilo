@@ -12,6 +12,7 @@ import {
   normalizeDetectedRoomLabel,
   parseRoomClassification,
   pickGeminiAspectRatio,
+  resolveMarketingBranding,
 } from '@/lib/marketing-media'
 import { annotationInputSchema } from '@/lib/annotations'
 
@@ -151,6 +152,91 @@ describe('marketing-media helpers', () => {
     expect(isRoomLabelMismatch('Auto', highMaster)).toBe(false)
     expect(isRoomLabelMismatch('Junior master', highMaster)).toBe(false)
     expect(isRoomLabelMismatch('Living room', lowBedroom)).toBe(false)
+  })
+
+  it('matches custom room label tokens and substrings against detected room families', () => {
+    const highLiving = parseRoomClassification(
+      JSON.stringify({ label: 'Living room', confidence: 'high', alternatives: [] }),
+    )
+    const highBedroom = parseRoomClassification(
+      JSON.stringify({ label: 'Bedroom', confidence: 'high', alternatives: [] }),
+    )
+    const highBathroom = parseRoomClassification(
+      JSON.stringify({ label: 'Bathroom', confidence: 'high', alternatives: [] }),
+    )
+
+    expect(isRoomLabelMismatch('Master suite', highBedroom)).toBe(false)
+    expect(isRoomLabelMismatch('Master suite', highLiving)).toBe(true)
+    expect(isRoomLabelMismatch('Bed 2', highLiving)).toBe(true)
+    expect(isRoomLabelMismatch('Main hall', highLiving)).toBe(false)
+    expect(isRoomLabelMismatch('Lounge area', highBedroom)).toBe(true)
+    expect(isRoomLabelMismatch('Service yard', highLiving)).toBe(true)
+    expect(isRoomLabelMismatch('Powder room', highBathroom)).toBe(false)
+    expect(isRoomLabelMismatch('Powder room', highBedroom)).toBe(true)
+    expect(isRoomLabelMismatch('En-suite', highBathroom)).toBe(false)
+    expect(isRoomLabelMismatch('Home office', highLiving)).toBe(true)
+  })
+
+  it('combines agency branding with responsible agent registration and contact', () => {
+    const logoUrls = new Map([
+      ['agency-branding/a1/logo', 'https://cdn.test/team-logo.png'],
+      ['branding/u1/logo', 'https://cdn.test/personal-logo.png'],
+    ])
+    const agentBranding = {
+      agencyName: 'Personal Realty',
+      agencyLicence: 'L-PERSONAL',
+      ceaRegistration: 'R012345A',
+      phone: '+65 9111 2222',
+      logoPath: 'branding/u1/logo',
+    }
+
+    expect(
+      resolveMarketingBranding({
+        agency: {
+          name: 'Harbour Team',
+          branding: { agencyLicence: 'L-TEAM', phone: '+65 6000 0000', logoPath: 'agency-branding/a1/logo' },
+        },
+        agentBranding,
+        logoUrls,
+      }),
+    ).toEqual({
+      agencyName: 'Harbour Team',
+      agencyLicence: 'L-TEAM',
+      ceaRegistration: 'R012345A',
+      phone: '+65 9111 2222',
+      logoUrl: 'https://cdn.test/team-logo.png',
+    })
+
+    expect(
+      resolveMarketingBranding({
+        agency: {
+          name: 'Harbour Team',
+          branding: { agencyLicence: 'L-TEAM', phone: '+65 6000 0000', logoPath: 'agency-branding/a1/logo' },
+        },
+        agentBranding: null,
+        logoUrls,
+      }),
+    ).toEqual({
+      agencyName: 'Harbour Team',
+      agencyLicence: 'L-TEAM',
+      ceaRegistration: null,
+      phone: '+65 6000 0000',
+      logoUrl: 'https://cdn.test/team-logo.png',
+    })
+
+    expect(
+      resolveMarketingBranding({
+        agency: null,
+        agentBranding,
+        logoUrls,
+      }),
+    ).toEqual({
+      agencyName: 'Personal Realty',
+      agencyLicence: 'L-PERSONAL',
+      ceaRegistration: 'R012345A',
+      phone: '+65 9111 2222',
+      logoUrl: 'https://cdn.test/personal-logo.png',
+    })
   })
 
   it('picks closest supported Gemini aspect ratio to prevent cropping or room shrinkage', () => {

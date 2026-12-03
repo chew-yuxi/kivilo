@@ -159,8 +159,12 @@ export function formatPortalCopy(input: {
     priceText ? `Asking: ${priceText}` : null,
     specs || null,
     input.description?.trim() ? `\n${input.description.trim()}` : null,
-    `\nPhotos, floor plan and viewing enquiry:\n${input.trackedUrl}`,
-    [input.agentName, input.agentCea ? `CEA ${input.agentCea}` : null, input.agencyName]
+    `\nPhotos and viewing enquiry:\n${input.trackedUrl}`,
+    [
+      input.agentName,
+      input.agentCea ? `${input.country === 'MY' ? 'REN' : 'CEA'} ${input.agentCea}` : null,
+      input.agencyName,
+    ]
       .filter(Boolean)
       .join(' | ') || null,
   ].filter((line): line is string => Boolean(line))
@@ -242,7 +246,7 @@ export async function getStudioOverview(
         },
         marketingAssets: {
           orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
-          select: { id: true, variant: true, storagePath: true, posterPath: true },
+          select: { id: true, sourceAssetId: true, variant: true, storagePath: true, posterPath: true },
         },
         listing: {
           select: {
@@ -284,7 +288,12 @@ export async function getStudioOverview(
     stagingUsage,
     origin: listingOrigin(),
     properties: properties.map((p) => {
-      const stagedCount = p.marketingAssets.filter((a) => a.variant === 'STAGED').length
+      const totalPhotos = p.marketingAssets.filter((a) => !a.sourceAssetId).length
+      const stagedCount = new Set(
+        p.marketingAssets
+          .filter((a) => a.variant === 'STAGED')
+          .map((a) => a.sourceAssetId ?? a.id),
+      ).size
       const enhancedCount = p.marketingAssets.filter((a) => a.variant === 'ENHANCED').length
       const originalCount = p.marketingAssets.filter((a) => a.variant === 'ORIGINAL').length
       return {
@@ -296,7 +305,7 @@ export async function getStudioOverview(
         agencyName: p.tenancies[0]?.agency?.name ?? p.agency?.name ?? null,
         hasTenancy: p.tenancies.length > 0,
         coverUrl: coverByProperty.get(p.id) ?? null,
-        totalPhotos: p.marketingAssets.length,
+        totalPhotos,
         originalCount,
         enhancedCount,
         stagedCount,
@@ -591,11 +600,25 @@ export async function getPublicListing(slug: string) {
     : []
 
   if (chosen.length === 0) {
-    // Prefer staged/enhanced variants over their raw originals so the public gallery looks crisp.
-    const supersededOriginals = new Set(
-      allAssets.filter((a) => a.sourceAssetId).map((a) => a.sourceAssetId!),
+    // Group by root original and choose one hero photo per room group
+    // (latest STAGED > latest ENHANCED > ORIGINAL), preserving room order.
+    const groups = new Map<string, (typeof allAssets)[number][]>()
+    for (const asset of allAssets) {
+      const rootId = asset.sourceAssetId ?? asset.id
+      const group = groups.get(rootId)
+      if (group) group.push(asset)
+      else groups.set(rootId, [asset])
+    }
+    const variantRank = (variant: string) => (variant === 'STAGED' ? 3 : variant === 'ENHANCED' ? 2 : 1)
+    const createdTime = (asset: (typeof allAssets)[number]) =>
+      asset.createdAt instanceof Date ? asset.createdAt.getTime() : new Date(asset.createdAt ?? 0).getTime()
+    chosen = [...groups.values()].map((group) =>
+      group.reduce((best, curr) => {
+        const rankDiff = variantRank(curr.variant) - variantRank(best.variant)
+        if (rankDiff !== 0) return rankDiff > 0 ? curr : best
+        return createdTime(curr) >= createdTime(best) ? curr : best
+      }),
     )
-    chosen = allAssets.filter((a) => !supersededOriginals.has(a.id))
   }
 
   const paths = chosen.flatMap((a) => (a.posterPath ? [a.storagePath, a.posterPath] : [a.storagePath]))

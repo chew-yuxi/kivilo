@@ -44,8 +44,29 @@ describe('listings and property-first helpers', () => {
     })
     expect(text).toContain('SGD 6,800/month')
     expect(text).toContain('2 Bed · 2 Bath · 950 sqft · Fully furnished')
+    expect(text).toContain('Photos and viewing enquiry:')
+    expect(text).not.toContain('floor plan')
     expect(text).toContain('https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru')
     expect(text).toContain('Jacq Tan | CEA R012345A | PropNex')
+
+    const myText = formatPortalCopy({
+      title: 'Bangsar South 2-Bed',
+      address: 'Jalan Kerinchi, 59200 Malaysia',
+      country: 'MY',
+      listingType: 'RENT',
+      askingPrice: 3200,
+      bedrooms: 2,
+      bathrooms: 2,
+      areaSqft: 900,
+      furnishing: 'PARTIALLY_FURNISHED',
+      description: null,
+      trackedUrl: 'https://my.kivilo.app/l/bangsar-123?src=whatsapp',
+      agentName: 'Aina',
+      agentCea: 'REN12345',
+      agencyName: 'Kivilo MY',
+    })
+    expect(myText).toContain('MYR 3,200/month')
+    expect(myText).toContain('Aina | REN REN12345 | Kivilo MY')
   })
 
   it('computes calendar month start in Singapore time (UTC+8)', () => {

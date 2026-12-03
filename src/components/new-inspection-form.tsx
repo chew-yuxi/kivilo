@@ -6,27 +6,44 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createInspection } from '@/lib/actions'
 import type { AddressMatch } from '@/lib/address-lookup'
+import { currency } from '@/lib/country'
+import type { startableProperties } from '@/lib/property-work'
 import type { PropertyType } from '@/generated/prisma'
 import { rememberWorkspace, type WorkspaceTeam } from '@/lib/web-workspace'
 import { usePwa } from '@/components/locale'
 
 const PROPERTY_TYPES: PropertyType[] = ['PRIVATE_NON_LANDED', 'HDB', 'LANDED', 'COMMERCIAL']
 
-const field = 'field mt-1'
-const requirement = 'ml-1 font-normal text-gray-400'
+type StartableProperty = Awaited<ReturnType<typeof startableProperties>>[number]
 
-export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberInitial, plans }: {
+const field = 'field mt-1'
+const requirement = 'ml-1 font-normal text-gray-600'
+
+export function NewInspectionForm({
+  agentId,
+  teams,
+  initialWorkspace,
+  rememberInitial,
+  plans,
+  defaultCountry = 'SG',
+  initialProperty = null,
+}: {
   agentId: string
   teams: WorkspaceTeam[]
   initialWorkspace: string
   rememberInitial: boolean
   plans: Record<string, { active: number; limit: number; needsMoreSeats: boolean }>
+  defaultCountry?: 'SG' | 'MY'
+  initialProperty?: StartableProperty | null
 }) {
   const w = usePwa()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  const [selectedProperty, setSelectedProperty] = useState<StartableProperty | null>(initialProperty)
   const [workspace, setWorkspace] = useState(initialWorkspace)
+  const activeCountry = selectedProperty?.country ?? defaultCountry
+  const activeCurrency = currency(activeCountry)
   const [line1, setLine1] = useState('')
   const [postalCode, setPostalCode] = useState('')
   const [propertyType, setPropertyType] = useState<PropertyType>('PRIVATE_NON_LANDED')
@@ -102,10 +119,21 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
       try {
         const id = await createInspection({
           ...(workspace !== 'personal' && { agencyId: workspace }),
-          line1: value('line1'),
-          unit: value('unit') || null,
-          postalCode: value('postalCode'),
-          propertyType: value('propertyType') as PropertyType,
+          ...(selectedProperty
+            ? {
+                propertyId: selectedProperty.id,
+                line1: '',
+                unit: null,
+                postalCode: '',
+                propertyType: selectedProperty.propertyType,
+              }
+            : {
+                country: activeCountry,
+                line1: value('line1'),
+                unit: value('unit') || null,
+                postalCode: value('postalCode'),
+                propertyType: value('propertyType') as PropertyType,
+              }),
           furnishingLevel: value('furnishingLevel') as
             | 'FULLY_FURNISHED'
             | 'PARTIALLY_FURNISHED'
@@ -133,7 +161,7 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
         <legend className="text-sm font-medium">{w.propertyWorkspace}</legend>
         <label className="block text-xs font-medium text-gray-600">
           {w.workspace}
-          <select name="workspace" className={field} value={workspace} disabled={pending} onChange={(event) => {
+          <select name="workspace" className={field} value={workspace} disabled={pending || Boolean(selectedProperty)} onChange={(event) => {
             setWorkspace(event.target.value)
             rememberWorkspace(agentId, event.target.value)
           }}>
@@ -142,9 +170,11 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
           </select>
         </label>
         <p className="text-sm text-gray-600">
-          {workspace === 'personal'
-            ? w.newPersonalNote
-            : w.newTeamNote}
+          {selectedProperty
+            ? `This property belongs to ${selectedProperty.agencyName ?? w.personal}.`
+            : workspace === 'personal'
+              ? w.newPersonalNote
+              : w.newTeamNote}
         </p>
         <Link href="/team" className="text-link inline-flex min-h-11 items-center text-sm">{w.createOrJoinTeam}</Link>
       </fieldset>
@@ -160,99 +190,123 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
       <fieldset disabled={pending || limited} className={limited ? 'hidden' : 'space-y-8'}>
       <fieldset className="space-y-4">
         <legend className="text-sm font-medium">{w.property}</legend>
-        <div className="space-y-2">
-          <label className="block text-xs font-medium text-gray-600">
-            {w.findSgAddress} <span className={requirement}>{w.optional}</span>
-            <input
-              type="search"
-              value={lookupQuery}
-              onChange={(event) => handleLookupChange(event.target.value)}
-              placeholder={w.findSgAddressHint}
-              className={field}
-            />
-          </label>
-          {lookingUp && <p className="text-xs text-gray-500">Searching...</p>}
-          {lookupMatches.length > 0 && (
-            <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
-              {lookupMatches.map((match) => (
-                <li key={`${match.line1}|${match.postalCode}`}>
-                  <button
-                    type="button"
-                    onClick={() => applyMatch(match)}
-                    className="flex w-full flex-col px-3 py-2.5 text-left hover:bg-gray-50"
-                  >
-                    <span className="text-sm font-medium text-gray-900">{match.line1}</span>
-                    <span className="text-xs text-gray-500">
-                      {[match.building, `Singapore ${match.postalCode}`, match.suggestionReason]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <label className="block text-xs font-medium text-gray-600">
-          {w.address} <span className={requirement}>{w.required}</span>
-          <input
-            name="line1"
-            required
-            value={line1}
-            onChange={(event) => setLine1(event.target.value)}
-            placeholder="2 Marina Boulevard"
-            className={field}
-          />
-        </label>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <label className="block text-xs font-medium text-gray-600">
-            {w.unit} <span className={requirement}>{w.optional}</span>
-            <input name="unit" placeholder="#28-05" className={field} />
-          </label>
-          <label className="block text-xs font-medium text-gray-600">
-            {w.postalCode} <span className={requirement}>{w.required}</span>
-            <div className="group relative">
-              <input
-                name="postalCode"
-                required
-                value={postalCode}
-                onChange={(event) => setPostalCode(event.target.value)}
-                inputMode="numeric"
-                placeholder="018987"
-                className={`${field} pr-16 sm:pr-3`}
-              />
+        {selectedProperty ? (
+          <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-gray-900">{selectedProperty.address}</p>
+                <p className="mt-1 text-xs text-gray-600">
+                  {w.propertyType(selectedProperty.propertyType)} · {selectedProperty.agencyName ?? w.personal}
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={dismissKeyboard}
-                className="pointer-events-none absolute right-2 bottom-1.5 rounded px-2 py-1 text-xs font-medium text-brand-600 opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 sm:hidden"
+                onClick={() => setSelectedProperty(null)}
+                className="text-link inline-flex min-h-11 items-center text-xs font-medium"
               >
-                {w.done}
+                Use a different property
               </button>
             </div>
-          </label>
-          <label className="block text-xs font-medium text-gray-600">
-            {w.type} <span className={requirement}>{w.required}</span>
-            <select
-              name="propertyType"
-              value={propertyType}
-              onChange={(event) => {
-                setPropertyType(event.target.value as PropertyType)
-                setGuessedReason(null)
-              }}
-              className={field}
-            >
-              {PROPERTY_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {w.propertyType(type)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {guessedReason !== null && (
-          <p className="text-xs font-medium text-brand-700">
-            {w.guessedFromAddress(guessedReason || null)}
-          </p>
+          </div>
+        ) : (
+          <>
+            {activeCountry === 'SG' && (
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-gray-600">
+                  {w.findSgAddress} <span className={requirement}>{w.optional}</span>
+                  <input
+                    type="search"
+                    value={lookupQuery}
+                    onChange={(event) => handleLookupChange(event.target.value)}
+                    placeholder={w.findSgAddressHint}
+                    className={field}
+                  />
+                </label>
+                {lookingUp && <p className="text-xs text-gray-500">Searching...</p>}
+                {lookupMatches.length > 0 && (
+                  <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
+                    {lookupMatches.map((match) => (
+                      <li key={`${match.line1}|${match.postalCode}`}>
+                        <button
+                          type="button"
+                          onClick={() => applyMatch(match)}
+                          className="flex w-full flex-col px-3 py-2.5 text-left hover:bg-gray-50"
+                        >
+                          <span className="text-sm font-medium text-gray-900">{match.line1}</span>
+                          <span className="text-xs text-gray-500">
+                            {[match.building, `Singapore ${match.postalCode}`, match.suggestionReason]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+            <label className="block text-xs font-medium text-gray-600">
+              {w.address} <span className={requirement}>{w.required}</span>
+              <input
+                name="line1"
+                required
+                value={line1}
+                onChange={(event) => setLine1(event.target.value)}
+                placeholder={activeCountry === 'MY' ? '12 Jalan Ampang' : '2 Marina Boulevard'}
+                className={field}
+              />
+            </label>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="block text-xs font-medium text-gray-600">
+                {w.unit} <span className={requirement}>{w.optional}</span>
+                <input name="unit" placeholder={activeCountry === 'MY' ? 'A-12-3' : '#28-05'} className={field} />
+              </label>
+              <label className="block text-xs font-medium text-gray-600">
+                {activeCountry === 'MY' ? 'Postcode' : w.postalCode} <span className={requirement}>{w.required}</span>
+                <div className="group relative">
+                  <input
+                    name="postalCode"
+                    required
+                    value={postalCode}
+                    onChange={(event) => setPostalCode(event.target.value)}
+                    inputMode="numeric"
+                    placeholder={activeCountry === 'MY' ? '50450' : '018987'}
+                    className={`${field} pr-16 sm:pr-3`}
+                  />
+                  <button
+                    type="button"
+                    onClick={dismissKeyboard}
+                    className="pointer-events-none absolute right-2 bottom-1.5 rounded px-2 py-1 text-xs font-medium text-brand-600 opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 sm:hidden"
+                  >
+                    {w.done}
+                  </button>
+                </div>
+              </label>
+              <label className="block text-xs font-medium text-gray-600">
+                {w.type} <span className={requirement}>{w.required}</span>
+                <select
+                  name="propertyType"
+                  value={propertyType}
+                  onChange={(event) => {
+                    setPropertyType(event.target.value as PropertyType)
+                    setGuessedReason(null)
+                  }}
+                  className={field}
+                >
+                  {PROPERTY_TYPES.filter((type) => activeCountry === 'SG' || type !== 'HDB').map((type) => (
+                    <option key={type} value={type}>
+                      {w.propertyType(type)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {guessedReason !== null && (
+              <p className="text-xs font-medium text-brand-700">
+                {w.guessedFromAddress(guessedReason || null)}
+              </p>
+            )}
+          </>
         )}
         <fieldset>
           <legend className="text-xs font-medium text-gray-600">
@@ -267,9 +321,15 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
             ].map(([value, label]) => (
               <label
                 key={value}
-                className="flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-normal text-gray-700"
+                className="flex min-h-11 items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-normal text-gray-700"
               >
-                <input name="furnishingLevel" type="radio" value={value} required />
+                <input
+                  name="furnishingLevel"
+                  type="radio"
+                  value={value}
+                  required
+                  defaultChecked={selectedProperty?.furnishingLevel === value}
+                />
                 {label}
               </label>
             ))}
@@ -282,11 +342,22 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-xs font-medium text-gray-600">
             {w.landlord} <span className={requirement}>{w.required}</span>
-            <input name="landlordName" required placeholder={w.fullName} className={field} />
+            <input
+              name="landlordName"
+              required
+              defaultValue={selectedProperty?.lastLandlord?.name ?? ''}
+              placeholder={w.fullName}
+              className={field}
+            />
           </label>
           <label className="block text-xs font-medium text-gray-600">
             {w.landlordEmail} <span className={requirement}>{w.optional}</span>
-            <input name="landlordEmail" type="email" className={field} />
+            <input
+              name="landlordEmail"
+              type="email"
+              defaultValue={selectedProperty?.lastLandlord?.email ?? ''}
+              className={field}
+            />
           </label>
           <label className="block text-xs font-medium text-gray-600">
             {w.tenant} <span className={requirement}>{w.required}</span>
@@ -304,7 +375,7 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
         <div className="grid gap-4 sm:grid-cols-2">
           <TenancyPeriodFields initialStart={today} field={field} />
           <label className="block text-xs font-medium text-gray-600">
-            {w.monthlyRent} <span className={requirement}>{w.optional}</span>
+            {w.monthlyRentLabel(activeCurrency)} <span className={requirement}>{w.optional}</span>
             <div className="group relative">
               <input
                 name="monthlyRent"
@@ -323,7 +394,7 @@ export function NewInspectionForm({ agentId, teams, initialWorkspace, rememberIn
             </div>
           </label>
           <label className="block text-xs font-medium text-gray-600">
-            {w.depositSgd} <span className={requirement}>{w.optional}</span>
+            {w.deposit(activeCurrency)} <span className={requirement}>{w.optional}</span>
             <div className="group relative">
               <input
                 name="deposit"

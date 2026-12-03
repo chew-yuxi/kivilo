@@ -1,11 +1,31 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabaseBrowser } from '@/lib/supabase/client'
 import { messages, type Locale } from '@/lib/i18n'
 import { useLocale } from '@/components/locale'
+
+function mapAuthError(message: string): string {
+  const lower = message.toLowerCase()
+  if (
+    lower.includes('rate limit') ||
+    lower.includes('too many') ||
+    lower.includes('once every') ||
+    lower.includes('security purposes') ||
+    lower.includes('over_email_send_rate_limit')
+  ) {
+    return 'Too many code requests. Wait a minute before trying again.'
+  }
+  if (lower.includes('invalid email') || lower.includes('unable to validate email')) {
+    return 'Enter a valid email address.'
+  }
+  if (lower.includes('fetch') || lower.includes('network') || lower.includes('timeout')) {
+    return 'Could not reach the sign-in service. Check your connection and try again.'
+  }
+  return 'Could not send a sign-in code right now. Please try again.'
+}
 
 /// A six digit code rather than a magic link. A link opens the phone's default browser,
 /// which for an installed PWA means the agent lands in Safari instead of the app they
@@ -23,51 +43,83 @@ export function LoginForm({ locale }: { locale?: Locale }) {
   const [email, setEmail] = useState(params.get('email') ?? '')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
+  const [cooldown, setCooldown] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = window.setTimeout(() => setCooldown((value) => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [cooldown])
+
+  async function requestOtp(isResend: boolean) {
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const { error } = await supabaseBrowser().auth.signInWithOtp({
+        email: email.trim(),
+        options: { shouldCreateUser: true },
+      })
+      if (error) {
+        setError(mapAuthError(error.message))
+        return
+      }
+      setStage('code')
+      setCooldown(60)
+      if (isResend) setNotice('A new code has been sent to your email.')
+    } catch {
+      setError('Could not reach the sign-in service. Check your connection and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function sendCode(event: React.FormEvent) {
     event.preventDefault()
-    setBusy(true)
-    setError(null)
-    const { error } = await supabaseBrowser().auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true },
-    })
-    setBusy(false)
-    if (error) return setError(error.message)
-    setStage('code')
+    await requestOtp(false)
   }
 
   async function verify(event: React.FormEvent) {
     event.preventDefault()
     setBusy(true)
     setError(null)
-    const { error } = await supabaseBrowser().auth.verifyOtp({
-      email,
-      token: code.trim(),
-      type: 'email',
-    })
-    if (error) {
-      setBusy(false)
-      return setError(words.wrongCode)
-    }
+    setNotice(null)
+    let redirected = false
+    try {
+      const { error } = await supabaseBrowser().auth.verifyOtp({
+        email: email.trim(),
+        token: code.trim(),
+        type: 'email',
+      })
+      if (error) {
+        setError(words.wrongCode)
+        return
+      }
 
-    // Deliberately stay busy, and leave with a full page load rather than the router.
-    // The landing page's links prefetch /inspections while the visitor is signed out,
-    // and the client router keeps what came back: the proxy's redirect to /login. A
-    // router navigation after sign-in replayed that redirect, so the agent landed back
-    // here with the button stuck on "Working…" and /inspections was never requested. A
-    // full load discards everything the router cached under the old session. It also
-    // tears this page down, so there is nothing to reset, and the button keeps saying
-    // "Working…" through the seconds a first sign-in's server render can take.
-    //
-    // `next` comes from the URL, so anyone can link here with their own. A full load
-    // would follow it off site, so it must resolve to this origin. A prefix check is not
-    // enough: browsers read `/\evil.com` as `//evil.com`.
-    const target = new URL(next, window.location.href)
-    window.location.replace(
-      target.origin === window.location.origin ? target.href : '/inspections',
-    )
+      // Deliberately stay busy, and leave with a full page load rather than the router.
+      // The landing page's links prefetch /inspections while the visitor is signed out,
+      // and the client router keeps what came back: the proxy's redirect to /login. A
+      // router navigation after sign-in replayed that redirect, so the agent landed back
+      // here with the button stuck on "Working…" and /inspections was never requested. A
+      // full load discards everything the router cached under the old session. It also
+      // tears this page down, so there is nothing to reset, and the button keeps saying
+      // "Working…" through the seconds a first sign-in's server render can take.
+      //
+      // `next` comes from the URL, so anyone can link here with their own. A full load
+      // would follow it off site, so it must resolve to this origin. A prefix check is not
+      // enough: browsers read `/\evil.com` as `//evil.com`.
+      const target = new URL(next, window.location.href)
+      redirected = true
+      window.location.replace(
+        target.origin === window.location.origin ? target.href : '/inspections',
+      )
+    } catch {
+      setError('Could not verify that code right now. Check your connection and try again.')
+    } finally {
+      if (!redirected) setBusy(false)
+    }
   }
 
   return (
@@ -113,6 +165,7 @@ export function LoginForm({ locale }: { locale?: Locale }) {
       )}
 
       {error && <p className="text-lg leading-relaxed text-red-700" role="alert">{error}</p>}
+      {notice && <p className="text-sm leading-relaxed text-emerald-800" role="status">{notice}</p>}
 
       {stage === 'email' && <p className="text-lg leading-relaxed text-gray-600">{words.passwordless}</p>}
       {stage === 'email' && (
@@ -132,17 +185,30 @@ export function LoginForm({ locale }: { locale?: Locale }) {
       </button>
 
       {stage === 'code' && (
-        <button
-          type="button"
-          onClick={() => {
-            setStage('email')
-            setCode('')
-            setError(null)
-          }}
-          className="action-secondary w-full"
-        >
-          {words.differentEmail}
-        </button>
+        <div className="space-y-3">
+          <button
+            type="button"
+            disabled={busy || cooldown > 0}
+            onClick={() => void requestOtp(true)}
+            className="action-secondary w-full"
+          >
+            {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setStage('email')
+              setCode('')
+              setCooldown(0)
+              setError(null)
+              setNotice(null)
+            }}
+            className="action-secondary w-full"
+          >
+            {words.differentEmail}
+          </button>
+        </div>
       )}
     </form>
   )

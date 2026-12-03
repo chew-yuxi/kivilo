@@ -22,7 +22,7 @@ export const guides: ResourceArticle[] = [
         ],
         bullets: [
           'Bring the agreed inventory, any previous condition record and a list of known work still outstanding.',
-          'Use room names that distinguish similar spaces, such as “Bedroom 2 — beside kitchen”.',
+          'Use room names that distinguish similar spaces, such as “Bedroom 2, beside kitchen”.',
           'Arrange access to cupboards, storage areas and any meters you are authorised to inspect.',
         ],
       },

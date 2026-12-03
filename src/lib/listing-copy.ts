@@ -130,6 +130,12 @@ function furnishingLabel(value: string | null | undefined): string | null {
   }
 }
 
+class GeminiListingHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`Gemini returned HTTP ${status}`)
+  }
+}
+
 async function callGeminiListingCopy(prompt: string, useSearch: boolean): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
@@ -147,18 +153,33 @@ async function callGeminiListingCopy(prompt: string, useSearch: boolean): Promis
     body.tools = [{ google_search: {} }]
   }
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    throw new Error(`Gemini returned HTTP ${response.status}`)
-  }
-  const payload = (await response.json()) as {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 20_000)
+  let response: Response
+  let payload: {
     candidates?: Array<{
       content?: { parts?: Array<{ text?: string }> }
     }>
+  }
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (!response.ok) {
+      throw new GeminiListingHttpError(response.status)
+    }
+    payload = (await response.json()) as typeof payload
+  } catch (error) {
+    if (error instanceof GeminiListingHttpError) throw error
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('Listing copy generation timed out. Please try again.')
+    }
+    throw error
+  } finally {
+    clearTimeout(timeout)
   }
   const text = (payload.candidates?.[0]?.content?.parts ?? [])
     .map((part) => part.text ?? '')
@@ -255,7 +276,10 @@ export async function generatePropertyListingCopy(
   try {
     rawText = await callGeminiListingCopy(prompt, true)
     return formatGeneratedListingCopy(extractJsonObject(rawText), fallbackHeadline)
-  } catch {
+  } catch (error) {
+    if (error instanceof GeminiListingHttpError && (error.status === 402 || error.status === 429)) {
+      throw error
+    }
     // Fallback cleanly without search grounding tool if tool call or JSON parse failed
     rawText = await callGeminiListingCopy(prompt, false)
     return formatGeneratedListingCopy(extractJsonObject(rawText), fallbackHeadline)

@@ -1,3 +1,5 @@
+import { OfflineRetryButton } from './retry-button'
+
 /// Outside the authenticated group on purpose. This is the page the service worker
 /// caches at install and serves when a navigation fails, so it must render the same
 /// with or without a session; if it needed auth, the cached copy would depend on who
@@ -17,6 +19,7 @@ export default function OfflinePage() {
       <p className="mt-4 text-sm text-gray-500">
         Rooms you haven&rsquo;t loaded yet need a connection to open.
       </p>
+      <OfflineRetryButton />
     </div>
   )
 }

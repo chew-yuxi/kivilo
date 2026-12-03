@@ -22,6 +22,7 @@ export function CompleteReviewButton({
   const w = usePwa()
   const [pending, startTransition] = useTransition()
   const [queueError, setQueueError] = useState<string | null>(null)
+  const [confirming, setConfirming] = useState<'send' | 'finish' | 'close' | 'recall' | null>(null)
   const { pending: captures, online, flush } = useUploadQueue()
   const unsent = captures.filter((capture) => capture.inspectionId === inspectionId).length
 
@@ -35,6 +36,7 @@ export function CompleteReviewButton({
         return
       }
       setQueueError(null)
+      setConfirming(null)
       startTransition(async () => {
         try {
           if (action === 'send') await completeReview(inspectionId, round)
@@ -49,26 +51,71 @@ export function CompleteReviewButton({
     }
   }
 
+  const confirmMessage =
+    confirming === 'send'
+      ? 'Send this report for signatures? Rooms, items and photos cannot be edited once sent.'
+      : confirming === 'recall'
+        ? canReopen
+          ? 'Reopen this check-out to continue editing?'
+          : 'Recall this signing request to continue editing? Previous signing and share links will stop working.'
+        : confirming === 'close'
+          ? 'Finish this check-out with the signatures received so far?'
+          : 'Finish this check-out without signatures?'
+
+  const confirmLabel =
+    confirming === 'send'
+      ? w.sendForSignature
+      : confirming === 'recall'
+        ? (canReopen ? 'Reopen to edit' : w.recallAndEdit)
+        : w.finishCheckOut
+
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end rounded-lg border border-gray-200 bg-white px-5 py-4">
-      <div className="flex-1 text-sm text-gray-600">
-        <p>{unsent > 0
-          ? w.capturesStillSaved(unsent)
-          : checkOut ? w.optionalCheckOutSignatures : w.allRoomsReviewed(roomCount)}</p>
-        {queueError && <p className="mt-1 text-red-700">{queueError}</p>}
+    <div className="space-y-3 rounded-lg border border-gray-200 bg-white px-5 py-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        <div className="flex-1 text-sm text-gray-600">
+          <p>{unsent > 0
+            ? w.capturesStillSaved(unsent)
+            : checkOut ? w.optionalCheckOutSignatures : w.allRoomsReviewed(roomCount)}</p>
+          {queueError && <p role="alert" className="mt-1 text-red-700">{queueError}</p>}
+        </div>
+        {!confirming && (
+          <div className="action-group">
+            {unsent > 0 && online && (
+              <button type="button" onClick={flush} className="action-secondary">
+                {w.retryUploads}
+              </button>
+            )}
+            {(canRecall || canReopen) && (
+              <button type="button" disabled={pending || !online} className="action-secondary" onClick={() => setConfirming('recall')}>
+                {canReopen ? 'Reopen to edit' : w.recallAndEdit}
+              </button>
+            )}
+            {!awaiting && !canReopen && (
+              <button type="button" disabled={pending || !online || unsent > 0} onClick={() => setConfirming('send')} className={checkOut ? 'action-secondary' : 'action-primary'}>
+                {w.sendForSignature}
+              </button>
+            )}
+            {checkOut && !canReopen && (
+              <button type="button" disabled={pending || !online || unsent > 0} onClick={() => setConfirming(awaiting ? 'close' : 'finish')} className="action-primary">
+                {w.finishCheckOut}
+              </button>
+            )}
+          </div>
+        )}
       </div>
-      {unsent > 0 && online && (
-        <button type="button" onClick={flush} className="action-secondary">
-          {w.retryUploads}
-        </button>
+      {confirming && (
+        <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-gray-800">{confirmMessage}</p>
+          <div className="action-group shrink-0">
+            <button type="button" disabled={pending} onClick={() => setConfirming(null)} className="action-secondary">
+              {w.cancel}
+            </button>
+            <button type="button" disabled={pending || !online} onClick={() => void apply(confirming)} className="action-primary">
+              {confirmLabel}
+            </button>
+          </div>
+        </div>
       )}
-      {(canRecall || canReopen) && (
-        <button type="button" disabled={pending || !online} className="action-secondary" onClick={() => void apply('recall')}>
-          {canReopen ? 'Reopen to edit' : w.recallAndEdit}
-        </button>
-      )}
-      {!awaiting && !canReopen && <button type="button" disabled={pending || !online || unsent > 0} onClick={() => void apply('send')} className={checkOut ? 'action-secondary' : 'action-primary'}>{w.sendForSignature}</button>}
-      {checkOut && !canReopen && <button type="button" disabled={pending || !online || unsent > 0} onClick={() => void apply(awaiting ? 'close' : 'finish')} className="action-primary">{w.finishCheckOut}</button>}
     </div>
   )
 }

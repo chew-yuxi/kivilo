@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { requireAgent } from '@/lib/auth'
 import { getStudioOverview } from '@/lib/listings'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
-import { MarketingDemoShowcase } from '@/components/marketing-demo-showcase'
+import { MarketingDemoShowcase, NewCampaignPicker } from '@/components/marketing-demo-showcase'
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 
@@ -43,8 +43,16 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
             Stage rooms virtually, generate portal copy with nearby MRT and schools, and prove every landlord lead.
           </p>
         </div>
-        <div className="flex w-full gap-2 sm:w-auto">
-          <Link href="/properties/new" className="action-primary flex-1 sm:flex-none">
+        <div className="action-group w-full sm:w-auto">
+          <NewCampaignPicker
+            properties={studio.properties.map((p) => ({
+              id: p.id,
+              address: p.address,
+              agencyName: p.agencyName,
+              totalPhotos: p.totalPhotos,
+            }))}
+          />
+          <Link href="/properties/new" className="action-primary">
             New property
           </Link>
         </div>
@@ -109,7 +117,21 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
         }))}
       />
 
-      {campaigns.length > 0 && (
+      {campaigns.length === 0 ? (
+        <section className="rounded-xl border border-gray-200 bg-white p-6 text-center">
+          <h2 className="text-base font-semibold text-gray-900">No active marketing campaigns yet</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            {studio.properties.length > 0
+              ? 'Choose an existing property under New campaign above, or add a new property to stage rooms and publish a tracked listing.'
+              : 'Add a property to enhance room photos, stage empty spaces, and publish a tracked listing link.'}
+          </p>
+          <div className="mt-4">
+            <Link href="/properties/new" className="action-secondary inline-flex">
+              Add a property
+            </Link>
+          </div>
+        </section>
+      ) : (
         <section className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
             Active campaigns ({campaigns.length})

@@ -7,17 +7,20 @@ import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 import { MarketingStudio } from '@/components/marketing-studio'
 import { ListingBlastPanel } from '@/components/listing-blast-panel'
+import { ViewTabs } from '@/components/view-tabs'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Marketing' }
 
 export default async function PropertyMarketingPage({
   params,
+  searchParams,
 }: PageProps<'/properties/[id]/marketing'>) {
   const agent = await requireAgent()
   const m = messages(await requestLocale(agent))
   const w = m.pwa
-  const { id } = await params
+  const [{ id }, query] = await Promise.all([params, searchParams])
+  const tab = query.tab === 'listing' ? 'listing' : 'photos'
 
   let workspace
   let listingWorkspace
@@ -48,26 +51,37 @@ export default async function PropertyMarketingPage({
         <p className="mt-1 text-sm text-gray-600">
           {workspace.propertyAddress} · {w.marketingPhotosSubtitle}
         </p>
-        <p className="mt-2 inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-          {workspace.stagingUsage.unlimited
-            ? 'Virtual staging credits: Unlimited'
-            : workspace.stagingUsage.isTrial
-              ? `Virtual staging credits: ${workspace.stagingUsage.remaining} of ${workspace.stagingUsage.limit} free trial credit left`
-              : `Virtual staging credits: ${workspace.stagingUsage.remaining} of ${workspace.stagingUsage.limit} left this month (${workspace.stagingUsage.plan})`}
-        </p>
       </div>
 
-      <MarketingStudio
-        propertyId={workspace.propertyId}
-        propertyAddress={workspace.propertyAddress}
-        agentName={agent.name}
-        country={workspace.country}
-        initialAssets={workspace.assets}
-        branding={workspace.branding}
-        stagingEnabled={workspace.stagingEnabled}
-      />
+      <ViewTabs label="Marketing sections">
+        <Link
+          href={`/properties/${id}/marketing`}
+          aria-current={tab === 'photos' ? 'page' : undefined}
+        >
+          Photos
+        </Link>
+        <Link
+          href={`/properties/${id}/marketing?tab=listing`}
+          aria-current={tab === 'listing' ? 'page' : undefined}
+        >
+          Listing &amp; blast
+        </Link>
+      </ViewTabs>
 
-      <ListingBlastPanel initial={listingWorkspace} />
+      {tab === 'photos' ? (
+        <MarketingStudio
+          propertyId={workspace.propertyId}
+          propertyAddress={workspace.propertyAddress}
+          agentName={agent.name}
+          country={workspace.country}
+          initialAssets={workspace.assets}
+          initialUsage={workspace.stagingUsage}
+          branding={workspace.branding}
+          stagingEnabled={workspace.stagingEnabled}
+        />
+      ) : (
+        <ListingBlastPanel initial={listingWorkspace} />
+      )}
     </div>
   )
 }

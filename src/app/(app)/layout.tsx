@@ -47,7 +47,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
             </div>
           </div>
         </header>
-        <MainNavigation label={w.workspaceNav} properties={w.properties} studio="Marketing" work={w.myWork} team={w.team} />
+        <MainNavigation label={w.workspaceNav} properties={w.properties} studio={w.marketing} work={w.myWork} team={w.team} />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10">{children}</main>
       </div>
     </UploadQueueProvider>

@@ -23,7 +23,7 @@ export default async function NewPropertyPage() {
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">New property</h1>
         <p className="mt-1 text-sm text-gray-500">
-          Add the address once. Stage marketing photos, upload floor plans, blast a trackable listing or start a check-in whenever ready.
+          Add the address once. Stage marketing photos, upload floor plans, share a trackable listing or start a check-in whenever ready.
         </p>
       </div>
 

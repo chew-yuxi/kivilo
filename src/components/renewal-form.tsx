@@ -27,7 +27,9 @@ export function RenewalForm({ tenancyId, startDate, monthlyRent, deposit, minorR
       try {
         const id = await createRenewal(tenancyId, {
           startDate: String(data.get('startDate')), endDate: String(data.get('endDate')),
-          preservesBlankAmounts: true, monthlyRent: String(data.get('monthlyRent')), deposit: String(data.get('deposit')),
+          preservesBlankAmounts: true,
+          monthlyRent: String(data.get('monthlyRent') ?? '').trim(),
+          deposit: String(data.get('deposit') ?? '').trim(),
           minorRepairCap: String(data.get('minorRepairCap') ?? '').trim(),
           keepCollaborators: data.get('keepCollaborators') === 'on',
         })
@@ -41,8 +43,8 @@ export function RenewalForm({ tenancyId, startDate, monthlyRent, deposit, minorR
   return (
     <form onSubmit={submit} className="mt-6 space-y-5">
       <TenancyPeriodFields initialStart={startDate} minimumStart={startDate} field={field} />
-      <label className="block text-sm">{w.monthlyRentLabel(currency)}<input name="monthlyRent" required inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" defaultValue={monthlyRent} className={field} /></label>
-      <label className="block text-sm">{w.deposit(currency)}<input name="deposit" required inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" defaultValue={deposit} className={field} /></label>
+      <label className="block text-sm">{w.monthlyRentLabel(currency)}<input name="monthlyRent" inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" defaultValue={monthlyRent} className={field} /></label>
+      <label className="block text-sm">{w.deposit(currency)}<input name="deposit" inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" defaultValue={deposit} className={field} /></label>
       <label className="block text-sm">{w.tenantsAmountPerMinorRepair(currency)}<input name="minorRepairCap" inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" defaultValue={minorRepairCap} placeholder="e.g. 150" className={field} /></label>
       <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
         <p className="text-sm font-medium">{w.newTenancyAccess}</p>

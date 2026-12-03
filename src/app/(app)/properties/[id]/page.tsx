@@ -53,7 +53,7 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
             </Link>
           )}
           {!current && property.state === 'ACTIVE' && (
-            <Link href="/inspections/new" className="action-secondary">
+            <Link href={`/inspections/new?propertyId=${encodeURIComponent(property.id)}`} className="action-secondary">
               {w.newCheckIn}
             </Link>
           )}

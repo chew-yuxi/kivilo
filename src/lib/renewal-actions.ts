@@ -31,15 +31,18 @@ export async function respondToRenewal(tenancyId: string, choice: 'NOT_RENEWING'
 const renewalInput = z.object({
   startDate: z.iso.date(),
   endDate: z.iso.date(),
-  monthlyRent: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/),
-  deposit: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/),
+  monthlyRent: optionalTenancyAmount,
+  deposit: optionalTenancyAmount,
   minorRepairCap: optionalTenancyAmount.nullable().optional(),
   preservesBlankAmounts: z.boolean().optional(),
   keepCollaborators: z.boolean().default(false),
   /// The rooms the next term's check-in starts with, normally the last check-in's
   /// names. Names only: the signed report's conditions are never carried forward.
   rooms: z.array(z.string().trim().min(1).max(80)).max(40).default([]),
-})
+}).refine(
+  (data) => data.preservesBlankAmounts === true || (data.monthlyRent !== '' && data.deposit !== ''),
+  { message: 'Enter monthly rent and deposit' },
+)
 
 /// Reuse the property and the same parties. Confirming a next term creates its own
 /// working check-in; the signed report, its dates and inventory remain untouched.
@@ -88,8 +91,8 @@ export async function createRenewal(tenancyId: string, raw: z.input<typeof renew
           endDate,
           monthlyRentEntered: amountEntered(input.monthlyRent, input.preservesBlankAmounts === true),
           depositEntered: amountEntered(input.deposit, input.preservesBlankAmounts === true),
-          monthlyRent: input.monthlyRent,
-          deposit: input.deposit,
+          monthlyRent: input.monthlyRent || '0',
+          deposit: input.deposit || '0',
           minorRepairCap: input.minorRepairCap === undefined
             ? source.minorRepairCap
             : input.minorRepairCap === null || input.minorRepairCap === ''

@@ -67,7 +67,15 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
   const mine = inspection.signatures.find((signature) => signature.stakeholderId === signer.id)
   const other = role === 'LANDLORD' ? tenancy.tenant : tenancy.landlord
   if (inspection.status === 'AWAITING_SIGNATURE' && invitationRound !== null && invitationRound !== String(inspection.signingRound)) {
-    return <main className="mx-auto max-w-md px-6 py-24"><h1>{w.recalledRequest}</h1><p>{w.openLatestRequest}</p></main>
+    return (
+      <main lang={locale} className="mx-auto max-w-md px-6 py-24 text-center">
+        <Brand />
+        <div className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
+          <h1 className="text-lg font-semibold">{w.recalledRequest}</h1>
+          <p className="mt-2 text-sm text-gray-600">{w.openLatestRequest}</p>
+        </div>
+      </main>
+    )
   }
   const awaitingMe = inspection.status === 'AWAITING_SIGNATURE' && !mine
   const kind = m.web.kind[inspection.kind]

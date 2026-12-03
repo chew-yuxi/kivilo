@@ -15,7 +15,7 @@ export function articleMetadata(article: ResourceArticle, path: string): Metadat
       type: 'article', title, description: article.description, url: path,
       siteName: 'Kivilo', locale: 'en_SG',
       publishedTime: article.published, modifiedTime: article.updated,
-      images: [{ url: '/opengraph-image.png?v=20261024-upgrade', width: 1200, height: 630, alt: 'Kivilo — Give every tenancy an upgrade.' }],
+      images: [{ url: '/opengraph-image.png?v=20261024-upgrade', width: 1200, height: 630, alt: 'Kivilo: Give every tenancy an upgrade.' }],
     },
     twitter: { card: 'summary_large_image', title, description: article.description, images: ['/opengraph-image.png?v=20261024-upgrade'] },
   }

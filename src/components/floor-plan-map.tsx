@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useRef, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { usePwa } from '@/components/locale'
+import { ViewTabs } from '@/components/view-tabs'
 import {
   FLOOR_PLAN_MAX_BYTES,
   FLOOR_PLAN_MIME_TYPES,
@@ -57,6 +58,7 @@ export function FloorPlanMap({
   const [uploading, setUploading] = useState(false)
   const [savingPins, setSavingPins] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -199,6 +201,7 @@ export function FloorPlanMap({
       setPlans(payload.floorPlans)
       setSelectedIndex(0)
       setEditingPins(false)
+      setConfirmDelete(false)
       router.refresh()
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not delete floor plan.')
@@ -270,21 +273,17 @@ export function FloorPlanMap({
             <p className="text-xs text-gray-500">LiDAR scan</p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="action-group">
           {canEdit && !editingPins && (
-            <>
-              <button type="button" className="action-secondary" onClick={startEditPins}>
-                {w.editPins}
-              </button>
-              <button
-                type="button"
-                disabled={uploading}
-                className="action-secondary"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                {uploading ? w.uploading : w.addFloorPlan}
-              </button>
-            </>
+            <button
+              type="button"
+              disabled={isPdf}
+              title={isPdf ? 'Pins can only be placed on image floor plans' : undefined}
+              className="action-secondary"
+              onClick={startEditPins}
+            >
+              {w.editPins}
+            </button>
           )}
           {editingPins && (
             <>
@@ -299,25 +298,28 @@ export function FloorPlanMap({
         </div>
       </div>
 
+      {canEdit && isPdf && !editingPins && (
+        <p className="text-xs text-gray-600">Room pins can only be placed on image floor plans (JPEG, PNG or WebP).</p>
+      )}
+
       {plans.length > 1 && (
-        <div role="tablist" aria-label={w.floorPlans} className="flex gap-4 overflow-x-auto border-b border-gray-200">
-          {plans.map((plan, index) => {
-            const active = index === selectedIndex
-            return (
-              <button
-                key={plan.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => { setSelectedIndex(index); setEditingPins(false) }}
-                className={`relative min-h-11 shrink-0 pb-2 text-sm ${active ? 'font-semibold text-gray-900' : 'text-gray-500 hover:text-gray-800'}`}
-              >
-                {plan.label}
-                {active && <span className="absolute bottom-0 left-1/2 h-[3px] w-[18px] -translate-x-1/2 rounded-t bg-gray-900" />}
-              </button>
-            )
-          })}
-        </div>
+        <ViewTabs label={w.floorPlans}>
+          {plans.map((plan, index) => (
+            <a
+              key={plan.id}
+              href={`#floor-plan-${plan.id}`}
+              aria-current={index === selectedIndex ? 'true' : undefined}
+              onClick={(event) => {
+                event.preventDefault()
+                setSelectedIndex(index)
+                setEditingPins(false)
+                setConfirmDelete(false)
+              }}
+            >
+              {plan.label}
+            </a>
+          ))}
+        </ViewTabs>
       )}
 
       {editingPins && (
@@ -443,25 +445,58 @@ export function FloorPlanMap({
       </div>
 
       {canEdit && (
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={levelLabel}
-              onChange={(event) => setLevelLabel(event.target.value)}
-              placeholder={`${w.levelLabel} (e.g. Level 2)`}
-              maxLength={80}
-              className="min-h-10 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
-            />
+        <div className="space-y-3 border-t border-gray-100 pt-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <label htmlFor="floor-plan-level" className="block flex-1 text-xs font-medium text-gray-600">
+              {w.levelLabel}
+              <input
+                id="floor-plan-level"
+                type="text"
+                value={levelLabel}
+                onChange={(event) => setLevelLabel(event.target.value)}
+                placeholder={`${w.levelLabel} (e.g. Level 2)`}
+                maxLength={80}
+                className="field mt-1"
+              />
+            </label>
+            <button
+              type="button"
+              disabled={uploading}
+              className="action-secondary shrink-0"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {uploading ? w.uploading : w.addFloorPlan}
+            </button>
           </div>
-          <button
-            type="button"
-            disabled={deleting}
-            className="action-danger"
-            onClick={() => void handleDelete(activePlan)}
-          >
-            {w.deleteFloorPlan}
-          </button>
+          {confirmDelete ? (
+            <div className="action-group">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(false)}
+                className="action-secondary"
+              >
+                {w.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                className="action-danger-confirm"
+                onClick={() => void handleDelete(activePlan)}
+              >
+                {w.delete} {activePlan.label}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={deleting}
+              className="action-danger"
+              onClick={() => setConfirmDelete(true)}
+            >
+              {w.deleteFloorPlan}
+            </button>
+          )}
         </div>
       )}
 
