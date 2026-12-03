@@ -5,6 +5,20 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Full-app UX overhaul (Batches A, B & C) · 3 December 2026
+
+Vercel Production (`628cf90`, `dpl_Fc2BngLKWua2CHpYrJRdszSadYox`, `sin1`) is live at `https://my.kivilo.app`, and `marketing/` is live on Cloudflare at `https://kivilo.app` (`4241c69f-8b69-44fc-a252-c4585d5c815b`). Production `GEMINI_API_KEY` still needs Google AI Studio prepayment credits topped up for live virtual staging, AI room detection, and AI listing copy.
+
+- **Crashes, dead ends & handover continuity:** Fixed nested `ListView` crashes in `CddListScreen` and `StudioScreen` (via non-scrollable empty/error layouts and `KiviloMessage.scrollable`), restored `New check-in` and `As-is, where-is` on `ENDED` properties (`PropertyScreen` + `NewInspectionScreen` hydration), eliminated duplicate property creation on `New property -> Check-out` (`MoveOutScreen` `propertyId` + draft key isolation) and web `/properties/new` (fixed bare-array `/api/v1/addresses` parsing + `?propertyId=`), fixed 1-item room long-press selection lock, unblocked 0-photo rooms on web, validated `NewMaintenanceCaseScreen` blank submits, and added `try/catch` guards across 5 unguarded mobile mutations.
+- **Marketing, Darkroom, Listings & Notifications:** Deep-linked `LISTING_ENQUIRY` push/in-app notifications (`/properties/[id]/marketing` -> Listing & blast tab), gated draft blast links behind `published: true`, parsed comma/currency inputs (`6,800`, `1,250`) cleanly, picked 1 hero photo per room + OpenGraph cover images on `/l/[slug]`, fixed Darkroom Full-mode zoom/swipe collisions and watermark preview position/logo parity, upgraded web `MarketingStudio` parity (Rename, Clean toggle, credit guard, variant delete, `ViewTabs`), and aligned credit/Upgrade CTAs across Hub and Darkroom.
+- **Legal timestamps, Emergency, Party & L10n:** Formatted signed web report dates/signatures/assessments in `Asia/Singapore`, enabled `authorizeReport` on `POST /api/v1/inspections/[id]/pdf` for countersigned party PDF downloads, guarded `UpdateGate` cold-start interruption + spinner contrast + offline download escape, fixed Malaysia `995` & removed placeholder emergency partners, moved Request Account Deletion to `kiviloDangerOutlined`, switched bottom nav active tint to `#BE185D`, added native in-app PDF picking for Tenancy Agreements, replaced `"agency"` team copy across ARB/web i18n, removed remaining em dashes in `marketing/`, and verified `0` added Material icons (note: removing unused `Icons.plumbing` shrunk `MaterialIcons-Regular.otf` strictly as a subset).
+
+| Distribution | Release | Live STABLE patch | Branch commit | AOT snapshot check |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | #31 (`870300`) | `release/kivilo-next-android31` (`6c19485`) | Verified (`libapp.so`) |
+| iPhone build 31 | 1.0.1+31 | #32 (`870343`) | `release/kivilo-next-ios31` (`8de65b1`) | Verified (`App`) |
+| Public App Store iPhone build 26 | 1.0.0+26 | #30 (`870363`) | `release/kivilo-next-ios26` (`2574003`) | Verified (`App`) |
+
 ## Hard-block UpdateGate, env.json Shorebird guardrail & Darkroom UX · 2 December 2026
 
 Vercel Production (`29369a0`, `dpl_DTfp45K8RyYGiMJd3qwEs8YHq5Jz`, `sin1`) is live for the Darkroom server routes and room-confidence endpoint (note: production `GEMINI_API_KEY` hit HTTP `402` prepayment credits depleted in AI Studio).
