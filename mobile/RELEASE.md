@@ -5,6 +5,22 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## AI support desk, 10 agent guides, calm refresh & 4-room walkthrough · 4 December 2026
+
+Source commit on `main`: `8154d47` (deployed to Vercel Production `https://kivilo-18dbfzovo-chewyuxis-projects.vercel.app`, alias `my.kivilo.app`, with migration `20261204000000_support_and_ai_insights` RLS-verified and `BASED_AI_API_KEY` set). Visual comparison: [kivilo-walkthrough-support-guides-20261204.png](../docs/ux/kivilo-walkthrough-support-guides-20261204.png).
+
+- **Minimal UI shift on Home (`home_screen.dart`):** Removed the temporary `"Refreshing tasks..."` status strip during background refreshes so saved work never jumps while loading fresh data.
+- **10 plain-English agent guides (`kivilo_guides.dart`, `guides_screen.dart`, `src/lib/guides-catalog.ts`, `/support`):** Added searchable step-by-step guides covering handovers, check-out evidence, virtual staging & portals, floor plans, offline capture, repairs & deposits, tenancy sharing & renewals, teams & branding, CDD/TSFA checks, and plans/billing across web and mobile (`"Welcome tour"` replay button + bottom support sheet entry).
+- **Teasa-style AI Support Bot, Staff Inbox & Frontier Ops Reviews (`SupportCase`, `SupportMessage`, `AdminAiDigest`, `src/lib/support*.ts`, `src/lib/admin-ai-review.ts`, `support_chat_screen.dart`, `/admin/support`):** Ported Teasa's BM25 + Damerau-Levenshtein typo-tolerant guide retriever (`KIVILO_SUPPORT_PLAYBOOK` + 10 guides), added Kivilo AI chat responses with `AI` vs `Staff` chips, quiet post-handoff holding line, push/email reply notifications (`SUPPORT_REPLY`), Telegram/email owner alerts (`src/lib/support-alerts.ts`), anonymized daily `admin-ai-review` cron (`0 1 * * *`) & manual trigger on `/admin` via `anthropic/claude-opus-4.6` / `claude-sonnet-4.6` (`ai.based.one` primary, `GEMINI_API_KEY` `gemini-3.5-flash-lite` fallback), plus expanded mobile/web funnel tracking.
+- **Original 4-room Singapore Demo & Pop-Up Walkthrough Drawers (`public/marketing-demo/*.jpg`, `marketing_walkthrough_drawer.dart`, `app_welcome_drawer.dart`, `studio_screen.dart`, `marketing-demo-showcase.tsx`):** Replaced real-unit demo photos with 4 synthetic pixel-locked Singapore pairs (`bedroom`, `living`, `kitchen`, `yard`), unified light/dark surface cards (removing the mismatched dark card on light canvas and permanent top-right `"See demo"` toggle), and presented interactive walkthroughs via one-time pop-up drawers (`AppWalkthrough` / `kivilo.marketingWalkthroughSeen`).
+- **Verification at `8154d47`:** `pnpm typecheck`, `pnpm build`, `npx eslint src`, `57/57` Vitest files (`381/381` tests), `flutter analyze` (0 issues), `736/736` Flutter tests (plus `62/62` targeted tests in each isolated patch worktree), OpenType `cmap` check confirming `ADDED_IN_PATCH: []` across all 3 binaries, zero native iOS/Android diffs, 0 em dashes, live `my.kivilo.app` probes (`200` on all 8 demo JPEGs + `/support`, `401` on `/api/v1/support` + `/api/v1/admin/ai-review`), and Shorebird AOT checks verifying `kivilo.nottoosweetlabs.com` and `ezisetpbwmentmdqvdjz.supabase.co`.
+
+| Build target | Branch commit / `link_key` | Shorebird patch | Channel & rollout |
+| :--- | :--- | :--- | :--- |
+| Android `1.0.1+31` (`release/kivilo-next-android31`) | `7a00e60` (`7a00e601ee9897340cabf65bd367f31ab7941475`) | `#41` (id `873081`) | `stable`, `100%`, not rolled back |
+| iOS `1.0.1+31` (`release/kivilo-next-ios31`) | `67a6e90` (`67a6e904106a3dca409b0ee4eb0cef1f4eba0447`) | `#42` (id `873127`) | `stable`, `100%`, not rolled back |
+| iOS `1.0.0+26` (`release/kivilo-next-ios26`) | `a74bab7` (`a74bab7250e70fd91f83ffc605256be30f8f4d6e`) | `#35` (id `873149`) | `stable`, `100%`, not rolled back |
+
 ## Building monograms & drawer z-order · 3 December 2026
 
 Source commit on `main`: `c559a42`. Visual comparison: [kivilo-monograms-drawer-20261203.png](../docs/ux/kivilo-monograms-drawer-20261203.png).
