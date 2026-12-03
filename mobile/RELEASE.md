@@ -5,6 +5,21 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Calm 2-section Home, Up next carousel & monochrome filters · 3 December 2026
+
+Decluttered mobile Home / Properties (`bcca7ff`) across all three live builds with STABLE Shorebird OTA patches ([Before / After / Phantom board](../docs/ux/kivilo-clean-home-20261203.png)).
+
+- **Phantom 2-section rhythm (`home_screen.dart`):** Replaced the 6-layer KPI box grid, vertical stacked alerts, and separate pulse-pill bar with a sleek `40px` top pill bar + neutral avatar and one quiet **Up next >** header with a single-color portfolio summary line and a `268px` horizontal peeking carousel showing only non-zero drafts, repairs, renewals, waiting signatures, or client checks.
+- **Portfolio list & monochrome filter pills (`kivilo_components.dart`, `kivilo_theme.dart`, `property_card.dart`):** Added the `Portfolio` (`22pt`) section heading with count-free filter pills (`All`, `Ready to lease`, `Awaiting signatures`, etc.) highlighted in high-contrast monochrome (white on black in Dark mode) instead of extra pink pills, toned down Dark amber from `#F59E0B` to warm gold `#E5A93C`, removed corner pink dot badges from `_Cover` (`48x48` squircles), and calmed row metadata weight.
+- **Tight bottom bar edge fade (`kivilo_speed_dial.dart`):** Sized floating `[ Search Kivilo ]` and `+` controls to `54px` inside a bar-height-only canvas gradient (`stops: [0.0, 0.32, 0.68]`) so scrolled text never bleeds through the gap between the pill and `+` while keeping the canvas above clear.
+- **Verification & OTA safety:** `flutter analyze` (0 issues), `729/729` Flutter unit/widget tests passing, OpenType `cmap` diff `ADDED_IN_PATCH: []` on every binary (`120` vs `121` on build 31, `116` vs `119` on build 26), zero native iOS diffs (`git diff` empty before CocoaPods rebuild confirmation), `0` em dashes in added diffs, and all AOT snapshots verified `kivilo.nottoosweetlabs.com` + `ezisetpbwmentmdqvdjz.supabase.co`. Note: iOS `1.0.1+31` shared `51.4%` Dart code and iOS `1.0.0+26` shared `39.4%`.
+
+| Distribution | Release | Live STABLE patch | Branch commit | AOT snapshot check |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | #37 (`872506`) | `release/kivilo-next-android31` (`cf62709`) | Verified (`libapp.so`) |
+| iPhone build 31 | 1.0.1+31 | #38 (`872531`) | `release/kivilo-next-ios31` (`da4f071`) | Verified (`App`) |
+| Public App Store iPhone build 26 | 1.0.0+26 | #33 (`872560`) | `release/kivilo-next-ios26` (`e681283`) | Verified (`App`) |
+
 ## Dark default, look chooser, animated speed-dial & dashboard refresh · 3 December 2026
 
 Shipped mobile polish (`9e21c21`) across all three live builds with STABLE Shorebird OTA patches (`docs/ux/kivilo-dark-motion-20261203.png`).
