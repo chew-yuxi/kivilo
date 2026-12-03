@@ -5,6 +5,20 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Open Door brand redesign, Light canvas & 2-pill Properties shell · 3 December 2026
+
+Vercel Production (`a3d9f9b`, `dpl_DDbpqjdn6JEtJYLoPVQ9uhRX97wG`, `sin1`) is live at `https://my.kivilo.app`, and `marketing/` is live on Cloudflare at `https://kivilo.app` (`0b83b9c8-ef1c-46d2-bec4-5bec9d4a971e`, with `https://kivilo.app` and `https://kivilo.app/app` verified HTTP/2 200). Production `GEMINI_API_KEY` still needs Google AI Studio prepayment credits topped up for live virtual staging, AI room detection, and AI listing copy.
+
+- **Brand & visual tokens (`plans/design-system.md`):** Replaced the old pink dot emblem with the bespoke **C. Open Door** logo across mobile (`KiviloOpenDoorMark` custom vector painter), web (`KiviloMark` SVG + PNG/favicon raster icons), and marketing (`kivilo.app`, `/app`, resource layout, walkthrough). Updated surfaces to crisp Light default (`#FFFFFF` canvas, `#F5F5F7` borderless cards and inputs, `#111114` ink, `#DB2777` stadium pill buttons) plus an optional OLED Dark appearance toggle (`#000000`, `#141416`, `#FFFFFF`, `#F59BC0`) persisted via `AppAppearance` in `SettingsScreen`.
+- **2-pill agent shell & streamlined home (`home_screen.dart`):** Consolidated the agent top navigation into `[ YL ] [ Properties ] [ Marketing ]`, replaced the tall dashboard hero with `_PortfolioPulseHeader` and `_CompactAlertRow`, introduced the floating bottom search + speed-dial pill (`KiviloSpeedDial`) and left-edge account drawer (`KiviloDrawer`), removed the redundant `Properties <count>` sub-heading, and kept landlords/tenants on `Home` and `Account`.
+- **Marketing UX & OTA font hygiene:** Updated marketing header/footer wordmarks, resource layouts, walkthrough comparison cards, and stadium pill CTAs (`landing.module.css`, `landing-walkthrough.module.css`, `app-downloads.module.css`, `resources.module.css`), visually verified at `1440x900` and `390x844`. Verified zero added Material glyphs vs `1.0.1+31` and `1.0.0+26` (replacing 2 legacy `Icons.save_alt` calls in `release/kivilo-next-ios26`'s `marketing_photos_screen.dart` with `Icons.photo_outlined` so `MaterialIcons-Regular.otf` stayed strictly a subset). Note: `1.0.0+26` continues sharing `41.2%` Dart code and CocoaPods' non-deterministic `FirebaseCoreInternal` rebuild diff was confirmed 0 native code changes before publishing.
+
+| Distribution | Release | Live STABLE patch | Branch commit | AOT snapshot check |
+| --- | --- | --- | --- | --- |
+| Google Play build 31 | 1.0.1+31 | #33 (`871894`) | `release/kivilo-next-android31` (`a774016`) | Verified (`libapp.so`) |
+| iPhone build 31 | 1.0.1+31 | #34 (`871932`) | `release/kivilo-next-ios31` (`1b6b697`) | Verified (`App`) |
+| Public App Store iPhone build 26 | 1.0.0+26 | #31 (`871965`) | `release/kivilo-next-ios26` (`1b7fc57`) | Verified (`App`) |
+
 ## Full-app UX overhaul (Batches A, B & C) · 3 December 2026
 
 Vercel Production (`628cf90`, `dpl_Fc2BngLKWua2CHpYrJRdszSadYox`, `sin1`) is live at `https://my.kivilo.app`, and `marketing/` is live on Cloudflare at `https://kivilo.app` (`4241c69f-8b69-44fc-a252-c4585d5c815b`). Production `GEMINI_API_KEY` still needs Google AI Studio prepayment credits topped up for live virtual staging, AI room detection, and AI listing copy.
