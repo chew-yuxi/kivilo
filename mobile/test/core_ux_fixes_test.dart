@@ -830,6 +830,11 @@ void main() {
     expect(tester.takeException(), isNull);
 
     // Tapping delete on a queued photo opens confirmation drawer before deleting.
+    await tester.scrollUntilVisible(
+      find.byIcon(Icons.more_horiz),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
     final moreBtn = find.byIcon(Icons.more_horiz).first;
     await tester.ensureVisible(moreBtn);
     await tester.pumpAndSettle();

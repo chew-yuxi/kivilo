@@ -472,15 +472,15 @@ class KiviloFilterPills extends StatelessWidget {
                   },
                   borderRadius: BorderRadius.circular(999),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 40),
+                    constraints: const BoxConstraints(minHeight: 44),
                     child: Center(
                       widthFactor: 1,
                       child: AnimatedContainer(
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : const Duration(milliseconds: 160),
-                        height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 17),
                         decoration: BoxDecoration(
                           color: i == selected
                               ? kivilo.pillActiveBg
@@ -496,7 +496,7 @@ class KiviloFilterPills extends StatelessWidget {
                             color: i == selected
                                 ? kivilo.pillActiveFg
                                 : kivilo.pillIdleFg,
-                            fontSize: 13.5,
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.1,
                           ),

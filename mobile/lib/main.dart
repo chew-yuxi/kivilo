@@ -19,6 +19,7 @@ import 'services/patch_update.dart';
 import 'services/product_events.dart';
 import 'services/play_billing.dart';
 import 'services/apple_billing.dart';
+import 'screens/appearance_onboarding_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'ui/kivilo_theme.dart';
 import 'services/photo_cache.dart';
@@ -139,6 +140,8 @@ class _KiviloAppState extends State<KiviloApp> with WidgetsBindingObserver {
       theme: buildKiviloTheme(),
       darkTheme: buildKiviloDarkTheme(),
       themeMode: AppAppearance.choice.value,
+      themeAnimationDuration: const Duration(milliseconds: 220),
+      themeAnimationCurve: Curves.easeOutCubic,
       locale: AppLanguage.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -248,16 +251,21 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
       return const _Misconfigured();
     }
 
-    return StreamBuilder<AuthState>(
-      stream: Supabase.instance.client.auth.onAuthStateChange,
-      builder: (context, snapshot) {
-        final session =
-            snapshot.data?.session ??
-            Supabase.instance.client.auth.currentSession;
-        return session == null
-            ? const SignInScreen()
-            : HomeScreen(key: ValueKey(session.user.id));
-      },
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppAppearance.needsOnboarding,
+      builder: (context, needsChoice, _) => needsChoice
+          ? const AppearanceOnboardingScreen()
+          : StreamBuilder<AuthState>(
+              stream: Supabase.instance.client.auth.onAuthStateChange,
+              builder: (context, snapshot) {
+                final session =
+                    snapshot.data?.session ??
+                    Supabase.instance.client.auth.currentSession;
+                return session == null
+                    ? const SignInScreen()
+                    : HomeScreen(key: ValueKey(session.user.id));
+              },
+            ),
     );
   }
 }

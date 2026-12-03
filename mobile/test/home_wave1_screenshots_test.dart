@@ -11,6 +11,7 @@ import 'package:kivilo/models/home_tasks.dart';
 import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/property_work.dart';
+import 'package:kivilo/screens/appearance_onboarding_screen.dart';
 import 'package:kivilo/screens/home_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/screens/settings_screen.dart';
@@ -112,7 +113,9 @@ Future<void> _loadFonts() async {
 }
 
 class _ScreenshotApi extends Api {
-  _ScreenshotApi() : super(attachAuth: false);
+  _ScreenshotApi({this.emptyPortfolio = false}) : super(attachAuth: false);
+
+  final bool emptyPortfolio;
 
   @override
   Future<UserProfile> me() async => const UserProfile(
@@ -193,6 +196,7 @@ class _ScreenshotApi extends Api {
     bool personal = false,
   }) async {
     if (readingSavedCopy) throw StateError('empty');
+    if (emptyPortfolio) return const HomeTasks(tasks: []);
     final now = DateTime.now();
     final renewDate = now
         .add(const Duration(days: 14))
@@ -265,6 +269,7 @@ class _ScreenshotApi extends Api {
     String state = 'active',
   }) async {
     if (readingSavedCopy) throw StateError('empty');
+    if (emptyPortfolio) return const <PropertyWorkItem>[];
     final now = DateTime.now();
     String iso(int daysOffset) =>
         now.add(Duration(days: daysOffset)).toIso8601String();
@@ -598,6 +603,115 @@ void main() {
       ),
       ThemeMode.dark,
       '05-dark-marketing.png',
+    );
+  });
+
+  testWidgets('render Wave 2 Dark & Motion showcase screenshots', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(780, 1688); // 390 x 844 logical
+    addTearDown(tester.view.reset);
+
+    // 1. Dark Onboarding
+    final onboardingKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: onboardingKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: AppearanceOnboardingScreen(onContinue: (_) async {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      onboardingKey,
+      '01-onboarding-dark.png',
+      dir: 'build/kivilo-wave2',
+    );
+
+    // 2. Dark Home (default)
+    final homeKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: homeKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: HomeScreen(api: _ScreenshotApi()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    await _capture(
+      tester,
+      homeKey,
+      '02-dark-home.png',
+      dir: 'build/kivilo-wave2',
+    );
+
+    // 3. Dark Frosted Speed-Dial Open (+ rotated to x)
+    await tester.tap(find.bySemanticsLabel('Quick actions'));
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      homeKey,
+      '03-dark-dial.png',
+      dir: 'build/kivilo-wave2',
+    );
+    await tester.tap(find.bySemanticsLabel('Close quick actions'));
+    await tester.pumpAndSettle();
+
+    // 4. Scrolled Dark Home Bottom (Support section)
+    final verticalScrollable = find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Privacy & terms'),
+      200,
+      scrollable: verticalScrollable,
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      homeKey,
+      '04-dark-support.png',
+      dir: 'build/kivilo-wave2',
+    );
+
+    // 5. Empty Agent Workspace (Create your first property card)
+    final emptyKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: emptyKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: HomeScreen(api: _ScreenshotApi(emptyPortfolio: true)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    await _capture(
+      tester,
+      emptyKey,
+      '05-dark-first-property.png',
+      dir: 'build/kivilo-wave2',
     );
   });
 }

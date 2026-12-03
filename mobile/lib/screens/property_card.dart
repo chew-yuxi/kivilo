@@ -126,12 +126,12 @@ class PropertyCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 13),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _Cover(url: property.coverUrl, hasAttention: hasAttention),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,8 +146,8 @@ class PropertyCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.titleMedium?.copyWith(
-                              fontSize: 15.5,
-                              letterSpacing: -0.2,
+                              fontSize: 17,
+                              letterSpacing: -0.25,
                             ),
                           ),
                         ),
@@ -156,6 +156,7 @@ class PropertyCard extends StatelessWidget {
                           Text(
                             lease.label,
                             style: text.bodySmall?.copyWith(
+                              fontSize: 13,
                               color: lease.urgent
                                   ? kivilo.amber
                                   : kivilo.inkSecondary,
@@ -165,13 +166,13 @@ class PropertyCard extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       step,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodyMedium?.copyWith(
-                        fontSize: 13.5,
+                        fontSize: 14.5,
                         color: stageColor,
                         fontWeight: FontWeight.w600,
                       ),
@@ -183,6 +184,7 @@ class PropertyCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.bodySmall?.copyWith(
+                          fontSize: 13,
                           color: kivilo.inkSecondary,
                         ),
                       ),
@@ -393,7 +395,7 @@ class _Cover extends StatelessWidget {
   final String? url;
   final bool hasAttention;
 
-  static const _size = 48.0;
+  static const _size = 56.0;
 
   @override
   Widget build(BuildContext context) {

@@ -217,7 +217,7 @@ void main() {
           matching: find.text('Properties'),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Continue the check-in'), findsOneWidget);
       expect(api.homeReads, 1);
@@ -229,7 +229,7 @@ void main() {
           matching: find.text('Marketing'),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(api.studioReads, 1);
       expect(tester.takeException(), isNull);

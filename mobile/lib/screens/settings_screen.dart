@@ -381,14 +381,14 @@ class _SettingsScreenState extends State<SettingsScreen>
             value: mode,
             options: const [
               KiviloSelectOption(
-                value: ThemeMode.light,
-                label: 'Light',
-                description: 'Bright daylight pages built for walk-throughs',
-              ),
-              KiviloSelectOption(
                 value: ThemeMode.dark,
                 label: 'Dark',
                 description: 'Pure black screen with soft rose actions',
+              ),
+              KiviloSelectOption(
+                value: ThemeMode.light,
+                label: 'Light',
+                description: 'Bright daylight pages built for walk-throughs',
               ),
               KiviloSelectOption(
                 value: ThemeMode.system,

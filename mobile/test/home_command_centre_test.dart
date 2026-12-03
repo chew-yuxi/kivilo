@@ -162,8 +162,13 @@ Future<void> _pump(
 }
 
 Future<void> _reveal(WidgetTester tester, Finder target) async {
+  final scroller = find
+      .byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      )
+      .first;
   for (var i = 0; i < 30 && target.hitTestable().evaluate().isEmpty; i++) {
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -240));
+    await tester.drag(scroller, const Offset(0, -240));
     await tester.pumpAndSettle();
   }
   expect(target.hitTestable(), findsOneWidget);
@@ -225,7 +230,11 @@ void main() {
       expect(find.text('Search Kivilo'), findsOneWidget);
       expect(find.bySemanticsLabel('Quick actions'), findsOneWidget);
       expect(find.text('None due'), findsNothing);
-      expect(find.text('Renewals'), findsNothing);
+      expect(find.text('Needs action'), findsOneWidget);
+      expect(find.text('Renewals'), findsOneWidget);
+      expect(find.text('Signatures'), findsOneWidget);
+      expect(find.text('Repairs'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
 
       // Newest draft check-out shows alongside repair action as compact alert strips.
       expect(find.text('Continue the check-out'), findsOneWidget);
@@ -399,7 +408,7 @@ void main() {
     api.failure = null;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expect(find.text('You’re all caught up'), findsOneWidget);
+    expect(find.text('Create your first property'), findsOneWidget);
   });
 
   testWidgets('saved work is labelled while the fresh answer loads', (
@@ -408,7 +417,10 @@ void main() {
     final api = _HomeApi(byContext: {'work': _work});
     await _pump(tester, api);
     api.pending = Completer();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 300));
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 300),
+    );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Refreshing tasks…'), findsOneWidget);
@@ -510,7 +522,7 @@ void main() {
       contexts: const UserContexts(work: false, landlord: false, tenant: false),
     );
     await _pump(tester, api);
-    expect(find.text('New property'), findsOneWidget);
+    expect(find.text('Create your first property'), findsOneWidget);
     expect(find.text('You’re all caught up'), findsNothing);
     await _reveal(tester, find.text('A handover, in three steps'));
   });

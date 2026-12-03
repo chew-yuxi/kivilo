@@ -6,9 +6,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kivilo/models/agency.dart';
 import 'package:kivilo/models/home_tasks.dart';
+import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/models/renewal.dart';
+import 'package:kivilo/screens/appearance_onboarding_screen.dart';
 import 'package:kivilo/screens/home_screen.dart';
 import 'package:kivilo/screens/settings_screen.dart';
 import 'package:kivilo/services/api.dart';
@@ -126,6 +128,17 @@ class _RedesignApi extends Api {
       const WorkspacePlan(pro: false, activeProperties: 1, limit: 5, seats: 1);
 
   @override
+  Future<StudioOverview> studioOverview({
+    String? agencyId,
+    bool personal = false,
+  }) async => const StudioOverview(
+    stagingEnabled: true,
+    stagingUsage: StagingUsage(used: 1, limit: 60, remaining: 59, plan: 'PRO'),
+    origin: 'https://my.kivilo.app',
+    properties: [],
+  );
+
+  @override
   Future<Map<String, dynamic>> deletionRequest() async => {'request': null};
 }
 
@@ -198,11 +211,11 @@ void main() {
     }
   });
 
-  testWidgets('SettingsScreen Appearance picker switches between Light and Dark mode', (
+  testWidgets('SettingsScreen Appearance picker defaults to Dark and switches to Light and back', (
     tester,
   ) async {
-    AppAppearance.choice.value = ThemeMode.light;
-    addTearDown(() => AppAppearance.choice.value = ThemeMode.light);
+    AppAppearance.choice.value = ThemeMode.dark;
+    addTearDown(() => AppAppearance.choice.value = ThemeMode.dark);
 
     await tester.pumpWidget(
       ValueListenableBuilder<ThemeMode>(
@@ -219,20 +232,65 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('Appearance'), 250);
     await tester.pumpAndSettle();
-    expect(find.text('Light'), findsOneWidget);
-
-    await tester.tap(find.text('Appearance'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Dark'));
-    await tester.pumpAndSettle();
-    expect(AppAppearance.choice.value, ThemeMode.dark);
     expect(find.text('Dark'), findsOneWidget);
 
     await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Light').last);
+    await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
     expect(AppAppearance.choice.value, ThemeMode.light);
+    expect(find.text('Light'), findsOneWidget);
+
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark').last);
+    await tester.pumpAndSettle();
+    expect(AppAppearance.choice.value, ThemeMode.dark);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AppearanceOnboardingScreen previews Dark/Light live and Continue persists choice', (
+    tester,
+  ) async {
+    AppAppearance.choice.value = ThemeMode.dark;
+    AppAppearance.needsOnboarding.value = true;
+    addTearDown(() {
+      AppAppearance.choice.value = ThemeMode.dark;
+      AppAppearance.needsOnboarding.value = false;
+    });
+    ThemeMode? saved;
+
+    await tester.pumpWidget(
+      ValueListenableBuilder<ThemeMode>(
+        valueListenable: AppAppearance.choice,
+        builder: (context, mode, _) => MaterialApp(
+          theme: buildKiviloTheme(),
+          darkTheme: buildKiviloDarkTheme(),
+          themeMode: mode,
+          home: AppearanceOnboardingScreen(
+            onContinue: (chosen) async {
+              saved = chosen;
+              AppAppearance.choice.value = chosen;
+              AppAppearance.needsOnboarding.value = false;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose your look'), findsOneWidget);
+    expect(find.text('You can switch anytime in Settings.'), findsOneWidget);
+    expect(find.byType(KiviloOpenDoorMark), findsOneWidget);
+
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    expect(AppAppearance.choice.value, ThemeMode.light);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(saved, ThemeMode.light);
+    expect(AppAppearance.needsOnboarding.value, isFalse);
     expect(tester.takeException(), isNull);
   });
 
@@ -361,6 +419,122 @@ void main() {
     expect(find.text('3 listing enquiries'), findsOneWidget);
     expect(find.text('Martin Modern #09-01 · 24 views'), findsOneWidget);
     expect(find.text('View'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Animated speed-dial morphs + to x without search vignette, and PageView slides tabs left-to-right', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: HomeScreen(api: _RedesignApi()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Dashboard tiles & Support footer are present on Properties tab.
+    expect(find.text('Needs action'), findsOneWidget);
+    expect(find.text('Renewals'), findsOneWidget);
+    expect(find.text('Signatures'), findsOneWidget);
+    expect(find.text('Repairs'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Privacy & terms'),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+    expect(find.text('Support'), findsOneWidget);
+    expect(find.text('View guides'), findsOneWidget);
+    expect(find.text('Chat with us'), findsOneWidget);
+
+    // Triggering + starts animation rather than snapping instantly.
+    await tester.tap(find.bySemanticsLabel('Quick actions'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.bySemanticsLabel('Close quick actions'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Add property'), findsOneWidget);
+    expect(find.text('Start check-out'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Close quick actions'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.text('Add property'), findsNothing);
+
+    // Tapping Marketing slides PageView horizontally to page 1.
+    await tester.tap(find.text('Marketing'));
+    await tester.pumpAndSettle();
+    final pageView = tester.widget<PageView>(find.byType(PageView));
+    expect(pageView.controller?.page?.round(), 1);
+
+    // Swiping left-to-right returns to Properties page 0.
+    // Start above the showcase Before/After drag slider so PageView owns the fling.
+    await tester.flingFrom(const Offset(40, 180), const Offset(300, 0), 800);
+    await tester.pumpAndSettle();
+    expect(pageView.controller?.page?.round(), 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Appearance onboarding renders cleanly on a narrow 320x568 viewport', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: AppearanceOnboardingScreen(onContinue: (_) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose your look'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Empty agent workspace shows Phantom-style Create your first property card', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final api = _RedesignApi(
+      tasksOverride: const HomeTasks(tasks: []),
+      propertiesOverride: const [],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: HomeScreen(api: api),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your portfolio starts here'), findsOneWidget);
+    expect(find.text('Create your first property'), findsOneWidget);
+    expect(find.byType(KiviloOpenDoorMark), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

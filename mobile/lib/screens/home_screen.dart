@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../config.dart';
 import '../l10n/l10n.dart';
 import '../models/agency.dart';
 import '../models/home_tasks.dart';
@@ -13,7 +16,7 @@ import '../services/workspace.dart';
 import '../ui/handover_guide.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_drawer.dart';
-import '../ui/kivilo_illustration.dart';
+import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_speed_dial.dart';
 import '../ui/kivilo_theme.dart';
@@ -89,6 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// another's loads.
   int _scope = 0;
   int _tab = 0;
+  late final PageController _pageController = PageController(initialPage: _tab);
   final Set<String> _visitedTabs = {'home'};
 
   List<String> get _tabs => _workspace.party != null
@@ -116,6 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _dismissed.dispose();
     _search.dispose();
     _searchFocus.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -132,6 +137,12 @@ class _HomeScreenState extends State<HomeScreen> {
         profile != null && profile.country == null && _workspace.hasWork;
     if (mounted && (ask != _askCountry || _workspace.party != previousParty)) {
       setState(() => _askCountry = ask);
+      if (_workspace.party != previousParty && _pageController.hasClients) {
+        final target = _activeTabIndex;
+        if (_pageController.page?.round() != target) {
+          _pageController.jumpToPage(target);
+        }
+      }
     }
 
     final party = _workspace.party;
@@ -323,6 +334,24 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openSupportPath(String path) async {
+    final base = Config.apiBase.trim().isEmpty
+        ? 'https://my.kivilo.app'
+        : Config.apiBase;
+    final uri = Uri.parse(base).resolve(path);
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        throw StateError('Could not open $uri');
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
   }
 
   Future<void> _selectWorkspace(String value) async {
@@ -708,11 +737,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _selectTab(int index) {
+    HapticFeedback.selectionClick();
+    final clamped = index.clamp(0, _tabs.length - 1);
     setState(() {
       _dialOpen = false;
-      _tab = index;
-      _visitedTabs.add(_tabs[index]);
+      _tab = clamped;
+      _visitedTabs.add(_tabs[clamped]);
     });
+    if (_pageController.hasClients) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pageController.jumpToPage(clamped);
+      } else {
+        _pageController.animateToPage(
+          clamped,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    }
   }
 
   @override
@@ -832,61 +874,64 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: MediaQuery.removePadding(
                                 context: context,
                                 removeTop: !tablet,
-                                child: Stack(
-                                  children: [
-                                    IndexedStack(
-                                      index: _activeTabIndex,
-                                      children: [
-                                        for (final tab in _tabs)
-                                          KeyedSubtree(
-                                            key: ValueKey('main-tab-$tab'),
-                                            child: !_visitedTabs.contains(tab)
-                                                ? const SizedBox.shrink()
-                                                : switch (tab) {
-                                                    'studio' => StudioScreen(
-                                                      api: _api,
-                                                      workspace: _workspace,
-                                                      billing:
-                                                          AppleBilling.current ??
-                                                          PlayBilling.current,
-                                                    ),
-                                                    'account' => SettingsScreen(
-                                                      api: _api,
-                                                      trackView: false,
-                                                      onCountryChanged: (profile) =>
-                                                          setState(
-                                                            () =>
-                                                                _workspace
-                                                                        .profile =
-                                                                    profile,
-                                                          ),
-                                                      onStartCheckIn:
-                                                          _workspace.hasWork
-                                                          ? null
-                                                          : _create,
-                                                    ),
-                                                    _ => _overview(),
-                                                  },
-                                          ),
-                                      ],
-                                    ),
-                                    if (showThumbBar && !_dialOpen)
-                                      Positioned(
-                                        left: 0,
-                                        right: 0,
-                                        bottom: 0,
-                                        child: KiviloBottomThumbBar(
-                                          query: _search.text,
-                                          onSearchTap: _toggleSearch,
-                                          onClearSearch: () => setState(() {
-                                            _search.clear();
-                                            _searchOpen = false;
-                                          }),
-                                          onAddTap: () =>
-                                              setState(() => _dialOpen = true),
+                                child: NotificationListener<ScrollStartNotification>(
+                                  onNotification: (notification) {
+                                    if (notification.depth == 0 &&
+                                        notification.metrics.axis ==
+                                            Axis.horizontal &&
+                                        _visitedTabs.length < _tabs.length) {
+                                      setState(
+                                        () => _visitedTabs.addAll(_tabs),
+                                      );
+                                    }
+                                    return false;
+                                  },
+                                  child: PageView(
+                                    controller: _pageController,
+                                    physics: const PageScrollPhysics(),
+                                    onPageChanged: (index) {
+                                      if (_tab == index) return;
+                                      HapticFeedback.selectionClick();
+                                      setState(() {
+                                        _dialOpen = false;
+                                        _tab = index;
+                                        _visitedTabs.add(_tabs[index]);
+                                      });
+                                    },
+                                    children: [
+                                      for (final tab in _tabs)
+                                        _KeepAliveTab(
+                                          key: ValueKey('main-tab-$tab'),
+                                          child: !_visitedTabs.contains(tab)
+                                              ? const SizedBox.shrink()
+                                              : switch (tab) {
+                                                  'studio' => StudioScreen(
+                                                    api: _api,
+                                                    workspace: _workspace,
+                                                    billing:
+                                                        AppleBilling.current ??
+                                                        PlayBilling.current,
+                                                  ),
+                                                  'account' => SettingsScreen(
+                                                    api: _api,
+                                                    trackView: false,
+                                                    onCountryChanged: (profile) =>
+                                                        setState(
+                                                          () =>
+                                                              _workspace
+                                                                      .profile =
+                                                                  profile,
+                                                        ),
+                                                    onStartCheckIn:
+                                                        _workspace.hasWork
+                                                        ? null
+                                                        : _create,
+                                                  ),
+                                                  _ => _overview(),
+                                                },
                                         ),
-                                      ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -896,10 +941,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-                if (_dialOpen && showThumbBar)
-                  KiviloSpeedDialOverlay(
+                if (showThumbBar)
+                  KiviloFloatingSpeedDial(
+                    open: _dialOpen,
+                    query: _search.text,
                     dueDiligence: _showClientChecks,
                     verifyNeedsYou: _verifyNeedsYou,
+                    leftInset: tablet ? 80 : 0,
+                    onSearchTap: _toggleSearch,
+                    onClearSearch: () => setState(() {
+                      _search.clear();
+                      _searchOpen = false;
+                    }),
+                    onToggleOpen: () => setState(() => _dialOpen = true),
                     onDismiss: () => setState(() => _dialOpen = false),
                     onAddProperty: () {
                       setState(() => _dialOpen = false);
@@ -1035,16 +1089,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   final checks = data.dueDiligenceCounts;
                   final summary = data.effectiveSummary;
-                  final hasDashboardActivity =
-                      work &&
-                      (!summary.isEmpty ||
-                          latestDraft != null ||
-                          actionTasks.isNotEmpty ||
-                          waitingTasks.isNotEmpty ||
-                          comingUpTasks.isNotEmpty ||
-                          (_showClientChecks &&
-                              checks != null &&
-                              (checks.needsYou > 0 || checks.waiting > 0)));
                   final hasProperties = work
                       ? properties.isNotEmpty ||
                             _filter.state != 'active' ||
@@ -1074,7 +1118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           16,
                           10,
                           16,
-                          work && !firstUse && _hasActiveWork ? 104 : 24,
+                          work && _hasActiveWork ? 116 : 24,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1115,13 +1159,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             ],
                             if (work && firstUse) ...[
                               const SizedBox(height: 6),
-                              _startCard(),
+                              _firstPropertyCard(),
                               const SizedBox(height: kiviloSectionGap),
                               const HandoverGuide(),
                             ],
                             if (work && !firstUse && !searching)
                               ..._prioritySection(
                                 latestDraft: latestDraft,
+                                openDraftsCount: openDrafts.length,
+                                summary: summary,
                                 actionTasks: actionTasks,
                                 waitingTasks: waitingTasks,
                                 comingUpTasks: comingUpTasks,
@@ -1135,9 +1181,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 propertiesError: home.propertiesError,
                                 teamDetail: teamDetail,
                                 cardWidth: cardWidth,
-                                showAllClearIfEmpty:
-                                    !hasDashboardActivity && !searching,
                               ),
+                            if (work && !searching) ...[
+                              const SizedBox(height: 28),
+                              _SupportFooter(
+                                onGuides: _openHelp,
+                                onChat: () => _openSupportPath('/support'),
+                                onLegal: () => _openSupportPath('/privacy'),
+                              ),
+                            ],
                             if (!work) ...[
                               for (final group in partyGroups) ...[
                                 const SizedBox(height: kiviloSectionGap),
@@ -1207,6 +1259,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _prioritySection({
     required HomeTask? latestDraft,
+    required int openDraftsCount,
+    required HomeSummary summary,
     required List<HomeTask> actionTasks,
     required List<HomeTask> waitingTasks,
     required List<HomeTask> comingUpTasks,
@@ -1272,7 +1326,10 @@ class _HomeScreenState extends State<HomeScreen> {
       (sum, p) => sum + p.listingViews,
     );
 
-    if (properties.isEmpty && priorityItems.isEmpty && pulsePills.isEmpty) {
+    if (properties.isEmpty &&
+        priorityItems.isEmpty &&
+        pulsePills.isEmpty &&
+        summary.isEmpty) {
       return const [];
     }
 
@@ -1382,6 +1439,25 @@ class _HomeScreenState extends State<HomeScreen> {
         headline: headline,
         segments: segments,
       ),
+      if (properties.isNotEmpty || !summary.isEmpty) ...[
+        _PortfolioSummaryGrid(
+          needsActionCount: openDraftsCount + actionTasks.length,
+          renewalsCount: summary.renewalsUpcoming + summary.renewalsOverdue,
+          renewalsOverdue: summary.renewalsOverdue,
+          signaturesCount:
+              summary.reportsAwaitingSignature + summary.reportsInProgress,
+          reportsAwaiting: summary.reportsAwaitingSignature,
+          repairsCount: summary.maintenanceOpen,
+          repairsUrgent: summary.maintenanceNeedsAction,
+          onNeedsAction: latestDraft != null
+              ? () => _open(latestDraft)
+              : () => _viewAll('ACTION', includeDrafts: false),
+          onRenewals: () => _viewAll('COMING_UP', includeDrafts: false),
+          onSignatures: () => _viewAll('WAITING', includeDrafts: false),
+          onRepairs: () => _viewAll('ACTION', includeDrafts: false),
+        ),
+        const SizedBox(height: 12),
+      ],
       for (var i = 0; i < alerts.length; i++) ...[
         if (i > 0) const SizedBox(height: 8),
         alerts[i],
@@ -1408,7 +1484,6 @@ class _HomeScreenState extends State<HomeScreen> {
     required String? propertiesError,
     required AgencyDetail? teamDetail,
     required double cardWidth,
-    required bool showAllClearIfEmpty,
   }) {
     final query = _search.text.trim().toLowerCase().replaceAll(
       RegExp(r'[\s_-]+'),
@@ -1448,10 +1523,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (properties.isEmpty && !hasNonDefaultFilter) {
       return [
-        if (showAllClearIfEmpty) ...[
-          const SizedBox(height: 18),
-          _allClear(),
-        ],
+        const SizedBox(height: 14),
+        _firstPropertyCard(),
       ];
     }
 
@@ -1592,36 +1665,59 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
   }
 
-  /// Before any work: one clear way in.
-  Widget _startCard() => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          KiviloEyebrow(t.yourFirstHandover),
-          const SizedBox(height: 8),
-          const KiviloIllustration(scene: KiviloScene.handover, height: 110),
-          const SizedBox(height: 8),
-          Text(
-            t.greatHandoversStartWithAClearRecord,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            t.addThePropertyAndTenancyWellGuide,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _createProperty,
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('New property'),
-          ),
-        ],
+  /// Before any property: bold onboarding card modeled after Phantom's deposit card.
+  Widget _firstPropertyCard() {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Card(
+      color: kivilo.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Center(child: KiviloOpenDoorMark(size: 54)),
+            const SizedBox(height: 18),
+            Text(
+              'Your portfolio starts here',
+              textAlign: TextAlign.center,
+              style: text.headlineSmall?.copyWith(
+                color: kivilo.ink,
+                fontSize: 23,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.45,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Add an address to shoot listing photos, run check-ins, and track renewals.',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(
+                color: kivilo.inkSecondary,
+                fontSize: 15,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 22),
+            FilledButton.icon(
+              onPressed: _createProperty,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+                textStyle: (text.labelLarge ?? const TextStyle()).copyWith(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.1,
+                ),
+              ),
+              icon: const Icon(Icons.add, size: 20),
+              label: const Text('Create your first property'),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _allClear() => Card(
     child: Padding(
@@ -1670,23 +1766,24 @@ class _TopPillBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
-    final horizontalPadding = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 14.0;
+    final narrow = MediaQuery.sizeOf(context).width < 360;
+    final horizontalPadding = narrow ? 15.0 : 20.0;
     return ColoredBox(
       color: kivilo.canvas,
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               KiviloMonogramAvatar(
                 name: avatarName,
-                size: 36,
+                size: 44,
                 tooltip: 'Account menu',
                 onTap: onAvatarTap,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: Wrap(
                   spacing: 8,
@@ -1703,15 +1800,16 @@ class _TopPillBar extends StatelessWidget {
                             onTap: () => onTabChanged(i),
                             borderRadius: BorderRadius.circular(999),
                             child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 40),
+                              constraints: const BoxConstraints(minHeight: 44),
                               child: Center(
                                 widthFactor: 1,
                                 child: AnimatedContainer(
                                   duration:
                                       MediaQuery.disableAnimationsOf(context)
                                       ? Duration.zero
-                                      : const Duration(milliseconds: 160),
-                                  height: 36,
+                                      : const Duration(milliseconds: 180),
+                                  curve: Curves.easeOutCubic,
+                                  height: 44,
                                   padding: EdgeInsets.symmetric(
                                     horizontal: horizontalPadding,
                                   ),
@@ -1732,9 +1830,11 @@ class _TopPillBar extends StatelessWidget {
                                         color: i == selected
                                             ? kivilo.pillActiveFg
                                             : kivilo.pillIdleFg,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.15,
+                                        fontSize: narrow ? 15.5 : 17.5,
+                                        fontWeight: i == selected
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        letterSpacing: -0.2,
                                       ),
                                     ),
                                   ),
@@ -1822,7 +1922,7 @@ class _PortfolioPulseHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 6, 2, 12),
+      padding: const EdgeInsets.fromLTRB(2, 8, 2, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1832,26 +1932,26 @@ class _PortfolioPulseHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: kivilo.inkSecondary,
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.1,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 4),
           Text(
             headline,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: kivilo.ink,
-              fontSize: 28,
+              fontSize: 34,
               fontWeight: FontWeight.w700,
-              letterSpacing: -0.8,
-              height: 1.15,
+              letterSpacing: -1.0,
+              height: 1.12,
             ),
           ),
           if (segments.isNotEmpty) ...[
-            const SizedBox(height: 5),
+            const SizedBox(height: 6),
             Text.rich(
               TextSpan(
                 children: [
@@ -1871,7 +1971,7 @@ class _PortfolioPulseHeader extends StatelessWidget {
                   ],
                 ],
               ),
-              style: const TextStyle(fontSize: 13.5, height: 1.35),
+              style: const TextStyle(fontSize: 15, height: 1.35),
             ),
           ],
         ],
@@ -1905,23 +2005,23 @@ class _CompactAlertRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Material(
       color: kivilo.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
           child: Row(
             children: [
               Container(
-                width: 8,
-                height: 8,
+                width: 9,
+                height: 9,
                 decoration: BoxDecoration(
                   color: dotColor,
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1931,17 +2031,21 @@ class _CompactAlertRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodyMedium?.copyWith(
+                        fontSize: 16,
                         color: kivilo.ink,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     if (subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 1),
+                      const SizedBox(height: 2),
                       Text(
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(color: subtitleColor),
+                        style: text.bodySmall?.copyWith(
+                          fontSize: 14,
+                          color: subtitleColor,
+                        ),
                       ),
                     ],
                   ],
@@ -1951,12 +2055,13 @@ class _CompactAlertRow extends StatelessWidget {
               Text(
                 actionLabel,
                 style: text.bodySmall?.copyWith(
+                  fontSize: 14.5,
                   color: actionColor,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(width: 2),
-              Icon(Icons.chevron_right, size: 17, color: kivilo.inkSubtle),
+              Icon(Icons.chevron_right, size: 18, color: kivilo.inkSubtle),
             ],
           ),
         ),
@@ -1985,7 +2090,7 @@ class _PulsePill extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(99),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: const BoxConstraints(minHeight: 44),
           child: Center(
             widthFactor: 1,
             child: Ink(
@@ -1993,21 +2098,22 @@ class _PulsePill extends StatelessWidget {
                 color: accent ? kivilo.roseBlush : kivilo.surface,
                 borderRadius: BorderRadius.circular(99),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     label,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 14,
                       color: accent ? kivilo.accent : kivilo.ink,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: 2),
+                  const SizedBox(width: 3),
                   Icon(
                     Icons.chevron_right,
-                    size: 15,
+                    size: 16,
                     color: accent ? kivilo.accent : kivilo.inkSubtle,
                   ),
                 ],
@@ -2017,6 +2123,306 @@ class _PulsePill extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _PortfolioSummaryGrid extends StatelessWidget {
+  const _PortfolioSummaryGrid({
+    required this.needsActionCount,
+    required this.renewalsCount,
+    required this.renewalsOverdue,
+    required this.signaturesCount,
+    required this.reportsAwaiting,
+    required this.repairsCount,
+    required this.repairsUrgent,
+    required this.onNeedsAction,
+    required this.onRenewals,
+    required this.onSignatures,
+    required this.onRepairs,
+  });
+
+  final int needsActionCount;
+  final int renewalsCount;
+  final int renewalsOverdue;
+  final int signaturesCount;
+  final int reportsAwaiting;
+  final int repairsCount;
+  final int repairsUrgent;
+  final VoidCallback onNeedsAction;
+  final VoidCallback onRenewals;
+  final VoidCallback onSignatures;
+  final VoidCallback onRepairs;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _SummaryStatCard(
+                label: 'Needs action',
+                value: '$needsActionCount',
+                detail: needsActionCount > 0 ? 'To review' : 'Caught up',
+                accentColor: needsActionCount > 0 ? kivilo.accent : null,
+                onTap: onNeedsAction,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _SummaryStatCard(
+                label: 'Renewals',
+                value: '$renewalsCount',
+                detail: renewalsOverdue > 0
+                    ? '$renewalsOverdue overdue'
+                    : 'Upcoming',
+                accentColor: renewalsOverdue > 0 ? kivilo.red : null,
+                onTap: onRenewals,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _SummaryStatCard(
+                label: 'Signatures',
+                value: '$signaturesCount',
+                detail: reportsAwaiting > 0
+                    ? '$reportsAwaiting awaiting'
+                    : 'Drafts & active',
+                accentColor: reportsAwaiting > 0 ? kivilo.amber : null,
+                onTap: onSignatures,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _SummaryStatCard(
+                label: 'Repairs',
+                value: '$repairsCount',
+                detail: repairsUrgent > 0 ? '$repairsUrgent urgent' : 'Open',
+                accentColor: repairsUrgent > 0 ? kivilo.red : null,
+                onTap: onRepairs,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SummaryStatCard extends StatelessWidget {
+  const _SummaryStatCard({
+    required this.label,
+    required this.value,
+    required this.detail,
+    required this.onTap,
+    this.accentColor,
+  });
+
+  final String label;
+  final String value;
+  final String detail;
+  final Color? accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Material(
+      color: kivilo.surface,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 15, 14, 15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: kivilo.inkSecondary,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (accentColor != null)
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: accentColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: accentColor ?? kivilo.ink,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.6,
+                  height: 1.05,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                detail,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: accentColor ?? kivilo.inkSecondary,
+                  fontSize: 13,
+                  fontWeight: accentColor != null
+                      ? FontWeight.w600
+                      : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SupportFooter extends StatelessWidget {
+  const _SupportFooter({
+    required this.onGuides,
+    required this.onChat,
+    required this.onLegal,
+  });
+
+  final VoidCallback onGuides;
+  final VoidCallback onChat;
+  final VoidCallback onLegal;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Support',
+            style: TextStyle(
+              color: kivilo.ink,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _SupportActionRow(label: 'View guides', onTap: onGuides),
+          _SupportActionRow(label: 'Chat with us', onTap: onChat),
+          const SizedBox(height: 6),
+          InkWell(
+            onTap: onLegal,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.info_outline, size: 16, color: kivilo.inkSubtle),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'Privacy & terms',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: kivilo.inkSecondary,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SupportActionRow extends StatelessWidget {
+  const _SupportActionRow({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: kivilo.ink,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.25,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, size: 20, color: kivilo.inkSecondary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KeepAliveTab extends StatefulWidget {
+  const _KeepAliveTab({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAliveTab> createState() => _KeepAliveTabState();
+}
+
+class _KeepAliveTabState extends State<_KeepAliveTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

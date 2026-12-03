@@ -35,38 +35,50 @@ class KiviloColors {
   static const disabled = Color(0xFFF3F4F6);
 }
 
-/// Appearance preference stored on the device, defaulting to Light Mode.
+/// Appearance preference stored on the device, defaulting to Dark Mode.
 class AppAppearance {
   AppAppearance._();
 
-  static final choice = ValueNotifier<ThemeMode>(ThemeMode.light);
+  static final choice = ValueNotifier<ThemeMode>(ThemeMode.dark);
+  static final needsOnboarding = ValueNotifier<bool>(false);
 
   static Future<File> _file() async =>
       File('${(await getApplicationSupportDirectory()).path}/appearance');
+
+  static void preview(ThemeMode mode) {
+    choice.value = mode;
+  }
 
   static Future<void> load() async {
     try {
       final file = await _file();
       final saved = await file.exists() ? (await file.readAsString()).trim() : '';
-      choice.value = switch (saved) {
-        'dark' => ThemeMode.dark,
-        'system' => ThemeMode.system,
-        _ => ThemeMode.light,
-      };
+      switch (saved) {
+        case 'dark':
+          choice.value = ThemeMode.dark;
+          needsOnboarding.value = false;
+        case 'light':
+          choice.value = ThemeMode.light;
+          needsOnboarding.value = false;
+        case 'system':
+          choice.value = ThemeMode.system;
+          needsOnboarding.value = false;
+        default:
+          choice.value = ThemeMode.dark;
+          needsOnboarding.value = true;
+      }
     } catch (_) {
-      choice.value = ThemeMode.light;
+      choice.value = ThemeMode.dark;
+      needsOnboarding.value = false;
     }
   }
 
   static Future<void> select(ThemeMode mode) async {
     choice.value = mode;
+    needsOnboarding.value = false;
     try {
       final file = await _file();
-      if (mode == ThemeMode.light) {
-        if (await file.exists()) await file.delete();
-      } else {
-        await file.writeAsString(mode.name);
-      }
+      await file.writeAsString(mode.name);
     } catch (_) {
       // Bare widget tests run without platform storage plugins.
     }
@@ -162,10 +174,10 @@ class KiviloPalette extends ThemeExtension<KiviloPalette> {
     ink: Color(0xFFFFFFFF),
     inkSecondary: Color(0xFF8E8E93),
     inkSubtle: Color(0xFF6E6E77),
-    pillActiveBg: Color(0xFFFFFFFF),
+    pillActiveBg: KiviloColors.darkRose,
     pillActiveFg: Color(0xFF000000),
-    pillIdleBg: Color(0xFF18181B),
-    pillIdleFg: Color(0xFF9E9EA7),
+    pillIdleBg: Color(0xFF1C1C1F),
+    pillIdleFg: Color(0xFFA1A1AA),
     ctaBg: KiviloColors.darkRose,
     ctaFg: Color(0xFF000000),
     accent: KiviloColors.darkRose,
