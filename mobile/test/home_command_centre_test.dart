@@ -161,6 +161,22 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+Future<void> _revealHorizontal(WidgetTester tester, Finder target) async {
+  final scroller = find
+      .descendant(
+        of: find.byType(ListView),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
+        ),
+      )
+      .first;
+  for (var i = 0; i < 12 && target.hitTestable().evaluate().isEmpty; i++) {
+    await tester.drag(scroller, const Offset(-240, 0));
+    await tester.pumpAndSettle();
+  }
+  expect(target.hitTestable(), findsOneWidget);
+}
+
 Future<void> _reveal(WidgetTester tester, Finder target) async {
   final scroller = find
       .byWidgetPredicate(
@@ -219,7 +235,7 @@ final _work = HomeTasks(
 
 void main() {
   testWidgets(
-    'uses top pill tabs, floating thumb search + speed-dial, quiet portfolio header and compact alert strips without BottomNavigationBar',
+    'uses top pill tabs, floating thumb search + speed-dial, calm Up next carousel and Support without BottomNavigationBar',
     (tester) async {
       final api = _HomeApi(byContext: {'work': _work});
       await _pump(tester, api);
@@ -230,22 +246,16 @@ void main() {
       expect(find.text('Search Kivilo'), findsOneWidget);
       expect(find.bySemanticsLabel('Quick actions'), findsOneWidget);
       expect(find.text('None due'), findsNothing);
-      expect(find.text('Needs action'), findsOneWidget);
-      expect(find.text('Renewals'), findsOneWidget);
-      expect(find.text('Signatures'), findsOneWidget);
-      expect(find.text('Repairs'), findsOneWidget);
+      expect(find.text('Renewals'), findsNothing);
+      expect(find.text('Up next'), findsOneWidget);
       expect(find.text('Support'), findsOneWidget);
 
-      // Newest draft check-out shows alongside repair action as compact alert strips.
+      // Newest draft check-out shows alongside repair action in the Up next carousel.
       expect(find.text('Continue the check-out'), findsOneWidget);
       expect(find.text('3 Newer Walk, Singapore 100003'), findsOneWidget);
       expect(find.text('Resume'), findsOneWidget);
       expect(find.text('Acknowledge the repair: Leaking tap'), findsOneWidget);
       expect(find.text('Open'), findsOneWidget);
-
-      // Non-zero pulse pills link into full lists.
-      expect(find.text('Waiting · 1'), findsOneWidget);
-      expect(find.text('Coming up · 1'), findsOneWidget);
 
       // Speed-dial opens and closes cleanly from the bottom-right + trigger.
       await tester.tap(find.bySemanticsLabel('Quick actions'));
@@ -265,16 +275,19 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
+      // Peeking carousel cards open Coming up and Waiting full lists.
+      await _revealHorizontal(tester, find.text('Coming up · 1'));
+      await tester.tap(find.text('Coming up · 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ends ${calendarDate(_renewalEnds)}'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await _revealHorizontal(tester, find.text('Waiting · 1'));
       await tester.tap(find.text('Waiting · 1'));
       await tester.pumpAndSettle();
       expect(find.byType(HomeTaskListScreen), findsOneWidget);
       expect(find.text('Waiting on Sam Lee (tenant)'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Coming up · 1'));
-      await tester.pumpAndSettle();
-      expect(find.text('Ends ${calendarDate(_renewalEnds)}'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -384,6 +397,10 @@ void main() {
   ) async {
     final api = _HomeApi(byContext: {'work': _work});
     await _pump(tester, api);
+    await _revealHorizontal(
+      tester,
+      find.text('Acknowledge the repair: Leaking tap'),
+    );
     await tester.tap(find.text('Acknowledge the repair: Leaking tap'));
     await tester.pumpAndSettle();
     expect(
@@ -570,7 +587,7 @@ void main() {
       expect(find.text('Add property'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Close quick actions'));
       await tester.pumpAndSettle();
-      await _reveal(tester, find.text('Waiting · 1'));
+      await _revealHorizontal(tester, find.text('Waiting · 1'));
       expect(tester.takeException(), isNull);
     });
   }
@@ -603,6 +620,7 @@ void main() {
       expect(find.byType(BottomNavigationBar), findsNothing);
       expect(find.text('Home'), findsNothing);
       expect(find.text('Properties'), findsOneWidget);
+      expect(find.text('Portfolio'), findsOneWidget);
       expect(find.text('Marketing'), findsOneWidget);
       expect(find.text('05-04, 8 Farrer Road, Singapore 268820'), findsOneWidget);
       expect(

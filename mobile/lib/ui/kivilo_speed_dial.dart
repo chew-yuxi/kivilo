@@ -293,107 +293,123 @@ class _KiviloFloatingSpeedDialState extends State<KiviloFloatingSpeedDial>
               left: widget.leftInset,
               right: 0,
               bottom: 0,
-              child: SafeArea(
-                top: false,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: IgnorePointer(
-                              ignoring: hideSearch,
-                              child: ExcludeSemantics(
-                                excluding: hideSearch,
-                                child: Opacity(
-                                  opacity: searchFade,
-                                  child: Transform.scale(
-                                    scale: searchScale,
-                                    child: Semantics(
-                                      button: true,
-                                      label: hasQuery
-                                          ? widget.query
-                                          : t.searchProperties,
-                                      excludeSemantics: !hasQuery,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: dark
-                                              ? kivilo.surfaceRaised
-                                              : kivilo.surface,
-                                          borderRadius: BorderRadius.circular(
-                                            999,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      kivilo.canvas.withValues(alpha: 0.0),
+                      kivilo.canvas.withValues(alpha: 0.90),
+                      kivilo.canvas,
+                    ],
+                    stops: const [0.0, 0.32, 0.68],
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 640),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: IgnorePointer(
+                                ignoring: hideSearch,
+                                child: ExcludeSemantics(
+                                  excluding: hideSearch,
+                                  child: Opacity(
+                                    opacity: searchFade,
+                                    child: Transform.scale(
+                                      scale: searchScale,
+                                      child: Semantics(
+                                        button: true,
+                                        label: hasQuery
+                                            ? widget.query
+                                            : t.searchProperties,
+                                        excludeSemantics: !hasQuery,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: dark
+                                                ? kivilo.surfaceRaised
+                                                : kivilo.surface,
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                            border: Border.all(
+                                              color: pillBorderColor,
+                                              width: 1,
+                                            ),
+                                            boxShadow: pillShadow,
                                           ),
-                                          border: Border.all(
-                                            color: pillBorderColor,
-                                            width: 1,
-                                          ),
-                                          boxShadow: pillShadow,
-                                        ),
-                                        child: Material(
-                                          color: Colors.transparent,
-                                          borderRadius: BorderRadius.circular(
-                                            999,
-                                          ),
-                                          clipBehavior: Clip.antiAlias,
-                                          child: InkWell(
-                                            onTap: () {
-                                              HapticFeedback.selectionClick();
-                                              widget.onSearchTap();
-                                            },
-                                            child: SizedBox(
-                                              height: 58,
-                                              child: Padding(
-                                                padding: EdgeInsets.fromLTRB(
-                                                  20,
-                                                  0,
-                                                  hasQuery ? 8 : 20,
-                                                  0,
-                                                ),
-                                                child: Row(
-                                                  children: [
-                                                    SearchIcon(
-                                                      size: 21,
-                                                      color: hasQuery
-                                                          ? kivilo.ink
-                                                          : kivilo.inkSecondary,
-                                                    ),
-                                                    const SizedBox(width: 12),
-                                                    Expanded(
-                                                      child: Text(
-                                                        hasQuery
-                                                            ? widget.query
-                                                            : 'Search Kivilo',
-                                                        maxLines: 1,
-                                                        overflow:
-                                                            TextOverflow.ellipsis,
-                                                        style: TextStyle(
-                                                          color: hasQuery
-                                                              ? kivilo.ink
-                                                              : kivilo
-                                                                    .inkSecondary,
-                                                          fontSize: 17.5,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          letterSpacing: -0.15,
+                                          child: Material(
+                                            color: Colors.transparent,
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                            clipBehavior: Clip.antiAlias,
+                                            child: InkWell(
+                                              onTap: () {
+                                                HapticFeedback.selectionClick();
+                                                widget.onSearchTap();
+                                              },
+                                              child: SizedBox(
+                                                height: 54,
+                                                child: Padding(
+                                                  padding: EdgeInsets.fromLTRB(
+                                                    18,
+                                                    0,
+                                                    hasQuery ? 8 : 18,
+                                                    0,
+                                                  ),
+                                                  child: Row(
+                                                    children: [
+                                                      SearchIcon(
+                                                        size: 20,
+                                                        color: hasQuery
+                                                            ? kivilo.ink
+                                                            : kivilo
+                                                                  .inkSecondary,
+                                                      ),
+                                                      const SizedBox(width: 11),
+                                                      Expanded(
+                                                        child: Text(
+                                                          hasQuery
+                                                              ? widget.query
+                                                              : 'Search Kivilo',
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: TextStyle(
+                                                            color: hasQuery
+                                                                ? kivilo.ink
+                                                                : kivilo
+                                                                      .inkSecondary,
+                                                            fontSize: 16,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            letterSpacing:
+                                                                -0.15,
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
-                                                    if (hasQuery)
-                                                      IconButton(
-                                                        tooltip: t
-                                                            .inspectionsClearSearch,
-                                                        onPressed: widget
-                                                            .onClearSearch,
-                                                        icon: Icon(
-                                                          Icons.close,
-                                                          size: 20,
-                                                          color: kivilo
-                                                              .inkSecondary,
+                                                      if (hasQuery)
+                                                        IconButton(
+                                                          tooltip: t
+                                                              .inspectionsClearSearch,
+                                                          onPressed: widget
+                                                              .onClearSearch,
+                                                          icon: Icon(
+                                                            Icons.close,
+                                                            size: 20,
+                                                            color: kivilo
+                                                                .inkSecondary,
+                                                          ),
                                                         ),
-                                                      ),
-                                                  ],
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -405,31 +421,31 @@ class _KiviloFloatingSpeedDialState extends State<KiviloFloatingSpeedDial>
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          _PressScale(
-                            child: Semantics(
-                              button: true,
-                              label: widget.open
-                                  ? 'Close quick actions'
-                                  : 'Quick actions',
-                              child: Material(
-                                color: fabBg,
-                                shape: const CircleBorder(),
-                                clipBehavior: Clip.antiAlias,
-                                elevation: 0,
-                                child: InkWell(
-                                  onTap: _handleFabTap,
-                                  child: SizedBox(
-                                    width: 58,
-                                    height: 58,
-                                    child: Center(
-                                      child: Transform.rotate(
-                                        angle: rotT * (math.pi / 4),
-                                        child: Icon(
-                                          Icons.add,
-                                          size: 28,
-                                          color: fabFg,
+                            const SizedBox(width: 12),
+                            _PressScale(
+                              child: Semantics(
+                                button: true,
+                                label: widget.open
+                                    ? 'Close quick actions'
+                                    : 'Quick actions',
+                                child: Material(
+                                  color: fabBg,
+                                  shape: const CircleBorder(),
+                                  clipBehavior: Clip.antiAlias,
+                                  elevation: 0,
+                                  child: InkWell(
+                                    onTap: _handleFabTap,
+                                    child: SizedBox(
+                                      width: 54,
+                                      height: 54,
+                                      child: Center(
+                                        child: Transform.rotate(
+                                          angle: rotT * (math.pi / 4),
+                                          child: Icon(
+                                            Icons.add,
+                                            size: 26,
+                                            color: fabFg,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -437,8 +453,8 @@ class _KiviloFloatingSpeedDialState extends State<KiviloFloatingSpeedDial>
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

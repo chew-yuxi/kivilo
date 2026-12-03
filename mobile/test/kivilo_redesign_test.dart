@@ -363,9 +363,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Portfolio'), findsOneWidget);
-    expect(find.text('1 active property'), findsOneWidget);
-    expect(find.textContaining('1 needs attention'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
+    expect(find.text('1 active property · 1 needs attention'), findsOneWidget);
     expect(find.text('Continue the check-in'), findsOneWidget);
     expect(find.text('Resume'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Resume'), findsNothing);
@@ -414,15 +413,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1 active property'), findsOneWidget);
-    expect(find.text('1 live listing · 3 enquiries'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
+    expect(
+      find.text('1 active property · 1 live listing · 3 enquiries'),
+      findsOneWidget,
+    );
     expect(find.text('3 listing enquiries'), findsOneWidget);
     expect(find.text('Martin Modern #09-01 · 24 views'), findsOneWidget);
     expect(find.text('View'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Animated speed-dial morphs + to x without search vignette, and PageView slides tabs left-to-right', (
+  testWidgets('Animated speed-dial morphs + to x with monochrome filter pills, and PageView slides tabs left-to-right', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -439,11 +441,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Dashboard tiles & Support footer are present on Properties tab.
-    expect(find.text('Needs action'), findsOneWidget);
-    expect(find.text('Renewals'), findsOneWidget);
-    expect(find.text('Signatures'), findsOneWidget);
-    expect(find.text('Repairs'), findsOneWidget);
+    // Calm 2-section Home: Up next carousel + Portfolio section + monochrome All filter, without 2x2 KPI wall.
+    expect(find.text('Up next'), findsOneWidget);
+    expect(find.text('Properties'), findsOneWidget);
+    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Renewals'), findsNothing);
+    expect(find.text('Signatures'), findsNothing);
+    expect(find.text('All'), findsOneWidget);
+    final allPillContainer = tester.widget<AnimatedContainer>(
+      find
+          .ancestor(of: find.text('All'), matching: find.byType(AnimatedContainer))
+          .first,
+    );
+    expect(
+      (allPillContainer.decoration! as BoxDecoration).color,
+      Colors.white,
+    );
     await tester.scrollUntilVisible(
       find.text('Privacy & terms'),
       200,

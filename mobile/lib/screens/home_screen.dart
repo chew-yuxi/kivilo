@@ -107,13 +107,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _ => _workspace.party != null ? t.homeTitle : t.settingsProperties,
   };
 
-  String get _portfolioScopeLabel {
-    if (_workspace.personal) return 'Personal portfolio';
-    final agency = _workspace.agency;
-    if (agency != null) return '${agency.name} portfolio';
-    return 'Portfolio';
-  }
-
   @override
   void dispose() {
     _workspace.removeListener(_contextChanged);
@@ -1166,7 +1159,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             if (work && !firstUse && !searching)
                               ..._prioritySection(
                                 latestDraft: latestDraft,
-                                openDraftsCount: openDrafts.length,
                                 summary: summary,
                                 actionTasks: actionTasks,
                                 waitingTasks: waitingTasks,
@@ -1259,7 +1251,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _prioritySection({
     required HomeTask? latestDraft,
-    required int openDraftsCount,
     required HomeSummary summary,
     required List<HomeTask> actionTasks,
     required List<HomeTask> waitingTasks,
@@ -1269,6 +1260,10 @@ class _HomeScreenState extends State<HomeScreen> {
     required List<PropertyWorkItem> properties,
   }) {
     final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final neutralBadgeBg = dark
+        ? const Color(0xFF222226)
+        : const Color(0xFFEBEBF0);
     final priorityItems = <(HomeTask, bool)>[
       if (latestDraft != null) (latestDraft, true),
       for (final task in actionTasks.take(latestDraft == null ? 2 : 1))
@@ -1280,36 +1275,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final hasExtraActions = actionTasks.length > shownActionCount;
     final checksNeedsYou = checks?.needsYou ?? 0;
     final checksWaiting = checks?.waiting ?? 0;
-
-    final pulsePills = <Widget>[
-      if (hasExtraActions)
-        _PulsePill(
-          accent: true,
-          label: 'Needs action · ${actionTasks.length}${truncated ? '+' : ''}',
-          onTap: () => _viewAll('ACTION', includeDrafts: false),
-        ),
-      if (waitingTasks.isNotEmpty)
-        _PulsePill(
-          label: 'Waiting · ${waitingTasks.length}${truncated ? '+' : ''}',
-          onTap: () => _viewAll('WAITING', includeDrafts: false),
-        ),
-      if (comingUpTasks.isNotEmpty)
-        _PulsePill(
-          label: 'Coming up · ${comingUpTasks.length}${truncated ? '+' : ''}',
-          onTap: () => _viewAll('COMING_UP', includeDrafts: false),
-        ),
-      if (checksNeedsYou > 0)
-        _PulsePill(
-          accent: true,
-          label: 'Client checks · $checksNeedsYou',
-          onTap: _clientChecks,
-        )
-      else if (checksWaiting > 0)
-        _PulsePill(
-          label: 'Checks waiting · $checksWaiting',
-          onTap: _clientChecks,
-        ),
-    ];
 
     final enquiredProperties =
         properties.where((p) => p.listingEnquiries > 0).toList()
@@ -1326,10 +1291,140 @@ class _HomeScreenState extends State<HomeScreen> {
       (sum, p) => sum + p.listingViews,
     );
 
-    if (properties.isEmpty &&
-        priorityItems.isEmpty &&
-        pulsePills.isEmpty &&
-        summary.isEmpty) {
+    final cards = <_UpNextCardData>[];
+    for (final (task, isDraft) in priorityItems) {
+      final urgent = task.overdue;
+      final date = homeTaskDate(task);
+      final isCheckOut =
+          task.kind == 'CHECK_OUT' ||
+          task.title.toLowerCase().contains('check-out');
+      cards.add(
+        _UpNextCardData(
+          title: task.title,
+          subtitle: task.property,
+          badge: isDraft
+              ? 'Resume'
+              : urgent
+              ? 'Review'
+              : 'Open',
+          badgeBg: urgent ? kivilo.redSoft : neutralBadgeBg,
+          badgeFg: urgent ? kivilo.red : kivilo.ink,
+          dotColor: isDraft
+              ? kivilo.accent
+              : urgent
+              ? kivilo.red
+              : kivilo.amber,
+          footer: isDraft
+              ? (isCheckOut ? 'Check-out draft' : 'Check-in draft')
+              : urgent && date != null
+              ? 'Overdue · $date'
+              : 'Needs your action',
+          onTap: () => _open(task),
+        ),
+      );
+    }
+    if (priorityItems.length < 2 && enquiredProperties.isNotEmpty) {
+      if (enquiredProperties.length == 1) {
+        final item = enquiredProperties.first;
+        cards.add(
+          _UpNextCardData(
+            title:
+                '${item.listingEnquiries} listing ${item.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}',
+            subtitle: item.listingViews > 0
+                ? '${item.address} · ${item.listingViews} views'
+                : item.address,
+            badge: 'View',
+            badgeBg: kivilo.greenSoft,
+            badgeFg: kivilo.green,
+            dotColor: kivilo.green,
+            footer: 'Live listing',
+            onTap: () => _openProperty(item.id),
+          ),
+        );
+      } else {
+        cards.add(
+          _UpNextCardData(
+            title: '$totalEnquiries listing enquiries',
+            subtitle: 'Across ${enquiredProperties.length} live listings',
+            badge: 'Marketing',
+            badgeBg: kivilo.greenSoft,
+            badgeFg: kivilo.green,
+            dotColor: kivilo.green,
+            footer: 'Live listing',
+            onTap: () {
+              final studioIndex = _tabs.indexOf('studio');
+              if (studioIndex >= 0) _selectTab(studioIndex);
+            },
+          ),
+        );
+      }
+    }
+    if (hasExtraActions) {
+      cards.add(
+        _UpNextCardData(
+          title: 'Needs action · ${actionTasks.length}${truncated ? '+' : ''}',
+          subtitle: '${actionTasks.length} items to review',
+          badge: 'View all',
+          badgeBg: neutralBadgeBg,
+          badgeFg: kivilo.ink,
+          dotColor: kivilo.accent,
+          footer: 'Open task list',
+          onTap: () => _viewAll('ACTION', includeDrafts: false),
+        ),
+      );
+    }
+    if (comingUpTasks.isNotEmpty) {
+      final firstComingUp = comingUpTasks.first;
+      cards.add(
+        _UpNextCardData(
+          title: 'Coming up · ${comingUpTasks.length}${truncated ? '+' : ''}',
+          subtitle: firstComingUp.title,
+          badge: 'View',
+          badgeBg: summary.renewalsOverdue > 0 ? kivilo.redSoft : neutralBadgeBg,
+          badgeFg: summary.renewalsOverdue > 0 ? kivilo.red : kivilo.ink,
+          dotColor: summary.renewalsOverdue > 0 ? kivilo.red : kivilo.amber,
+          footer: summary.renewalsOverdue > 0
+              ? '${summary.renewalsOverdue} overdue'
+              : 'Renewals & deadlines',
+          onTap: () => _viewAll('COMING_UP', includeDrafts: false),
+        ),
+      );
+    }
+    if (waitingTasks.isNotEmpty) {
+      final waitingWho = waitingTasks.first.person?.trim() ?? '';
+      cards.add(
+        _UpNextCardData(
+          title: 'Waiting · ${waitingTasks.length}${truncated ? '+' : ''}',
+          subtitle: waitingWho.isNotEmpty ? waitingWho : 'Signatures & replies',
+          badge: 'View',
+          badgeBg: neutralBadgeBg,
+          badgeFg: kivilo.ink,
+          dotColor: kivilo.inkSecondary,
+          footer: 'Waiting on others',
+          onTap: () => _viewAll('WAITING', includeDrafts: false),
+        ),
+      );
+    }
+    if (checksNeedsYou > 0 || checksWaiting > 0) {
+      cards.add(
+        _UpNextCardData(
+          title: checksNeedsYou > 0
+              ? 'Client checks · $checksNeedsYou'
+              : 'Checks waiting · $checksWaiting',
+          subtitle: checksNeedsYou > 0
+              ? 'Verification needs you'
+              : 'Waiting on clients',
+          badge: 'Open',
+          badgeBg: neutralBadgeBg,
+          badgeFg: kivilo.ink,
+          dotColor: checksNeedsYou > 0 ? kivilo.accent : kivilo.inkSecondary,
+          footer: 'CEA due diligence',
+          onTap: _clientChecks,
+        ),
+      );
+    }
+
+    if (properties.isEmpty && cards.isEmpty) {
       return const [];
     }
 
@@ -1344,138 +1439,36 @@ class _HomeScreenState extends State<HomeScreen> {
             : '$count active ${count == 1 ? 'property' : 'properties'}',
     };
 
-    final segments = <({String text, Color color, FontWeight weight})>[
-      if (attentionCount > 0)
-        (
-          text:
-              '$attentionCount ${attentionCount == 1 ? 'needs attention' : 'need attention'}',
-          color: kivilo.accent,
-          weight: FontWeight.w600,
+    if (cards.isEmpty) {
+      return [
+        _UpNextHeader(
+          title: headline,
+          subtitle: 'All caught up',
+          subtitleColor: kivilo.green,
         ),
-      if (liveListings > 0)
-        (
-          text:
-              '$liveListings live ${liveListings == 1 ? 'listing' : 'listings'}',
-          color: kivilo.inkSecondary,
-          weight: FontWeight.w500,
-        ),
-      if (totalEnquiries > 0)
-        (
-          text:
-              '$totalEnquiries ${totalEnquiries == 1 ? 'enquiry' : 'enquiries'}',
-          color: kivilo.green,
-          weight: FontWeight.w600,
-        )
-      else if (liveListings > 0 && totalViews > 0)
-        (
-          text: '$totalViews ${totalViews == 1 ? 'view' : 'views'}',
-          color: kivilo.inkSecondary,
-          weight: FontWeight.w500,
-        ),
-    ];
-    if (segments.isEmpty && properties.isNotEmpty) {
-      segments.add((
-        text: 'All caught up',
-        color: kivilo.green,
-        weight: FontWeight.w600,
-      ));
+      ];
     }
 
-    final alerts = <Widget>[
-      for (final (task, isDraft) in priorityItems)
-        Builder(
-          builder: (context) {
-            final urgent = task.overdue;
-            final date = homeTaskDate(task);
-            return _CompactAlertRow(
-              title: task.title,
-              subtitle: urgent && date != null
-                  ? '${task.property} · $date'
-                  : task.property,
-              actionLabel: isDraft
-                  ? 'Resume'
-                  : urgent
-                  ? 'Review'
-                  : 'Open',
-              dotColor: urgent ? kivilo.red : kivilo.ctaBg,
-              actionColor: urgent ? kivilo.red : kivilo.accent,
-              subtitleColor: urgent ? kivilo.red : kivilo.inkSecondary,
-              onTap: () => _open(task),
-            );
-          },
-        ),
-      if (priorityItems.length < 2 && enquiredProperties.isNotEmpty)
-        if (enquiredProperties.length == 1)
-          _CompactAlertRow(
-            title:
-                '${enquiredProperties.first.listingEnquiries} listing ${enquiredProperties.first.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}',
-            subtitle: enquiredProperties.first.listingViews > 0
-                ? '${enquiredProperties.first.address} · ${enquiredProperties.first.listingViews} views'
-                : enquiredProperties.first.address,
-            actionLabel: 'View',
-            dotColor: kivilo.green,
-            actionColor: kivilo.green,
-            subtitleColor: kivilo.inkSecondary,
-            onTap: () => _openProperty(enquiredProperties.first.id),
-          )
-        else
-          _CompactAlertRow(
-            title: '$totalEnquiries listing enquiries',
-            subtitle: 'Across ${enquiredProperties.length} live listings',
-            actionLabel: 'Marketing',
-            dotColor: kivilo.green,
-            actionColor: kivilo.green,
-            subtitleColor: kivilo.inkSecondary,
-            onTap: () {
-              final studioIndex = _tabs.indexOf('studio');
-              if (studioIndex >= 0) _selectTab(studioIndex);
-            },
-          ),
+    final subtitleParts = <String>[
+      headline,
+      if (attentionCount > 0)
+        '$attentionCount ${attentionCount == 1 ? 'needs attention' : 'need attention'}'
+      else if (liveListings > 0)
+        '$liveListings live ${liveListings == 1 ? 'listing' : 'listings'}',
+      if (totalEnquiries > 0)
+        '$totalEnquiries ${totalEnquiries == 1 ? 'enquiry' : 'enquiries'}'
+      else if (liveListings > 0 && totalViews > 0 && attentionCount == 0)
+        '$totalViews ${totalViews == 1 ? 'view' : 'views'}',
     ];
 
     return [
-      _PortfolioPulseHeader(
-        eyebrow: _portfolioScopeLabel,
-        headline: headline,
-        segments: segments,
+      _UpNextHeader(
+        title: 'Up next',
+        subtitle: subtitleParts.join(' · '),
+        subtitleColor: kivilo.inkSecondary,
+        onTap: () => _viewAll('ACTION', includeDrafts: true),
       ),
-      if (properties.isNotEmpty || !summary.isEmpty) ...[
-        _PortfolioSummaryGrid(
-          needsActionCount: openDraftsCount + actionTasks.length,
-          renewalsCount: summary.renewalsUpcoming + summary.renewalsOverdue,
-          renewalsOverdue: summary.renewalsOverdue,
-          signaturesCount:
-              summary.reportsAwaitingSignature + summary.reportsInProgress,
-          reportsAwaiting: summary.reportsAwaitingSignature,
-          repairsCount: summary.maintenanceOpen,
-          repairsUrgent: summary.maintenanceNeedsAction,
-          onNeedsAction: latestDraft != null
-              ? () => _open(latestDraft)
-              : () => _viewAll('ACTION', includeDrafts: false),
-          onRenewals: () => _viewAll('COMING_UP', includeDrafts: false),
-          onSignatures: () => _viewAll('WAITING', includeDrafts: false),
-          onRepairs: () => _viewAll('ACTION', includeDrafts: false),
-        ),
-        const SizedBox(height: 12),
-      ],
-      for (var i = 0; i < alerts.length; i++) ...[
-        if (i > 0) const SizedBox(height: 8),
-        alerts[i],
-      ],
-      if (pulsePills.isNotEmpty) ...[
-        SizedBox(height: alerts.isNotEmpty ? 10 : 4),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var i = 0; i < pulsePills.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                pulsePills[i],
-              ],
-            ],
-          ),
-        ),
-      ],
+      _UpNextCarousel(cards: cards),
     ];
   }
 
@@ -1563,19 +1556,25 @@ class _HomeScreenState extends State<HomeScreen> {
           )
         : null;
     final largeHeader = MediaQuery.textScalerOf(context).scale(14) >= 22;
+    final kivilo = context.kivilo;
     final filterPills = KiviloFilterPills(
-      labels: [
-        for (final filter in visibleFilters)
-          filter.state != 'active' || _filter.state != 'active'
-              ? filter.label
-              : '${filter.label} · ${properties.where(filter.includes).length}',
-      ],
+      labels: [for (final filter in visibleFilters) filter.label],
       selected: selectedFilterIndex < 0 ? 0 : selectedFilterIndex,
       onChanged: (index) => _selectFilter(visibleFilters[index]),
     );
 
     return [
-      const SizedBox(height: 14),
+      const SizedBox(height: 22),
+      Text(
+        'Portfolio',
+        style: TextStyle(
+          color: kivilo.ink,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.45,
+        ),
+      ),
+      const SizedBox(height: 12),
       KeyedSubtree(
         key: _propertiesKey,
         child: agentPill == null
@@ -1766,20 +1765,24 @@ class _TopPillBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final narrow = MediaQuery.sizeOf(context).width < 360;
-    final horizontalPadding = narrow ? 15.0 : 20.0;
+    final horizontalPadding = narrow ? 14.0 : 18.0;
+    final idleBorder = dark
+        ? Colors.white.withValues(alpha: 0.10)
+        : Colors.black.withValues(alpha: 0.06);
     return ColoredBox(
       color: kivilo.canvas,
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               KiviloMonogramAvatar(
                 name: avatarName,
-                size: 44,
+                size: 40,
                 tooltip: 'Account menu',
                 onTap: onAvatarTap,
               ),
@@ -1809,7 +1812,7 @@ class _TopPillBar extends StatelessWidget {
                                       ? Duration.zero
                                       : const Duration(milliseconds: 180),
                                   curve: Curves.easeOutCubic,
-                                  height: 44,
+                                  height: 40,
                                   padding: EdgeInsets.symmetric(
                                     horizontal: horizontalPadding,
                                   ),
@@ -1818,6 +1821,12 @@ class _TopPillBar extends StatelessWidget {
                                         ? kivilo.pillActiveBg
                                         : kivilo.pillIdleBg,
                                     borderRadius: BorderRadius.circular(999),
+                                    border: i == selected
+                                        ? null
+                                        : Border.all(
+                                            color: idleBorder,
+                                            width: 1,
+                                          ),
                                   ),
                                   child: Center(
                                     widthFactor: 1,
@@ -1830,7 +1839,7 @@ class _TopPillBar extends StatelessWidget {
                                         color: i == selected
                                             ? kivilo.pillActiveFg
                                             : kivilo.pillIdleFg,
-                                        fontSize: narrow ? 15.5 : 17.5,
+                                        fontSize: narrow ? 15 : 16,
                                         fontWeight: i == selected
                                             ? FontWeight.w600
                                             : FontWeight.w500,
@@ -1907,391 +1916,241 @@ class _HomeSearchBar extends StatelessWidget {
   }
 }
 
-class _PortfolioPulseHeader extends StatelessWidget {
-  const _PortfolioPulseHeader({
-    required this.eyebrow,
-    required this.headline,
-    required this.segments,
+class _UpNextCardData {
+  const _UpNextCardData({
+    required this.title,
+    required this.subtitle,
+    required this.badge,
+    required this.badgeBg,
+    required this.badgeFg,
+    required this.dotColor,
+    required this.footer,
+    required this.onTap,
   });
 
-  final String eyebrow;
-  final String headline;
-  final List<({String text, Color color, FontWeight weight})> segments;
+  final String title;
+  final String subtitle;
+  final String badge;
+  final Color badgeBg;
+  final Color badgeFg;
+  final Color dotColor;
+  final String footer;
+  final VoidCallback onTap;
+}
+
+class _UpNextHeader extends StatelessWidget {
+  const _UpNextHeader({
+    required this.title,
+    required this.subtitle,
+    required this.subtitleColor,
+    this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final Color subtitleColor;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 8, 2, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            eyebrow,
+    final headingRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: kivilo.inkSecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.1,
+              color: kivilo.ink,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.6,
+              height: 1.15,
             ),
           ),
-          const SizedBox(height: 4),
+        ),
+        if (onTap != null) ...[
+          const SizedBox(width: 2),
+          Icon(Icons.chevron_right, size: 22, color: kivilo.inkSecondary),
+        ],
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 4, 2, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (onTap != null)
+            InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: headingRow,
+              ),
+            )
+          else
+            headingRow,
+          const SizedBox(height: 3),
           Text(
-            headline,
-            maxLines: 2,
+            subtitle,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: kivilo.ink,
-              fontSize: 34,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -1.0,
-              height: 1.12,
+              color: subtitleColor,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w500,
+              height: 1.35,
             ),
           ),
-          if (segments.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text.rich(
-              TextSpan(
-                children: [
-                  for (var i = 0; i < segments.length; i++) ...[
-                    if (i > 0)
-                      TextSpan(
-                        text: ' · ',
-                        style: TextStyle(color: kivilo.inkSubtle),
-                      ),
-                    TextSpan(
-                      text: segments[i].text,
-                      style: TextStyle(
-                        color: segments[i].color,
-                        fontWeight: segments[i].weight,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              style: const TextStyle(fontSize: 15, height: 1.35),
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-class _CompactAlertRow extends StatelessWidget {
-  const _CompactAlertRow({
-    required this.title,
-    required this.subtitle,
-    required this.actionLabel,
-    required this.dotColor,
-    required this.actionColor,
-    required this.subtitleColor,
-    required this.onTap,
-  });
+class _UpNextCarousel extends StatelessWidget {
+  const _UpNextCarousel({required this.cards});
 
-  final String title;
-  final String subtitle;
-  final String actionLabel;
-  final Color dotColor;
-  final Color actionColor;
-  final Color subtitleColor;
-  final VoidCallback onTap;
+  final List<_UpNextCardData> cards;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final height = (122 * scale.clamp(1.0, 1.75)).ceilToDouble();
+    return SizedBox(
+      height: height,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        itemCount: cards.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, index) =>
+            _UpNextCard(data: cards[index], width: 268),
+      ),
+    );
+  }
+}
+
+class _UpNextCard extends StatelessWidget {
+  const _UpNextCard({required this.data, required this.width});
+
+  final _UpNextCardData data;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
-    final text = Theme.of(context).textTheme;
-    return Material(
-      color: kivilo.surface,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-          child: Row(
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor = dark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.06);
+    final dividerColor = dark
+        ? Colors.white.withValues(alpha: 0.07)
+        : kivilo.hairline;
+    return SizedBox(
+      width: width,
+      child: Material(
+        color: kivilo.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: borderColor, width: 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: data.onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 9,
-                height: 9,
-                decoration: BoxDecoration(
-                  color: dotColor,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 14, 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyMedium?.copyWith(
-                        fontSize: 16,
-                        color: kivilo.ink,
-                        fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            data.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: kivilo.ink,
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          if (data.subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              data.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: kivilo.inkSecondary,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                    if (subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(
-                          fontSize: 14,
-                          color: subtitleColor,
+                    const SizedBox(width: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: data.badgeBg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        data.badge,
+                        style: TextStyle(
+                          color: data.badgeFg,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Text(
-                actionLabel,
-                style: text.bodySmall?.copyWith(
-                  fontSize: 14.5,
-                  color: actionColor,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 2),
-              Icon(Icons.chevron_right, size: 18, color: kivilo.inkSubtle),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PulsePill extends StatelessWidget {
-  const _PulsePill({
-    required this.label,
-    required this.onTap,
-    this.accent = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Center(
-            widthFactor: 1,
-            child: Ink(
-              decoration: BoxDecoration(
-                color: accent ? kivilo.roseBlush : kivilo.surface,
-                borderRadius: BorderRadius.circular(99),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 14,
-                      color: accent ? kivilo.accent : kivilo.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(width: 3),
-                  Icon(
-                    Icons.chevron_right,
-                    size: 16,
-                    color: accent ? kivilo.accent : kivilo.inkSubtle,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PortfolioSummaryGrid extends StatelessWidget {
-  const _PortfolioSummaryGrid({
-    required this.needsActionCount,
-    required this.renewalsCount,
-    required this.renewalsOverdue,
-    required this.signaturesCount,
-    required this.reportsAwaiting,
-    required this.repairsCount,
-    required this.repairsUrgent,
-    required this.onNeedsAction,
-    required this.onRenewals,
-    required this.onSignatures,
-    required this.onRepairs,
-  });
-
-  final int needsActionCount;
-  final int renewalsCount;
-  final int renewalsOverdue;
-  final int signaturesCount;
-  final int reportsAwaiting;
-  final int repairsCount;
-  final int repairsUrgent;
-  final VoidCallback onNeedsAction;
-  final VoidCallback onRenewals;
-  final VoidCallback onSignatures;
-  final VoidCallback onRepairs;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _SummaryStatCard(
-                label: 'Needs action',
-                value: '$needsActionCount',
-                detail: needsActionCount > 0 ? 'To review' : 'Caught up',
-                accentColor: needsActionCount > 0 ? kivilo.accent : null,
-                onTap: onNeedsAction,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _SummaryStatCard(
-                label: 'Renewals',
-                value: '$renewalsCount',
-                detail: renewalsOverdue > 0
-                    ? '$renewalsOverdue overdue'
-                    : 'Upcoming',
-                accentColor: renewalsOverdue > 0 ? kivilo.red : null,
-                onTap: onRenewals,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: _SummaryStatCard(
-                label: 'Signatures',
-                value: '$signaturesCount',
-                detail: reportsAwaiting > 0
-                    ? '$reportsAwaiting awaiting'
-                    : 'Drafts & active',
-                accentColor: reportsAwaiting > 0 ? kivilo.amber : null,
-                onTap: onSignatures,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _SummaryStatCard(
-                label: 'Repairs',
-                value: '$repairsCount',
-                detail: repairsUrgent > 0 ? '$repairsUrgent urgent' : 'Open',
-                accentColor: repairsUrgent > 0 ? kivilo.red : null,
-                onTap: onRepairs,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _SummaryStatCard extends StatelessWidget {
-  const _SummaryStatCard({
-    required this.label,
-    required this.value,
-    required this.detail,
-    required this.onTap,
-    this.accentColor,
-  });
-
-  final String label;
-  final String value;
-  final String detail;
-  final Color? accentColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    return Material(
-      color: kivilo.surface,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 15, 14, 15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: kivilo.inkSecondary,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  if (accentColor != null)
+              Container(height: 0.5, color: dividerColor),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 9, 16, 12),
+                child: Row(
+                  children: [
                     Container(
-                      width: 8,
-                      height: 8,
+                      width: 7,
+                      height: 7,
                       decoration: BoxDecoration(
-                        color: accentColor,
+                        color: data.dotColor,
                         shape: BoxShape.circle,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: accentColor ?? kivilo.ink,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.6,
-                  height: 1.05,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                detail,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: accentColor ?? kivilo.inkSecondary,
-                  fontSize: 13,
-                  fontWeight: accentColor != null
-                      ? FontWeight.w600
-                      : FontWeight.w500,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        data.footer,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: kivilo.inkSecondary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

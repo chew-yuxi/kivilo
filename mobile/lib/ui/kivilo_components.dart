@@ -392,12 +392,19 @@ class KiviloMonogramAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final badge = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: kivilo.roseBlush,
+        color: dark ? const Color(0xFF222226) : kivilo.surface,
         shape: BoxShape.circle,
+        border: Border.all(
+          color: dark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.black.withValues(alpha: 0.06),
+          width: 1,
+        ),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -455,6 +462,12 @@ class KiviloFilterPills extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final activeBg = dark ? Colors.white : kivilo.ink;
+    final activeFg = dark ? Colors.black : Colors.white;
+    final idleBorder = dark
+        ? Colors.white.withValues(alpha: 0.09)
+        : Colors.black.withValues(alpha: 0.06);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -479,13 +492,14 @@ class KiviloFilterPills extends StatelessWidget {
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : const Duration(milliseconds: 160),
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 17),
+                        height: 38,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
-                          color: i == selected
-                              ? kivilo.pillActiveBg
-                              : kivilo.pillIdleBg,
+                          color: i == selected ? activeBg : kivilo.pillIdleBg,
                           borderRadius: BorderRadius.circular(999),
+                          border: i == selected
+                              ? null
+                              : Border.all(color: idleBorder, width: 1),
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -493,10 +507,8 @@ class KiviloFilterPills extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: i == selected
-                                ? kivilo.pillActiveFg
-                                : kivilo.pillIdleFg,
-                            fontSize: 15,
+                            color: i == selected ? activeFg : kivilo.pillIdleFg,
+                            fontSize: 14.5,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.1,
                           ),

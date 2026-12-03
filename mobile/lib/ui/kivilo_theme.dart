@@ -176,7 +176,7 @@ class KiviloPalette extends ThemeExtension<KiviloPalette> {
     inkSubtle: Color(0xFF6E6E77),
     pillActiveBg: KiviloColors.darkRose,
     pillActiveFg: Color(0xFF000000),
-    pillIdleBg: Color(0xFF1C1C1F),
+    pillIdleBg: Color(0xFF141416),
     pillIdleFg: Color(0xFFA1A1AA),
     ctaBg: KiviloColors.darkRose,
     ctaFg: Color(0xFF000000),
@@ -186,8 +186,8 @@ class KiviloPalette extends ThemeExtension<KiviloPalette> {
     greenSoft: Color(0x242AD860),
     red: Color(0xFFF43F5E),
     redSoft: Color(0x24F43F5E),
-    amber: Color(0xFFF59E0B),
-    amberSoft: Color(0x24F59E0B),
+    amber: Color(0xFFE5A93C),
+    amberSoft: Color(0x20E5A93C),
     scrim: Color(0xE0000000),
   );
 

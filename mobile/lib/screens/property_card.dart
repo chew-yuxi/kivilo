@@ -61,13 +61,6 @@ class PropertyCard extends StatelessWidget {
     ].join(' · ');
 
     final attention = property.attention;
-    final hasAttention =
-        attention.openRepairs > 0 ||
-        attention.pendingUpdates > 0 ||
-        attention.depositAnswersMissing > 0 ||
-        property.stage == 'CHECK_IN_AWAITING' ||
-        property.stage == 'CHECK_OUT_AWAITING' ||
-        property.stage == 'CHECK_OUT_DUE';
     final microPills = <Widget>[
       if (attention.openRepairs > 0)
         _MicroPill(
@@ -126,11 +119,11 @@ class PropertyCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _Cover(url: property.coverUrl, hasAttention: hasAttention),
+              _Cover(url: property.coverUrl),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -146,7 +139,9 @@ class PropertyCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.titleMedium?.copyWith(
-                              fontSize: 17,
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w600,
+                              color: kivilo.ink,
                               letterSpacing: -0.25,
                             ),
                           ),
@@ -156,11 +151,11 @@ class PropertyCard extends StatelessWidget {
                           Text(
                             lease.label,
                             style: text.bodySmall?.copyWith(
-                              fontSize: 13,
+                              fontSize: 13.5,
                               color: lease.urgent
                                   ? kivilo.amber
                                   : kivilo.inkSecondary,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -172,9 +167,9 @@ class PropertyCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodyMedium?.copyWith(
-                        fontSize: 14.5,
+                        fontSize: 14,
                         color: stageColor,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     if (metadata.isNotEmpty) ...[
@@ -185,7 +180,8 @@ class PropertyCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: text.bodySmall?.copyWith(
                           fontSize: 13,
-                          color: kivilo.inkSecondary,
+                          fontWeight: FontWeight.w400,
+                          color: kivilo.inkSubtle,
                         ),
                       ),
                     ],
@@ -391,11 +387,10 @@ class PropertyNextStep extends StatelessWidget {
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover({required this.url, required this.hasAttention});
+  const _Cover({required this.url});
   final String? url;
-  final bool hasAttention;
 
-  static const _size = 56.0;
+  static const _size = 48.0;
 
   @override
   Widget build(BuildContext context) {
@@ -403,45 +398,26 @@ class _Cover extends StatelessWidget {
     final placeholder = ColoredBox(
       color: kivilo.surface,
       child: Center(
-        child: Icon(Icons.home_outlined, size: 22, color: kivilo.inkSubtle),
+        child: Icon(Icons.home_outlined, size: 20, color: kivilo.inkSubtle),
       ),
     );
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: SizedBox.square(
-            dimension: _size,
-            child: url == null
-                ? placeholder
-                : Image(
-                    image: ResizeImage.resizeIfNeeded(
-                      (_size * MediaQuery.devicePixelRatioOf(context)).round(),
-                      null,
-                      StoredNetworkImage(url!),
-                    ),
-                    fit: BoxFit.cover,
-                    gaplessPlayback: true,
-                    errorBuilder: (_, _, _) => placeholder,
-                  ),
-          ),
-        ),
-        if (hasAttention)
-          Positioned(
-            right: -2,
-            top: -2,
-            child: Container(
-              width: 11,
-              height: 11,
-              decoration: BoxDecoration(
-                color: kivilo.ctaBg,
-                shape: BoxShape.circle,
-                border: Border.all(color: kivilo.canvas, width: 2),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: SizedBox.square(
+        dimension: _size,
+        child: url == null
+            ? placeholder
+            : Image(
+                image: ResizeImage.resizeIfNeeded(
+                  (_size * MediaQuery.devicePixelRatioOf(context)).round(),
+                  null,
+                  StoredNetworkImage(url!),
+                ),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => placeholder,
               ),
-            ),
-          ),
-      ],
+      ),
     );
   }
 }
