@@ -210,7 +210,7 @@ class _BillingScreenState extends State<BillingScreen>
                       tone: KiviloTone.error,
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: KiviloColors.red),
+                        style: TextStyle(color: context.kivilo.red),
                       ),
                     ),
                     const SizedBox(height: kiviloButtonGap),
@@ -373,7 +373,7 @@ class _BillingScreenState extends State<BillingScreen>
                       tone: KiviloTone.error,
                       child: Text(
                         widget.billing.errorMessage!,
-                        style: const TextStyle(color: KiviloColors.red),
+                        style: TextStyle(color: context.kivilo.red),
                       ),
                     ),
                   ],

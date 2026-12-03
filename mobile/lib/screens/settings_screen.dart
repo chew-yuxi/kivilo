@@ -20,6 +20,7 @@ import '../services/saved_signature.dart';
 import '../ui/handover_guide.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
+import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_theme.dart';
 import 'branding_drawer.dart';
 import 'country_screen.dart';
@@ -353,8 +354,50 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ? t.notChosenYet
                 : '${countryName(country)}. New properties are made here.',
           ),
-          trailing: const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+          trailing: Icon(Icons.chevron_right, color: context.kivilo.inkSubtle),
           onTap: snapshot.hasData ? () => _editCountry(country) : null,
+        ),
+      );
+    },
+  );
+
+  Widget _appearanceCard() => ValueListenableBuilder<ThemeMode>(
+    valueListenable: AppAppearance.choice,
+    builder: (context, mode, _) {
+      final kivilo = context.kivilo;
+      return Card(
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 6,
+          ),
+          leading: KiviloAppearanceIcon(size: 22, color: kivilo.ink),
+          title: const Text('Appearance'),
+          subtitle: Text(AppAppearance.label(mode)),
+          trailing: Icon(Icons.chevron_right, color: kivilo.inkSubtle),
+          onTap: () => showKiviloSelectSheet<ThemeMode>(
+            context: context,
+            title: 'Appearance',
+            value: mode,
+            options: const [
+              KiviloSelectOption(
+                value: ThemeMode.light,
+                label: 'Light',
+                description: 'Bright daylight pages built for walk-throughs',
+              ),
+              KiviloSelectOption(
+                value: ThemeMode.dark,
+                label: 'Dark',
+                description: 'Pure black screen with soft rose actions',
+              ),
+              KiviloSelectOption(
+                value: ThemeMode.system,
+                label: 'System',
+                description: 'Follow your phone appearance setting',
+              ),
+            ],
+            onSelected: AppAppearance.select,
+          ),
         ),
       );
     },
@@ -363,6 +406,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   Widget _brandingCard() => StreamBuilder<AgentBranding?>(
     stream: _branding.stream,
     builder: (context, snapshot) {
+      final kivilo = context.kivilo;
       if (snapshot.connectionState == ConnectionState.waiting) {
         return const Card(
           child: SizedBox(
@@ -390,19 +434,19 @@ class _SettingsScreenState extends State<SettingsScreen>
             height: 44,
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: KiviloColors.pinkSoft,
+              color: kivilo.roseBlush,
               borderRadius: BorderRadius.circular(12),
             ),
             child: branding?.logoUrl != null
                 ? Image.network(
                     branding!.logoUrl!,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const Icon(
+                    errorBuilder: (_, _, _) => Icon(
                       Icons.store_rounded,
-                      color: KiviloColors.pinkDark,
+                      color: kivilo.accent,
                     ),
                   )
-                : const Icon(Icons.store_rounded, color: KiviloColors.pinkDark),
+                : Icon(Icons.store_rounded, color: kivilo.accent),
           ),
           title: Text(branding?.agencyName ?? 'Set up report branding'),
           subtitle: StreamBuilder<UserProfile>(
@@ -417,7 +461,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                   : details(profile.data?.country),
             ),
           ),
-          trailing: const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+          trailing: Icon(Icons.chevron_right, color: kivilo.inkSubtle),
           onTap: snapshot.hasError ? null : () => _editBranding(branding),
         ),
       );
@@ -427,6 +471,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   Widget _teamsCard() => StreamBuilder<AgencyIndex>(
     stream: _teams.stream,
     builder: (context, snapshot) {
+      final kivilo = context.kivilo;
       final index = snapshot.data;
       final teams = index?.agencies ?? const <AgencySummary>[];
       return Card(
@@ -444,10 +489,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 subtitle: Text(
                   '${agencyRoleLabel(teams[i].role)} · ${teams[i].memberCount} ${teams[i].memberCount == 1 ? t.member : t.members}',
                 ),
-                trailing: const Icon(
-                  Icons.chevron_right,
-                  color: KiviloColors.subtle,
-                ),
+                trailing: Icon(Icons.chevron_right, color: kivilo.inkSubtle),
                 onTap: () => _openTeam(teams[i].id),
               ),
               const Divider(height: 1),
@@ -473,7 +515,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+                  : Icon(Icons.chevron_right, color: kivilo.inkSubtle),
               onTap: _openTeamDirectory,
             ),
           ],
@@ -485,6 +527,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   Widget _planCard() => StreamBuilder<WorkspacePlan>(
     stream: _plan.stream,
     builder: (context, snapshot) {
+      final kivilo = context.kivilo;
       final plan = snapshot.data;
       return Card(
         child: ListTile(
@@ -496,13 +539,10 @@ class _SettingsScreenState extends State<SettingsScreen>
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: KiviloColors.pinkSoft,
+              color: kivilo.roseBlush,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
-              Icons.verified_outlined,
-              color: KiviloColors.pinkDark,
-            ),
+            child: Icon(Icons.verified_outlined, color: kivilo.accent),
           ),
           title: Text(
             plan == null
@@ -522,7 +562,9 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ? t.loading
                 : t.settingsPlanUsage(plan.activeProperties, plan.limit),
           ),
-          trailing: _billing != null ? const Icon(Icons.chevron_right) : null,
+          trailing: _billing != null
+              ? Icon(Icons.chevron_right, color: kivilo.inkSubtle)
+              : null,
           onTap: _billing != null ? _openBilling : null,
         ),
       );
@@ -530,311 +572,361 @@ class _SettingsScreenState extends State<SettingsScreen>
   );
 
   @override
-  Widget build(BuildContext context) => ProductScreen(
-    screen: ProductScreenName.account,
-    active: widget.trackView,
-    child: Scaffold(
-      // A tab under the big "Your account" title; pushed on its own it keeps a back button.
-      appBar: ModalRoute.of(context)?.canPop == true ? AppBar() : null,
-      body: SafeArea(
-        bottom: false,
-        child: KiviloContent(
-          maxWidth: 720,
-          child: StreamBuilder<Map<String, dynamic>>(
-            stream: _request.stream,
-            builder: (context, snapshot) {
-              // The page shows at once; only the deletion section waits for its status.
-              final checkingDeletion = !snapshot.hasData && !snapshot.hasError;
-              final deletion =
-                  snapshot.data?['request'] as Map<String, dynamic>?;
-              return RefreshIndicator(
-                onRefresh: _refreshAll,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: kiviloScreenPadding,
-                  children: [
-                  Text(
-                    t.settingsYourAccount,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  // Who is signed in, and the way out, together at the top.
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = dark ? kivilo.canvas : kivilo.surface;
+    final cardBg = dark ? kivilo.surface : kivilo.surfaceRaised;
+    return Theme(
+      data: Theme.of(context).copyWith(
+        cardTheme: Theme.of(context).cardTheme.copyWith(color: cardBg),
+      ),
+      child: ProductScreen(
+        screen: ProductScreenName.account,
+        active: widget.trackView,
+        child: Scaffold(
+          backgroundColor: sheetBg,
+          // A tab under the big "Your account" title; pushed on its own it keeps a back button.
+          appBar: ModalRoute.of(context)?.canPop == true
+              ? AppBar(backgroundColor: sheetBg)
+              : null,
+          body: SafeArea(
+            bottom: false,
+            child: KiviloContent(
+              maxWidth: 720,
+              child: StreamBuilder<Map<String, dynamic>>(
+                stream: _request.stream,
+                builder: (context, snapshot) {
+                  // The page shows at once; only the deletion section waits for its status.
+                  final checkingDeletion =
+                      !snapshot.hasData && !snapshot.hasError;
+                  final deletion =
+                      snapshot.data?['request'] as Map<String, dynamic>?;
+                  return RefreshIndicator(
+                    onRefresh: _refreshAll,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: kiviloScreenPadding,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
+                        Text(
+                          t.settingsYourAccount,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 16),
+                        // Who is signed in, and the way out, together at the top.
+                        Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
                             children: [
-                              Container(
-                                width: 48,
-                                height: 48,
-                                decoration: const BoxDecoration(
-                                  color: KiviloColors.pinkSoft,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.person_outline,
-                                  color: KiviloColors.pinkDark,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                              Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Row(
                                   children: [
-                                    Text(
-                                      t.settingsSignedIn,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleMedium,
+                                    Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: kivilo.roseBlush,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.person_outline,
+                                        color: kivilo.accent,
+                                      ),
                                     ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      Supabase
-                                              .instance
-                                              .client
-                                              .auth
-                                              .currentUser
-                                              ?.email ??
-                                          '',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            t.settingsSignedIn,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium,
+                                          ),
+                                          const SizedBox(height: 3),
+                                          Text(
+                                            Supabase
+                                                    .instance
+                                                    .client
+                                                    .auth
+                                                    .currentUser
+                                                    ?.email ??
+                                                '',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodySmall,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        const Divider(height: 1),
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 6,
-                          ),
-                          leading: const Icon(Icons.logout),
-                          title: Text(t.signOut),
-                          subtitle: Text(t.settingsSignOutDetail),
-                          onTap: _busy ? null : _signOut,
-                        ),
-                        if (_signOutError != null)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                            child: Text(
-                              _signOutError!,
-                              style: const TextStyle(color: KiviloColors.red),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (widget.onStartCheckIn != null) ...[
-                    const SizedBox(height: kiviloSectionGap),
-                    KiviloSectionHeading(title: t.settingsForAgents),
-                    const SizedBox(height: kiviloHeadingGap),
-                    _linkCard(
-                      icon: Icons.add_home_work_outlined,
-                      title: t.settingsStartCheckIn,
-                      subtitle: t.settingsStartCheckInDetail,
-                      onTap: widget.onStartCheckIn!,
-                    ),
-                  ],
-                  const SizedBox(height: kiviloSectionGap),
-                  KiviloSectionHeading(title: t.settingsWorkspace),
-                  const SizedBox(height: kiviloHeadingGap),
-                  _countryCard(),
-                  const SizedBox(height: kiviloButtonGap),
-                  _teamsCard(),
-                  const SizedBox(height: kiviloSectionGap),
-                  KiviloSectionHeading(
-                    title: t.personalReportBranding,
-                    subtitle: t.usedForPropertiesOutsideYourTeams,
-                  ),
-                  const SizedBox(height: kiviloHeadingGap),
-                  _brandingCard(),
-                  const SizedBox(height: kiviloSectionGap),
-                  KiviloSectionHeading(
-                    title: t.settingsPlan,
-                    subtitle: t.yourActivePropertyAllowance,
-                  ),
-                  const SizedBox(height: kiviloHeadingGap),
-                  _planCard(),
-                  const SizedBox(height: kiviloSectionGap),
-                  KiviloSectionHeading(title: t.settingsPrivacySupport),
-                  const SizedBox(height: kiviloHeadingGap),
-                  _linkCard(
-                    icon: Icons.info_outline,
-                    title: t.howAHandoverWorks,
-                    subtitle: t.captureWriteTheInventoryThenSign,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => Scaffold(
-                          appBar: AppBar(title: Text(t.howAHandoverWorks)),
-                          body: const SingleChildScrollView(
-                            padding: kiviloScreenPadding,
-                            child: HandoverGuide(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  _linkCard(
-                    icon: Icons.privacy_tip_outlined,
-                    title: t.settingsPrivacyPolicy,
-                    subtitle: t.settingsPrivacyPolicyDetail,
-                    onTap: () => _openPage('/privacy'),
-                  ),
-                  const SizedBox(height: 10),
-                  _linkCard(
-                    icon: Icons.description_outlined,
-                    title: t.termsOfService,
-                    subtitle: t.theTermsForUsingKivilo,
-                    onTap: () => _openPage('/terms'),
-                  ),
-                  const SizedBox(height: 10),
-                  _linkCard(
-                    icon: Icons.help_outline,
-                    title: t.settingsHelp,
-                    subtitle: t.settingsHelpDetail,
-                    onTap: () => _openPage('/support'),
-                  ),
-                  const SizedBox(height: kiviloSectionGap),
-                  KiviloSectionHeading(
-                    title: t.settingsYourData,
-                    subtitle: t.settingsYourDataDetail,
-                  ),
-                  const SizedBox(height: kiviloHeadingGap),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.delete_outline,
-                                color: KiviloColors.body,
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                t.settingsAccountDeletion,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            t.settingsDeletionAim,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          if (AppleBilling.supported) ...[
-                            const SizedBox(height: kiviloHeadingGap),
-                            Text(t.anAppleSubscriptionContinuesUntilYouCancel),
-                            const SizedBox(height: kiviloButtonGap),
-                            TextButton(
-                              style: kiviloTertiary,
-                              onPressed: () => _openPage(
-                                'https://apps.apple.com/account/subscriptions',
-                              ),
-                              child: Text(t.manageAppStoreSubscriptions),
-                            ),
-                          ],
-                          if (deletion != null) ...[
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: KiviloColors.canvas,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _statusLabel(deletion['status']),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium,
+                              const Divider(height: 1),
+                              ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 6,
+                                ),
+                                leading: Icon(Icons.logout, color: kivilo.red),
+                                title: Text(
+                                  t.signOut,
+                                  style: TextStyle(
+                                    color: kivilo.red,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  const SizedBox(height: 3),
+                                ),
+                                subtitle: Text(t.settingsSignOutDetail),
+                                onTap: _busy ? null : _signOut,
+                              ),
+                              if (_signOutError != null)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    0,
+                                    16,
+                                    14,
+                                  ),
+                                  child: Text(
+                                    _signOutError!,
+                                    style: TextStyle(color: kivilo.red),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: kiviloButtonGap),
+                        _appearanceCard(),
+                        if (widget.onStartCheckIn != null) ...[
+                          const SizedBox(height: kiviloSectionGap),
+                          KiviloSectionHeading(title: t.settingsForAgents),
+                          const SizedBox(height: kiviloHeadingGap),
+                          _linkCard(
+                            icon: Icons.add_home_work_outlined,
+                            title: t.settingsStartCheckIn,
+                            subtitle: t.settingsStartCheckInDetail,
+                            onTap: widget.onStartCheckIn!,
+                          ),
+                        ],
+                        const SizedBox(height: kiviloSectionGap),
+                        KiviloSectionHeading(title: t.settingsWorkspace),
+                        const SizedBox(height: kiviloHeadingGap),
+                        _countryCard(),
+                        const SizedBox(height: kiviloButtonGap),
+                        _teamsCard(),
+                        const SizedBox(height: kiviloSectionGap),
+                        KiviloSectionHeading(
+                          title: t.personalReportBranding,
+                          subtitle: t.usedForPropertiesOutsideYourTeams,
+                        ),
+                        const SizedBox(height: kiviloHeadingGap),
+                        _brandingCard(),
+                        const SizedBox(height: kiviloSectionGap),
+                        KiviloSectionHeading(
+                          title: t.settingsPlan,
+                          subtitle: t.yourActivePropertyAllowance,
+                        ),
+                        const SizedBox(height: kiviloHeadingGap),
+                        _planCard(),
+                        const SizedBox(height: kiviloSectionGap),
+                        KiviloSectionHeading(title: t.settingsPrivacySupport),
+                        const SizedBox(height: kiviloHeadingGap),
+                        _linkCard(
+                          icon: Icons.info_outline,
+                          title: t.howAHandoverWorks,
+                          subtitle: t.captureWriteTheInventoryThenSign,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => Scaffold(
+                                appBar: AppBar(title: Text(t.howAHandoverWorks)),
+                                body: const SingleChildScrollView(
+                                  padding: kiviloScreenPadding,
+                                  child: HandoverGuide(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _linkCard(
+                          icon: Icons.privacy_tip_outlined,
+                          title: t.settingsPrivacyPolicy,
+                          subtitle: t.settingsPrivacyPolicyDetail,
+                          onTap: () => _openPage('/privacy'),
+                        ),
+                        const SizedBox(height: 10),
+                        _linkCard(
+                          icon: Icons.description_outlined,
+                          title: t.termsOfService,
+                          subtitle: t.theTermsForUsingKivilo,
+                          onTap: () => _openPage('/terms'),
+                        ),
+                        const SizedBox(height: 10),
+                        _linkCard(
+                          icon: Icons.help_outline,
+                          title: t.settingsHelp,
+                          subtitle: t.settingsHelpDetail,
+                          onTap: () => _openPage('/support'),
+                        ),
+                        const SizedBox(height: kiviloSectionGap),
+                        KiviloSectionHeading(
+                          title: t.settingsYourData,
+                          subtitle: t.settingsYourDataDetail,
+                        ),
+                        const SizedBox(height: kiviloHeadingGap),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.delete_outline,
+                                      color: kivilo.inkSecondary,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      t.settingsAccountDeletion,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  t.settingsDeletionAim,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                if (AppleBilling.supported) ...[
+                                  const SizedBox(height: kiviloHeadingGap),
                                   Text(
-                                    deletion['completedAt'] == null
-                                        ? t.settingsDeletionDates(
-                                            _shortDate(deletion['requestedAt']),
-                                            _shortDate(deletion['dueAt']),
-                                          )
-                                        : t.settingsDeletionDatesCompleted(
-                                            _shortDate(deletion['requestedAt']),
-                                            _shortDate(deletion['dueAt']),
-                                            _shortDate(deletion['completedAt']),
-                                          ),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
+                                    t.anAppleSubscriptionContinuesUntilYouCancel,
+                                  ),
+                                  const SizedBox(height: kiviloButtonGap),
+                                  TextButton(
+                                    style: kiviloTertiary,
+                                    onPressed: () => _openPage(
+                                      'https://apps.apple.com/account/subscriptions',
+                                    ),
+                                    child: Text(t.manageAppStoreSubscriptions),
                                   ),
                                 ],
-                              ),
+                                if (deletion != null) ...[
+                                  const SizedBox(height: 14),
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: kivilo.surface,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          _statusLabel(deletion['status']),
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.titleMedium,
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          deletion['completedAt'] == null
+                                              ? t.settingsDeletionDates(
+                                                  _shortDate(
+                                                    deletion['requestedAt'],
+                                                  ),
+                                                  _shortDate(deletion['dueAt']),
+                                                )
+                                              : t.settingsDeletionDatesCompleted(
+                                                  _shortDate(
+                                                    deletion['requestedAt'],
+                                                  ),
+                                                  _shortDate(deletion['dueAt']),
+                                                  _shortDate(
+                                                    deletion['completedAt'],
+                                                  ),
+                                                ),
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ] else if (checkingDeletion) ...[
+                                  const SizedBox(height: 16),
+                                  const LinearProgressIndicator(),
+                                ] else ...[
+                                  const SizedBox(height: 16),
+                                  OutlinedButton(
+                                    style: kiviloDangerOutlined,
+                                    onPressed: _busy ? null : _requestDeletion,
+                                    child: Text(
+                                      _busy
+                                          ? t.sending
+                                          : t.settingsRequestAccountDeletion,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ] else if (checkingDeletion) ...[
-                            const SizedBox(height: 16),
-                            const LinearProgressIndicator(),
-                          ] else ...[
-                            const SizedBox(height: 16),
-                            OutlinedButton(
-                              style: kiviloDangerOutlined,
-                              onPressed: _busy ? null : _requestDeletion,
-                              child: Text(
-                                _busy
-                                    ? t.sending
-                                    : t.settingsRequestAccountDeletion,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (snapshot.hasError)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(
-                        t.settingsDeletionLoadFailed(
-                          plainError(snapshot.error!),
+                          ),
                         ),
-                      ),
+                        if (snapshot.hasError)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Text(
+                              t.settingsDeletionLoadFailed(
+                                plainError(snapshot.error!),
+                              ),
+                            ),
+                          ),
+                        if (_error != null) ...[
+                          const SizedBox(height: 12),
+                          Text(_error!, style: TextStyle(color: kivilo.red)),
+                        ],
+                        const SizedBox(height: 28),
+                        FutureBuilder<String>(
+                          future: _version,
+                          builder: (context, version) {
+                            final text = version.data ?? '';
+                            if (text.isEmpty) return const SizedBox.shrink();
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const KiviloMark(size: 18, outline: true),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    text,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      style: const TextStyle(color: KiviloColors.red),
-                    ),
-                  ],
-                  const SizedBox(height: 28),
-                  FutureBuilder<String>(
-                    future: _version,
-                    builder: (context, version) => Text(
-                      version.data ?? '',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
-              );
-            },
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _linkCard({
     required IconData icon,
@@ -843,13 +935,13 @@ class _SettingsScreenState extends State<SettingsScreen>
     required VoidCallback? onTap,
   }) => Card(
     child: InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(icon, color: KiviloColors.pinkDark),
+            Icon(icon, color: context.kivilo.accent),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -861,7 +953,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+            Icon(Icons.chevron_right, color: context.kivilo.inkSubtle),
           ],
         ),
       ),

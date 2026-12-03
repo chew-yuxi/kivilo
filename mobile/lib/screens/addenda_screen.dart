@@ -386,7 +386,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
             tone: KiviloTone.error,
             child: Text(
               _error!,
-              style: const TextStyle(color: KiviloColors.red),
+              style: TextStyle(color: context.kivilo.red),
             ),
           ),
         ],
@@ -452,7 +452,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
       const SizedBox(height: kiviloHeadingGap),
       Text(
         t.publishFreezes,
-        style: text.bodySmall?.copyWith(color: KiviloColors.muted),
+        style: text.bodySmall?.copyWith(color: context.kivilo.inkSecondary),
         textAlign: TextAlign.center,
       ),
     ];
@@ -478,6 +478,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
     AddendumDraft draft,
     DraftEntry entry,
   ) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final waiting = _pending[entry.id] ?? 0;
     return Card(
@@ -489,7 +490,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
             Text(_heading(workspace, entry), style: text.titleSmall),
             Text(
               entry.roomName,
-              style: text.bodySmall?.copyWith(color: KiviloColors.muted),
+              style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
             ),
             if (entry.identifier != null)
               Text(
@@ -547,7 +548,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(Icons.sync, size: 16, color: KiviloColors.amber),
+                  Icon(Icons.sync, size: 16, color: kivilo.amber),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

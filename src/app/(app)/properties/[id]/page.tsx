@@ -61,12 +61,12 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
       </div>
 
       {!current && (
-        <section className="rounded-xl border border-gray-200 bg-white p-5">
-          <h2 className="font-semibold text-gray-900">Ready to market &amp; lease</h2>
-          <p className="mt-1 text-sm text-gray-600">
+        <section className="rounded-2xl bg-[#f5f5f7] p-5">
+          <h2 className="font-semibold text-ink">Ready to market &amp; lease</h2>
+          <p className="mt-1 text-sm text-[#52525b]">
             Upload and stage listing photos, publish a tracked link for PropertyGuru, 99.co or PropNex, or start a check-in once a tenant signs.
           </p>
-          <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-600">
+          <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#52525b]">
             <span>{property.marketingPhotoCount} marketing {property.marketingPhotoCount === 1 ? 'photo' : 'photos'}</span>
             {property.listing?.published && (
               <span className="font-semibold text-emerald-700">
@@ -80,14 +80,14 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
       {property.terms.map((term) => (
         <section key={term.tenancyId} aria-label={term === current ? 'Current tenancy' : 'Earlier tenancy'}>
           <h2 className="font-semibold">{term === current ? w.currentTenancy : w.earlierTenancy}</h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-[#52525b]">
             {term.tenant} · {shortDate(term.startDate)} {w.labelTo} {shortDate(term.endDate)}
             {term.leadAgentName && ` · ${term.leadAgentName}`}
           </p>
-          <ul className="mt-3 divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white">
+          <ul className="mt-3 divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f5f5f7]">
             {term.reports.map((report) => (
               <li key={report.id}>
-                <Link href={`/inspections/${report.id}`} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-gray-50">
+                <Link href={`/inspections/${report.id}`} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#ececf0]">
                   <span className="min-w-0 flex-1 text-sm font-medium">
                     {report.kind === 'CHECK_IN' ? 'Check-in' : 'Check-out'}
                   </span>

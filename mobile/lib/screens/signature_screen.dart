@@ -162,7 +162,9 @@ class _SignatureScreenState extends State<SignatureScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<void>(
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return PopScope<void>(
     canPop: !_busy,
     child: Scaffold(
       appBar: AppBar(title: Text(t.roleSignature(t.partyRole(widget.role)))),
@@ -192,7 +194,7 @@ class _SignatureScreenState extends State<SignatureScreen> {
                   tone: KiviloTone.error,
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: KiviloColors.red),
+                    style: TextStyle(color: kivilo.red),
                   ),
                 ),
                 const SizedBox(height: kiviloButtonGap),
@@ -275,7 +277,7 @@ class _SignatureScreenState extends State<SignatureScreen> {
                   tone: KiviloTone.error,
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: KiviloColors.red),
+                    style: TextStyle(color: kivilo.red),
                   ),
                 ),
               ],
@@ -290,6 +292,7 @@ class _SignatureScreenState extends State<SignatureScreen> {
       ),
     ),
   );
+  }
 }
 
 /// Scale the whole pad, including hit testing, so strokes keep their original

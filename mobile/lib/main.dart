@@ -26,6 +26,7 @@ import 'services/photo_cache.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLanguage.load();
+  await AppAppearance.load();
 
   if (Config.isPushComplete) {
     await Firebase.initializeApp(
@@ -95,13 +96,19 @@ class _KiviloAppState extends State<KiviloApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AppLanguage.choice.addListener(_relocalize);
+    AppAppearance.choice.addListener(_retheme);
   }
 
   @override
   void dispose() {
+    AppAppearance.choice.removeListener(_retheme);
     AppLanguage.choice.removeListener(_relocalize);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _retheme() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -130,6 +137,8 @@ class _KiviloAppState extends State<KiviloApp> with WidgetsBindingObserver {
       navigatorObservers: [productRouteObserver],
       debugShowCheckedModeBanner: false,
       theme: buildKiviloTheme(),
+      darkTheme: buildKiviloDarkTheme(),
+      themeMode: AppAppearance.choice.value,
       locale: AppLanguage.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

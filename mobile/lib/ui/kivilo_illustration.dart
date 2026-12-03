@@ -14,12 +14,18 @@ class KiviloIllustration extends StatefulWidget {
     this.width,
     this.height,
     this.cache,
+    this.collapseWhenUnavailable = false,
+    this.frameDecoration,
+    this.framePadding,
   });
 
   final KiviloScene scene;
   final double? width;
   final double? height;
   final IllustrationCache? cache;
+  final bool collapseWhenUnavailable;
+  final BoxDecoration? frameDecoration;
+  final EdgeInsetsGeometry? framePadding;
 
   @override
   State<KiviloIllustration> createState() => _KiviloIllustrationState();
@@ -61,7 +67,9 @@ class _KiviloIllustrationState extends State<KiviloIllustration>
   Widget build(BuildContext context) => IgnorePointer(
     child: LayoutBuilder(
       builder: (context, constraints) {
-        final empty = SizedBox(width: widget.width, height: widget.height);
+        final empty = widget.collapseWhenUnavailable
+            ? const SizedBox.shrink()
+            : SizedBox(width: widget.width, height: widget.height);
         final cache = widget.cache ?? _sharedCache;
         if (!cache.available) return empty;
         final source = widget.scene.large;
@@ -105,7 +113,7 @@ class _KiviloIllustrationState extends State<KiviloIllustration>
             }
             if (!snapshot.hasData) return empty;
             _failed = false;
-            return Image.file(
+            final image = Image.file(
               snapshot.data!,
               width: widget.width,
               height: widget.height,
@@ -116,6 +124,14 @@ class _KiviloIllustrationState extends State<KiviloIllustration>
                 _failed = true;
                 return empty;
               },
+            );
+            if (widget.frameDecoration == null && widget.framePadding == null) {
+              return image;
+            }
+            return Container(
+              padding: widget.framePadding,
+              decoration: widget.frameDecoration,
+              child: image,
             );
           },
         );

@@ -614,6 +614,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
             );
           }
           final item = snapshot.data!;
+          final kivilo = context.kivilo;
           final text = Theme.of(context).textTheme;
           final hasMoveInPhotoAction =
               item.moveInDefect?.wasPresentAtMoveIn == true &&
@@ -629,8 +630,8 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                   const SizedBox(height: 16),
                   _Notice(
                     icon: Icons.error_outline,
-                    color: KiviloColors.red,
-                    background: KiviloColors.redSoft,
+                    color: kivilo.red,
+                    background: kivilo.redSoft,
                     text: _error!,
                   ),
                 ],
@@ -638,14 +639,14 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                   const SizedBox(height: 16),
                   _Notice(
                     icon: Icons.emergency_outlined,
-                    color: KiviloColors.red,
-                    background: KiviloColors.redSoft,
+                    color: kivilo.red,
+                    background: kivilo.redSoft,
                     text: t.dangerCallFirst,
                   ),
                 ],
                 const SizedBox(height: 20),
                 Card(
-                  color: KiviloColors.canvas,
+                  color: kivilo.surface,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -709,8 +710,8 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                 if (item.evidence.isEmpty)
                   _Notice(
                     icon: Icons.photo_camera_outlined,
-                    color: KiviloColors.subtle,
-                    background: KiviloColors.canvas,
+                    color: kivilo.inkSubtle,
+                    background: kivilo.surface,
                     text: t.noPhotosYetRepair,
                   ),
                 for (final evidence in item.evidence) ...[
@@ -986,12 +987,12 @@ class _CaseHeader extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: KiviloColors.pinkSoft,
+                color: context.kivilo.roseBlush,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 _categoryIcons[item.category] ?? Icons.build_outlined,
-                color: KiviloColors.pinkDark,
+                color: context.kivilo.accent,
               ),
             ),
             const SizedBox(width: 14),
@@ -1071,20 +1072,21 @@ class _VisitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     // The header pill already says a repair awaits confirmation, so a row only
     // carries a pill once someone has answered.
     final outcome = switch (visit.verificationOutcome) {
-      'FIXED' => (t.fixed, KiviloColors.green, KiviloColors.greenSoft),
-      'NOT_FIXED' => (t.notFixed, KiviloColors.red, KiviloColors.redSoft),
+      'FIXED' => (t.fixed, kivilo.green, kivilo.greenSoft),
+      'NOT_FIXED' => (t.notFixed, kivilo.red, kivilo.redSoft),
       _ => null,
     };
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: KiviloColors.canvas,
+        color: kivilo.surfaceRaised,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: KiviloColors.border),
+        border: Border.all(color: kivilo.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1159,7 +1161,7 @@ class _EvidenceCard extends StatelessWidget {
           children: [
             if (evidence.isImage)
               Container(
-                color: KiviloColors.canvas,
+                color: context.kivilo.canvas,
                 height: 200,
                 child: MarkedNetworkPhoto(
                   url: evidence.posterUrl ?? evidence.url,
@@ -1202,7 +1204,7 @@ class _EvidenceCard extends StatelessWidget {
                       label: Text(t.mark),
                     )
                   else
-                    const Icon(Icons.open_in_new, color: KiviloColors.subtle),
+                    Icon(Icons.open_in_new, color: context.kivilo.inkSubtle),
                 ],
               ),
             ),
@@ -1265,11 +1267,11 @@ class _HistoryRow extends StatelessWidget {
           Container(
             width: 32,
             height: 32,
-            decoration: const BoxDecoration(
-              color: KiviloColors.pinkSoft,
+            decoration: BoxDecoration(
+              color: context.kivilo.roseBlush,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 16, color: KiviloColors.pinkDark),
+            child: Icon(icon, size: 16, color: context.kivilo.accent),
           ),
           const SizedBox(width: 12),
           Expanded(

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { db } from '@/lib/db'
 import { currentStakeholder, signingPartyScope } from '@/lib/auth'
+import { KiviloMark } from '@/components/kivilo-mark'
 import { signOwnReport } from '@/lib/actions'
 import { reportInclude } from '@/lib/report'
 import { reportFingerprint, shortFingerprint } from '@/lib/report-fingerprint'
@@ -179,7 +180,7 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
 function Brand() {
   return (
     <div className="flex items-center justify-center gap-2">
-      <span className="size-2.5 rounded-full bg-brand-500" />
+      <KiviloMark size={24} />
       <span className="text-sm font-semibold tracking-tight">Kivilo</span>
     </div>
   )

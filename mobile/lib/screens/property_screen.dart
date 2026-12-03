@@ -25,16 +25,18 @@ import 'tenancy_details_screen.dart';
 import 'supporting_documents_screen.dart';
 import 'property_card.dart';
 
-/// Where a property is, as a coloured pill. Shared by the list and the property page.
 /// A stage's text and fill colours, shared by the pill and the property card.
-(Color, Color) propertyStageColors(String stage) => switch (stage) {
-  'RUNNING' => (KiviloColors.green, KiviloColors.greenSoft),
-  'PRE_LEASE' ||
-  'CHECK_IN_AWAITING' ||
-  'CHECK_OUT_AWAITING' => (KiviloColors.pinkDark, KiviloColors.pinkSoft),
-  'ENDED' => (KiviloColors.muted, KiviloColors.canvas),
-  _ => (KiviloColors.amber, KiviloColors.amberSoft),
-};
+(Color, Color) propertyStageColors(String stage, {KiviloPalette? palette}) {
+  final p = palette ?? KiviloPalette.light;
+  return switch (stage) {
+    'RUNNING' => (p.green, p.greenSoft),
+    'PRE_LEASE' ||
+    'CHECK_IN_AWAITING' ||
+    'CHECK_OUT_AWAITING' => (p.accent, p.roseBlush),
+    'ENDED' => (p.inkSecondary, p.surface),
+    _ => (p.amber, p.amberSoft),
+  };
+}
 
 class PropertyStagePill extends StatelessWidget {
   const PropertyStagePill({
@@ -47,7 +49,10 @@ class PropertyStagePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, background) = propertyStageColors(stage);
+    final (color, background) = propertyStageColors(
+      stage,
+      palette: context.kivilo,
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -138,6 +143,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.kivilo.canvas,
     appBar: AppBar(
       centerTitle: false,
       toolbarHeight: 72,
@@ -167,6 +173,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
             );
           }
           final property = snapshot.data!;
+          final kivilo = context.kivilo;
           final text = Theme.of(context).textTheme;
           final current = property.terms.firstOrNull;
           final showMarketingHero =
@@ -235,9 +242,9 @@ class _PropertyScreenState extends State<PropertyScreen> {
                         children: [
                           Row(
                             children: [
-                              const MarketingIcon(
+                              MarketingIcon(
                                 size: 22,
-                                color: KiviloColors.pinkDark,
+                                color: kivilo.accent,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -253,13 +260,13 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: KiviloColors.greenSoft,
+                                    color: kivilo.greenSoft,
                                     borderRadius: BorderRadius.circular(99),
                                   ),
                                   child: Text(
                                     'Live',
                                     style: text.labelSmall?.copyWith(
-                                      color: KiviloColors.green,
+                                      color: kivilo.green,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -326,7 +333,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                   ),
                 ],
                 for (final term in property.terms) ...[
-                  if (_termCard(term, property) case final card?) ...[
+                  if (_termCard(kivilo, term, property) case final card?) ...[
                     const SizedBox(height: kiviloSectionGap),
                     KiviloSectionHeading(
                       title: term == current
@@ -466,6 +473,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
   );
 
   Widget _partyCheckRow(
+    KiviloPalette kivilo,
     PropertyTerm term,
     String role,
     String name,
@@ -475,33 +483,33 @@ class _PropertyScreenState extends State<PropertyScreen> {
     final (icon, color, status) = switch (check) {
       null => (
         Icons.add,
-        KiviloColors.pinkDark,
+        kivilo.accent,
         'Not verified yet · CEA requires it before signing',
       ),
       PartyCheck(verified: true) => (
         Icons.check_circle,
-        KiviloColors.green,
+        kivilo.green,
         'Verified ${check.completedAt == null ? '' : shortDate(check.completedAt!.toIso8601String())}'
             .trim(),
       ),
       PartyCheck(status: 'ESCALATED') => (
         Icons.error_outline,
-        KiviloColors.red,
+        kivilo.red,
         'Stopped: confirmed match',
       ),
       PartyCheck(needsCorrection: true) => (
         Icons.warning_amber_outlined,
-        KiviloColors.amber,
+        kivilo.amber,
         'Details need correcting',
       ),
       PartyCheck(status: 'NEEDS_REVIEW') => (
         Icons.fact_check_outlined,
-        KiviloColors.pinkDark,
+        kivilo.accent,
         'Needs your review',
       ),
       PartyCheck(:final requestedAt) => (
         Icons.schedule_rounded,
-        KiviloColors.muted,
+        kivilo.inkSecondary,
         requestedAt == null
             ? 'Waiting for $name'
             : 'Waiting for $name · ${_waited(requestedAt)}',
@@ -513,7 +521,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
       title: Text('$who identity · $name'),
       subtitle: Text(
         status,
-        style: TextStyle(color: color == KiviloColors.muted ? null : color),
+        style: TextStyle(color: color == kivilo.inkSecondary ? null : color),
       ),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => check == null
@@ -562,7 +570,11 @@ class _PropertyScreenState extends State<PropertyScreen> {
     }
   }
 
-  Widget? _termCard(PropertyTerm term, PropertyOverview property) {
+  Widget? _termCard(
+    KiviloPalette kivilo,
+    PropertyTerm term,
+    PropertyOverview property,
+  ) {
     final reports = term.reports
         .where(
           (report) =>
@@ -601,9 +613,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                 : report.kind == 'CHECK_IN'
                 ? Icons.login_outlined
                 : Icons.logout_outlined,
-            color: report.status == 'COMPLETED'
-                ? KiviloColors.green
-                : KiviloColors.body,
+            color: report.status == 'COMPLETED' ? kivilo.green : kivilo.ink,
           ),
           title: Text(
             report.status == 'COMPLETED'
@@ -632,7 +642,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
         ('LANDLORD', term.landlord, verification.landlord),
         ('TENANT', term.tenant, verification.tenant),
       ]) {
-        addRow(_partyCheckRow(term, role, name, check));
+        addRow(_partyCheckRow(kivilo, term, role, name, check));
       }
     }
     if (term == property.terms.first) {

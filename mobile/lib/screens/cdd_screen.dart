@@ -57,7 +57,7 @@ class _InlineMessage extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(icon, size: 36, color: KiviloColors.subtle),
+        Icon(icon, size: 36, color: context.kivilo.inkSubtle),
         const SizedBox(height: 14),
         Text(
           title,
@@ -218,14 +218,15 @@ class _CaseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final complete = item.status == 'COMPLETE';
     final (fill, ink) = switch (item.status) {
-      _ when item.needsCorrection => (KiviloColors.amberSoft, KiviloColors.amber),
-      'ESCALATED' => (KiviloColors.redSoft, KiviloColors.red),
-      'COMPLETE' => (KiviloColors.greenSoft, KiviloColors.green),
-      'NEEDS_REVIEW' => (KiviloColors.pinkSoft, KiviloColors.pinkDark),
-      _ => (KiviloColors.canvas, KiviloColors.muted),
+      _ when item.needsCorrection => (kivilo.amberSoft, kivilo.amber),
+      'ESCALATED' => (kivilo.redSoft, kivilo.red),
+      'COMPLETE' => (kivilo.greenSoft, kivilo.green),
+      'NEEDS_REVIEW' => (kivilo.roseBlush, kivilo.accent),
+      _ => (kivilo.surfaceRaised, kivilo.inkSecondary),
     };
     final detail = [_role(item.clientRole), ?item.property].join(' · ');
     return Card(
@@ -260,7 +261,7 @@ class _CaseRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+                  Icon(Icons.chevron_right, color: kivilo.inkSubtle),
                 ],
               ),
               const SizedBox(height: 14),
@@ -285,13 +286,13 @@ class _CaseRow extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: item.stepsDone / 5,
                         minHeight: 4,
-                        backgroundColor: KiviloColors.border,
-                        color: complete ? KiviloColors.green : KiviloColors.pink,
+                        backgroundColor: kivilo.hairline,
+                        color: complete ? kivilo.green : kivilo.accent,
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text('${item.stepsDone}/5', style: text.labelMedium?.copyWith(color: KiviloColors.muted)),
+                  Text('${item.stepsDone}/5', style: text.labelMedium?.copyWith(color: kivilo.inkSecondary)),
                 ],
               ),
             ],
@@ -837,7 +838,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
       Text(
         'Reference ${item.reference}',
         textAlign: TextAlign.center,
-        style: text.bodySmall?.copyWith(color: KiviloColors.subtle),
+        style: text.bodySmall?.copyWith(color: context.kivilo.inkSubtle),
       ),
     ];
   }
@@ -1027,9 +1028,9 @@ class _DecisionDrawerState extends State<_DecisionDrawer> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: cards[0]),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 6),
-                    child: Center(child: Text('vs', style: TextStyle(color: KiviloColors.subtle, fontWeight: FontWeight.w600))),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Center(child: Text('vs', style: TextStyle(color: context.kivilo.inkSubtle, fontWeight: FontWeight.w600))),
                   ),
                   Expanded(child: cards[1]),
                 ],
@@ -1136,18 +1137,24 @@ class _Compared extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: listed ? KiviloColors.redSoft : KiviloColors.canvas,
+        color: listed ? kivilo.redSoft : kivilo.surfaceRaised,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: listed ? KiviloColors.redBorder : KiviloColors.border),
+        border: Border.all(
+          color: listed
+              ? (dark ? Colors.transparent : KiviloColors.redBorder)
+              : kivilo.hairline,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.labelMedium?.copyWith(color: listed ? KiviloColors.red : KiviloColors.muted)),
+          Text(label, style: text.labelMedium?.copyWith(color: listed ? kivilo.red : kivilo.inkSecondary)),
           const SizedBox(height: 6),
           Text(name, style: text.titleSmall),
           for (final fact in facts) ...[const SizedBox(height: 3), Text(fact, style: text.bodySmall)],
@@ -1319,7 +1326,7 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
                     (_idProblem != null && normalizeIdNumber(_idNumber.text).length >= 9 ? _idProblem : null),
                 errorMaxLines: 2,
                 suffixIcon: _idNumber.text.trim().isNotEmpty && _idProblem == null && _errorFor('idNumber') == null
-                    ? const Icon(Icons.check_rounded, color: KiviloColors.green)
+                    ? Icon(Icons.check_rounded, color: context.kivilo.green)
                     : null,
               ),
             ),
@@ -1395,10 +1402,16 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
             ],
             const SizedBox(height: 20),
             Material(
-              color: _sighted ? KiviloColors.pinkSoft : Colors.white,
+              color: _sighted ? context.kivilo.roseBlush : context.kivilo.surfaceRaised,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
-                side: BorderSide(color: _sighted ? KiviloColors.pinkBorder : KiviloColors.border),
+                side: BorderSide(
+                  color: _sighted
+                      ? (Theme.of(context).brightness == Brightness.dark
+                            ? context.kivilo.accent.withValues(alpha: 0.5)
+                            : KiviloColors.pinkBorder)
+                      : context.kivilo.hairline,
+                ),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
@@ -1439,6 +1452,7 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final complete = item.status == 'COMPLETE';
     return Card(
@@ -1455,12 +1469,12 @@ class _Summary extends StatelessWidget {
                   height: 48,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: complete ? KiviloColors.greenSoft : KiviloColors.pinkSoft,
+                    color: complete ? kivilo.greenSoft : kivilo.roseBlush,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     _clientInitial(item.clientName),
-                    style: text.titleLarge?.copyWith(color: complete ? KiviloColors.green : KiviloColors.pinkDark),
+                    style: text.titleLarge?.copyWith(color: complete ? kivilo.green : kivilo.accent),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1481,7 +1495,7 @@ class _Summary extends StatelessWidget {
               children: [
                 Expanded(child: Text(complete ? 'All 5 steps done' : '$done of 5 steps done', style: text.labelLarge)),
                 const SizedBox(width: 8),
-                Text(item.reference, style: text.bodySmall?.copyWith(color: KiviloColors.subtle)),
+                Text(item.reference, style: text.bodySmall?.copyWith(color: kivilo.inkSubtle)),
               ],
             ),
             const SizedBox(height: 8),
@@ -1490,8 +1504,8 @@ class _Summary extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: done / 5,
                 minHeight: 6,
-                backgroundColor: KiviloColors.border,
-                color: complete ? KiviloColors.green : KiviloColors.pink,
+                backgroundColor: kivilo.hairline,
+                color: complete ? kivilo.green : kivilo.accent,
               ),
             ),
           ],
@@ -1524,12 +1538,14 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final text = Theme.of(context).textTheme;
     final (fill, ink, statusInk) = switch (state) {
-      _StepState.done => (KiviloColors.greenSoft, KiviloColors.green, KiviloColors.green),
-      _StepState.current => (KiviloColors.pinkSoft, KiviloColors.pinkDark, KiviloColors.pinkDark),
-      _StepState.failed => (KiviloColors.redSoft, KiviloColors.red, KiviloColors.red),
-      _StepState.pending => (KiviloColors.canvas, KiviloColors.subtle, KiviloColors.muted),
+      _StepState.done => (kivilo.greenSoft, kivilo.green, kivilo.green),
+      _StepState.current => (kivilo.roseBlush, kivilo.accent, kivilo.accent),
+      _StepState.failed => (kivilo.redSoft, kivilo.red, kivilo.red),
+      _StepState.pending => (kivilo.surfaceRaised, kivilo.inkSubtle, kivilo.inkSecondary),
     };
     return IntrinsicHeight(
       child: Row(
@@ -1543,7 +1559,14 @@ class _Step extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: fill,
                   shape: BoxShape.circle,
-                  border: state == _StepState.current ? Border.all(color: KiviloColors.pinkBorder, width: 2) : null,
+                  border: state == _StepState.current
+                      ? Border.all(
+                          color: dark
+                              ? kivilo.accent.withValues(alpha: 0.55)
+                              : KiviloColors.pinkBorder,
+                          width: 2,
+                        )
+                      : null,
                 ),
                 child: Icon(
                   switch (state) {
@@ -1560,7 +1583,11 @@ class _Step extends StatelessWidget {
                   child: Container(
                     width: 2,
                     margin: const EdgeInsets.symmetric(vertical: 4),
-                    color: state == _StepState.done ? KiviloColors.greenBorder : KiviloColors.border,
+                    color: state == _StepState.done
+                        ? (dark
+                              ? kivilo.green.withValues(alpha: 0.45)
+                              : KiviloColors.greenBorder)
+                        : kivilo.hairline,
                   ),
                 ),
             ],
@@ -1575,7 +1602,7 @@ class _Step extends StatelessWidget {
                   Text(
                     title,
                     style: text.titleMedium?.copyWith(
-                      color: state == _StepState.pending ? KiviloColors.muted : KiviloColors.ink,
+                      color: state == _StepState.pending ? kivilo.inkSecondary : kivilo.ink,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -1797,6 +1824,7 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final p = item.particulars;
     final run = item.runs.firstOrNull;
@@ -1819,8 +1847,8 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
                     Container(
                       width: 64,
                       height: 64,
-                      decoration: BoxDecoration(color: KiviloColors.pink, borderRadius: BorderRadius.circular(18)),
-                      child: const Icon(Icons.fact_check_outlined, color: Colors.white, size: 32),
+                      decoration: BoxDecoration(color: kivilo.ctaBg, borderRadius: BorderRadius.circular(18)),
+                      child: Icon(Icons.fact_check_outlined, color: kivilo.ctaFg, size: 32),
                     ),
                     Positioned(
                       right: 0,
@@ -1829,11 +1857,11 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: KiviloColors.green,
+                          color: kivilo.green,
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
+                          border: Border.all(color: kivilo.canvas, width: 3),
                         ),
-                        child: const Icon(Icons.check_rounded, color: Colors.white, size: 24),
+                        child: Icon(Icons.check_rounded, color: kivilo.ctaFg, size: 24),
                       ),
                     ),
                   ],
@@ -1896,7 +1924,7 @@ class _CountryPickerState extends State<_CountryPicker> {
     final found = [for (final country in countries) if (country.toLowerCase().contains(query)) country];
     Widget row(String country) => ListTile(
       title: Text(country),
-      trailing: country == widget.selected ? const Icon(Icons.check_rounded, color: KiviloColors.pink) : null,
+      trailing: country == widget.selected ? Icon(Icons.check_rounded, color: context.kivilo.accent) : null,
       onTap: () => Navigator.of(context).pop(country),
     );
     return Scaffold(

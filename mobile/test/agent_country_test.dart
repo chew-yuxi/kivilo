@@ -181,7 +181,7 @@ void main() {
       final api = _Api()..failSaves = 1;
       await _pump(tester, HomeScreen(api: api));
       expect(find.text('Where do you work?'), findsOneWidget);
-      expect(find.text('New property'), findsNothing);
+      expect(find.bySemanticsLabel('Quick actions'), findsNothing);
 
       await tester.tap(find.text('Malaysia'));
       await tester.pumpAndSettle();
@@ -192,15 +192,18 @@ void main() {
         find.textContaining('Could not save where you work.'),
         findsOneWidget,
       );
-      expect(find.text('New property'), findsNothing);
+      expect(find.bySemanticsLabel('Quick actions'), findsNothing);
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
 
       expect(api.saves, ['MY', 'MY']);
       expect(find.text('Where do you work?'), findsNothing);
-      expect(find.text('New property'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add property'), findsOneWidget);
       // Client checks are CEA due diligence, which a Malaysian agent is not offered.
-      expect(find.text('Client checks'), findsNothing);
+      expect(find.text('Client check'), findsNothing);
+      expect(find.text('Start check-out'), findsOneWidget);
     },
   );
 
@@ -210,7 +213,9 @@ void main() {
       final api = _Api(country: 'SG');
       await _pump(tester, HomeScreen(api: api));
       expect(find.text('Where do you work?'), findsNothing);
-      expect(find.text('Client checks'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Client check'), findsOneWidget);
       expect(api.saves, isEmpty);
     },
   );

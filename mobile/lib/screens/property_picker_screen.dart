@@ -110,9 +110,9 @@ class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
                               property.agencyName ?? t.workNoTeam,
                             ].join(' · '),
                           ),
-                          trailing: const Icon(
+                          trailing: Icon(
                             Icons.chevron_right,
-                            color: KiviloColors.subtle,
+                            color: context.kivilo.inkSubtle,
                           ),
                           onTap: () => Navigator.pop(context, property),
                         ),

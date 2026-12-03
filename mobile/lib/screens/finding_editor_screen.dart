@@ -669,7 +669,7 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
                               )
                             : null,
                         tooltip: t.deletePhoto,
-                        color: KiviloColors.red,
+                        color: context.kivilo.red,
                         icon: const Icon(Icons.delete_outline),
                       ),
                     ],
@@ -924,7 +924,9 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
     ],
   );
 
-  Widget _form() => Column(
+  Widget _form() {
+    final kivilo = context.kivilo;
+    return Column(
     children: [
       Expanded(
         child: ListView(
@@ -1073,7 +1075,7 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
                 child: TextButton.icon(
                   onPressed: _saving || _photoAction ? null : _discardDraft,
                   style: TextButton.styleFrom(
-                    foregroundColor: KiviloColors.red,
+                    foregroundColor: kivilo.red,
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1100,8 +1102,8 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
         ),
       ),
       Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: KiviloColors.border)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: kivilo.hairline)),
         ),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: SafeArea(
@@ -1114,7 +1116,7 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
                   liveRegion: true,
                   child: Text(
                     (_error ?? _photos?.error)!,
-                    style: const TextStyle(color: KiviloColors.red),
+                    style: TextStyle(color: kivilo.red),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1137,6 +1139,7 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
       ),
     ],
   );
+  }
 }
 
 class _ItemInformation extends StatelessWidget {
@@ -1205,7 +1208,7 @@ class _ItemInformation extends StatelessWidget {
               width: size,
               height: size * 0.8,
               child: ColoredBox(
-                color: KiviloColors.canvas,
+                color: context.kivilo.surfaceRaised,
                 child: MarkedNetworkPhoto(
                   url: photo.posterUrl ?? photo.url,
                   annotations: photo.annotations,

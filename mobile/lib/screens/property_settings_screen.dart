@@ -137,7 +137,7 @@ class _PropertySettingsScreenState extends State<PropertySettingsScreen> {
                       tone: KiviloTone.error,
                       child: Text(
                         _error ?? plainError(snapshot.error!),
-                        style: const TextStyle(color: KiviloColors.red),
+                        style: TextStyle(color: context.kivilo.red),
                       ),
                     ),
                     const SizedBox(height: kiviloButtonGap),
@@ -214,8 +214,8 @@ class _PropertySettingsScreenState extends State<PropertySettingsScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   property.deleteBlockedReason!,
-                                  style: const TextStyle(
-                                    color: KiviloColors.red,
+                                  style: TextStyle(
+                                    color: context.kivilo.red,
                                   ),
                                 ),
                               ],

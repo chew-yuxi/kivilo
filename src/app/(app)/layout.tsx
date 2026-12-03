@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { KiviloMark } from '@/components/kivilo-mark'
 import { MainNavigation } from '@/components/main-navigation'
 import { UploadQueueProvider, QueueStatus } from '@/components/upload-queue'
 import { ServiceWorker } from '@/components/service-worker'
@@ -24,12 +25,12 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
     <UploadQueueProvider>
       <ErrorReporter />
       <ProductEventReporter owner={agent.id} />
-      <div lang={locale} className="app-shell flex min-h-full flex-col bg-gray-50">
-        <header className="border-b border-gray-200 bg-white">
+      <div lang={locale} className="app-shell flex min-h-full flex-col bg-white text-ink">
+        <header className="border-b border-black/[0.06] bg-white">
           <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:px-6">
-            <Link href="/properties" className="flex min-h-11 items-center gap-2">
-              <span className="size-2.5 rounded-full bg-brand-500" />
-              <span className="text-sm font-semibold tracking-tight">Kivilo</span>
+            <Link href="/properties" className="flex min-h-11 items-center gap-2.5">
+              <KiviloMark size={26} />
+              <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
             </Link>
             <span className="hidden text-sm text-gray-400 sm:inline">{w.checkInCheckOut}</span>
             <div className="ml-auto flex items-center gap-3">

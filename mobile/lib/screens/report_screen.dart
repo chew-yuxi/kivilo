@@ -360,7 +360,7 @@ class _ReportScreenState extends State<ReportScreen> {
             const SizedBox(height: 6),
             Text(
               t.depositRecordsOnly,
-              style: text.bodySmall?.copyWith(color: KiviloColors.muted),
+              style: text.bodySmall?.copyWith(color: context.kivilo.inkSecondary),
             ),
             if (statement.answerAs != null) ...[
               const SizedBox(height: 12),
@@ -500,6 +500,7 @@ class _ReportScreenState extends State<ReportScreen> {
   );
 
   Widget _body(SignedReport report) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final agreedAt = report.agreedAt;
     return ListView(
@@ -517,13 +518,13 @@ class _ReportScreenState extends State<ReportScreen> {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: KiviloColors.greenSoft,
+                    color: kivilo.greenSoft,
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
                     t.signedByBoth(shortDate(agreedAt)),
-                    style: const TextStyle(
-                      color: KiviloColors.green,
+                    style: TextStyle(
+                      color: kivilo.green,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -542,13 +543,13 @@ class _ReportScreenState extends State<ReportScreen> {
                   t.asIsBannerTitle,
                   style: text.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: KiviloColors.amber,
+                    color: kivilo.amber,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   t.asIsBannerBody,
-                  style: text.bodySmall?.copyWith(color: KiviloColors.amber),
+                  style: text.bodySmall?.copyWith(color: kivilo.amber),
                 ),
               ],
             ),
@@ -664,7 +665,7 @@ class _ReportScreenState extends State<ReportScreen> {
           'photograph carries marks, the inspector drew them to point out a detail; '
           'they are recorded separately and nothing has been painted onto the '
           'photograph itself.',
-          style: text.bodySmall?.copyWith(color: KiviloColors.muted),
+          style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
         ),
       ],
     );
@@ -677,8 +678,8 @@ class _ReportScreenState extends State<ReportScreen> {
       children: [
         Text(
           label.toUpperCase(),
-          style: const TextStyle(
-            color: KiviloColors.muted,
+          style: TextStyle(
+            color: context.kivilo.inkSecondary,
             fontSize: 11,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.8,
@@ -748,7 +749,7 @@ class _ReportScreenState extends State<ReportScreen> {
                     itemConditionLabels[room.items[index].condition] ??
                         _titleCase(room.items[index].condition),
                     style: text.labelMedium?.copyWith(
-                      color: KiviloColors.muted,
+                      color: context.kivilo.inkSecondary,
                     ),
                   ),
                 ],
@@ -800,7 +801,7 @@ class _ReportScreenState extends State<ReportScreen> {
                       fit: BoxFit.contain,
                       semanticLabel: photo.note ?? t.roomPhoto(room.name),
                       errorBuilder: (_, _, _) =>
-                          const ColoredBox(color: KiviloColors.canvas),
+                          ColoredBox(color: context.kivilo.surface),
                     ),
                   ),
                 ),
@@ -864,6 +865,19 @@ class _ReportScreenState extends State<ReportScreen> {
               bytes,
               alignment: Alignment.centerLeft,
               semanticLabel: t.signatureOf(signature.name),
+              frameBuilder: (_, child, _, _) => DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: child,
+                ),
+              ),
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           ),
@@ -878,6 +892,7 @@ class _ReportScreenState extends State<ReportScreen> {
   }
 
   Widget _addendum(ReportAddendum addendum) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final pending = addendum.acknowledgedAt == null && addendum.dispute == null;
     return Card(
@@ -889,7 +904,7 @@ class _ReportScreenState extends State<ReportScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: KiviloColors.amberSoft,
+                color: kivilo.amberSoft,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -903,8 +918,8 @@ class _ReportScreenState extends State<ReportScreen> {
                   else if (pending)
                     t.pendingAcknowledgement,
                 ].join(' · '),
-                style: const TextStyle(
-                  color: KiviloColors.amber,
+                style: TextStyle(
+                  color: kivilo.amber,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -944,7 +959,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 addendum.publishedBy,
                 shortDate(addendum.publishedAt),
               ),
-              style: text.bodySmall?.copyWith(color: KiviloColors.muted),
+              style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
             ),
             for (final entry in addendum.entries) ...[
               const Divider(height: 24),
@@ -958,7 +973,7 @@ class _ReportScreenState extends State<ReportScreen> {
               ),
               Text(
                 entry.roomName,
-                style: text.bodySmall?.copyWith(color: KiviloColors.muted),
+                style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
               ),
               if (!addendum.isMoveInDefect &&
                   entry.change == 'REPLACED' &&
@@ -1048,8 +1063,8 @@ class _ReportScreenState extends State<ReportScreen> {
                           : Icons.check_circle_outline,
                       size: 16,
                       color: ack.acknowledgedAt == null
-                          ? KiviloColors.amber
-                          : KiviloColors.green,
+                          ? kivilo.amber
+                          : kivilo.green,
                     ),
                     const SizedBox(width: 6),
                     Expanded(child: Text(ack.status, style: text.bodySmall)),
@@ -1161,7 +1176,7 @@ class _ReportScreenState extends State<ReportScreen> {
                             '${currencySymbol(report.currency)}${finding.estimatedCost}',
                         ].join(', '),
                         style: text.labelMedium?.copyWith(
-                          color: KiviloColors.muted,
+                          color: context.kivilo.inkSecondary,
                         ),
                       ),
                     ],

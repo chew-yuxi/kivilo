@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { StoreButtons } from '../../components/app-downloads'
+import { KiviloMark } from '../../components/kivilo-mark'
 import { FREE_ACTIVE_PROPERTIES } from '../../../src/lib/plan-limits'
 import landing from '../landing.module.css'
 import styles from './app-page.module.css'
@@ -29,7 +30,7 @@ export default function AppPage() {
   return (
     <div className={landing.page}>
       <header className={styles.header}>
-        <Link className={landing.wordmark} href="/" aria-label="Kivilo home"><span className={landing.brandMark} aria-hidden="true" />kivilo</Link>
+        <Link className={landing.wordmark} href="/" aria-label="Kivilo home"><KiviloMark size={34} />kivilo</Link>
       </header>
       <main className={`${landing.finalCta} ${styles.main}`}>
         <div className={landing.happyScene}><Image src="/art/tenancy-scenes.webp" alt="An agent and a happy resident exchanging keys at their new home." width={2172} height={724} sizes="300px" unoptimized priority /></div>

@@ -17,6 +17,7 @@ class _HandoverGuideState extends State<HandoverGuide> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     return Card(
       child: Column(
@@ -27,7 +28,7 @@ class _HandoverGuideState extends State<HandoverGuide> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.help_outline, color: KiviloColors.ink),
+                Icon(Icons.help_outline, color: kivilo.ink),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -96,7 +97,7 @@ class _HandoverGuideState extends State<HandoverGuide> {
                     Text(
                       step.$1,
                       style: text.bodySmall?.copyWith(
-                        color: KiviloColors.pinkDark,
+                        color: kivilo.accent,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

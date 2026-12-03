@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { KiviloMark } from '@/components/kivilo-mark'
 
 type PublicPhoto = {
   id: string
@@ -162,20 +163,20 @@ export function ListingPublicView({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <header className="border-b border-gray-200 bg-white">
+    <div className="min-h-screen bg-white text-ink">
+      <header className="border-b border-black/[0.06] bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-brand-500" />
-            <span className="text-sm font-semibold tracking-tight">Kivilo</span>
+          <div className="flex items-center gap-2.5">
+            <KiviloMark size={24} />
+            <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
             {listing.agencyName && (
-              <span className="text-xs text-gray-500">· {listing.agencyName}</span>
+              <span className="text-xs text-[#52525b]">· {listing.agencyName}</span>
             )}
           </div>
           <button
             type="button"
             onClick={handleCopyShare}
-            className="inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex min-h-11 items-center rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-semibold text-ink hover:bg-[#ececf0]"
           >
             {copied ? 'Link copied' : 'Share'}
           </button>

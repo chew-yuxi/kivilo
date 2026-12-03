@@ -7,8 +7,8 @@ import '../ui/kivilo_format.dart';
 import '../ui/kivilo_theme.dart';
 import 'property_screen.dart';
 
-/// One property in the Properties tab: what it looks like, who lives there, how far
-/// the lease has run, what is next, and what is waiting on someone.
+/// One property in the portfolio list: scannable at a glance with photo, stage
+/// signal, tenant/team line, countdown and attention micro-pills.
 class PropertyCard extends StatelessWidget {
   const PropertyCard({
     super.key,
@@ -25,70 +25,187 @@ class PropertyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
+    final currentTime = now ?? DateTime.now();
     final trashed = property.state == 'TRASHED';
+    final effectiveStage = trashed ? 'ENDED' : property.stage;
+    final (stageColor, _) = propertyStageColors(
+      effectiveStage,
+      palette: kivilo,
+    );
+    final rawStep = property.nextStep ?? property.stageLabel;
     final step = trashed
         ? 'Recently deleted'
         : property.state == 'ARCHIVED'
         ? 'Archived · ${property.stageLabel}'
-        : property.nextStep ?? property.stageLabel;
-    return Card(
-      clipBehavior: Clip.antiAlias,
+        : property.listingPublished && rawStep.startsWith('Listing live')
+        ? property.stageLabel
+        : rawStep;
+
+    final lease = (!trashed &&
+            property.stage != 'ENDED' &&
+            property.startDate != null &&
+            property.endDate != null)
+        ? _leaseRemaining(
+            start: DateTime.parse(property.startDate!),
+            end: DateTime.parse(property.endDate!),
+            now: currentTime,
+          )
+        : null;
+
+    final metadata = [
+      if (property.tenant.isNotEmpty) property.tenant,
+      property.agencyName ?? t.workNoTeam,
+      if (property.leadAgentName != null) property.leadAgentName!,
+    ].join(' · ');
+
+    final attention = property.attention;
+    final hasAttention =
+        attention.openRepairs > 0 ||
+        attention.pendingUpdates > 0 ||
+        attention.depositAnswersMissing > 0 ||
+        property.stage == 'CHECK_IN_AWAITING' ||
+        property.stage == 'CHECK_OUT_AWAITING' ||
+        property.stage == 'CHECK_OUT_DUE';
+    final microPills = <Widget>[
+      if (attention.openRepairs > 0)
+        _MicroPill(
+          icon: Icons.build_outlined,
+          label: attention.openRepairs == 1
+              ? '1 open repair'
+              : '${attention.openRepairs} open repairs',
+          foreground: kivilo.amber,
+          background: kivilo.amberSoft,
+        ),
+      if (attention.pendingUpdates > 0)
+        _MicroPill(
+          icon: Icons.description_outlined,
+          label: attention.pendingUpdates == 1
+              ? '1 update to acknowledge'
+              : '${attention.pendingUpdates} updates to acknowledge',
+          foreground: kivilo.amber,
+          background: kivilo.amberSoft,
+        ),
+      if (attention.depositAnswersMissing > 0)
+        _MicroPill(
+          icon: Icons.handshake_outlined,
+          label: attention.depositAnswersMissing == 1
+              ? 'Deposit: 1 answer pending'
+              : 'Deposit: ${attention.depositAnswersMissing} answers pending',
+          foreground: kivilo.amber,
+          background: kivilo.amberSoft,
+        ),
+      if (property.listingPublished)
+        _MicroPill(
+          dotColor: kivilo.green,
+          label: [
+            'Live',
+            '${property.listingViews} ${property.listingViews == 1 ? 'view' : 'views'}',
+            if (property.listingEnquiries > 0)
+              '${property.listingEnquiries} ${property.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}',
+          ].join(' · '),
+          foreground: kivilo.green,
+          background: kivilo.greenSoft,
+        )
+      else if (property.stage == 'PRE_LEASE' && property.marketingPhotoCount > 0)
+        _MicroPill(
+          icon: Icons.photo_camera_outlined,
+          label:
+              '${property.marketingPhotoCount} ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'}',
+          foreground: kivilo.accent,
+          background: kivilo.roseBlush,
+        ),
+    ];
+
+    final largeText = MediaQuery.textScalerOf(context).scale(14) >= 21;
+
+    return Material(
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Cover(url: property.coverUrl),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              _Cover(url: property.coverUrl, hasAttention: hasAttention),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(property.address, style: text.titleMedium),
-                        const SizedBox(height: 4),
-                        PropertyNextStep(
-                          stage: trashed ? 'ENDED' : property.stage,
-                          label: step,
-                          attention: property.attention,
+                        Expanded(
+                          child: Text(
+                            property.address,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleMedium?.copyWith(
+                              fontSize: 15.5,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          [
-                            if (property.tenant.isNotEmpty) property.tenant,
-                            property.agencyName ?? t.workNoTeam,
-                          ].join(' · '),
-                          style: text.bodyMedium,
-                        ),
-                        if (property.leadAgentName != null) ...[
-                          const SizedBox(height: 2),
+                        if (lease != null && !largeText) ...[
+                          const SizedBox(width: 8),
                           Text(
-                            'Responsible: ${property.leadAgentName}',
-                            style: text.bodySmall,
+                            lease.label,
+                            style: text.bodySmall?.copyWith(
+                              color: lease.urgent
+                                  ? kivilo.amber
+                                  : kivilo.inkSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ],
                     ),
-                  ),
-                  const Icon(Icons.chevron_right, color: KiviloColors.subtle),
-                ],
-              ),
-              if (!trashed &&
-                  property.stage != 'ENDED' &&
-                  property.startDate != null &&
-                  property.endDate != null) ...[
-                const SizedBox(height: 14),
-                _LeaseTimeline(
-                  start: DateTime.parse(property.startDate!),
-                  end: DateTime.parse(property.endDate!),
-                  now: now ?? DateTime.now(),
+                    const SizedBox(height: 2),
+                    Text(
+                      step,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium?.copyWith(
+                        fontSize: 13.5,
+                        color: stageColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (metadata.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        metadata,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall?.copyWith(
+                          color: kivilo.inkSecondary,
+                        ),
+                      ),
+                    ],
+                    if (lease != null && largeText) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        lease.label,
+                        style: text.bodySmall?.copyWith(
+                          color: lease.urgent
+                              ? kivilo.amber
+                              : kivilo.inkSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    if (microPills.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 6, runSpacing: 4, children: microPills),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -97,8 +214,84 @@ class PropertyCard extends StatelessWidget {
   }
 }
 
+({String label, bool urgent}) _leaseRemaining({
+  required DateTime start,
+  required DateTime end,
+  required DateTime now,
+}) {
+  if (now.isBefore(start)) {
+    return (
+      label: 'Starts ${shortDate(start.toIso8601String())}',
+      urgent: false,
+    );
+  }
+  if (!now.isBefore(end)) {
+    return (label: 'Ended ${shortDate(end.toIso8601String())}', urgent: false);
+  }
+  final days = end.difference(now).inDays;
+  if (days == 0) return (label: 'Ends today', urgent: true);
+  if (days < 60) {
+    return (
+      label: days == 1 ? '1 day left' : '$days days left',
+      urgent: days <= 30,
+    );
+  }
+  final months = days ~/ 30;
+  return (label: '$months months left', urgent: false);
+}
+
+class _MicroPill extends StatelessWidget {
+  const _MicroPill({
+    this.icon,
+    this.dotColor,
+    required this.label,
+    required this.foreground,
+    required this.background,
+  });
+
+  final IconData? icon;
+  final Color? dotColor;
+  final String label;
+  final Color foreground;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 13, color: foreground),
+          const SizedBox(width: 4),
+        ] else if (dotColor != null) ...[
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: foreground,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 /// A property's next step in its stage colour, then what is waiting on someone. Shared
-/// by its card and its page, so the two always read the same.
+/// with [PropertyScreen], so the property page keeps full vertical badges.
 class PropertyNextStep extends StatelessWidget {
   const PropertyNextStep({
     super.key,
@@ -113,8 +306,9 @@ class PropertyNextStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
-    final (color, _) = propertyStageColors(stage);
+    final (color, _) = propertyStageColors(stage, palette: kivilo);
     final badges = [
       if (attention.openRepairs > 0)
         (
@@ -173,13 +367,13 @@ class PropertyNextStep extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 16, color: KiviloColors.amber),
+                    Icon(icon, size: 16, color: kivilo.amber),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
                         badge,
                         style: text.bodySmall?.copyWith(
-                          color: KiviloColors.amber,
+                          color: kivilo.amber,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -195,82 +389,56 @@ class PropertyNextStep extends StatelessWidget {
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover({required this.url});
+  const _Cover({required this.url, required this.hasAttention});
   final String? url;
+  final bool hasAttention;
 
-  static const _size = 72.0;
+  static const _size = 48.0;
 
   @override
   Widget build(BuildContext context) {
-    const placeholder = ColoredBox(
-      color: KiviloColors.canvas,
+    final kivilo = context.kivilo;
+    final placeholder = ColoredBox(
+      color: kivilo.surface,
       child: Center(
-        child: Icon(Icons.home_outlined, color: KiviloColors.subtle),
+        child: Icon(Icons.home_outlined, size: 22, color: kivilo.inkSubtle),
       ),
     );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: SizedBox.square(
-        dimension: _size,
-        child: url == null
-            ? placeholder
-            : Image(
-                image: ResizeImage.resizeIfNeeded(
-                  (_size * MediaQuery.devicePixelRatioOf(context)).round(),
-                  null,
-                  StoredNetworkImage(url!),
-                ),
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => placeholder,
-              ),
-      ),
-    );
-  }
-}
-
-/// How far the lease has run, from its start to its end, and what that means in words.
-class _LeaseTimeline extends StatelessWidget {
-  const _LeaseTimeline({
-    required this.start,
-    required this.end,
-    required this.now,
-  });
-  final DateTime start;
-  final DateTime end;
-  final DateTime now;
-
-  String get _label {
-    if (now.isBefore(start)) return 'Starts ${shortDate(start.toIso8601String())}';
-    if (!now.isBefore(end)) return 'Ended ${shortDate(end.toIso8601String())}';
-    final days = end.difference(now).inDays;
-    if (days == 0) return 'Ends today';
-    if (days < 60) return days == 1 ? '1 day left' : '$days days left';
-    final months = days ~/ 30;
-    return '$months months left';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final total = end.difference(start).inSeconds;
-    final run = now.difference(start).inSeconds;
-    final value = total <= 0 ? 1.0 : (run / total).clamp(0.0, 1.0);
-    final ended = !now.isBefore(end);
-    return Row(
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: value,
-              minHeight: 6,
-              color: ended ? KiviloColors.subtle : KiviloColors.pink,
-              backgroundColor: KiviloColors.disabled,
-            ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox.square(
+            dimension: _size,
+            child: url == null
+                ? placeholder
+                : Image(
+                    image: ResizeImage.resizeIfNeeded(
+                      (_size * MediaQuery.devicePixelRatioOf(context)).round(),
+                      null,
+                      StoredNetworkImage(url!),
+                    ),
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    errorBuilder: (_, _, _) => placeholder,
+                  ),
           ),
         ),
-        const SizedBox(width: 12),
-        Text(_label, style: Theme.of(context).textTheme.bodySmall),
+        if (hasAttention)
+          Positioned(
+            right: -2,
+            top: -2,
+            child: Container(
+              width: 11,
+              height: 11,
+              decoration: BoxDecoration(
+                color: kivilo.ctaBg,
+                shape: BoxShape.circle,
+                border: Border.all(color: kivilo.canvas, width: 2),
+              ),
+            ),
+          ),
       ],
     );
   }

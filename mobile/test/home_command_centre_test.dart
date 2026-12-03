@@ -17,6 +17,7 @@ import 'package:kivilo/services/api.dart';
 import 'package:kivilo/ui/handover_guide.dart';
 import 'package:kivilo/ui/kivilo_format.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/ui/workspace_picker.dart';
 
 HomeTask task(
   String id, {
@@ -47,7 +48,11 @@ HomeTask task(
 
 class _HomeApi extends Api {
   _HomeApi({
-    this.contexts = const UserContexts(work: true, landlord: false, tenant: false),
+    this.contexts = const UserContexts(
+      work: true,
+      landlord: false,
+      tenant: false,
+    ),
     Map<String, HomeTasks>? byContext,
   }) : byContext = byContext ?? {},
        super(attachAuth: false);
@@ -209,75 +214,73 @@ final _work = HomeTasks(
 
 void main() {
   testWidgets(
-    'puts quick actions and a 2x2 summary grid first without repeating open draft reports in the task feed',
+    'uses top pill tabs, floating thumb search + speed-dial, quiet portfolio header and compact alert strips without BottomNavigationBar',
     (tester) async {
       final api = _HomeApi(byContext: {'work': _work});
       await _pump(tester, api);
-      // Primary quick action first, no giant "Continue where you left off" card.
-      expect(find.widgetWithText(FilledButton, 'New property'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'New check-in'), findsNothing);
-      expect(find.widgetWithText(OutlinedButton, 'Check-out'), findsNothing);
-      expect(find.text('Continue where you left off'.toUpperCase()), findsNothing);
-      // Compact 1-line resume link points to the newest draft.
-      expect(
-        find.text('Resume draft: 3 Newer Walk, Singapore 100003'),
-        findsOneWidget,
-      );
-      // Summary grid cards show accurate counts without repeating draft rows below.
-      expect(find.text('Condition reports'), findsOneWidget);
-      expect(find.text('2 in progress · 1 waiting to sign'), findsOneWidget);
-      expect(find.text('Renewals'), findsOneWidget);
-      expect(find.text('1 coming up'), findsOneWidget);
-      expect(find.text('Maintenance'), findsOneWidget);
-      expect(find.text('1 open repair · 1 needs action'), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.text('Home'), findsNothing);
+      expect(find.text('Properties'), findsOneWidget);
+      expect(find.text('Marketing'), findsOneWidget);
+      expect(find.text('Search Kivilo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Quick actions'), findsOneWidget);
+      expect(find.text('None due'), findsNothing);
+      expect(find.text('Renewals'), findsNothing);
 
-      // Open draft reports do NOT repeat in Needs your action; only genuine repair action shows.
-      await _reveal(tester, find.text('Needs your action · 1'));
-      expect(
-        tester.widgetList<HomeTaskRow>(find.byType(HomeTaskRow)).map(
-          (row) => row.task.id,
-        ),
-        contains('repair'),
-      );
-      expect(
-        tester.widgetList<HomeTaskRow>(find.byType(HomeTaskRow)).map(
-          (row) => row.task.id,
-        ),
-        isNot(contains('older')),
-      );
-      expect(
-        tester.widgetList<HomeTaskRow>(find.byType(HomeTaskRow)).map(
-          (row) => row.task.id,
-        ),
-        isNot(contains('newer')),
-      );
-      await _reveal(tester, find.text('Waiting on others · 1'));
-      expect(find.text('Waiting on Sam Lee (tenant)'), findsOneWidget);
-      await _reveal(tester, find.text('Coming up · 1'));
-      expect(find.text('Ends ${calendarDate(_renewalEnds)}'), findsOneWidget);
-      // No tutorial in front of an agent who already works.
-      expect(find.byType(HandoverGuide), findsNothing);
-      expect(api.requests, ['work']);
-      expect(tester.takeException(), isNull);
-    },
-  );
+      // Newest draft check-out shows alongside repair action as compact alert strips.
+      expect(find.text('Continue the check-out'), findsOneWidget);
+      expect(find.text('3 Newer Walk, Singapore 100003'), findsOneWidget);
+      expect(find.text('Resume'), findsOneWidget);
+      expect(find.text('Acknowledge the repair: Leaking tap'), findsOneWidget);
+      expect(find.text('Open'), findsOneWidget);
 
-  testWidgets(
-    'tapping Condition reports summary card filters the inline properties list to In progress',
-    (tester) async {
-      final api = _HomeApi(byContext: {'work': _work});
-      await _pump(tester, api);
-      await tester.tap(find.text('Condition reports'));
+      // Non-zero pulse pills link into full lists.
+      expect(find.text('Waiting · 1'), findsOneWidget);
+      expect(find.text('Coming up · 1'), findsOneWidget);
+
+      // Speed-dial opens and closes cleanly from the bottom-right + trigger.
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
       await tester.pumpAndSettle();
-      expect(find.text('In progress · 0'), findsOneWidget);
+      expect(find.text('Add property'), findsOneWidget);
+      expect(find.text('Start check-in'), findsOneWidget);
+      expect(find.text('Stage photo'), findsOneWidget);
+      expect(find.text('Start check-out'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Close quick actions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add property'), findsNothing);
+
+      // Account menu drawer holds WorkspacePill cleanly.
+      await tester.tap(find.bySemanticsLabel('Account menu'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkspacePill), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Waiting · 1'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeTaskListScreen), findsOneWidget);
+      expect(find.text('Waiting on Sam Lee (tenant)'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Coming up · 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ends ${calendarDate(_renewalEnds)}'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HandoverGuide), findsNothing);
+      expect(api.requests.toSet(), {'work'});
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets('resume draft link opens the newest open draft inspection', (tester) async {
+  testWidgets('resume pill opens the newest open draft inspection', (
+    tester,
+  ) async {
     final api = _HomeApi(byContext: {'work': _work});
     await _pump(tester, api);
-    await tester.tap(find.text('Resume draft: 3 Newer Walk, Singapore 100003'));
+    await tester.tap(find.text('Continue the check-out'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<InspectionScreen>(find.byType(InspectionScreen)).id,
@@ -286,73 +289,92 @@ void main() {
   });
 
   for (final waiting in [false, true]) {
-    testWidgets('open draft report is summarised without showing all-clear (waiting=$waiting)', (
-      tester,
-    ) async {
-      final api = _HomeApi(byContext: {
-        'work': HomeTasks(tasks: [
-          task('only'),
-          if (waiting)
-            task('waiting', group: 'WAITING', kind: 'SIGNATURES'),
-        ]),
-      });
-      await _pump(tester, api);
-      expect(find.text('Condition reports'), findsOneWidget);
-      expect(
-        find.text(waiting ? '1 in progress · 1 waiting to sign' : '1 in progress'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Resume draft: 12 Cairnhill Rise, Singapore 229700'),
-        findsOneWidget,
-      );
-      expect(
-        tester.widgetList<HomeTaskRow>(find.byType(HomeTaskRow)).map(
-          (row) => row.task.id,
-        ),
-        isNot(contains('only')),
-      );
-      expect(find.textContaining('Needs your action'), findsNothing);
-      expect(find.text('You’re all caught up'), findsNothing);
-      expect(find.text('Nothing needs your action right now.'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'open draft report shows in priority strip without all-clear (waiting=$waiting)',
+      (tester) async {
+        final api = _HomeApi(
+          byContext: {
+            'work': HomeTasks(
+              tasks: [
+                task('only'),
+                if (waiting) task('waiting', group: 'WAITING', kind: 'SIGNATURES'),
+              ],
+            ),
+          },
+        );
+        await _pump(tester, api);
+        expect(find.text('Continue the check-in'), findsOneWidget);
+        expect(find.text('12 Cairnhill Rise, Singapore 229700'), findsOneWidget);
+        expect(find.text('Resume'), findsOneWidget);
+        expect(
+          find.text('Waiting · 1'),
+          waiting ? findsOneWidget : findsNothing,
+        );
+        expect(find.text('You’re all caught up'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
-  testWidgets('client checks show in the 2x2 summary grid when enabled, and Properties when off', (tester) async {
-    await _pump(tester, _HomeApi(byContext: {
-      'work': HomeTasks(
-        tasks: [task('only')],
-        dueDiligence: true,
-        dueDiligenceCounts: (needsYou: 2, waiting: 1, freeLeft: null),
-      ),
-    }));
-    expect(find.text('Client checks'), findsOneWidget);
-    expect(find.text('2 need you · 1 waiting'), findsOneWidget);
+  testWidgets(
+    'client checks speed-dial action and pulse pill appear when enabled, and Start check-out replaces Client check when off',
+    (tester) async {
+      await _pump(
+        tester,
+        _HomeApi(
+          byContext: {
+            'work': HomeTasks(
+              tasks: [task('only')],
+              dueDiligence: true,
+              dueDiligenceCounts: (needsYou: 2, waiting: 1, freeLeft: null),
+            ),
+          },
+        ),
+      );
+      expect(find.text('Client checks · 2'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Client check'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox());
-    await _pump(tester, _HomeApi(byContext: {
-      'work': HomeTasks(
-        tasks: [task('only')],
-        dueDiligence: true,
-        dueDiligenceCounts: (needsYou: 0, waiting: 0, freeLeft: 3),
-      ),
-    }));
-    expect(find.text('Client checks'), findsOneWidget);
-    expect(find.text('Start a check'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        _HomeApi(
+          byContext: {
+            'work': HomeTasks(
+              tasks: [task('only')],
+              dueDiligence: true,
+              dueDiligenceCounts: (needsYou: 0, waiting: 1, freeLeft: 3),
+            ),
+          },
+        ),
+      );
+      expect(find.text('Checks waiting · 1'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Client check'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox());
-    await _pump(tester, _HomeApi(byContext: {'work': HomeTasks(tasks: [task('only')])}));
-    expect(find.text('Client checks'), findsNothing, reason: 'outside the preview');
-    expect(find.text('Photos, staging & portal links'), findsOneWidget);
-  });
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        _HomeApi(byContext: {'work': HomeTasks(tasks: [task('only')])}),
+      );
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Client check'),
+        findsNothing,
+        reason: 'outside the preview',
+      );
+      expect(find.text('Start check-out'), findsOneWidget);
+    },
+  );
 
   testWidgets('each row opens its exact screen and the list refreshes on return', (
     tester,
   ) async {
     final api = _HomeApi(byContext: {'work': _work});
     await _pump(tester, api);
-    await _reveal(tester, find.text('Acknowledge the repair: Leaking tap'));
     await tester.tap(find.text('Acknowledge the repair: Leaking tap'));
     await tester.pumpAndSettle();
     expect(
@@ -365,7 +387,6 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Acknowledge the repair: Leaking tap'), findsNothing);
-    expect(find.textContaining('Needs your action'), findsNothing);
   });
 
   testWidgets('a failed load is not an all-clear, and Try again recovers', (
@@ -391,11 +412,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Refreshing tasks…'), findsOneWidget);
-    expect(find.text('Condition reports'), findsOneWidget);
+    expect(find.text('Continue the check-out'), findsOneWidget);
     api.pending!.complete(_work);
     await tester.pumpAndSettle();
-    // The stream's done event reaches the screen through the real event loop, which
-    // the test's fake clock does not run on its own.
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump();
     expect(find.text('Refreshing tasks…'), findsNothing);
@@ -423,7 +442,9 @@ void main() {
         },
       );
       await _pump(tester, api);
-      await tester.tap(find.text('All my work'));
+      await tester.tap(find.bySemanticsLabel('Account menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(WorkspacePill));
       await tester.pumpAndSettle();
       expect(find.text('MY WORK'), findsOneWidget);
       expect(find.text('YOUR HOMES'), findsOneWidget);
@@ -431,10 +452,9 @@ void main() {
       await tester.tap(find.text('Homes I own'));
       await tester.pumpAndSettle();
       expect(api.preference, 'landlord');
-      // The previous context's rows never show under the new one.
       expect(find.text('Acknowledge the repair: Leaking tap'), findsNothing);
       expect(find.text('As landlord'), findsOneWidget);
-      expect(find.text('New check-in'), findsNothing);
+      expect(find.bySemanticsLabel('Quick actions'), findsNothing);
 
       await tester.tap(find.text('Review and sign the check-in report'));
       await tester.pumpAndSettle();
@@ -461,12 +481,15 @@ void main() {
     );
     await _pump(tester, api);
     expect(api.requests, ['tenant']);
-    expect(find.text('Showing'), findsNothing);
-    expect(find.text('Teams'), findsNothing);
-    expect(find.text('New check-in'), findsNothing);
+    expect(find.bySemanticsLabel('Quick actions'), findsNothing);
     expect(find.byType(HandoverGuide), findsNothing);
     expect(find.byType(PartyHomeCard), findsOneWidget);
     expect(find.text('8 Owned Lane'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Account menu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WorkspacePill), findsNothing);
+    expect(find.text('Team'), findsNothing);
   });
 
   testWidgets('a revoked saved context falls back without showing its records', (
@@ -504,10 +527,9 @@ void main() {
     );
     final api = _HomeApi(byContext: {'work': many});
     await _pump(tester, api);
-    expect(find.text('Waiting on others · 8+'), findsOneWidget);
+    expect(find.text('Waiting · 8+'), findsOneWidget);
     expect(find.text('Row 5'), findsNothing);
-    await _reveal(tester, find.text('View all 8+'));
-    await tester.tap(find.text('View all 8+'));
+    await tester.tap(find.text('Waiting · 8+'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeTaskListScreen), findsOneWidget);
     await _reveal(tester, find.text('Row 7'));
@@ -521,7 +543,7 @@ void main() {
   });
 
   for (final size in const [Size(390, 844), Size(320, 568)]) {
-    testWidgets('large text keeps every group reachable at $size', (
+    testWidgets('large text keeps quick actions and pulse pills reachable at $size', (
       tester,
     ) async {
       await _pump(
@@ -530,7 +552,13 @@ void main() {
         scale: 2,
         size: size,
       );
-      await _reveal(tester, find.text('Decide on the renewal'));
+      expect(find.bySemanticsLabel('Quick actions'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add property'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Close quick actions'));
+      await tester.pumpAndSettle();
+      await _reveal(tester, find.text('Waiting · 1'));
       expect(tester.takeException(), isNull);
     });
   }
@@ -556,25 +584,41 @@ void main() {
   });
 
   testWidgets(
-    'marketing-only pre-lease property shows directly on Home with 3 bottom tabs',
+    'marketing-only pre-lease property, instant search and stage picker work directly on Home',
     (tester) async {
       final api = _MarketingHomeApi();
       await _pump(tester, api);
-      final nav = tester.widget<BottomNavigationBar>(
-        find.byType(BottomNavigationBar),
-      );
-      expect(nav.items.map((item) => item.label), [
-        'Home',
-        'Marketing',
-        'Account',
-      ]);
-      expect(find.text('1 property · 6 photos'), findsOneWidget);
-      expect(find.text('You’re all caught up'), findsNothing);
-      await _reveal(tester, find.text('05-04, 8 Farrer Road, Singapore 268820'));
+      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.text('Home'), findsNothing);
+      expect(find.text('Properties'), findsOneWidget);
+      expect(find.text('Marketing'), findsOneWidget);
+      expect(find.text('05-04, 8 Farrer Road, Singapore 268820'), findsOneWidget);
       expect(
         find.text('6 marketing photos · ready to publish'),
         findsOneWidget,
       );
+      expect(find.text('6 photos'), findsOneWidget);
+      expect(find.text('You’re all caught up'), findsNothing);
+
+      // Speed-dial Stage photo opens the property picker sheet cleanly.
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stage photo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Stage or market a property'), findsOneWidget);
+      expect(find.text('Open Marketing hub'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      // Floating bottom Search filters live and resets on close.
+      await tester.tap(find.bySemanticsLabel('Search properties'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Nowhere');
+      await tester.pumpAndSettle();
+      expect(find.text('No matching properties'), findsOneWidget);
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pumpAndSettle();
+      expect(find.text('05-04, 8 Farrer Road, Singapore 268820'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

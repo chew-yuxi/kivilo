@@ -83,7 +83,11 @@ class ReminderHeading extends StatelessWidget {
         tooltip: t.homeDismissReminder(property),
         constraints: const BoxConstraints.tightFor(width: 48, height: 48),
         onPressed: onDismiss,
-        icon: const Icon(Icons.close, size: 20, color: KiviloColors.muted),
+        icon: Icon(
+          Icons.close,
+          size: 20,
+          color: context.kivilo.inkSecondary,
+        ),
       ),
     ],
   );
@@ -102,6 +106,7 @@ class HomeTaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final date = homeTaskDate(task);
     final title = Text(task.title, style: text.titleMedium);
@@ -123,7 +128,7 @@ class HomeTaskRow extends StatelessWidget {
           Text(
             date,
             style: text.bodySmall?.copyWith(
-              color: task.overdue ? KiviloColors.red : null,
+              color: task.overdue ? kivilo.red : null,
               fontWeight: task.overdue ? FontWeight.w700 : null,
             ),
           ),
@@ -163,7 +168,7 @@ class HomeTaskRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+            Icon(Icons.chevron_right, color: kivilo.inkSubtle),
           ],
         ),
       ),

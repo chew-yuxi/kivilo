@@ -217,7 +217,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                 decoration: InputDecoration(labelText: t.document),
               ),
               if (error != null)
-                Text(error!, style: const TextStyle(color: KiviloColors.red)),
+                Text(error!, style: TextStyle(color: context.kivilo.red)),
             ],
           ),
           actions: [
@@ -580,7 +580,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                                       t.privateToTheTenantLandlordAndAgents,
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: KiviloColors.subtle,
+                                        color: context.kivilo.inkSubtle,
                                       ),
                                     ),
                                   ],

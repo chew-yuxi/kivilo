@@ -119,7 +119,7 @@ class _TeamScreenState extends State<TeamScreen> {
                     tone: KiviloTone.error,
                     child: Text(
                       _error ?? plainError(snapshot.error!),
-                      style: const TextStyle(color: KiviloColors.red),
+                      style: TextStyle(color: context.kivilo.red),
                     ),
                   ),
                   const SizedBox(height: kiviloButtonGap),
@@ -374,7 +374,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                       tone: KiviloTone.error,
                       child: Text(
                         _error ?? plainError(snapshot.error!),
-                        style: const TextStyle(color: KiviloColors.red),
+                        style: TextStyle(color: context.kivilo.red),
                       ),
                     ),
                     const SizedBox(height: kiviloButtonGap),

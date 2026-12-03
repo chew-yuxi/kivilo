@@ -487,6 +487,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 if (!snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
+                final kivilo = context.kivilo;
                 final properties = snapshot.data!;
                 final query = _search.text.trim().toLowerCase().replaceAll(
                   RegExp(r'[\s_-]+'),
@@ -560,7 +561,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                           const SizedBox(height: 12),
                           Text(
                             _workError!,
-                            style: const TextStyle(color: KiviloColors.red),
+                            style: TextStyle(color: kivilo.red),
                           ),
                         ],
                         RenewalReminders(
@@ -576,9 +577,9 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                             tone: KiviloTone.warning,
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.cloud_off_outlined,
-                                  color: KiviloColors.amber,
+                                  color: kivilo.amber,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -647,10 +648,10 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                                 padding: const EdgeInsets.all(24),
                                 child: Column(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.inventory_2_outlined,
                                       size: 32,
-                                      color: KiviloColors.muted,
+                                      color: kivilo.inkSecondary,
                                     ),
                                     const SizedBox(height: 12),
                                     Text(

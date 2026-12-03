@@ -257,11 +257,22 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final (background, border) = switch (tone) {
-      _Tone.agreed => (KiviloColors.greenSoft, KiviloColors.greenBorder),
-      _Tone.pending => (KiviloColors.amberSoft, KiviloColors.amberBorder),
-      _Tone.rejected => (KiviloColors.redSoft, KiviloColors.redBorder),
-      _Tone.empty => (KiviloColors.canvas, KiviloColors.border),
+      _Tone.agreed => (
+        kivilo.greenSoft,
+        dark ? Colors.transparent : KiviloColors.greenBorder,
+      ),
+      _Tone.pending => (
+        kivilo.amberSoft,
+        dark ? Colors.transparent : KiviloColors.amberBorder,
+      ),
+      _Tone.rejected => (
+        kivilo.redSoft,
+        dark ? Colors.transparent : KiviloColors.redBorder,
+      ),
+      _Tone.empty => (kivilo.surfaceRaised, kivilo.hairline),
     };
     return Container(
       padding: const EdgeInsets.all(14),
@@ -292,11 +303,12 @@ class _ProposalPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final (icon, color) = switch (tone) {
-      _Tone.agreed => (Icons.check_circle_rounded, KiviloColors.green),
-      _Tone.pending => (Icons.schedule_rounded, KiviloColors.amber),
-      _ => (Icons.cancel_outlined, KiviloColors.red),
+      _Tone.agreed => (Icons.check_circle_rounded, kivilo.green),
+      _Tone.pending => (Icons.schedule_rounded, kivilo.amber),
+      _ => (Icons.cancel_outlined, kivilo.red),
     };
     final why = [basisLabels[proposal.basis]!, ?proposal.clauseRef].join(' · ');
     return _Panel(
@@ -347,38 +359,41 @@ class _Shares extends StatelessWidget {
   final String currency;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (final (label, amount) in [
-        (t.repairCost, shares.total),
-        (t.tenant, shares.tenant),
-        (t.landlord, shares.landlord),
-      ]) ...[
-        if (label != t.repairCost) const SizedBox(width: 8),
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: KiviloColors.canvas,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: KiviloColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 2),
-                Text(
-                  '${currencySymbol(currency)}$amount',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Row(
+      children: [
+        for (final (label, amount) in [
+          (t.repairCost, shares.total),
+          (t.tenant, shares.tenant),
+          (t.landlord, shares.landlord),
+        ]) ...[
+          if (label != t.repairCost) const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: kivilo.surfaceRaised,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: kivilo.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${currencySymbol(currency)}$amount',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
 
 class _SummaryPanel extends StatelessWidget {
@@ -387,22 +402,26 @@ class _SummaryPanel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: KiviloColors.pinkSoft,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: KiviloColors.pinkBorder),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 4),
-        Text(text, style: Theme.of(context).textTheme.titleMedium),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: kivilo.roseBlush,
+        borderRadius: BorderRadius.circular(16),
+        border: dark ? null : Border.all(color: KiviloColors.pinkBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 4),
+          Text(text, style: Theme.of(context).textTheme.titleMedium),
+        ],
+      ),
+    );
+  }
 }
 
 class _FieldLabel extends StatelessWidget {

@@ -586,7 +586,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
               liveRegion: true,
               child: Text(
                 field.errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: context.kivilo.red),
               ),
             ),
         ],
@@ -596,6 +596,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final issue = editing;
     return Scaffold(
       appBar: AppBar(
@@ -619,7 +620,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
               if (error != null && !loaded)
                 Text(
                   error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  style: TextStyle(color: kivilo.red),
                 ),
               if (!loaded && error == null) const LinearProgressIndicator(),
               if (loaded)
@@ -1033,7 +1034,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                           child: Text(
                             error!,
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
+                              color: kivilo.red,
                             ),
                           ),
                         ),

@@ -101,13 +101,13 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
       )}
 
       {properties.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center">
+        <div className="rounded-2xl bg-[#f5f5f7] p-10 text-center">
           <p className="text-sm font-medium">
             {search ? w.noPropertiesMatchYourSearch : filter.key === 'all' ? w.homeNoProperties : w.noPropertiesInStage(w.propertyStageLabels[filter.key])}
           </p>
           {filter.key === 'all' && !search ? (
             <>
-              <p className="mx-auto mt-1 max-w-sm text-sm text-gray-500">{w.startACheckInWhenYouNextLabel}</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-[#52525b]">{w.startACheckInWhenYouNextLabel}</p>
               <Link href="/properties/new" className="action-secondary mt-4 inline-flex">
                 New property
               </Link>
@@ -119,12 +119,12 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
           )}
         </div>
       ) : (
-        <ul className="divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white">
+        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f5f5f7]">
           {properties.map((property) => (
             <li key={property.id}>
               <Link
                 href={property.state === 'TRASHED' ? `/properties/${property.id}/settings` : `/properties/${property.id}`}
-                className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-gray-50"
+                className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#ececf0]"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium break-words">{property.address}</p>

@@ -156,6 +156,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final title = _passwordMode
         ? t.signInWelcomeBack
         : _sent
@@ -168,6 +169,7 @@ class _SignInScreenState extends State<SignInScreen> {
         : t.signInIntro;
 
     return Scaffold(
+      backgroundColor: kivilo.canvas,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -194,11 +196,11 @@ class _SignInScreenState extends State<SignInScreen> {
                     _sent && !_passwordMode
                         ? t.signInCodeLabel
                         : t.signInEmailLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1,
-                      color: KiviloColors.muted,
+                      color: kivilo.inkSecondary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -242,13 +244,13 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                   if (_passwordMode) ...[
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       'PASSWORD',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1,
-                        color: KiviloColors.muted,
+                        color: kivilo.inkSecondary,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -281,7 +283,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       tone: KiviloTone.error,
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: KiviloColors.red),
+                        style: TextStyle(color: kivilo.red),
                       ),
                     ),
                   ] else if (_resent && _sent && !_passwordMode) ...[
@@ -364,7 +366,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   Text(
                     t.signInFooter,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: KiviloColors.muted, fontSize: 12),
+                    style: TextStyle(color: kivilo.inkSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   Wrap(

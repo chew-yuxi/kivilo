@@ -591,6 +591,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   onAction: _refresh,
                 );
               }
+              final kivilo = context.kivilo;
               final inspection = snapshot.data!;
               final reviewed = inspection.rooms
                   .where((room) => room.status == 'REVIEWED')
@@ -634,9 +635,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
                       tone: KiviloTone.warning,
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.cloud_off_outlined,
-                            color: KiviloColors.amber,
+                            color: kivilo.amber,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -657,14 +658,14 @@ class _InspectionScreenState extends State<InspectionScreen> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: KiviloColors.pinkSoft,
+                          color: kivilo.roseBlush,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
                           isCheckIn
                               ? Icons.login_outlined
                               : Icons.logout_outlined,
-                          color: KiviloColors.pinkDark,
+                          color: kivilo.accent,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -717,14 +718,14 @@ class _InspectionScreenState extends State<InspectionScreen> {
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: KiviloColors.amber,
+                                  color: kivilo.amber,
                                 ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             t.asIsBannerBody,
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: KiviloColors.amber),
+                                ?.copyWith(color: kivilo.amber),
                           ),
                         ],
                       ),
@@ -732,7 +733,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   ],
                   const SizedBox(height: 20),
                   Card(
-                    color: KiviloColors.canvas,
+                    color: kivilo.surface,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -742,14 +743,14 @@ class _InspectionScreenState extends State<InspectionScreen> {
                             children: [
                               for (var index = 0; index < 3; index++) ...[
                                 if (index > 0)
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
                                       horizontal: 8,
                                     ),
                                     child: Icon(
                                       Icons.chevron_right,
                                       size: 16,
-                                      color: KiviloColors.subtle,
+                                      color: kivilo.inkSubtle,
                                     ),
                                   ),
                                 Expanded(
@@ -773,16 +774,16 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             color: signed || index < stage
-                                                ? KiviloColors.greenSoft
+                                                ? kivilo.greenSoft
                                                 : index == stage
-                                                ? KiviloColors.pinkSoft
-                                                : Colors.white,
+                                                ? kivilo.roseBlush
+                                                : kivilo.surfaceRaised,
                                           ),
                                           child: signed || index < stage
-                                              ? const Icon(
+                                              ? Icon(
                                                   Icons.check_rounded,
                                                   size: 16,
-                                                  color: KiviloColors.green,
+                                                  color: kivilo.green,
                                                 )
                                               : Text(
                                                   '${index + 1}',
@@ -790,8 +791,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w700,
                                                     color: index == stage
-                                                        ? KiviloColors.pinkDark
-                                                        : KiviloColors.muted,
+                                                        ? kivilo.accent
+                                                        : kivilo.inkSecondary,
                                                   ),
                                                 ),
                                         ),
@@ -802,8 +803,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
                                             color: !signed && index == stage
-                                                ? KiviloColors.pinkDark
-                                                : KiviloColors.body,
+                                                ? kivilo.accent
+                                                : kivilo.ink,
                                           ),
                                         ),
                                       ],
@@ -854,7 +855,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                               value: inspection.rooms.isEmpty
                                   ? 0
                                   : reviewed / inspection.rooms.length,
-                              color: KiviloColors.pink,
+                              color: kivilo.ctaBg,
                             ),
                             const SizedBox(height: 8),
                             NumberFlow(
@@ -973,7 +974,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   ),
                   const SizedBox(height: 16),
                   Card(
-                    color: KiviloColors.canvas,
+                    color: kivilo.surface,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -1064,7 +1065,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                       tone: KiviloTone.error,
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: KiviloColors.red),
+                        style: TextStyle(color: kivilo.red),
                       ),
                     ),
                   ],
@@ -1116,10 +1117,10 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           ),
                           child: Column(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.meeting_room_outlined,
                                 size: 34,
-                                color: KiviloColors.subtle,
+                                color: kivilo.inkSubtle,
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -1209,9 +1210,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           children: [
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.link_outlined,
-                                  color: KiviloColors.pinkDark,
+                                  color: kivilo.accent,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -1319,7 +1320,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           inspection.checkOutId != null)) ...[
                     const SizedBox(height: kiviloSectionGap),
                     Card(
-                      color: KiviloColors.canvas,
+                      color: kivilo.surface,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -1374,8 +1375,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           leading: Icon(
                             Icons.home_repair_service_outlined,
                             color: _costOpen(record)
-                                ? KiviloColors.amber
-                                : KiviloColors.pinkDark,
+                                ? kivilo.amber
+                                : kivilo.accent,
                           ),
                           title: Text(record['title'] as String),
                           subtitle: Text(
@@ -1384,9 +1385,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
                             '${t.mediaFileCount(record['evidence'] as int)}'
                             '${_costLine(record, inspection.currency)}',
                           ),
-                          trailing: const Icon(
+                          trailing: Icon(
                             Icons.chevron_right,
-                            color: KiviloColors.subtle,
+                            color: kivilo.inkSubtle,
                           ),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
@@ -1435,9 +1436,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.description_outlined,
-                  color: KiviloColors.pinkDark,
+                  color: context.kivilo.accent,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1527,18 +1528,20 @@ class _InspectionScreenState extends State<InspectionScreen> {
   Widget? _unsettledCosts(List<Map<String, dynamic>> history) {
     final open = history.where(_costOpen).length;
     if (open == 0) return null;
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: KiviloColors.amberSoft,
+        color: kivilo.amberSoft,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: KiviloColors.amberBorder),
+        border: dark ? null : Border.all(color: KiviloColors.amberBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.handshake_outlined, color: KiviloColors.amber),
+          Icon(Icons.handshake_outlined, color: kivilo.amber),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -1563,7 +1566,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
 
   Widget _personRow(IconData icon, String role, String name) => Row(
     children: [
-      Icon(icon, size: 18, color: KiviloColors.muted),
+      Icon(icon, size: 18, color: context.kivilo.inkSecondary),
       const SizedBox(width: 10),
       Expanded(
         child: Wrap(
@@ -1599,7 +1602,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+                Icon(Icons.chevron_right, color: context.kivilo.inkSubtle),
               ],
             ),
             const SizedBox(height: 7),
@@ -1643,6 +1646,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
     String name,
     String role,
   ) {
+    final kivilo = context.kivilo;
     final signed = inspection.signedBy(id);
     final awaiting = inspection.status == 'AWAITING_SIGNATURE';
     final party = inspection.signingParty(id);
@@ -1662,13 +1666,13 @@ class _InspectionScreenState extends State<InspectionScreen> {
                 height: 40,
                 decoration: BoxDecoration(
                   color: signed
-                      ? KiviloColors.greenSoft
-                      : KiviloColors.amberSoft,
+                      ? kivilo.greenSoft
+                      : kivilo.amberSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   signed ? Icons.check_rounded : Icons.draw_outlined,
-                  color: signed ? KiviloColors.green : KiviloColors.amber,
+                  color: signed ? kivilo.green : kivilo.amber,
                 ),
               ),
               title: Text(name, style: Theme.of(context).textTheme.titleMedium),
@@ -1681,7 +1685,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
               ),
               trailing: signed || !awaiting
                   ? null
-                  : const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+                  : Icon(Icons.chevron_right, color: kivilo.inkSubtle),
               onTap: !signed && awaiting && !_busy
                   ? () => _sign(id, name, role, inspection.signingRound ?? 0)
                   : null,
@@ -1727,7 +1731,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
     );
   }
 
-  Widget _findings(InspectionDetail inspection) => Column(
+  Widget _findings(InspectionDetail inspection) {
+    final kivilo = context.kivilo;
+    return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const SizedBox(height: kiviloSectionGap),
@@ -1740,7 +1746,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
       if (inspection.latestAssessment != null) ...[
         const SizedBox(height: 12),
         Card(
-          color: KiviloColors.greenSoft,
+          color: kivilo.greenSoft,
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -1751,9 +1757,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             subtitle: Text(inspection.latestAssessment!.publishedAt),
-            leading: const Icon(
+            leading: Icon(
               Icons.verified_outlined,
-              color: KiviloColors.green,
+              color: kivilo.green,
             ),
           ),
         ),
@@ -1761,7 +1767,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
       const SizedBox(height: kiviloHeadingGap),
       if (inspection.findings.isEmpty)
         Card(
-          color: KiviloColors.canvas,
+          color: kivilo.surface,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -1818,9 +1824,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(
+                      Icon(
                         Icons.chevron_right,
-                        color: KiviloColors.subtle,
+                        color: kivilo.inkSubtle,
                       ),
                     ],
                   ),
@@ -1841,8 +1847,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
                       if (!finding.editedByHuman)
                         _findingTag(
                           t.findingUnconfirmed,
-                          tint: KiviloColors.pinkSoft,
-                          color: KiviloColors.pinkDark,
+                          tint: kivilo.roseBlush,
+                          color: kivilo.accent,
                         ),
                     ],
                   ),
@@ -1902,22 +1908,30 @@ class _InspectionScreenState extends State<InspectionScreen> {
       ],
     ],
   );
+  }
 
   Widget _findingTag(
     String text, {
-    Color tint = KiviloColors.canvas,
-    Color color = KiviloColors.muted,
-  }) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(
-      color: tint,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
-    ),
-  );
+    Color? tint,
+    Color? color,
+  }) {
+    final kivilo = context.kivilo;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: tint ?? kivilo.surfaceRaised,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: color ?? kivilo.inkSecondary,
+        ),
+      ),
+    );
+  }
 }
 
 /// Before a check-in goes for signature: which parties are not verified yet, and the
@@ -1933,6 +1947,7 @@ class _UnverifiedPartiesDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     String state(PartyCheck? check) => switch (check) {
       null => 'Not started',
@@ -1963,8 +1978,8 @@ class _UnverifiedPartiesDrawer extends StatelessWidget {
                         : Icons.schedule_rounded,
                     size: 20,
                     color: check?.verified ?? false
-                        ? KiviloColors.green
-                        : KiviloColors.muted,
+                        ? kivilo.green
+                        : kivilo.inkSecondary,
                   ),
                   const SizedBox(width: 10),
                   Expanded(

@@ -1,3 +1,4 @@
+import { KiviloMark } from '@/components/kivilo-mark'
 import { OfflineRetryButton } from './retry-button'
 
 /// Outside the authenticated group on purpose. This is the page the service worker
@@ -7,9 +8,9 @@ import { OfflineRetryButton } from './retry-button'
 export default function OfflinePage() {
   return (
     <div className="mx-auto max-w-md px-6 py-16 text-center">
-      <div className="mb-6 flex items-center justify-center gap-2">
-        <span className="size-2.5 rounded-full bg-brand-500" />
-        <span className="text-sm font-semibold tracking-tight">Kivilo</span>
+      <div className="mb-6 flex items-center justify-center gap-2.5">
+        <KiviloMark size={26} />
+        <span className="text-base font-bold tracking-tight">Kivilo</span>
       </div>
       <h1 className="text-lg font-semibold">You&rsquo;re offline</h1>
       <p className="mt-2 text-sm text-gray-600">

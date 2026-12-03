@@ -285,6 +285,7 @@ class _StudioScreenState extends State<StudioScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     return StreamBuilder<StudioOverview>(
       key: ValueKey(_scope),
@@ -316,6 +317,7 @@ class _StudioScreenState extends State<StudioScreen> {
             data.stagingUsage.remaining <= 0;
 
         return Scaffold(
+          backgroundColor: kivilo.canvas,
           bottomNavigationBar:
               (data == null ||
                   snapshot.hasError ||
@@ -360,13 +362,13 @@ class _StudioScreenState extends State<StudioScreen> {
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: KiviloColors.pinkSoft,
+                                  color: kivilo.roseBlush,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Center(
+                                child: Center(
                                   child: MarketingIcon(
                                     size: 20,
-                                    color: KiviloColors.pinkDark,
+                                    color: kivilo.accent,
                                   ),
                                 ),
                               ),
@@ -396,8 +398,8 @@ class _StudioScreenState extends State<StudioScreen> {
                           Material(
                             color: data.stagingUsage.remaining > 0 ||
                                     data.stagingUsage.unlimited
-                                ? KiviloColors.pinkSoft
-                                : KiviloColors.amberSoft,
+                                ? kivilo.roseBlush
+                                : kivilo.amberSoft,
                             borderRadius: BorderRadius.circular(10),
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(
@@ -420,18 +422,18 @@ class _StudioScreenState extends State<StudioScreen> {
                                             color: data.stagingUsage.remaining >
                                                         0 ||
                                                     data.stagingUsage.unlimited
-                                                ? KiviloColors.pinkDark
-                                                : KiviloColors.amber,
+                                                ? kivilo.accent
+                                                : kivilo.amber,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
                                       ),
                                       if (canUpgradeBanner) ...[
                                         const SizedBox(width: 6),
-                                        const Icon(
+                                        Icon(
                                           Icons.chevron_right,
                                           size: 18,
-                                          color: KiviloColors.amber,
+                                          color: kivilo.amber,
                                         ),
                                       ],
                                     ],
@@ -505,10 +507,10 @@ class _StudioScreenState extends State<StudioScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.photo_camera_outlined,
                                     size: 36,
-                                    color: KiviloColors.subtle,
+                                    color: kivilo.inkSubtle,
                                   ),
                                   const SizedBox(height: 14),
                                   Text(
@@ -556,6 +558,7 @@ class _PerformanceStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     Widget metric(String value, String label) => Expanded(
       child: Column(
@@ -575,9 +578,9 @@ class _PerformanceStrip extends StatelessWidget {
         child: Row(
           children: [
             metric('$views', 'Listing views'),
-            Container(width: 1, height: 28, color: KiviloColors.border),
+            Container(width: 1, height: 28, color: kivilo.hairline),
             metric('$staged', 'Staged photos'),
-            Container(width: 1, height: 28, color: KiviloColors.border),
+            Container(width: 1, height: 28, color: kivilo.hairline),
             metric('$leads', 'Enquiries'),
           ],
         ),
@@ -609,6 +612,7 @@ class _MarketingShowcaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final base = origin.endsWith('/')
         ? origin.substring(0, origin.length - 1)
@@ -637,13 +641,13 @@ class _MarketingShowcaseCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: KiviloColors.actionPink,
+                  color: kivilo.ctaBg,
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: const Text(
+                child: Text(
                   'LIVE DEMO',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: kivilo.ctaFg,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.6,
@@ -788,21 +792,22 @@ class _WalkthroughStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           width: 22,
           height: 22,
-          decoration: const BoxDecoration(
-            color: KiviloColors.actionPink,
+          decoration: BoxDecoration(
+            color: kivilo.ctaBg,
             shape: BoxShape.circle,
           ),
           child: Center(
             child: Text(
               number,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: kivilo.ctaFg,
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
@@ -854,6 +859,8 @@ class _StudioCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final text = Theme.of(context).textTheme;
     final listing = property.listing;
     final hasCover = property.coverUrl != null;
@@ -881,14 +888,13 @@ class _StudioCard extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(0, 44),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              textStyle: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
             ),
             onPressed: onOpenListing,
             icon: const Icon(Icons.open_in_new, size: 15),
-            label: const Text('Listing'),
+            label: const Text(
+              'Listing',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
           );
 
     return Card(
@@ -918,13 +924,13 @@ class _StudioCard extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: KiviloColors.green,
+                                color: kivilo.green,
                                 borderRadius: BorderRadius.circular(99),
                               ),
                               child: Text(
                                 'Listing live',
                                 style: text.labelSmall?.copyWith(
-                                  color: Colors.white,
+                                  color: dark ? Colors.black : Colors.white,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -971,12 +977,12 @@ class _StudioCard extends StatelessWidget {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: KiviloColors.pinkSoft,
+                        color: kivilo.roseBlush,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.photo_camera_outlined,
-                        color: KiviloColors.pinkDark,
+                        color: kivilo.accent,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1000,13 +1006,13 @@ class _StudioCard extends StatelessWidget {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: KiviloColors.greenSoft,
+                                    color: kivilo.greenSoft,
                                     borderRadius: BorderRadius.circular(99),
                                   ),
                                   child: Text(
                                     'Live',
                                     style: text.labelSmall?.copyWith(
-                                      color: KiviloColors.green,
+                                      color: kivilo.green,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -1037,7 +1043,7 @@ class _StudioCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(Icons.chevron_right, color: KiviloColors.muted),
+                    Icon(Icons.chevron_right, color: kivilo.inkSubtle),
                   ],
                 ),
               ),
@@ -1054,16 +1060,17 @@ class _MetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: highlight ? KiviloColors.pinkSoft : KiviloColors.canvas,
+        color: highlight ? kivilo.roseBlush : kivilo.surfaceRaised,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: highlight ? KiviloColors.pinkDark : KiviloColors.ink,
+          color: highlight ? kivilo.accent : kivilo.ink,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -1097,6 +1104,7 @@ class _CampaignPickerDrawerState extends State<_CampaignPickerDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final showSearch = widget.ordered.length > 6;
     final query = _searchController.text.trim().toLowerCase();
     final filtered = query.isEmpty
@@ -1120,10 +1128,10 @@ class _CampaignPickerDrawerState extends State<_CampaignPickerDrawer> {
           ),
           const SizedBox(height: 12),
           Material(
-            color: KiviloColors.pinkSoft,
+            color: kivilo.roseBlush,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: KiviloColors.pink),
+              side: BorderSide(color: kivilo.accent),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -1135,9 +1143,9 @@ class _CampaignPickerDrawerState extends State<_CampaignPickerDrawer> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.add,
-                      color: KiviloColors.pinkDark,
+                      color: kivilo.accent,
                       size: 20,
                     ),
                     const SizedBox(width: 10),
@@ -1145,14 +1153,14 @@ class _CampaignPickerDrawerState extends State<_CampaignPickerDrawer> {
                       child: Text(
                         'Add new property',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: KiviloColors.pinkDark,
+                          color: kivilo.accent,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
-                      color: KiviloColors.pinkDark,
+                      color: kivilo.accent,
                       size: 20,
                     ),
                   ],
@@ -1192,10 +1200,10 @@ class _CampaignPickerDrawerState extends State<_CampaignPickerDrawer> {
           else
             for (final property in filtered) ...[
               Material(
-                color: Colors.white,
+                color: kivilo.surfaceRaised,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: KiviloColors.border),
+                  side: BorderSide(color: kivilo.hairline),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -1229,9 +1237,9 @@ class _CampaignPickerDrawerState extends State<_CampaignPickerDrawer> {
                             ],
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right,
-                          color: KiviloColors.muted,
+                          color: kivilo.inkSubtle,
                           size: 20,
                         ),
                       ],

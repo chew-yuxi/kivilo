@@ -208,6 +208,7 @@ class PartyHomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final owner = party == 'LANDLORD';
     final reportId = tenancy.latestReportId;
@@ -224,7 +225,7 @@ class PartyHomeCard extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right, color: KiviloColors.subtle),
+      trailing: Icon(Icons.chevron_right, color: kivilo.inkSubtle),
       onTap: () => onOpen(screen),
     );
 

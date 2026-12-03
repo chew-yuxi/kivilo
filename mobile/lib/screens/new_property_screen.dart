@@ -466,7 +466,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                     Text(
                       'Suggested: $_detectedHint (tap any type to change)',
                       style: text.bodySmall?.copyWith(
-                        color: KiviloColors.pinkDark,
+                        color: context.kivilo.accent,
                       ),
                     ),
                   ],
@@ -625,13 +625,14 @@ class _GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     return Material(
-      color: selected ? KiviloColors.pinkSoft : Colors.white,
+      color: selected ? kivilo.roseBlush : kivilo.surfaceRaised,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
-          color: selected ? KiviloColors.pink : KiviloColors.border,
+          color: selected ? kivilo.accent : kivilo.hairline,
           width: selected ? 1.5 : 1,
         ),
       ),
@@ -644,7 +645,7 @@ class _GoalCard extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                color: selected ? KiviloColors.pinkDark : KiviloColors.muted,
+                color: selected ? kivilo.accent : kivilo.inkSecondary,
                 size: 22,
               ),
               const SizedBox(width: 12),
@@ -655,9 +656,7 @@ class _GoalCard extends StatelessWidget {
                     Text(
                       title,
                       style: text.titleSmall?.copyWith(
-                        color: selected
-                            ? KiviloColors.pinkDark
-                            : KiviloColors.ink,
+                        color: selected ? kivilo.accent : kivilo.ink,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -669,7 +668,7 @@ class _GoalCard extends StatelessWidget {
               const SizedBox(width: 8),
               Icon(
                 selected ? Icons.check_circle : Icons.circle_outlined,
-                color: selected ? KiviloColors.pink : KiviloColors.subtle,
+                color: selected ? kivilo.accent : kivilo.inkSubtle,
                 size: 20,
               ),
             ],

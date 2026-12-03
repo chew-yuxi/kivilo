@@ -69,7 +69,7 @@ void main() {
   });
 
   testWidgets(
-    'an early check-out shows repairs above the tenant without a countdown',
+    'an early check-out shows repair pills below metadata without a countdown',
     (tester) async {
       await _show(
         tester,
@@ -88,12 +88,38 @@ void main() {
         top('Ended'),
         greaterThan(top('12 Marina Boulevard #23-01, 018982')),
       );
-      expect(top('1 open repair'), lessThan(top('Tan Wei Ling · No team (Personal)')));
+      expect(
+        top('1 open repair'),
+        greaterThan(top('Tan Wei Ling · No team (Personal)')),
+      );
       expect(find.byType(LinearProgressIndicator), findsNothing);
     },
   );
 
-  testWidgets('attention labels wrap on a narrow phone with large text', (
+  testWidgets('published listing renders single live views micro-pill without duplicate line', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      PropertyWorkItem.fromJson(
+        _json({
+          'tenant': '',
+          'stage': 'PRE_LEASE',
+          'stageLabel': 'Ready to lease',
+          'nextStep': 'Listing live · 24 views',
+          'marketingPhotoCount': 6,
+          'listingPublished': true,
+          'listingViews': 24,
+          'listingEnquiries': 2,
+        }),
+      ),
+    );
+    expect(find.text('Ready to lease'), findsOneWidget);
+    expect(find.text('Listing live · 24 views'), findsNothing);
+    expect(find.text('Live · 24 views · 2 enquiries'), findsOneWidget);
+  });
+
+  testWidgets('attention labels wrap cleanly on a narrow phone with large text', (
     tester,
   ) async {
     final property = PropertyWorkItem.fromJson(
@@ -123,13 +149,18 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    final tenant = tester.getTopLeft(find.text('Tan Wei Ling · No team (Personal)')).dy;
+    final tenantBottom = tester
+        .getBottomLeft(find.text('Tan Wei Ling · No team (Personal)'))
+        .dy;
     for (final label in [
       '2 open repairs',
       '1 update to acknowledge',
       'Deposit: 1 answer pending',
     ]) {
-      expect(tester.getBottomLeft(find.text(label)).dy, lessThan(tenant));
+      expect(
+        tester.getTopLeft(find.text(label)).dy,
+        greaterThanOrEqualTo(tenantBottom),
+      );
     }
   });
 

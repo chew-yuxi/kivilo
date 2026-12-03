@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { KiviloMark } from '../../components/kivilo-mark'
 import styles from './resources.module.css'
 
 export default function ResourcesLayout({ children }: { children: ReactNode }) {
   return <div className={styles.page}>
     <a className={styles.skipLink} href="#main">Skip to content</a>
     <header className={styles.header}>
-      <Link className={styles.wordmark} href="/" aria-label="Kivilo home"><span aria-hidden="true" />kivilo</Link>
+      <Link className={styles.wordmark} href="/" aria-label="Kivilo home"><KiviloMark size={34} />kivilo</Link>
       <nav aria-label="Main navigation"><Link href="/compare">Compare</Link><Link href="/guides">Guides</Link><a className={styles.button} href="https://my.kivilo.app/login">Start free</a></nav>
     </header>
     <main id="main">{children}</main>

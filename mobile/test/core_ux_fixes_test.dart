@@ -606,7 +606,7 @@ void main() {
     expect(find.text('Property type'), findsNothing);
   });
 
-  testWidgets('HomeScreen places New property above WorkspacePicker, puts Responsible agent in Properties, and refetches on Archived toggle', (
+  testWidgets('HomeScreen puts WorkspacePill in Avatar drawer, floating thumb bar at bottom, compact agent filter in Properties, and refetches on Archived toggle', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -622,25 +622,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final newPropY = tester
-        .getTopLeft(find.widgetWithText(FilledButton, 'New property'))
-        .dy;
-    final pickerY = tester.getTopLeft(find.byType(WorkspacePicker)).dy;
-    expect(newPropY, lessThan(pickerY));
+    final filterY = tester.getTopLeft(find.byType(KiviloFilterPills)).dy;
+    final thumbSearchY = tester.getTopLeft(find.text('Search Kivilo')).dy;
+    expect(thumbSearchY, greaterThan(filterY));
 
-    final propsY = tester.getTopLeft(find.text('Properties')).dy;
-    final agentDropdownY = tester
-        .getTopLeft(find.text('Responsible agent'))
-        .dy;
-    expect(agentDropdownY, greaterThan(propsY));
+    final agentPill = find.text('All agents');
+    expect(agentPill, findsOneWidget);
+    expect(
+      (tester.getTopLeft(agentPill).dy - filterY).abs(),
+      lessThan(24),
+    );
 
-    // Renewals card tap does not throw even with 0 coming up tasks.
-    await tester.tap(find.text('Renewals'));
+    // Drawer holds WorkspacePill cleanly.
+    await tester.tap(find.bySemanticsLabel('Account menu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WorkspacePill), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
     // Switch to Archived then back to All -> triggers state='active' refetch.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
-    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Archived'));
     await tester.tap(find.text('Archived'));
     await tester.pumpAndSettle();
     expect(find.text('99 Archived Rd'), findsOneWidget);

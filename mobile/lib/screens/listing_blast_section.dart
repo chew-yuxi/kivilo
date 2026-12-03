@@ -406,6 +406,8 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final text = Theme.of(context).textTheme;
     return StreamBuilder<PropertyListingWorkspace>(
       stream: _loading.stream,
@@ -442,16 +444,16 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                     ),
                     decoration: BoxDecoration(
                       color: listing.published
-                          ? KiviloColors.greenSoft
-                          : KiviloColors.canvas,
+                          ? kivilo.greenSoft
+                          : kivilo.surface,
                       borderRadius: BorderRadius.circular(99),
                     ),
                     child: Text(
                       listing.published ? 'Published' : 'Draft',
                       style: text.labelMedium?.copyWith(
                         color: listing.published
-                            ? KiviloColors.green
-                            : KiviloColors.muted,
+                            ? kivilo.green
+                            : kivilo.inkSecondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -513,7 +515,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                             trailing: Text(
                               '${stats.bySource[i].enquiries} leads',
                               style: text.labelMedium?.copyWith(
-                                color: KiviloColors.pinkDark,
+                                color: kivilo.accent,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -743,6 +745,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       label: Text(label),
                       selected: _furnishing == value,
                       showCheckmark: true,
+                      checkmarkColor: dark ? kivilo.pillActiveFg : kivilo.ink,
                       onSelected: (selected) => setState(
                         () => _furnishing = selected ? value : null,
                       ),
@@ -771,7 +774,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                         ? 'Not specified'
                         : calendarDate(_availableFrom!),
                     style: _availableFrom == null
-                        ? text.bodyMedium?.copyWith(color: KiviloColors.muted)
+                        ? text.bodyMedium?.copyWith(color: kivilo.inkSecondary)
                         : text.bodyLarge,
                   ),
                 ),
@@ -836,9 +839,9 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       AnimatedRotation(
                         turns: _showAgentDetails ? 0.25 : 0,
                         duration: const Duration(milliseconds: 150),
-                        child: const Icon(
+                        child: Icon(
                           Icons.chevron_right,
-                          color: KiviloColors.muted,
+                          color: kivilo.inkSubtle,
                         ),
                       ),
                     ],
@@ -927,11 +930,12 @@ class _StatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: highlight ? KiviloColors.pinkSoft : KiviloColors.canvas,
+        color: highlight ? kivilo.roseBlush : kivilo.surface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -941,7 +945,7 @@ class _StatBox extends StatelessWidget {
           Text(
             label,
             style: text.labelSmall?.copyWith(
-              color: highlight ? KiviloColors.pinkDark : KiviloColors.muted,
+              color: highlight ? kivilo.accent : kivilo.inkSecondary,
             ),
           ),
           const SizedBox(height: 2),
@@ -952,7 +956,7 @@ class _StatBox extends StatelessWidget {
               Text(
                 value,
                 style: text.titleLarge?.copyWith(
-                  color: highlight ? KiviloColors.pinkDark : KiviloColors.ink,
+                  color: highlight ? kivilo.accent : kivilo.ink,
                   fontWeight: FontWeight.w700,
                 ),
               ),

@@ -353,13 +353,13 @@ class _RoomScreenState extends State<RoomScreen> {
                 const Divider(),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.delete_outline,
-                    color: KiviloColors.red,
+                    color: context.kivilo.red,
                   ),
                   title: Text(
                     t.deleteMedia,
-                    style: TextStyle(color: KiviloColors.red),
+                    style: TextStyle(color: context.kivilo.red),
                   ),
                   onTap: () => Navigator.pop(context, 'delete'),
                 ),
@@ -994,13 +994,13 @@ class _RoomScreenState extends State<RoomScreen> {
             ),
             const Divider(),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.delete_outline,
-                color: KiviloColors.red,
+                color: context.kivilo.red,
               ),
               title: Text(
                 t.roomDelete,
-                style: TextStyle(color: KiviloColors.red),
+                style: TextStyle(color: context.kivilo.red),
               ),
               subtitle: Text(t.roomDeleteDetail),
               onTap: () => Navigator.pop(context, 'delete'),
@@ -1111,6 +1111,7 @@ class _RoomScreenState extends State<RoomScreen> {
                       onAction: _refresh,
                     );
                   }
+                  final kivilo = context.kivilo;
                   final room = snapshot.data!;
                   _roomCaptures = room.captures;
                   final checkIn = room.checkIn;
@@ -1182,10 +1183,10 @@ class _RoomScreenState extends State<RoomScreen> {
                           ),
                           child: Column(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.inventory_2_outlined,
                                 size: 32,
-                                color: KiviloColors.subtle,
+                                color: kivilo.inkSubtle,
                               ),
                               const SizedBox(height: 10),
                               Text(
@@ -1257,10 +1258,10 @@ class _RoomScreenState extends State<RoomScreen> {
                           ),
                           child: Column(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.photo_camera_back_outlined,
                                 size: 32,
-                                color: KiviloColors.subtle,
+                                color: kivilo.inkSubtle,
                               ),
                               const SizedBox(height: 10),
                               Text(
@@ -1424,9 +1425,9 @@ class _RoomScreenState extends State<RoomScreen> {
                           tone: KiviloTone.warning,
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.cloud_off_outlined,
-                                color: KiviloColors.amber,
+                                color: kivilo.amber,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -1447,12 +1448,12 @@ class _RoomScreenState extends State<RoomScreen> {
                             width: 48,
                             height: 48,
                             decoration: BoxDecoration(
-                              color: KiviloColors.pinkSoft,
+                              color: kivilo.roseBlush,
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.meeting_room_outlined,
-                              color: KiviloColors.pinkDark,
+                              color: kivilo.accent,
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -1532,7 +1533,7 @@ class _RoomScreenState extends State<RoomScreen> {
                           tone: KiviloTone.error,
                           child: Text(
                             _error!,
-                            style: const TextStyle(color: KiviloColors.red),
+                            style: TextStyle(color: kivilo.red),
                           ),
                         ),
                       ],
@@ -1597,14 +1598,21 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  Widget _bulkActionBar(RoomDetail room) => SafeArea(
+  Widget _bulkActionBar(RoomDetail room) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return SafeArea(
     top: false,
     child: Material(
-      color: KiviloColors.pinkSoft,
+      color: kivilo.roseBlush,
       elevation: 8,
       child: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: KiviloColors.pinkBorder)),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: dark ? kivilo.hairline : KiviloColors.pinkBorder,
+            ),
+          ),
         ),
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: Column(
@@ -1619,7 +1627,7 @@ class _RoomScreenState extends State<RoomScreen> {
                         ? t.tapLinesToSelectThem
                         : '${_selected.length} selected',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: KiviloColors.pinkDark,
+                      color: kivilo.accent,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1675,8 +1683,11 @@ class _RoomScreenState extends State<RoomScreen> {
       ),
     ),
   );
+  }
 
   Widget _walkthroughGuideCard(RoomDetail room) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final text = Theme.of(context).textTheme;
     final step = _guideStep ?? _initialGuideStep(room);
     final isCheckOut =
@@ -1780,8 +1791,8 @@ class _RoomScreenState extends State<RoomScreen> {
                             height: 5,
                             decoration: BoxDecoration(
                               color: i <= step
-                                  ? KiviloColors.pink
-                                  : KiviloColors.border,
+                                  ? kivilo.ctaBg
+                                  : kivilo.hairline,
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
@@ -1797,9 +1808,9 @@ class _RoomScreenState extends State<RoomScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: KiviloColors.pinkSoft,
+                  color: kivilo.roseBlush,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: KiviloColors.pinkBorder),
+                  border: dark ? null : Border.all(color: KiviloColors.pinkBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1807,7 +1818,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     Text(
                       t.walkthroughMatchCheckInAngle,
                       style: text.titleSmall?.copyWith(
-                        color: KiviloColors.pinkDark,
+                        color: kivilo.accent,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1830,7 +1841,7 @@ class _RoomScreenState extends State<RoomScreen> {
                                   _previewCheckInPhoto(photo, checkInPhotos),
                                 ),
                                 child: ColoredBox(
-                                  color: KiviloColors.canvas,
+                                  color: kivilo.surface,
                                   child: MarkedNetworkPhoto(
                                     url: photo.posterUrl ?? photo.url,
                                     annotations: photo.annotations,
@@ -1884,8 +1895,8 @@ class _RoomScreenState extends State<RoomScreen> {
                     t.walkthroughWideCount(widePhotos.length),
                     style: text.bodySmall?.copyWith(
                       color: widePhotos.length >= 2
-                          ? KiviloColors.green
-                          : KiviloColors.muted,
+                          ? kivilo.green
+                          : kivilo.inkSecondary,
                     ),
                   ),
                 ],
@@ -1926,7 +1937,7 @@ class _RoomScreenState extends State<RoomScreen> {
                         orderedItems.length,
                       ),
                       style: text.bodySmall?.copyWith(
-                        color: KiviloColors.pinkDark,
+                        color: kivilo.accent,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1938,15 +1949,15 @@ class _RoomScreenState extends State<RoomScreen> {
                 const SizedBox(height: 8),
                 KiviloProgressBar(
                   value: checkedCount / orderedItems.length,
-                  color: KiviloColors.pink,
+                  color: kivilo.ctaBg,
                 ),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: KiviloColors.canvas,
+                    color: kivilo.surfaceRaised,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: KiviloColors.border),
+                    border: Border.all(color: kivilo.hairline),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1958,10 +1969,12 @@ class _RoomScreenState extends State<RoomScreen> {
                           _itemTag(
                             itemCategoryLabels[currentItem!.category] ??
                                 currentItem.category,
+                            background: kivilo.surface,
                           ),
                           _itemTag(
                             itemConditionLabels[currentItem.condition] ??
                                 currentItem.condition,
+                            background: kivilo.surface,
                           ),
                         ],
                       ),
@@ -2058,7 +2071,9 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  Widget _evidenceCard(EvidenceCapture capture, int number) => Semantics(
+  Widget _evidenceCard(EvidenceCapture capture, int number) {
+    final kivilo = context.kivilo;
+    return Semantics(
     label: capture.kind == 'PHOTO' ? t.photo : t.video,
     child: SizedBox(
       width: 120,
@@ -2071,7 +2086,7 @@ class _RoomScreenState extends State<RoomScreen> {
               Expanded(
                 child: SizedBox.expand(
                   child: ColoredBox(
-                    color: KiviloColors.canvas,
+                    color: kivilo.surfaceRaised,
                     child: capture.kind == 'PHOTO'
                         ? MarkedNetworkPhoto(
                             url: capture.posterUrl ?? capture.url,
@@ -2094,7 +2109,7 @@ class _RoomScreenState extends State<RoomScreen> {
                           ? Icons.photo_outlined
                           : Icons.videocam_outlined,
                       size: 14,
-                      color: KiviloColors.muted,
+                      color: kivilo.inkSecondary,
                     ),
                     const SizedBox(width: 5),
                     Flexible(
@@ -2116,6 +2131,7 @@ class _RoomScreenState extends State<RoomScreen> {
       ),
     ),
   );
+  }
 
   /// Whether a check-out row no longer says what its check-in line did. Surrounding
   /// whitespace is not a difference: this app trims every field it saves and the web
@@ -2159,14 +2175,15 @@ class _RoomScreenState extends State<RoomScreen> {
                 _quoted(t.fieldNotes, baseline.notes),
             ].join(' · '),
           ].join(' ');
+    final kivilo = context.kivilo;
     final isSelected = _selecting && _selected.contains(item.id);
     return Card(
       clipBehavior: Clip.antiAlias,
-      color: isSelected ? KiviloColors.pinkSoft : null,
+      color: isSelected ? kivilo.roseBlush : null,
       shape: isSelected
           ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: KiviloColors.pink, width: 1.5),
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(color: kivilo.accent, width: 1.5),
             )
           : null,
       child: InkWell(
@@ -2344,7 +2361,7 @@ class _RoomScreenState extends State<RoomScreen> {
               children: [
                 Expanded(
                   child: ColoredBox(
-                    color: KiviloColors.canvas,
+                    color: context.kivilo.surfaceRaised,
                     child: capture.kind == 'PHOTO'
                         ? MarkedNetworkPhoto(
                             url: capture.posterUrl ?? capture.url,
@@ -2376,21 +2393,24 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  Widget _itemTag(String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(
-      color: KiviloColors.canvas,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Text(
-      label,
-      style: const TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        color: KiviloColors.muted,
+  Widget _itemTag(String label, {Color? background}) {
+    final kivilo = context.kivilo;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: background ?? kivilo.surfaceRaised,
+        borderRadius: BorderRadius.circular(8),
       ),
-    ),
-  );
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: kivilo.inkSecondary,
+        ),
+      ),
+    );
+  }
 }
 
 class _BulkNoteDrawer extends StatefulWidget {
@@ -2618,7 +2638,10 @@ class _ItemEditorState extends State<ItemEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return PopScope(
     canPop: !_saving,
     child: AbsorbPointer(
       absorbing: _saving,
@@ -2753,8 +2776,8 @@ class _ItemEditorState extends State<ItemEditor> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Material(
                         color: selected
-                            ? KiviloColors.pinkSoft
-                            : KiviloColors.canvas,
+                            ? kivilo.roseBlush
+                            : (dark ? kivilo.surfaceRaised : kivilo.surface),
                         borderRadius: BorderRadius.circular(14),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
@@ -2776,7 +2799,7 @@ class _ItemEditorState extends State<ItemEditor> {
                                     width: 54,
                                     height: 54,
                                     child: ColoredBox(
-                                      color: Colors.white,
+                                      color: kivilo.canvas,
                                       child: capture.kind == 'PHOTO'
                                           ? MarkedNetworkPhoto(
                                               url:
@@ -2824,8 +2847,8 @@ class _ItemEditorState extends State<ItemEditor> {
                                       ? Icons.check_circle
                                       : Icons.circle_outlined,
                                   color: selected
-                                      ? KiviloColors.pink
-                                      : KiviloColors.subtle,
+                                      ? kivilo.accent
+                                      : kivilo.inkSubtle,
                                 ),
                               ],
                             ),
@@ -2837,7 +2860,7 @@ class _ItemEditorState extends State<ItemEditor> {
               ],
               if (_error != null) ...[
                 const SizedBox(height: 10),
-                Text(_error!, style: const TextStyle(color: KiviloColors.red)),
+                Text(_error!, style: TextStyle(color: kivilo.red)),
               ],
               const SizedBox(height: 20),
               FilledButton(
@@ -2850,4 +2873,5 @@ class _ItemEditorState extends State<ItemEditor> {
       ),
     ),
   );
+  }
 }

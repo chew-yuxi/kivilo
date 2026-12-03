@@ -9,6 +9,7 @@ import 'package:kivilo/models/renewal.dart';
 import 'package:kivilo/screens/home_screen.dart';
 import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/screens/properties_screen.dart';
+import 'package:kivilo/screens/property_card.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 
@@ -167,8 +168,14 @@ class _WorkspaceApi extends Api {
   }
 }
 
-Finder _cardWith(String text) =>
-    find.ancestor(of: find.text(text), matching: find.byType(Card)).first;
+Finder _cardWith(String text) => find
+    .ancestor(
+      of: find.text(text),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Card || widget is PropertyCard,
+      ),
+    )
+    .first;
 
 void main() {
   testWidgets(
@@ -182,11 +189,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Continue the check-in'), findsOneWidget);
       expect(
-        find.text('Resume draft: Inspection 1 at a long Cairnhill Rise address'),
+        find.text('Inspection 1 at a long Cairnhill Rise address'),
         findsOneWidget,
       );
-      expect(find.text('1 in progress'), findsOneWidget);
+      expect(find.text('Resume'), findsOneWidget);
       expect(
         find.text('Property 1 at a long Cairnhill Rise address'),
         findsOneWidget,
@@ -206,15 +214,12 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(NavigationRail),
-          matching: find.text('Home'),
+          matching: find.text('Properties'),
         ),
       );
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(
-        find.text('Resume draft: Inspection 1 at a long Cairnhill Rise address'),
-        findsOneWidget,
-      );
+      expect(find.text('Continue the check-in'), findsOneWidget);
       expect(api.homeReads, 1);
       expect(api.propertyReads, 1);
 
@@ -246,7 +251,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(NavigationRail), findsNothing);
-      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.text('Home'), findsNothing);
+      expect(find.text('Properties'), findsOneWidget);
+      expect(find.text('Marketing'), findsOneWidget);
 
       final scrollable = tester.state<ScrollableState>(
         find.descendant(
@@ -272,7 +280,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BottomNavigationBar), findsNothing);
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.destinations, hasLength(3));
+      expect(rail.destinations, hasLength(2));
       expect(rail.selectedIndex, 0);
       expect(scrollable.position.pixels, scrollOffset);
       expect(api.homeReads, 1);
@@ -283,12 +291,7 @@ void main() {
       tester.view.physicalSize = const Size(600, 800);
       await tester.pumpAndSettle();
       expect(find.byType(NavigationRail), findsNothing);
-      expect(
-        tester
-            .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
-            .currentIndex,
-        0,
-      );
+      expect(find.text('Properties'), findsOneWidget);
       expect(scrollable.position.pixels, scrollOffset);
       expect(api.homeReads, 1);
       expect(api.propertyReads, 1);

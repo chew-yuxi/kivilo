@@ -140,7 +140,7 @@ export function LoginForm({ locale }: { locale?: Locale }) {
           value={email}
           disabled={stage === 'code'}
           onChange={(e) => setEmail(e.target.value)}
-          className="mt-2 min-h-14 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-4 py-3 text-lg font-normal focus:border-brand-500 disabled:bg-gray-50 disabled:text-gray-600"
+          className="mt-2 min-h-14 w-full min-w-0 rounded-xl border-0 bg-white px-4 py-3 text-lg font-normal text-ink focus:ring-2 focus:ring-brand-600/20 disabled:bg-gray-100 disabled:text-gray-600"
         />
       </label>
 
@@ -159,7 +159,7 @@ export function LoginForm({ locale }: { locale?: Locale }) {
             required
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="mt-2 min-h-14 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-4 py-3 font-mono text-2xl font-normal tracking-widest focus:border-brand-500"
+            className="mt-2 min-h-14 w-full min-w-0 rounded-xl border-0 bg-white px-4 py-3 font-mono text-2xl font-normal tracking-widest text-ink focus:ring-2 focus:ring-brand-600/20"
           />
         </label>
       )}

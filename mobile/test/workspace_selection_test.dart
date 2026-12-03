@@ -16,8 +16,8 @@ import 'package:kivilo/screens/move_out_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/read_cache.dart';
 import 'package:kivilo/services/workspace.dart';
-import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/ui/workspace_picker.dart';
 
 const _team = AgencySummary(
   id: 'team',
@@ -252,10 +252,18 @@ void main() {
     (tester) async {
       final api = _WorkspaceApi();
       await _open(tester, HomeScreen(api: api));
-      expect(find.text('Teams'), findsOneWidget);
-      expect(find.text('All my work'), findsOneWidget);
       expect(api.scopes.toSet(), {(null, false)});
-      await tester.tap(find.text('New property').first);
+
+      await tester.tap(find.bySemanticsLabel('Account menu'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkspacePill), findsOneWidget);
+      expect(find.text('All my work'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add property'));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -265,7 +273,10 @@ void main() {
       );
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KiviloSelectField<String>));
+
+      await tester.tap(find.bySemanticsLabel('Account menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(WorkspacePill));
       await tester.pumpAndSettle();
       expect(find.text('Choose a team'), findsOneWidget);
       expect(
@@ -275,7 +286,10 @@ void main() {
       await tester.tap(find.text('No team (Personal)').last);
       await tester.pumpAndSettle();
       expect(api.scopes.last, (null, true));
-      await tester.tap(find.text('New property').first);
+
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add property'));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -369,11 +383,9 @@ void main() {
         ),
       );
       // Home's tasks were never saved before the update; the work list was.
-      expect(
-        find.text('Resume draft: Previously loaded home'),
-        findsOneWidget,
-      );
-      expect(find.text('1 in progress'), findsOneWidget);
+      expect(find.text('Continue the check-in'), findsOneWidget);
+      expect(find.text('Previously loaded home'), findsOneWidget);
+      expect(find.text('Resume'), findsOneWidget);
       expect(
         find.text(
           'Offline. Showing tasks as they were last loaded; '

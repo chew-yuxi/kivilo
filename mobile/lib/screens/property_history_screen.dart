@@ -153,7 +153,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
           tone: KiviloTone.error,
           child: Text(
             plainError(snapshot.error!),
-            style: const TextStyle(color: KiviloColors.red),
+            style: TextStyle(color: context.kivilo.red),
           ),
         ),
         const SizedBox(height: kiviloButtonGap),
@@ -206,6 +206,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
   }
 
   Widget _row(BuildContext context, HistoryEvent event) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final local = event.at.toLocal();
     final time =
@@ -221,7 +222,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
             children: [
               Icon(
                 event.isDeletion ? Icons.delete_outline : Icons.history,
-                color: event.isDeletion ? KiviloColors.red : KiviloColors.muted,
+                color: event.isDeletion ? kivilo.red : kivilo.inkSecondary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -235,7 +236,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
                       TextSpan(text: ' ${event.summary}'),
                       TextSpan(
                         text: ' · $time',
-                        style: const TextStyle(color: KiviloColors.muted),
+                        style: TextStyle(color: kivilo.inkSecondary),
                       ),
                     ],
                   ),

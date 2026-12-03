@@ -134,6 +134,7 @@ class _BrandingDrawerState extends State<BrandingDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final existingLogo = _removeLogo ? null : widget.current?.logoUrl;
     final Widget? preview = _newLogo != null
@@ -142,9 +143,9 @@ class _BrandingDrawerState extends State<BrandingDrawer> {
         ? Image.network(
             existingLogo,
             fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const Icon(
+            errorBuilder: (_, _, _) => Icon(
               Icons.broken_image_outlined,
-              color: KiviloColors.subtle,
+              color: kivilo.inkSubtle,
             ),
           )
         : null;
@@ -167,13 +168,13 @@ class _BrandingDrawerState extends State<BrandingDrawer> {
                 height: 64,
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: KiviloColors.canvas,
+                  color: kivilo.surfaceRaised,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: KiviloColors.border),
+                  border: Border.all(color: kivilo.hairline),
                 ),
                 child:
                     preview ??
-                    const Icon(Icons.store_rounded, color: KiviloColors.subtle),
+                    Icon(Icons.store_rounded, color: kivilo.inkSubtle),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -255,7 +256,7 @@ class _BrandingDrawerState extends State<BrandingDrawer> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: KiviloColors.red)),
+            Text(_error!, style: TextStyle(color: kivilo.red)),
           ],
         ],
       ),

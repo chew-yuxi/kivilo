@@ -60,12 +60,12 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
 
       <WorkspaceSection w={w} agentId={agent.id} chosen={chosen} path="/studio" />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f5f5f7] px-5 py-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#52525b]">
             Virtual staging credits ({usage.unlimited ? 'UNLIMITED' : usage.plan})
           </p>
-          <p className="mt-1 text-sm font-medium text-gray-900">
+          <p className="mt-1 text-sm font-medium text-ink">
             {usage.unlimited ? (
               <>Unlimited staging credits enabled</>
             ) : usage.isTrial ? (
@@ -77,7 +77,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
                 {usage.remaining} of {usage.limit} remaining this month
               </>
             )}
-            <span className="ml-2 text-xs font-normal text-gray-500">
+            <span className="ml-2 text-xs font-normal text-[#52525b]">
               (HDR lighting polish is unlimited and free)
             </span>
           </p>
@@ -91,17 +91,17 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
 
       {campaigns.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-gray-200 bg-white p-4 text-center">
-            <p className="text-2xl font-bold text-gray-900">{totalViews}</p>
-            <p className="text-xs text-gray-500">Listing views</p>
+          <div className="rounded-2xl bg-[#f5f5f7] p-4 text-center">
+            <p className="text-2xl font-bold text-ink">{totalViews}</p>
+            <p className="text-xs text-[#52525b]">Listing views</p>
           </div>
-          <div className="rounded-xl border border-gray-200 bg-white p-4 text-center">
-            <p className="text-2xl font-bold text-gray-900">{totalStaged}</p>
-            <p className="text-xs text-gray-500">Staged photos</p>
+          <div className="rounded-2xl bg-[#f5f5f7] p-4 text-center">
+            <p className="text-2xl font-bold text-ink">{totalStaged}</p>
+            <p className="text-xs text-[#52525b]">Staged photos</p>
           </div>
-          <div className="rounded-xl border border-gray-200 bg-white p-4 text-center">
-            <p className="text-2xl font-bold text-gray-900">{totalLeads}</p>
-            <p className="text-xs text-gray-500">Enquiries</p>
+          <div className="rounded-2xl bg-[#f5f5f7] p-4 text-center">
+            <p className="text-2xl font-bold text-ink">{totalLeads}</p>
+            <p className="text-xs text-[#52525b]">Enquiries</p>
           </div>
         </div>
       )}
@@ -118,9 +118,9 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
       />
 
       {campaigns.length === 0 ? (
-        <section className="rounded-xl border border-gray-200 bg-white p-6 text-center">
-          <h2 className="text-base font-semibold text-gray-900">No active marketing campaigns yet</h2>
-          <p className="mt-1 text-sm text-gray-600">
+        <section className="rounded-2xl bg-[#f5f5f7] p-6 text-center">
+          <h2 className="text-base font-semibold text-ink">No active marketing campaigns yet</h2>
+          <p className="mt-1 text-sm text-[#52525b]">
             {studio.properties.length > 0
               ? 'Choose an existing property under New campaign above, or add a new property to stage rooms and publish a tracked listing.'
               : 'Add a property to enhance room photos, stage empty spaces, and publish a tracked listing link.'}
@@ -133,7 +133,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
         </section>
       ) : (
         <section className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[#52525b]">
             Active campaigns ({campaigns.length})
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -141,9 +141,9 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
               <Link
                 key={property.id}
                 href={`/properties/${property.id}/marketing`}
-                className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-brand-300 hover:shadow-sm"
+                className="group overflow-hidden rounded-2xl bg-[#f5f5f7] transition hover:bg-[#ececf0]"
               >
-                <div className="relative aspect-[16/10] w-full bg-gray-100">
+                <div className="relative aspect-[16/10] w-full bg-[#e6e6eb]">
                   {property.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -152,7 +152,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-gray-400">
+                    <div className="flex h-full items-center justify-center text-xs text-[#71717a]">
                       No marketing photos yet
                     </div>
                   )}
@@ -163,21 +163,21 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
                   )}
                 </div>
                 <div className="p-4">
-                  <p className="truncate text-sm font-semibold text-gray-900">{property.address}</p>
-                  <p className="mt-0.5 text-xs text-gray-500">
+                  <p className="truncate text-sm font-semibold text-ink">{property.address}</p>
+                  <p className="mt-0.5 text-xs text-[#52525b]">
                     {property.agencyName ?? 'Personal'} · {property.hasTenancy ? 'Active tenancy' : 'Ready to lease'}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-600">
-                    <span className="rounded bg-gray-100 px-2 py-0.5">
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#52525b]">
+                    <span className="rounded-full bg-white px-2.5 py-0.5">
                       {property.totalPhotos} {property.totalPhotos === 1 ? 'photo' : 'photos'}
                     </span>
                     {property.stagedCount > 0 && (
-                      <span className="rounded bg-brand-50 px-2 py-0.5 font-medium text-brand-700">
+                      <span className="rounded-full bg-[#fde8f1] px-2.5 py-0.5 font-medium text-brand-700">
                         {property.stagedCount} staged
                       </span>
                     )}
                     {property.listing && (
-                      <span className="rounded bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-800">
                         {property.listing.views} views · {property.listing.enquiries} enquiries
                       </span>
                     )}

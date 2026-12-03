@@ -5,6 +5,7 @@ import { currentStakeholder } from '@/lib/auth'
 import { caseForClient } from '@/lib/cdd/cases'
 import { createDownloadUrl } from '@/lib/storage'
 import { CddParticularsForm } from '@/components/cdd-particulars-form'
+import { KiviloMark } from '@/components/kivilo-mark'
 import { SignOut } from '@/components/sign-out'
 
 export const dynamic = 'force-dynamic'
@@ -135,8 +136,8 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
 
 function Brand({ muted = false }: { muted?: boolean }) {
   return (
-    <div className={`flex items-center gap-2 ${muted ? 'text-gray-400' : 'text-gray-900'}`}>
-      <span className="size-2.5 rounded-full bg-brand-500" />
+    <div className={`flex items-center gap-2 ${muted ? 'text-gray-500' : 'text-ink'}`}>
+      <KiviloMark size={22} outline={muted} />
       <span className="text-sm font-semibold tracking-tight">{muted ? 'Secured by Kivilo' : 'Kivilo'}</span>
     </div>
   )

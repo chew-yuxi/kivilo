@@ -1028,12 +1028,12 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 1),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
                           child: Icon(
                             Icons.info_outline,
                             size: 15,
-                            color: KiviloColors.pinkDark,
+                            color: context.kivilo.accent,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -1043,7 +1043,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                                 ? t.guessedFromAddress
                                 : t.guessedFromAddressReason(_guessedReason!),
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: KiviloColors.pinkDark),
+                                ?.copyWith(color: context.kivilo.accent),
                           ),
                         ),
                       ],
@@ -1269,7 +1269,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                     tone: KiviloTone.error,
                     child: Text(
                       _error!,
-                      style: const TextStyle(color: KiviloColors.red),
+                      style: TextStyle(color: context.kivilo.red),
                     ),
                   ),
               ],
@@ -1421,10 +1421,10 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
           if (_hdbPrefilled) ...[
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_outline,
                   size: 16,
-                  color: KiviloColors.muted,
+                  color: context.kivilo.inkSecondary,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -1590,39 +1590,42 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     );
   }
 
-  Widget _dateCard(String label, DateTime date, VoidCallback onTap) => Card(
-    child: InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _iso(date),
-                    style: const TextStyle(
-                      color: KiviloColors.ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+  Widget _dateCard(String label, DateTime date, VoidCallback onTap) {
+    final kivilo = context.kivilo;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _iso(date),
+                      style: TextStyle(
+                        color: kivilo.ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                const Icon(
-                  Icons.calendar_today_outlined,
-                  size: 17,
-                  color: KiviloColors.muted,
-                ),
-              ],
-            ),
-          ],
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 17,
+                    color: kivilo.inkSecondary,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

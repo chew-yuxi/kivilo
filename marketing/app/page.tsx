@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { LandingHeader } from '../components/landing-header'
 import { LandingWalkthrough } from '../components/landing-walkthrough'
 import { AppDownloads } from '../components/app-downloads'
+import { KiviloMark } from '../components/kivilo-mark'
 import { FREE_ACTIVE_PROPERTIES } from '../../src/lib/plan-limits'
 import styles from './landing.module.css'
 const title = 'Rental Inspection App for Singapore Property Agents | Kivilo'
@@ -58,7 +59,7 @@ export default function LandingPage() {
           <Link href="/compare">Compare</Link>
           <Link href="/guides">Guides</Link>
         </nav>
-        <Link className={styles.wordmark} href="/" aria-label="Kivilo home"><span className={styles.brandMark} aria-hidden="true" />kivilo</Link>
+        <Link className={styles.wordmark} href="/" aria-label="Kivilo home"><KiviloMark size={34} />kivilo</Link>
         <nav className={styles.navigation} aria-label="Main navigation">
           <a className={styles.desktopLink} href="#questions">FAQs</a>
           <Link href="https://my.kivilo.app/login">Log in</Link>
@@ -132,7 +133,7 @@ export default function LandingPage() {
         </section>
         <section id="check-out" className={styles.checkout} aria-labelledby="checkout-title">
           <div className={styles.comparison}>
-            <div className={styles.comparisonHeader}><span className={styles.miniWordmark}><span className={styles.brandMark} aria-hidden="true" />kivilo</span><span>CHECK-OUT ASSESSMENT</span></div>
+            <div className={styles.comparisonHeader}><span className={styles.miniWordmark}><KiviloMark size={24} />kivilo</span><span>CHECK-OUT ASSESSMENT</span></div>
             <p className={styles.comparisonRoom}>Living room <span>/ Sideboard</span></p>
             <div className={styles.comparisonColumns}>
               <div><span className={styles.comparisonLabel}>AT CHECK-IN</span><p>Scuff on the lower-right sideboard door.</p><span className={styles.photoLabel}>Marked in the agreed photo</span></div>
@@ -176,7 +177,7 @@ export default function LandingPage() {
         </section>
       </main>
       <footer className={styles.footer}>
-        <div className={styles.footerTop}><div><Link className={styles.wordmark} href="/" aria-label="Kivilo home"><span className={styles.brandMark} aria-hidden="true" />kivilo</Link><p>A little more clarity.<br />A lot more peace of mind.</p></div><nav aria-label="Footer navigation"><Link href="/compare">Compare</Link><Link href="/guides">Guides</Link><Link href="/product">Product facts</Link><a href="#get-started">Get the app</a><Link href="https://my.kivilo.app/support">Support</Link><Link href="https://my.kivilo.app/verify">Verify a report</Link><Link href="https://my.kivilo.app/privacy">Privacy</Link><Link href="https://my.kivilo.app/terms">Terms</Link><Link href="https://my.kivilo.app/delete-account">Delete account</Link></nav></div>
+        <div className={styles.footerTop}><div><Link className={styles.wordmark} href="/" aria-label="Kivilo home"><KiviloMark size={34} />kivilo</Link><p>A little more clarity.<br />A lot more peace of mind.</p></div><nav aria-label="Footer navigation"><Link href="/compare">Compare</Link><Link href="/guides">Guides</Link><Link href="/product">Product facts</Link><a href="#get-started">Get the app</a><Link href="https://my.kivilo.app/support">Support</Link><Link href="https://my.kivilo.app/verify">Verify a report</Link><Link href="https://my.kivilo.app/privacy">Privacy</Link><Link href="https://my.kivilo.app/terms">Terms</Link><Link href="https://my.kivilo.app/delete-account">Delete account</Link></nav></div>
         <div className={styles.footerBottom}><span>© {new Date().getFullYear()} Kivilo · NotTooSweetLabs Pte. Ltd.</span><span>Made in Singapore. For a better handover.</span></div>
       </footer>
     </div>

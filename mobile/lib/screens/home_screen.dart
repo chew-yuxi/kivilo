@@ -12,12 +12,13 @@ import '../services/product_events.dart';
 import '../services/workspace.dart';
 import '../ui/handover_guide.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_drawer.dart';
 import '../ui/kivilo_illustration.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_speed_dial.dart';
 import '../ui/kivilo_theme.dart';
-import '../ui/kivilo_view_tabs.dart';
 import '../ui/marketing_icon.dart';
-import '../ui/workspace_picker.dart';
+import '../ui/search_icon.dart';
 import 'cdd_screen.dart';
 import 'country_screen.dart';
 import 'home_tasks.dart';
@@ -63,12 +64,18 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final _api = widget.api ?? Api();
   late final _workspace = Workspace(_api)..addListener(_contextChanged);
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _dismissed = ValueNotifier<Set<String>>({});
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   final _propertiesKey = GlobalKey();
   final _comingUpKey = GlobalKey();
   PropertyFilter _filter = PropertyFilter.all;
   String? _assigneeId;
+  bool _searchOpen = false;
+  bool _dialOpen = false;
+  bool _hasActiveWork = false;
+  List<PropertyWorkItem> _latestProperties = const [];
   late final _reminderOwner = _api.currentOwnerId;
   late final _remindersReady = _api
       .dismissedInspectionReminders(_reminderOwner)
@@ -86,15 +93,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<String> get _tabs => _workspace.party != null
       ? const ['home', 'account']
-      : const ['home', 'studio', 'account'];
+      : const ['home', 'studio'];
 
   int get _activeTabIndex => _tab.clamp(0, _tabs.length - 1);
+
+  String _tabLabel(String tab) => switch (tab) {
+    'studio' => 'Marketing',
+    'account' => t.settingsAccount,
+    _ => _workspace.party != null ? t.homeTitle : t.settingsProperties,
+  };
+
+  String get _portfolioScopeLabel {
+    if (_workspace.personal) return 'Personal portfolio';
+    final agency = _workspace.agency;
+    if (agency != null) return '${agency.name} portfolio';
+    return 'Portfolio';
+  }
 
   @override
   void dispose() {
     _workspace.removeListener(_contextChanged);
     _dismissed.dispose();
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -119,6 +140,12 @@ class _HomeScreenState extends State<HomeScreen> {
       final homesFuture = _fetchPartyHomes(party);
       final tasks = await tasksFuture;
       final homes = await homesFuture;
+      _dueDiligence = false;
+      _verifyNeedsYou = 0;
+      _latestProperties = const [];
+      if (mounted && _hasActiveWork) {
+        setState(() => _hasActiveWork = false);
+      }
       return _HomeSnapshot(tasks: tasks, partyHomes: homes);
     }
 
@@ -144,6 +171,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final propertiesFuture = _fetchProperties(agencyId: agency?.id);
     final tasks = await tasksFuture;
     final (properties, propertiesError) = await propertiesFuture;
+    _latestProperties = properties;
+    _dueDiligence = tasks.dueDiligence && _workspace.profile?.country != 'MY';
+    _verifyNeedsYou =
+        _dueDiligence ? (tasks.dueDiligenceCounts?.needsYou ?? 0) : 0;
+    _freeChecksLeft = tasks.dueDiligenceCounts?.freeLeft;
+    final activeWork =
+        _workspace.contexts.work ||
+        properties.isNotEmpty ||
+        tasks.tasks.isNotEmpty;
+    if (mounted && activeWork != _hasActiveWork) {
+      setState(() => _hasActiveWork = activeWork);
+    }
     return _HomeSnapshot(
       tasks: tasks,
       properties: properties,
@@ -233,9 +272,57 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _assigneeId = null;
         _filter = PropertyFilter.all;
+        _searchOpen = false;
+        _dialOpen = false;
+        _search.clear();
       });
       _refresh(newScope: true);
     }
+  }
+
+  Future<void> _openSettings() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SettingsScreen(
+          api: _api,
+          trackView: false,
+          onCountryChanged: (profile) =>
+              setState(() => _workspace.profile = profile),
+          onStartCheckIn: _workspace.hasWork ? null : _create,
+        ),
+      ),
+    );
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => NotificationsScreen(api: _api)),
+    );
+    if (mounted) await _refresh();
+  }
+
+  void _openServices() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ServiceDirectoryScreen(country: _workspace.profile?.country ?? 'SG'),
+      ),
+    );
+  }
+
+  void _openHelp() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(t.howAHandoverWorks)),
+          body: const SingleChildScrollView(
+            padding: kiviloScreenPadding,
+            child: HandoverGuide(),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _selectWorkspace(String value) async {
@@ -298,8 +385,83 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) await _refresh();
   }
 
+  Future<void> _quickStage(List<PropertyWorkItem> properties) async {
+    if (properties.isEmpty) {
+      await _createProperty();
+      return;
+    }
+    const marketingHub = '__marketing_hub__';
+    const newProperty = '__new_property__';
+    final prioritized = [
+      ...properties.where(
+        (p) => p.stage == 'PRE_LEASE' || p.marketingPhotoCount > 0,
+      ),
+      ...properties.where(
+        (p) => p.stage != 'PRE_LEASE' && p.marketingPhotoCount == 0,
+      ),
+    ];
+    await showKiviloSelectSheet<String>(
+      context: context,
+      title: 'Stage or market a property',
+      value: '',
+      options: [
+        for (final property in prioritized)
+          KiviloSelectOption<String>(
+            value: property.id,
+            label: property.address,
+            description: property.marketingPhotoCount > 0
+                ? '${property.marketingPhotoCount} ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} · ${property.listingPublished ? 'Listing live' : property.stageLabel}'
+                : property.stageLabel,
+            icon: Icons.photo_camera_outlined,
+            action: true,
+          ),
+        const KiviloSelectOption<String>(
+          value: marketingHub,
+          label: 'Open Marketing hub',
+          description: 'Showcase demos, AI credits and active campaigns',
+          icon: Icons.open_in_new,
+          action: true,
+        ),
+        KiviloSelectOption<String>(
+          value: newProperty,
+          label: t.newPropertyLabel,
+          icon: Icons.add,
+          action: true,
+        ),
+      ],
+      onSelected: (choice) async {
+        if (!mounted) return;
+        if (choice == marketingHub) {
+          final idx = _tabs.indexOf('studio');
+          if (idx >= 0) _selectTab(idx);
+          return;
+        }
+        if (choice == newProperty) {
+          await _createProperty();
+          return;
+        }
+        final target = properties.where((p) => p.id == choice).firstOrNull;
+        if (target == null) return;
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => MarketingPhotosScreen(
+              propertyId: target.id,
+              propertyAddress: target.address,
+              api: _api,
+              billing: AppleBilling.current ?? PlayBilling.current,
+            ),
+          ),
+        );
+        if (mounted) await _refresh();
+      },
+    );
+  }
+
   /// Whether Home offers client checks (the work context), from the latest Home answer.
   bool _dueDiligence = false;
+  int _verifyNeedsYou = 0;
+  bool get _showClientChecks =>
+      _dueDiligence && _workspace.profile?.country != 'MY';
 
   /// Client checks left on the Free plan; null on Pro.
   int? _freeChecksLeft;
@@ -339,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> {
               initialBedrooms: result.bedrooms,
               initialBathrooms: result.bathrooms,
               offerVerification:
-                  _dueDiligence &&
+                  _showClientChecks &&
                   (_freeChecksLeft == null || _freeChecksLeft! >= 2),
               freeChecksLeft: _freeChecksLeft,
               country: result.country,
@@ -414,7 +576,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 api: _api,
                 // Verifying both parties takes two checks.
                 offerVerification:
-                    _dueDiligence &&
+                    _showClientChecks &&
                     (_freeChecksLeft == null || _freeChecksLeft! >= 2),
                 freeChecksLeft: _freeChecksLeft,
                 country: _workspace.profile?.country ?? 'SG',
@@ -530,36 +692,24 @@ class _HomeScreenState extends State<HomeScreen> {
     if (refetch) _refresh(newScope: true);
   }
 
-  void _scrollToKey(GlobalKey key) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = key.currentContext;
-      if (mounted && target != null) {
-        Scrollable.ensureVisible(
-          target,
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOut,
-          alignment: 0.05,
-        );
+  void _toggleSearch() {
+    setState(() {
+      _searchOpen = !_searchOpen;
+      if (!_searchOpen) {
+        _search.clear();
+        _searchFocus.unfocus();
       }
     });
-  }
-
-  void _focusProperties(
-    PropertyFilter filter, {
-    required bool hasPropertiesSection,
-  }) {
-    _selectFilter(filter);
-    if (!hasPropertiesSection &&
-        filter == PropertyFilter.all &&
-        _assigneeId == null) {
-      return;
+    if (_searchOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocus.requestFocus();
+      });
     }
-    _scrollToKey(_propertiesKey);
   }
 
   void _selectTab(int index) {
-    if (index == _tab) return;
     setState(() {
+      _dialOpen = false;
       _tab = index;
       _visitedTabs.add(_tabs[index]);
     });
@@ -572,431 +722,686 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _home(BuildContext context) => ListenableBuilder(
     listenable: _workspace,
-    builder: (context, _) => ProductScreen(
-      screen: switch (_tabs[_activeTabIndex]) {
-        'home' => ProductScreenName.inspections,
-        'account' => ProductScreenName.account,
-        _ => null,
-      },
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final tablet = constraints.maxWidth >= kiviloTabletBreakpoint;
-          return Scaffold(
-            appBar: _activeTabIndex == 0
-                ? AppBar(
-                    centerTitle: false,
-                    titleSpacing: 16,
-                    title: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        KiviloMark(size: 28),
-                        const SizedBox(width: 10),
-                        Text(t.homeTitle),
-                      ],
-                    ),
-                    actions: [
-                      IconButton(
-                        tooltip: t.notifications,
-                        icon: const Icon(Icons.notifications_none_outlined),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => NotificationsScreen(api: _api),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: t.homeUrgentServices,
-                        icon: const Icon(Icons.home_repair_service_outlined),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => ServiceDirectoryScreen(
-                              country: _workspace.profile?.country ?? 'SG',
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  )
-                : null,
-            body: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Keep the content in the same slot when an iPad window is resized.
-                SafeArea(
-                  top: _activeTabIndex != 0,
-                  child: tablet
-                      ? NavigationRail(
-                          selectedIndex: _activeTabIndex,
-                          onDestinationSelected: _selectTab,
-                          labelType: NavigationRailLabelType.all,
-                          destinations: [
-                            for (final tab in _tabs)
-                              switch (tab) {
-                                'studio' => const NavigationRailDestination(
-                                  icon: MarketingIcon(),
-                                  selectedIcon: MarketingIcon(filled: true),
-                                  label: Text('Marketing'),
-                                ),
-                                'account' => NavigationRailDestination(
-                                  icon: const Icon(Icons.person_outline),
-                                  selectedIcon: const Icon(Icons.person),
-                                  label: Text(t.settingsAccount),
-                                ),
-                                _ => NavigationRailDestination(
-                                  icon: const Icon(Icons.home_outlined),
-                                  selectedIcon: const Icon(Icons.home),
-                                  label: Text(t.homeTitle),
-                                ),
-                              },
-                          ],
-                        )
-                      : const SizedBox.shrink(),
-                ),
-                Expanded(
-                  child: IndexedStack(
-                    index: _activeTabIndex,
-                    children: [
-                      for (final tab in _tabs)
-                        KeyedSubtree(
-                          key: ValueKey('main-tab-$tab'),
-                          child: !_visitedTabs.contains(tab)
-                              ? const SizedBox.shrink()
-                              : switch (tab) {
-                                  'studio' => StudioScreen(
-                                    api: _api,
-                                    workspace: _workspace,
-                                    billing:
-                                        AppleBilling.current ??
-                                        PlayBilling.current,
-                                  ),
-                                  'account' => SettingsScreen(
-                                    api: _api,
-                                    trackView: false,
-                                    onCountryChanged: (profile) => setState(
-                                      () => _workspace.profile = profile,
-                                    ),
-                                    onStartCheckIn: _workspace.hasWork
-                                        ? null
-                                        : _create,
-                                  ),
-                                  _ => _overview(),
-                                },
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            bottomNavigationBar: tablet
-                ? null
-                : BottomNavigationBar(
-                    useLegacyColorScheme: false,
-                    currentIndex: _activeTabIndex,
-                    onTap: _selectTab,
-                    items: [
-                      for (final tab in _tabs)
-                        switch (tab) {
-                          'studio' => const BottomNavigationBarItem(
-                            icon: MarketingIcon(),
-                            activeIcon: MarketingIcon(filled: true),
-                            label: 'Marketing',
-                          ),
-                          'account' => BottomNavigationBarItem(
-                            icon: const Icon(Icons.person_outline),
-                            activeIcon: const Icon(Icons.person),
-                            label: t.settingsAccount,
-                          ),
-                          _ => BottomNavigationBarItem(
-                            icon: const Icon(Icons.home_outlined),
-                            activeIcon: const Icon(Icons.home),
-                            label: t.homeTitle,
-                          ),
-                        },
-                    ],
-                  ),
-          );
+    builder: (context, _) {
+      final kivilo = context.kivilo;
+      final work = _workspace.party == null;
+      return ProductScreen(
+        screen: switch (_tabs[_activeTabIndex]) {
+          'home' => ProductScreenName.inspections,
+          'account' => ProductScreenName.account,
+          _ => null,
         },
-      ),
-    ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final tablet = constraints.maxWidth >= kiviloTabletBreakpoint;
+            final showThumbBar =
+                _tabs[_activeTabIndex] == 'home' &&
+                work &&
+                _hasActiveWork &&
+                !_searchOpen;
+            return Stack(
+              children: [
+                Scaffold(
+                  key: _scaffoldKey,
+                  backgroundColor: kivilo.canvas,
+                  drawer: KiviloAccountDrawer(
+                    profile: _workspace.profile,
+                    workspace: _workspace,
+                    dueDiligence: _showClientChecks,
+                    verifyNeedsYou: _verifyNeedsYou,
+                    onWorkspaceChanged: _selectWorkspace,
+                    onSettings: _openSettings,
+                    onTeams: _teams,
+                    onClientChecks: _clientChecks,
+                    onNotifications: _openNotifications,
+                    onServices: _openServices,
+                    onHelp: _openHelp,
+                  ),
+                  body: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!tablet)
+                        _TopPillBar(
+                          avatarName: _workspace.profile?.name ?? '',
+                          labels: [for (final tab in _tabs) _tabLabel(tab)],
+                          selected: _activeTabIndex,
+                          onAvatarTap: () {
+                            setState(() => _dialOpen = false);
+                            _scaffoldKey.currentState?.openDrawer();
+                          },
+                          onTabChanged: _selectTab,
+                        ),
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Keep the content in the same slot when an iPad window is resized.
+                            if (tablet)
+                              SafeArea(
+                                right: false,
+                                child: NavigationRail(
+                                  selectedIndex: _activeTabIndex,
+                                  onDestinationSelected: _selectTab,
+                                  labelType: NavigationRailLabelType.all,
+                                  backgroundColor: kivilo.canvas,
+                                  leading: Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: KiviloMonogramAvatar(
+                                      name: _workspace.profile?.name ?? '',
+                                      size: 38,
+                                      tooltip: 'Account menu',
+                                      onTap: () =>
+                                          _scaffoldKey.currentState?.openDrawer(),
+                                    ),
+                                  ),
+                                  destinations: [
+                                    for (final tab in _tabs)
+                                      switch (tab) {
+                                        'studio' =>
+                                          const NavigationRailDestination(
+                                            icon: MarketingIcon(),
+                                            selectedIcon: MarketingIcon(
+                                              filled: true,
+                                            ),
+                                            label: Text('Marketing'),
+                                          ),
+                                        'account' =>
+                                          NavigationRailDestination(
+                                            icon: const Icon(
+                                              Icons.person_outline,
+                                            ),
+                                            selectedIcon: const Icon(
+                                              Icons.person,
+                                            ),
+                                            label: Text(t.settingsAccount),
+                                          ),
+                                        _ => NavigationRailDestination(
+                                          icon: const Icon(Icons.home_outlined),
+                                          selectedIcon: const Icon(Icons.home),
+                                          label: Text(
+                                            _workspace.party != null
+                                                ? t.homeTitle
+                                                : t.settingsProperties,
+                                          ),
+                                        ),
+                                      },
+                                  ],
+                                ),
+                              ),
+                            Expanded(
+                              child: MediaQuery.removePadding(
+                                context: context,
+                                removeTop: !tablet,
+                                child: Stack(
+                                  children: [
+                                    IndexedStack(
+                                      index: _activeTabIndex,
+                                      children: [
+                                        for (final tab in _tabs)
+                                          KeyedSubtree(
+                                            key: ValueKey('main-tab-$tab'),
+                                            child: !_visitedTabs.contains(tab)
+                                                ? const SizedBox.shrink()
+                                                : switch (tab) {
+                                                    'studio' => StudioScreen(
+                                                      api: _api,
+                                                      workspace: _workspace,
+                                                      billing:
+                                                          AppleBilling.current ??
+                                                          PlayBilling.current,
+                                                    ),
+                                                    'account' => SettingsScreen(
+                                                      api: _api,
+                                                      trackView: false,
+                                                      onCountryChanged: (profile) =>
+                                                          setState(
+                                                            () =>
+                                                                _workspace
+                                                                        .profile =
+                                                                    profile,
+                                                          ),
+                                                      onStartCheckIn:
+                                                          _workspace.hasWork
+                                                          ? null
+                                                          : _create,
+                                                    ),
+                                                    _ => _overview(),
+                                                  },
+                                          ),
+                                      ],
+                                    ),
+                                    if (showThumbBar && !_dialOpen)
+                                      Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        child: KiviloBottomThumbBar(
+                                          query: _search.text,
+                                          onSearchTap: _toggleSearch,
+                                          onClearSearch: () => setState(() {
+                                            _search.clear();
+                                            _searchOpen = false;
+                                          }),
+                                          onAddTap: () =>
+                                              setState(() => _dialOpen = true),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_dialOpen && showThumbBar)
+                  KiviloSpeedDialOverlay(
+                    dueDiligence: _showClientChecks,
+                    verifyNeedsYou: _verifyNeedsYou,
+                    onDismiss: () => setState(() => _dialOpen = false),
+                    onAddProperty: () {
+                      setState(() => _dialOpen = false);
+                      _createProperty();
+                    },
+                    onCheckIn: () {
+                      setState(() => _dialOpen = false);
+                      _create(moveOut: false);
+                    },
+                    onStage: () {
+                      setState(() => _dialOpen = false);
+                      _quickStage(_latestProperties);
+                    },
+                    onVerifyOrCheckOut: () {
+                      setState(() => _dialOpen = false);
+                      if (_showClientChecks) {
+                        _clientChecks();
+                      } else {
+                        _create(moveOut: true);
+                      }
+                    },
+                  ),
+              ],
+            );
+          },
+        ),
+      );
+    },
   );
 
-  Widget _overview() => KiviloContent(
-    maxWidth: 1200,
-    child: RefreshIndicator(
-      onRefresh: _refresh,
-      child: StreamBuilder<_HomeSnapshot>(
-        key: ValueKey(_scope),
-        stream: _loading.stream,
-        builder: (context, snapshot) {
-          // A failure is never shown as an empty list: there is no all-clear here.
-          if (snapshot.hasError) {
-            return KiviloMessage(
-              icon: Icons.cloud_off_outlined,
-              title: t.couldNotLoadYourTasks,
-              body: plainError(snapshot.error!),
-              actionLabel: t.tryAgain,
-              onAction: _refresh,
-              extra: _workspace.party != null || _workspace.all
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsets.only(top: kiviloButtonGap),
-                      child: OutlinedButton(
-                        onPressed: () => _selectWorkspace('all'),
-                        child: Text(t.showAllMyWork),
-                      ),
-                    ),
-            );
-          }
+  Widget _overview() {
+    final work = _workspace.party == null;
+    final showSearchBar = work && (_searchOpen || _search.text.isNotEmpty);
+    return KiviloContent(
+      maxWidth: 1200,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (showSearchBar)
+            _HomeSearchBar(
+              controller: _search,
+              focusNode: _searchFocus,
+              onChanged: () => setState(() {}),
+              onClear: () {
+                setState(() {
+                  _search.clear();
+                  _searchOpen = false;
+                });
+                _searchFocus.unfocus();
+              },
+            ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: StreamBuilder<_HomeSnapshot>(
+                key: ValueKey(_scope),
+                stream: _loading.stream,
+                builder: (context, snapshot) {
+                  // A failure is never shown as an empty list: there is no all-clear here.
+                  if (snapshot.hasError) {
+                    return KiviloMessage(
+                      icon: Icons.cloud_off_outlined,
+                      title: t.couldNotLoadYourTasks,
+                      body: plainError(snapshot.error!),
+                      actionLabel: t.tryAgain,
+                      onAction: _refresh,
+                      extra: _workspace.party != null || _workspace.all
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.only(top: kiviloButtonGap),
+                              child: OutlinedButton(
+                                onPressed: () => _selectWorkspace('all'),
+                                child: Text(t.showAllMyWork),
+                              ),
+                            ),
+                    );
+                  }
 
-          // A spinner only when there is nothing to show yet.
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final home = snapshot.data!;
-          final data = home.tasks;
-          final properties = home.properties;
-          final partyHomes = home.partyHomes;
-          final teamDetail = home.teamDetail;
-          // Client checks are CEA due diligence, Singapore's: an agent who works in
-          // Malaysia is not offered them.
-          _dueDiligence =
-              data.dueDiligence && _workspace.profile?.country != 'MY';
-          _freeChecksLeft = data.dueDiligenceCounts?.freeLeft;
-          final text = Theme.of(context).textTheme;
-          final work = _workspace.party == null;
-          final firstUse =
-              work && !_workspace.contexts.work && properties.isEmpty;
-          final summary = data.effectiveSummary;
-          final openDrafts = data.tasks.where(
-            (task) =>
-                work &&
-                !firstUse &&
-                task.isInspectionReminder &&
-                !_dismissed.value.contains(task.id),
-          );
-          final latestDraft = openDrafts.isEmpty
-              ? null
-              : openDrafts.reduce(
-                  (a, b) => (b.date ?? '').compareTo(a.date ?? '') > 0 ? b : a,
-                );
-          final name = _workspace.profile?.name.trim() ?? '';
-          final firstName = name.split(RegExp(r'\s+')).first;
-          final hour = DateTime.now().hour;
-          final greeting = hour < 12
-              ? t.homeGoodMorning
-              : hour < 18
-              ? t.homeGoodAfternoon
-              : t.homeGoodEvening;
-          // In the agent dashboard, open draft reports are summarised in the Condition
-          // reports card (plus a compact resume link) rather than repeated row by row.
-          final groups = [
-            for (final group in homeTaskGroups.keys)
-              if (data
-                  .group(
-                    group,
+                  // A spinner only when there is nothing to show yet.
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final home = snapshot.data!;
+                  final data = home.tasks;
+                  final properties = home.properties;
+                  final partyHomes = home.partyHomes;
+                  final teamDetail = home.teamDetail;
+                  final text = Theme.of(context).textTheme;
+                  final firstUse =
+                      work && !_workspace.contexts.work && properties.isEmpty;
+                  final searching = work && _search.text.trim().isNotEmpty;
+
+                  final openDrafts = data.tasks.where(
+                    (task) =>
+                        work &&
+                        !firstUse &&
+                        task.isInspectionReminder &&
+                        !_dismissed.value.contains(task.id),
+                  );
+                  final latestDraft = openDrafts.isEmpty
+                      ? null
+                      : openDrafts.reduce(
+                          (a, b) =>
+                              (b.date ?? '').compareTo(a.date ?? '') > 0 ? b : a,
+                        );
+                  final actionTasks = data.group(
+                    'ACTION',
                     dismissed: _dismissed.value,
                     includeInspectionReminders: !work,
-                  )
-                  .isNotEmpty)
-                group,
-          ];
-          final hasDashboardActivity =
-              work &&
-              (!summary.isEmpty ||
-                  (_dueDiligence &&
-                      data.dueDiligenceCounts != null &&
-                      (data.dueDiligenceCounts!.needsYou > 0 ||
-                          data.dueDiligenceCounts!.waiting > 0)));
-          final hasProperties = work
-              ? properties.isNotEmpty ||
-                    _filter.state != 'active' ||
-                    _assigneeId != null
-              : partyHomes.isNotEmpty;
+                  );
+                  final waitingTasks = data.group(
+                    'WAITING',
+                    dismissed: _dismissed.value,
+                    includeInspectionReminders: false,
+                  );
+                  final comingUpTasks = data.group(
+                    'COMING_UP',
+                    dismissed: _dismissed.value,
+                    includeInspectionReminders: false,
+                  );
 
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final available =
-                  constraints.maxWidth - kiviloScreenPadding.horizontal;
-              final columns = available >= 680 ? 2 : 1;
-              final cardWidth = (available - (columns - 1) * 16) / columns;
+                  final partyGroups = [
+                    for (final group in homeTaskGroups.keys)
+                      if (data
+                          .group(
+                            group,
+                            dismissed: _dismissed.value,
+                            includeInspectionReminders: true,
+                          )
+                          .isNotEmpty)
+                        group,
+                  ];
 
-              return SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: kiviloScreenPadding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                  Text(
-                    firstName.isEmpty ? greeting : '$greeting, $firstName',
-                    style: text.headlineMedium,
-                  ),
-                  if (_workspace.party != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      _workspace.party == 'LANDLORD'
-                          ? t.tasksForYourProperties
-                          : t.tasksForYourRentedHomes,
-                      style: text.bodyMedium,
-                    ),
-                  ],
-                  if (work && !firstUse) ...[
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: _createProperty,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('New property'),
-                    ),
-                    if (latestDraft != null) ...[
-                      const SizedBox(height: 6),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          style: kiviloTertiary.copyWith(
-                            padding: const WidgetStatePropertyAll(
-                              EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                            ),
-                            minimumSize: const WidgetStatePropertyAll(
-                              Size(44, 44),
-                            ),
-                          ),
-                          onPressed: () => _open(latestDraft),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
+                  final checks = data.dueDiligenceCounts;
+                  final summary = data.effectiveSummary;
+                  final hasDashboardActivity =
+                      work &&
+                      (!summary.isEmpty ||
+                          latestDraft != null ||
+                          actionTasks.isNotEmpty ||
+                          waitingTasks.isNotEmpty ||
+                          comingUpTasks.isNotEmpty ||
+                          (_showClientChecks &&
+                              checks != null &&
+                              (checks.needsYou > 0 || checks.waiting > 0)));
+                  final hasProperties = work
+                      ? properties.isNotEmpty ||
+                            _filter.state != 'active' ||
+                            _assigneeId != null
+                      : partyHomes.isNotEmpty;
+
+                  final name = _workspace.profile?.name.trim() ?? '';
+                  final firstName = name.split(RegExp(r'\s+')).first;
+                  final hour = DateTime.now().hour;
+                  final greeting = hour < 12
+                      ? t.homeGoodMorning
+                      : hour < 18
+                      ? t.homeGoodAfternoon
+                      : t.homeGoodEvening;
+
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final available =
+                          constraints.maxWidth - kiviloScreenPadding.horizontal;
+                      final columns = available >= 680 ? 2 : 1;
+                      final cardWidth =
+                          (available - (columns - 1) * 12) / columns;
+
+                      return SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          10,
+                          16,
+                          work && !firstUse && _hasActiveWork ? 104 : 24,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (!work) ...[
+                              Text(
+                                firstName.isEmpty
+                                    ? greeting
+                                    : '$greeting, $firstName',
+                                style: text.headlineMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _workspace.party == 'LANDLORD'
+                                    ? t.tasksForYourProperties
+                                    : t.tasksForYourRentedHomes,
+                                style: text.bodyMedium,
+                              ),
+                            ],
+                            if (_api.offlineCopy) ...[
+                              const SizedBox(height: 10),
+                              KiviloNotice(
+                                tone: KiviloTone.warning,
                                 child: Text(
-                                  t.homeResumeDraft(latestDraft.property),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  t.offlineShowingTasksAsTheyWereLast,
                                 ),
                               ),
-                              const SizedBox(width: 4),
-                              const Icon(Icons.chevron_right, size: 18),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                  if (_workspace.showPicker) ...[
-                    const SizedBox(height: 16),
-                    WorkspacePicker(
-                      workspace: _workspace,
-                      onChanged: _selectWorkspace,
-                      onTeams: _teams,
-                    ),
-                  ],
-                  if (_api.offlineCopy) ...[
-                    const SizedBox(height: 12),
-                    KiviloNotice(
-                      tone: KiviloTone.warning,
-                      child: Text(t.offlineShowingTasksAsTheyWereLast),
-                    ),
-                  ] else if (snapshot.connectionState !=
-                      ConnectionState.done) ...[
-                    const SizedBox(height: 12),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(t.refreshingTasks, style: text.bodySmall),
-                    ),
-                  ],
-                  if (work) ...[
-                    const SizedBox(height: 16),
-                    firstUse
-                        ? _startCard()
-                        : _dashboard(
-                            summary: summary,
-                            dueDiligence: _dueDiligence,
-                            checks: data.dueDiligenceCounts,
-                            properties: properties,
-                            hasComingUp: groups.contains('COMING_UP'),
-                          ),
-                  ],
-                  for (final group in groups) ...[
-                    const SizedBox(height: kiviloSectionGap),
-                    KeyedSubtree(
-                      key: group == 'COMING_UP' ? _comingUpKey : null,
-                      child: HomeTaskSection(
-                        group: group,
-                        tasks: data.group(
-                          group,
-                          dismissed: _dismissed.value,
-                          includeInspectionReminders: !work,
-                        ),
-                        truncated: data.truncated,
-                        onOpen: _open,
-                        onViewAll: () => _viewAll(group, includeDrafts: !work),
-                        onDismiss: (task) => _setDismissed(task, true),
-                      ),
-                    ),
-                  ],
-                  if (work && !firstUse)
-                    ..._propertiesSection(
-                      properties: properties,
-                      propertiesError: home.propertiesError,
-                      teamDetail: teamDetail,
-                      cardWidth: cardWidth,
-                      showAllClearIfEmpty:
-                          groups.isEmpty && !hasDashboardActivity,
-                    ),
-                  if (!work) ...[
-                    if (groups.isEmpty && !hasProperties) ...[
-                      const SizedBox(height: kiviloSectionGap),
-                      _allClear(),
-                    ],
-                    if (partyHomes.isNotEmpty) ...[
-                      const SizedBox(height: kiviloSectionGap),
-                      KiviloSectionHeading(
-                        title: _workspace.party == 'LANDLORD'
-                            ? t.homesIOwn
-                            : t.homesIRent,
-                      ),
-                      const SizedBox(height: kiviloHeadingGap),
-                      Wrap(
-                        spacing: 16,
-                        runSpacing: 12,
-                        children: [
-                          for (final tenancy in partyHomes)
-                            SizedBox(
-                              width: cardWidth,
-                              child: PartyHomeCard(
-                                tenancy: tenancy,
-                                party: _workspace.party!,
-                                api: _api,
-                                onOpen: _openPartyScreen,
+                            ] else if (snapshot.connectionState !=
+                                ConnectionState.done) ...[
+                              const SizedBox(height: 8),
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  t.refreshingTasks,
+                                  style: text.bodySmall,
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ],
-                  if (groups.isNotEmpty &&
-                      !groups.contains('ACTION') &&
-                      !hasDashboardActivity &&
-                      !firstUse &&
-                      !hasProperties) ...[
-                    const SizedBox(height: kiviloSectionGap),
-                    Text(
-                      t.nothingNeedsYourActionRightNow,
-                      style: text.bodyMedium,
-                    ),
-                  ],
-                  // The lessons are for someone who has not started yet; afterwards they
-                  // live in Account, below the work rather than in front of it.
-                  if (firstUse) ...[
-                    const SizedBox(height: kiviloSectionGap),
-                    const HandoverGuide(),
-                  ],
-                  ],
-                ),
-              );
-            },
-          );
-        },
+                            ],
+                            if (work && firstUse) ...[
+                              const SizedBox(height: 6),
+                              _startCard(),
+                              const SizedBox(height: kiviloSectionGap),
+                              const HandoverGuide(),
+                            ],
+                            if (work && !firstUse && !searching)
+                              ..._prioritySection(
+                                latestDraft: latestDraft,
+                                actionTasks: actionTasks,
+                                waitingTasks: waitingTasks,
+                                comingUpTasks: comingUpTasks,
+                                checks: _showClientChecks ? checks : null,
+                                truncated: data.truncated,
+                                properties: properties,
+                              ),
+                            if (work && !firstUse)
+                              ..._propertiesSection(
+                                properties: properties,
+                                propertiesError: home.propertiesError,
+                                teamDetail: teamDetail,
+                                cardWidth: cardWidth,
+                                showAllClearIfEmpty:
+                                    !hasDashboardActivity && !searching,
+                              ),
+                            if (!work) ...[
+                              for (final group in partyGroups) ...[
+                                const SizedBox(height: kiviloSectionGap),
+                                KeyedSubtree(
+                                  key: group == 'COMING_UP'
+                                      ? _comingUpKey
+                                      : null,
+                                  child: HomeTaskSection(
+                                    group: group,
+                                    tasks: data.group(
+                                      group,
+                                      dismissed: _dismissed.value,
+                                      includeInspectionReminders: true,
+                                    ),
+                                    truncated: data.truncated,
+                                    onOpen: _open,
+                                    onViewAll: () =>
+                                        _viewAll(group, includeDrafts: true),
+                                    onDismiss: (task) =>
+                                        _setDismissed(task, true),
+                                  ),
+                                ),
+                              ],
+                              if (partyGroups.isEmpty && !hasProperties) ...[
+                                const SizedBox(height: kiviloSectionGap),
+                                _allClear(),
+                              ],
+                              if (partyHomes.isNotEmpty) ...[
+                                const SizedBox(height: kiviloSectionGap),
+                                KiviloSectionHeading(
+                                  title: _workspace.party == 'LANDLORD'
+                                      ? t.homesIOwn
+                                      : t.homesIRent,
+                                ),
+                                const SizedBox(height: kiviloHeadingGap),
+                                Wrap(
+                                  spacing: 12,
+                                  runSpacing: 12,
+                                  children: [
+                                    for (final tenancy in partyHomes)
+                                      SizedBox(
+                                        width: cardWidth,
+                                        child: PartyHomeCard(
+                                          tenancy: tenancy,
+                                          party: _workspace.party!,
+                                          api: _api,
+                                          onOpen: _openPartyScreen,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
-    ),
-  );
+    );
+  }
+
+  List<Widget> _prioritySection({
+    required HomeTask? latestDraft,
+    required List<HomeTask> actionTasks,
+    required List<HomeTask> waitingTasks,
+    required List<HomeTask> comingUpTasks,
+    required ({int needsYou, int waiting, int? freeLeft})? checks,
+    required bool truncated,
+    required List<PropertyWorkItem> properties,
+  }) {
+    final kivilo = context.kivilo;
+    final priorityItems = <(HomeTask, bool)>[
+      if (latestDraft != null) (latestDraft, true),
+      for (final task in actionTasks.take(latestDraft == null ? 2 : 1))
+        (task, false),
+    ];
+    final shownActionCount = latestDraft == null
+        ? actionTasks.take(2).length
+        : actionTasks.take(1).length;
+    final hasExtraActions = actionTasks.length > shownActionCount;
+    final checksNeedsYou = checks?.needsYou ?? 0;
+    final checksWaiting = checks?.waiting ?? 0;
+
+    final pulsePills = <Widget>[
+      if (hasExtraActions)
+        _PulsePill(
+          accent: true,
+          label: 'Needs action · ${actionTasks.length}${truncated ? '+' : ''}',
+          onTap: () => _viewAll('ACTION', includeDrafts: false),
+        ),
+      if (waitingTasks.isNotEmpty)
+        _PulsePill(
+          label: 'Waiting · ${waitingTasks.length}${truncated ? '+' : ''}',
+          onTap: () => _viewAll('WAITING', includeDrafts: false),
+        ),
+      if (comingUpTasks.isNotEmpty)
+        _PulsePill(
+          label: 'Coming up · ${comingUpTasks.length}${truncated ? '+' : ''}',
+          onTap: () => _viewAll('COMING_UP', includeDrafts: false),
+        ),
+      if (checksNeedsYou > 0)
+        _PulsePill(
+          accent: true,
+          label: 'Client checks · $checksNeedsYou',
+          onTap: _clientChecks,
+        )
+      else if (checksWaiting > 0)
+        _PulsePill(
+          label: 'Checks waiting · $checksWaiting',
+          onTap: _clientChecks,
+        ),
+    ];
+
+    final enquiredProperties =
+        properties.where((p) => p.listingEnquiries > 0).toList()
+          ..sort((a, b) => b.listingEnquiries.compareTo(a.listingEnquiries));
+    final attentionCount =
+        (latestDraft != null ? 1 : 0) + actionTasks.length + checksNeedsYou;
+    final liveListings = properties.where((p) => p.listingPublished).length;
+    final totalEnquiries = properties.fold<int>(
+      0,
+      (sum, p) => sum + p.listingEnquiries,
+    );
+    final totalViews = properties.fold<int>(
+      0,
+      (sum, p) => sum + p.listingViews,
+    );
+
+    if (properties.isEmpty && priorityItems.isEmpty && pulsePills.isEmpty) {
+      return const [];
+    }
+
+    final count = properties.length;
+    final headline = switch (_filter.state) {
+      'archived' =>
+        '$count archived ${count == 1 ? 'property' : 'properties'}',
+      'trash' => '$count deleted ${count == 1 ? 'property' : 'properties'}',
+      _ =>
+        count == 0
+            ? 'No active properties'
+            : '$count active ${count == 1 ? 'property' : 'properties'}',
+    };
+
+    final segments = <({String text, Color color, FontWeight weight})>[
+      if (attentionCount > 0)
+        (
+          text:
+              '$attentionCount ${attentionCount == 1 ? 'needs attention' : 'need attention'}',
+          color: kivilo.accent,
+          weight: FontWeight.w600,
+        ),
+      if (liveListings > 0)
+        (
+          text:
+              '$liveListings live ${liveListings == 1 ? 'listing' : 'listings'}',
+          color: kivilo.inkSecondary,
+          weight: FontWeight.w500,
+        ),
+      if (totalEnquiries > 0)
+        (
+          text:
+              '$totalEnquiries ${totalEnquiries == 1 ? 'enquiry' : 'enquiries'}',
+          color: kivilo.green,
+          weight: FontWeight.w600,
+        )
+      else if (liveListings > 0 && totalViews > 0)
+        (
+          text: '$totalViews ${totalViews == 1 ? 'view' : 'views'}',
+          color: kivilo.inkSecondary,
+          weight: FontWeight.w500,
+        ),
+    ];
+    if (segments.isEmpty && properties.isNotEmpty) {
+      segments.add((
+        text: 'All caught up',
+        color: kivilo.green,
+        weight: FontWeight.w600,
+      ));
+    }
+
+    final alerts = <Widget>[
+      for (final (task, isDraft) in priorityItems)
+        Builder(
+          builder: (context) {
+            final urgent = task.overdue;
+            final date = homeTaskDate(task);
+            return _CompactAlertRow(
+              title: task.title,
+              subtitle: urgent && date != null
+                  ? '${task.property} · $date'
+                  : task.property,
+              actionLabel: isDraft
+                  ? 'Resume'
+                  : urgent
+                  ? 'Review'
+                  : 'Open',
+              dotColor: urgent ? kivilo.red : kivilo.ctaBg,
+              actionColor: urgent ? kivilo.red : kivilo.accent,
+              subtitleColor: urgent ? kivilo.red : kivilo.inkSecondary,
+              onTap: () => _open(task),
+            );
+          },
+        ),
+      if (priorityItems.length < 2 && enquiredProperties.isNotEmpty)
+        if (enquiredProperties.length == 1)
+          _CompactAlertRow(
+            title:
+                '${enquiredProperties.first.listingEnquiries} listing ${enquiredProperties.first.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}',
+            subtitle: enquiredProperties.first.listingViews > 0
+                ? '${enquiredProperties.first.address} · ${enquiredProperties.first.listingViews} views'
+                : enquiredProperties.first.address,
+            actionLabel: 'View',
+            dotColor: kivilo.green,
+            actionColor: kivilo.green,
+            subtitleColor: kivilo.inkSecondary,
+            onTap: () => _openProperty(enquiredProperties.first.id),
+          )
+        else
+          _CompactAlertRow(
+            title: '$totalEnquiries listing enquiries',
+            subtitle: 'Across ${enquiredProperties.length} live listings',
+            actionLabel: 'Marketing',
+            dotColor: kivilo.green,
+            actionColor: kivilo.green,
+            subtitleColor: kivilo.inkSecondary,
+            onTap: () {
+              final studioIndex = _tabs.indexOf('studio');
+              if (studioIndex >= 0) _selectTab(studioIndex);
+            },
+          ),
+    ];
+
+    return [
+      _PortfolioPulseHeader(
+        eyebrow: _portfolioScopeLabel,
+        headline: headline,
+        segments: segments,
+      ),
+      for (var i = 0; i < alerts.length; i++) ...[
+        if (i > 0) const SizedBox(height: 8),
+        alerts[i],
+      ],
+      if (pulsePills.isNotEmpty) ...[
+        SizedBox(height: alerts.isNotEmpty ? 10 : 4),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < pulsePills.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                pulsePills[i],
+              ],
+            ],
+          ),
+        ),
+      ],
+    ];
+  }
 
   List<Widget> _propertiesSection({
     required List<PropertyWorkItem> properties,
@@ -1010,9 +1415,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ' ',
     );
     final visible = properties.where((property) {
-      final text = '${property.address} ${property.tenant} ${property.stageLabel}'
-          .toLowerCase()
-          .replaceAll(RegExp(r'[\s_-]+'), ' ');
+      final text =
+          '${property.address} ${property.tenant} ${property.stageLabel}'
+              .toLowerCase()
+              .replaceAll(RegExp(r'[\s_-]+'), ' ');
       return _filter.includes(property) && text.contains(query);
     }).toList();
     final visibleFilters = [
@@ -1032,7 +1438,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (propertiesError != null && properties.isEmpty) {
       return [
-        const SizedBox(height: kiviloSectionGap),
+        const SizedBox(height: 16),
         KiviloNotice(
           tone: KiviloTone.error,
           child: Text(propertiesError),
@@ -1043,80 +1449,80 @@ class _HomeScreenState extends State<HomeScreen> {
     if (properties.isEmpty && !hasNonDefaultFilter) {
       return [
         if (showAllClearIfEmpty) ...[
-          const SizedBox(height: kiviloSectionGap),
+          const SizedBox(height: 18),
           _allClear(),
         ],
       ];
     }
 
+    final selectedMember = _assigneeId == null
+        ? null
+        : teamDetail?.members
+              .where((member) => member.stakeholderId == _assigneeId)
+              .firstOrNull;
+
+    final agentPill = teamDetail?.canManage == true
+        ? _AgentFilterPill(
+            label: selectedMember?.name ?? t.inspectionsAllAgents,
+            filtered: _assigneeId != null,
+            onTap: () => showKiviloSelectSheet<String?>(
+              context: context,
+              title: t.inspectionsResponsibleAgent,
+              value: _assigneeId,
+              options: [
+                KiviloSelectOption<String?>(
+                  value: null,
+                  label: t.inspectionsAllAgents,
+                ),
+                for (final member in teamDetail!.members.where(
+                  (member) => member.active,
+                ))
+                  KiviloSelectOption<String?>(
+                    value: member.stakeholderId,
+                    label: member.name,
+                  ),
+              ],
+              onSelected: (value) {
+                setState(() => _assigneeId = value);
+                _refresh();
+              },
+            ),
+          )
+        : null;
+    final largeHeader = MediaQuery.textScalerOf(context).scale(14) >= 22;
+    final filterPills = KiviloFilterPills(
+      labels: [
+        for (final filter in visibleFilters)
+          filter.state != 'active' || _filter.state != 'active'
+              ? filter.label
+              : '${filter.label} · ${properties.where(filter.includes).length}',
+      ],
+      selected: selectedFilterIndex < 0 ? 0 : selectedFilterIndex,
+      onChanged: (index) => _selectFilter(visibleFilters[index]),
+    );
+
     return [
-      const SizedBox(height: kiviloSectionGap),
+      const SizedBox(height: 14),
       KeyedSubtree(
         key: _propertiesKey,
-        child: KiviloSectionHeading(title: t.settingsProperties),
-      ),
-      if (teamDetail?.canManage == true) ...[
-        const SizedBox(height: 12),
-        KiviloSelectField<String?>(
-          label: t.inspectionsResponsibleAgent,
-          value: _assigneeId,
-          options: [
-            KiviloSelectOption<String?>(
-              value: null,
-              label: t.inspectionsAllAgents,
-            ),
-            for (final member in teamDetail!.members.where(
-              (member) => member.active,
-            ))
-              KiviloSelectOption<String?>(
-                value: member.stakeholderId,
-                label: member.name,
+        child: agentPill == null
+            ? filterPills
+            : largeHeader
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(alignment: Alignment.centerLeft, child: agentPill),
+                  const SizedBox(height: 8),
+                  filterPills,
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: filterPills),
+                  const SizedBox(width: 8),
+                  agentPill,
+                ],
               ),
-          ],
-          onChanged: (value) {
-            setState(() => _assigneeId = value);
-            _refresh();
-          },
-        ),
-        const SizedBox(height: 8),
-        Text(t.inspectionsTeamNote),
-      ],
-      const SizedBox(height: 12),
-      if (properties.isNotEmpty || _filter.state != 'active') ...[
-        TextField(
-          controller: _search,
-          onChanged: (_) => setState(() {}),
-          textInputAction: TextInputAction.search,
-          onSubmitted: (_) => FocusScope.of(context).unfocus(),
-          decoration: InputDecoration(
-            labelText: t.searchProperties,
-            hintText: t.addressTenantOrStage,
-            suffixIcon: _search.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: t.inspectionsClearSearch,
-                    onPressed: () => setState(_search.clear),
-                    icon: const Icon(Icons.close),
-                  ),
-          ),
-        ),
-        const SizedBox(height: 12),
-      ],
-      KiviloViewTabs(
-        labels: [
-          for (final filter in visibleFilters)
-            filter.state != 'active' || _filter.state != 'active'
-                ? filter.label
-                : '${filter.label} · ${properties.where(filter.includes).length}',
-        ],
-        selected: selectedFilterIndex < 0 ? 0 : selectedFilterIndex,
-        onChanged: (index) => _selectFilter(visibleFilters[index]),
-      ),
-      const SizedBox(height: 12),
-      Text(
-        '${visible.length} ${visible.length == 1 ? t.property : t.properties}'
-        '${query.isNotEmpty || _filter != PropertyFilter.all ? t.found : ''}',
-        style: Theme.of(context).textTheme.bodySmall,
       ),
       const SizedBox(height: 8),
       if (visible.isEmpty)
@@ -1125,10 +1531,10 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                const Icon(
+                Icon(
                   Icons.inventory_2_outlined,
                   size: 32,
-                  color: KiviloColors.muted,
+                  color: context.kivilo.inkSecondary,
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -1144,6 +1550,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   t.tryAnotherAddressOrTenantOrChange,
                   textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
@@ -1154,6 +1561,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           _assigneeId != null || _filter.state != 'active';
                       setState(() {
                         _search.clear();
+                        _searchOpen = false;
                         _assigneeId = null;
                         _filter = PropertyFilter.all;
                       });
@@ -1168,8 +1576,8 @@ class _HomeScreenState extends State<HomeScreen> {
         )
       else
         Wrap(
-          spacing: 16,
-          runSpacing: 16,
+          spacing: 12,
+          runSpacing: 2,
           children: [
             for (final property in visible)
               SizedBox(
@@ -1182,196 +1590,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
     ];
-  }
-
-  /// Clean 2x2 summary grid below top action & workspace context.
-  Widget _dashboard({
-    required HomeSummary summary,
-    required bool dueDiligence,
-    ({int needsYou, int waiting, int? freeLeft})? checks,
-    required List<PropertyWorkItem> properties,
-    required bool hasComingUp,
-  }) {
-    final reportsSubtitle = [
-      if (summary.reportsInProgress > 0)
-        t.homeSummaryInProgress(summary.reportsInProgress),
-      if (summary.reportsAwaitingSignature > 0)
-        t.homeSummaryWaitingToSign(summary.reportsAwaitingSignature),
-    ].join(' · ');
-
-    final renewalsSubtitle = [
-      if (summary.renewalsOverdue > 0)
-        t.homeSummaryOverdue(summary.renewalsOverdue),
-      if (summary.renewalsUpcoming > 0)
-        t.homeSummaryComingUp(summary.renewalsUpcoming),
-    ].join(' · ');
-
-    final maintenanceSubtitle = summary.maintenanceOpen == 0
-        ? t.homeSummaryNoOpenRepairs
-        : [
-            summary.maintenanceOpen == 1
-                ? t.homeSummaryOpenRepairOne
-                : t.homeSummaryOpenRepairsMany(summary.maintenanceOpen),
-            if (summary.maintenanceNeedsAction > 0)
-              summary.maintenanceNeedsAction == 1
-                  ? t.homeSummaryNeedsActionOne
-                  : t.homeSummaryNeedAction(summary.maintenanceNeedsAction),
-          ].join(' · ');
-
-    final checksHasItems =
-        checks != null && (checks.needsYou > 0 || checks.waiting > 0);
-    final checksSubtitle = checksHasItems
-        ? [
-            if (checks.needsYou > 0)
-              '${checks.needsYou} need${checks.needsYou == 1 ? 's' : ''} you',
-            if (checks.waiting > 0) '${checks.waiting} waiting',
-          ].join(' · ')
-        : t.homeSummaryStartCheck;
-
-    final marketingProps = properties
-        .where((p) => p.stage == 'PRE_LEASE' || p.marketingPhotoCount > 0)
-        .length;
-    final marketingPhotos = properties.fold<int>(
-      0,
-      (sum, p) => sum + p.marketingPhotoCount,
-    );
-    final marketingSubtitle = marketingProps > 0 && marketingPhotos > 0
-        ? '$marketingProps ${marketingProps == 1 ? 'property' : 'properties'} · $marketingPhotos ${marketingPhotos == 1 ? 'photo' : 'photos'}'
-        : marketingProps > 0
-        ? '$marketingProps ready to lease'
-        : 'Photos, staging & portal links';
-
-    final cards = [
-      _SummaryTileData(
-        icon: Icons.description_outlined,
-        title: t.homeSummaryReports,
-        subtitle:
-            reportsSubtitle.isEmpty ? t.homeSummaryAllUpToDate : reportsSubtitle,
-        accent: summary.reportsInProgress > 0
-            ? KiviloColors.pinkDark
-            : null,
-        onTap: () => _focusProperties(
-          summary.reportsInProgress > 0
-              ? PropertyFilter.inProgress
-              : summary.reportsAwaitingSignature > 0
-              ? PropertyFilter.awaiting
-              : PropertyFilter.all,
-          hasPropertiesSection: properties.isNotEmpty,
-        ),
-      ),
-      _SummaryTileData(
-        icon: Icons.calendar_today_outlined,
-        title: t.homeSummaryRenewals,
-        subtitle:
-            renewalsSubtitle.isEmpty ? t.homeSummaryNoneDue : renewalsSubtitle,
-        accent: summary.renewalsOverdue > 0
-            ? KiviloColors.red
-            : summary.renewalsUpcoming > 0
-            ? KiviloColors.pinkDark
-            : null,
-        onTap: () {
-          if (hasComingUp) {
-            _scrollToKey(_comingUpKey);
-            return;
-          }
-          final targetFilter =
-              summary.renewalsOverdue > 0 &&
-                  properties.any(PropertyFilter.checkOutDue.includes)
-              ? PropertyFilter.checkOutDue
-              : properties.any(PropertyFilter.running.includes)
-              ? PropertyFilter.running
-              : PropertyFilter.all;
-          _focusProperties(
-            targetFilter,
-            hasPropertiesSection: properties.isNotEmpty,
-          );
-        },
-      ),
-      _SummaryTileData(
-        icon: Icons.build_outlined,
-        title: t.homeSummaryMaintenance,
-        subtitle: maintenanceSubtitle,
-        accent: summary.maintenanceNeedsAction > 0
-            ? KiviloColors.pinkDark
-            : null,
-        onTap: () => _focusProperties(
-          summary.maintenanceOpen > 0
-              ? PropertyFilter.openRepairs
-              : PropertyFilter.all,
-          hasPropertiesSection: properties.isNotEmpty,
-        ),
-      ),
-      if (dueDiligence)
-        _SummaryTileData(
-          icon: Icons.fact_check_outlined,
-          title: t.homeSummaryClientChecks,
-          subtitle: checksSubtitle,
-          accent: (checks?.needsYou ?? 0) > 0 ? KiviloColors.pinkDark : null,
-          onTap: _clientChecks,
-        )
-      else
-        _SummaryTileData(
-          icon: Icons.photo_camera_outlined,
-          iconWidget: const MarketingIcon(
-            size: 18,
-            color: KiviloColors.pinkDark,
-          ),
-          title: 'Marketing',
-          subtitle: marketingSubtitle,
-          accent: KiviloColors.pinkDark,
-          onTap: () {
-            final idx = _tabs.indexOf('studio');
-            if (idx >= 0) _selectTab(idx);
-          },
-        ),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-            final twoColumns = width >= 300 && scale < 1.65;
-            const gap = 12.0;
-            if (!twoColumns) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < cards.length; i++) ...[
-                    if (i > 0) const SizedBox(height: gap),
-                    _SummaryCard(data: cards[i]),
-                  ],
-                ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < cards.length; i += 2) ...[
-                  if (i > 0) const SizedBox(height: gap),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: _SummaryCard(data: cards[i])),
-                        const SizedBox(width: gap),
-                        Expanded(
-                          child: i + 1 < cards.length
-                              ? _SummaryCard(data: cards[i + 1])
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
-        ),
-      ],
-    );
   }
 
   /// Before any work: one clear way in.
@@ -1410,7 +1628,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.all(20),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_outline, color: KiviloColors.green),
+          Icon(Icons.check_circle_outline, color: context.kivilo.green),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -1434,92 +1652,431 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 }
 
-class _SummaryTileData {
-  const _SummaryTileData({
-    required this.icon,
-    this.iconWidget,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.accent,
+class _TopPillBar extends StatelessWidget {
+  const _TopPillBar({
+    required this.avatarName,
+    required this.labels,
+    required this.selected,
+    required this.onAvatarTap,
+    required this.onTabChanged,
   });
 
-  final IconData icon;
-  final Widget? iconWidget;
-  final String title;
-  final String subtitle;
-  final Color? accent;
-  final VoidCallback onTap;
-}
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.data});
-  final _SummaryTileData data;
+  final String avatarName;
+  final List<String> labels;
+  final int selected;
+  final VoidCallback onAvatarTap;
+  final ValueChanged<int> onTabChanged;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final hasAccent = data.accent != null;
-    final badgeFill = data.accent == KiviloColors.red
-        ? KiviloColors.redSoft
-        : hasAccent
-        ? KiviloColors.pinkSoft
-        : KiviloColors.canvas;
-    final iconColor = data.accent ?? KiviloColors.muted;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: data.onTap,
+    final kivilo = context.kivilo;
+    final horizontalPadding = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 14.0;
+    return ColoredBox(
+      color: kivilo.canvas,
+      child: SafeArea(
+        bottom: false,
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: badgeFill,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Center(
-                      child:
-                          data.iconWidget ??
-                          Icon(data.icon, size: 18, color: iconColor),
-                    ),
-                  ),
-                  const Spacer(),
-                  const Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: KiviloColors.subtle,
-                  ),
-                ],
+              KiviloMonogramAvatar(
+                name: avatarName,
+                size: 36,
+                tooltip: 'Account menu',
+                onTap: onAvatarTap,
               ),
-              const SizedBox(height: 10),
-              Text(
-                data.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: KiviloColors.ink,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                data.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodySmall?.copyWith(
-                  color: data.accent ?? KiviloColors.muted,
-                  fontWeight: hasAccent ? FontWeight.w600 : null,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (var i = 0; i < labels.length; i++)
+                      Semantics(
+                        button: true,
+                        selected: i == selected,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => onTabChanged(i),
+                            borderRadius: BorderRadius.circular(999),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 40),
+                              child: Center(
+                                widthFactor: 1,
+                                child: AnimatedContainer(
+                                  duration:
+                                      MediaQuery.disableAnimationsOf(context)
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 160),
+                                  height: 36,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: horizontalPadding,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: i == selected
+                                        ? kivilo.pillActiveBg
+                                        : kivilo.pillIdleBg,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Center(
+                                    widthFactor: 1,
+                                    heightFactor: 1,
+                                    child: Text(
+                                      labels[i],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: i == selected
+                                            ? kivilo.pillActiveFg
+                                            : kivilo.pillIdleFg,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: -0.15,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeSearchBar extends StatelessWidget {
+  const _HomeSearchBar({
+    required this.controller,
+    required this.focusNode,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final VoidCallback onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+      decoration: BoxDecoration(
+        color: kivilo.canvas,
+        border: Border(bottom: BorderSide(color: kivilo.hairline, width: 0.5)),
+      ),
+      child: TextField(
+        controller: controller,
+        focusNode: focusNode,
+        onChanged: (_) => onChanged(),
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => FocusScope.of(context).unfocus(),
+        decoration: InputDecoration(
+          isDense: true,
+          filled: true,
+          fillColor: kivilo.surface,
+          hintText: t.addressTenantOrStage,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.all(12),
+            child: SearchIcon(size: 18, color: kivilo.inkSecondary),
+          ),
+          suffixIcon: IconButton(
+            tooltip: t.inspectionsClearSearch,
+            onPressed: onClear,
+            icon: Icon(Icons.close, size: 18, color: kivilo.ink),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PortfolioPulseHeader extends StatelessWidget {
+  const _PortfolioPulseHeader({
+    required this.eyebrow,
+    required this.headline,
+    required this.segments,
+  });
+
+  final String eyebrow;
+  final String headline;
+  final List<({String text, Color color, FontWeight weight})> segments;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 6, 2, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            eyebrow,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: kivilo.inkSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.1,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            headline,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: kivilo.ink,
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.8,
+              height: 1.15,
+            ),
+          ),
+          if (segments.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text.rich(
+              TextSpan(
+                children: [
+                  for (var i = 0; i < segments.length; i++) ...[
+                    if (i > 0)
+                      TextSpan(
+                        text: ' · ',
+                        style: TextStyle(color: kivilo.inkSubtle),
+                      ),
+                    TextSpan(
+                      text: segments[i].text,
+                      style: TextStyle(
+                        color: segments[i].color,
+                        fontWeight: segments[i].weight,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              style: const TextStyle(fontSize: 13.5, height: 1.35),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CompactAlertRow extends StatelessWidget {
+  const _CompactAlertRow({
+    required this.title,
+    required this.subtitle,
+    required this.actionLabel,
+    required this.dotColor,
+    required this.actionColor,
+    required this.subtitleColor,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String actionLabel;
+  final Color dotColor;
+  final Color actionColor;
+  final Color subtitleColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Material(
+      color: kivilo.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium?.copyWith(
+                        color: kivilo.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 1),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall?.copyWith(color: subtitleColor),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                actionLabel,
+                style: text.bodySmall?.copyWith(
+                  color: actionColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(Icons.chevron_right, size: 17, color: kivilo.inkSubtle),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PulsePill extends StatelessWidget {
+  const _PulsePill({
+    required this.label,
+    required this.onTap,
+    this.accent = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(99),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Center(
+            widthFactor: 1,
+            child: Ink(
+              decoration: BoxDecoration(
+                color: accent ? kivilo.roseBlush : kivilo.surface,
+                borderRadius: BorderRadius.circular(99),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: accent ? kivilo.accent : kivilo.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 15,
+                    color: accent ? kivilo.accent : kivilo.inkSubtle,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AgentFilterPill extends StatelessWidget {
+  const _AgentFilterPill({
+    required this.label,
+    required this.filtered,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool filtered;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Semantics(
+      button: true,
+      label: t.inspectionsResponsibleAgent,
+      value: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(99),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40, maxWidth: 152),
+            child: Center(
+              widthFactor: 1,
+              child: Ink(
+                decoration: BoxDecoration(
+                  color: filtered ? kivilo.roseBlush : kivilo.surface,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: filtered ? kivilo.accent : kivilo.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 16,
+                      color: filtered ? kivilo.accent : kivilo.inkSecondary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),

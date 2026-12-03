@@ -194,53 +194,54 @@ class _EventRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final (icon, color, background) = switch (event.kind) {
       'TENANCY_STARTED' => (
         Icons.meeting_room_outlined,
-        KiviloColors.pinkDark,
-        KiviloColors.pinkSoft,
+        kivilo.accent,
+        kivilo.roseBlush,
       ),
       'TENANCY_ENDED' => (
         Icons.logout_outlined,
-        KiviloColors.muted,
-        KiviloColors.canvas,
+        kivilo.inkSecondary,
+        kivilo.surfaceRaised,
       ),
       'CHECK_IN_SIGNED' || 'CHECK_OUT_SIGNED' => (
         Icons.task_alt,
-        KiviloColors.green,
-        KiviloColors.greenSoft,
+        kivilo.green,
+        kivilo.greenSoft,
       ),
       'ASSESSMENT_PUBLISHED' => (
         Icons.fact_check_outlined,
-        KiviloColors.green,
-        KiviloColors.greenSoft,
+        kivilo.green,
+        kivilo.greenSoft,
       ),
       'PROBLEM_REPORTED' => (
         Icons.flag_outlined,
-        KiviloColors.amber,
-        KiviloColors.amberSoft,
+        kivilo.amber,
+        kivilo.amberSoft,
       ),
       'REPAIRED' => (
         Icons.build_outlined,
-        KiviloColors.pinkDark,
-        KiviloColors.pinkSoft,
+        kivilo.accent,
+        kivilo.roseBlush,
       ),
       'CONFIRMED_FIXED' => (
         Icons.check_circle_outline,
-        KiviloColors.green,
-        KiviloColors.greenSoft,
+        kivilo.green,
+        kivilo.greenSoft,
       ),
-      'NOT_FIXED' => (Icons.replay, KiviloColors.red, KiviloColors.redSoft),
+      'NOT_FIXED' => (Icons.replay, kivilo.red, kivilo.redSoft),
       'COST_AGREED' => (
         Icons.handshake_outlined,
-        KiviloColors.pinkDark,
-        KiviloColors.pinkSoft,
+        kivilo.accent,
+        kivilo.roseBlush,
       ),
       _ => (
         Icons.do_not_disturb_on_outlined,
-        KiviloColors.muted,
-        KiviloColors.canvas,
+        kivilo.inkSecondary,
+        kivilo.surfaceRaised,
       ),
     };
     return InkWell(
@@ -275,9 +276,9 @@ class _EventRow extends StatelessWidget {
               ),
             ),
             if (onTap != null)
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
-                child: Icon(Icons.chevron_right, color: KiviloColors.subtle),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Icon(Icons.chevron_right, color: kivilo.inkSubtle),
               ),
           ],
         ),

@@ -523,9 +523,9 @@ class _TenancyScreenState extends State<TenancyScreen> {
                 ].contains(widget.currentInspection!.status)) ...[
               Card(
                 child: ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.edit_outlined,
-                    color: KiviloColors.pinkDark,
+                    color: context.kivilo.accent,
                   ),
                   title: Text(
                     widget.currentInspection!.kind == 'CHECK_IN'
@@ -552,9 +552,9 @@ class _TenancyScreenState extends State<TenancyScreen> {
             if (widget.tenancy.latestReportId case final reportId?) ...[
               Card(
                 child: ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.fact_check_outlined,
-                    color: KiviloColors.pinkDark,
+                    color: context.kivilo.accent,
                   ),
                   title: Text(
                     widget.tenancy.latestReportKind == 'CHECK_OUT'
@@ -579,15 +579,15 @@ class _TenancyScreenState extends State<TenancyScreen> {
             ],
             Card(
               child: ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.history,
-                  color: KiviloColors.pinkDark,
+                  color: context.kivilo.accent,
                 ),
                 title: Text(t.tenancyTimeline),
                 subtitle: Text(t.tenancyTimelineDetail),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_right,
-                  color: KiviloColors.subtle,
+                  color: context.kivilo.inkSubtle,
                 ),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -625,7 +625,7 @@ class _TenancyScreenState extends State<TenancyScreen> {
           ),
           const SizedBox(height: kiviloHeadingGap),
           Card(
-            color: KiviloColors.canvas,
+            color: context.kivilo.surface,
             child: ListTile(
               leading: const Icon(Icons.emergency_outlined),
               title: Text(t.tenancyDanger),
@@ -863,7 +863,7 @@ class _TenancyScreenState extends State<TenancyScreen> {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          const Icon(Icons.task_alt, color: KiviloColors.green, size: 32),
+          Icon(Icons.task_alt, color: context.kivilo.green, size: 32),
           const SizedBox(height: 12),
           Text(
             t.noMaintenanceReported,
@@ -879,9 +879,9 @@ class _TenancyScreenState extends State<TenancyScreen> {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.inventory_2_outlined,
-            color: KiviloColors.subtle,
+            color: context.kivilo.inkSubtle,
             size: 28,
           ),
           const SizedBox(width: 14),

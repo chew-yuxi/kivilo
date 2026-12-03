@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { KiviloMark } from '@/components/kivilo-mark'
 
 /// Also what a revoked or mistyped report link lands on, which is why the wording does
 /// not assume the visitor is a signed-in agent, and does not confirm whether the thing
@@ -6,9 +7,9 @@ import Link from 'next/link'
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-md px-6 py-24 text-center">
-      <div className="mb-6 flex items-center justify-center gap-2">
-        <span className="size-2.5 rounded-full bg-brand-500" />
-        <span className="text-sm font-semibold tracking-tight">Kivilo</span>
+      <div className="mb-6 flex items-center justify-center gap-2.5">
+        <KiviloMark size={26} />
+        <span className="text-base font-bold tracking-tight">Kivilo</span>
       </div>
       <h1 className="text-lg font-semibold">Not found</h1>
       <p className="mt-2 text-sm text-gray-600">

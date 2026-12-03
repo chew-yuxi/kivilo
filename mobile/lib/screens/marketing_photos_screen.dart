@@ -155,85 +155,93 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     final action = await showKiviloDrawer<(bool, String)>(
       context: context,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => KiviloDrawer(
-          title: const Text('Add marketing photos'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Auto-detect identifies each room (you can rename anytime)',
-                style: Theme.of(sheetContext).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  ChoiceChip(
-                    label: const Text('Auto-detect'),
-                    selected: selectedRoom == marketingAutoRoomLabel,
-                    showCheckmark: true,
-                    onSelected: (_) => setSheetState(
-                      () => selectedRoom = marketingAutoRoomLabel,
-                    ),
-                  ),
-                  for (final preset in marketingRoomPresets)
+        builder: (sheetContext, setSheetState) {
+          final sheetKivilo = sheetContext.kivilo;
+          final sheetDark = Theme.of(sheetContext).brightness == Brightness.dark;
+          final checkColor = sheetDark ? sheetKivilo.pillActiveFg : sheetKivilo.ink;
+          return KiviloDrawer(
+            title: const Text('Add marketing photos'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Auto-detect identifies each room (you can rename anytime)',
+                  style: Theme.of(sheetContext).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
                     ChoiceChip(
-                      label: Text(preset),
-                      selected: selectedRoom == preset,
+                      label: const Text('Auto-detect'),
+                      selected: selectedRoom == marketingAutoRoomLabel,
                       showCheckmark: true,
-                      onSelected: (_) =>
-                          setSheetState(() => selectedRoom = preset),
+                      checkmarkColor: checkColor,
+                      onSelected: (_) => setSheetState(
+                        () => selectedRoom = marketingAutoRoomLabel,
+                      ),
                     ),
-                  ChoiceChip(
-                    label: Text(t.marketingCustomRoom),
-                    selected: selectedRoom == _customRoomSentinel,
-                    showCheckmark: true,
-                    onSelected: (_) => setSheetState(
-                      () => selectedRoom = _customRoomSentinel,
+                    for (final preset in marketingRoomPresets)
+                      ChoiceChip(
+                        label: Text(preset),
+                        selected: selectedRoom == preset,
+                        showCheckmark: true,
+                        checkmarkColor: checkColor,
+                        onSelected: (_) =>
+                            setSheetState(() => selectedRoom = preset),
+                      ),
+                    ChoiceChip(
+                      label: Text(t.marketingCustomRoom),
+                      selected: selectedRoom == _customRoomSentinel,
+                      showCheckmark: true,
+                      checkmarkColor: checkColor,
+                      onSelected: (_) => setSheetState(
+                        () => selectedRoom = _customRoomSentinel,
+                      ),
+                    ),
+                  ],
+                ),
+                if (selectedRoom == _customRoomSentinel) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _customRoomController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      labelText: t.marketingCustomRoom,
+                      hintText: t.marketingCustomRoomHint,
                     ),
                   ),
                 ],
-              ),
-              if (selectedRoom == _customRoomSentinel) ...[
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _customRoomController,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    labelText: t.marketingCustomRoom,
-                    hintText: t.marketingCustomRoomHint,
-                  ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () {
+                    final custom = capitalizeRoomName(_customRoomController.text);
+                    final label = selectedRoom == _customRoomSentinel
+                        ? (custom.isEmpty ? marketingAutoRoomLabel : custom)
+                        : selectedRoom;
+                    Navigator.pop(sheetContext, (true, label));
+                  },
+                  icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                  label: Text(t.marketingTakePhotos),
+                ),
+                const SizedBox(height: kiviloButtonGap),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    final custom = capitalizeRoomName(_customRoomController.text);
+                    final label = selectedRoom == _customRoomSentinel
+                        ? (custom.isEmpty ? marketingAutoRoomLabel : custom)
+                        : selectedRoom;
+                    Navigator.pop(sheetContext, (false, label));
+                  },
+                  icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                  label: Text(t.marketingChoosePhotos),
                 ),
               ],
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () {
-                  final custom = capitalizeRoomName(_customRoomController.text);
-                  final label = selectedRoom == _customRoomSentinel
-                      ? (custom.isEmpty ? marketingAutoRoomLabel : custom)
-                      : selectedRoom;
-                  Navigator.pop(sheetContext, (true, label));
-                },
-                icon: const Icon(Icons.add_a_photo_outlined, size: 18),
-                label: Text(t.marketingTakePhotos),
-              ),
-              const SizedBox(height: kiviloButtonGap),
-              OutlinedButton.icon(
-                onPressed: () {
-                  final custom = capitalizeRoomName(_customRoomController.text);
-                  final label = selectedRoom == _customRoomSentinel
-                      ? (custom.isEmpty ? marketingAutoRoomLabel : custom)
-                      : selectedRoom;
-                  Navigator.pop(sheetContext, (false, label));
-                },
-                icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-                label: Text(t.marketingChoosePhotos),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
     if (action == null || !mounted) return;
@@ -437,7 +445,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                       ),
                       Switch.adaptive(
                         value: includeBranding,
-                        activeTrackColor: KiviloColors.actionPink,
+                        activeTrackColor: sheetContext.kivilo.ctaBg,
                         onChanged: (value) =>
                             setSheetState(() => includeBranding = value),
                       ),
@@ -609,7 +617,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
+      backgroundColor: kivilo.canvas,
       appBar: AppBar(
         centerTitle: false,
         toolbarHeight: 72,
@@ -723,15 +734,15 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                   vertical: 10,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: KiviloColors.canvas,
+                                  color: kivilo.surface,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.photo_camera_outlined,
                                       size: 18,
-                                      color: KiviloColors.pinkDark,
+                                      color: kivilo.accent,
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
@@ -764,10 +775,6 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                                       horizontal: 10,
                                                       vertical: 5,
                                                     ),
-                                                textStyle: const TextStyle(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
                                                 tapTargetSize:
                                                     MaterialTapTargetSize
                                                         .shrinkWrap,
@@ -787,6 +794,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                                 _savingAll
                                                     ? 'Saving ${math.min(_savedCount + 1, _saveTotal)}/$_saveTotal...'
                                                     : 'Save all',
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                               ),
                                             ),
                                         ],
@@ -806,6 +817,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                         selected:
                                             activeFilter == _allRoomsFilter,
                                         showCheckmark: true,
+                                        checkmarkColor: dark
+                                            ? kivilo.pillActiveFg
+                                            : kivilo.ink,
                                         onSelected: (_) => setState(
                                           () => _roomFilter = _allRoomsFilter,
                                         ),
@@ -816,6 +830,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                           label: Text(room),
                                           selected: activeFilter == room,
                                           showCheckmark: true,
+                                          checkmarkColor: dark
+                                              ? kivilo.pillActiveFg
+                                              : kivilo.ink,
                                           onSelected: (_) => setState(
                                             () => _roomFilter = room,
                                           ),
@@ -834,10 +851,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.photo_camera_outlined,
                                           size: 40,
-                                          color: KiviloColors.pinkDark,
+                                          color: kivilo.accent,
                                         ),
                                         const SizedBox(height: 12),
                                         Text(
@@ -932,6 +949,7 @@ class _GalleryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final hero = group.heroAsset;
     final lookCount = group.allLooks.length;
     final statusLabel = hero.isStaged
@@ -956,11 +974,11 @@ class _GalleryTile extends StatelessWidget {
                     image: imageProvider,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => Container(
-                      color: KiviloColors.canvas,
+                      color: kivilo.surfaceRaised,
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.broken_image_outlined,
-                        color: KiviloColors.subtle,
+                        color: kivilo.inkSubtle,
                       ),
                     ),
                   ),
@@ -974,14 +992,14 @@ class _GalleryTile extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: hero.isStaged
-                            ? KiviloColors.actionPink
+                            ? kivilo.ctaBg
                             : KiviloColors.ink.withValues(alpha: 0.78),
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(
                         statusLabel,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: hero.isStaged ? kivilo.ctaFg : Colors.white,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1026,10 +1044,10 @@ class _GalleryTile extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right,
                     size: 16,
-                    color: KiviloColors.subtle,
+                    color: kivilo.inkSubtle,
                   ),
                 ],
               ),
@@ -1488,6 +1506,7 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final lines = _buildOptions().lines;
     final logoImage = _logoImageProvider();
     final hasPreviewWatermark =
@@ -1578,7 +1597,7 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
                   ),
                   Switch.adaptive(
                     value: _includeBranding,
-                    activeTrackColor: KiviloColors.actionPink,
+                    activeTrackColor: kivilo.ctaBg,
                     onChanged: _busy
                         ? null
                         : (value) => setState(() => _includeBranding = value),
@@ -1600,6 +1619,7 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
                   ),
                   TextButton(
                     style: kiviloTertiary.copyWith(
+                      foregroundColor: WidgetStatePropertyAll(kivilo.accent),
                       minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
                       padding: const WidgetStatePropertyAll(
                         EdgeInsets.symmetric(horizontal: 10),
@@ -1653,7 +1673,7 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
               value: _opacity,
               min: 0.35,
               max: 1.0,
-              activeColor: KiviloColors.pink,
+              activeColor: kivilo.accent,
               onChanged: (value) => setState(() => _opacity = value),
             ),
           ],

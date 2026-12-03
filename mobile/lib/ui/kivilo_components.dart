@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'kivilo_icons.dart';
 import 'kivilo_layout.dart';
 import '../l10n/l10n.dart';
 import 'kivilo_theme.dart';
@@ -32,11 +33,13 @@ class KiviloSegmentedControl<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final selectedIndex = options.indexWhere((option) => option.value == value);
     return KiviloTapFeedback(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: KiviloColors.choiceTrack,
+          color: kivilo.surface,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Padding(
@@ -61,11 +64,13 @@ class KiviloSegmentedControl<T> extends StatelessWidget {
                       heightFactor: 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: kivilo.surfaceRaised,
                           borderRadius: BorderRadius.circular(11),
                           boxShadow: [
                             BoxShadow(
-                              color: KiviloColors.ink.withValues(alpha: 0.12),
+                              color: kivilo.ink.withValues(
+                                alpha: dark ? 0.35 : 0.10,
+                              ),
                               blurRadius: 3,
                               offset: const Offset(0, 1),
                             ),
@@ -114,11 +119,12 @@ class _KiviloSegment<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final foreground = onTap == null
-        ? KiviloColors.muted
+        ? kivilo.inkSubtle
         : selected
-        ? KiviloColors.pinkDark
-        : KiviloColors.body;
+        ? kivilo.accent
+        : kivilo.inkSecondary;
     return Semantics(
       button: true,
       selected: selected,
@@ -185,7 +191,7 @@ class KiviloProgressBar extends StatelessWidget {
       minHeight: minHeight,
       borderRadius: BorderRadius.circular(minHeight),
       color: color,
-      backgroundColor: KiviloColors.border,
+      backgroundColor: context.kivilo.surface,
     );
     final target = value;
     if (target == null) return bar(null);
@@ -311,7 +317,7 @@ Future<void> showLockedAction(
     content: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.lock_outline, color: KiviloColors.muted),
+        Icon(Icons.lock_outline, color: sheetContext.kivilo.inkSubtle),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
@@ -336,27 +342,176 @@ String listNames(List<String> names) => names.length <= 1
     : '${names.sublist(0, names.length - 1).join(', ')} or ${names.last}';
 
 class KiviloMark extends StatelessWidget {
-  const KiviloMark({super.key, this.size = 34});
+  const KiviloMark({
+    super.key,
+    this.size = 34,
+    this.outline = false,
+    this.color,
+  });
+
   final double size;
+  final bool outline;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: KiviloColors.pink,
-      borderRadius: BorderRadius.circular(size * 0.28),
-    ),
-    alignment: Alignment.center,
-    child: Container(
-      width: size * 0.36,
-      height: size * 0.36,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+  Widget build(BuildContext context) =>
+      KiviloOpenDoorMark(size: size, outline: outline, color: color);
+}
+
+/// Circular warm-blush monogram badge for the signed-in user or team.
+class KiviloMonogramAvatar extends StatelessWidget {
+  const KiviloMonogramAvatar({
+    super.key,
+    required this.name,
+    this.size = 36,
+    this.onTap,
+    this.tooltip,
+  });
+
+  final String name;
+  final double size;
+  final VoidCallback? onTap;
+  final String? tooltip;
+
+  static String initialsFor(String raw) {
+    final parts = raw
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'K';
+    if (parts.length == 1) {
+      final single = parts.first.characters.first.toUpperCase();
+      return single;
+    }
+    final first = parts.first.characters.first.toUpperCase();
+    final last = parts.last.characters.first.toUpperCase();
+    return '$first$last';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final badge = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: kivilo.roseBlush,
         shape: BoxShape.circle,
       ),
-    ),
-  );
+      alignment: Alignment.center,
+      child: Text(
+        initialsFor(name),
+        style: TextStyle(
+          color: kivilo.ink,
+          fontSize: size * 0.36,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
+          height: 1,
+        ),
+      ),
+    );
+    if (onTap == null) return badge;
+    final label = tooltip ?? 'Account menu';
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkResponse(
+            onTap: onTap,
+            radius: size * 0.65,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: size < 44 ? 44 : size,
+                minHeight: size < 44 ? 44 : size,
+              ),
+              child: Center(widthFactor: 1, heightFactor: 1, child: badge),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Horizontal row of compact stadium filter pills (`36px` tall, `40px` touch target).
+class KiviloFilterPills extends StatelessWidget {
+  const KiviloFilterPills({
+    super.key,
+    required this.labels,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Semantics(
+              button: true,
+              selected: i == selected,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    if (i != selected) onChanged(i);
+                  },
+                  borderRadius: BorderRadius.circular(999),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Center(
+                      widthFactor: 1,
+                      child: AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 160),
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        decoration: BoxDecoration(
+                          color: i == selected
+                              ? kivilo.pillActiveBg
+                              : kivilo.pillIdleBg,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          labels[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: i == selected
+                                ? kivilo.pillActiveFg
+                                : kivilo.pillIdleFg,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.1,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// The small pink capitals above a title, e.g. "YOUR NEXT STEP".
@@ -367,8 +522,8 @@ class KiviloEyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text.toUpperCase(),
-    style: const TextStyle(
-      color: KiviloColors.pinkDark,
+    style: TextStyle(
+      color: context.kivilo.accent,
       fontSize: 11,
       fontWeight: FontWeight.w700,
       letterSpacing: 1.1,
@@ -386,18 +541,32 @@ class KiviloNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final (fill, border) = switch (tone) {
-      KiviloTone.info => (KiviloColors.pinkSoft, KiviloColors.pinkBorder),
-      KiviloTone.warning => (KiviloColors.amberSoft, KiviloColors.amberBorder),
-      KiviloTone.error => (KiviloColors.redSoft, KiviloColors.redBorder),
-      KiviloTone.success => (KiviloColors.greenSoft, KiviloColors.greenBorder),
+      KiviloTone.info => (
+        kivilo.roseBlush,
+        dark ? Colors.transparent : KiviloColors.pinkBorder,
+      ),
+      KiviloTone.warning => (
+        kivilo.amberSoft,
+        dark ? Colors.transparent : KiviloColors.amberBorder,
+      ),
+      KiviloTone.error => (
+        kivilo.redSoft,
+        dark ? Colors.transparent : KiviloColors.redBorder,
+      ),
+      KiviloTone.success => (
+        kivilo.greenSoft,
+        dark ? Colors.transparent : KiviloColors.greenBorder,
+      ),
     };
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: border),
+        border: dark ? null : Border.all(color: border),
       ),
       child: child,
     );
@@ -428,7 +597,7 @@ class KiviloMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final children = <Widget>[
-      Center(child: Icon(icon, size: 36, color: KiviloColors.subtle)),
+      Center(child: Icon(icon, size: 36, color: context.kivilo.inkSubtle)),
       const SizedBox(height: 14),
       Text(
         title,
@@ -555,6 +724,7 @@ class KiviloSelectField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final selected = options.firstWhere(
       (option) => option.value == value,
       orElse: () => options.first,
@@ -568,12 +738,11 @@ class KiviloSelectField<T> extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: enabled ? () => _showOptions(context) : null,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           child: Ink(
             decoration: BoxDecoration(
-              color: enabled ? Colors.white : KiviloColors.disabled,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: KiviloColors.field),
+              color: enabled ? kivilo.surface : kivilo.hairline,
+              borderRadius: BorderRadius.circular(14),
             ),
             padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
             child: Row(
@@ -590,9 +759,7 @@ class KiviloSelectField<T> extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
-                              color: enabled
-                                  ? KiviloColors.ink
-                                  : KiviloColors.muted,
+                              color: enabled ? kivilo.ink : kivilo.inkSecondary,
                             ),
                       ),
                     ],
@@ -603,14 +770,12 @@ class KiviloSelectField<T> extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: enabled
-                        ? KiviloColors.pinkSoft
-                        : KiviloColors.border,
+                    color: enabled ? kivilo.roseBlush : kivilo.surface,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: enabled ? KiviloColors.pinkDark : KiviloColors.muted,
+                    color: enabled ? kivilo.accent : kivilo.inkSubtle,
                   ),
                 ),
               ],
@@ -621,20 +786,33 @@ class KiviloSelectField<T> extends StatelessWidget {
     );
   }
 
-  Future<void> _showOptions(BuildContext context) async {
-    final result = await showModalBottomSheet<_KiviloSelection<T>>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => _KiviloSelectSheet<T>(
-        title: sheetTitle ?? t.chooseLabel(label),
-        value: value,
-        options: options,
-      ),
-    );
-    if (result != null && context.mounted) onChanged(result.value);
-  }
+  Future<void> _showOptions(BuildContext context) => showKiviloSelectSheet<T>(
+    context: context,
+    title: sheetTitle ?? t.chooseLabel(label),
+    value: value,
+    options: options,
+    onSelected: onChanged,
+  );
+}
+
+/// Opens Kivilo's standard bottom-sheet selector. Used by both full-width form
+/// fields and compact header pills so choices behave identically everywhere.
+Future<void> showKiviloSelectSheet<T>({
+  required BuildContext context,
+  required String title,
+  required T value,
+  required List<KiviloSelectOption<T>> options,
+  required ValueChanged<T> onSelected,
+}) async {
+  final result = await showModalBottomSheet<_KiviloSelection<T>>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) =>
+        _KiviloSelectSheet<T>(title: title, value: value, options: options),
+  );
+  if (result != null && context.mounted) onSelected(result.value);
 }
 
 class _KiviloSelection<T> {
@@ -654,141 +832,147 @@ class _KiviloSelectSheet<T> extends StatelessWidget {
   final List<KiviloSelectOption<T>> options;
 
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: BoxConstraints(
-      maxHeight: MediaQuery.sizeOf(context).height * 0.78,
-    ),
-    decoration: const BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 10),
-        Container(
-          width: 38,
-          height: 4,
-          decoration: BoxDecoration(
-            color: KiviloColors.border,
-            borderRadius: BorderRadius.circular(99),
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+      ),
+      decoration: BoxDecoration(
+        color: kivilo.canvas,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 38,
+            height: 4,
+            decoration: BoxDecoration(
+              color: kivilo.hairline,
+              borderRadius: BorderRadius.circular(99),
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 12, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              IconButton(
-                tooltip: t.close,
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ],
-          ),
-        ),
-        Flexible(
-          child: ListView.separated(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-            itemCount: options.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final option = options[index];
-              final isSelected = option.value == value;
-              final heading =
-                  option.group != null &&
-                      (index == 0 || options[index - 1].group != option.group)
-                  ? option.group
-                  : null;
-              final tile = Material(
-                color: isSelected ? KiviloColors.pinkSoft : Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(
-                    color: isSelected ? KiviloColors.pink : KiviloColors.border,
-                    width: isSelected ? 1.5 : 1,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 12, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  minTileHeight: 60,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 3,
+                IconButton(
+                  tooltip: t.close,
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+          ),
+          Flexible(
+            child: ListView.separated(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              itemCount: options.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final option = options[index];
+                final isSelected = option.value == value;
+                final heading =
+                    option.group != null &&
+                        (index == 0 || options[index - 1].group != option.group)
+                    ? option.group
+                    : null;
+                final tile = Material(
+                  color: isSelected
+                      ? kivilo.roseBlush
+                      : dark
+                      ? kivilo.surface
+                      : kivilo.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: !dark && isSelected
+                        ? BorderSide(color: kivilo.accent, width: 1.5)
+                        : BorderSide.none,
                   ),
-                  leading: option.icon == null
-                      ? null
-                      : Icon(
-                          option.icon,
-                          color: isSelected
-                              ? KiviloColors.pinkDark
-                              : KiviloColors.muted,
-                        ),
-                  title: Text(
-                    option.label,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  subtitle: option.description == null
-                      ? null
-                      : Text(option.description!),
-                  trailing: option.action
-                      ? const Icon(
-                          Icons.chevron_right,
-                          color: KiviloColors.subtle,
-                        )
-                      : AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    minTileHeight: 60,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 3,
+                    ),
+                    leading: option.icon == null
+                        ? null
+                        : Icon(
+                            option.icon,
                             color: isSelected
-                                ? KiviloColors.pink
-                                : Colors.transparent,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isSelected
-                                  ? KiviloColors.pink
-                                  : KiviloColors.subtle,
-                            ),
+                                ? kivilo.accent
+                                : kivilo.inkSecondary,
                           ),
-                          child: isSelected
-                              ? const Icon(
-                                  Icons.check_rounded,
-                                  size: 16,
-                                  color: Colors.white,
-                                )
-                              : null,
-                        ),
-                  onTap: () =>
-                      Navigator.pop(context, _KiviloSelection<T>(option.value)),
-                ),
-              );
-              if (heading == null) return tile;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(4, index == 0 ? 0 : 12, 4, 8),
-                    child: Semantics(
-                      header: true,
-                      child: KiviloEyebrow(heading),
+                    title: Text(
+                      option.label,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    subtitle: option.description == null
+                        ? null
+                        : Text(option.description!),
+                    trailing: option.action
+                        ? Icon(Icons.chevron_right, color: kivilo.inkSubtle)
+                        : AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? kivilo.ctaBg
+                                  : Colors.transparent,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: isSelected
+                                    ? kivilo.ctaBg
+                                    : kivilo.inkSubtle,
+                              ),
+                            ),
+                            child: isSelected
+                                ? Icon(
+                                    Icons.check_rounded,
+                                    size: 16,
+                                    color: kivilo.ctaFg,
+                                  )
+                                : null,
+                          ),
+                    onTap: () => Navigator.pop(
+                      context,
+                      _KiviloSelection<T>(option.value),
                     ),
                   ),
-                  tile,
-                ],
-              );
-            },
+                );
+                if (heading == null) return tile;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(4, index == 0 ? 0 : 12, 4, 8),
+                      child: Semantics(
+                        header: true,
+                        child: KiviloEyebrow(heading),
+                      ),
+                    ),
+                    tile,
+                  ],
+                );
+              },
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 Map<String, String> get maintenanceStatusLabels => {
@@ -806,65 +990,34 @@ class KiviloStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final (label, foreground, background) = switch (status) {
-      'COMPLETED' => (
-        t.statusCompleted,
-        KiviloColors.green,
-        KiviloColors.greenSoft,
-      ),
-      'REVIEWED' => (
-        t.roomReviewed,
-        KiviloColors.green,
-        KiviloColors.greenSoft,
-      ),
+      'COMPLETED' => (t.statusCompleted, kivilo.green, kivilo.greenSoft),
+      'REVIEWED' => (t.roomReviewed, kivilo.green, kivilo.greenSoft),
       'AWAITING_SIGNATURE' => (
         t.statusAwaitingSignatures,
-        KiviloColors.amber,
-        KiviloColors.amberSoft,
+        kivilo.amber,
+        kivilo.amberSoft,
       ),
-      'REVIEW' => (
-        t.roomNeedsReview,
-        KiviloColors.amber,
-        KiviloColors.amberSoft,
-      ),
+      'REVIEW' => (t.roomNeedsReview, kivilo.amber, kivilo.amberSoft),
       // PROCESSING and FAILED are left over from AI drafting; nothing sets them now.
       'CAPTURING' || 'PROCESSING' || 'FAILED' => (
         t.roomCapturing,
-        KiviloColors.pinkDark,
-        KiviloColors.pinkSoft,
+        kivilo.accent,
+        kivilo.roseBlush,
       ),
-      'PENDING' => (t.roomNotStarted, KiviloColors.muted, KiviloColors.canvas),
-      'REPORTED' => (
-        t.statusReported,
-        KiviloColors.amber,
-        KiviloColors.amberSoft,
-      ),
-      'ACKNOWLEDGED' => (
-        t.statusAcknowledged,
-        KiviloColors.pinkDark,
-        KiviloColors.pinkSoft,
-      ),
-      'SCHEDULED' => (
-        t.statusScheduled,
-        KiviloColors.pinkDark,
-        KiviloColors.pinkSoft,
-      ),
+      'PENDING' => (t.roomNotStarted, kivilo.inkSecondary, kivilo.surface),
+      'REPORTED' => (t.statusReported, kivilo.amber, kivilo.amberSoft),
+      'ACKNOWLEDGED' => (t.statusAcknowledged, kivilo.accent, kivilo.roseBlush),
+      'SCHEDULED' => (t.statusScheduled, kivilo.accent, kivilo.roseBlush),
       'AWAITING_CONFIRMATION' => (
         t.statusAwaitingConfirmation,
-        KiviloColors.amber,
-        KiviloColors.amberSoft,
+        kivilo.amber,
+        kivilo.amberSoft,
       ),
-      'RESOLVED' => (
-        t.statusResolved,
-        KiviloColors.green,
-        KiviloColors.greenSoft,
-      ),
-      'CLOSED_NO_ACTION' => (
-        t.statusClosed,
-        KiviloColors.muted,
-        KiviloColors.canvas,
-      ),
-      _ => (t.statusDraft, KiviloColors.muted, KiviloColors.canvas),
+      'RESOLVED' => (t.statusResolved, kivilo.green, kivilo.greenSoft),
+      'CLOSED_NO_ACTION' => (t.statusClosed, kivilo.inkSecondary, kivilo.surface),
+      _ => (t.statusDraft, kivilo.inkSecondary, kivilo.surface),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

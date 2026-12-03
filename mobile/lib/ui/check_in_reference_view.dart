@@ -57,7 +57,7 @@ class CheckInReferenceView extends StatelessWidget {
                   height: 110,
                   width: 140,
                   child: ColoredBox(
-                    color: KiviloColors.canvas,
+                    color: context.kivilo.surface,
                     child: MarkedNetworkPhoto(
                       url: photo.posterUrl ?? photo.url,
                       annotations: photo.annotations,

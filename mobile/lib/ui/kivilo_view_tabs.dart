@@ -65,10 +65,11 @@ class _KiviloViewTabsState extends State<KiviloViewTabs>
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     return Theme(
       data: Theme.of(context).copyWith(
         highlightColor: Colors.transparent,
-        splashColor: KiviloColors.ink.withValues(alpha: 0.18),
+        splashColor: kivilo.ink.withValues(alpha: 0.18),
       ),
       child: TabBar(
         splashFactory: MediaQuery.disableAnimationsOf(context)
@@ -82,8 +83,8 @@ class _KiviloViewTabsState extends State<KiviloViewTabs>
         },
         isScrollable: true,
         tabAlignment: TabAlignment.start,
-        labelColor: KiviloColors.ink,
-        unselectedLabelColor: KiviloColors.muted,
+        labelColor: kivilo.ink,
+        unselectedLabelColor: kivilo.inkSecondary,
         labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         unselectedLabelStyle: const TextStyle(
           fontSize: 14,
@@ -91,8 +92,8 @@ class _KiviloViewTabsState extends State<KiviloViewTabs>
         ),
         labelPadding: const EdgeInsets.symmetric(horizontal: 8),
         dividerHeight: _dividerHeight,
-        dividerColor: KiviloColors.border,
-        indicator: const _ViewMark(),
+        dividerColor: kivilo.hairline,
+        indicator: _ViewMark(color: kivilo.ctaBg),
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorAnimation: TabIndicatorAnimation.linear,
         tabs: [
@@ -210,12 +211,18 @@ class _TabRipple extends InteractiveInkFeature {
 }
 
 class _ViewMark extends Decoration {
-  const _ViewMark();
+  const _ViewMark({required this.color});
+  final Color color;
+
   @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _MarkPainter();
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _MarkPainter(color: color);
 }
 
 class _MarkPainter extends BoxPainter {
+  const _MarkPainter({required this.color});
+  final Color color;
+
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final size = configuration.size!;
@@ -229,7 +236,7 @@ class _MarkPainter extends BoxPainter {
     );
     canvas.drawRRect(
       const BorderRadius.vertical(top: Radius.circular(height)).toRRect(rect),
-      Paint()..color = KiviloColors.actionPink,
+      Paint()..color = color,
     );
   }
 }
