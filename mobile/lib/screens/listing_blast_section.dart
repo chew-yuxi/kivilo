@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/listing.dart';
 import '../services/api.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 
@@ -46,10 +47,15 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   bool _hydrated = false;
   String _listingType = 'RENT';
   String? _furnishing;
+  String? _availableFrom;
   bool _saving = false;
   bool _generating = false;
   bool _showAgentDetails = false;
   String? _message;
+  String? _priceError;
+  String? _bedsError;
+  String? _bathsError;
+  String? _sqftError;
 
   @override
   void dispose() {
@@ -86,22 +92,123 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     _description.text = l.description ?? '';
     _listingType = l.listingType;
     _furnishing = l.furnishing;
+    _availableFrom = l.availableFrom;
+    _priceError = null;
+    _bedsError = null;
+    _bathsError = null;
+    _sqftError = null;
   }
 
-  Future<void> _refresh() async {
+  ({int? value, String? error}) _parseOptionalInt(
+    String raw, {
+    required int min,
+    int? max,
+    String? minError,
+  }) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return (value: null, error: null);
+    var cleaned = trimmed.replaceAll(RegExp(r'[\s,]'), '');
+    cleaned = cleaned.replaceFirst(
+      RegExp(r'^(?:s\$|rm|\$)', caseSensitive: false),
+      '',
+    );
+    final parsed = int.tryParse(cleaned);
+    if (parsed == null) return (value: null, error: 'Enter a whole number');
+    if (parsed < min) {
+      return (
+        value: null,
+        error: minError ?? 'Enter $min or more',
+      );
+    }
+    if (max != null && parsed > max) {
+      return (value: null, error: 'Max $max');
+    }
+    return (value: parsed, error: null);
+  }
+
+  String? _normText(String? raw) {
+    final trimmed = (raw ?? '').trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  bool _hasUnsavedEdits(PropertyListingWorkspace data) {
+    final l = data.listing;
+    final priceParsed = _parseOptionalInt(_price.text, min: 0, max: 500000000);
+    final bedsParsed = _parseOptionalInt(_beds.text, min: 0, max: 20);
+    final bathsParsed = _parseOptionalInt(_baths.text, min: 0, max: 20);
+    final sqftParsed = _parseOptionalInt(
+      _sqft.text,
+      min: 100,
+      max: 100000,
+      minError: 'Minimum 100 sqft',
+    );
+    return _listingType != l.listingType ||
+        _title.text.trim() != l.title.trim() ||
+        priceParsed.error != null ||
+        priceParsed.value != l.askingPrice ||
+        bedsParsed.error != null ||
+        bedsParsed.value != l.bedrooms ||
+        bathsParsed.error != null ||
+        bathsParsed.value != l.bathrooms ||
+        sqftParsed.error != null ||
+        sqftParsed.value != l.areaSqft ||
+        _furnishing != l.furnishing ||
+        _availableFrom != l.availableFrom ||
+        _normText(_whatsapp.text) != _normText(l.whatsappNumber) ||
+        _normText(_description.text) != _normText(l.description) ||
+        _normText(_agentName.text) != _normText(l.agentName) ||
+        _normText(_agentCea.text) != _normText(l.agentCea) ||
+        _normText(_agencyName.text) != _normText(l.agencyName);
+  }
+
+  Future<PropertyListingWorkspace?> _refresh() async {
     final next = widget.api.load(
       () => widget.api.propertyListing(widget.propertyId),
       savedFirst: false,
       retainKey: 'listing:${widget.propertyId}',
     );
     setState(() => _loading = next);
-    await next.fresh;
+    return next.fresh;
   }
 
-  Future<void> _save(PropertyListingWorkspace current, {required bool publish}) async {
+  Future<PropertyListingWorkspace?> _save(
+    PropertyListingWorkspace current, {
+    required bool publish,
+  }) async {
+    final priceParsed = _parseOptionalInt(_price.text, min: 0, max: 500000000);
+    final bedsParsed = _parseOptionalInt(_beds.text, min: 0, max: 20);
+    final bathsParsed = _parseOptionalInt(_baths.text, min: 0, max: 20);
+    final sqftParsed = _parseOptionalInt(
+      _sqft.text,
+      min: 100,
+      max: 100000,
+      minError: 'Minimum 100 sqft',
+    );
+    if (priceParsed.error != null ||
+        bedsParsed.error != null ||
+        bathsParsed.error != null ||
+        sqftParsed.error != null) {
+      setState(() {
+        _priceError = priceParsed.error;
+        _bedsError = bedsParsed.error;
+        _bathsError = bathsParsed.error;
+        _sqftError = sqftParsed.error;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Check the highlighted fields and try again.'),
+        ),
+      );
+      return null;
+    }
+
     setState(() {
       _saving = true;
       _message = null;
+      _priceError = null;
+      _bedsError = null;
+      _bathsError = null;
+      _sqftError = null;
     });
     try {
       await widget.api.savePropertyListing(widget.propertyId, {
@@ -110,11 +217,12 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
         'title': _title.text.trim().isEmpty
             ? current.propertyAddress
             : _title.text.trim(),
-        'askingPrice': int.tryParse(_price.text.trim()),
-        'bedrooms': int.tryParse(_beds.text.trim()),
-        'bathrooms': int.tryParse(_baths.text.trim()),
-        'areaSqft': int.tryParse(_sqft.text.trim()),
+        'askingPrice': priceParsed.value,
+        'bedrooms': bedsParsed.value,
+        'bathrooms': bathsParsed.value,
+        'areaSqft': sqftParsed.value,
         'furnishing': _furnishing,
+        'availableFrom': _availableFrom,
         'description': _description.text.trim().isEmpty
             ? null
             : _description.text.trim(),
@@ -131,7 +239,8 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
             ? null
             : _agencyName.text.trim(),
       });
-      await _refresh();
+      _hydrated = false;
+      final refreshed = await _refresh();
       if (mounted) {
         setState(
           () => _message = publish
@@ -139,12 +248,14 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
               : 'Listing saved as draft.',
         );
       }
+      return refreshed;
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(plainError(error))),
         );
       }
+      return null;
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -152,17 +263,47 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
 
   Future<void> _generateCopy() async {
     if (_generating || _saving) return;
+    final priceParsed = _parseOptionalInt(_price.text, min: 0, max: 500000000);
+    final bedsParsed = _parseOptionalInt(_beds.text, min: 0, max: 20);
+    final bathsParsed = _parseOptionalInt(_baths.text, min: 0, max: 20);
+    final sqftParsed = _parseOptionalInt(
+      _sqft.text,
+      min: 100,
+      max: 100000,
+      minError: 'Minimum 100 sqft',
+    );
+    if (priceParsed.error != null ||
+        bedsParsed.error != null ||
+        bathsParsed.error != null ||
+        sqftParsed.error != null) {
+      setState(() {
+        _priceError = priceParsed.error;
+        _bedsError = bedsParsed.error;
+        _bathsError = bathsParsed.error;
+        _sqftError = sqftParsed.error;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Check the highlighted fields and try again.'),
+        ),
+      );
+      return;
+    }
     setState(() {
       _generating = true;
       _message = null;
+      _priceError = null;
+      _bedsError = null;
+      _bathsError = null;
+      _sqftError = null;
     });
     try {
       final result = await widget.api.generateListingCopy(widget.propertyId, {
         'listingType': _listingType,
-        'askingPrice': int.tryParse(_price.text.trim()),
-        'bedrooms': int.tryParse(_beds.text.trim()),
-        'bathrooms': int.tryParse(_baths.text.trim()),
-        'areaSqft': int.tryParse(_sqft.text.trim()),
+        'askingPrice': priceParsed.value,
+        'bedrooms': bedsParsed.value,
+        'bathrooms': bathsParsed.value,
+        'areaSqft': sqftParsed.value,
         'furnishing': _furnishing,
         'highlights': _description.text.trim().isEmpty
             ? null
@@ -184,6 +325,70 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     } finally {
       if (mounted) setState(() => _generating = false);
     }
+  }
+
+  Future<void> _pickAvailableFrom() async {
+    final first = DateTime(2020);
+    final last = DateTime(2035, 12, 31);
+    final now = DateTime.now();
+    final parsed = DateTime.tryParse(_availableFrom ?? '');
+    var initial = parsed ?? DateTime(now.year, now.month, now.day);
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
+    );
+    if (picked == null || !mounted) return;
+    final y = picked.year.toString().padLeft(4, '0');
+    final m = picked.month.toString().padLeft(2, '0');
+    final d = picked.day.toString().padLeft(2, '0');
+    setState(() => _availableFrom = '$y-$m-$d');
+  }
+
+  Future<void> _copyPortalText(
+    PropertyListingWorkspace data,
+    ListingChannel channel,
+  ) async {
+    final rawCopy = channel.portalCopy;
+    if (rawCopy == null) return;
+    if (_hasUnsavedEdits(data)) {
+      final choice = await showKiviloDrawer<String>(
+        context: context,
+        builder: (sheetContext) => KiviloDrawer(
+          title: const Text('Unsaved listing changes'),
+          content: const Text(
+            'You have unsaved edits. Save your listing first so the copied portal text includes your latest price, date and description.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(sheetContext, 'copy_only'),
+              child: const Text('Copy saved text'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(sheetContext, 'save_and_copy'),
+              child: const Text('Save & copy'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || choice == null) return;
+      if (choice == 'save_and_copy') {
+        final refreshed = await _save(data, publish: data.listing.published);
+        if (!mounted || refreshed == null) return;
+        final updatedCopy = refreshed.channels
+            .where((c) => c.key == channel.key)
+            .firstOrNull
+            ?.portalCopy;
+        if (updatedCopy != null) {
+          await _copy(updatedCopy, 'Copied ${channel.label} listing text');
+        }
+        return;
+      }
+    }
+    await _copy(rawCopy, 'Copied ${channel.label} listing text');
   }
 
   Future<void> _copy(String text, String toast) async {
@@ -351,6 +556,15 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       'Copy a tracked link or listing text, then post on your portal.',
                 ),
                 const SizedBox(height: 8),
+                if (!listing.published) ...[
+                  const KiviloNotice(
+                    tone: KiviloTone.warning,
+                    child: Text(
+                      'Publish this listing first so the tracked link works',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 Card(
                   child: Column(
                     children: [
@@ -386,37 +600,39 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                                     ),
                                 ],
                               ),
-                              const SizedBox(height: 6),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 6,
-                                children: [
-                                  if (data.channels[i].trackedUrl != null)
-                                    OutlinedButton.icon(
-                                      onPressed: () => _copy(
-                                        data.channels[i].trackedUrl!,
-                                        'Copied ${data.channels[i].label} tracked link',
+                              if (listing.published) ...[
+                                const SizedBox(height: 6),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: [
+                                    if (data.channels[i].trackedUrl != null)
+                                      OutlinedButton.icon(
+                                        onPressed: () => _copy(
+                                          data.channels[i].trackedUrl!,
+                                          'Copied ${data.channels[i].label} tracked link',
+                                        ),
+                                        icon: const Icon(
+                                          Icons.link_outlined,
+                                          size: 16,
+                                        ),
+                                        label: const Text('Copy link'),
                                       ),
-                                      icon: const Icon(
-                                        Icons.link_outlined,
-                                        size: 16,
+                                    if (data.channels[i].portalCopy != null)
+                                      OutlinedButton.icon(
+                                        onPressed: () => _copyPortalText(
+                                          data,
+                                          data.channels[i],
+                                        ),
+                                        icon: const Icon(
+                                          Icons.share_outlined,
+                                          size: 16,
+                                        ),
+                                        label: const Text('Copy text'),
                                       ),
-                                      label: const Text('Copy link'),
-                                    ),
-                                  if (data.channels[i].portalCopy != null)
-                                    OutlinedButton.icon(
-                                      onPressed: () => _copy(
-                                        data.channels[i].portalCopy!,
-                                        'Copied ${data.channels[i].label} listing text',
-                                      ),
-                                      icon: const Icon(
-                                        Icons.share_outlined,
-                                        size: 16,
-                                      ),
-                                      label: const Text('Copy text'),
-                                    ),
-                                ],
-                              ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -447,19 +663,34 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
               TextField(
                 controller: _price,
                 keyboardType: TextInputType.number,
+                onChanged: (_) {
+                  if (_priceError != null) setState(() => _priceError = null);
+                },
                 decoration: InputDecoration(
                   labelText: 'Asking price (${data.currency})',
                   hintText: _listingType == 'RENT' ? '6800' : '2400000',
+                  errorText: _priceError,
+                  errorMaxLines: 2,
                 ),
               ),
               const SizedBox(height: 10),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: TextField(
                       controller: _beds,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Beds'),
+                      onChanged: (_) {
+                        if (_bedsError != null) {
+                          setState(() => _bedsError = null);
+                        }
+                      },
+                      decoration: InputDecoration(
+                        labelText: 'Beds',
+                        errorText: _bedsError,
+                        errorMaxLines: 2,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -467,7 +698,16 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                     child: TextField(
                       controller: _baths,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Baths'),
+                      onChanged: (_) {
+                        if (_bathsError != null) {
+                          setState(() => _bathsError = null);
+                        }
+                      },
+                      decoration: InputDecoration(
+                        labelText: 'Baths',
+                        errorText: _bathsError,
+                        errorMaxLines: 2,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -475,7 +715,16 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                     child: TextField(
                       controller: _sqft,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Sqft'),
+                      onChanged: (_) {
+                        if (_sqftError != null) {
+                          setState(() => _sqftError = null);
+                        }
+                      },
+                      decoration: InputDecoration(
+                        labelText: 'Sqft',
+                        errorText: _sqftError,
+                        errorMaxLines: 2,
+                      ),
                     ),
                   ),
                 ],
@@ -499,6 +748,33 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       ),
                     ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: _saving ? null : _pickAvailableFrom,
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: 'Available from',
+                    suffixIcon: _availableFrom != null
+                        ? IconButton(
+                            tooltip: 'Clear date',
+                            onPressed: _saving
+                                ? null
+                                : () => setState(() => _availableFrom = null),
+                            icon: const Icon(Icons.close, size: 18),
+                          )
+                        : const Icon(Icons.calendar_today_outlined, size: 18),
+                  ),
+                  child: Text(
+                    _availableFrom == null
+                        ? 'Not specified'
+                        : calendarDate(_availableFrom!),
+                    style: _availableFrom == null
+                        ? text.bodyMedium?.copyWith(color: KiviloColors.muted)
+                        : text.bodyLarge,
+                  ),
+                ),
               ),
               const SizedBox(height: 10),
               TextField(
