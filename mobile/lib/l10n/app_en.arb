@@ -204,7 +204,7 @@
   "errorAgencyConflict": "Team access has changed. Refresh and try again.",
   "errorPropertyHistory": "This property has report history and cannot be deleted. Archive it to preserve its records.",
   "errorPropertyRestoreExpired": "The recovery period has ended. This property can no longer be restored.",
-  "errorPropertyTrashed": "This property is in trash. Restore it from Account → Properties → Trash before continuing.",
+  "errorPropertyTrashed": "This property was deleted. Restore it from Recently deleted on Home before continuing.",
   "errorFindingSaveConflict": "This finding was already saved. Reopen it to save your latest changes. Your draft is kept on this phone.",
   "errorServer": "Kivilo could not do that just now. Please try again. (Error {status})",
   "@errorServer": {
@@ -745,7 +745,7 @@
   "propertyOpenCheckOutReport": "Open check-out report",
   "propertyOpenCheckInReport": "Open check-in report",
   "propertyDangerZone": "Danger zone",
-  "propertyManageOnly": "Only the property’s lead agents or agency managers can archive or delete it. You need management access to every tenancy at this address.",
+  "propertyManageOnly": "Only the property’s lead agents or team managers can archive or delete it. You need management access to every tenancy at this address.",
   "propertyTrashedNoDate": "This property is hidden from active work. Restore it before its recovery period ends.",
   "propertyTrashedUntil": "This property is hidden from active work. Restore before {date}. After that, eligible records and media are permanently removed.",
   "@propertyTrashedUntil": {
@@ -772,7 +772,7 @@
       }
     }
   },
-  "propertyTrashBody": "This affects {tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}}, {inspections, plural, =1{1 inspection} other{{inspections} inspections}} and {photos, plural, =1{1 photo} other{{photos} photos}}. You have 30 days to restore them from Properties → Trash.",
+  "propertyTrashBody": "This affects {tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}}, {inspections, plural, =1{1 inspection} other{{inspections} inspections}} and {photos, plural, =1{1 photo} other{{photos} photos}}. You have 30 days to restore them from Recently deleted on Home.",
   "@propertyTrashBody": {
     "placeholders": {
       "tenancies": {
@@ -935,7 +935,7 @@
   "teamInvitationNotAccepted": "This invitation has not been accepted. It gives no access to team work.",
   "teamResendInvitation": "Resend invitation",
   "teamRevokeInvitation": "Revoke invitation",
-  "teamRemoveConfirm": "Remove {name} from {team}? Their agency access will stop. Saved work and authorship stay intact; personal properties are unaffected.",
+  "teamRemoveConfirm": "Remove {name} from {team}? Their team access will stop. Saved work and authorship stay intact; personal properties are unaffected.",
   "@teamRemoveConfirm": {
     "placeholders": {
       "name": {
@@ -3396,6 +3396,219 @@
     "placeholders": {
       "title": {
         "type": "Object"
+      }
+    }
+  },
+  "enterShortTitleAndDescription": "Enter both a title and a short description.",
+  "emergencyServices": "Emergency services",
+  "partnersEmptyNotice": "No partner contacts are listed for this area yet.",
+  "uploadAgreementFile": "Upload agreement (PDF or image)",
+  "uploadDocumentFile": "Upload file (PDF or image)",
+  "floorPlanPdfPinsUnavailable": "Pins can only be placed on image floor plans. Upload an image plan to add or edit pins.",
+  "floorPlanImageFailed": "Could not load floor plan image.",
+  "lidarScanFailed": "Room scan could not finish on this device.",
+  "deletePhotoConfirmTitle": "Delete photo?",
+  "deletePhotoConfirmBody": "This removes the photo from this draft update and cannot be undone.",
+  "deleteChangeConfirmTitle": "Remove entry?",
+  "deleteChangeConfirmBody": "This removes the entry and its photos from this draft update and cannot be undone.",
+  "couldNotLoadUpdates": "Could not load updates.",
+  "signInRateLimited": "Too many sign-in attempts. Please wait a minute and try again.",
+  "signInCodeInvalid": "That code is invalid or has expired. Request a new code and try again.",
+  "signInInvalidCredentials": "Those sign-in details could not be verified. Check them and try again.",
+  "signInInvalidEmail": "Enter a valid email address.",
+  "couldNotOpenLink": "Could not open the link on this device.",
+  "signInCodeResent": "A new code has been sent to your email.",
+  "leaveBlankOrZeroIfNone": "Leave blank or 0 if none",
+  "couldNotOpenPageTryAgain": "Could not open this page. Try again.",
+  "billingPlanPro": "Pro",
+  "billingPlanFree": "Free",
+  "billingChooseSeats": "Choose team size",
+  "billingProExtraBenefits": "60/mo virtual staging credits · unlimited client checks",
+  "partyWaitingForSignatures": "Waiting for signatures",
+  "partyDocumentsDetail": "Tenancy agreement and other files",
+  "partyRepairsAndHome": "Repairs and the home",
+  "partyRepairsOwnerDetail": "Repairs, who pays, appliances and the agreed condition",
+  "partyRepairsTenantDetail": "Report a problem and follow each repair",
+  "errorDepositRequired": "Enter the deposit amount before finishing.",
+  "errorDepositChanged": "This deposit agreement has already changed. Pull to refresh and check the latest status.",
+  "errorSigningChanged": "This signing request has changed. Pull to refresh and check the latest status.",
+  "errorStatementChanged": "This report has already changed. Pull to refresh and check the latest status.",
+  "errorRateLimited": "Too many requests right now. Please wait a moment and try again.",
+  "errorFindingPhotosPending": "Wait for all finding photos to finish uploading before continuing.",
+  "errorDocumentMissing": "This document could not be found.",
+  "errorDocumentConflict": "This document changed while you were editing it. Refresh and try again.",
+  "errorInvalidDocument": "Choose a valid PDF or image file under the size limit.",
+  "errorInvalidFloorPlan": "Choose a valid PNG, JPEG, or PDF floor plan under the size limit.",
+  "errorFloorPlanConflict": "This floor plan changed while you were editing it. Refresh and try again.",
+  "errorStagingFailed": "Could not generate the staged photo. Please try again.",
+  "errorCheckLimit": "The Free plan includes 3 client checks per agent, and all 3 are used.",
+  "errorBillingConflict": "This subscription changed elsewhere. Refresh billing status and try again.",
+  "errorPurchaseNotFound": "No active subscription purchase was found to restore.",
+  "errorRestoreRoomFirst": "Its room was deleted too. Restore the room first, then this.",
+  "teamRevokeConfirm": "Revoke the invitation for {name} to join {team}?",
+  "@teamRevokeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "signInResendWait": "Resend available in {seconds}s",
+  "@signInResendWait": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "billingOpenStoreFailed": "Could not open {store} on this device.",
+  "@billingOpenStoreFailed": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "billingActivePropertiesUsage": "{used} of {limit} active properties used",
+  "@billingActivePropertiesUsage": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "billingManagedBy": "{name} manages this subscription.",
+  "@billingManagedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingManageInStore": "Manage in {store}",
+  "@billingManageInStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "billingProForTeam": "Pro for {team}",
+  "@billingProForTeam": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "billingTeamSeatSummary": "{seats} {seatWord} on this team",
+  "@billingTeamSeatSummary": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      },
+      "seatWord": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNoStorePlans": "No plans are currently available in {store}.",
+  "@billingNoStorePlans": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSeatOptionDescription": "{properties} active properties · {price}/month",
+  "@billingSeatOptionDescription": {
+    "placeholders": {
+      "properties": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPricePerMonth": "{price}/month",
+  "@billingPricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billingActiveProperties": "{count} active properties",
+  "@billingActiveProperties": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billingRenewsAutomatically": "Renews automatically until canceled in {store}.",
+  "@billingRenewsAutomatically": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "billingChangePlanInStore": "Change plan in {store}",
+  "@billingChangePlanInStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSubscribeWithStore": "Subscribe with {store}",
+  "@billingSubscribeWithStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRestoreDetail": "Check {store} for an active subscription and sync it here.",
+  "@billingRestoreDetail": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "partyTenantLine": "Tenant: {name}",
+  "@partyTenantLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyLandlordLine": "Landlord: {name}",
+  "@partyLandlordLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyLeaseRange": "Lease {start} to {end}",
+  "@partyLeaseRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
       }
     }
   }

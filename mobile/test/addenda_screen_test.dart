@@ -279,6 +279,8 @@ void main() {
       expect(photos.taken, ['draft-1:entry-1:camera']);
       expect(find.byTooltip('Delete photo'), findsOneWidget);
       await _tap(tester, find.byTooltip('Delete photo'));
+      expect(find.text('Delete photo?'), findsOneWidget);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Delete'));
       expect(api.calls, contains('delete-photo:photo-1'));
       expect(find.byTooltip('Delete photo'), findsNothing);
 

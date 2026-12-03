@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
+import 'api_failure.dart';
+
 class LidarPinHint {
   const LidarPinHint({
     required this.label,
@@ -96,6 +99,8 @@ class LidarScanner {
       return LidarScanResult.fromJson(Map<String, dynamic>.from(raw));
     } on MissingPluginException {
       return null;
+    } on PlatformException {
+      throw ApiFailure(t.lidarScanFailed, null);
     }
   }
 }

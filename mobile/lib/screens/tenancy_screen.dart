@@ -41,6 +41,7 @@ class TenancyScreen extends StatefulWidget {
 class _TenancyScreenState extends State<TenancyScreen> {
   late final _api = widget.api ?? Api();
   bool _openingRepairTerms = false;
+  bool _busy = false;
   late Loading<_TenancyData> _loading = _api.load(
     _load,
     retainKey: 'tenancy:${widget.tenancy.id}',
@@ -126,164 +127,121 @@ class _TenancyScreenState extends State<TenancyScreen> {
   }
 
   Future<void> _editAsset([PropertyAssetSummary? asset]) async {
+    if (_busy) return;
     final name = TextEditingController(text: asset?.name ?? '');
     final room = TextEditingController(text: asset?.roomLabel ?? '');
     final identifier = TextEditingController(text: asset?.identifier ?? '');
     var category = asset?.category ?? 'APPLIANCE';
-    final action = await showKiviloDrawer<String>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => KiviloDrawer(
-          title: Text(asset == null ? t.assetAddTitle : t.editPropertyAsset),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: name,
-                decoration: InputDecoration(labelText: t.assetName),
-              ),
-              const SizedBox(height: 16),
-              KiviloSelectField<String>(
-                label: t.assetCategory,
-                value: category,
-                options: [
-                  KiviloSelectOption(
-                    value: 'APPLIANCE',
-                    label: t.assetAppliance,
-                  ),
-                  KiviloSelectOption(value: 'FIXTURE', label: t.assetFixture),
-                  KiviloSelectOption(
-                    value: 'FURNITURE',
-                    label: t.assetFurniture,
-                  ),
-                  KiviloSelectOption(value: 'SURFACE', label: t.assetSurface),
-                  KiviloSelectOption(value: 'SYSTEM', label: t.assetSystem),
-                  KiviloSelectOption(value: 'OTHER', label: t.basisOther),
-                ],
-                onChanged: (value) => setDialogState(() => category = value),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: room,
-                decoration: InputDecoration(labelText: t.assetRoomOptional),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: identifier,
-                decoration: InputDecoration(
-                  labelText: t.assetIdentifierOptional,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            if (asset != null)
-              TextButton(
-                onPressed: () => Navigator.pop(context, 'retire'),
-                child: Text(t.retireAsset),
-              ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(t.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, 'save'),
-              child: Text(asset == null ? t.add : t.save),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (action == 'save' && name.text.trim().isNotEmpty) {
-      final details = <String, dynamic>{
-        'name': name.text.trim(),
-        'category': category,
-        'roomLabel': room.text.trim().isEmpty ? null : room.text.trim(),
-        'identifier': identifier.text.trim().isEmpty
-            ? null
-            : identifier.text.trim(),
-      };
-      if (asset == null) {
-        await _api.createPropertyAsset(widget.tenancy.propertyId, {
-          ...details,
-          'inspectionItemId': null,
-        });
-      } else {
-        await _api.updatePropertyAsset(widget.tenancy.propertyId, asset.id, {
-          'action': 'update',
-          ...details,
-        });
-      }
-      if (mounted) await _refresh();
-    } else if (action == 'retire' && asset != null && mounted) {
-      final confirmed = await showDialog<bool>(
+    try {
+      final action = await showKiviloDrawer<String>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(t.retireThisAsset),
-          content: Text(
-            '${asset.name} will no longer appear when reporting a new repair. '
-            'Its repair and report history will be kept.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(t.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(t.retireAsset),
-            ),
-          ],
-        ),
-      );
-      if (confirmed == true) {
-        await _api.retirePropertyAsset(widget.tenancy.propertyId, asset.id);
-        if (mounted) await _refresh();
-      }
-    }
-    // The bottom sheet's reverse transition can still be reading its fields after
-    // Navigator.pop completes. Dispose once that route is fully off screen.
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    name.dispose();
-    room.dispose();
-    identifier.dispose();
-  }
-
-  Future<void> _editCap(String? current, String currency) async {
-    final cap = TextEditingController(text: current ?? '');
-    final saved = await showKiviloDrawer<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDrawerState) {
-          final amount = cap.text.trim();
-          final valid =
-              amount.isEmpty || RegExp(r'^\d+(?:\.\d{1,2})?$').hasMatch(amount);
-          return KiviloDrawer(
-            title: Text(t.minorRepairCap),
+        builder: (context) => StatefulBuilder(
+          builder: (context, setDialogState) => KiviloDrawer(
+            title: Text(asset == null ? t.assetAddTitle : t.editPropertyAsset),
             content: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  t.minorRepairCapBody,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                TextField(
+                  controller: name,
+                  onChanged: (_) => setDialogState(() {}),
+                  decoration: InputDecoration(labelText: t.assetName),
+                ),
+                const SizedBox(height: 16),
+                KiviloSelectField<String>(
+                  label: t.assetCategory,
+                  value: category,
+                  options: [
+                    KiviloSelectOption(
+                      value: 'APPLIANCE',
+                      label: t.assetAppliance,
+                    ),
+                    KiviloSelectOption(
+                      value: 'FIXTURE',
+                      label: t.assetFixture,
+                    ),
+                    KiviloSelectOption(
+                      value: 'FURNITURE',
+                      label: t.assetFurniture,
+                    ),
+                    KiviloSelectOption(
+                      value: 'SURFACE',
+                      label: t.assetSurface,
+                    ),
+                    KiviloSelectOption(
+                      value: 'SYSTEM',
+                      label: t.assetSystem,
+                    ),
+                    KiviloSelectOption(value: 'OTHER', label: t.basisOther),
+                  ],
+                  onChanged: (value) => setDialogState(() => category = value),
                 ),
                 const SizedBox(height: 16),
                 TextField(
-                  controller: cap,
-                  autofocus: true,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
+                  controller: room,
+                  decoration: InputDecoration(labelText: t.assetRoomOptional),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: identifier,
                   decoration: InputDecoration(
-                    labelText: t.minorRepairCapLabel,
-                    prefixText: '${currencySymbol(currency)} ',
-                    helperText: t.minorRepairCapHelper,
-                    errorText: valid ? null : t.minorRepairCapInvalid,
+                    labelText: t.assetIdentifierOptional,
                   ),
-                  onChanged: (_) => setDrawerState(() {}),
                 ),
               ],
+            ),
+            actions: [
+              if (asset != null)
+                OutlinedButton(
+                  style: kiviloDangerOutlined,
+                  onPressed: () => Navigator.pop(context, 'retire'),
+                  child: Text(t.retireAsset),
+                ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(t.cancel),
+              ),
+              FilledButton(
+                onPressed: name.text.trim().isEmpty
+                    ? null
+                    : () => Navigator.pop(context, 'save'),
+                child: Text(asset == null ? t.add : t.save),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted) return;
+      if (action == 'save' && name.text.trim().isNotEmpty) {
+        final details = <String, dynamic>{
+          'name': name.text.trim(),
+          'category': category,
+          'roomLabel': room.text.trim().isEmpty ? null : room.text.trim(),
+          'identifier': identifier.text.trim().isEmpty
+              ? null
+              : identifier.text.trim(),
+        };
+        setState(() => _busy = true);
+        if (asset == null) {
+          await _api.createPropertyAsset(widget.tenancy.propertyId, {
+            ...details,
+            'inspectionItemId': null,
+          });
+        } else {
+          await _api.updatePropertyAsset(widget.tenancy.propertyId, asset.id, {
+            'action': 'update',
+            ...details,
+          });
+        }
+        if (mounted) await _refresh();
+      } else if (action == 'retire' && asset != null) {
+        final confirmed = await showKiviloDrawer<bool>(
+          context: context,
+          builder: (context) => KiviloDrawer(
+            title: Text(t.retireThisAsset),
+            content: Text(
+              '${asset.name} will no longer appear when reporting a new repair. '
+              'Its repair and report history will be kept.',
             ),
             actions: [
               TextButton(
@@ -291,28 +249,125 @@ class _TenancyScreenState extends State<TenancyScreen> {
                 child: Text(t.cancel),
               ),
               FilledButton(
-                onPressed: valid ? () => Navigator.pop(context, true) : null,
-                child: Text(t.save),
+                style: kiviloDangerFilled,
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(t.retireAsset),
               ),
             ],
-          );
-        },
-      ),
-    );
-    final amount = cap.text.trim();
-    cap.dispose();
-    if (saved != true) return;
-    await _api.updateTenancyTerms(widget.tenancy.id, {
-      'minorRepairCap': amount.isEmpty ? null : amount,
-    });
-    if (mounted) await _refresh();
+          ),
+        );
+        if (confirmed == true && mounted) {
+          setState(() => _busy = true);
+          await _api.retirePropertyAsset(widget.tenancy.propertyId, asset.id);
+          if (mounted) await _refresh();
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      // The bottom sheet's reverse transition can still be reading its fields after
+      // Navigator.pop completes. Dispose once that route is fully off screen.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      name.dispose();
+      room.dispose();
+      identifier.dispose();
+    }
+  }
+
+  Future<void> _editCap(String? current, String currency) async {
+    if (_busy) return;
+    final cap = TextEditingController(text: current ?? '');
+    try {
+      final saved = await showKiviloDrawer<bool>(
+        context: context,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setDrawerState) {
+            final amount = cap.text.trim();
+            final valid =
+                amount.isEmpty ||
+                RegExp(r'^\d+(?:\.\d{1,2})?$').hasMatch(amount);
+            return KiviloDrawer(
+              title: Text(t.minorRepairCap),
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    t.minorRepairCapBody,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: cap,
+                    autofocus: true,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: t.minorRepairCapLabel,
+                      prefixText: '${currencySymbol(currency)} ',
+                      helperText: t.minorRepairCapHelper,
+                      errorText: valid ? null : t.minorRepairCapInvalid,
+                    ),
+                    onChanged: (_) => setDrawerState(() {}),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(t.cancel),
+                ),
+                FilledButton(
+                  onPressed: valid ? () => Navigator.pop(context, true) : null,
+                  child: Text(t.save),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+      if (saved != true || !mounted) return;
+      final amount = cap.text.trim();
+      setState(() => _busy = true);
+      await _api.updateTenancyTerms(widget.tenancy.id, {
+        'minorRepairCap': amount.isEmpty ? null : amount,
+      });
+      if (mounted) await _refresh();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      cap.dispose();
+    }
   }
 
   Future<void> _setAgentAuthority(bool value) async {
-    await _api.updateTenancyTerms(widget.tenancy.id, {
-      'agentMayAgreeCosts': value,
-    });
-    if (mounted) await _refresh();
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await _api.updateTenancyTerms(widget.tenancy.id, {
+        'agentMayAgreeCosts': value,
+      });
+      if (mounted) await _refresh();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _editDefectWindow(int current, String country) async {
@@ -578,7 +633,7 @@ class _TenancyScreenState extends State<TenancyScreen> {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const ServiceDirectoryScreen(),
+                  builder: (_) => ServiceDirectoryScreen(country: terms.country),
                 ),
               ),
             ),
@@ -670,7 +725,7 @@ class _TenancyScreenState extends State<TenancyScreen> {
               action: widget.tenancy.role == 'TENANT'
                   ? null
                   : TextButton.icon(
-                      onPressed: _editAsset,
+                      onPressed: _busy ? null : _editAsset,
                       icon: const Icon(Icons.add, size: 18),
                       label: Text(t.assetAdd),
                     ),
@@ -703,7 +758,7 @@ class _TenancyScreenState extends State<TenancyScreen> {
                           const Icon(Icons.chevron_right),
                         ],
                       ),
-                onTap: widget.tenancy.role == 'TENANT'
+                onTap: widget.tenancy.role == 'TENANT' || _busy
                     ? null
                     : () => _editAsset(assets[index]),
               ),
@@ -776,8 +831,9 @@ class _TenancyScreenState extends State<TenancyScreen> {
             ),
             trailing: terms.canEditMinorRepairCap
                 ? TextButton(
-                    onPressed: () =>
-                        _editCap(terms.minorRepairCap, terms.currency),
+                    onPressed: _busy
+                        ? null
+                        : () => _editCap(terms.minorRepairCap, terms.currency),
                     child: Text(terms.minorRepairCap == null ? t.set : t.edit),
                   )
                 : null,
@@ -793,7 +849,9 @@ class _TenancyScreenState extends State<TenancyScreen> {
                   : t.agentMayAgreeCostsLandlordOnly,
             ),
             value: terms.agentMayAgreeCosts,
-            onChanged: terms.canEditAgentAuthority ? _setAgentAuthority : null,
+            onChanged: terms.canEditAgentAuthority && !_busy
+                ? _setAgentAuthority
+                : null,
           ),
         ],
       ],

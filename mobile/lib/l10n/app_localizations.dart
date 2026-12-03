@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorPropertyTrashed.
   ///
   /// In en, this message translates to:
-  /// **'This property is in trash. Restore it from Account → Properties → Trash before continuing.'**
+  /// **'This property was deleted. Restore it from Recently deleted on Home before continuing.'**
   String get errorPropertyTrashed;
 
   /// No description provided for @errorFindingSaveConflict.
@@ -2285,7 +2285,7 @@ abstract class AppLocalizations {
   /// No description provided for @propertyManageOnly.
   ///
   /// In en, this message translates to:
-  /// **'Only the property’s lead agents or agency managers can archive or delete it. You need management access to every tenancy at this address.'**
+  /// **'Only the property’s lead agents or team managers can archive or delete it. You need management access to every tenancy at this address.'**
   String get propertyManageOnly;
 
   /// No description provided for @propertyTrashedNoDate.
@@ -2357,7 +2357,7 @@ abstract class AppLocalizations {
   /// No description provided for @propertyTrashBody.
   ///
   /// In en, this message translates to:
-  /// **'This affects {tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}}, {inspections, plural, =1{1 inspection} other{{inspections} inspections}} and {photos, plural, =1{1 photo} other{{photos} photos}}. You have 30 days to restore them from Properties → Trash.'**
+  /// **'This affects {tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}}, {inspections, plural, =1{1 inspection} other{{inspections} inspections}} and {photos, plural, =1{1 photo} other{{photos} photos}}. You have 30 days to restore them from Recently deleted on Home.'**
   String propertyTrashBody(int tenancies, int inspections, int photos);
 
   /// No description provided for @propertyArchiveConfirmBody.
@@ -2741,7 +2741,7 @@ abstract class AppLocalizations {
   /// No description provided for @teamRemoveConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Remove {name} from {team}? Their agency access will stop. Saved work and authorship stay intact; personal properties are unaffected.'**
+  /// **'Remove {name} from {team}? Their team access will stop. Saved work and authorship stay intact; personal properties are unaffected.'**
   String teamRemoveConfirm(String name, String team);
 
   /// No description provided for @teamReassignFirst.
@@ -10422,6 +10422,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove \"{title}\" and its repair history from this tenancy? This cannot be undone.'**
   String deleteMaintenanceReportBody(Object title);
+
+  /// No description provided for @enterShortTitleAndDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both a title and a short description.'**
+  String get enterShortTitleAndDescription;
+
+  /// No description provided for @emergencyServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency services'**
+  String get emergencyServices;
+
+  /// No description provided for @partnersEmptyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'No partner contacts are listed for this area yet.'**
+  String get partnersEmptyNotice;
+
+  /// No description provided for @uploadAgreementFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload agreement (PDF or image)'**
+  String get uploadAgreementFile;
+
+  /// No description provided for @uploadDocumentFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file (PDF or image)'**
+  String get uploadDocumentFile;
+
+  /// No description provided for @floorPlanPdfPinsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Pins can only be placed on image floor plans. Upload an image plan to add or edit pins.'**
+  String get floorPlanPdfPinsUnavailable;
+
+  /// No description provided for @floorPlanImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load floor plan image.'**
+  String get floorPlanImageFailed;
+
+  /// No description provided for @lidarScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Room scan could not finish on this device.'**
+  String get lidarScanFailed;
+
+  /// No description provided for @deletePhotoConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete photo?'**
+  String get deletePhotoConfirmTitle;
+
+  /// No description provided for @deletePhotoConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the photo from this draft update and cannot be undone.'**
+  String get deletePhotoConfirmBody;
+
+  /// No description provided for @deleteChangeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove entry?'**
+  String get deleteChangeConfirmTitle;
+
+  /// No description provided for @deleteChangeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the entry and its photos from this draft update and cannot be undone.'**
+  String get deleteChangeConfirmBody;
+
+  /// No description provided for @couldNotLoadUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load updates.'**
+  String get couldNotLoadUpdates;
+
+  /// No description provided for @signInRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many sign-in attempts. Please wait a minute and try again.'**
+  String get signInRateLimited;
+
+  /// No description provided for @signInCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is invalid or has expired. Request a new code and try again.'**
+  String get signInCodeInvalid;
+
+  /// No description provided for @signInInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Those sign-in details could not be verified. Check them and try again.'**
+  String get signInInvalidCredentials;
+
+  /// No description provided for @signInInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get signInInvalidEmail;
+
+  /// No description provided for @couldNotOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link on this device.'**
+  String get couldNotOpenLink;
+
+  /// No description provided for @signInCodeResent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code has been sent to your email.'**
+  String get signInCodeResent;
+
+  /// No description provided for @leaveBlankOrZeroIfNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank or 0 if none'**
+  String get leaveBlankOrZeroIfNone;
+
+  /// No description provided for @couldNotOpenPageTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this page. Try again.'**
+  String get couldNotOpenPageTryAgain;
+
+  /// No description provided for @billingPlanPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get billingPlanPro;
+
+  /// No description provided for @billingPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get billingPlanFree;
+
+  /// No description provided for @billingChooseSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose team size'**
+  String get billingChooseSeats;
+
+  /// No description provided for @billingProExtraBenefits.
+  ///
+  /// In en, this message translates to:
+  /// **'60/mo virtual staging credits · unlimited client checks'**
+  String get billingProExtraBenefits;
+
+  /// No description provided for @partyWaitingForSignatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for signatures'**
+  String get partyWaitingForSignatures;
+
+  /// No description provided for @partyDocumentsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenancy agreement and other files'**
+  String get partyDocumentsDetail;
+
+  /// No description provided for @partyRepairsAndHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs and the home'**
+  String get partyRepairsAndHome;
+
+  /// No description provided for @partyRepairsOwnerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs, who pays, appliances and the agreed condition'**
+  String get partyRepairsOwnerDetail;
+
+  /// No description provided for @partyRepairsTenantDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem and follow each repair'**
+  String get partyRepairsTenantDetail;
+
+  /// No description provided for @errorDepositRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the deposit amount before finishing.'**
+  String get errorDepositRequired;
+
+  /// No description provided for @errorDepositChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This deposit agreement has already changed. Pull to refresh and check the latest status.'**
+  String get errorDepositChanged;
+
+  /// No description provided for @errorSigningChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This signing request has changed. Pull to refresh and check the latest status.'**
+  String get errorSigningChanged;
+
+  /// No description provided for @errorStatementChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This report has already changed. Pull to refresh and check the latest status.'**
+  String get errorStatementChanged;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests right now. Please wait a moment and try again.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorFindingPhotosPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for all finding photos to finish uploading before continuing.'**
+  String get errorFindingPhotosPending;
+
+  /// No description provided for @errorDocumentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This document could not be found.'**
+  String get errorDocumentMissing;
+
+  /// No description provided for @errorDocumentConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This document changed while you were editing it. Refresh and try again.'**
+  String get errorDocumentConflict;
+
+  /// No description provided for @errorInvalidDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid PDF or image file under the size limit.'**
+  String get errorInvalidDocument;
+
+  /// No description provided for @errorInvalidFloorPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid PNG, JPEG, or PDF floor plan under the size limit.'**
+  String get errorInvalidFloorPlan;
+
+  /// No description provided for @errorFloorPlanConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This floor plan changed while you were editing it. Refresh and try again.'**
+  String get errorFloorPlanConflict;
+
+  /// No description provided for @errorStagingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate the staged photo. Please try again.'**
+  String get errorStagingFailed;
+
+  /// No description provided for @errorCheckLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The Free plan includes 3 client checks per agent, and all 3 are used.'**
+  String get errorCheckLimit;
+
+  /// No description provided for @errorBillingConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription changed elsewhere. Refresh billing status and try again.'**
+  String get errorBillingConflict;
+
+  /// No description provided for @errorPurchaseNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No active subscription purchase was found to restore.'**
+  String get errorPurchaseNotFound;
+
+  /// No description provided for @errorRestoreRoomFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Its room was deleted too. Restore the room first, then this.'**
+  String get errorRestoreRoomFirst;
+
+  /// No description provided for @teamRevokeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke the invitation for {name} to join {team}?'**
+  String teamRevokeConfirm(String name, String team);
+
+  /// No description provided for @signInResendWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend available in {seconds}s'**
+  String signInResendWait(int seconds);
+
+  /// No description provided for @billingOpenStoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open {store} on this device.'**
+  String billingOpenStoreFailed(String store);
+
+  /// No description provided for @billingActivePropertiesUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} active properties used'**
+  String billingActivePropertiesUsage(int used, int limit);
+
+  /// No description provided for @billingManagedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} manages this subscription.'**
+  String billingManagedBy(String name);
+
+  /// No description provided for @billingManageInStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage in {store}'**
+  String billingManageInStore(String store);
+
+  /// No description provided for @billingProForTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro for {team}'**
+  String billingProForTeam(String team);
+
+  /// No description provided for @billingTeamSeatSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{seats} {seatWord} on this team'**
+  String billingTeamSeatSummary(int seats, String seatWord);
+
+  /// No description provided for @billingNoStorePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans are currently available in {store}.'**
+  String billingNoStorePlans(String store);
+
+  /// No description provided for @billingSeatOptionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{properties} active properties · {price}/month'**
+  String billingSeatOptionDescription(int properties, String price);
+
+  /// No description provided for @billingPricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month'**
+  String billingPricePerMonth(String price);
+
+  /// No description provided for @billingActiveProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active properties'**
+  String billingActiveProperties(int count);
+
+  /// No description provided for @billingRenewsAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews automatically until canceled in {store}.'**
+  String billingRenewsAutomatically(String store);
+
+  /// No description provided for @billingChangePlanInStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Change plan in {store}'**
+  String billingChangePlanInStore(String store);
+
+  /// No description provided for @billingSubscribeWithStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe with {store}'**
+  String billingSubscribeWithStore(String store);
+
+  /// No description provided for @billingRestoreDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check {store} for an active subscription and sync it here.'**
+  String billingRestoreDetail(String store);
+
+  /// No description provided for @partyTenantLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenant: {name}'**
+  String partyTenantLine(String name);
+
+  /// No description provided for @partyLandlordLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Landlord: {name}'**
+  String partyLandlordLine(String name);
+
+  /// No description provided for @partyLeaseRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Lease {start} to {end}'**
+  String partyLeaseRange(String start, String end);
 }
 
 class _AppLocalizationsDelegate

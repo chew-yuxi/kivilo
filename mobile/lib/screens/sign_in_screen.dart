@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../config.dart';
 import '../l10n/l10n.dart';
+import '../services/api_failure.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_layout.dart';
@@ -23,17 +28,76 @@ class _SignInScreenState extends State<SignInScreen> {
   final _code = TextEditingController();
   final _password = TextEditingController();
   bool _sent = false;
+  bool _resent = false;
   bool _passwordMode = false;
   bool _showPassword = false;
   bool _busy = false;
+  int _resendCooldown = 0;
+  Timer? _resendTimer;
   String? _error;
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _email.dispose();
     _code.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  void _startResendCooldown() {
+    _resendTimer?.cancel();
+    setState(() => _resendCooldown = 60);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_resendCooldown <= 1) {
+        timer.cancel();
+        setState(() => _resendCooldown = 0);
+      } else {
+        setState(() => _resendCooldown--);
+      }
+    });
+  }
+
+  String _authMessage(AuthException error) {
+    final lower = error.message.toLowerCase();
+    final code = (error.code ?? '').toLowerCase();
+    if (code.contains('rate_limit') ||
+        lower.contains('rate limit') ||
+        lower.contains('only request this after') ||
+        lower.contains('too many requests')) {
+      return t.signInRateLimited;
+    }
+    if (code.contains('otp_expired') ||
+        lower.contains('expired') ||
+        lower.contains('otp') ||
+        lower.contains('token')) {
+      return t.signInCodeInvalid;
+    }
+    if (code.contains('invalid_credentials') ||
+        lower.contains('invalid login credentials')) {
+      return t.signInInvalidCredentials;
+    }
+    if (lower.contains('unable to validate email') ||
+        lower.contains('invalid email') ||
+        lower.contains('valid email')) {
+      return t.signInInvalidEmail;
+    }
+    return plainError(error);
+  }
+
+  Future<void> _openLegal(String path) async {
+    final uri = Uri.parse(Config.apiBase).resolve(path);
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        throw ApiFailure(t.couldNotOpenLink, null);
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = plainError(error));
+    }
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -44,22 +108,36 @@ class _SignInScreenState extends State<SignInScreen> {
     try {
       await action();
     } on AuthRetryableFetchException {
+      if (!mounted) return;
       setState(() => _error = t.signInConnectFailed);
     } on AuthException catch (error) {
-      setState(() => _error = error.message);
+      if (!mounted) return;
+      setState(() => _error = _authMessage(error));
     } catch (error) {
-      setState(() => _error = error.toString());
+      if (!mounted) return;
+      setState(() => _error = plainError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _sendCode() => _run(() async {
-    await Supabase.instance.client.auth.signInWithOtp(
-      email: _email.text.trim(),
-    );
-    if (mounted) setState(() => _sent = true);
-  });
+  Future<void> _sendCode() {
+    final email = _email.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => _error = t.signInInvalidEmail);
+      return Future.value();
+    }
+    final wasSent = _sent;
+    return _run(() async {
+      await Supabase.instance.client.auth.signInWithOtp(email: email);
+      if (!mounted) return;
+      setState(() {
+        _sent = true;
+        _resent = wasSent;
+      });
+      _startResendCooldown();
+    });
+  }
 
   Future<void> _verify() => _run(() async {
     await Supabase.instance.client.auth.verifyOTP(
@@ -134,6 +212,17 @@ class _SignInScreenState extends State<SignInScreen> {
                         hintText: 'you@example.com',
                         prefixIcon: Icon(Icons.mail_outline),
                       ),
+                      onChanged: (_) {
+                        if (_code.text.isNotEmpty ||
+                            _error != null ||
+                            _resent) {
+                          setState(() {
+                            _code.clear();
+                            _error = null;
+                            _resent = false;
+                          });
+                        }
+                      },
                       onSubmitted: (_) =>
                           _passwordMode ? _signInWithPassword() : _sendCode(),
                     )
@@ -195,6 +284,12 @@ class _SignInScreenState extends State<SignInScreen> {
                         style: const TextStyle(color: KiviloColors.red),
                       ),
                     ),
+                  ] else if (_resent && _sent && !_passwordMode) ...[
+                    const SizedBox(height: 16),
+                    KiviloNotice(
+                      tone: KiviloTone.success,
+                      child: Text(t.signInCodeResent),
+                    ),
                   ],
                   const SizedBox(height: 24),
                   FilledButton(
@@ -218,14 +313,29 @@ class _SignInScreenState extends State<SignInScreen> {
                   const SizedBox(height: 12),
                   if (_sent && !_passwordMode) ...[
                     TextButton(
-                      onPressed: _busy ? null : _sendCode,
-                      child: Text(t.signInResend),
+                      onPressed: _busy || _resendCooldown > 0
+                          ? null
+                          : _sendCode,
+                      child: Text(
+                        _resendCooldown > 0
+                            ? t.signInResendWait(_resendCooldown)
+                            : t.signInResend,
+                      ),
                     ),
                     const SizedBox(height: kiviloButtonGap),
                     TextButton(
                       onPressed: _busy
                           ? null
-                          : () => setState(() => _sent = false),
+                          : () {
+                              _resendTimer?.cancel();
+                              setState(() {
+                                _sent = false;
+                                _resent = false;
+                                _resendCooldown = 0;
+                                _code.clear();
+                                _error = null;
+                              });
+                            },
                       child: Text(t.signInDifferentEmail),
                     ),
                   ],
@@ -233,11 +343,17 @@ class _SignInScreenState extends State<SignInScreen> {
                     TextButton(
                       onPressed: _busy
                           ? null
-                          : () => setState(() {
-                              _passwordMode = !_passwordMode;
-                              _sent = false;
-                              _error = null;
-                            }),
+                          : () {
+                              _resendTimer?.cancel();
+                              setState(() {
+                                _passwordMode = !_passwordMode;
+                                _sent = false;
+                                _resent = false;
+                                _resendCooldown = 0;
+                                _code.clear();
+                                _error = null;
+                              });
+                            },
                       child: Text(
                         _passwordMode ? t.signInUseCode : t.signInWithPassword,
                       ),
@@ -249,6 +365,23 @@ class _SignInScreenState extends State<SignInScreen> {
                     t.signInFooter,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: KiviloColors.muted, fontSize: 12),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      TextButton(
+                        style: kiviloTertiary,
+                        onPressed: () => _openLegal('/terms'),
+                        child: Text(t.termsOfService),
+                      ),
+                      TextButton(
+                        style: kiviloTertiary,
+                        onPressed: () => _openLegal('/privacy'),
+                        child: Text(t.settingsPrivacyPolicy),
+                      ),
+                    ],
                   ),
                 ],
               ),

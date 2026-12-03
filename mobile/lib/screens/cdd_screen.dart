@@ -4,13 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/l10n.dart';
 import '../models/cdd.dart';
 import '../models/countries.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
+import '../services/document_file.dart';
+import '../services/play_billing.dart';
 import '../services/report_pdf_file.dart';
+import '../services/store_billing.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
+import 'billing_screen.dart';
 
 /// CEA customer due diligence, the agent's side (plans/compliance-pack.md). The client
 /// fills in their own particulars on the web; nothing here is ever shown to them, since
@@ -25,10 +31,55 @@ const _statusLabels = {
 
 String _role(String role) => role == 'LANDLORD' ? 'Landlord' : 'Tenant';
 
+String _clientInitial(String name) {
+  final trimmed = name.trim();
+  return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase();
+}
+
+class _InlineMessage extends StatelessWidget {
+  const _InlineMessage({
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 40, 16, 24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Icon(icon, size: 36, color: KiviloColors.subtle),
+        const SizedBox(height: 14),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 6),
+        Text(body, textAlign: TextAlign.center),
+        if (actionLabel != null) ...[
+          const SizedBox(height: 16),
+          OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+        ],
+      ],
+    ),
+  );
+}
+
 class CddListScreen extends StatefulWidget {
-  const CddListScreen({super.key, this.api});
+  const CddListScreen({super.key, this.api, this.billing});
 
   final Api? api;
+  final StoreBilling? billing;
 
   @override
   State<CddListScreen> createState() => _CddListScreenState();
@@ -37,6 +88,7 @@ class CddListScreen extends StatefulWidget {
 class _CddListScreenState extends State<CddListScreen> {
   late final _api = widget.api ?? Api();
   late Loading<CddCaseList> _loading = _api.load(_api.cddCases, retainKey: 'cdd-cases');
+  StoreBilling? get _billing => widget.billing ?? AppleBilling.current ?? PlayBilling.current;
 
   Future<void> _refresh() async {
     final next = _api.load(_api.cddCases, savedFirst: false, retainKey: 'cdd-cases');
@@ -47,6 +99,15 @@ class _CddListScreenState extends State<CddListScreen> {
   Future<void> _open(String id) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => CddCaseScreen(id: id, api: _api)),
+    );
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _openBilling() async {
+    final billing = _billing;
+    if (billing == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => BillingScreen(api: _api, billing: billing)),
     );
     if (mounted) await _refresh();
   }
@@ -85,10 +146,29 @@ class _CddListScreenState extends State<CddListScreen> {
                   const SizedBox(height: 12),
                   KiviloNotice(
                     tone: freeLeft > 0 ? KiviloTone.info : KiviloTone.warning,
-                    child: Text(
-                      freeLeft > 0
-                          ? 'Free plan: $freeLeft of 3 client checks left.'
-                          : 'The Free plan includes 3 client checks per agent, and all 3 are used.',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          freeLeft > 0
+                              ? 'Free plan: $freeLeft of 3 client checks left.'
+                              : 'The Free plan includes 3 client checks per agent, and all 3 are used.',
+                        ),
+                        if (freeLeft == 0) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Upgrade to Kivilo Pro for unlimited client checks, 25 active properties, and 60 staging credits/month.',
+                            style: text.bodySmall,
+                          ),
+                          if (_billing != null) ...[
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: _openBilling,
+                              child: const Text('Upgrade to Pro'),
+                            ),
+                          ],
+                        ],
+                      ],
                     ),
                   ),
                 ],
@@ -100,7 +180,7 @@ class _CddListScreenState extends State<CddListScreen> {
                 ),
                 const SizedBox(height: kiviloSectionGap),
                 if (cases == null && snapshot.hasError)
-                  KiviloMessage(
+                  _InlineMessage(
                     icon: Icons.error_outline,
                     title: 'Could not load your cases',
                     body: plainError(snapshot.error!),
@@ -110,7 +190,7 @@ class _CddListScreenState extends State<CddListScreen> {
                 else if (cases == null)
                   const Center(child: CircularProgressIndicator())
                 else if (cases.isEmpty)
-                  const KiviloMessage(
+                  const _InlineMessage(
                     icon: Icons.fact_check_outlined,
                     title: 'No clients checked yet',
                     body: 'Start a deal when you take on a landlord or tenant. Kivilo asks them for '
@@ -167,7 +247,7 @@ class _CaseRow extends StatelessWidget {
                     decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(12)),
                     child: complete
                         ? Icon(Icons.check_rounded, color: ink, size: 22)
-                        : Text(item.clientName.characters.first.toUpperCase(), style: text.titleMedium?.copyWith(color: ink)),
+                        : Text(_clientInitial(item.clientName), style: text.titleMedium?.copyWith(color: ink)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -398,21 +478,20 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
           stream: _loading.stream,
           builder: (context, snapshot) {
             final item = snapshot.data;
+            if (item == null && snapshot.hasError) {
+              return KiviloMessage(
+                icon: Icons.error_outline,
+                title: 'Could not load this case',
+                body: plainError(snapshot.error!),
+                actionLabel: 'Try again',
+                onAction: _refresh,
+              );
+            }
             if (item == null) {
               return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: kiviloScreenPadding,
-                children: [
-                  if (snapshot.hasError)
-                    KiviloMessage(
-                      icon: Icons.error_outline,
-                      title: 'Could not load this case',
-                      body: plainError(snapshot.error!),
-                      actionLabel: 'Try again',
-                      onAction: _refresh,
-                    )
-                  else
-                    const Center(child: CircularProgressIndicator()),
-                ],
+                children: const [Center(child: CircularProgressIndicator())],
               );
             }
             return ListView(
@@ -1380,7 +1459,7 @@ class _Summary extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
-                    item.clientName.characters.first.toUpperCase(),
+                    _clientInitial(item.clientName),
                     style: text.titleLarge?.copyWith(color: complete ? KiviloColors.green : KiviloColors.pinkDark),
                   ),
                 ),
@@ -1526,14 +1605,16 @@ class CddRiskScreen extends StatefulWidget {
 
 class _CddRiskScreenState extends State<CddRiskScreen> {
   late final _api = widget.api ?? Api();
-  late final Map<String, bool?> _answers = {
-    for (final question in widget.item.riskQuestions)
-      question.key: widget.item.riskAnswers[question.key] as bool? ??
-          (question.key == 'pep' && (widget.item.particulars?.pepDeclared == true || _confirmedPep) ? true : null),
-  };
   /// A politically exposed person the agent confirmed in screening; the server refuses a no.
   late final bool _confirmedPep =
       widget.item.runs.firstOrNull?.matches.any((match) => match.pep && match.decision == 'CONFIRMED_MATCH') ?? false;
+  late final Map<String, bool?> _answers = {
+    for (final question in widget.item.riskQuestions)
+      question.key: question.key == 'pep' && _confirmedPep
+          ? true
+          : widget.item.riskAnswers[question.key] as bool? ??
+              (question.key == 'pep' && widget.item.particulars?.pepDeclared == true ? true : null),
+  };
   late final _funds = TextEditingController(text: widget.item.riskAnswers['sourceOfFunds'] as String? ?? '');
   bool _saving = false;
   String? _error;
@@ -1583,33 +1664,47 @@ class _CddRiskScreenState extends State<CddRiskScreen> {
             ),
             const SizedBox(height: 16),
             for (final (i, question) in widget.item.riskQuestions.indexed) ...[
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      KiviloEyebrow('Question ${i + 1} of ${widget.item.riskQuestions.length}'),
-                      const SizedBox(height: 6),
-                      Text(question.text, style: text.titleMedium),
-                      if (question.help case final help?) ...[
-                        const SizedBox(height: 4),
-                        Text(help, style: text.bodySmall),
-                      ],
-                      const SizedBox(height: 12),
-                      KiviloSegmentedControl<bool>(
-                        value: _answers[question.key],
-                        allowEmptySelection: true,
-                        options: const [
-                          KiviloSegmentOption(value: false, label: 'No'),
-                          KiviloSegmentOption(value: true, label: 'Yes'),
+              Builder(
+                builder: (context) {
+                  final pepLocked = question.key == 'pep' && _confirmedPep;
+                  return Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          KiviloEyebrow('Question ${i + 1} of ${widget.item.riskQuestions.length}'),
+                          const SizedBox(height: 6),
+                          Text(question.text, style: text.titleMedium),
+                          if (question.help case final help?) ...[
+                            const SizedBox(height: 4),
+                            Text(help, style: text.bodySmall),
+                          ],
+                          const SizedBox(height: 12),
+                          KiviloSegmentedControl<bool>(
+                            value: _answers[question.key],
+                            allowEmptySelection: !pepLocked,
+                            options: const [
+                              KiviloSegmentOption(value: false, label: 'No'),
+                              KiviloSegmentOption(value: true, label: 'Yes'),
+                            ],
+                            onChanged: pepLocked
+                                ? null
+                                : (value) => setState(() => _answers[question.key] = value),
+                          ),
+                          if (pepLocked) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              'Locked to Yes because you confirmed a PEP match during screening.',
+                              style: text.bodySmall,
+                            ),
+                          ],
                         ],
-                        onChanged: (value) => setState(() => _answers[question.key] = value),
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
             ],
@@ -1651,11 +1746,12 @@ class _CddRiskScreenState extends State<CddRiskScreen> {
 /// The finished record: what was checked, against what, and the fingerprint that proves
 /// it has not changed since.
 class CddCompletedScreen extends StatefulWidget {
-  const CddCompletedScreen({super.key, required this.item, this.api, this.pdf});
+  const CddCompletedScreen({super.key, required this.item, this.api, this.pdf, this.documentFile});
 
   final CddCase item;
   final Api? api;
   final ReportPdfFile? pdf;
+  final DocumentFile? documentFile;
 
   @override
   State<CddCompletedScreen> createState() => _CddCompletedScreenState();
@@ -1672,8 +1768,26 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
     setState(() => _downloading = true);
     try {
       final url = await _api.cddRecord(item.id);
-      final file = await (widget.pdf ?? ReportPdfFile()).download(url, 'Kivilo due diligence ${item.reference}');
-      await OpenFilex.open(file.path, type: 'application/pdf', uti: 'com.adobe.pdf');
+      if (widget.pdf != null) {
+        final file = await widget.pdf!.download(url, 'Kivilo due diligence ${item.reference}');
+        final result = await OpenFilex.open(file.path, type: 'application/pdf', uti: 'com.adobe.pdf');
+        if (result.type != ResultType.done) {
+          throw ApiFailure(
+            result.type == ResultType.noAppToOpen
+                ? t.pdfNoViewer
+                : t.pdfOpenFailed,
+            null,
+          );
+        }
+      } else {
+        if (!mounted) return;
+        await (widget.documentFile ?? DocumentFile()).open(
+          context,
+          url: url,
+          fileName: 'Kivilo due diligence ${item.reference}',
+          mimeType: 'application/pdf',
+        );
+      }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(plainError(error))));
     } finally {

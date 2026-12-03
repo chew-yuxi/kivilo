@@ -7,6 +7,7 @@ import '../ui/tenancy_period.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
+import '../ui/kivilo_theme.dart';
 
 class RenewalScreen extends StatefulWidget {
   const RenewalScreen({super.key, required this.tenancyId, this.api});
@@ -125,12 +126,18 @@ class _RenewalScreenState extends State<RenewalScreen> {
   ) => TextFormField(
     controller: controller,
     enabled: !_busy,
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(
+      labelText: label,
+      helperText: t.leaveBlankOrZeroIfNone,
+    ),
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    validator: (value) =>
-        RegExp(r'^\d{1,8}(\.\d{1,2})?$').hasMatch(value?.trim() ?? '')
-        ? null
-        : 'Enter a valid $currency amount',
+    validator: (value) {
+      final trimmed = value?.trim() ?? '';
+      if (trimmed.isEmpty) return null;
+      return RegExp(r'^\d{1,8}(\.\d{1,2})?$').hasMatch(trimmed)
+          ? null
+          : 'Enter a valid $currency amount';
+    },
   );
 
   @override
@@ -268,10 +275,11 @@ class _RenewalScreenState extends State<RenewalScreen> {
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Text(
-                      _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    KiviloNotice(
+                      tone: KiviloTone.error,
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(color: KiviloColors.red),
                       ),
                     ),
                   ],

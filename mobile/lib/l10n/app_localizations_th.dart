@@ -309,7 +309,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get errorPropertyTrashed =>
-      'ที่พักนี้อยู่ในถังขยะ กู้คืนจาก บัญชี → ที่พัก → ถังขยะ ก่อนดำเนินการต่อ';
+      'ที่พักนี้ถูกลบแล้ว กู้คืนจากที่เพิ่งลบในหน้าหลักก่อนดำเนินการต่อ';
 
   @override
   String get errorFindingSaveConflict =>
@@ -1256,7 +1256,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get propertyManageOnly =>
-      'เฉพาะนายหน้าหลักของที่พักหรือผู้จัดการบริษัทนายหน้าเท่านั้นที่เก็บถาวรหรือลบได้ คุณต้องมีสิทธิ์จัดการทุกสัญญาเช่าที่ที่อยู่นี้';
+      'เฉพาะนายหน้าหลักของที่พักหรือผู้จัดการทีมเท่านั้นที่เก็บถาวรหรือลบได้ คุณต้องมีสิทธิ์จัดการทุกสัญญาเช่าที่ที่อยู่นี้';
 
   @override
   String get propertyTrashedNoDate =>
@@ -1301,7 +1301,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String propertyTrashBody(int tenancies, int inspections, int photos) {
-    return 'การดำเนินการนี้มีผลกับสัญญาเช่า $tenancies รายการ การตรวจ $inspections ครั้ง และรูปภาพ $photos รูป คุณมีเวลา 30 วันในการกู้คืนจาก ที่พัก → ถังขยะ';
+    return 'การดำเนินการนี้มีผลกับสัญญาเช่า $tenancies รายการ การตรวจ $inspections ครั้ง และรูปภาพ $photos รูป คุณมีเวลา 30 วันในการกู้คืนจากที่เพิ่งลบในหน้าหลัก';
   }
 
   @override
@@ -1525,7 +1525,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String teamRemoveConfirm(String name, String team) {
-    return 'นำ $name ออกจาก $team ใช่ไหม สิทธิ์เข้าถึงบริษัทนายหน้าของบุคคลนี้จะหยุดลง งานที่บันทึกไว้และชื่อผู้จัดทำยังคงอยู่ ที่พักส่วนตัวไม่ได้รับผลกระทบ';
+    return 'นำ $name ออกจาก $team ใช่ไหม สิทธิ์เข้าถึงทีมของบุคคลนี้จะหยุดลง งานที่บันทึกไว้และชื่อผู้จัดทำยังคงอยู่ ที่พักส่วนตัวไม่ได้รับผลกระทบ';
   }
 
   @override
@@ -5948,5 +5948,263 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String deleteMaintenanceReportBody(Object title) {
     return 'ต้องการลบ \"$title\" และประวัติการซ่อมออกจากสัญญาเช่านี้ใช่ไหม การดำเนินการนี้ไม่สามารถย้อนกลับได้';
+  }
+
+  @override
+  String get enterShortTitleAndDescription =>
+      'กรุณากรอกทั้งหัวข้อและคำอธิบายสั้นๆ';
+
+  @override
+  String get emergencyServices => 'บริการฉุกเฉิน';
+
+  @override
+  String get partnersEmptyNotice => 'ยังไม่มีรายชื่อผู้ให้บริการในพื้นที่นี้';
+
+  @override
+  String get uploadAgreementFile => 'อัปโหลดสัญญาเช่า (PDF หรือรูปภาพ)';
+
+  @override
+  String get uploadDocumentFile => 'อัปโหลดไฟล์ (PDF หรือรูปภาพ)';
+
+  @override
+  String get floorPlanPdfPinsUnavailable =>
+      'ปักหมุดได้เฉพาะบนแปลนห้องแบบรูปภาพเท่านั้น กรุณาอัปโหลดแปลนแบบรูปภาพเพื่อเพิ่มหรือแก้ไขหมุด';
+
+  @override
+  String get floorPlanImageFailed => 'ไม่สามารถโหลดรูปภาพแปลนห้องได้';
+
+  @override
+  String get lidarScanFailed => 'ไม่สามารถสแกนห้องให้เสร็จสิ้นบนอุปกรณ์นี้ได้';
+
+  @override
+  String get deletePhotoConfirmTitle => 'ลบรูปภาพ?';
+
+  @override
+  String get deletePhotoConfirmBody =>
+      'การลบรูปภาพนี้จะนำออกจากรายการแก้ไขฉบับร่างและไม่สามารถกู้คืนได้';
+
+  @override
+  String get deleteChangeConfirmTitle => 'ลบรายการ?';
+
+  @override
+  String get deleteChangeConfirmBody =>
+      'การลบนี้จะนำรายการและรูปภาพออกจากรายการแก้ไขฉบับร่างและไม่สามารถกู้คืนได้';
+
+  @override
+  String get couldNotLoadUpdates => 'ไม่สามารถโหลดข้อมูลอัปเดตได้';
+
+  @override
+  String get signInRateLimited =>
+      'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่แล้วลองอีกครั้ง';
+
+  @override
+  String get signInCodeInvalid =>
+      'รหัสนี้ไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอรหัสใหม่แล้วลองอีกครั้ง';
+
+  @override
+  String get signInInvalidCredentials =>
+      'ไม่สามารถยืนยันข้อมูลการเข้าสู่ระบบนี้ได้ กรุณาตรวจสอบแล้วลองอีกครั้ง';
+
+  @override
+  String get signInInvalidEmail => 'กรุณากรอกอีเมลที่ถูกต้อง';
+
+  @override
+  String get couldNotOpenLink => 'ไม่สามารถเปิดลิงก์บนอุปกรณ์นี้ได้';
+
+  @override
+  String get signInCodeResent => 'ส่งรหัสใหม่ไปยังอีเมลของคุณแล้ว';
+
+  @override
+  String get leaveBlankOrZeroIfNone => 'เว้นว่างหรือใส่ 0 หากไม่มี';
+
+  @override
+  String get couldNotOpenPageTryAgain =>
+      'ไม่สามารถเปิดหน้านี้ได้ กรุณาลองอีกครั้ง';
+
+  @override
+  String get billingPlanPro => 'โปร';
+
+  @override
+  String get billingPlanFree => 'ฟรี';
+
+  @override
+  String get billingChooseSeats => 'เลือกขนาดทีม';
+
+  @override
+  String get billingProExtraBenefits =>
+      'เครดิตจัดแต่งภาพเสมือนจริง 60 ครั้ง/เดือน · ตรวจประวัติลูกค้าไม่จำกัด';
+
+  @override
+  String get partyWaitingForSignatures => 'รอลงนาม';
+
+  @override
+  String get partyDocumentsDetail => 'สัญญาเช่าและเอกสารอื่นๆ';
+
+  @override
+  String get partyRepairsAndHome => 'การซ่อมแซมและข้อมูลบ้าน';
+
+  @override
+  String get partyRepairsOwnerDetail =>
+      'การซ่อมแซม ผู้รับผิดชอบค่าใช้จ่าย เครื่องใช้ไฟฟ้า และสภาพบ้านที่ตกลงกัน';
+
+  @override
+  String get partyRepairsTenantDetail => 'แจ้งปัญหาและติดตามงานซ่อมแต่ละรายการ';
+
+  @override
+  String get errorDepositRequired =>
+      'กรุณากรอกจำนวนเงินมัดจำก่อนดำเนินการให้เสร็จสิ้น';
+
+  @override
+  String get errorDepositChanged =>
+      'ข้อตกลงเงินมัดจำนี้มีการเปลี่ยนแปลงแล้ว ปัดลงเพื่อรีเฟรชและดูสถานะล่าสุด';
+
+  @override
+  String get errorSigningChanged =>
+      'คำขอลงนามนี้มีการเปลี่ยนแปลง ปัดลงเพื่อรีเฟรชและดูสถานะล่าสุด';
+
+  @override
+  String get errorStatementChanged =>
+      'รายงานนี้มีการเปลี่ยนแปลงแล้ว ปัดลงเพื่อรีเฟรชและดูสถานะล่าสุด';
+
+  @override
+  String get errorRateLimited =>
+      'มีคำขอมากเกินไปในขณะนี้ กรุณารอสักครู่แล้วลองอีกครั้ง';
+
+  @override
+  String get errorFindingPhotosPending =>
+      'กรุณารอให้รูปภาพรายการตรวจพบอัปโหลดเสร็จทั้งหมดก่อนดำเนินการต่อ';
+
+  @override
+  String get errorDocumentMissing => 'ไม่พบเอกสารนี้';
+
+  @override
+  String get errorDocumentConflict =>
+      'เอกสารนี้ถูกแก้ไขระหว่างที่คุณกำลังดำเนินการ กรุณารีเฟรชแล้วลองอีกครั้ง';
+
+  @override
+  String get errorInvalidDocument =>
+      'กรุณาเลือกไฟล์ PDF หรือรูปภาพที่ถูกต้องและไม่เกินขนาดที่กำหนด';
+
+  @override
+  String get errorInvalidFloorPlan =>
+      'กรุณาเลือกไฟล์แปลนห้อง PNG, JPEG หรือ PDF ที่ถูกต้องและไม่เกินขนาดที่กำหนด';
+
+  @override
+  String get errorFloorPlanConflict =>
+      'แปลนห้องนี้ถูกแก้ไขระหว่างที่คุณกำลังดำเนินการ กรุณารีเฟรชแล้วลองอีกครั้ง';
+
+  @override
+  String get errorStagingFailed =>
+      'ไม่สามารถสร้างภาพจัดแต่งห้องเสมือนจริงได้ กรุณาลองอีกครั้ง';
+
+  @override
+  String get errorCheckLimit =>
+      'แพ็กเกจฟรีรวมการตรวจประวัติลูกค้า 3 ครั้งต่อตัวแทน และใช้ครบทั้ง 3 ครั้งแล้ว';
+
+  @override
+  String get errorBillingConflict =>
+      'การสมัครสมาชิกนี้ถูกเปลี่ยนแปลงจากที่อื่น กรุณารีเฟรชสถานะการเรียกเก็บเงินแล้วลองอีกครั้ง';
+
+  @override
+  String get errorPurchaseNotFound =>
+      'ไม่พบการซื้อแพ็กเกจที่ยังใช้งานอยู่สำหรับกู้คืน';
+
+  @override
+  String get errorRestoreRoomFirst =>
+      'ห้องของรายการนี้ถูกลบเช่นกัน กรุณากู้คืนห้องก่อน แล้วจึงกู้คืนรายการนี้';
+
+  @override
+  String teamRevokeConfirm(String name, String team) {
+    return 'ยกเลิกคำเชิญของ $name ให้เข้าร่วม $team หรือไม่?';
+  }
+
+  @override
+  String signInResendWait(int seconds) {
+    return 'ส่งซ้ำได้ใน $seconds วินาที';
+  }
+
+  @override
+  String billingOpenStoreFailed(String store) {
+    return 'ไม่สามารถเปิด $store บนอุปกรณ์นี้ได้';
+  }
+
+  @override
+  String billingActivePropertiesUsage(int used, int limit) {
+    return 'ใช้ไป $used จาก $limit ทรัพย์สินที่ใช้งานอยู่';
+  }
+
+  @override
+  String billingManagedBy(String name) {
+    return '$name เป็นผู้จัดการการสมัครสมาชิกนี้';
+  }
+
+  @override
+  String billingManageInStore(String store) {
+    return 'จัดการใน $store';
+  }
+
+  @override
+  String billingProForTeam(String team) {
+    return 'โปรสำหรับ $team';
+  }
+
+  @override
+  String billingTeamSeatSummary(int seats, String seatWord) {
+    return 'สมาชิก $seats $seatWord ในทีมนี้';
+  }
+
+  @override
+  String billingNoStorePlans(String store) {
+    return 'ขณะนี้ไม่มีแพ็กเกจให้เลือกใน $store';
+  }
+
+  @override
+  String billingSeatOptionDescription(int properties, String price) {
+    return '$properties ทรัพย์สินที่ใช้งานอยู่ · $price/เดือน';
+  }
+
+  @override
+  String billingPricePerMonth(String price) {
+    return '$price/เดือน';
+  }
+
+  @override
+  String billingActiveProperties(int count) {
+    return '$count ทรัพย์สินที่ใช้งานอยู่';
+  }
+
+  @override
+  String billingRenewsAutomatically(String store) {
+    return 'ต่ออายุอัตโนมัติจนกว่าจะยกเลิกใน $store';
+  }
+
+  @override
+  String billingChangePlanInStore(String store) {
+    return 'เปลี่ยนแพ็กเกจใน $store';
+  }
+
+  @override
+  String billingSubscribeWithStore(String store) {
+    return 'สมัครสมาชิกผ่าน $store';
+  }
+
+  @override
+  String billingRestoreDetail(String store) {
+    return 'ตรวจสอบการสมัครสมาชิกที่ใช้งานอยู่ใน $store และซิงค์มาที่นี่';
+  }
+
+  @override
+  String partyTenantLine(String name) {
+    return 'ผู้เช่า: $name';
+  }
+
+  @override
+  String partyLandlordLine(String name) {
+    return 'เจ้าของบ้าน: $name';
+  }
+
+  @override
+  String partyLeaseRange(String start, String end) {
+    return 'สัญญาเช่า $start ถึง $end';
   }
 }

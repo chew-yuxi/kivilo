@@ -11,6 +11,7 @@ import '../services/capture_queue.dart';
 import '../services/read_cache.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_theme.dart';
 
 class NewMaintenanceCaseScreen extends StatefulWidget {
   const NewMaintenanceCaseScreen({
@@ -49,6 +50,8 @@ class _NewMaintenanceCaseScreenState extends State<NewMaintenanceCaseScreen> {
   bool _wasPresentAtMoveIn = false;
   bool _saving = false;
   String? _error;
+  String? _titleError;
+  String? _descriptionError;
   int _draftRevision = 0;
   Future<bool> _pendingDraftWrite = Future.value(true);
 
@@ -122,10 +125,27 @@ class _NewMaintenanceCaseScreenState extends State<NewMaintenanceCaseScreen> {
   }
 
   Future<void> _save() async {
-    if (_title.text.trim().isEmpty || _description.text.trim().isEmpty) return;
+    final titleMissing = _title.text.trim().isEmpty;
+    final descriptionMissing = _description.text.trim().isEmpty;
+    if (titleMissing || descriptionMissing) {
+      setState(() {
+        _titleError = titleMissing ? t.fieldIsRequired(t.shortTitle) : null;
+        _descriptionError = descriptionMissing
+            ? t.fieldIsRequired(t.whatHappened)
+            : null;
+        _error = titleMissing && descriptionMissing
+            ? t.enterShortTitleAndDescription
+            : titleMissing
+            ? t.fieldIsRequired(t.shortTitle)
+            : t.fieldIsRequired(t.whatHappened);
+      });
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
+      _titleError = null;
+      _descriptionError = null;
     });
     try {
       final id = await _api.createMaintenanceCase(widget.tenancyId, {
@@ -287,9 +307,20 @@ class _NewMaintenanceCaseScreenState extends State<NewMaintenanceCaseScreen> {
           TextField(
             controller: _title,
             readOnly: _saving,
-            decoration: InputDecoration(labelText: t.shortTitle),
+            decoration: InputDecoration(
+              labelText: t.shortTitle,
+              errorText: _titleError,
+            ),
             maxLength: 120,
-            onChanged: (_) => unawaited(_saveDraft()),
+            onChanged: (_) {
+              if (_titleError != null || _error != null) {
+                setState(() {
+                  _titleError = null;
+                  _error = null;
+                });
+              }
+              unawaited(_saveDraft());
+            },
           ),
           TextField(
             controller: _description,
@@ -297,16 +328,30 @@ class _NewMaintenanceCaseScreenState extends State<NewMaintenanceCaseScreen> {
             decoration: InputDecoration(
               labelText: t.whatHappened,
               hintText: t.whatHappenedHelper,
+              errorText: _descriptionError,
             ),
             minLines: 4,
             maxLines: 8,
-            onChanged: (_) => unawaited(_saveDraft()),
+            onChanged: (_) {
+              if (_descriptionError != null || _error != null) {
+                setState(() {
+                  _descriptionError = null;
+                  _error = null;
+                });
+              }
+              unawaited(_saveDraft());
+            },
           ),
-          if (_error != null)
-            Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            KiviloNotice(
+              tone: KiviloTone.error,
+              child: Text(
+                _error!,
+                style: const TextStyle(color: KiviloColors.red),
+              ),
             ),
+          ],
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _saving ? null : _save,

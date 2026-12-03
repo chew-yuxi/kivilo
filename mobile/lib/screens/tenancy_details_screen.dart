@@ -129,9 +129,9 @@ class _TenancyDetailsScreenState extends State<TenancyDetailsScreen> {
       );
       return;
     }
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showKiviloDrawer<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => KiviloDrawer(
         title: Text(t.saveTenancyChanges),
         content: Text(t.theseDetailsIdentifyTheTenancyAndIts),
         actions: [
@@ -232,32 +232,30 @@ class _TenancyDetailsScreenState extends State<TenancyDetailsScreen> {
                 validator: _postalCodeError,
               ),
               const SizedBox(height: 16),
-              IgnorePointer(
-                ignoring: !widget.property.canEditPropertyDetails,
-                child: KiviloSelectField<String>(
-                  label: t.propertyType,
-                  value: _propertyType,
-                  options: [
-                    KiviloSelectOption(
-                      value: 'PRIVATE_NON_LANDED',
-                      label: _malaysia
-                          ? t.condominiumOrApartment
-                          : t.propertyTypePrivate,
-                    ),
-                    // Public housing is Singapore's; the server refuses it in Malaysia.
-                    if (!_malaysia)
-                      const KiviloSelectOption(value: 'HDB', label: 'HDB'),
-                    KiviloSelectOption(
-                      value: 'LANDED',
-                      label: t.propertyTypeLanded,
-                    ),
-                    KiviloSelectOption(
-                      value: 'COMMERCIAL',
-                      label: t.propertyTypeCommercial,
-                    ),
-                  ],
-                  onChanged: (value) => setState(() => _propertyType = value),
-                ),
+              KiviloSelectField<String>(
+                label: t.propertyType,
+                value: _propertyType,
+                enabled: widget.property.canEditPropertyDetails,
+                options: [
+                  KiviloSelectOption(
+                    value: 'PRIVATE_NON_LANDED',
+                    label: _malaysia
+                        ? t.condominiumOrApartment
+                        : t.propertyTypePrivate,
+                  ),
+                  // Public housing is Singapore's; the server refuses it in Malaysia.
+                  if (!_malaysia)
+                    const KiviloSelectOption(value: 'HDB', label: 'HDB'),
+                  KiviloSelectOption(
+                    value: 'LANDED',
+                    label: t.propertyTypeLanded,
+                  ),
+                  KiviloSelectOption(
+                    value: 'COMMERCIAL',
+                    label: t.propertyTypeCommercial,
+                  ),
+                ],
+                onChanged: (value) => setState(() => _propertyType = value),
               ),
               const SizedBox(height: 32),
               if (!widget.term.canEditDetails) ...[
@@ -351,7 +349,9 @@ class _TenancyDetailsScreenState extends State<TenancyDetailsScreen> {
                 decoration: InputDecoration(
                   labelText: t.newMonthlyRent(widget.property.currency),
                 ),
-                keyboardType: TextInputType.number,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: _moneyError,
               ),
               const SizedBox(height: 16),
@@ -361,14 +361,17 @@ class _TenancyDetailsScreenState extends State<TenancyDetailsScreen> {
                 decoration: InputDecoration(
                   labelText: t.newDeposit(widget.property.currency),
                 ),
-                keyboardType: TextInputType.number,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: _moneyError,
               ),
               if (_error != null) ...[
                 const SizedBox(height: 16),
                 KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
               ],
-              if (widget.term.canEditDetails) ...[
+              if (widget.term.canEditDetails ||
+                  widget.property.canEditPropertyDetails) ...[
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _busy ? null : _save,

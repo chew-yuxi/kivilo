@@ -128,7 +128,12 @@ class _AddendaScreenState extends State<AddendaScreen> {
     });
   }
 
-  Future<bool> _confirm(String title, String body, String action) async =>
+  Future<bool> _confirm(
+    String title,
+    String body,
+    String action, {
+    bool danger = false,
+  }) async =>
       await showKiviloDrawer<bool>(
         context: context,
         builder: (context) => KiviloDrawer(
@@ -140,6 +145,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
               child: Text(t.cancel),
             ),
             FilledButton(
+              style: danger ? kiviloDangerFilled : null,
               onPressed: () => Navigator.pop(context, true),
               child: Text(action),
             ),
@@ -226,9 +232,32 @@ class _AddendaScreenState extends State<AddendaScreen> {
       t.discardUpdateTitle,
       t.discardUpdateBody,
       t.discard,
+      danger: true,
     );
     if (!confirmed) return;
     await _run(() => _api.discardAddendum(draft.id));
+  }
+
+  Future<void> _deletePhoto(AddendumDraft draft, String photoId) async {
+    final confirmed = await _confirm(
+      t.deletePhotoConfirmTitle,
+      t.deletePhotoConfirmBody,
+      t.delete,
+      danger: true,
+    );
+    if (!confirmed || !mounted) return;
+    await _run(() => _api.deleteAddendumPhoto(draft.id, photoId));
+  }
+
+  Future<void> _deleteEntry(AddendumDraft draft, DraftEntry entry) async {
+    final confirmed = await _confirm(
+      t.deleteChangeConfirmTitle,
+      t.deleteChangeConfirmBody,
+      t.deleteChange,
+      danger: true,
+    );
+    if (!confirmed || !mounted) return;
+    await _run(() => _api.deleteAddendumEntry(draft.id, entry.id));
   }
 
   @override
@@ -242,13 +271,14 @@ class _AddendaScreenState extends State<AddendaScreen> {
           stream: _loading.stream,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    plainError(snapshot.error!),
-                    textAlign: TextAlign.center,
-                  ),
+              return RefreshIndicator(
+                onRefresh: _refresh,
+                child: KiviloMessage(
+                  icon: Icons.cloud_off_outlined,
+                  title: t.couldNotLoadUpdates,
+                  body: plainError(snapshot.error!),
+                  actionLabel: t.tryAgain,
+                  onAction: _busy ? null : _refresh,
                 ),
               );
             }
@@ -352,7 +382,13 @@ class _AddendaScreenState extends State<AddendaScreen> {
         ],
         if (_error != null) ...[
           const SizedBox(height: 16),
-          Text(_error!, style: const TextStyle(color: KiviloColors.red)),
+          KiviloNotice(
+            tone: KiviloTone.error,
+            child: Text(
+              _error!,
+              style: const TextStyle(color: KiviloColors.red),
+            ),
+          ),
         ],
       ],
     );
@@ -498,12 +534,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
                             tooltip: t.deletePhoto,
                             onPressed: _busy
                                 ? null
-                                : () => _run(
-                                    () => _api.deleteAddendumPhoto(
-                                      draft.id,
-                                      photo.id,
-                                    ),
-                                  ),
+                                : () => _deletePhoto(draft, photo.id),
                             icon: const Icon(Icons.close, size: 16),
                           ),
                         ),
@@ -561,9 +592,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
                   OutlinedButton.icon(
                     onPressed: _busy
                         ? null
-                        : () => _run(
-                            () => _api.deleteAddendumEntry(draft.id, entry.id),
-                          ),
+                        : () => _deleteEntry(draft, entry),
                     style: kiviloDangerOutlined,
                     icon: const Icon(Icons.delete_outline),
                     label: Text(t.deleteChange),

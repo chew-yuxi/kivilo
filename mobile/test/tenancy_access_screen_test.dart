@@ -229,6 +229,8 @@ void main() {
     expect(api.reads, 1);
 
     api.failure = null;
+    await tester.drag(find.byType(ListView), const Offset(0, -150));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add collaborator'));
     await tester.pumpAndSettle();
     expect(api.added.length, 2);

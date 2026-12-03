@@ -11,6 +11,7 @@ import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/capture_queue.dart';
 import '../services/saved_signature.dart';
+import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 
@@ -161,107 +162,131 @@ class _SignatureScreenState extends State<SignatureScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(t.roleSignature(t.partyRole(widget.role)))),
-    body: KiviloContent(
-      maxWidth: 720,
-      child: ListView(
-        padding: kiviloScreenPadding,
-        children: [
-          Text(widget.name, style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 8),
-          Text(
-            widget.stakeholderId == null
-                ? t.ownSignatureConfirms
-                : t.partySignatureConfirms,
-          ),
-          const SizedBox(height: 16),
-          if (_reading)
-            const SizedBox(
-              height: 180,
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_saved case final saved?) ...[
-            _SignatureFrame(child: Image.memory(saved, fit: BoxFit.contain)),
+  Widget build(BuildContext context) => PopScope<void>(
+    canPop: !_busy,
+    child: Scaffold(
+      appBar: AppBar(title: Text(t.roleSignature(t.partyRole(widget.role)))),
+      body: KiviloContent(
+        maxWidth: 720,
+        child: ListView(
+          padding: kiviloScreenPadding,
+          children: [
+            Text(widget.name, style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 8),
+            Text(
+              widget.stakeholderId == null
+                  ? t.ownSignatureConfirms
+                  : t.partySignatureConfirms,
+            ),
             const SizedBox(height: 16),
-            if (_error != null)
-              Text(_error!, style: const TextStyle(color: KiviloColors.red)),
-            FilledButton(
-              onPressed: _busy ? null : () => _sign(saved),
-              child: Text(_busy ? t.saving : t.useThisSignature),
-            ),
-            const SizedBox(height: kiviloButtonGap),
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => setState(() {
-                      _saved = null;
-                      _error = null;
-                    }),
-              child: Text(t.drawNewOne),
-            ),
-          ] else ...[
-            _SignatureFrame(
-              child: RawGestureDetector(
-                behavior: HitTestBehavior.opaque,
-                gestures: {
-                  EagerGestureRecognizer:
-                      GestureRecognizerFactoryWithHandlers<
-                        EagerGestureRecognizer
-                      >(() => EagerGestureRecognizer(), (_) {}),
-                },
-                child: Listener(
+            if (_reading)
+              const SizedBox(
+                height: 180,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_saved case final saved?) ...[
+              _SignatureFrame(child: Image.memory(saved, fit: BoxFit.contain)),
+              const SizedBox(height: 16),
+              if (_error != null) ...[
+                KiviloNotice(
+                  tone: KiviloTone.error,
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: KiviloColors.red),
+                  ),
+                ),
+                const SizedBox(height: kiviloButtonGap),
+              ],
+              FilledButton(
+                onPressed: _busy ? null : () => _sign(saved),
+                child: Text(_busy ? t.saving : t.useThisSignature),
+              ),
+              const SizedBox(height: kiviloButtonGap),
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                        _saved = null;
+                        _error = null;
+                      }),
+                child: Text(t.drawNewOne),
+              ),
+            ] else ...[
+              _SignatureFrame(
+                child: RawGestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onPointerDown: (event) {
-                    if (_activePointer != null) return;
-                    _activePointer = event.pointer;
-                    setState(() => _strokes.add([event.localPosition]));
+                  gestures: {
+                    EagerGestureRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          EagerGestureRecognizer
+                        >(() => EagerGestureRecognizer(), (_) {}),
                   },
-                  onPointerMove: (event) {
-                    if (_activePointer != event.pointer) return;
-                    setState(() => _strokes.last.add(event.localPosition));
-                  },
-                  onPointerUp: (event) {
-                    if (_activePointer == event.pointer) _activePointer = null;
-                  },
-                  onPointerCancel: (event) {
-                    if (_activePointer == event.pointer) _activePointer = null;
-                  },
-                  child: CustomPaint(
-                    painter: _SignaturePainter(_strokes),
-                    size: const Size(320, 180),
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: (event) {
+                      if (_activePointer != null) return;
+                      _activePointer = event.pointer;
+                      setState(() => _strokes.add([event.localPosition]));
+                    },
+                    onPointerMove: (event) {
+                      if (_activePointer != event.pointer) return;
+                      setState(() => _strokes.last.add(event.localPosition));
+                    },
+                    onPointerUp: (event) {
+                      if (_activePointer == event.pointer) _activePointer = null;
+                    },
+                    onPointerCancel: (event) {
+                      if (_activePointer == event.pointer) _activePointer = null;
+                    },
+                    child: CustomPaint(
+                      painter: _SignaturePainter(_strokes),
+                      size: const Size(320, 180),
+                    ),
                   ),
                 ),
               ),
-            ),
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => setState(() {
-                      _activePointer = null;
-                      _strokes.clear();
-                    }),
-              child: Text(t.clearSignature),
-            ),
-            if (widget.savedSignature != null)
-              CheckboxListTile(
-                value: _saveForNextTime,
-                onChanged: _busy
+              const SizedBox(height: kiviloButtonGap),
+              TextButton(
+                style: kiviloTertiary,
+                onPressed: _busy
                     ? null
-                    : (value) => setState(() => _saveForNextTime = value!),
-                title: Text(t.saveForNextTime),
-                subtitle: Text(t.saveForNextTimeDetail),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
+                    : () => setState(() {
+                        _activePointer = null;
+                        _strokes.clear();
+                      }),
+                child: Text(t.clearSignature),
               ),
-            if (_error != null)
-              Text(_error!, style: const TextStyle(color: KiviloColors.red)),
-            FilledButton(
-              onPressed: _busy ? null : _sign,
-              child: Text(_busy ? t.saving : t.confirmSignature),
-            ),
+              if (widget.savedSignature != null) ...[
+                const SizedBox(height: kiviloButtonGap),
+                CheckboxListTile(
+                  value: _saveForNextTime,
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _saveForNextTime = value!),
+                  title: Text(t.saveForNextTime),
+                  subtitle: Text(t.saveForNextTimeDetail),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: kiviloButtonGap),
+                KiviloNotice(
+                  tone: KiviloTone.error,
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: KiviloColors.red),
+                  ),
+                ),
+              ],
+              const SizedBox(height: kiviloButtonGap),
+              FilledButton(
+                onPressed: _busy ? null : _sign,
+                child: Text(_busy ? t.saving : t.confirmSignature),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

@@ -1,6 +1,7 @@
 import '../l10n/l10n.dart';
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -29,6 +30,8 @@ class SupportingDocumentsScreen extends StatefulWidget {
     this.photos,
     this.openUrl,
     this.documentFile,
+    this.pickFile,
+    this.uploadBytesClient,
   });
 
   final String tenancyId;
@@ -37,6 +40,8 @@ class SupportingDocumentsScreen extends StatefulWidget {
   final SupportingDocumentPhotos? photos;
   final Future<void> Function(Uri)? openUrl;
   final DocumentFile? documentFile;
+  final Future<XFile?> Function()? pickFile;
+  final Dio? uploadBytesClient;
 
   @override
   State<SupportingDocumentsScreen> createState() =>
@@ -313,6 +318,118 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
     }
   }
 
+  Future<void> _uploadPickedFile({
+    required String label,
+    required Future<String> Function() resolveRequestId,
+  }) => _run(() async {
+    final picked = await (widget.pickFile?.call() ??
+        openFile(
+          acceptedTypeGroups: [
+            XTypeGroup(
+              label: label,
+              extensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
+              uniformTypeIdentifiers: const [
+                'com.adobe.pdf',
+                'public.jpeg',
+                'public.png',
+                'org.webmproject.webp',
+              ],
+            ),
+          ],
+        ));
+    if (picked == null) return;
+    if (_api.currentOwnerId != _ownerId) {
+      throw const ApiFailure('Account changed. Open this page again.', 401);
+    }
+    final bytes = await picked.readAsBytes();
+    final lower = picked.name.toLowerCase();
+    final mimeType = lower.endsWith('.pdf')
+        ? 'application/pdf'
+        : lower.endsWith('.png')
+        ? 'image/png'
+        : lower.endsWith('.webp')
+        ? 'image/webp'
+        : 'image/jpeg';
+    final requestId = await resolveRequestId();
+    if (_api.currentOwnerId != _ownerId) {
+      throw const ApiFailure('Account changed. Open this page again.', 401);
+    }
+    final metadata = {
+      'clientId': newCaptureId(),
+      'fileName': picked.name,
+      'mimeType': mimeType,
+      'byteSize': bytes.length,
+    };
+    final options = Options(extra: {'expectedOwnerId': ?_ownerId});
+    final uploadRes = await _api.dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/${widget.tenancyId}/documents/$requestId/upload-url',
+      data: metadata,
+      options: options,
+    );
+    if (_api.currentOwnerId != _ownerId) {
+      throw const ApiFailure('Account changed. Open this page again.', 401);
+    }
+    final permission = uploadRes.data!;
+    if (permission['alreadyRegistered'] != true) {
+      if (permission['alreadyUploaded'] != true) {
+        final signedUrl = permission['signedUrl'] as String?;
+        if (signedUrl == null) {
+          throw const ApiFailure('Could not start upload. Try again.', null);
+        }
+        await (widget.uploadBytesClient ?? Dio()).put<void>(
+          signedUrl,
+          data: bytes,
+          options: Options(
+            headers: {
+              'Content-Type': mimeType,
+              'x-upsert': 'false',
+            },
+          ),
+        );
+      }
+      await _api.dio.post<Map<String, dynamic>>(
+        '/api/v1/tenancies/${widget.tenancyId}/documents/$requestId/files',
+        data: metadata,
+        options: options,
+      );
+    }
+    final updated = await _api.supportingDocuments(
+      widget.tenancyId,
+      ownerId: _ownerId,
+    );
+    if (mounted) {
+      _api.retainView('documents:${widget.tenancyId}', updated);
+      setState(() => _data = updated);
+    }
+  }, refresh: true);
+
+  Future<void> _uploadAgreementFile(SupportingDocuments data) =>
+      _uploadPickedFile(
+        label: t.tenancyAgreement,
+        resolveRequestId: () async {
+          if (data.agreement.requestId case final existing?) return existing;
+          final response = await _api.dio.post<Map<String, dynamic>>(
+            '/api/v1/tenancies/${widget.tenancyId}/documents/agreement',
+            data: const <String, dynamic>{},
+            options: Options(extra: {'expectedOwnerId': ?_ownerId}),
+          );
+          final prepared = SupportingDocuments.fromJson(response.data!);
+          final requestId = prepared.agreement.requestId;
+          if (requestId == null) {
+            throw const ApiFailure(
+              'Could not prepare tenancy agreement upload.',
+              null,
+            );
+          }
+          return requestId;
+        },
+      );
+
+  Future<void> _uploadRequestFile(String requestId) => _uploadPickedFile(
+    label: t.document,
+    resolveRequestId: () async => requestId,
+  );
+
   Future<void> _uploadPriorReportFile() => _run(() async {
     final picked = await openFile(
       acceptedTypeGroups: const [
@@ -388,83 +505,91 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
       body: KiviloContent(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
-                onRefresh: _load,
-                child: _data == null && _error != null
-                    ? KiviloMessage(
-                        icon: Icons.error_outline,
-                        title: t.couldNotLoadDocuments,
-                        body: _error!,
-                        actionLabel: 'Try again',
-                        onAction: _busy ? null : _load,
-                      )
-                    : SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: kiviloScreenPadding,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (_error != null) ...[
-                              KiviloNotice(
-                                tone: KiviloTone.error,
-                                child: Text(_error!),
-                              ),
-                              const SizedBox(height: 8),
-                              OutlinedButton(
-                                onPressed: _busy ? null : _load,
-                                child: Text(t.tryAgain),
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            if (_data case final data?) ...[
-                              Text(
-                                '${data.tenantName} · ${shortDate(data.startDate)} to ${shortDate(data.endDate)}',
-                              ),
-                              const SizedBox(height: kiviloHeadingGap),
-                              _agreementCard(data),
-                              const SizedBox(height: kiviloHeadingGap),
-                              _priorConditionReportCard(data),
-                              const SizedBox(height: kiviloSectionGap),
-                              TextButton(
-                                onPressed: () => setState(
-                                  () => _showOtherDocuments =
-                                      !_showOtherDocuments,
-                                ),
-                                child: Text(
-                                  '${_showOtherDocuments ? t.hideOtherDocuments : t.otherDocuments} (${data.requests.length})',
-                                ),
-                              ),
-                              if (!_showOtherDocuments && otherPending > 0)
-                                Text(
-                                  '$otherPending ${otherPending == 1 ? t.photoWord : t.photosLabel} saved on this phone, waiting to upload.',
-                                ),
-                              if (_showOtherDocuments) ...[
-                                Text(t.optionalSupportingFilesForThisTenancy),
-                                const SizedBox(height: 12),
-                                if (data.canRequest) ...[
-                                  OutlinedButton(
-                                    onPressed: _busy ? null : _request,
-                                    child: Text(t.requestAnotherDocument),
-                                  ),
-                                  const SizedBox(height: 12),
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_busy) const LinearProgressIndicator(),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: _load,
+                      child: _data == null && _error != null
+                          ? KiviloMessage(
+                              icon: Icons.error_outline,
+                              title: t.couldNotLoadDocuments,
+                              body: _error!,
+                              actionLabel: 'Try again',
+                              onAction: _busy ? null : _load,
+                            )
+                          : SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: kiviloScreenPadding,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (_error != null) ...[
+                                    KiviloNotice(
+                                      tone: KiviloTone.error,
+                                      child: Text(_error!),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    OutlinedButton(
+                                      onPressed: _busy ? null : _load,
+                                      child: Text(t.tryAgain),
+                                    ),
+                                    const SizedBox(height: 12),
+                                  ],
+                                  if (_data case final data?) ...[
+                                    Text(
+                                      '${data.tenantName} · ${shortDate(data.startDate)} to ${shortDate(data.endDate)}',
+                                    ),
+                                    const SizedBox(height: kiviloHeadingGap),
+                                    _agreementCard(data),
+                                    const SizedBox(height: kiviloHeadingGap),
+                                    _priorConditionReportCard(data),
+                                    const SizedBox(height: kiviloSectionGap),
+                                    TextButton(
+                                      onPressed: () => setState(
+                                        () => _showOtherDocuments =
+                                            !_showOtherDocuments,
+                                      ),
+                                      child: Text(
+                                        '${_showOtherDocuments ? t.hideOtherDocuments : t.otherDocuments} (${data.requests.length})',
+                                      ),
+                                    ),
+                                    if (!_showOtherDocuments && otherPending > 0)
+                                      Text(
+                                        '$otherPending ${otherPending == 1 ? t.photoWord : t.photosLabel} saved on this phone, waiting to upload.',
+                                      ),
+                                    if (_showOtherDocuments) ...[
+                                      Text(t.optionalSupportingFilesForThisTenancy),
+                                      const SizedBox(height: 12),
+                                      if (data.canRequest) ...[
+                                        OutlinedButton(
+                                          onPressed: _busy ? null : _request,
+                                          child: Text(t.requestAnotherDocument),
+                                        ),
+                                        const SizedBox(height: 12),
+                                      ],
+                                      for (final request in data.requests)
+                                        _requestCard(request),
+                                      if (data.requests.isEmpty)
+                                        Text(t.noOtherDocumentsRequested),
+                                    ],
+                                    const SizedBox(height: 24),
+                                    Text(
+                                      t.privateToTheTenantLandlordAndAgents,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: KiviloColors.subtle,
+                                      ),
+                                    ),
+                                  ],
                                 ],
-                                for (final request in data.requests)
-                                  _requestCard(request),
-                                if (data.requests.isEmpty)
-                                  Text(t.noOtherDocumentsRequested),
-                              ],
-                              const SizedBox(height: 24),
-                              Text(
-                                t.privateToTheTenantLandlordAndAgents,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: KiviloColors.subtle,
-                                ),
                               ),
-                            ],
-                          ],
-                        ),
-                      ),
+                            ),
+                    ),
+                  ),
+                ],
               ),
       ),
     );
@@ -524,12 +649,19 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
             ..._pendingPhotos(pending),
             if (agreement.canUpload) ...[
               const SizedBox(height: kiviloButtonGap),
-              FilledButton(
-                onPressed: _busy ? null : () => _openBrowser(agreement: true),
-                child: Text(t.uploadPdfInBrowser),
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _uploadAgreementFile(data),
+                icon: const Icon(Icons.description_outlined),
+                label: Text(t.uploadAgreementFile),
               ),
               const SizedBox(height: kiviloButtonGap),
               _photoButtons(agreementQueueTarget),
+              const SizedBox(height: 4),
+              TextButton(
+                style: kiviloTertiary,
+                onPressed: _busy ? null : () => _openBrowser(agreement: true),
+                child: Text(t.uploadPdfInBrowser),
+              ),
             ],
             if (agreement.terms case final terms?) ...[
               const Divider(height: 32),
@@ -719,9 +851,16 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
           ..._pendingPhotos(_pending[request.id] ?? const []),
           if (request.canUpload) ...[
             const SizedBox(height: kiviloButtonGap),
-            _photoButtons(request.id),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _uploadRequestFile(request.id),
+              icon: const Icon(Icons.description_outlined),
+              label: Text(t.uploadDocumentFile),
+            ),
             const SizedBox(height: kiviloButtonGap),
+            _photoButtons(request.id),
+            const SizedBox(height: 4),
             TextButton(
+              style: kiviloTertiary,
               onPressed: _busy
                   ? null
                   : () => _openBrowser(requestId: request.id),

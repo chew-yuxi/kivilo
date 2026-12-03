@@ -49,18 +49,32 @@ class _PropertyTimelineScreenState extends State<PropertyTimelineScreen> {
     await next.fresh;
   }
 
+  bool _canOpen(TimelineEvent event) => switch (event.linkType) {
+    'inspection' || 'maintenance' => event.linkId != null,
+    _ => event.reportId != null,
+  };
+
   Future<void> _open(TimelineEvent event) async {
+    final screen = switch (event.linkType) {
+      'inspection' when event.linkId != null => InspectionScreen(
+        id: event.linkId!,
+        api: _api,
+      ),
+      'maintenance' when event.linkId != null => MaintenanceCaseScreen(
+        caseId: event.linkId!,
+        api: _api,
+      ),
+      _ when event.reportId != null => ReportScreen(
+        id: event.reportId!,
+        api: _api,
+      ),
+      _ => null,
+    };
+    if (screen == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         // The agent's working copy when they may open it, otherwise the signed report.
-        builder: (_) => switch (event.linkType) {
-          'inspection' => InspectionScreen(id: event.linkId!, api: _api),
-          'maintenance' => MaintenanceCaseScreen(
-            caseId: event.linkId!,
-            api: _api,
-          ),
-          _ => ReportScreen(id: event.reportId!, api: _api),
-        },
+        builder: (_) => screen,
       ),
     );
     if (mounted) await _refresh();
@@ -155,11 +169,9 @@ class _PropertyTimelineScreenState extends State<PropertyTimelineScreen> {
                           if (index > 0) const Divider(height: 1, indent: 60),
                           _EventRow(
                             event: events[index],
-                            onTap:
-                                events[index].linkId == null &&
-                                    events[index].reportId == null
-                                ? null
-                                : () => _open(events[index]),
+                            onTap: _canOpen(events[index])
+                                ? () => _open(events[index])
+                                : null,
                           ),
                         ],
                       ],

@@ -338,7 +338,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorPropertyTrashed =>
-      'This property is in trash. Restore it from Account → Properties → Trash before continuing.';
+      'This property was deleted. Restore it from Recently deleted on Home before continuing.';
 
   @override
   String get errorFindingSaveConflict =>
@@ -1354,7 +1354,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get propertyManageOnly =>
-      'Only the property’s lead agents or agency managers can archive or delete it. You need management access to every tenancy at this address.';
+      'Only the property’s lead agents or team managers can archive or delete it. You need management access to every tenancy at this address.';
 
   @override
   String get propertyTrashedNoDate =>
@@ -1417,7 +1417,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$photos photos',
       one: '1 photo',
     );
-    return 'This affects $_temp0, $_temp1 and $_temp2. You have 30 days to restore them from Properties → Trash.';
+    return 'This affects $_temp0, $_temp1 and $_temp2. You have 30 days to restore them from Recently deleted on Home.';
   }
 
   @override
@@ -1665,7 +1665,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String teamRemoveConfirm(String name, String team) {
-    return 'Remove $name from $team? Their agency access will stop. Saved work and authorship stay intact; personal properties are unaffected.';
+    return 'Remove $name from $team? Their team access will stop. Saved work and authorship stay intact; personal properties are unaffected.';
   }
 
   @override
@@ -6206,5 +6206,264 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String deleteMaintenanceReportBody(Object title) {
     return 'Remove \"$title\" and its repair history from this tenancy? This cannot be undone.';
+  }
+
+  @override
+  String get enterShortTitleAndDescription =>
+      'Enter both a title and a short description.';
+
+  @override
+  String get emergencyServices => 'Emergency services';
+
+  @override
+  String get partnersEmptyNotice =>
+      'No partner contacts are listed for this area yet.';
+
+  @override
+  String get uploadAgreementFile => 'Upload agreement (PDF or image)';
+
+  @override
+  String get uploadDocumentFile => 'Upload file (PDF or image)';
+
+  @override
+  String get floorPlanPdfPinsUnavailable =>
+      'Pins can only be placed on image floor plans. Upload an image plan to add or edit pins.';
+
+  @override
+  String get floorPlanImageFailed => 'Could not load floor plan image.';
+
+  @override
+  String get lidarScanFailed => 'Room scan could not finish on this device.';
+
+  @override
+  String get deletePhotoConfirmTitle => 'Delete photo?';
+
+  @override
+  String get deletePhotoConfirmBody =>
+      'This removes the photo from this draft update and cannot be undone.';
+
+  @override
+  String get deleteChangeConfirmTitle => 'Remove entry?';
+
+  @override
+  String get deleteChangeConfirmBody =>
+      'This removes the entry and its photos from this draft update and cannot be undone.';
+
+  @override
+  String get couldNotLoadUpdates => 'Could not load updates.';
+
+  @override
+  String get signInRateLimited =>
+      'Too many sign-in attempts. Please wait a minute and try again.';
+
+  @override
+  String get signInCodeInvalid =>
+      'That code is invalid or has expired. Request a new code and try again.';
+
+  @override
+  String get signInInvalidCredentials =>
+      'Those sign-in details could not be verified. Check them and try again.';
+
+  @override
+  String get signInInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get couldNotOpenLink => 'Could not open the link on this device.';
+
+  @override
+  String get signInCodeResent => 'A new code has been sent to your email.';
+
+  @override
+  String get leaveBlankOrZeroIfNone => 'Leave blank or 0 if none';
+
+  @override
+  String get couldNotOpenPageTryAgain => 'Could not open this page. Try again.';
+
+  @override
+  String get billingPlanPro => 'Pro';
+
+  @override
+  String get billingPlanFree => 'Free';
+
+  @override
+  String get billingChooseSeats => 'Choose team size';
+
+  @override
+  String get billingProExtraBenefits =>
+      '60/mo virtual staging credits · unlimited client checks';
+
+  @override
+  String get partyWaitingForSignatures => 'Waiting for signatures';
+
+  @override
+  String get partyDocumentsDetail => 'Tenancy agreement and other files';
+
+  @override
+  String get partyRepairsAndHome => 'Repairs and the home';
+
+  @override
+  String get partyRepairsOwnerDetail =>
+      'Repairs, who pays, appliances and the agreed condition';
+
+  @override
+  String get partyRepairsTenantDetail =>
+      'Report a problem and follow each repair';
+
+  @override
+  String get errorDepositRequired =>
+      'Enter the deposit amount before finishing.';
+
+  @override
+  String get errorDepositChanged =>
+      'This deposit agreement has already changed. Pull to refresh and check the latest status.';
+
+  @override
+  String get errorSigningChanged =>
+      'This signing request has changed. Pull to refresh and check the latest status.';
+
+  @override
+  String get errorStatementChanged =>
+      'This report has already changed. Pull to refresh and check the latest status.';
+
+  @override
+  String get errorRateLimited =>
+      'Too many requests right now. Please wait a moment and try again.';
+
+  @override
+  String get errorFindingPhotosPending =>
+      'Wait for all finding photos to finish uploading before continuing.';
+
+  @override
+  String get errorDocumentMissing => 'This document could not be found.';
+
+  @override
+  String get errorDocumentConflict =>
+      'This document changed while you were editing it. Refresh and try again.';
+
+  @override
+  String get errorInvalidDocument =>
+      'Choose a valid PDF or image file under the size limit.';
+
+  @override
+  String get errorInvalidFloorPlan =>
+      'Choose a valid PNG, JPEG, or PDF floor plan under the size limit.';
+
+  @override
+  String get errorFloorPlanConflict =>
+      'This floor plan changed while you were editing it. Refresh and try again.';
+
+  @override
+  String get errorStagingFailed =>
+      'Could not generate the staged photo. Please try again.';
+
+  @override
+  String get errorCheckLimit =>
+      'The Free plan includes 3 client checks per agent, and all 3 are used.';
+
+  @override
+  String get errorBillingConflict =>
+      'This subscription changed elsewhere. Refresh billing status and try again.';
+
+  @override
+  String get errorPurchaseNotFound =>
+      'No active subscription purchase was found to restore.';
+
+  @override
+  String get errorRestoreRoomFirst =>
+      'Its room was deleted too. Restore the room first, then this.';
+
+  @override
+  String teamRevokeConfirm(String name, String team) {
+    return 'Revoke the invitation for $name to join $team?';
+  }
+
+  @override
+  String signInResendWait(int seconds) {
+    return 'Resend available in ${seconds}s';
+  }
+
+  @override
+  String billingOpenStoreFailed(String store) {
+    return 'Could not open $store on this device.';
+  }
+
+  @override
+  String billingActivePropertiesUsage(int used, int limit) {
+    return '$used of $limit active properties used';
+  }
+
+  @override
+  String billingManagedBy(String name) {
+    return '$name manages this subscription.';
+  }
+
+  @override
+  String billingManageInStore(String store) {
+    return 'Manage in $store';
+  }
+
+  @override
+  String billingProForTeam(String team) {
+    return 'Pro for $team';
+  }
+
+  @override
+  String billingTeamSeatSummary(int seats, String seatWord) {
+    return '$seats $seatWord on this team';
+  }
+
+  @override
+  String billingNoStorePlans(String store) {
+    return 'No plans are currently available in $store.';
+  }
+
+  @override
+  String billingSeatOptionDescription(int properties, String price) {
+    return '$properties active properties · $price/month';
+  }
+
+  @override
+  String billingPricePerMonth(String price) {
+    return '$price/month';
+  }
+
+  @override
+  String billingActiveProperties(int count) {
+    return '$count active properties';
+  }
+
+  @override
+  String billingRenewsAutomatically(String store) {
+    return 'Renews automatically until canceled in $store.';
+  }
+
+  @override
+  String billingChangePlanInStore(String store) {
+    return 'Change plan in $store';
+  }
+
+  @override
+  String billingSubscribeWithStore(String store) {
+    return 'Subscribe with $store';
+  }
+
+  @override
+  String billingRestoreDetail(String store) {
+    return 'Check $store for an active subscription and sync it here.';
+  }
+
+  @override
+  String partyTenantLine(String name) {
+    return 'Tenant: $name';
+  }
+
+  @override
+  String partyLandlordLine(String name) {
+    return 'Landlord: $name';
+  }
+
+  @override
+  String partyLeaseRange(String start, String end) {
+    return 'Lease $start to $end';
   }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -8,9 +7,11 @@ import '../models/maintenance.dart';
 import '../models/handover.dart';
 import '../services/api.dart';
 import '../services/capture_queue.dart';
+import '../services/document_file.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_theme.dart';
+import '../ui/photo_gallery_viewer.dart';
 import 'addenda_screen.dart';
 import 'maintenance_evidence_screen.dart';
 import 'photo_mark_screen.dart';
@@ -197,9 +198,15 @@ class _MoveInDefectComposerState extends State<_MoveInDefectComposer> {
 }
 
 class MaintenanceCaseScreen extends StatefulWidget {
-  const MaintenanceCaseScreen({super.key, required this.caseId, this.api});
+  const MaintenanceCaseScreen({
+    super.key,
+    required this.caseId,
+    this.api,
+    this.documentFile,
+  });
   final String caseId;
   final Api? api;
+  final DocumentFile? documentFile;
 
   @override
   State<MaintenanceCaseScreen> createState() => _MaintenanceCaseScreenState();
@@ -564,7 +571,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
               ),
             if (claim.canRespond) ...[
               const SizedBox(height: kiviloButtonGap),
-              FilledButton(
+              OutlinedButton(
                 onPressed: _busy
                     ? null
                     : () => _run(
@@ -709,6 +716,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                 for (final evidence in item.evidence) ...[
                   _EvidenceCard(
                     evidence: evidence,
+                    onOpen: _busy ? null : () => _openEvidence(item, evidence),
                     onMark: evidence.canMark && !_busy
                         ? () => _markEvidence(item.id, evidence)
                         : null,
@@ -756,6 +764,60 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
     ),
   );
 
+  Future<void> _openEvidence(
+    MaintenanceCaseDetail item,
+    MaintenanceEvidenceModel evidence,
+  ) async {
+    if (evidence.isVideo) {
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => VideoScreen.network(url: evidence.url),
+        ),
+      );
+      return;
+    }
+    if (evidence.isImage) {
+      final images = item.evidence.where((entry) => entry.isImage).toList();
+      final index = images.indexOf(evidence);
+      await openPhotoGallery(
+        context,
+        initialIndex: index < 0 ? 0 : index,
+        photos: [
+          for (final img in images)
+            GalleryPhoto(
+              url: img.url,
+              posterUrl: img.posterUrl,
+              annotations: img.annotations,
+              title: switch (img.purpose) {
+                'BEFORE' => t.beforeRepair,
+                'AFTER' => t.afterRepair,
+                _ => t.receipt,
+              },
+              caption: img.note,
+            ),
+        ],
+      );
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await (widget.documentFile ?? DocumentFile()).open(
+        context,
+        url: evidence.url,
+        fileName: '${t.receipt}.pdf',
+        mimeType: evidence.mimeType,
+      );
+    } catch (error) {
+      if (mounted) setState(() => _error = plainError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   /// The one thing to do next on the repair itself, for whoever has to do it.
   Widget _repairCard(MaintenanceCaseDetail item) {
     final text = Theme.of(context).textTheme;
@@ -795,26 +857,29 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
               const SizedBox(height: 12),
               _VisitRow(visit: visit, currency: item.currency),
             ],
-            if (!_busy && item.canManage && item.status == 'REPORTED') ...[
+            if (item.canManage && item.status == 'REPORTED') ...[
               const SizedBox(height: 14),
               FilledButton(
-                onPressed: () => _run(
-                  () => _api.updateMaintenanceCase(item.id, 'ACKNOWLEDGED'),
-                ),
+                onPressed: _busy
+                    ? null
+                    : () => _run(
+                        () =>
+                            _api.updateMaintenanceCase(item.id, 'ACKNOWLEDGED'),
+                      ),
                 child: Text(t.acknowledgeReport),
               ),
             ],
-            if (!_busy &&
-                item.canLogVisit &&
+            if (item.canLogVisit &&
                 ['ACKNOWLEDGED', 'SCHEDULED'].contains(item.status)) ...[
               const SizedBox(height: kiviloButtonGap),
               FilledButton.icon(
                 icon: const Icon(Icons.build_outlined),
-                onPressed: () => _recordRepair(item.id, item.currency),
+                onPressed:
+                    _busy ? null : () => _recordRepair(item.id, item.currency),
                 label: Text(t.recordCompletedRepair),
               ),
             ],
-            if (!_busy && item.canVerify && unverified != null) ...[
+            if (item.canVerify && unverified != null) ...[
               const SizedBox(height: 14),
               Text(t.didRepairWork, style: text.titleMedium),
               const SizedBox(height: 10),
@@ -822,20 +887,24 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                 children: [
                   Expanded(
                     child: FilledButton(
-                      onPressed: () => _run(
-                        () => _api.verifyMaintenanceVisit(
-                          item.id,
-                          unverified.id,
-                          'FIXED',
-                        ),
-                      ),
+                      onPressed: _busy
+                          ? null
+                          : () => _run(
+                              () => _api.verifyMaintenanceVisit(
+                                item.id,
+                                unverified.id,
+                                'FIXED',
+                              ),
+                            ),
                       child: Text(t.fixed),
                     ),
                   ),
                   const SizedBox(width: kiviloButtonGap),
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => _notFixed(item.id, unverified.id),
+                      onPressed: _busy
+                          ? null
+                          : () => _notFixed(item.id, unverified.id),
                       child: Text(t.notFixed),
                     ),
                   ),
@@ -847,29 +916,32 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                 child: TextButton.icon(
                   icon: const Icon(Icons.add_a_photo_outlined, size: 18),
                   label: Text(t.addAfterPhoto),
-                  onPressed: () =>
-                      _addEvidence(item.id, 'AFTER', visitId: unverified.id),
+                  onPressed: _busy
+                      ? null
+                      : () => _addEvidence(
+                          item.id,
+                          'AFTER',
+                          visitId: unverified.id,
+                        ),
                 ),
               ),
             ],
             // A replaced appliance or fixture belongs in the signed check-in as an
             // update, with this repair's before and after photos.
-            if (!_busy &&
-                item.role == 'AGENT' &&
-                item.status == 'RESOLVED') ...[
+            if (item.role == 'AGENT' && item.status == 'RESOLVED') ...[
               const SizedBox(height: 14),
               OutlinedButton.icon(
                 icon: const Icon(Icons.fact_check_outlined),
-                onPressed: () => _addToReport(item.id),
+                onPressed: _busy ? null : () => _addToReport(item.id),
                 label: Text(t.addToReportAsUpdate),
               ),
             ],
-            if (!_busy && item.canManage && open) ...[
+            if (item.canManage && open) ...[
               const SizedBox(height: kiviloButtonGap),
               SizedBox(
                 width: double.infinity,
                 child: TextButton(
-                  onPressed: () => _close(item.id),
+                  onPressed: _busy ? null : () => _close(item.id),
                   style: kiviloTertiary,
                   child: Text(t.closeWithoutAction),
                 ),
@@ -1062,8 +1134,13 @@ class _VisitRow extends StatelessWidget {
 }
 
 class _EvidenceCard extends StatelessWidget {
-  const _EvidenceCard({required this.evidence, this.onMark});
+  const _EvidenceCard({
+    required this.evidence,
+    this.onOpen,
+    this.onMark,
+  });
   final MaintenanceEvidenceModel evidence;
+  final VoidCallback? onOpen;
   final VoidCallback? onMark;
 
   @override
@@ -1076,36 +1153,7 @@ class _EvidenceCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        // Photos and video stay inside the app: the signed URL is a bearer link to
-        // someone's home. Only a document the app cannot render leaves it.
-        onTap: () => evidence.isImage || evidence.isVideo
-            ? Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => evidence.isVideo
-                      ? VideoScreen.network(url: evidence.url)
-                      : Scaffold(
-                          appBar: AppBar(title: Text(label)),
-                          backgroundColor: Colors.black,
-                          body: Center(
-                            child: InteractiveViewer(
-                              minScale: 0.8,
-                              maxScale: 5,
-                              child: MarkedNetworkPhoto(
-                                url: evidence.url,
-                                placeholderUrl: evidence.posterUrl,
-                                annotations: evidence.annotations,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
-              )
-            : launchUrl(
-                Uri.parse(evidence.url),
-                mode: LaunchMode.externalApplication,
-              ),
+        onTap: onOpen,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
