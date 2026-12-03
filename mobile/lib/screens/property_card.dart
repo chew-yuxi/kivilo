@@ -123,7 +123,11 @@ class PropertyCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _Cover(url: property.coverUrl),
+              _Cover(
+                url: property.coverUrl,
+                address: property.address,
+                seed: '${property.id}|${property.address}',
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -386,19 +390,96 @@ class PropertyNextStep extends StatelessWidget {
   }
 }
 
+/// Builds a 2-character architectural monogram from a property address
+/// (e.g. "Martin Modern #09-01" -> "MM", "8 Farrer Road, Singapore" -> "FR").
+String propertyMonogram(String address) {
+  final cleaned = address.replaceAll(
+    RegExp(
+      r'#[\w-]+|\b\d+[A-Za-z]?\b|\b(unit|blk|block|no)\b\.?',
+      caseSensitive: false,
+    ),
+    ' ',
+  );
+  final words = RegExp(
+    r'[A-Za-z]+',
+  ).allMatches(cleaned).map((m) => m.group(0)!).toList();
+  const trailingCountries = {'singapore', 'sg', 'malaysia', 'my'};
+  while (words.length > 1 &&
+      trailingCountries.contains(words.last.toLowerCase())) {
+    words.removeLast();
+  }
+  if (words.length >= 2) {
+    return '${words[0][0]}${words[1][0]}'.toUpperCase();
+  }
+  if (words.length == 1) {
+    final word = words.first;
+    return (word.length >= 2 ? word.substring(0, 2) : word).toUpperCase();
+  }
+  final digits = RegExp(
+    r'[0-9]+',
+  ).allMatches(address).map((m) => m.group(0)!).join();
+  if (digits.isNotEmpty) {
+    return digits.length >= 2 ? digits.substring(0, 2) : digits;
+  }
+  return 'K';
+}
+
+({Color bg, Color fg, Color border}) _monogramTint(
+  String seed, {
+  required bool dark,
+}) {
+  const darkPalette = [
+    (bg: Color(0xFF2B1722), fg: Color(0xFFF59BC0), border: Color(0x33F59BC0)),
+    (bg: Color(0xFF1A1D2E), fg: Color(0xFFA5B4FC), border: Color(0x33A5B4FC)),
+    (bg: Color(0xFF13261E), fg: Color(0xFF6EE7B7), border: Color(0x336EE7B7)),
+    (bg: Color(0xFF292013), fg: Color(0xFFFCD34D), border: Color(0x33FCD34D)),
+    (bg: Color(0xFF14242E), fg: Color(0xFF7DD3FC), border: Color(0x337DD3FC)),
+    (bg: Color(0xFF231A2E), fg: Color(0xFFC4B5FD), border: Color(0x33C4B5FD)),
+  ];
+  const lightPalette = [
+    (bg: Color(0xFFFDF2F8), fg: Color(0xFFBE185D), border: Color(0x26BE185D)),
+    (bg: Color(0xFFEEF2FF), fg: Color(0xFF4338CA), border: Color(0x264338CA)),
+    (bg: Color(0xFFECFDF5), fg: Color(0xFF047857), border: Color(0x26047857)),
+    (bg: Color(0xFFFFFBEB), fg: Color(0xFFB45309), border: Color(0x26B45309)),
+    (bg: Color(0xFFF0F9FF), fg: Color(0xFF0369A1), border: Color(0x260369A1)),
+    (bg: Color(0xFFF5F3FF), fg: Color(0xFF6D28D9), border: Color(0x266D28D9)),
+  ];
+  var hash = 0;
+  for (final code in seed.codeUnits) {
+    hash = (hash * 31 + code) & 0x7FFFFFFF;
+  }
+  final palette = dark ? darkPalette : lightPalette;
+  return palette[hash % palette.length];
+}
+
 class _Cover extends StatelessWidget {
-  const _Cover({required this.url});
+  const _Cover({required this.url, required this.address, required this.seed});
   final String? url;
+  final String address;
+  final String seed;
 
   static const _size = 48.0;
 
   @override
   Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    final placeholder = ColoredBox(
-      color: kivilo.surface,
-      child: Center(
-        child: Icon(Icons.home_outlined, size: 20, color: kivilo.inkSubtle),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tint = _monogramTint(seed, dark: dark);
+    final placeholder = Container(
+      decoration: BoxDecoration(
+        color: tint.bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tint.border, width: 1),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        propertyMonogram(address),
+        style: TextStyle(
+          color: tint.fg,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.4,
+          height: 1,
+        ),
       ),
     );
     return ClipRRect(

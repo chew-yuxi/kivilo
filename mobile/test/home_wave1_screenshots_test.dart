@@ -671,6 +671,18 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Close quick actions'));
     await tester.pumpAndSettle();
 
+    // 6. Dark Account Sidebar sliding cleanly in front of the bottom search bar
+    await tester.tap(find.bySemanticsLabel('Account menu'));
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      homeKey,
+      '06-dark-drawer.png',
+      dir: 'build/kivilo-wave2',
+    );
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
     // 4. Scrolled Dark Home Bottom (Support section)
     final verticalScrollable = find
         .byWidgetPredicate(

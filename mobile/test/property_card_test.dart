@@ -56,7 +56,8 @@ void main() {
     expect(find.text('2 open repairs'), findsOneWidget);
     expect(find.text('1 update to acknowledge'), findsOneWidget);
     expect(find.text('Deposit: 1 answer pending'), findsOneWidget);
-    expect(find.byIcon(Icons.home_outlined), findsOneWidget);
+    expect(find.text('MB'), findsOneWidget);
+    expect(find.byIcon(Icons.home_outlined), findsNothing);
   });
 
   testWidgets('reads a copy saved before the card had these details', (
@@ -175,5 +176,15 @@ void main() {
     expect(find.text('16 days left'), findsOneWidget);
     await lease('2024-10-01T00:00:00Z', '2026-09-30T00:00:00Z');
     expect(find.textContaining('Ended 30 Sep 2026'), findsOneWidget);
+  });
+
+  test('propertyMonogram builds crisp 2-letter building codes from addresses', () {
+    expect(propertyMonogram('Martin Modern #09-01'), 'MM');
+    expect(propertyMonogram('The Sail #28-02'), 'TS');
+    expect(propertyMonogram('8 Farrer Road, Singapore 268820'), 'FR');
+    expect(propertyMonogram('38 Cairnhill #12-04'), 'CA');
+    expect(propertyMonogram('#08-06, 42 Cairnhill Rise'), 'CR');
+    expect(propertyMonogram('12 Marina Boulevard #23-01, 018982'), 'MB');
+    expect(propertyMonogram('Waterford'), 'WA');
   });
 }

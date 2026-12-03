@@ -774,25 +774,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 work &&
                 _hasActiveWork &&
                 !_searchOpen;
-            return Stack(
-              children: [
-                Scaffold(
-                  key: _scaffoldKey,
-                  backgroundColor: kivilo.canvas,
-                  drawer: KiviloAccountDrawer(
-                    profile: _workspace.profile,
-                    workspace: _workspace,
-                    dueDiligence: _showClientChecks,
-                    verifyNeedsYou: _verifyNeedsYou,
-                    onWorkspaceChanged: _selectWorkspace,
-                    onSettings: _openSettings,
-                    onTeams: _teams,
-                    onClientChecks: _clientChecks,
-                    onNotifications: _openNotifications,
-                    onServices: _openServices,
-                    onHelp: _openHelp,
-                  ),
-                  body: Column(
+            return Scaffold(
+              key: _scaffoldKey,
+              backgroundColor: kivilo.canvas,
+              onDrawerChanged: (opened) {
+                if (opened && _dialOpen) {
+                  setState(() => _dialOpen = false);
+                }
+              },
+              drawer: KiviloAccountDrawer(
+                profile: _workspace.profile,
+                workspace: _workspace,
+                dueDiligence: _showClientChecks,
+                verifyNeedsYou: _verifyNeedsYou,
+                onWorkspaceChanged: _selectWorkspace,
+                onSettings: _openSettings,
+                onTeams: _teams,
+                onClientChecks: _clientChecks,
+                onNotifications: _openNotifications,
+                onServices: _openServices,
+                onHelp: _openHelp,
+              ),
+              body: Stack(
+                children: [
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (!tablet)
@@ -933,43 +938,43 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                ),
-                if (showThumbBar)
-                  KiviloFloatingSpeedDial(
-                    open: _dialOpen,
-                    query: _search.text,
-                    dueDiligence: _showClientChecks,
-                    verifyNeedsYou: _verifyNeedsYou,
-                    leftInset: tablet ? 80 : 0,
-                    onSearchTap: _toggleSearch,
-                    onClearSearch: () => setState(() {
-                      _search.clear();
-                      _searchOpen = false;
-                    }),
-                    onToggleOpen: () => setState(() => _dialOpen = true),
-                    onDismiss: () => setState(() => _dialOpen = false),
-                    onAddProperty: () {
-                      setState(() => _dialOpen = false);
-                      _createProperty();
-                    },
-                    onCheckIn: () {
-                      setState(() => _dialOpen = false);
-                      _create(moveOut: false);
-                    },
-                    onStage: () {
-                      setState(() => _dialOpen = false);
-                      _quickStage(_latestProperties);
-                    },
-                    onVerifyOrCheckOut: () {
-                      setState(() => _dialOpen = false);
-                      if (_showClientChecks) {
-                        _clientChecks();
-                      } else {
-                        _create(moveOut: true);
-                      }
-                    },
-                  ),
-              ],
+                  if (showThumbBar)
+                    KiviloFloatingSpeedDial(
+                      open: _dialOpen,
+                      query: _search.text,
+                      dueDiligence: _showClientChecks,
+                      verifyNeedsYou: _verifyNeedsYou,
+                      leftInset: tablet ? 80 : 0,
+                      onSearchTap: _toggleSearch,
+                      onClearSearch: () => setState(() {
+                        _search.clear();
+                        _searchOpen = false;
+                      }),
+                      onToggleOpen: () => setState(() => _dialOpen = true),
+                      onDismiss: () => setState(() => _dialOpen = false),
+                      onAddProperty: () {
+                        setState(() => _dialOpen = false);
+                        _createProperty();
+                      },
+                      onCheckIn: () {
+                        setState(() => _dialOpen = false);
+                        _create(moveOut: false);
+                      },
+                      onStage: () {
+                        setState(() => _dialOpen = false);
+                        _quickStage(_latestProperties);
+                      },
+                      onVerifyOrCheckOut: () {
+                        setState(() => _dialOpen = false);
+                        if (_showClientChecks) {
+                          _clientChecks();
+                        } else {
+                          _create(moveOut: true);
+                        }
+                      },
+                    ),
+                ],
+              ),
             );
           },
         ),

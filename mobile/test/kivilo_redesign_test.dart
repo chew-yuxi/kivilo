@@ -16,6 +16,7 @@ import 'package:kivilo/screens/settings_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/secure_session_store.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
+import 'package:kivilo/ui/kivilo_drawer.dart';
 import 'package:kivilo/ui/kivilo_icons.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -520,6 +521,34 @@ void main() {
     expect(find.text('Dark'), findsOneWidget);
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Account drawer slides cleanly in front of the bottom search bar', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: HomeScreen(api: _RedesignApi()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search Kivilo').hitTestable(), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Account menu'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(KiviloAccountDrawer), findsOneWidget);
+    expect(find.text('Search Kivilo').hitTestable(), findsNothing);
+    expect(find.bySemanticsLabel('Quick actions').hitTestable(), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
