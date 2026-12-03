@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/marketing_asset.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
+import '../services/play_billing.dart';
 import '../services/store_billing.dart';
 import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
@@ -294,7 +296,8 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   }
 
   Future<void> _openUpgrade() async {
-    final billing = widget.billing;
+    final billing =
+        widget.billing ?? AppleBilling.current ?? PlayBilling.current;
     if (billing != null) {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
@@ -305,7 +308,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Open Account -> Plans & billing to upgrade to Pro.'),
+          content: Text(
+            'Open Plans & billing in the Account tab to upgrade to Pro.',
+          ),
         ),
       );
     }

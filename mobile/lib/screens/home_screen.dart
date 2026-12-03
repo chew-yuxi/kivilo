@@ -6,6 +6,8 @@ import '../models/home_tasks.dart';
 import '../models/maintenance.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
+import '../services/play_billing.dart';
 import '../services/product_events.dart';
 import '../services/workspace.dart';
 import '../ui/handover_guide.dart';
@@ -324,6 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyId: result.propertyId,
               propertyAddress: result.address,
               api: _api,
+              billing: AppleBilling.current ?? PlayBilling.current,
             ),
           ),
         );
@@ -606,7 +609,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: const Icon(Icons.home_repair_service_outlined),
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => const ServiceDirectoryScreen(),
+                            builder: (_) => ServiceDirectoryScreen(
+                              country: _workspace.profile?.country ?? 'SG',
+                            ),
                           ),
                         ),
                       ),
@@ -661,6 +666,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   'studio' => StudioScreen(
                                     api: _api,
                                     workspace: _workspace,
+                                    billing:
+                                        AppleBilling.current ??
+                                        PlayBilling.current,
                                   ),
                                   'account' => SettingsScreen(
                                     api: _api,

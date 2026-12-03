@@ -1815,13 +1815,13 @@ void main() {
         find.textContaining('4 furnishing styles, plus Declutter and Blue sky & twilight'),
         findsOneWidget,
       );
-      // Tapping trial-used banner without StoreBilling shows Account -> Plans & billing guidance.
+      // Tapping trial-used banner without StoreBilling shows Account tab guidance.
       await tester.tap(
         find.text('Free staging trial used · Upgrade to Pro (60/mo)'),
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('Open Account -> Plans & billing to upgrade to Pro.'),
+        find.text('Open Plans & billing in the Account tab to upgrade to Pro.'),
         findsOneWidget,
       );
 

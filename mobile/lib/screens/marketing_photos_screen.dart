@@ -12,7 +12,9 @@ import '../models/listing.dart';
 import '../models/maintenance.dart';
 import '../models/marketing_asset.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/photo_cache.dart';
+import '../services/play_billing.dart';
 import '../services/store_billing.dart';
 import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
@@ -575,7 +577,8 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           groups: groups,
           initialIndex: index,
           api: _api,
-          billing: widget.billing,
+          billing:
+              widget.billing ?? AppleBilling.current ?? PlayBilling.current,
           imageFor: _imageFor,
           bytesFor: _bytesFor,
           onWorkspaceChanged: _refresh,
