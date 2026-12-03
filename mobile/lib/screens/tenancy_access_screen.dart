@@ -237,9 +237,12 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: 16),
-                        Text(
-                          _error!,
-                          style: const TextStyle(color: KiviloColors.red),
+                        KiviloNotice(
+                          tone: KiviloTone.error,
+                          child: Text(
+                            _error!,
+                            style: const TextStyle(color: KiviloColors.red),
+                          ),
                         ),
                         if (access == null) ...[
                           const SizedBox(height: kiviloButtonGap),
@@ -500,7 +503,11 @@ class _AssignmentDrawer extends StatefulWidget {
 }
 
 class _AssignmentDrawerState extends State<_AssignmentDrawer> {
-  late String? _lead = widget.access.leadAgent?.id;
+  late String? _lead = widget.access.availableMembers.any(
+    (person) => person.id == widget.access.leadAgent?.id,
+  )
+      ? widget.access.leadAgent?.id
+      : null;
   late final Set<String> _members = widget.access.collaborators
       .map((person) => person.stakeholderId)
       .where(

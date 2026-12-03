@@ -123,6 +123,12 @@ void main() {
 
       api.failure = null;
       api.saving = Completer<void>();
+      await tester.dragUntilVisible(
+        find.text('Create renewal check-in'),
+        find.byType(ListView),
+        const Offset(0, -150),
+      );
+      await tester.pumpAndSettle();
       final submit = tester
           .widget<FilledButton>(
             find.widgetWithText(FilledButton, 'Create renewal check-in'),

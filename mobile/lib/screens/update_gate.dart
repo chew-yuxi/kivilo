@@ -40,6 +40,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   bool _checkingStore = false;
   bool _checkingPatch = false;
   bool _deferred = false;
+  bool _patchDeferred = false;
   bool _wasPaused = false;
   Timer? _patchCooldown;
   late final Future<void> _initialStoreCheck;
@@ -98,15 +99,20 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
     ]);
     final storeUrl = results[0] as String?;
     final patch = results[1] as PatchAvailability;
-    if (storeUrl == null && patch == PatchAvailability.none) {
+    final canOfferPatch =
+        !_patchDeferred && widget.canOfferStoreUpdate?.call() != false;
+    if (storeUrl == null &&
+        (patch == PatchAvailability.none || !canOfferPatch)) {
       await _initialStoreCheck;
     }
     if (!mounted) return;
-    _startPatchCooldown();
+    if (patch != PatchAvailability.none && canOfferPatch) {
+      _startPatchCooldown();
+    }
     setState(() {
       _storeUrl = storeUrl;
-      _patch = patch;
-      if (patch != PatchAvailability.none) {
+      _patch = canOfferPatch ? patch : PatchAvailability.none;
+      if (_patch != PatchAvailability.none) {
         _optionalUrl = null;
       }
     });
@@ -115,6 +121,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   Future<void> _recheckPatch() async {
     if (_checkingPatch ||
         _patchCooldown != null ||
+        _patchDeferred ||
         _storeUrl != null ||
         _patch != PatchAvailability.none ||
         widget.canOfferStoreUpdate?.call() == false) {
@@ -176,17 +183,29 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
                   }),
           )
         else if (patchGate)
-          _PatchUpdateGate(patchUpdate: widget.patchUpdate, initial: _patch),
+          _PatchUpdateGate(
+            patchUpdate: widget.patchUpdate,
+            initial: _patch,
+            onContinueOffline: () => setState(() {
+              _patchDeferred = true;
+              _patch = PatchAvailability.none;
+            }),
+          ),
       ],
     );
   }
 }
 
 class _PatchUpdateGate extends StatefulWidget {
-  const _PatchUpdateGate({required this.patchUpdate, required this.initial});
+  const _PatchUpdateGate({
+    required this.patchUpdate,
+    required this.initial,
+    this.onContinueOffline,
+  });
 
   final PatchUpdate patchUpdate;
   final PatchAvailability initial;
+  final VoidCallback? onContinueOffline;
 
   @override
   State<_PatchUpdateGate> createState() => _PatchUpdateGateState();
@@ -196,6 +215,7 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
   late PatchAvailability _state = widget.initial;
   bool _busy = false;
   bool _manual = false;
+  bool _installFailed = false;
   String? _error;
 
   bool _canAutoClose() {
@@ -209,6 +229,7 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
     setState(() {
       _busy = true;
       _error = null;
+      _installFailed = false;
     });
     try {
       await widget.patchUpdate.install();
@@ -223,7 +244,10 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _error = plainError(error));
+        setState(() {
+          _error = plainError(error);
+          _installFailed = true;
+        });
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -258,9 +282,23 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
     final isRestart = _state == PatchAvailability.restartRequired;
     final manualRestart = isRestart && (!android || _manual);
 
+    String manualRestartBody() {
+      if (!android) {
+        return 'Open the App Switcher, swipe Kivilo away, then tap its icon to reopen.';
+      }
+      var raw = t.patchManualRestart;
+      for (final prefix in ['${t.updateReady} ', '${t.updateReady}. ']) {
+        if (raw.startsWith(prefix)) {
+          raw = raw.substring(prefix.length);
+          break;
+        }
+      }
+      return raw;
+    }
+
     final title = isRestart ? t.updateReady : t.updateKivilo;
     final body = manualRestart
-        ? t.patchManualRestart
+        ? manualRestartBody()
         : isRestart
         ? t.updateRestartBody
         : android
@@ -269,48 +307,76 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
     final buttonLabel = isRestart ? t.updateCloseAndUpdate : t.update;
     final action = isRestart ? _closeAndRestart : _downloadAndRestart;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Center(child: KiviloMark(size: 68)),
-                  const SizedBox(height: 48),
-                  Text(title, style: Theme.of(context).textTheme.headlineLarge),
-                  const SizedBox(height: 8),
-                  Text(body, style: Theme.of(context).textTheme.bodyLarge),
-                  if (_error != null) ...[
-                    const SizedBox(height: 16),
-                    KiviloNotice(
-                      tone: KiviloTone.error,
-                      child: Text(
-                        _error!,
-                        style: const TextStyle(color: KiviloColors.red),
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Center(child: KiviloMark(size: 68)),
+                    const SizedBox(height: 48),
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.headlineLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(body, style: Theme.of(context).textTheme.bodyLarge),
+                    if (_error != null) ...[
+                      const SizedBox(height: 16),
+                      KiviloNotice(
+                        tone: KiviloTone.error,
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: KiviloColors.red),
+                        ),
                       ),
-                    ),
+                    ],
+                    if (!manualRestart) ...[
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: _busy ? null : action,
+                        child: _busy
+                            ? const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: KiviloColors.pinkDark,
+                                    ),
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Updating...',
+                                    style: TextStyle(
+                                      color: KiviloColors.pinkDark,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Text(buttonLabel),
+                      ),
+                      if (!isRestart &&
+                          _installFailed &&
+                          widget.onContinueOffline != null) ...[
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: _busy ? null : widget.onContinueOffline,
+                          child: Text(t.notNow),
+                        ),
+                      ],
+                    ],
                   ],
-                  if (!manualRestart) ...[
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _busy ? null : action,
-                      child: _busy
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(buttonLabel),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
@@ -352,50 +418,53 @@ class _UpdateRequiredState extends State<_UpdateRequired> {
     final openStore = defaultTargetPlatform == TargetPlatform.iOS
         ? t.updateOpenAppStore
         : t.updateOpenGooglePlay;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Center(child: KiviloMark(size: 68)),
-                  const SizedBox(height: 48),
-                  Text(
-                    t.updateKivilo,
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.onLater == null
-                        ? t.updateRequiredBody
-                        : t.aKiviloUpdateIsAvailableDownloadIt,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 16),
-                    KiviloNotice(
-                      tone: KiviloTone.error,
-                      child: Text(
-                        _error!,
-                        style: const TextStyle(color: KiviloColors.red),
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Center(child: KiviloMark(size: 68)),
+                    const SizedBox(height: 48),
+                    Text(
+                      t.updateKivilo,
+                      style: Theme.of(context).textTheme.headlineLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.onLater == null
+                          ? t.updateRequiredBody
+                          : t.aKiviloUpdateIsAvailableDownloadIt,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 16),
+                      KiviloNotice(
+                        tone: KiviloTone.error,
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: KiviloColors.red),
+                        ),
                       ),
-                    ),
+                    ],
+                    const SizedBox(height: 24),
+                    FilledButton(onPressed: _openStore, child: Text(openStore)),
+                    if (widget.onLater != null) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: widget.onLater,
+                        child: Text(t.notNow),
+                      ),
+                    ],
                   ],
-                  const SizedBox(height: 24),
-                  FilledButton(onPressed: _openStore, child: Text(openStore)),
-                  if (widget.onLater != null) ...[
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: widget.onLater,
-                      child: Text(t.notNow),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),

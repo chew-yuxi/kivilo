@@ -24,6 +24,8 @@ class NewInspectionScreen extends StatefulWidget {
     this.api,
     this.initialAgency,
     this.initialProperty,
+    this.initialBedrooms,
+    this.initialBathrooms,
     this.cache,
     this.offerVerification = false,
     this.freeChecksLeft,
@@ -39,6 +41,8 @@ class NewInspectionScreen extends StatefulWidget {
 
   /// Pre-selected existing/pre-lease property, skipping address re-entry.
   final StartableProperty? initialProperty;
+  final int? initialBedrooms;
+  final int? initialBathrooms;
 
   /// Offers to start CEA due diligence on both parties with the check-in.
   final bool offerVerification;
@@ -51,6 +55,7 @@ class NewInspectionScreen extends StatefulWidget {
 
 class _NewInspectionScreenState extends State<NewInspectionScreen> {
   final _form = GlobalKey<FormState>();
+  final _errorKey = GlobalKey();
   bool _verifyParties = true;
   late final _api = widget.api ?? Api();
   late final ReadCache _cache = widget.cache ?? ReadCache();
@@ -225,11 +230,75 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     for (final controller in _fields.values) {
       controller.addListener(_saveDraft);
     }
-    if (widget.initialProperty != null) {
+    if (widget.initialProperty case final initial?) {
+      _applyProfile(
+        WalkthroughProfile.fromSuggestion(
+          propertyType: initial.propertyType,
+          allowHdb: !_malaysia,
+        ),
+        suggestedBedrooms: widget.initialBedrooms,
+        suggestedBathrooms: widget.initialBathrooms,
+      );
+      _previousRooms
+        ..clear()
+        ..addAll(initial.rooms);
+      _furnishingLevel ??= initial.furnishingLevel;
+      _sameLandlord = initial.lastLandlordName != null;
       unawaited(_loadTeam());
+      unawaited(_hydrateInitialProperty());
     } else {
       unawaited(_restoreDraft().then((_) => _loadTeam()));
     }
+  }
+
+  Future<void> _hydrateInitialProperty() async {
+    final initial = widget.initialProperty;
+    if (initial == null) return;
+    try {
+      final properties = await _api.startableProperties();
+      if (!mounted || !_choosingExisting || _existing?.id != initial.id) {
+        return;
+      }
+      final matched = properties
+          .where((property) => property.id == initial.id)
+          .firstOrNull;
+      if (matched == null) return;
+      final teamChanged = matched.agencyId != _existing?.agencyId;
+      setState(() {
+        _existing = matched;
+        if (_previousRooms.isEmpty && matched.rooms.isNotEmpty) {
+          _previousRooms
+            ..clear()
+            ..addAll(matched.rooms);
+        }
+        _furnishingLevel ??= matched.furnishingLevel;
+        final typedLandlord =
+            _fields['landlordName']!.text.trim().isNotEmpty ||
+            _fields['landlordEmail']!.text.trim().isNotEmpty;
+        if (matched.lastLandlordName != null && !typedLandlord) {
+          _sameLandlord = true;
+        }
+      });
+      if (teamChanged) unawaited(_loadTeam());
+    } catch (error) {
+      debugPrint('Hydrate initial property failed: $error');
+    }
+  }
+
+  void _showError(String message) {
+    setState(() => _error = message);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _errorKey.currentContext;
+      if (mounted && ctx != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            ctx,
+            alignment: 0.9,
+            duration: const Duration(milliseconds: 220),
+          ),
+        );
+      }
+    });
   }
 
   @override
@@ -553,7 +622,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         unawaited(_loadTeam());
       }
     } catch (error) {
-      if (mounted) setState(() => _error = plainError(error));
+      if (mounted) _showError(plainError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -590,11 +659,11 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
       return;
     }
     if (_choosingExisting && _existing == null) {
-      setState(() => _error = t.selectPropertyFirst);
+      _showError(t.selectPropertyFirst);
       return;
     }
     if (!_endDate.isAfter(_startDate)) {
-      setState(() => _error = t.newEndAfterStart);
+      _showError(t.newEndAfterStart);
       return;
     }
     setState(() {
@@ -656,7 +725,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
       }
       if (mounted) Navigator.pop(context, id);
     } catch (error) {
-      if (mounted) setState(() => _error = plainError(error));
+      if (mounted) _showError(plainError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -784,9 +853,9 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                           vertical: 6,
                         ),
                         title: Text(property.address),
-                        subtitle: Text(
-                          t.previousTenantName(property.lastTenant),
-                        ),
+                        subtitle: property.lastTenant.trim().isEmpty
+                            ? null
+                            : Text(t.previousTenantName(property.lastTenant)),
                         trailing: TextButton(
                           onPressed: _busy ? null : _chooseExisting,
                           child: Text(t.change),
@@ -1148,24 +1217,38 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                   }),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _dateCard(
-                        t.newStarts,
-                        _startDate,
-                        () => _pickDate(true),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _dateCard(
-                        t.newEnds,
-                        _endDate,
-                        () => _pickDate(false),
-                      ),
-                    ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final scale =
+                        MediaQuery.textScalerOf(context).scale(14) / 14;
+                    final starts = _dateCard(
+                      t.newStarts,
+                      _startDate,
+                      () => _pickDate(true),
+                    );
+                    final ends = _dateCard(
+                      t.newEnds,
+                      _endDate,
+                      () => _pickDate(false),
+                    );
+                    if (constraints.maxWidth < 340 || scale >= 1.4) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          starts,
+                          const SizedBox(height: 12),
+                          ends,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: starts),
+                        const SizedBox(width: 12),
+                        Expanded(child: ends),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
                 _textField(
@@ -1182,6 +1265,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                 const SizedBox(height: 20),
                 if (_error != null)
                   KiviloNotice(
+                    key: _errorKey,
                     tone: KiviloTone.error,
                     child: Text(
                       _error!,
@@ -1352,32 +1436,28 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
           ],
           Text(t.bedrooms, style: text.bodySmall),
           const SizedBox(height: 6),
-          KiviloSegmentedControl<int>(
+          _roomCountPicker(
             value: _bedrooms,
-            options: [
-              for (var count = 0; count <= (_profile.isLanded ? 6 : 5); count++)
-                KiviloSegmentOption(value: count, label: '$count'),
-            ],
+            min: 0,
+            max: _profile.isLanded ? 6 : 5,
             onChanged: _busy
                 ? null
                 : (value) => _change(() {
-                    _bedrooms = value!;
+                    _bedrooms = value;
                     _hdbPrefilled = false;
                   }),
           ),
           const SizedBox(height: 12),
           Text(t.bathrooms, style: text.bodySmall),
           const SizedBox(height: 6),
-          KiviloSegmentedControl<int>(
+          _roomCountPicker(
             value: _bathrooms,
-            options: [
-              for (var count = 1; count <= (_profile.isLanded ? 6 : 4); count++)
-                KiviloSegmentOption(value: count, label: '$count'),
-            ],
+            min: 1,
+            max: _profile.isLanded ? 6 : 4,
             onChanged: _busy
                 ? null
                 : (value) => _change(() {
-                    _bathrooms = value!;
+                    _bathrooms = value;
                     _hdbPrefilled = false;
                   }),
           ),
@@ -1460,6 +1540,54 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         ),
       ],
     ];
+  }
+
+  Widget _roomCountPicker({
+    required int value,
+    required int min,
+    required int max,
+    required ValueChanged<int>? onChanged,
+  }) {
+    final options = [
+      for (var count = min; count <= max; count++)
+        KiviloSegmentOption(value: count, label: '$count'),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final perSegment = (constraints.maxWidth - 6) / options.length;
+        final fitsSegmented =
+            options.length <= 6 && perSegment >= 48.0 && scale < 1.35;
+        if (fitsSegmented) {
+          return KiviloSegmentedControl<int>(
+            value: value,
+            options: options,
+            onChanged: onChanged == null ? null : (v) => onChanged(v!),
+          );
+        }
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final option in options)
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                child: ChoiceChip(
+                  label: Text(option.label),
+                  selected: value == option.value,
+                  showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: onChanged == null
+                      ? null
+                      : (selected) {
+                          if (selected) onChanged(option.value);
+                        },
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 
   Widget _dateCard(String label, DateTime date, VoidCallback onTap) => Card(

@@ -137,7 +137,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
 
   void _enterEditMode() {
     final plan = _activePlan;
-    if (plan == null) return;
+    if (plan == null || plan.isPdf) return;
     setState(() {
       _editingPins = true;
       _draftPins = List.of(plan.pins);
@@ -427,6 +427,10 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_busy) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: kiviloButtonGap),
+            ],
             if (_error != null) ...[
               KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
               const SizedBox(height: kiviloButtonGap),
@@ -462,6 +466,10 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
                 t.noFloorPlanBody,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
+              if (_busy) ...[
+                const SizedBox(height: kiviloButtonGap),
+                const LinearProgressIndicator(),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: kiviloButtonGap),
                 KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
@@ -515,7 +523,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
                     ],
                   ),
                 ),
-                if (widget.canEdit && !_editingPins)
+                if (widget.canEdit && !_editingPins && !plan.isPdf)
                   TextButton.icon(
                     onPressed: _busy ? null : _enterEditMode,
                     icon: const Icon(Icons.edit_outlined, size: 18),
@@ -523,6 +531,17 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
                   ),
               ],
             ),
+            if (widget.canEdit && plan.isPdf) ...[
+              const SizedBox(height: 4),
+              Text(
+                t.floorPlanPdfPinsUnavailable,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+            if (_busy) ...[
+              const SizedBox(height: 8),
+              const LinearProgressIndicator(),
+            ],
             if (_plans.length > 1) ...[
               const SizedBox(height: 8),
               KiviloViewTabs(
@@ -649,8 +668,33 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
   }
 
   Widget _buildPlanSurface(PropertyFloorPlan plan) {
+    Widget brokenPlaceholder() => Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.broken_image_outlined,
+              size: 36,
+              color: KiviloColors.muted,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              t.floorPlanImageFailed,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
     if (plan.memoryBytes != null) {
-      return Image.memory(plan.memoryBytes!, fit: BoxFit.contain);
+      return Image.memory(
+        plan.memoryBytes!,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => brokenPlaceholder(),
+      );
     }
     if (plan.isPdf) {
       return Center(
@@ -685,6 +729,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
     return Image(
       image: StoredNetworkImage(plan.posterUrl ?? plan.url),
       fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => brokenPlaceholder(),
     );
   }
 

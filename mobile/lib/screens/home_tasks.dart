@@ -171,8 +171,8 @@ class HomeTaskRow extends StatelessWidget {
   }
 }
 
-/// The heading counts the visible rows. View all includes the promoted task and
-/// shows a lower bound when the server truncated the list.
+/// The heading shows the total rows in this group (with `+` when truncated),
+/// matching View all.
 class HomeTaskSection extends StatelessWidget {
   const HomeTaskSection({
     super.key,
@@ -209,7 +209,7 @@ class HomeTaskSection extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            '${homeTaskGroups[group]} · ${shown.length}',
+            '${homeTaskGroups[group]} · $count',
             style: Theme.of(context).textTheme.titleLarge,
           ),
         ),

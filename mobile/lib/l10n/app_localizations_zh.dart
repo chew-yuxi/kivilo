@@ -289,7 +289,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorPropertyRestoreExpired => '恢复期已结束，此房产已无法恢复。';
 
   @override
-  String get errorPropertyTrashed => '此房产在回收站中。请先在 账户 → 房产 → 回收站 中恢复它。';
+  String get errorPropertyTrashed => '此房产已被删除。请先在首页的“最近删除”中恢复它后再继续。';
 
   @override
   String get errorFindingSaveConflict =>
@@ -1204,8 +1204,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get propertyDangerZone => '危险操作';
 
   @override
-  String get propertyManageOnly =>
-      '只有该房产的负责中介或中介公司经理才能归档或删除它。您需要拥有此地址每个租约的管理权限。';
+  String get propertyManageOnly => '只有该房产的负责中介或团队经理才能归档或删除它。您需要拥有此地址每个租约的管理权限。';
 
   @override
   String get propertyTrashedNoDate => '此房产已从进行中的工作中隐藏。请在恢复期结束前恢复它。';
@@ -1247,7 +1246,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String propertyTrashBody(int tenancies, int inspections, int photos) {
-    return '这会影响 $tenancies 个租约、$inspections 次检查和 $photos 张照片。您有 30 天时间在 房产 → 回收站 中恢复它们。';
+    return '这会影响 $tenancies 个租约、$inspections 次检查和 $photos 张照片。您有 30 天时间在首页的“最近删除”中恢复它们。';
   }
 
   @override
@@ -1466,7 +1465,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String teamRemoveConfirm(String name, String team) {
-    return '要将 $name 从 $team 移除吗？对方的中介公司访问权限将停止。已保存的工作和署名会保留；个人房产不受影响。';
+    return '要将 $name 从 $team 移除吗？对方的团队访问权限将停止。已保存的工作和署名会保留；个人房产不受影响。';
   }
 
   @override
@@ -5681,5 +5680,238 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String deleteMaintenanceReportBody(Object title) {
     return '要从此租约中移除“$title”及其维修记录吗？此操作无法撤销。';
+  }
+
+  @override
+  String get enterShortTitleAndDescription => '请同时输入标题和简短说明。';
+
+  @override
+  String get emergencyServices => '紧急服务';
+
+  @override
+  String get partnersEmptyNotice => '该地区暂未列出合作服务商。';
+
+  @override
+  String get uploadAgreementFile => '上传租约文件（PDF 或图片）';
+
+  @override
+  String get uploadDocumentFile => '上传文件（PDF 或图片）';
+
+  @override
+  String get floorPlanPdfPinsUnavailable => '标记仅支持图片格式的户型图。请上传图片户型图以添加或编辑标记。';
+
+  @override
+  String get floorPlanImageFailed => '无法加载户型图图片。';
+
+  @override
+  String get lidarScanFailed => '无法在此设备上完成房间扫描。';
+
+  @override
+  String get deletePhotoConfirmTitle => '删除照片？';
+
+  @override
+  String get deletePhotoConfirmBody => '这将从当前草稿更新中移除该照片，且无法撤销。';
+
+  @override
+  String get deleteChangeConfirmTitle => '删除条目？';
+
+  @override
+  String get deleteChangeConfirmBody => '这将从当前草稿更新中移除该条目及其照片，且无法撤销。';
+
+  @override
+  String get couldNotLoadUpdates => '无法加载更新。';
+
+  @override
+  String get signInRateLimited => '登录尝试过于频繁，请等待一分钟后再试。';
+
+  @override
+  String get signInCodeInvalid => '该验证码无效或已过期，请重新获取验证码后再试。';
+
+  @override
+  String get signInInvalidCredentials => '无法验证这些登录信息，请检查后再试。';
+
+  @override
+  String get signInInvalidEmail => '请输入有效的邮箱地址。';
+
+  @override
+  String get couldNotOpenLink => '无法在此设备上打开链接。';
+
+  @override
+  String get signInCodeResent => '已向您的邮箱发送新验证码。';
+
+  @override
+  String get leaveBlankOrZeroIfNone => '如无，请留空或填 0';
+
+  @override
+  String get couldNotOpenPageTryAgain => '无法打开此页面，请重试。';
+
+  @override
+  String get billingPlanPro => '专业版';
+
+  @override
+  String get billingPlanFree => '免费版';
+
+  @override
+  String get billingChooseSeats => '选择团队人数';
+
+  @override
+  String get billingProExtraBenefits => '每月 60 次虚拟软装额度 · 无限次客户核查';
+
+  @override
+  String get partyWaitingForSignatures => '等待签署';
+
+  @override
+  String get partyDocumentsDetail => '租约及其他文件';
+
+  @override
+  String get partyRepairsAndHome => '维修与房屋信息';
+
+  @override
+  String get partyRepairsOwnerDetail => '维修、费用承担方、家电及约定屋况';
+
+  @override
+  String get partyRepairsTenantDetail => '报修问题并跟进各项维修';
+
+  @override
+  String get errorDepositRequired => '完成前请输入押金金额。';
+
+  @override
+  String get errorDepositChanged => '此押金协议已更新，请下拉刷新并查看最新状态。';
+
+  @override
+  String get errorSigningChanged => '此签署请求已变更，请下拉刷新并查看最新状态。';
+
+  @override
+  String get errorStatementChanged => '此报告已更新，请下拉刷新并查看最新状态。';
+
+  @override
+  String get errorRateLimited => '当前请求过于频繁，请稍后再试。';
+
+  @override
+  String get errorFindingPhotosPending => '请等待所有发现项照片上传完成后再继续。';
+
+  @override
+  String get errorDocumentMissing => '找不到此文件。';
+
+  @override
+  String get errorDocumentConflict => '此文件在您编辑期间已更改，请刷新后再试。';
+
+  @override
+  String get errorInvalidDocument => '请选择大小在限制范围内的有效 PDF 或图片文件。';
+
+  @override
+  String get errorInvalidFloorPlan => '请选择大小在限制范围内的有效 PNG、JPEG 或 PDF 户型图。';
+
+  @override
+  String get errorFloorPlanConflict => '此户型图在您编辑期间已更改，请刷新后再试。';
+
+  @override
+  String get errorStagingFailed => '无法生成虚拟软装照片，请重试。';
+
+  @override
+  String get errorCheckLimit => '免费版每位经纪人包含 3 次客户核查，当前 3 次已用完。';
+
+  @override
+  String get errorBillingConflict => '此订阅已在别处更改，请刷新账单状态后再试。';
+
+  @override
+  String get errorPurchaseNotFound => '未找到可恢复的有效订阅购买记录。';
+
+  @override
+  String get errorRestoreRoomFirst => '其所属房间也已删除，请先恢复房间，再恢复此项。';
+
+  @override
+  String teamRevokeConfirm(String name, String team) {
+    return '确定撤销 $name 加入“$team”的邀请吗？';
+  }
+
+  @override
+  String signInResendWait(int seconds) {
+    return '$seconds 秒后可重新发送';
+  }
+
+  @override
+  String billingOpenStoreFailed(String store) {
+    return '无法在此设备上打开 $store。';
+  }
+
+  @override
+  String billingActivePropertiesUsage(int used, int limit) {
+    return '已使用 $used / $limit 个活跃房源';
+  }
+
+  @override
+  String billingManagedBy(String name) {
+    return '此订阅由 $name 管理。';
+  }
+
+  @override
+  String billingManageInStore(String store) {
+    return '在 $store 中管理';
+  }
+
+  @override
+  String billingProForTeam(String team) {
+    return '$team 的专业版';
+  }
+
+  @override
+  String billingTeamSeatSummary(int seats, String seatWord) {
+    return '此团队共 $seats 个$seatWord';
+  }
+
+  @override
+  String billingNoStorePlans(String store) {
+    return '$store 中目前没有可用的套餐。';
+  }
+
+  @override
+  String billingSeatOptionDescription(int properties, String price) {
+    return '$properties 个活跃房源 · $price/月';
+  }
+
+  @override
+  String billingPricePerMonth(String price) {
+    return '$price/月';
+  }
+
+  @override
+  String billingActiveProperties(int count) {
+    return '$count 个活跃房源';
+  }
+
+  @override
+  String billingRenewsAutomatically(String store) {
+    return '将自动续订，直至在 $store 中取消。';
+  }
+
+  @override
+  String billingChangePlanInStore(String store) {
+    return '在 $store 中更改套餐';
+  }
+
+  @override
+  String billingSubscribeWithStore(String store) {
+    return '通过 $store 订阅';
+  }
+
+  @override
+  String billingRestoreDetail(String store) {
+    return '检查 $store 中是否有有效订阅并同步至此。';
+  }
+
+  @override
+  String partyTenantLine(String name) {
+    return '租客：$name';
+  }
+
+  @override
+  String partyLandlordLine(String name) {
+    return '房东：$name';
+  }
+
+  @override
+  String partyLeaseRange(String start, String end) {
+    return '租期 $start 至 $end';
   }
 }

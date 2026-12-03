@@ -134,10 +134,9 @@ void main() {
       ),
       'A clear future server explanation.',
     );
-    // Unknown server code without a message includes the error code for fast diagnosis.
-    expect(
-      plainError(err(409, {'error': 'mystery_code'})),
-      contains('[mystery_code]'),
-    );
+    // Unknown server code without a message hides the raw machine code.
+    final unknown = plainError(err(409, {'error': 'mystery_code'}));
+    expect(unknown, isNot(contains('mystery_code')));
+    expect(unknown, contains('Error 409'));
   });
 }

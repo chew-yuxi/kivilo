@@ -630,7 +630,9 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
               math.pow((point.dy - center.dy) / ry, 2),
         );
         final tolerance = 24 / math.max(rx, ry);
-        if ((normalized - 1).abs() <= tolerance || normalized < 1) {
+        final allowInterior = _shape == 'ring';
+        if ((normalized - 1).abs() <= tolerance ||
+            (allowInterior && normalized < 1)) {
           return index;
         }
       } else if (mark['shape'] == 'arrow') {
@@ -780,19 +782,41 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
             titleTextStyle: theme.appBarTheme.titleTextStyle?.copyWith(
               color: Colors.white,
             ),
-            // Labelled photo actions need the room a title would take.
-            title: widget.actions.isEmpty ? Text(t.markPhoto) : null,
-            toolbarHeight: widget.actions.isEmpty ? null : 64,
-            actions: [
-              for (final action in widget.actions)
-                SizedBox(
-                  width: 64,
-                  child: _Tool(
-                    icon: action.icon,
-                    label: action.label,
-                    onPressed: _saving ? null : () => _runAction(action),
+            centerTitle: widget.actions.isEmpty,
+            titleSpacing: widget.actions.isEmpty ? null : 0,
+            // Labelled photo actions scroll horizontally when narrow so Save never overflows.
+            title: widget.actions.isEmpty
+                ? Text(
+                    t.markPhoto,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final action in widget.actions)
+                          SizedBox(
+                            width: 60,
+                            child: _Tool(
+                              icon: action.icon,
+                              label: action.label,
+                              onPressed: _saving
+                                  ? null
+                                  : () => _runAction(action),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
+            toolbarHeight: widget.actions.isEmpty
+                ? null
+                : math.max(
+                    64,
+                    50 + 20 * (MediaQuery.textScalerOf(context).scale(14) / 14),
+                  ),
+            actions: [
               Padding(
                 padding: const EdgeInsets.only(left: 4, right: 12),
                 child: FutureBuilder<ui.Image>(
@@ -1057,47 +1081,71 @@ class _PhotoMarkScreenState extends State<PhotoMarkScreen> {
                       ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      child: Row(
-                        children: [
-                          for (final (shape, icon, label) in [
-                            ('ring', Icons.circle_outlined, t.markCircle),
-                            ('arrow', Icons.arrow_outward, t.markArrow),
-                            ('freehand', Icons.gesture, t.markFreehand),
-                            (
-                              'measure',
-                              Icons.compare_arrows_outlined,
-                              t.markMeasure,
-                            ),
-                          ])
-                            Expanded(
-                              child: _Tool(
-                                icon: icon,
-                                label: label,
-                                selected: _shape == shape,
-                                onPressed: _redrawIndex == null
-                                    ? () => setState(() => _shape = shape)
-                                    : null,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final scale =
+                              MediaQuery.textScalerOf(context).scale(14) / 14;
+                          final toolWidth = math.max(58.0, 56.0 * scale);
+                          final scrollable =
+                              constraints.maxWidth < toolWidth * 6 + 16;
+                          Widget wrapTool(Widget child) => scrollable
+                              ? SizedBox(width: toolWidth, child: child)
+                              : Expanded(child: child);
+                          final row = Row(
+                            mainAxisSize: scrollable
+                                ? MainAxisSize.min
+                                : MainAxisSize.max,
+                            children: [
+                              for (final (shape, icon, label) in [
+                                ('ring', Icons.circle_outlined, t.markCircle),
+                                ('arrow', Icons.arrow_outward, t.markArrow),
+                                ('freehand', Icons.gesture, t.markFreehand),
+                                (
+                                  'measure',
+                                  Icons.compare_arrows_outlined,
+                                  t.markMeasure,
+                                ),
+                              ])
+                                wrapTool(
+                                  _Tool(
+                                    icon: icon,
+                                    label: label,
+                                    selected: _shape == shape,
+                                    onPressed: _redrawIndex == null
+                                        ? () => setState(() => _shape = shape)
+                                        : null,
+                                  ),
+                                ),
+                              const SizedBox(
+                                height: 32,
+                                child: VerticalDivider(color: Colors.white24),
                               ),
-                            ),
-                          const SizedBox(
-                            height: 32,
-                            child: VerticalDivider(color: Colors.white24),
-                          ),
-                          Expanded(
-                            child: _Tool(
-                              icon: Icons.undo,
-                              label: t.undo,
-                              onPressed: _undoHistory.isEmpty ? null : _undo,
-                            ),
-                          ),
-                          Expanded(
-                            child: _Tool(
-                              icon: Icons.redo,
-                              label: t.redo,
-                              onPressed: _redoHistory.isEmpty ? null : _redo,
-                            ),
-                          ),
-                        ],
+                              wrapTool(
+                                _Tool(
+                                  icon: Icons.undo,
+                                  label: t.undo,
+                                  onPressed: _undoHistory.isEmpty
+                                      ? null
+                                      : _undo,
+                                ),
+                              ),
+                              wrapTool(
+                                _Tool(
+                                  icon: Icons.redo,
+                                  label: t.redo,
+                                  onPressed: _redoHistory.isEmpty
+                                      ? null
+                                      : _redo,
+                                ),
+                              ),
+                            ],
+                          );
+                          if (!scrollable) return row;
+                          return SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: row,
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -1136,31 +1184,35 @@ class _Tool extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(12),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: selected ? Colors.white12 : null,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(12),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: selected ? Colors.white12 : null,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 24),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1260,7 +1312,8 @@ class _MarkEditorDrawerState extends State<_MarkEditorDrawer> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: TextButton.icon(
+                child: OutlinedButton.icon(
+                  style: kiviloDangerOutlined,
                   onPressed: () => _close(_MarkEditAction.delete),
                   icon: const Icon(Icons.delete_outline),
                   label: Text(t.delete),

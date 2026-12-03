@@ -700,7 +700,11 @@ class _CaptureScreenState extends State<CaptureScreen> {
         return;
       }
       if (action == 'mark') await _markQueued(capture);
-      if (action == 'delete') await _deleteQueued(capture);
+      if (action == 'delete') {
+        if (await _confirmDeleteMedia(photo: capture.kind == 'PHOTO')) {
+          await _deleteQueued(capture);
+        }
+      }
       return;
     }
   }
@@ -726,15 +730,39 @@ class _CaptureScreenState extends State<CaptureScreen> {
       }
       if (action == 'mark') await _markServer(capture);
       if (action == 'delete') {
-        await _queue.queueRemoteDelete(
-          _ownerId,
-          widget.inspectionId,
-          capture.id,
-        );
-        await _drain();
+        if (await _confirmDeleteMedia(photo: capture.kind == 'PHOTO')) {
+          await _queue.queueRemoteDelete(
+            _ownerId,
+            widget.inspectionId,
+            capture.id,
+          );
+          await _drain();
+        }
       }
       return;
     }
+  }
+
+  Future<bool> _confirmDeleteMedia({required bool photo}) async {
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (context) => KiviloDrawer(
+        title: Text(photo ? t.deletePhotoTitle : t.deleteVideoTitle),
+        content: Text(t.thisRemovesItFromTheRoomAnd),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            style: kiviloDangerFilled,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.delete),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true && mounted;
   }
 
   Future<bool> _noteQueued(PendingCapture capture) async {
@@ -1002,29 +1030,40 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final baseline = checkIn?.lines
         .where((line) => line.key == item?.baselineKey)
         .firstOrNull;
+    final narrowItemScreen =
+        widget.itemId != null && MediaQuery.sizeOf(context).width < 360;
+    void openCheckInDrawer() {
+      if (checkIn == null) return;
+      unawaited(
+        showKiviloDrawer<void>(
+          context: context,
+          builder: (context) => KiviloDrawer(
+            title: Text(
+              checkIn.conductedAt == null
+                  ? t.atCheckIn
+                  : t.atCheckInDate(shortDate(checkIn.conductedAt!)),
+            ),
+            content: CheckInReferenceView(reference: checkIn),
+          ),
+        ),
+      );
+    }
+
     final scaffold = Scaffold(
       appBar: AppBar(
+        centerTitle: false,
+        titleSpacing: widget.itemId != null ? 4 : null,
         title: Text(
           item?.name ?? widget.itemName ?? _room?.name ?? 'Room photos',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         leading: BackButton(onPressed: () => unawaited(_leaveAfterSaving())),
         actions: [
           // On a check-out, the room as it was at check-in, one tap from the camera.
-          if (checkIn != null)
+          if (checkIn != null && !narrowItemScreen)
             TextButton(
-              onPressed: () => unawaited(
-                showKiviloDrawer<void>(
-                  context: context,
-                  builder: (context) => KiviloDrawer(
-                    title: Text(
-                      checkIn.conductedAt == null
-                          ? t.atCheckIn
-                          : t.atCheckInDate(shortDate(checkIn.conductedAt!)),
-                    ),
-                    content: CheckInReferenceView(reference: checkIn),
-                  ),
-                ),
-              ),
+              onPressed: openCheckInDrawer,
               child: Text(t.checkIn),
             ),
           IconButton(
@@ -1036,9 +1075,9 @@ class _CaptureScreenState extends State<CaptureScreen> {
           ),
           if (widget.itemId != null)
             Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+              padding: const EdgeInsets.only(right: 4),
+              child: TextButton(
+                style: kiviloTertiary,
                 onPressed: _busy || _leaving ? null : _leaveAfterSaving,
                 child: Text(t.done),
               ),
@@ -1051,6 +1090,18 @@ class _CaptureScreenState extends State<CaptureScreen> {
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 840;
             final controls = <Widget>[
+              if (narrowItemScreen && checkIn != null) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    style: kiviloTertiary,
+                    onPressed: openCheckInDrawer,
+                    icon: const Icon(Icons.description_outlined, size: 18),
+                    label: Text(t.checkIn),
+                  ),
+                ),
+                const SizedBox(height: 4),
+              ],
               if (widget.itemId != null && item != null) ...[
                 Card(
                   child: Padding(
@@ -1155,7 +1206,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   _error!,
                   KiviloColors.redSoft,
                   KiviloColors.red,
-                  onTap: () => setState(() => _error = null),
+                  onTap: _room == null
+                      ? () => unawaited(_loadRoom())
+                      : () => setState(() => _error = null),
+                  trailingIcon: _room == null ? Icons.refresh : Icons.close,
                 ),
               if (_unresolved.isNotEmpty)
                 _notice(
@@ -1171,6 +1225,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   KiviloColors.amberSoft,
                   KiviloColors.amber,
                   onTap: () => unawaited(_drain()),
+                  trailingIcon: Icons.refresh,
                 ),
               // A tile only says "Paused"; the reason belongs here.
               if (paused != null)
@@ -1182,6 +1237,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   KiviloColors.redSoft,
                   KiviloColors.red,
                   onTap: () => unawaited(_drain()),
+                  trailingIcon: Icons.refresh,
                 ),
               // An item's photo actions are the footer, so this screen is about the photos.
               if (widget.itemId == null) ...[
@@ -1626,6 +1682,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     Color background,
     Color foreground, {
     VoidCallback? onTap,
+    IconData trailingIcon = Icons.close,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Material(
@@ -1646,7 +1703,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   style: TextStyle(color: foreground, fontSize: 13),
                 ),
               ),
-              if (onTap != null) Icon(Icons.close, size: 18, color: foreground),
+              if (onTap != null)
+                Icon(trailingIcon, size: 18, color: foreground),
             ],
           ),
         ),

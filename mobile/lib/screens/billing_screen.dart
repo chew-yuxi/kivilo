@@ -123,7 +123,7 @@ class _BillingScreenState extends State<BillingScreen>
     try {
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         throw ApiFailure(
-          'Could not open ${widget.billing.storeName}. Open your device’s subscription settings.',
+          t.billingOpenStoreFailed(widget.billing.storeName),
           null,
         );
       }
@@ -138,16 +138,19 @@ class _BillingScreenState extends State<BillingScreen>
         Uri.parse(url),
         mode: LaunchMode.externalApplication,
       )) {
-        throw const ApiFailure('Could not open the page. Try again.', null);
+        throw ApiFailure(t.couldNotOpenPageTryAgain, null);
       }
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
     }
   }
 
-  int _seats(String productId) => _status!.products
-      .firstWhere((product) => product.productId == productId)
-      .seats;
+  int _seats(String productId) =>
+      _status?.products
+          .where((product) => product.productId == productId)
+          .firstOrNull
+          ?.seats ??
+      1;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -203,9 +206,12 @@ class _BillingScreenState extends State<BillingScreen>
                     const SizedBox(height: kiviloHeadingGap),
                   ],
                   if (_error != null) ...[
-                    Text(
-                      _error!,
-                      style: const TextStyle(color: KiviloColors.red),
+                    KiviloNotice(
+                      tone: KiviloTone.error,
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(color: KiviloColors.red),
+                      ),
                     ),
                     const SizedBox(height: kiviloButtonGap),
                     TextButton(
@@ -216,12 +222,15 @@ class _BillingScreenState extends State<BillingScreen>
                   ],
                   if (status != null) ...[
                     Text(
-                      status.pro ? 'Kivilo Pro' : 'Kivilo Free',
+                      status.pro ? t.billingPlanPro : t.billingPlanFree,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${status.activeProperties} of ${status.limit} active properties in use',
+                      t.billingActivePropertiesUsage(
+                        status.activeProperties,
+                        status.limit,
+                      ),
                     ),
                     if (status.pro)
                       Text(
@@ -238,7 +247,7 @@ class _BillingScreenState extends State<BillingScreen>
                       Text(
                         status.managedByName == null
                             ? t.askYourTeamOwnerOrManagerAbout
-                            : '${status.managedByName} manages this subscription.',
+                            : t.billingManagedBy(status.managedByName!),
                       ),
                     ],
                     if (status.provider == 'stripe') ...[
@@ -250,7 +259,7 @@ class _BillingScreenState extends State<BillingScreen>
                       const SizedBox(height: 16),
                       OutlinedButton(
                         onPressed: busy ? null : _manage,
-                        child: Text('Manage in ${widget.billing.storeName}'),
+                        child: Text(t.billingManageInStore(widget.billing.storeName)),
                       ),
                     ],
                     if (status.canPurchase) ...[
@@ -258,13 +267,16 @@ class _BillingScreenState extends State<BillingScreen>
                       Text(
                         team == null
                             ? t.proForYourPersonalWork
-                            : 'Pro for ${team.name}',
+                            : t.billingProForTeam(team.name),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       if (team != null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          '25 active properties per seat, shared across this team. Choose at least ${status.seatsNeeded} ${status.seatsNeeded == 1 ? t.seat : t.seats} for its current members.',
+                          t.billingTeamSeatSummary(
+                            status.seatsNeeded,
+                            status.seatsNeeded == 1 ? t.seat : t.seats,
+                          ),
                         ),
                         if (widget.billing.provider == 'apple') ...[
                           const SizedBox(height: kiviloHeadingGap),
@@ -274,13 +286,13 @@ class _BillingScreenState extends State<BillingScreen>
                       const SizedBox(height: 16),
                       if (_products.isEmpty && !_loading)
                         Text(
-                          '${widget.billing.storeName} has no plans available for this account yet. Check your store account and try again.',
+                          t.billingNoStorePlans(widget.billing.storeName),
                         ),
                       if (_products.isNotEmpty) ...[
                         if (team != null) ...[
                           KiviloSelectField<String>(
                             label: t.seatsLabel,
-                            sheetTitle: 'Choose seats',
+                            sheetTitle: t.billingChooseSeats,
                             value: _selectedProduct!,
                             enabled: !busy,
                             options: [
@@ -289,8 +301,10 @@ class _BillingScreenState extends State<BillingScreen>
                                   value: product.id,
                                   label:
                                       '${_seats(product.id)} ${_seats(product.id) == 1 ? t.seat : t.seats}',
-                                  description:
-                                      '${_seats(product.id) * 25} active properties · ${product.price}/month',
+                                  description: t.billingSeatOptionDescription(
+                                    _seats(product.id) * 25,
+                                    product.price,
+                                  ),
                                 ),
                             ],
                             onChanged: (value) =>
@@ -300,14 +314,18 @@ class _BillingScreenState extends State<BillingScreen>
                         ],
                         if (selected != null) ...[
                           Text(
-                            '${selected.price}/month',
+                            t.billingPricePerMonth(selected.price),
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           const SizedBox(height: 4),
-                          Text('${_seats(selected.id) * 25} active properties'),
+                          Text(t.billingActiveProperties(_seats(selected.id) * 25)),
+                          const SizedBox(height: 4),
+                          Text(t.billingProExtraBenefits),
                           const SizedBox(height: kiviloHeadingGap),
                           Text(
-                            'Renews automatically until canceled in ${widget.billing.storeName}.',
+                            t.billingRenewsAutomatically(
+                              widget.billing.storeName,
+                            ),
                           ),
                         ],
                         if (team != null &&
@@ -331,8 +349,12 @@ class _BillingScreenState extends State<BillingScreen>
                                   ),
                             child: Text(
                               status.provider == widget.billing.provider
-                                  ? 'Change plan in ${widget.billing.storeName}'
-                                  : 'Subscribe with ${widget.billing.storeName}',
+                                  ? t.billingChangePlanInStore(
+                                      widget.billing.storeName,
+                                    )
+                                  : t.billingSubscribeWithStore(
+                                      widget.billing.storeName,
+                                    ),
                             ),
                           ),
                         ],
@@ -347,9 +369,12 @@ class _BillingScreenState extends State<BillingScreen>
                   ],
                   if (widget.billing.errorMessage != null) ...[
                     const SizedBox(height: kiviloHeadingGap),
-                    Text(
-                      widget.billing.errorMessage!,
-                      style: const TextStyle(color: KiviloColors.red),
+                    KiviloNotice(
+                      tone: KiviloTone.error,
+                      child: Text(
+                        widget.billing.errorMessage!,
+                        style: const TextStyle(color: KiviloColors.red),
+                      ),
                     ),
                   ],
                   if (widget.billing.message != null) ...[
@@ -367,13 +392,14 @@ class _BillingScreenState extends State<BillingScreen>
                   ),
                   const SizedBox(height: kiviloHeadingGap),
                   Text(
-                    'Use the ${widget.billing.storeName} and Kivilo accounts that made the purchase. Restoring does not charge you.',
+                    t.billingRestoreDetail(widget.billing.storeName),
                   ),
                   if (widget.billing.provider == 'apple') ...[
                     const SizedBox(height: kiviloHeadingGap),
                     Text(t.paymentIsChargedToYourAppleAccount),
                     const SizedBox(height: kiviloButtonGap),
                     TextButton(
+                      style: kiviloTertiary,
                       onPressed: () => _openTerms(
                         'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
                       ),
@@ -381,6 +407,7 @@ class _BillingScreenState extends State<BillingScreen>
                     ),
                     const SizedBox(height: kiviloButtonGap),
                     TextButton(
+                      style: kiviloTertiary,
                       onPressed: () => _openTerms(
                         Uri.parse(
                           Config.apiBase,

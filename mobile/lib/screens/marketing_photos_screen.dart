@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -7,9 +8,12 @@ import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../l10n/l10n.dart';
+import '../models/listing.dart';
+import '../models/maintenance.dart';
 import '../models/marketing_asset.dart';
 import '../services/api.dart';
 import '../services/photo_cache.dart';
+import '../services/store_billing.dart';
 import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -17,6 +21,7 @@ import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
 import '../ui/page_context_title.dart';
+import 'branding_drawer.dart';
 import 'listing_blast_section.dart';
 import 'photo_studio_editor_screen.dart';
 
@@ -34,25 +39,27 @@ class MarketingPhotosScreen extends StatefulWidget {
     required this.propertyId,
     this.propertyAddress,
     this.api,
+    this.billing,
+    this.initialTab = 0,
     this.imageProviderBuilder,
     this.bytesLoader,
     this.photoSaver,
     this.photoSharer,
     this.watermarkComposer,
     this.picker,
-    this.initialExportAssetId,
   });
 
   final String propertyId;
   final String? propertyAddress;
   final Api? api;
+  final StoreBilling? billing;
+  final int initialTab;
   final MarketingImageProviderBuilder? imageProviderBuilder;
   final MarketingBytesLoader? bytesLoader;
   final PhotoLibrarySaver? photoSaver;
   final PhotoSharer? photoSharer;
   final WatermarkComposer? watermarkComposer;
   final ImagePicker? picker;
-  final String? initialExportAssetId;
 
   @override
   State<MarketingPhotosScreen> createState() => _MarketingPhotosScreenState();
@@ -78,7 +85,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   int _savedCount = 0;
   int _saveTotal = 0;
   String? _agentName;
-  int _activeTab = 0;
+  late int _activeTab = widget.initialTab.clamp(0, 1);
 
   @override
   void initState() {
@@ -249,26 +256,72 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
       files.addAll(await picker.pickMultiImage(imageQuality: 92));
     }
     if (files.isEmpty || !mounted) return;
+    await _uploadFiles(files, roomLabel);
+  }
+
+  Future<void> _uploadFiles(List<XFile> files, String roomLabel) async {
+    if (_uploading || _savingAll || files.isEmpty) return;
 
     setState(() {
       _uploading = true;
       _uploadCompleted = 0;
       _uploadTotal = files.length;
     });
+
+    final uploadedAssets = <MarketingAsset>[];
+    final failedFiles = <XFile>[];
+
+    Future<(XFile, MarketingAsset?)> tryUpload(XFile file) async {
+      try {
+        final asset = await _uploadSingleFile(file, roomLabel);
+        return (file, asset);
+      } catch (_) {
+        return (file, null);
+      }
+    }
+
     try {
-      final uploadedAssets = <MarketingAsset>[];
       for (var start = 0; start < files.length; start += 2) {
         final chunk = files.sublist(start, math.min(start + 2, files.length));
         final chunkResults = await Future.wait([
-          for (final file in chunk) _uploadSingleFile(file, roomLabel),
+          for (final file in chunk) tryUpload(file),
         ]);
-        uploadedAssets.addAll(chunkResults);
+        for (final (file, asset) in chunkResults) {
+          if (asset != null) {
+            uploadedAssets.add(asset);
+          } else {
+            failedFiles.add(file);
+          }
+        }
       }
+
+      final updated = uploadedAssets.isNotEmpty ? await _refresh() : null;
+      if (!mounted) return;
+
+      if (failedFiles.isNotEmpty) {
+        final photoWord = files.length == 1 ? 'photo' : 'photos';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Uploaded ${uploadedAssets.length} of ${files.length} $photoWord. ${failedFiles.length} failed.',
+            ),
+            action: SnackBarAction(
+              label: t.retry,
+              onPressed: () => _uploadFiles(failedFiles, roomLabel),
+            ),
+          ),
+        );
+        return;
+      }
+
       final firstUploaded = uploadedAssets.isNotEmpty
           ? uploadedAssets.first
           : null;
-      final updated = await _refresh();
-      if (mounted && updated != null && firstUploaded != null) {
+      if (updated != null && firstUploaded != null) {
+        final initialDetections = <String, RoomDetection>{
+          for (final asset in uploadedAssets)
+            if (asset.roomDetection != null) asset.id: asset.roomDetection!,
+        };
         // Open the newly shot/imported photo right inside the darkroom studio editor.
         final groups = buildStudioPhotoGroups(updated.assets);
         final idx = groups.indexWhere((g) => g.original.id == firstUploaded.id);
@@ -286,17 +339,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
             idx,
             initialHint: initialHint,
             initialDetection: firstUploaded.roomDetection,
+            initialDetections: initialDetections,
           );
         }
-      }
-    } catch (error) {
-      if (_uploadCompleted > 0 && mounted) {
-        await _refresh();
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     } finally {
       if (mounted) {
@@ -310,29 +355,31 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   }
 
   Future<MarketingAsset> _uploadSingleFile(XFile file, String roomLabel) async {
-    final bytes = await file.readAsBytes();
-    final mime = _mimeFromPath(file.path);
-    final target = await _api.requestMarketingUpload(
-      widget.propertyId,
-      mimeType: mime,
-      roomLabel: roomLabel,
-    );
-    await _api.uploadBytesToSignedUrl(
-      target.signedUrl,
-      bytes,
-      mime,
-    );
-    final created = await _api.registerMarketingAsset(
-      widget.propertyId,
-      assetId: target.assetId,
-      storagePath: target.storagePath,
-      mimeType: mime,
-      roomLabel: roomLabel,
-    );
-    if (mounted) {
-      setState(() => _uploadCompleted += 1);
+    try {
+      final bytes = await file.readAsBytes();
+      final mime = _mimeFromPath(file.path);
+      final target = await _api.requestMarketingUpload(
+        widget.propertyId,
+        mimeType: mime,
+        roomLabel: roomLabel,
+      );
+      await _api.uploadBytesToSignedUrl(
+        target.signedUrl,
+        bytes,
+        mime,
+      );
+      return await _api.registerMarketingAsset(
+        widget.propertyId,
+        assetId: target.assetId,
+        storagePath: target.storagePath,
+        mimeType: mime,
+        roomLabel: roomLabel,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _uploadCompleted += 1);
+      }
     }
-    return created;
   }
 
   String get _uploadButtonLabel {
@@ -342,25 +389,116 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     return 'Uploading $current of $_uploadTotal...';
   }
 
-  Future<void> _saveAll(
+  Future<void> _confirmAndSaveAll(
     MarketingWorkspace workspace,
-    List<StudioPhotoGroup> allGroups,
+    List<StudioPhotoGroup> visibleGroups,
   ) async {
-    if (_savingAll || _uploading || allGroups.isEmpty) return;
+    if (_savingAll || _uploading || visibleGroups.isEmpty) return;
+    final count = visibleGroups.length;
+    final photoWord = count == 1 ? 'photo' : 'photos';
+    final hasStaged = visibleGroups.any((g) => g.heroAsset.isStaged);
+    var includeBranding = false;
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => KiviloDrawer(
+          title: Text('Save $count $photoWord'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Saves ${count == 1 ? 'this photo' : 'all $count $photoWord'} in the current view to your phone photo library.',
+                style: Theme.of(sheetContext).textTheme.bodyMedium,
+              ),
+              if (hasStaged) ...[
+                const SizedBox(height: 12),
+                KiviloNotice(
+                  tone: KiviloTone.info,
+                  child: Text(t.marketingStagedDisclosure),
+                ),
+              ],
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: () =>
+                    setSheetState(() => includeBranding = !includeBranding),
+                borderRadius: BorderRadius.circular(10),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Include branding watermark',
+                          style: Theme.of(sheetContext).textTheme.titleSmall,
+                        ),
+                      ),
+                      Switch.adaptive(
+                        value: includeBranding,
+                        activeTrackColor: KiviloColors.actionPink,
+                        onChanged: (value) =>
+                            setSheetState(() => includeBranding = value),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(sheetContext),
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(sheetContext, includeBranding),
+              child: Text('Save $count $photoWord'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed == null || !mounted) return;
+    await _runSaveAll(
+      workspace,
+      visibleGroups,
+      includeBranding: confirmed,
+    );
+  }
+
+  Future<void> _runSaveAll(
+    MarketingWorkspace workspace,
+    List<StudioPhotoGroup> targetGroups, {
+    required bool includeBranding,
+    Set<String>? savedAssetIds,
+  }) async {
+    if (_savingAll || _uploading || targetGroups.isEmpty) return;
+    final doneIds = savedAssetIds ?? <String>{};
     setState(() {
       _savingAll = true;
-      _savedCount = 0;
-      _saveTotal = allGroups.length;
+      _savedCount = doneIds.length;
+      _saveTotal = targetGroups.length;
     });
     try {
-      for (var i = 0; i < allGroups.length; i++) {
-        final asset = allGroups[i].heroAsset;
+      Uint8List? logoBytes;
+      final logoUrl = workspace.branding?.logoUrl;
+      if (includeBranding && logoUrl != null && logoUrl.isNotEmpty) {
+        try {
+          logoBytes = await _bytesFor(logoUrl);
+        } catch (_) {
+          logoBytes = null;
+        }
+      }
+      for (var i = 0; i < targetGroups.length; i++) {
+        final asset = targetGroups[i].heroAsset;
+        if (doneIds.contains(asset.id)) continue;
         final photoBytes = await _bytesFor(asset.url);
         final options = WatermarkOptions(
           agentName: _agentName,
           branding: workspace.branding,
+          logoBytes: logoBytes,
           country: workspace.country,
-          includeBranding: false,
+          includeBranding: includeBranding,
           isVirtuallyStaged: asset.isStaged,
         );
         await _savePhotoBytes(
@@ -370,27 +508,38 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           composer: widget.watermarkComposer,
           saver: widget.photoSaver,
         );
-        if (mounted) setState(() => _savedCount = i + 1);
+        doneIds.add(asset.id);
+        if (mounted) setState(() => _savedCount = doneIds.length);
       }
       if (mounted) {
-        final count = allGroups.length;
+        final count = targetGroups.length;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Saved $count ${count == 1 ? 'photo' : 'photos'}'),
           ),
         );
       }
-    } on GalException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_galErrorMessage(error))));
-      }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+        final message = error is GalException
+            ? _galErrorMessage(error)
+            : plainError(error);
+        final total = targetGroups.length;
+        final photoWord = total == 1 ? 'photo' : 'photos';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Saved ${doneIds.length} of $total $photoWord. $message'),
+            action: SnackBarAction(
+              label: t.retry,
+              onPressed: () => _runSaveAll(
+                workspace,
+                targetGroups,
+                includeBranding: includeBranding,
+                savedAssetIds: doneIds,
+              ),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) {
@@ -416,6 +565,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     int index, {
     String? initialHint,
     RoomDetection? initialDetection,
+    Map<String, RoomDetection> initialDetections = const {},
   }) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -425,6 +575,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           groups: groups,
           initialIndex: index,
           api: _api,
+          billing: widget.billing,
           imageFor: _imageFor,
           bytesFor: _bytesFor,
           onWorkspaceChanged: _refresh,
@@ -434,10 +585,23 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           watermarkComposer: widget.watermarkComposer,
           initialHint: initialHint,
           initialDetection: initialDetection,
+          initialDetections: initialDetections,
         ),
       ),
     );
     if (mounted) await _refresh();
+  }
+
+  String _usageSummary(StagingUsage usage) {
+    if (usage.unlimited) return 'Unlimited staging';
+    if (usage.isTrial) {
+      return usage.remaining > 0
+          ? (usage.remaining == 1
+                ? '1 free trial credit'
+                : '${usage.remaining} free trial credits')
+          : 'Trial used';
+    }
+    return '${usage.remaining}/${usage.limit} credits left';
   }
 
   @override
@@ -477,7 +641,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                     OutlinedButton.icon(
                       onPressed: () => setState(() => _activeTab = 1),
                       icon: const Icon(Icons.publish_outlined, size: 18),
-                      label: const Text('Blast'),
+                      label: const Text('Listing'),
                     ),
                   ],
                 ),
@@ -581,17 +745,17 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                               if (stagedCount > 0)
                                                 '$stagedCount staged',
                                               if (usage != null)
-                                                '${usage.remaining}/${usage.limit} AI left (${usage.plan})',
+                                                _usageSummary(usage),
                                               'HDR free',
                                             ].join(' · '),
                                             style: Theme.of(
                                               context,
                                             ).textTheme.bodySmall,
                                           ),
-                                          if (allGroups.isNotEmpty)
+                                          if (visible.isNotEmpty)
                                             TextButton.icon(
                                               style: TextButton.styleFrom(
-                                                minimumSize: const Size(0, 32),
+                                                minimumSize: const Size(0, 44),
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                       horizontal: 10,
@@ -608,9 +772,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                               onPressed:
                                                   (_savingAll || _uploading)
                                                   ? null
-                                                  : () => _saveAll(
+                                                  : () => _confirmAndSaveAll(
                                                       workspace,
-                                                      allGroups,
+                                                      visible,
                                                     ),
                                               icon: const Icon(
                                                 Icons.save_alt,
@@ -807,7 +971,7 @@ class _GalleryTile extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: hero.isStaged
-                            ? KiviloColors.pink
+                            ? KiviloColors.actionPink
                             : KiviloColors.ink.withValues(alpha: 0.78),
                         borderRadius: BorderRadius.circular(99),
                       ),
@@ -928,7 +1092,7 @@ class BeforeAfterComparisonViewer extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragUpdate: (details) =>
                     updateFromDx(details.localPosition.dx),
-                onTapDown: (details) => updateFromDx(details.localPosition.dx),
+                onTapUp: (details) => updateFromDx(details.localPosition.dx),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -1049,12 +1213,16 @@ class _ComparisonPlaceholder extends StatelessWidget {
                 color: Colors.white70,
               ),
               SizedBox(width: 6),
-              Text(
-                'Loading photo...',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  'Loading photo...',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -1154,10 +1322,14 @@ class MarketingWatermarkSheet extends StatefulWidget {
     required this.agentName,
     required this.imageProvider,
     required this.loadBytes,
+    this.api,
+    this.imageFor,
+    this.bytesFor,
     this.loadLogoBytes,
     this.photoSaver,
     this.photoSharer,
     this.watermarkComposer,
+    this.onBrandingUpdated,
   });
 
   final MarketingAsset asset;
@@ -1165,10 +1337,14 @@ class MarketingWatermarkSheet extends StatefulWidget {
   final String? agentName;
   final ImageProvider imageProvider;
   final Future<Uint8List> Function() loadBytes;
+  final Api? api;
+  final ImageProvider Function(String url)? imageFor;
+  final Future<Uint8List> Function(String url)? bytesFor;
   final Future<Uint8List> Function()? loadLogoBytes;
   final PhotoLibrarySaver? photoSaver;
   final PhotoSharer? photoSharer;
   final WatermarkComposer? watermarkComposer;
+  final ValueChanged<AgentBranding>? onBrandingUpdated;
 
   @override
   State<MarketingWatermarkSheet> createState() =>
@@ -1181,12 +1357,31 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
   double _opacity = 0.85;
   String? _activeAction; // 'save' | 'share'
   String? _error;
+  late AgentBranding? _branding = widget.workspace.branding;
 
   bool get _busy => _activeAction != null;
 
+  bool get _isBrandingEmpty {
+    final branding = _branding;
+    if (branding == null) return true;
+    final hasName = branding.agencyName.trim().isNotEmpty;
+    final hasLogo = branding.logoUrl?.trim().isNotEmpty ?? false;
+    return !hasName && !hasLogo;
+  }
+
+  ImageProvider? _logoImageProvider() {
+    final url = _branding?.logoUrl?.trim();
+    if (url == null || url.isEmpty) return null;
+    if (widget.imageFor != null) {
+      final candidate = widget.imageFor!(url);
+      if (candidate is! StoredNetworkImage) return candidate;
+    }
+    return NetworkImage(url);
+  }
+
   WatermarkOptions _buildOptions({Uint8List? logoBytes}) => WatermarkOptions(
     agentName: widget.agentName,
-    branding: widget.workspace.branding,
+    branding: _branding,
     logoBytes: logoBytes,
     country: widget.workspace.country,
     placement: _placement,
@@ -1194,6 +1389,22 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
     isVirtuallyStaged: widget.asset.isStaged,
     includeBranding: _includeBranding,
   );
+
+  Future<void> _editBranding() async {
+    if (_busy) return;
+    final saved = await showKiviloDrawer<AgentBranding>(
+      context: context,
+      builder: (_) => BrandingDrawer(
+        api: widget.api ?? Api(),
+        current: _branding,
+        agentName: widget.agentName,
+        country: widget.workspace.country,
+      ),
+    );
+    if (saved == null || !mounted) return;
+    setState(() => _branding = saved);
+    widget.onBrandingUpdated?.call(saved);
+  }
 
   Future<void> _export({required bool share}) async {
     if (_busy) return;
@@ -1204,16 +1415,26 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
     try {
       final photoBytes = await widget.loadBytes();
       Uint8List? logoBytes;
-      if (_includeBranding && widget.loadLogoBytes != null) {
+      final logoUrl = _branding?.logoUrl?.trim();
+      if (_includeBranding && logoUrl != null && logoUrl.isNotEmpty) {
         try {
-          logoBytes = await widget.loadLogoBytes!();
+          if (widget.bytesFor != null) {
+            logoBytes = await widget.bytesFor!(logoUrl);
+          } else if (widget.loadLogoBytes != null) {
+            logoBytes = await widget.loadLogoBytes!();
+          }
         } catch (_) {
           logoBytes = null;
         }
       }
       final options = _buildOptions(logoBytes: logoBytes);
       if (share) {
-        final shareText = widget.asset.roomLabel;
+        final address = widget.workspace.propertyAddress.trim();
+        final room = widget.asset.roomLabel.trim();
+        final shareText = [
+          if (address.isNotEmpty) address,
+          if (room.isNotEmpty) room,
+        ].join(' · ');
         if (widget.watermarkComposer != null) {
           final composed = await widget.watermarkComposer!(photoBytes, options);
           final name =
@@ -1238,6 +1459,9 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
         if (!mounted) return;
         Navigator.pop(context);
       } else {
+        final savedMessage = _includeBranding
+            ? t.marketingExportSaved
+            : 'Photo saved';
         await _savePhotoBytes(
           photoBytes: photoBytes,
           options: options,
@@ -1248,7 +1472,7 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
         Navigator.pop(context);
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(t.marketingExportSaved)));
+        ).showSnackBar(SnackBar(content: Text(savedMessage)));
       }
     } on GalException catch (error) {
       if (mounted) setState(() => _error = _galErrorMessage(error));
@@ -1262,6 +1486,11 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
   @override
   Widget build(BuildContext context) {
     final lines = _buildOptions().lines;
+    final logoImage = _logoImageProvider();
+    final hasPreviewWatermark =
+        _includeBranding &&
+        (lines.isNotEmpty ||
+            (_placement != WatermarkPlacement.diagonal && logoImage != null));
     MarketingAsset? fallbackSource;
     final sourceId = widget.asset.sourceAssetId;
     if (sourceId != null) {
@@ -1281,7 +1510,7 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
       MediaQuery.sizeOf(context).height * 0.34,
     );
     return KiviloDrawer(
-      title: Text(t.marketingExportTitle),
+      title: Text(_includeBranding ? t.marketingExportTitle : 'Export photo'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1301,15 +1530,19 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
                       Image(image: widget.imageProvider, fit: BoxFit.contain),
                       if (widget.asset.isStaged)
                         const Positioned(
-                          top: 10,
-                          left: 10,
+                          bottom: 10,
+                          right: 10,
                           child: _DarkPill(label: 'Virtually staged'),
                         ),
-                      if (_includeBranding && lines.isNotEmpty)
+                      if (hasPreviewWatermark)
                         _WatermarkPreviewOverlay(
                           lines: lines,
+                          logoImage: logoImage,
                           placement: _placement,
                           opacity: _opacity,
+                          reserveStagedBottom:
+                              widget.asset.isStaged &&
+                              _placement == WatermarkPlacement.bottomRight,
                         ),
                     ],
                   ),
@@ -1336,13 +1569,13 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Include agency watermark',
+                      'Include branding watermark',
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                   ),
                   Switch.adaptive(
                     value: _includeBranding,
-                    activeTrackColor: KiviloColors.pink,
+                    activeTrackColor: KiviloColors.actionPink,
                     onChanged: _busy
                         ? null
                         : (value) => setState(() => _includeBranding = value),
@@ -1351,6 +1584,30 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
               ),
             ),
           ),
+          if (_includeBranding && _isBrandingEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'No agency branding saved yet.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  TextButton(
+                    style: kiviloTertiary.copyWith(
+                      minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+                      padding: const WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                    ),
+                    onPressed: _busy ? null : _editBranding,
+                    child: const Text('Edit branding'),
+                  ),
+                ],
+              ),
+            ),
           if (_includeBranding) ...[
             const SizedBox(height: 10),
             Text(
@@ -1436,14 +1693,61 @@ class _WatermarkPreviewOverlay extends StatelessWidget {
     required this.lines,
     required this.placement,
     required this.opacity,
+    this.logoImage,
+    this.reserveStagedBottom = false,
   });
 
   final List<String> lines;
   final WatermarkPlacement placement;
   final double opacity;
+  final ImageProvider? logoImage;
+  final bool reserveStagedBottom;
 
   @override
   Widget build(BuildContext context) {
+    final textColumn = lines.isEmpty
+        ? null
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < lines.length; i++)
+                Text(
+                  lines[i],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: i == 0 ? 11 : 10,
+                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+            ],
+          );
+
+    final Widget content;
+    if (placement != WatermarkPlacement.diagonal && logoImage != null) {
+      content = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 42, maxHeight: 28),
+            child: Image(
+              image: logoImage!,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+          if (textColumn != null) ...[
+            const SizedBox(width: 8),
+            Flexible(child: textColumn),
+          ],
+        ],
+      );
+    } else {
+      content = textColumn ?? const SizedBox.shrink();
+    }
+
     final pill = Opacity(
       opacity: opacity.clamp(0.35, 1.0),
       child: Container(
@@ -1452,21 +1756,7 @@ class _WatermarkPreviewOverlay extends StatelessWidget {
           color: KiviloColors.ink.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < lines.length; i++)
-              Text(
-                lines[i],
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: i == 0 ? 11 : 10,
-                  fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-          ],
-        ),
+        child: content,
       ),
     );
 
@@ -1474,7 +1764,10 @@ class _WatermarkPreviewOverlay extends StatelessWidget {
       return Center(child: Transform.rotate(angle: -math.pi / 7, child: pill));
     }
     return Positioned(
-      bottom: 10,
+      bottom:
+          placement == WatermarkPlacement.bottomRight && reserveStagedBottom
+          ? 44
+          : 10,
       right: placement == WatermarkPlacement.bottomRight ? 10 : null,
       left: placement == WatermarkPlacement.bottomLeft ? 10 : null,
       child: pill,

@@ -115,9 +115,12 @@ class _TeamScreenState extends State<TeamScreen> {
                 Text(t.teamIntro),
                 if (_error != null || snapshot.hasError) ...[
                   const SizedBox(height: 16),
-                  Text(
-                    _error ?? plainError(snapshot.error!),
-                    style: const TextStyle(color: KiviloColors.red),
+                  KiviloNotice(
+                    tone: KiviloTone.error,
+                    child: Text(
+                      _error ?? plainError(snapshot.error!),
+                      style: const TextStyle(color: KiviloColors.red),
+                    ),
                   ),
                   const SizedBox(height: kiviloButtonGap),
                   OutlinedButton(
@@ -262,24 +265,30 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   }
 
   Future<void> _editBranding(AgencyDetail agency) async {
+    if (_busy) return;
     if (!agency.canManage) {
       _locked(agency, t.editReportBranding);
       return;
     }
-    // Names the register the responsible agent's number is on.
-    final profile = await _api.me();
-    if (!mounted) return;
-    final saved = await showKiviloDrawer<AgentBranding>(
-      context: context,
-      builder: (_) => BrandingDrawer(
-        api: _api,
-        current: agency.branding,
-        teamId: agency.id,
-        teamName: agency.name,
-        country: profile.country,
-      ),
-    );
-    if (saved != null && mounted) await _refresh();
+    setState(() => _error = null);
+    try {
+      // Names the register the responsible agent's number is on.
+      final profile = await _api.me();
+      if (!mounted) return;
+      final saved = await showKiviloDrawer<AgentBranding>(
+        context: context,
+        builder: (_) => BrandingDrawer(
+          api: _api,
+          current: agency.branding,
+          teamId: agency.id,
+          teamName: agency.name,
+          country: profile.country,
+        ),
+      );
+      if (saved != null && mounted) await _refresh();
+    } catch (error) {
+      if (mounted) setState(() => _error = plainError(error));
+    }
   }
 
   Future<void> _rename(AgencyDetail agency) async {
@@ -361,9 +370,12 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                   ],
                   if (_error != null || snapshot.hasError) ...[
                     const SizedBox(height: 16),
-                    Text(
-                      _error ?? plainError(snapshot.error!),
-                      style: const TextStyle(color: KiviloColors.red),
+                    KiviloNotice(
+                      tone: KiviloTone.error,
+                      child: Text(
+                        _error ?? plainError(snapshot.error!),
+                        style: const TextStyle(color: KiviloColors.red),
+                      ),
                     ),
                     const SizedBox(height: kiviloButtonGap),
                     OutlinedButton(
@@ -410,6 +422,8 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                               : Image.network(
                                   agency.branding.logoUrl!,
                                   fit: BoxFit.contain,
+                                  errorBuilder: (_, _, _) =>
+                                      const Icon(Icons.store_rounded),
                                 ),
                         ),
                         title: Text(agency.name),
@@ -683,6 +697,7 @@ class _MemberDrawerState extends State<_MemberDrawer> {
   late String _role = widget.member.role;
   String? _replacement;
   bool _removing = false;
+  bool _revoking = false;
   @override
   Widget build(BuildContext context) {
     final member = widget.member;
@@ -695,7 +710,14 @@ class _MemberDrawerState extends State<_MemberDrawer> {
         children: [
           if (member.email != null) Text(member.email!),
           const SizedBox(height: 16),
-          if (!member.active) ...[
+          if (!member.active && _revoking) ...[
+            Text(
+              t.teamRevokeConfirm(
+                member.email ?? member.name,
+                widget.agency.name,
+              ),
+            ),
+          ] else if (!member.active) ...[
             Text(t.teamInvitationNotAccepted),
             const SizedBox(height: 12),
             OutlinedButton(
@@ -709,9 +731,7 @@ class _MemberDrawerState extends State<_MemberDrawer> {
             const SizedBox(height: kiviloButtonGap),
             OutlinedButton(
               onPressed: canChange
-                  ? () => Navigator.pop(context, <String, dynamic>{
-                      'action': 'revoke',
-                    })
+                  ? () => setState(() => _revoking = true)
                   : null,
               style: kiviloDangerOutlined,
               child: Text(t.teamRevokeInvitation),
@@ -780,6 +800,13 @@ class _MemberDrawerState extends State<_MemberDrawer> {
           onPressed: () => Navigator.pop(context),
           child: Text(t.cancel),
         ),
+        if (!member.active && _revoking)
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(context, <String, dynamic>{'action': 'revoke'}),
+            style: kiviloDangerFilled,
+            child: Text(t.teamRevokeInvitation),
+          ),
         if (member.active && _removing)
           FilledButton(
             onPressed: member.assignedTenancies > 0 && _replacement == null

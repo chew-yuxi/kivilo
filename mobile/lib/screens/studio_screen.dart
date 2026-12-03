@@ -4,12 +4,14 @@ import '../l10n/l10n.dart';
 import '../models/listing.dart';
 import '../services/api.dart';
 import '../services/photo_cache.dart';
+import '../services/store_billing.dart';
 import '../services/workspace.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marketing_icon.dart';
 import '../ui/workspace_picker.dart';
+import 'billing_screen.dart';
 import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
 import 'move_out_screen.dart';
@@ -25,11 +27,13 @@ class StudioScreen extends StatefulWidget {
     super.key,
     this.api,
     this.workspace,
+    this.billing,
     this.demoImageProviderBuilder,
   });
 
   final Api? api;
   final Workspace? workspace;
+  final StoreBilling? billing;
   final ImageProvider Function(String url)? demoImageProviderBuilder;
 
   @override
@@ -91,13 +95,18 @@ class _StudioScreenState extends State<StudioScreen> {
     }
   }
 
-  Future<void> _openCampaign(StudioPropertyCard property) async {
+  Future<void> _openCampaign(
+    StudioPropertyCard property, {
+    int initialTab = 0,
+  }) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => MarketingPhotosScreen(
           propertyId: property.id,
           propertyAddress: property.address,
           api: _api,
+          billing: widget.billing,
+          initialTab: initialTab,
         ),
       ),
     );
@@ -119,124 +128,12 @@ class _StudioScreenState extends State<StudioScreen> {
         .where((p) => p.totalPhotos > 0 || p.listing != null)
         .toList();
     final ordered = [...withoutCampaign, ...withCampaign];
-
     final chosen = await showKiviloDrawer<String>(
       context: context,
-      builder: (sheetContext) => KiviloDrawer(
-        title: const Text('Start a marketing campaign'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Pick a property to stage photos, generate listing copy and blast to portals, or add a new address.',
-              style: Theme.of(sheetContext).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            Material(
-              color: KiviloColors.pinkSoft,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: KiviloColors.pink),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => Navigator.pop(sheetContext, '__new__'),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.add,
-                        color: KiviloColors.pinkDark,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Add new property',
-                          style: Theme.of(sheetContext).textTheme.titleSmall
-                              ?.copyWith(
-                                color: KiviloColors.pinkDark,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: KiviloColors.pinkDark,
-                        size: 20,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            for (final property in ordered) ...[
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: KiviloColors.border),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => Navigator.pop(sheetContext, property.id),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                property.address,
-                                style: Theme.of(sheetContext)
-                                    .textTheme
-                                    .titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                [
-                                  property.agencyName ?? t.workNoTeam,
-                                  property.totalPhotos > 0
-                                      ? '${property.totalPhotos} photos'
-                                      : 'No campaign yet',
-                                ].join(' · '),
-                                style: Theme.of(sheetContext).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(
-                          Icons.chevron_right,
-                          color: KiviloColors.muted,
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(sheetContext),
-            child: Text(t.cancel),
-          ),
-        ],
+      builder: (_) => _CampaignPickerDrawer(
+        ordered: ordered,
+        noTeamLabel: t.workNoTeam,
+        cancelLabel: t.cancel,
       ),
     );
 
@@ -273,6 +170,7 @@ class _StudioScreenState extends State<StudioScreen> {
               propertyId: result.propertyId,
               propertyAddress: result.address,
               api: _api,
+              billing: widget.billing,
             ),
           ),
         );
@@ -349,6 +247,24 @@ class _StudioScreenState extends State<StudioScreen> {
     if (mounted) await _refresh();
   }
 
+  Future<void> _openUpgrade() async {
+    final billing = widget.billing;
+    if (billing != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => BillingScreen(api: _api, billing: billing),
+        ),
+      );
+      if (mounted) await _refresh();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Open Account -> Plans & billing to upgrade to Pro.'),
+        ),
+      );
+    }
+  }
+
   String _creditHeadline(StagingUsage usage) {
     if (usage.unlimited) {
       return 'Unlimited staging credits · HDR free';
@@ -389,19 +305,29 @@ class _StudioScreenState extends State<StudioScreen> {
         );
         final showDemo =
             _showDemoOverride ?? (campaigns.isEmpty || totalStaged == 0);
+        final canUpgradeBanner =
+            data != null &&
+            data.stagingUsage.isTrial &&
+            data.stagingUsage.remaining <= 0;
 
         return Scaffold(
-          bottomNavigationBar: Material(
-            color: BottomNavigationBarTheme.of(context).backgroundColor,
-            elevation: BottomNavigationBarTheme.of(context).elevation ?? 8,
-            child: KiviloActionFooter(
-              child: FilledButton.icon(
-                onPressed: () => _startCampaign(data),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('New campaign'),
-              ),
-            ),
-          ),
+          bottomNavigationBar:
+              (data == null ||
+                  snapshot.hasError ||
+                  (showDemo && campaigns.isEmpty))
+              ? null
+              : Material(
+                  color: BottomNavigationBarTheme.of(context).backgroundColor,
+                  elevation:
+                      BottomNavigationBarTheme.of(context).elevation ?? 8,
+                  child: KiviloActionFooter(
+                    child: FilledButton.icon(
+                      onPressed: () => _startCampaign(data),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('New campaign'),
+                    ),
+                  ),
+                ),
           body: SafeArea(
             bottom: false,
             child: KiviloContent(
@@ -462,26 +388,50 @@ class _StudioScreenState extends State<StudioScreen> {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: data.stagingUsage.remaining > 0 ||
-                                      data.stagingUsage.unlimited
-                                  ? KiviloColors.pinkSoft
-                                  : KiviloColors.amberSoft,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              _creditHeadline(data.stagingUsage),
-                              style: text.labelMedium?.copyWith(
-                                color: data.stagingUsage.remaining > 0 ||
-                                        data.stagingUsage.unlimited
-                                    ? KiviloColors.pinkDark
-                                    : KiviloColors.amber,
-                                fontWeight: FontWeight.w700,
+                          Material(
+                            color: data.stagingUsage.remaining > 0 ||
+                                    data.stagingUsage.unlimited
+                                ? KiviloColors.pinkSoft
+                                : KiviloColors.amberSoft,
+                            borderRadius: BorderRadius.circular(10),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: canUpgradeBanner ? _openUpgrade : null,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: canUpgradeBanner ? 44 : 0,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _creditHeadline(data.stagingUsage),
+                                          style: text.labelMedium?.copyWith(
+                                            color: data.stagingUsage.remaining >
+                                                        0 ||
+                                                    data.stagingUsage.unlimited
+                                                ? KiviloColors.pinkDark
+                                                : KiviloColors.amber,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      if (canUpgradeBanner) ...[
+                                        const SizedBox(width: 6),
+                                        const Icon(
+                                          Icons.chevron_right,
+                                          size: 18,
+                                          color: KiviloColors.amber,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -493,7 +443,10 @@ class _StudioScreenState extends State<StudioScreen> {
                               onTeams: _teams,
                             ),
                           ],
-                          if (campaigns.isNotEmpty) ...[
+                          if (campaigns.isNotEmpty &&
+                              (totalStaged > 0 ||
+                                  totalViews > 0 ||
+                                  totalLeads > 0)) ...[
                             const SizedBox(height: 16),
                             _PerformanceStrip(
                               views: totalViews,
@@ -529,18 +482,49 @@ class _StudioScreenState extends State<StudioScreen> {
                                 property: property,
                                 imageFor: _imageFor,
                                 onTap: () => _openCampaign(property),
+                                onOpenListing:
+                                    property.listing?.published == true
+                                    ? () =>
+                                          _openCampaign(property, initialTab: 1)
+                                    : null,
                               ),
                               const SizedBox(height: 12),
                             ],
                           ] else if (!showDemo) ...[
-                            KiviloMessage(
-                              icon: Icons.photo_camera_outlined,
-                              title: 'No active marketing campaigns',
-                              body:
-                                  'Tap New campaign below to stage photos, auto-write listing copy with MRT and schools, and publish a tracked link.',
-                              actionLabel: 'See live demo',
-                              onAction: () =>
-                                  setState(() => _showDemoOverride = true),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 32,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const Icon(
+                                    Icons.photo_camera_outlined,
+                                    size: 36,
+                                    color: KiviloColors.subtle,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    'No active marketing campaigns',
+                                    textAlign: TextAlign.center,
+                                    style: text.titleMedium,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Tap New campaign below to stage photos, auto-write listing copy with MRT and schools, and publish a tracked link.',
+                                    textAlign: TextAlign.center,
+                                    style: text.bodyMedium,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  OutlinedButton(
+                                    onPressed: () =>
+                                        setState(() => _showDemoOverride = true),
+                                    child: const Text('See live demo'),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ],
@@ -648,7 +632,7 @@ class _MarketingShowcaseCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: KiviloColors.pink,
+                  color: KiviloColors.actionPink,
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: const Text(
@@ -679,7 +663,7 @@ class _MarketingShowcaseCard extends StatelessWidget {
             beforeImage: imageFor(beforeUrl),
             afterImage: imageFor(afterUrl),
             beforeLabel: 'Empty unit',
-            afterLabel: 'Studio HD staged',
+            afterLabel: 'HD staged',
             split: split,
             onSplitChanged: onSplitChanged,
           ),
@@ -718,7 +702,7 @@ class _MarketingShowcaseCard extends StatelessWidget {
             number: '1',
             title: 'Stage & brighten in 10 seconds',
             body:
-                'Free HDR lighting polish, 6 furnishing styles, plus Blue sky & twilight.',
+                'Free HDR lighting polish, 4 furnishing styles, plus Declutter and Blue sky & twilight.',
           ),
           const SizedBox(height: 10),
           const _WalkthroughStep(
@@ -759,19 +743,26 @@ class _DemoRoomChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? Colors.white : const Color(0xFF1F2937),
-          borderRadius: BorderRadius.circular(99),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? KiviloColors.ink : Colors.white70,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        child: Center(
+          widthFactor: 1,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: selected ? Colors.white : const Color(0xFF1F2937),
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: selected ? KiviloColors.ink : Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ),
@@ -799,7 +790,7 @@ class _WalkthroughStep extends StatelessWidget {
           width: 22,
           height: 22,
           decoration: const BoxDecoration(
-            color: KiviloColors.pink,
+            color: KiviloColors.actionPink,
             shape: BoxShape.circle,
           ),
           child: Center(
@@ -848,11 +839,13 @@ class _StudioCard extends StatelessWidget {
     required this.property,
     required this.imageFor,
     required this.onTap,
+    this.onOpenListing,
   });
 
   final StudioPropertyCard property;
   final ImageProvider Function(String url) imageFor;
   final VoidCallback onTap;
+  final VoidCallback? onOpenListing;
 
   @override
   Widget build(BuildContext context) {
@@ -877,6 +870,21 @@ class _StudioCard extends StatelessWidget {
           ),
       ],
     );
+    final listingAction = onOpenListing == null
+        ? null
+        : OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            onPressed: onOpenListing,
+            icon: const Icon(Icons.open_in_new, size: 15),
+            label: const Text('Listing'),
+          );
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -938,6 +946,13 @@ class _StudioCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         metaChips,
+                        if (listingAction != null) ...[
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: listingAction,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1006,6 +1021,13 @@ class _StudioCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           metaChips,
+                          if (listingAction != null) ...[
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: listingAction,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -1040,6 +1062,188 @@ class _MetaChip extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
+    );
+  }
+}
+
+class _CampaignPickerDrawer extends StatefulWidget {
+  const _CampaignPickerDrawer({
+    required this.ordered,
+    required this.noTeamLabel,
+    required this.cancelLabel,
+  });
+
+  final List<StudioPropertyCard> ordered;
+  final String noTeamLabel;
+  final String cancelLabel;
+
+  @override
+  State<_CampaignPickerDrawer> createState() => _CampaignPickerDrawerState();
+}
+
+class _CampaignPickerDrawerState extends State<_CampaignPickerDrawer> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showSearch = widget.ordered.length > 6;
+    final query = _searchController.text.trim().toLowerCase();
+    final filtered = query.isEmpty
+        ? widget.ordered
+        : widget.ordered.where((property) {
+            final team = (property.agencyName ?? widget.noTeamLabel)
+                .toLowerCase();
+            return property.address.toLowerCase().contains(query) ||
+                team.contains(query);
+          }).toList();
+
+    return KiviloDrawer(
+      title: const Text('Start a marketing campaign'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Pick a property to stage photos, generate listing copy and blast to portals, or add a new address.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: KiviloColors.pinkSoft,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: KiviloColors.pink),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => Navigator.pop(context, '__new__'),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.add,
+                      color: KiviloColors.pinkDark,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Add new property',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: KiviloColors.pinkDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: KiviloColors.pinkDark,
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (showSearch) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                labelText: 'Search properties',
+                hintText: 'Address or team name',
+                suffixIcon: query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () =>
+                            setState(() => _searchController.clear()),
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (filtered.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'No properties match "$query".',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            )
+          else
+            for (final property in filtered) ...[
+              Material(
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: const BorderSide(color: KiviloColors.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => Navigator.pop(context, property.id),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                property.address,
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                [
+                                  property.agencyName ?? widget.noTeamLabel,
+                                  property.totalPhotos > 0
+                                      ? '${property.totalPhotos} photos'
+                                      : 'No campaign yet',
+                                ].join(' · '),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: KiviloColors.muted,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(widget.cancelLabel),
+        ),
+      ],
     );
   }
 }

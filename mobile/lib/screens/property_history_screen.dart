@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/property_history.dart';
 import '../services/api.dart';
+import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
@@ -27,9 +28,11 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
 
   /// Bumped when the filter changes, so all changes never show under Deletions.
   int _scope = 0;
+  String get _retainKey =>
+      'property-history:${widget.propertyId}:${_deletions ? 'deletions' : 'all'}';
   late Loading<PropertyHistory> _loading = _api.load(
     _load,
-    retainKey: 'property-history:${widget.propertyId}',
+    retainKey: _retainKey,
   );
   String? _restoring;
 
@@ -40,7 +43,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
     final next = _api.load(
       _load,
       savedFirst: false,
-      retainKey: 'property-history:${widget.propertyId}',
+      retainKey: _retainKey,
     );
     setState(() {
       _loading = next;
@@ -108,7 +111,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
                       _scope++;
                       _loading = _api.load(
                         _load,
-                        retainKey: 'property-history:${widget.propertyId}',
+                        retainKey: _retainKey,
                       );
                     });
                   },
@@ -146,7 +149,18 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
     if (snapshot.hasError) {
       return [
         const SizedBox(height: 24),
-        Text(plainError(snapshot.error!), textAlign: TextAlign.center),
+        KiviloNotice(
+          tone: KiviloTone.error,
+          child: Text(
+            plainError(snapshot.error!),
+            style: const TextStyle(color: KiviloColors.red),
+          ),
+        ),
+        const SizedBox(height: kiviloButtonGap),
+        OutlinedButton(
+          onPressed: _refresh,
+          child: Text(t.tryAgain),
+        ),
       ];
     }
     final events = snapshot.data!.events;

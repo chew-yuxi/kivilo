@@ -139,7 +139,14 @@ class _BrandingDrawerState extends State<BrandingDrawer> {
     final Widget? preview = _newLogo != null
         ? Image.memory(_newLogo!, fit: BoxFit.contain)
         : existingLogo != null
-        ? Image.network(existingLogo, fit: BoxFit.contain)
+        ? Image.network(
+            existingLogo,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const Icon(
+              Icons.broken_image_outlined,
+              color: KiviloColors.subtle,
+            ),
+          )
         : null;
     return KiviloDrawer(
       title: Text(t.settingsBranding),
@@ -206,7 +213,10 @@ class _BrandingDrawerState extends State<BrandingDrawer> {
             TextField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: t.agencyName),
+              decoration: InputDecoration(
+                labelText: t.agencyName,
+                helperText: 'Required to save branding and photo watermarks.',
+              ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),

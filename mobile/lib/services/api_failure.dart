@@ -50,57 +50,46 @@ class ApiFailure implements Exception {
       'assessment_review_incomplete' =>
         serverMessage ?? t.errorAssessmentReviewIncomplete,
       'deposit_required' =>
-        serverMessage ??
-            'Enter the deposit, or 0 if none was paid, before publishing.',
+        serverMessage ?? t.errorDepositRequired,
       'deposit_changed' =>
-        serverMessage ??
-            'Refresh and review the deposit before publishing.',
+        serverMessage ?? t.errorDepositChanged,
       'no_damage_unconfirmed' => t.errorNoDamageUnconfirmed,
       'invalid_input' || 'review_required' =>
         serverMessage ?? t.errorInvalidRequest,
       'invalid_state' => serverMessage ?? t.errorInvalidState,
       'signing_changed' =>
-        serverMessage ??
-            'This signing request has changed. Refresh and check the latest status.',
+        serverMessage ?? t.errorSigningChanged,
       'statement_changed' =>
-        serverMessage ??
-            'This deposit statement has been updated. Refresh to view the latest version.',
+        serverMessage ?? t.errorStatementChanged,
       'rate_limited' =>
-        serverMessage ?? 'Too many requests right now. Wait a moment and try again.',
+        serverMessage ?? t.errorRateLimited,
       'capture_conflict' => serverMessage ?? t.errorCaptureConflict,
       'capture_missing' => t.errorCaptureMissing,
       'evidence_missing' => t.errorEvidenceMissing,
       'finding_photos_pending' =>
-        serverMessage ??
-            'Finding photos are still uploading. Wait a moment and try again.',
+        serverMessage ?? t.errorFindingPhotosPending,
       'document_missing' =>
-        serverMessage ??
-            'The document upload did not finish. Your photo is still on this phone. Retry the upload.',
+        serverMessage ?? t.errorDocumentMissing,
       'document_conflict' =>
-        serverMessage ??
-            'This document changed. Refresh and check the latest file.',
+        serverMessage ?? t.errorDocumentConflict,
       'invalid_document' =>
-        serverMessage ??
-            'Choose a PDF, JPEG, PNG or WebP file smaller than 10 MB.',
+        serverMessage ?? t.errorInvalidDocument,
       'invalid_floor_plan' =>
-        serverMessage ??
-            'Choose a valid PDF, JPEG, PNG or WebP floor plan.',
+        serverMessage ?? t.errorInvalidFloorPlan,
       'floor_plan_missing' || 'floor_plan_conflict' =>
-        serverMessage ??
-            'This floor plan changed or could not be saved. Refresh and try again.',
+        serverMessage ?? t.errorFloorPlanConflict,
       'staging_limit_reached' ||
           'staging_unavailable' ||
           'staging_rate_limited' ||
           'staging_failed' ||
           'invalid_marketing_media' ||
           'marketing_media_missing' =>
-        serverMessage ?? 'Virtual staging could not run right now. Please try again.',
+        serverMessage ?? t.errorStagingFailed,
       // Says what happened and nothing about buying: store rules forbid pointing an
       // app user at a purchase made outside the store.
       'plan_limit' => t.errorPlanLimit,
       // Like plan_limit: what happened, and nothing about buying.
-      'check_limit' =>
-        'The Free plan includes 3 client checks per agent, and all 3 are used.',
+      'check_limit' => t.errorCheckLimit,
       'maintenance_conflict' => serverMessage ?? t.errorMaintenanceConflict,
       'move_in_defect_stale_target' => t.errorMoveInDefectStale,
       'agency_conflict' =>
@@ -108,25 +97,19 @@ class ApiFailure implements Exception {
             ? (_agencyMessages[serverMessage] ?? serverMessage)
             : t.errorAgencyConflict,
       'billing_conflict' || 'billing_unavailable' || 'invalid_purchase' =>
-        serverMessage ??
-            'Your subscription could not be updated. Restore purchases and try again.',
-      'purchase_not_found' =>
-        'This purchase belongs to another Kivilo account. Sign in to the account that bought it to restore access.',
+        serverMessage ?? t.errorBillingConflict,
+      'purchase_not_found' => t.errorPurchaseNotFound,
       'property_history' => t.errorPropertyHistory,
       'property_restore_expired' => t.errorPropertyRestoreExpired,
       'property_trashed' =>
-        serverMessage ??
-            'This property was deleted. Restore it from Properties -> Recently deleted before continuing.',
+        serverMessage ?? t.errorPropertyTrashed,
       'restore_room_first' =>
-        serverMessage ??
-            'Its room was deleted too. Restore the room first, then this.',
+        serverMessage ?? t.errorRestoreRoomFirst,
       'finding_save_conflict' => serverMessage ?? t.errorFindingSaveConflict,
       _ =>
         serverMessage ??
             (status == null
                 ? noConnection.message
-                : code is String && code.isNotEmpty
-                ? '${t.errorServer(status)} [$code]'
                 : t.errorServer(status)),
     };
     return ApiFailure(message, status);

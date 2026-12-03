@@ -108,6 +108,34 @@ class _PropertyScreenState extends State<PropertyScreen> {
     if (mounted) await _refresh();
   }
 
+  Future<void> _startNewCheckIn(PropertyOverview property) async {
+    final current = property.terms.firstOrNull;
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => NewInspectionScreen(
+          api: _api,
+          country: property.country,
+          initialBedrooms: property.bedrooms,
+          initialBathrooms: property.bathrooms,
+          initialProperty: StartableProperty(
+            id: property.id,
+            address: property.address,
+            propertyType: property.propertyType,
+            country: property.country,
+            lastTenant: current?.tenant ?? '',
+            lastEndDate: current?.endDate ?? '',
+            agencyId: property.agencyId,
+            agencyName: property.agencyName,
+            lastLandlordName: current?.landlord,
+            lastLandlordEmail: current?.landlordEmail,
+          ),
+        ),
+      ),
+    );
+    if (!mounted || id == null) return;
+    await _open(InspectionScreen(id: id, api: _api));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -117,7 +145,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
         stream: _loading.stream,
         builder: (context, snapshot) => PageContextTitle(
           title: t.newProperty,
-          contextLabel: snapshot.data?.address ?? 'Property',
+          contextLabel: snapshot.data?.address ?? t.settingsProperties,
         ),
       ),
     ),
@@ -242,7 +270,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                           Text(
                             property.listing?.published == true
                                 ? '${property.marketingPhotoCount} photos · ${property.listing!.views} views · ${property.listing!.enquiries} enquiries'
-                                : '${property.marketingPhotoCount} marketing ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} · enhance lighting, stage rooms or blast a tracked listing',
+                                : '${property.marketingPhotoCount} marketing ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} · enhance lighting, stage rooms or share a tracked listing',
                             style: text.bodySmall,
                           ),
                           const SizedBox(height: 12),
@@ -264,32 +292,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                             if (property.state == 'ACTIVE') ...[
                               const SizedBox(height: kiviloButtonGap),
                               OutlinedButton(
-                                onPressed: () async {
-                                  final id = await Navigator.of(context)
-                                      .push<String>(
-                                        MaterialPageRoute(
-                                          builder: (_) => NewInspectionScreen(
-                                            api: _api,
-                                            country: property.country,
-                                            initialProperty: StartableProperty(
-                                              id: property.id,
-                                              address: property.address,
-                                              propertyType:
-                                                  property.propertyType,
-                                              country: property.country,
-                                              lastTenant: '',
-                                              lastEndDate: '',
-                                              agencyId: property.agencyId,
-                                              agencyName: property.agencyName,
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                  if (!mounted || id == null) return;
-                                  await _open(
-                                    InspectionScreen(id: id, api: _api),
-                                  );
-                                },
+                                onPressed: () => _startNewCheckIn(property),
                                 child: Text(t.newCheckIn),
                               ),
                             ],
@@ -311,6 +314,15 @@ class _PropertyScreenState extends State<PropertyScreen> {
                         ],
                       ),
                     ),
+                  ),
+                ],
+                if (property.state == 'ACTIVE' &&
+                    (current == null || property.stage == 'ENDED') &&
+                    !(showMarketingHero && current == null)) ...[
+                  const SizedBox(height: kiviloHeadingGap),
+                  FilledButton(
+                    onPressed: () => _startNewCheckIn(property),
+                    child: Text(t.newCheckIn),
                   ),
                 ],
                 for (final term in property.terms) ...[

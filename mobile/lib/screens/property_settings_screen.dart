@@ -133,9 +133,12 @@ class _PropertySettingsScreenState extends State<PropertySettingsScreen> {
                   ],
                   if (_error != null || snapshot.hasError) ...[
                     const SizedBox(height: 16),
-                    Text(
-                      _error ?? plainError(snapshot.error!),
-                      style: const TextStyle(color: KiviloColors.red),
+                    KiviloNotice(
+                      tone: KiviloTone.error,
+                      child: Text(
+                        _error ?? plainError(snapshot.error!),
+                        style: const TextStyle(color: KiviloColors.red),
+                      ),
                     ),
                     const SizedBox(height: kiviloButtonGap),
                     OutlinedButton(
@@ -286,7 +289,7 @@ class _PropertyChangeDrawerState extends State<_PropertyChangeDrawer> {
           const SizedBox(height: 12),
           Text(
             deleting
-                ? 'This affects ${_count(widget.property.counts['tenancies'], t.tenancy, t.tenancies)}, ${_count(widget.property.counts['inspections'], t.inspectionLabel, t.inspections)} and ${_count(widget.property.counts['photos'], t.photoWord, t.photosLabel)}. You have 30 days to restore them from Properties → Recently deleted.'
+                ? 'This affects ${_count(widget.property.counts['tenancies'], t.tenancy, t.tenancies)}, ${_count(widget.property.counts['inspections'], t.inspectionLabel, t.inspections)} and ${_count(widget.property.counts['photos'], t.photoWord, t.photosLabel)}. You have 30 days to restore them from Recently deleted on Home.'
                 : archiving
                 ? t.propertyArchiveConfirmBody
                 : t.propertyRestoreConfirmBody,

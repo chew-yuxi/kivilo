@@ -139,6 +139,41 @@ class _SettingsScreenState extends State<SettingsScreen>
     }
   }
 
+  Future<void> _refreshAll() async {
+    final request = _api.load(
+      _api.deletionRequest,
+      savedFirst: false,
+      retainKey: 'deletion-request',
+    );
+    final branding = _api.load(
+      _api.branding,
+      savedFirst: false,
+      retainKey: 'branding',
+    );
+    final plan = _api.load(_loadPlan, savedFirst: false, retainKey: 'plan');
+    final teams = _api.load(
+      _api.agencies,
+      savedFirst: false,
+      retainKey: 'agencies',
+    );
+    final profile = _api.load(_api.me, savedFirst: false, retainKey: 'me');
+    setState(() {
+      _request = request;
+      _branding = branding;
+      _plan = plan;
+      _teams = teams;
+      _profile = profile;
+      _error = null;
+    });
+    await Future.wait<void>([
+      request.fresh.then<void>((_) {}, onError: (_) {}),
+      branding.fresh.then<void>((_) {}, onError: (_) {}),
+      plan.fresh.then<void>((_) {}, onError: (_) {}),
+      teams.fresh.then<void>((_) {}, onError: (_) {}),
+      profile.fresh.then<void>((_) {}, onError: (_) {}),
+    ]);
+  }
+
   Future<void> _refreshTeams() async {
     final next = _api.load(
       _api.agencies,
@@ -250,25 +285,34 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Future<void> _editBranding(AgentBranding? current) async {
-    final profile = await _api.me();
-    if (!mounted) return;
-    final saved = await showKiviloDrawer<AgentBranding>(
-      context: context,
-      builder: (_) => BrandingDrawer(
-        api: _api,
-        current: current,
-        agentName: profile.name,
-        country: profile.country,
-      ),
-    );
-    if (saved != null && mounted) {
-      setState(
-        () => _branding = _api.load(
-          () async => saved,
-          savedFirst: false,
-          retainKey: 'branding',
+    if (_busy) return;
+    try {
+      final profile = await _api.me();
+      if (!mounted) return;
+      final saved = await showKiviloDrawer<AgentBranding>(
+        context: context,
+        builder: (_) => BrandingDrawer(
+          api: _api,
+          current: current,
+          agentName: profile.name,
+          country: profile.country,
         ),
       );
+      if (saved != null && mounted) {
+        setState(
+          () => _branding = _api.load(
+            () async => saved,
+            savedFirst: false,
+            retainKey: 'branding',
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
     }
   }
 
@@ -350,7 +394,14 @@ class _SettingsScreenState extends State<SettingsScreen>
               borderRadius: BorderRadius.circular(12),
             ),
             child: branding?.logoUrl != null
-                ? Image.network(branding!.logoUrl!, fit: BoxFit.contain)
+                ? Image.network(
+                    branding!.logoUrl!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.store_rounded,
+                      color: KiviloColors.pinkDark,
+                    ),
+                  )
                 : const Icon(Icons.store_rounded, color: KiviloColors.pinkDark),
           ),
           title: Text(branding?.agencyName ?? 'Set up report branding'),
@@ -358,7 +409,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             stream: _profile.stream,
             builder: (context, profile) => Text(
               snapshot.hasError
-                  ? 'Could not load: ${snapshot.error}'
+                  ? t.couldNotLoad(plainError(snapshot.error!))
                   : branding == null
                   ? t.settingsBrandingEmpty
                   : details(profile.data?.country).isEmpty
@@ -496,9 +547,12 @@ class _SettingsScreenState extends State<SettingsScreen>
               final checkingDeletion = !snapshot.hasData && !snapshot.hasError;
               final deletion =
                   snapshot.data?['request'] as Map<String, dynamic>?;
-              return ListView(
-                padding: kiviloScreenPadding,
-                children: [
+              return RefreshIndicator(
+                onRefresh: _refreshAll,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: kiviloScreenPadding,
+                  children: [
                   Text(
                     t.settingsYourAccount,
                     style: Theme.of(context).textTheme.headlineMedium,
@@ -685,6 +739,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                             Text(t.anAppleSubscriptionContinuesUntilYouCancel),
                             const SizedBox(height: kiviloButtonGap),
                             TextButton(
+                              style: kiviloTertiary,
                               onPressed: () => _openPage(
                                 'https://apps.apple.com/account/subscriptions',
                               ),
@@ -732,7 +787,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                             const LinearProgressIndicator(),
                           ] else ...[
                             const SizedBox(height: 16),
-                            FilledButton(
+                            OutlinedButton(
+                              style: kiviloDangerOutlined,
                               onPressed: _busy ? null : _requestDeletion,
                               child: Text(
                                 _busy
@@ -771,6 +827,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                     ),
                   ),
                 ],
+              ),
               );
             },
           ),

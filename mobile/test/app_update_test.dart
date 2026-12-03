@@ -375,14 +375,17 @@ void main() {
 
         expect(patch.installs, 1);
         expect(find.text('Update ready'), findsOneWidget);
+        expect(find.textContaining('App Switcher'), findsOneWidget);
         expect(find.textContaining('swipe Kivilo away'), findsOneWidget);
+        expect(find.textContaining('recent apps'), findsNothing);
+        expect(find.textContaining('Update ready.'), findsNothing);
         expect(find.text('Close and update'), findsNothing);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
 
     testWidgets(
-      'keeps error visible and Update retryable when patch download fails',
+      'keeps error visible and Update retryable when patch download fails, while offering Not now offline escape',
       (tester) async {
         var shouldFail = true;
         final patch = _FakePatchUpdate(
@@ -393,11 +396,15 @@ void main() {
 
         await tester.pumpWidget(app(() async => null, patchUpdate: patch));
         await tester.pumpAndSettle();
+        // Normal online gate must stay hard-blocked with no Not now escape.
+        expect(find.text('Not now'), findsNothing);
         await tester.tap(find.text('Update'));
         await tester.pumpAndSettle();
 
         expect(find.text('Update'), findsOneWidget);
         expect(find.text('Update ready'), findsNothing);
+        // After install() fails (e.g. offline), Not now offers an escape.
+        expect(find.text('Not now'), findsOneWidget);
 
         shouldFail = false;
         var closed = false;
@@ -410,6 +417,84 @@ void main() {
         expect(closed, isTrue);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'offline Not now escape after failed patch install unblocks the app',
+      (tester) async {
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.downloadRequired,
+        )..onInstall = () async => throw StateError('Offline');
+
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+        expect(find.text('Not now'), findsNothing);
+
+        await tester.tap(find.text('Update'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Not now'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('count 0'), findsOneWidget);
+        expect(find.text('Update Kivilo'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'updating patch button shows pinkDark progress indicator and Updating... label',
+      (tester) async {
+        final install = Completer<void>();
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.downloadRequired,
+        )..onInstall = () => install.future;
+
+        await tester.pumpWidget(app(() async => null, patchUpdate: patch));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Update'));
+        await tester.pump();
+
+        expect(find.text('Updating...'), findsOneWidget);
+        final spinner = tester.widget<CircularProgressIndicator>(
+          find.byType(CircularProgressIndicator),
+        );
+        expect(spinner.color, KiviloColors.pinkDark);
+        final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
+        expect(popScope.canPop, isFalse);
+
+        install.complete();
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'startup patch check stays quiet when mid-room and gates once back on Home',
+      (tester) async {
+        var atHome = false;
+        final check = Completer<String?>();
+        final patch = _FakePatchUpdate(
+          () async => PatchAvailability.downloadRequired,
+        );
+
+        await tester.pumpWidget(
+          app(
+            () => check.future,
+            patchUpdate: patch,
+            canOffer: () => atHome,
+          ),
+        );
+        check.complete(null);
+        await tester.pumpAndSettle();
+        expect(find.text('count 0'), findsOneWidget);
+        expect(find.text('Update Kivilo'), findsNothing);
+
+        atHome = true;
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Update Kivilo'), findsOneWidget);
+      },
     );
 
     testWidgets(

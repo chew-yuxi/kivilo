@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -5,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../models/inspection.dart' show itemConditionLabels;
 import '../models/report.dart';
 import '../services/api.dart';
+import '../services/document_file.dart';
 import '../services/product_events.dart';
 import '../services/saved_signature.dart';
 import '../ui/kivilo_components.dart';
@@ -22,9 +25,15 @@ import '../services/photo_cache.dart';
 /// phone. It shows exactly what the shared link shows, because the server loads both
 /// from one definition.
 class ReportScreen extends StatefulWidget {
-  const ReportScreen({super.key, required this.id, this.api});
+  const ReportScreen({
+    super.key,
+    required this.id,
+    this.api,
+    this.documentFile,
+  });
   final String id;
   final Api? api;
+  final DocumentFile? documentFile;
 
   @override
   State<ReportScreen> createState() => _ReportScreenState();
@@ -50,6 +59,31 @@ class _ReportScreenState extends State<ReportScreen> {
   }
 
   String? _acknowledging;
+  bool _downloadingPdf = false;
+
+  Future<void> _openPdf(SignedReport report) async {
+    if (_downloadingPdf) return;
+    setState(() => _downloadingPdf = true);
+    try {
+      final url = await _api.reportPdf(report.id);
+      if (!mounted) return;
+      await (widget.documentFile ?? DocumentFile()).open(
+        context,
+        url: url,
+        fileName:
+            'Kivilo ${report.isCheckOut ? 'check-out' : 'check-in'} ${report.property}.pdf',
+        mimeType: 'application/pdf',
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _downloadingPdf = false);
+    }
+  }
 
   /// "I acknowledge this update", as whoever is signed in. The server decides which
   /// party that is; a failure leaves the button for another try.
@@ -330,7 +364,7 @@ class _ReportScreenState extends State<ReportScreen> {
             ),
             if (statement.answerAs != null) ...[
               const SizedBox(height: 12),
-              FilledButton(
+              OutlinedButton(
                 onPressed: _answering
                     ? null
                     : () => _answerStatement(report, assessment, agreed: true),
@@ -449,17 +483,13 @@ class _ReportScreenState extends State<ReportScreen> {
                 : RefreshIndicator(onRefresh: _refresh, child: _body(report)),
           ),
           bottomNavigationBar: report != null && report.signAs != null
-              ? KiviloContent(
-                  maxWidth: 720,
-                  child: SafeArea(
-                    minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    child: FilledButton(
-                      onPressed: () => _sign(report),
-                      child: Text(
-                        report.signAs == 'LANDLORD'
-                            ? t.signAsLandlord
-                            : t.signAsTenant,
-                      ),
+              ? KiviloActionFooter(
+                  child: FilledButton(
+                    onPressed: () => _sign(report),
+                    child: Text(
+                      report.signAs == 'LANDLORD'
+                          ? t.signAsLandlord
+                          : t.signAsTenant,
                     ),
                   ),
                 )
@@ -533,6 +563,14 @@ class _ReportScreenState extends State<ReportScreen> {
             onPressed: () =>
                 showTenantHandover(context, inspectionId: report.id, api: _api),
             child: Text(t.tenantHandover),
+          ),
+          const SizedBox(height: kiviloButtonGap),
+        ],
+        if (report.status == 'COMPLETED') ...[
+          OutlinedButton.icon(
+            onPressed: _downloadingPdf ? null : () => _openPdf(report),
+            icon: const Icon(Icons.description_outlined),
+            label: Text(_downloadingPdf ? t.opening : t.viewPdf),
           ),
           const SizedBox(height: 16),
         ],
@@ -808,7 +846,14 @@ class _ReportScreenState extends State<ReportScreen> {
   }
 
   Widget _signature(ReportSignature signature) {
-    final bytes = UriData.parse(signature.imageData).contentAsBytes();
+    Uint8List bytes = Uint8List(0);
+    if (signature.imageData.isNotEmpty) {
+      try {
+        bytes = UriData.parse(signature.imageData).contentAsBytes();
+      } on FormatException {
+        bytes = Uint8List(0);
+      }
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -819,6 +864,7 @@ class _ReportScreenState extends State<ReportScreen> {
               bytes,
               alignment: Alignment.centerLeft,
               semanticLabel: t.signatureOf(signature.name),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           ),
         const SizedBox(height: 6),
@@ -947,24 +993,43 @@ class _ReportScreenState extends State<ReportScreen> {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    for (final photo in entry.photos)
+                    for (var i = 0; i < entry.photos.length; i++)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ClipRRect(
+                          InkWell(
                             borderRadius: BorderRadius.circular(8),
-                            child: SizedBox(
-                              width: 96,
-                              height: 96,
-                              child: MarkedNetworkPhoto(
-                                url: photo.posterUrl ?? photo.url,
-                                annotations: photo.annotations,
-                                semanticLabel: photo.note ?? entry.heading,
+                            onTap: () => openPhotoGallery(
+                              context,
+                              initialIndex: i,
+                              allowSaveCopy: false,
+                              photos: [
+                                for (final p in entry.photos)
+                                  GalleryPhoto(
+                                    url: p.url,
+                                    posterUrl: p.posterUrl,
+                                    annotations: p.annotations,
+                                    title: p.note ?? p.label ?? entry.heading,
+                                  ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: SizedBox(
+                                width: 96,
+                                height: 96,
+                                child: MarkedNetworkPhoto(
+                                  url: entry.photos[i].posterUrl ??
+                                      entry.photos[i].url,
+                                  annotations: entry.photos[i].annotations,
+                                  semanticLabel:
+                                      entry.photos[i].note ?? entry.heading,
+                                ),
                               ),
                             ),
                           ),
-                          if (photo.label != null)
-                            Text(photo.label!, style: text.bodySmall),
+                          if (entry.photos[i].label != null)
+                            Text(entry.photos[i].label!, style: text.bodySmall),
                         ],
                       ),
                   ],
@@ -1008,7 +1073,7 @@ class _ReportScreenState extends State<ReportScreen> {
                   ),
             if (addendum.acknowledgeAs != null) ...[
               const SizedBox(height: kiviloButtonGap),
-              FilledButton(
+              OutlinedButton(
                 onPressed: _acknowledging == null
                     ? () => _acknowledge(addendum)
                     : null,
@@ -1123,7 +1188,10 @@ class _ReportScreenState extends State<ReportScreen> {
                                     photo.note ?? t.photo,
                                   ),
                                   child: InkWell(
-                                    onTap: () => _viewFindingPhoto(photo),
+                                    onTap: () => _viewFindingPhoto(
+                                      photo,
+                                      finding.photos,
+                                    ),
                                     child: SizedBox(
                                       height: 120,
                                       child: MarkedNetworkPhoto(
@@ -1159,15 +1227,32 @@ class _ReportScreenState extends State<ReportScreen> {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        for (final image in finding.evidenceImages)
-                          ClipRRect(
+                        for (var i = 0; i < finding.evidenceImages.length; i++)
+                          InkWell(
                             borderRadius: BorderRadius.circular(8),
-                            child: SizedBox(
-                              width: 96,
-                              height: 96,
-                              child: MarkedNetworkPhoto(
-                                url: image.url,
-                                annotations: image.annotations,
+                            onTap: () => openPhotoGallery(
+                              context,
+                              initialIndex: i,
+                              allowSaveCopy: false,
+                              photos: [
+                                for (final image in finding.evidenceImages)
+                                  GalleryPhoto(
+                                    url: image.url,
+                                    annotations: image.annotations,
+                                    title: finding.maintenanceTitle ?? t.photo,
+                                  ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: SizedBox(
+                                width: 96,
+                                height: 96,
+                                child: MarkedNetworkPhoto(
+                                  url: finding.evidenceImages[i].url,
+                                  annotations:
+                                      finding.evidenceImages[i].annotations,
+                                ),
                               ),
                             ),
                           ),
@@ -1182,28 +1267,24 @@ class _ReportScreenState extends State<ReportScreen> {
     );
   }
 
-  Future<void> _viewFindingPhoto(ReportPhoto photo) =>
-      Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => Scaffold(
-            appBar: AppBar(title: Text(photo.note ?? t.findingPhoto)),
-            body: SafeArea(
-              child: Center(
-                child: InteractiveViewer(
-                  minScale: 0.75,
-                  maxScale: 6,
-                  child: MarkedNetworkPhoto(
-                    url: photo.url,
-                    placeholderUrl: photo.posterUrl,
-                    annotations: photo.annotations,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
+  Future<void> _viewFindingPhoto(ReportPhoto photo, List<ReportPhoto> all) {
+    final photos = all.isEmpty ? [photo] : all;
+    final initialIndex = photos.indexOf(photo);
+    return openPhotoGallery(
+      context,
+      initialIndex: initialIndex < 0 ? 0 : initialIndex,
+      allowSaveCopy: false,
+      photos: [
+        for (final item in photos)
+          GalleryPhoto(
+            url: item.url,
+            posterUrl: item.posterUrl,
+            annotations: item.annotations,
+            title: item.note ?? t.findingPhoto,
           ),
-        ),
-      );
+      ],
+    );
+  }
 }
 
 String _titleCase(String value) =>

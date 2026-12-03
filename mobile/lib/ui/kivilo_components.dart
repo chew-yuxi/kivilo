@@ -404,8 +404,8 @@ class KiviloNotice extends StatelessWidget {
   }
 }
 
-/// A whole screen that could not load, or has nothing in it yet. Scrollable, so it
-/// works inside a RefreshIndicator, and always offers the way forward.
+/// A whole screen that could not load, or has nothing in it yet. Scrollable by
+/// default so it works inside a RefreshIndicator, or non-scrollable inside a ListView.
 class KiviloMessage extends StatelessWidget {
   const KiviloMessage({
     super.key,
@@ -415,6 +415,7 @@ class KiviloMessage extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.extra,
+    this.scrollable = true,
   });
   final IconData icon;
   final String title;
@@ -422,13 +423,12 @@ class KiviloMessage extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final Widget? extra;
+  final bool scrollable;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    physics: const AlwaysScrollableScrollPhysics(),
-    padding: const EdgeInsets.fromLTRB(32, 80, 32, 32),
-    children: [
-      Icon(icon, size: 36, color: KiviloColors.subtle),
+  Widget build(BuildContext context) {
+    final children = <Widget>[
+      Center(child: Icon(icon, size: 36, color: KiviloColors.subtle)),
       const SizedBox(height: 14),
       Text(
         title,
@@ -442,8 +442,23 @@ class KiviloMessage extends StatelessWidget {
         OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
       ],
       ?extra,
-    ],
-  );
+    ];
+    if (!scrollable) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(32, 48, 32, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      );
+    }
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(32, 80, 32, 32),
+      children: children,
+    );
+  }
 }
 
 class KiviloSectionHeading extends StatelessWidget {
@@ -540,7 +555,10 @@ class KiviloSelectField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selected = options.firstWhere((option) => option.value == value);
+    final selected = options.firstWhere(
+      (option) => option.value == value,
+      orElse: () => options.first,
+    );
     return Semantics(
       button: true,
       enabled: enabled,

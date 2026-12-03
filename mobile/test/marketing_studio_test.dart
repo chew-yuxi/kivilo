@@ -1,23 +1,30 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 import 'package:kivilo/models/agency.dart';
+import 'package:kivilo/models/billing.dart';
 import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/marketing_asset.dart';
 import 'package:kivilo/models/property_work.dart';
+import 'package:kivilo/screens/billing_screen.dart';
+import 'package:kivilo/screens/branding_drawer.dart';
+import 'package:kivilo/screens/listing_blast_section.dart';
 import 'package:kivilo/screens/marketing_photos_screen.dart';
 import 'package:kivilo/screens/new_property_screen.dart';
 import 'package:kivilo/screens/photo_studio_editor_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/screens/studio_screen.dart';
 import 'package:kivilo/services/api.dart';
+import 'package:kivilo/services/notification_route.dart';
+import 'package:kivilo/services/store_billing.dart';
 import 'package:kivilo/services/watermark_exporter.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_format.dart';
@@ -39,6 +46,52 @@ Future<Uint8List> _solidPng(int width, int height, Color color) async {
   return data!.buffer.asUint8List();
 }
 
+class _FakeStoreBilling extends StoreBilling {
+  @override
+  String get provider => 'apple';
+
+  @override
+  String get storeName => 'App Store';
+
+  @override
+  bool get busy => false;
+
+  @override
+  String? get errorMessage => null;
+
+  @override
+  String? get message => null;
+
+  @override
+  Stream<void> get planChanges => const Stream<void>.empty();
+
+  @override
+  Future<StoreBillingStatus> status(String workspace) async =>
+      const StoreBillingStatus(
+        products: [],
+        canPurchase: true,
+        canManageBilling: true,
+        seats: 1,
+        seatsNeeded: 1,
+        activeProperties: 1,
+        limit: 5,
+        pro: false,
+      );
+
+  @override
+  Future<List<ProductDetails>> products(List<StorePlanProduct> catalog) async =>
+      const [];
+
+  @override
+  Future<void> purchase({
+    required String agencyId,
+    required ProductDetails product,
+  }) async {}
+
+  @override
+  Future<void> restore({bool quiet = false}) async {}
+}
+
 class _FakeMarketingApi extends Api {
   _FakeMarketingApi({
     this.canOpenMarketing = true,
@@ -47,6 +100,17 @@ class _FakeMarketingApi extends Api {
     this.uploadRoomResult = 'Living room',
     this.onUploadRequest,
     this.roomDetectionResult,
+    this.stagingUsage,
+    this.agencyBranding = const AgentBranding(
+      agencyName: 'Harbour Homes',
+      ceaRegistration: 'R012345A',
+      phone: '+65 9123 4567',
+    ),
+    this.listingWorkspace,
+    this.failUploadSeqs = const {},
+    this.uploadDetections = const {},
+    this.stageError,
+    this.renameError,
   }) : assets = List<MarketingAsset>.from(initial ?? const []),
        super(attachAuth: false);
 
@@ -56,15 +120,28 @@ class _FakeMarketingApi extends Api {
   final String uploadRoomResult;
   final Future<void> Function(int index)? onUploadRequest;
   final RoomDetection? roomDetectionResult;
+  StagingUsage? stagingUsage;
+  AgentBranding? agencyBranding;
+  PropertyListingWorkspace? listingWorkspace;
+  final Set<int> failUploadSeqs;
+  final Map<int, RoomDetection> uploadDetections;
+  Object? stageError;
+  Object? renameError;
   final List<String> enhancedIds = [];
   final List<(String, String, String)> stagedCalls = [];
   final List<(String, String?)> renamedCalls = [];
   final List<String> deletedIds = [];
   final List<String> detectCalls = [];
   final List<String> uploadRoomRequests = [];
+  final List<Map<String, dynamic>> savedListingPayloads = [];
+  final List<Map<String, dynamic>> generatedCopyPayloads = [];
+  int marketingAssetsCalls = 0;
   int _uploadSeq = 0;
   int activeUploads = 0;
   int maxConcurrentUploads = 0;
+
+  @override
+  Future<String?> workspacePreference() async => 'personal';
 
   @override
   Future<AgencyIndex> agencies() async {
@@ -139,17 +216,100 @@ class _FakeMarketingApi extends Api {
   @override
   Future<MarketingWorkspace> marketingAssets(String propertyId) async {
     if (readingSavedCopy) throw StateError('nothing saved');
+    marketingAssetsCalls++;
     return MarketingWorkspace(
       propertyId: propertyId,
       propertyAddress: '12 Marina Way #18-04',
       country: 'SG',
       stagingEnabled: true,
+      stagingUsage: stagingUsage,
       assets: List.unmodifiable(assets),
-      branding: const AgentBranding(
-        agencyName: 'Harbour Homes',
-        ceaRegistration: 'R012345A',
-        phone: '+65 9123 4567',
-      ),
+      branding: agencyBranding,
+    );
+  }
+
+  @override
+  Future<AgentBranding?> saveBranding(Map<String, dynamic> body) async {
+    final saved = AgentBranding(
+      agencyName: body['agencyName'] as String? ?? '',
+      agencyLicence: body['agencyLicence'] as String?,
+      ceaRegistration: body['ceaRegistration'] as String?,
+      phone: body['phone'] as String?,
+    );
+    agencyBranding = saved;
+    return saved;
+  }
+
+  @override
+  Future<PropertyListingWorkspace> propertyListing(String propertyId) async {
+    if (readingSavedCopy) throw StateError('nothing saved');
+    return listingWorkspace ??
+        PropertyListingWorkspace(
+          propertyId: propertyId,
+          propertyAddress: '12 Marina Way #18-04',
+          country: 'SG',
+          currency: 'SGD',
+          listing: const PropertyListingInfo(
+            published: false,
+            listingType: 'RENT',
+            title: '12 Marina Way #18-04',
+          ),
+          channels: const [],
+          analytics: const ListingAnalytics(),
+          enquiries: const [],
+        );
+  }
+
+  @override
+  Future<PropertyListingWorkspace> savePropertyListing(
+    String propertyId,
+    Map<String, dynamic> body,
+  ) async {
+    savedListingPayloads.add(body);
+    final current = listingWorkspace ?? await propertyListing(propertyId);
+    final published = body['published'] as bool? ?? current.listing.published;
+    final nextListing = PropertyListingInfo(
+      id: current.listing.id ?? 'lst-1',
+      slug: current.listing.slug ?? 'marina-way',
+      published: published,
+      listingType:
+          body['listingType'] as String? ?? current.listing.listingType,
+      title: body['title'] as String? ?? current.listing.title,
+      askingPrice: body['askingPrice'] as int?,
+      bedrooms: body['bedrooms'] as int?,
+      bathrooms: body['bathrooms'] as int?,
+      areaSqft: body['areaSqft'] as int?,
+      furnishing: body['furnishing'] as String?,
+      availableFrom: body['availableFrom'] as String?,
+      description: body['description'] as String?,
+      whatsappNumber: body['whatsappNumber'] as String?,
+      agentName: body['agentName'] as String?,
+      agentCea: body['agentCea'] as String?,
+      agencyName: body['agencyName'] as String?,
+      publicUrl: published ? 'https://my.kivilo.app/l/marina-way' : null,
+    );
+    listingWorkspace = PropertyListingWorkspace(
+      propertyId: propertyId,
+      propertyAddress: current.propertyAddress,
+      country: current.country,
+      currency: current.currency,
+      listing: nextListing,
+      channels: current.channels,
+      analytics: current.analytics,
+      enquiries: current.enquiries,
+    );
+    return listingWorkspace!;
+  }
+
+  @override
+  Future<({String headline, String description})> generateListingCopy(
+    String propertyId,
+    Map<String, dynamic> body,
+  ) async {
+    generatedCopyPayloads.add(body);
+    return (
+      headline: 'Bright Corner Marina Unit',
+      description: '2 mins to Marina Bay MRT.',
     );
   }
 
@@ -182,6 +342,10 @@ class _FakeMarketingApi extends Api {
     required String style,
     String quality = 'STANDARD',
   }) async {
+    final err = stageError;
+    if (err != null) {
+      throw err;
+    }
     stagedCalls.add((assetId, style, quality));
     final created = MarketingAsset(
       id: 'stg-${assets.length + 1}',
@@ -209,6 +373,9 @@ class _FakeMarketingApi extends Api {
     String? roomLabel,
     int? sortOrder,
   }) async {
+    if (renameError != null) {
+      throw renameError!;
+    }
     renamedCalls.add((assetId, roomLabel));
     MarketingAsset? updated;
     if (roomLabel != null) {
@@ -270,6 +437,10 @@ class _FakeMarketingApi extends Api {
     if (onUploadRequest != null) {
       await onUploadRequest!(seq);
     }
+    if (failUploadSeqs.contains(seq)) {
+      activeUploads--;
+      throw const ApiFailure('Simulated upload failure', 500);
+    }
     return MarketingUploadTarget(
       assetId: 'up-$seq',
       storagePath: 'marketing/$propertyId/up-$seq.jpg',
@@ -294,10 +465,14 @@ class _FakeMarketingApi extends Api {
     int? sortOrder,
   }) async {
     activeUploads--;
+    final seq = int.tryParse(assetId.replaceFirst('up-', '')) ?? -1;
+    final det = uploadDetections[seq];
     final created = MarketingAsset(
       id: assetId,
       propertyId: propertyId,
-      roomLabel: roomLabel == marketingAutoRoomLabel
+      roomLabel: det != null
+          ? det.label
+          : roomLabel == marketingAutoRoomLabel
           ? uploadRoomResult
           : roomLabel,
       variant: 'ORIGINAL',
@@ -308,6 +483,7 @@ class _FakeMarketingApi extends Api {
       posterUrl: 'mem://orig',
       width: 900,
       height: 1200,
+      roomDetection: det,
     );
     assets.add(created);
     return created;
@@ -507,16 +683,20 @@ void main() {
       // Before / After comparison viewer should now be visible in the editor
       expect(find.byType(BeforeAfterComparisonViewer), findsOneWidget);
 
-      // Tap Stage AI -> opens style + quality drawer -> select Studio HD & confirm
-      await tester.tap(find.text('Stage AI'));
+      // Tap Stage room -> opens style + quality drawer -> select HD (2K) & confirm
+      await tester.tap(find.text('Stage room'));
       await tester.pumpAndSettle();
       expect(find.text('Virtual staging'), findsOneWidget);
       expect(find.text('Render quality'), findsOneWidget);
-      expect(find.text('Studio HD'), findsOneWidget);
+      expect(find.text('HD (2K)'), findsOneWidget);
       expect(find.text('Blue sky & twilight'), findsOneWidget);
-      await tester.tap(find.text('Studio HD'));
+      expect(
+        find.textContaining('Best for balconies & exteriors'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('HD (2K)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Declutter & stage'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Stage room (2 credits)'));
       await tester.pumpAndSettle();
       expect(api.stagedCalls, [('orig-1', 'MODERN_CONDO', 'STUDIO_HD')]);
 
@@ -929,24 +1109,28 @@ void main() {
       expect(find.text('Showing existing HDR look'), findsOneWidget);
       expect(find.byType(BeforeAfterComparisonViewer), findsOneWidget);
 
-      // Opening Stage AI shows Created badge on Modern condo and Regenerate style CTA.
-      await tester.tap(find.text('Stage AI'));
+      // Opening Stage room shows Created badge on Modern condo and Regenerate (+1 credit) CTA.
+      await tester.tap(find.text('Stage room'));
       await tester.pumpAndSettle();
       expect(find.text('Created'), findsOneWidget);
       expect(
-        find.widgetWithText(FilledButton, 'Regenerate style'),
+        find.widgetWithText(FilledButton, 'Regenerate (+1 credit)'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Creates a new copy alongside your existing Modern condo look.'),
         findsOneWidget,
       );
 
-      // Switching to an uncreated style restores Declutter & stage CTA.
+      // Switching to an uncreated style restores Stage room CTA.
       await tester.tap(find.text('Japandi'));
       await tester.pumpAndSettle();
       expect(
-        find.widgetWithText(FilledButton, 'Declutter & stage'),
+        find.widgetWithText(FilledButton, 'Stage room (1 credit)'),
         findsOneWidget,
       );
 
-      // Switching back to Modern condo restores Regenerate style and allows staging.
+      // Switching back to Modern condo restores Regenerate (+1 credit) and allows staging.
       await tester.tap(
         find.descendant(
           of: find.byType(KiviloDrawer),
@@ -954,7 +1138,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Regenerate style'));
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Regenerate (+1 credit)'),
+      );
       await tester.pumpAndSettle();
       expect(api.stagedCalls, [('orig-1', 'MODERN_CONDO', 'STANDARD')]);
     },
@@ -1177,7 +1363,7 @@ void main() {
   );
 
   testWidgets(
-    'Auto-detect upload fallback shows Tap Room above hint when backend returns Room',
+    'Auto-detect upload fallback shows Confirm room strip and suppresses duplicate Tap Room hint when backend returns Room',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -1215,9 +1401,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PhotoStudioEditorScreen), findsOneWidget);
+      expect(find.text('Confirm room:'), findsOneWidget);
       expect(
         find.text('Tap Room above to set the room name'),
-        findsOneWidget,
+        findsNothing,
       );
     },
   );
@@ -1328,6 +1515,7 @@ void main() {
         height: 300,
       );
 
+      String? sharedSheetText;
       WatermarkOptions? sharedOptions;
       Uint8List? sharedSheetBytes;
       final savedAll = <String>[];
@@ -1361,6 +1549,7 @@ void main() {
             },
             photoSharer: (bytes, {required name, text}) async {
               sharedSheetBytes = bytes;
+              sharedSheetText = text;
               sharedOptions = recordedAllOptions.last;
             },
           ),
@@ -1372,9 +1561,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Batch Save all in studio summary bar shows live progress and saves clean copies.
+      // Batch Save all opens confirm sheet, shows live progress and saves clean copies.
       expect(find.text('Save all'), findsOneWidget);
       await tester.tap(find.text('Save all'));
+      await tester.pumpAndSettle();
+      expect(find.text('Include branding watermark'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Save 2 photos'));
       await tester.pump();
       await tester.pump();
       expect(find.text('Saving 2/2...'), findsOneWidget);
@@ -1395,14 +1587,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      expect(find.text('Include agency watermark'), findsOneWidget);
+      expect(find.text('Export watermarked photo'), findsOneWidget);
+      expect(find.text('Include branding watermark'), findsOneWidget);
       expect(find.text('Watermark placement'), findsOneWidget);
       expect(find.text('Opacity'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Include agency watermark'));
+      await tester.ensureVisible(find.text('Include branding watermark'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Include agency watermark'));
+      await tester.tap(find.text('Include branding watermark'));
       await tester.pumpAndSettle();
+      expect(find.text('Export photo'), findsOneWidget);
       expect(find.text('Watermark placement'), findsNothing);
       expect(find.text('Opacity'), findsNothing);
       expect(find.textContaining('Virtually staged'), findsWidgets);
@@ -1410,6 +1604,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Share'));
       await tester.pumpAndSettle();
       expect(sharedSheetBytes, isNotNull);
+      expect(sharedSheetText, '12 Marina Way #18-04 · Living room');
       expect(sharedOptions?.includeBranding, isFalse);
       expect(sharedOptions?.isVirtuallyStaged, isTrue);
     },
@@ -1556,7 +1751,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Stage AI'));
+      await tester.tap(find.text('Stage room'));
       await tester.pumpAndSettle();
 
       expect(api.detectCalls, ['orig-mismatch']);
@@ -1572,6 +1767,926 @@ void main() {
       expect(api.renamedCalls, [('orig-mismatch', 'Master bedroom')]);
       expect(find.text('Switch to Master bedroom'), findsNothing);
       expect(find.text('Master bedroom'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'StudioScreen hides duplicate CTA, toggles Hide demo without crash, and shows billing guidance',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final demoBytes = (await tester.runAsync(
+        () => _solidPng(400, 300, const Color(0xFFE5E7EB)),
+      ))!;
+
+      final emptyApi = _FakeMarketingApi(
+        overview: const StudioOverview(
+          stagingEnabled: true,
+          stagingUsage: StagingUsage(
+            used: 1,
+            limit: 1,
+            remaining: 0,
+            plan: 'FREE',
+            isTrial: true,
+          ),
+          origin: 'https://my.kivilo.app',
+          properties: [],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: StudioScreen(
+            api: emptyApi,
+            demoImageProviderBuilder: (_) => MemoryImage(demoBytes),
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.text('New campaign'), findsNothing);
+      expect(find.text('HD staged'), findsOneWidget);
+      expect(
+        find.textContaining('4 furnishing styles, plus Declutter and Blue sky & twilight'),
+        findsOneWidget,
+      );
+      // Tapping trial-used banner without StoreBilling shows Account -> Plans & billing guidance.
+      await tester.tap(
+        find.text('Free staging trial used · Upgrade to Pro (60/mo)'),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Open Account -> Plans & billing to upgrade to Pro.'),
+        findsOneWidget,
+      );
+
+      // Hide demo reveals non-scrollable empty state without throwing unbounded viewport error, and shows bottom New campaign.
+      await tester.tap(find.text('Hide demo'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('No active marketing campaigns'), findsOneWidget);
+      expect(find.text('New campaign'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'StudioScreen opens BillingScreen from trial-used banner when StoreBilling provided',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final demoBytes = (await tester.runAsync(
+        () => _solidPng(400, 300, const Color(0xFFE5E7EB)),
+      ))!;
+      final emptyApi = _FakeMarketingApi(
+        overview: const StudioOverview(
+          stagingEnabled: true,
+          stagingUsage: StagingUsage(
+            used: 1,
+            limit: 1,
+            remaining: 0,
+            plan: 'FREE',
+            isTrial: true,
+          ),
+          origin: 'https://my.kivilo.app',
+          properties: [],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: StudioScreen(
+            api: emptyApi,
+            billing: _FakeStoreBilling(),
+            demoImageProviderBuilder: (_) => MemoryImage(demoBytes),
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      });
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text('Free staging trial used · Upgrade to Pro (60/mo)'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(BillingScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'StudioScreen hides zero performance strip, searches >6 properties in drawer, and opens Listing shortcut',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final demoBytes = (await tester.runAsync(
+        () => _solidPng(400, 300, const Color(0xFFE5E7EB)),
+      ))!;
+
+      final manyProps = [
+        const StudioPropertyCard(
+          id: 'live-prop',
+          address: '10 Orchard Green',
+          country: 'SG',
+          currency: 'SGD',
+          propertyType: 'PRIVATE_NON_LANDED',
+          hasTenancy: false,
+          totalPhotos: 1,
+          originalCount: 1,
+          enhancedCount: 0,
+          stagedCount: 0,
+          listing: PropertyListingSummary(
+            id: 'lst-live',
+            slug: 'orchard-green',
+            published: true,
+            listingType: 'RENT',
+            views: 0,
+            enquiries: 0,
+          ),
+        ),
+        for (var i = 1; i <= 7; i++)
+          StudioPropertyCard(
+            id: 'bare-$i',
+            address: '$i Marina View',
+            country: 'SG',
+            currency: 'SGD',
+            propertyType: 'PRIVATE_NON_LANDED',
+            hasTenancy: false,
+            totalPhotos: 0,
+            originalCount: 0,
+            enhancedCount: 0,
+            stagedCount: 0,
+          ),
+      ];
+      final hubApi = _FakeMarketingApi(
+        overview: StudioOverview(
+          stagingEnabled: true,
+          stagingUsage: const StagingUsage(
+            used: 0,
+            limit: 1,
+            remaining: 1,
+            plan: 'FREE',
+            isTrial: true,
+          ),
+          origin: 'https://my.kivilo.app',
+          properties: manyProps,
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: StudioScreen(
+            api: hubApi,
+            demoImageProviderBuilder: (_) => MemoryImage(demoBytes),
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      });
+      await tester.pumpAndSettle();
+
+      // Performance strip is hidden when totalStaged == 0 && totalViews == 0 && totalLeads == 0.
+      expect(find.text('Listing views'), findsNothing);
+      expect(find.text('Staged photos'), findsNothing);
+
+      // Open New campaign drawer and verify search filters >6 properties.
+      await tester.tap(find.text('New campaign'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'Search properties'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Search properties'),
+        '5 Marina',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('5 Marina View'), findsOneWidget);
+      expect(find.text('1 Marina View'), findsNothing);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      // Quick Listing action on live campaign opens MarketingPhotosScreen directly on Listing & blast tab.
+      await tester.scrollUntilVisible(
+        find.text('Listing'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Listing'));
+      await tester.pumpAndSettle();
+      expect(find.text('Listing'), findsOneWidget);
+      await tester.tap(find.text('Listing'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MarketingPhotosScreen), findsOneWidget);
+      expect(find.byType(ListingBlastSection), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'notificationScreen deep-links LISTING_ENQUIRY path to MarketingPhotosScreen tab 1',
+    (tester) async {
+      final api = _FakeMarketingApi();
+      final screen = await notificationScreen(
+        '/properties/prop-42/marketing',
+        api,
+      );
+      expect(screen, isA<MarketingPhotosScreen>());
+      final marketing = screen! as MarketingPhotosScreen;
+      expect(marketing.propertyId, 'prop-42');
+      expect(marketing.initialTab, 1);
+    },
+  );
+
+  testWidgets(
+    'ListingBlastSection parses commas/currency, validates areaSqft, gates copy buttons on published, supports Available from and unsaved edits warning',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final api = _FakeMarketingApi(
+        listingWorkspace: const PropertyListingWorkspace(
+          propertyId: 'prop-1',
+          propertyAddress: '12 Marina Way #18-04',
+          country: 'SG',
+          currency: 'SGD',
+          listing: PropertyListingInfo(
+            id: 'lst-1',
+            slug: 'marina-way',
+            published: false,
+            listingType: 'RENT',
+            title: 'Marina Bay 2BR',
+            askingPrice: 6800,
+          ),
+          channels: [
+            ListingChannel(
+              key: 'propertyguru',
+              label: 'PropertyGuru',
+              trackedUrl: 'https://my.kivilo.app/l/marina-way?src=pg',
+              portalCopy: 'Marina Bay 2BR\n12 Marina Way #18-04',
+            ),
+          ],
+          analytics: ListingAnalytics(totalViews: 15, enquiriesCount: 2),
+          enquiries: [],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: Scaffold(
+            body: ListingBlastSection(propertyId: 'prop-1', api: api),
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      });
+      await tester.pumpAndSettle();
+
+      // Draft with slug keeps Analytics visible, shows publish notice, and hides copy buttons.
+      expect(find.text('Analytics'), findsOneWidget);
+      expect(
+        find.text('Publish this listing first so the tracked link works'),
+        findsOneWidget,
+      );
+      expect(find.text('Copy link'), findsNothing);
+      expect(find.text('Copy text'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Available from'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Not specified'));
+      await tester.pumpAndSettle();
+      expect(find.text('Available from'), findsOneWidget);
+
+      // Select Available from date via picker and allow clearing it.
+      await tester.tap(find.text('Not specified'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Clear date'), findsOneWidget);
+
+      // Invalid numeric input or areaSqft < 100 shows inline errors without hitting API.
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextField, 'Asking price (SGD)'),
+        -250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(
+        find.widgetWithText(TextField, 'Asking price (SGD)'),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Asking price (SGD)'),
+        'S\$ 7,200',
+      );
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextField, 'Sqft'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(find.widgetWithText(TextField, 'Sqft'), '80');
+      await tester.scrollUntilVisible(
+        find.text('Publish listing'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Publish listing'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Publish listing'));
+      await tester.pumpAndSettle();
+      expect(find.text('Minimum 100 sqft'), findsOneWidget);
+      expect(api.savedListingPayloads, isEmpty);
+
+      // Fix Sqft with comma formatting and publish.
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextField, 'Sqft'),
+        -250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(find.widgetWithText(TextField, 'Sqft'), '1,250');
+      await tester.scrollUntilVisible(
+        find.text('Publish listing'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Publish listing'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Publish listing'));
+      await tester.pumpAndSettle();
+      expect(api.savedListingPayloads.length, 1);
+      expect(api.savedListingPayloads.first['askingPrice'], 7200);
+      expect(api.savedListingPayloads.first['areaSqft'], 1250);
+      expect(api.savedListingPayloads.first['availableFrom'], isNotNull);
+      expect(api.savedListingPayloads.first['published'], isTrue);
+
+      // Once published, Copy link and Copy text are enabled.
+      await tester.scrollUntilVisible(
+        find.text('Copy text'),
+        -250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Copy text'));
+      await tester.pumpAndSettle();
+      expect(find.text('Copy link'), findsOneWidget);
+      expect(find.text('Copy text'), findsOneWidget);
+
+      // Editing a field and tapping Copy text warns about unsaved edits.
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextField, 'Asking price (SGD)'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(
+        find.widgetWithText(TextField, 'Asking price (SGD)'),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Asking price (SGD)'),
+        '7500',
+      );
+      await tester.scrollUntilVisible(
+        find.text('Copy text'),
+        -250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Copy text'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Copy text'));
+      await tester.pumpAndSettle();
+      expect(find.text('Unsaved listing changes'), findsOneWidget);
+      expect(find.text('Save & copy'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'MarketingPhotosScreen shows clean credit labels and filtered Save all retry',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+
+      // Unlimited plan never prints 999/999 AI left (PRO).
+      final unlimitedApi = _FakeMarketingApi(
+        stagingUsage: const StagingUsage(
+          used: 0,
+          limit: 999,
+          remaining: 999,
+          plan: 'PRO',
+          unlimited: true,
+        ),
+        initial: const [
+          MarketingAsset(
+            id: 'a-liv',
+            propertyId: 'prop-1',
+            roomLabel: 'Living room',
+            variant: 'ORIGINAL',
+            mimeType: 'image/jpeg',
+            sortOrder: 0,
+            createdAt: '2026-12-02T00:00:00Z',
+            url: 'mem://liv',
+          ),
+          MarketingAsset(
+            id: 'a-bed1',
+            propertyId: 'prop-1',
+            roomLabel: 'Bedroom',
+            variant: 'ORIGINAL',
+            mimeType: 'image/jpeg',
+            sortOrder: 1,
+            createdAt: '2026-12-02T00:01:00Z',
+            url: 'mem://bed1',
+          ),
+          MarketingAsset(
+            id: 'a-bed2',
+            propertyId: 'prop-1',
+            roomLabel: 'Bedroom',
+            variant: 'ORIGINAL',
+            mimeType: 'image/jpeg',
+            sortOrder: 2,
+            createdAt: '2026-12-02T00:02:00Z',
+            url: 'mem://bed2',
+          ),
+        ],
+      );
+
+      final savedIds = <String>[];
+      var failSecondSave = true;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: unlimitedApi,
+            imageProviderBuilder: (_) => MemoryImage(bytes),
+            bytesLoader: (url) async {
+              if (url == 'mem://bed2' && failSecondSave) {
+                failSecondSave = false;
+                throw const ApiFailure('Network glitch', 500);
+              }
+              return bytes;
+            },
+            photoSaver: (b, {required name}) async {
+              savedIds.add(name);
+            },
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Unlimited staging'), findsOneWidget);
+      expect(find.textContaining('999/999'), findsNothing);
+      expect(find.text('Listing'), findsOneWidget);
+
+      // Filter to Bedroom (2 photos) -> Save all operates on visible only and retries only skipped failure.
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Bedroom'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Bedroom'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save all'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Save 2 photos'));
+      await tester.pumpAndSettle();
+
+      expect(savedIds.length, 1);
+      expect(find.textContaining('Saved 1 of 2 photos'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(savedIds.length, 2);
+      expect(find.text('Saved 2 photos'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'MarketingPhotosScreen partial upload isolates per-file errors and offers Retry',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+
+      final partialApi = _FakeMarketingApi(failUploadSeqs: {1});
+      final picker3 = _FakePicker([
+        for (var i = 0; i < 3; i++)
+          XFile.fromData(bytes, name: 'p_$i.jpg', mimeType: 'image/jpeg'),
+      ]);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: partialApi,
+            picker: picker3,
+            imageProviderBuilder: (_) => MemoryImage(bytes),
+            bytesLoader: (_) async => bytes,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add photos'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose photos'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Uploaded 2 of 3 photos. 1 failed.'),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'MarketingPhotosScreen multi-photo upload passes initialDetections for photos 2..N',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+
+      final multiApi = _FakeMarketingApi(
+        uploadDetections: const {
+          0: RoomDetection(
+            label: 'Living room',
+            suggestedLabel: 'Living room',
+            confidence: 'high',
+            alternatives: ['Living room', 'Dining room'],
+          ),
+          1: RoomDetection(
+            label: 'Room',
+            suggestedLabel: 'Study',
+            confidence: 'low',
+            alternatives: ['Study', 'Balcony', 'Utility'],
+          ),
+        },
+      );
+      final picker2 = _FakePicker([
+        for (var i = 0; i < 2; i++)
+          XFile.fromData(bytes, name: 'm_$i.jpg', mimeType: 'image/jpeg'),
+      ]);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: multiApi,
+            picker: picker2,
+            imageProviderBuilder: (_) => MemoryImage(bytes),
+            bytesLoader: (_) async => bytes,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add photos'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose photos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PhotoStudioEditorScreen), findsOneWidget);
+      await tester.tap(find.byTooltip('Next shot'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm room:'), findsOneWidget);
+      expect(find.text('Study'), findsOneWidget);
+      expect(find.text('Balcony'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'BrandingDrawer displays helper note under Agency name',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: Scaffold(
+            body: BrandingDrawer(api: _FakeMarketingApi(agencyBranding: null)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Required to save branding and photo watermarks.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Darkroom handles orphan variants, inline Edit branding, HD badge, and trial exhausted Upgrade CTA',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+
+      const orphan = MarketingAsset(
+        id: 'orphan-stg',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'STAGED',
+        stagingStyle: 'MODERN_CONDO',
+        qualityTier: 'STUDIO_HD',
+        sourceAssetId: 'deleted-orig',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-02T00:00:00Z',
+        url: 'mem://orphan',
+      );
+      final orphanApi = _FakeMarketingApi(
+        initial: const [orphan],
+        agencyBranding: null,
+        stagingUsage: const StagingUsage(
+          used: 1,
+          limit: 1,
+          remaining: 0,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+      );
+      final orphanWorkspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way #18-04',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: orphanApi.stagingUsage,
+        assets: const [orphan],
+        branding: null,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: orphanWorkspace,
+            groups: buildStudioPhotoGroups(orphanWorkspace.assets),
+            initialIndex: 0,
+            api: orphanApi,
+            billing: _FakeStoreBilling(),
+            imageFor: (_) => MemoryImage(bytes),
+            bytesFor: (_) async => bytes,
+            onWorkspaceChanged: () => orphanApi.marketingAssets('prop-1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Split'), findsNothing);
+      expect(find.text('HD'), findsOneWidget);
+
+      // Delete orphan uses "Delete marketing photo?" instead of "Delete this version?".
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete marketing photo?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      // Export when branding is empty shows inline "Edit branding" link.
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit branding'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      // Stage room when trial exhausted disables Standard & HD (2K) and shows Upgrade to Pro CTA.
+      await tester.tap(find.text('Stage room'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 credits · Pro plan'), findsOneWidget);
+      expect(find.text('Not enough credits'), findsOneWidget);
+      await tester.ensureVisible(find.text('Upgrade to Pro'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Upgrade to Pro'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BillingScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Darkroom shows inline room switch error, tailored style CTAs, Retry SnackBar, and 403 workspace sync',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+
+      const orig = MarketingAsset(
+        id: 'orig-403',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-02T00:00:00Z',
+        url: 'mem://orig',
+      );
+      final syncApi = _FakeMarketingApi(
+        initial: const [orig],
+        stagingUsage: const StagingUsage(
+          used: 1,
+          limit: 1,
+          remaining: 0,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+        roomDetectionResult: const RoomDetection(
+          label: 'Bedroom',
+          suggestedLabel: 'Bedroom',
+          confidence: 'high',
+          alternatives: ['Bedroom', 'Living room'],
+          mismatch: true,
+          currentLabel: 'Living room',
+        ),
+        renameError: const ApiFailure('Could not rename room right now', 500),
+        stageError: const ApiFailure('Temporary staging failure', 500),
+      );
+      final staleWorkspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way #18-04',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: const StagingUsage(
+          used: 0,
+          limit: 1,
+          remaining: 1,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+        assets: const [orig],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: staleWorkspace,
+            groups: buildStudioPhotoGroups(staleWorkspace.assets),
+            initialIndex: 0,
+            api: syncApi,
+            imageFor: (_) => MemoryImage(bytes),
+            bytesFor: (_) async => bytes,
+            onWorkspaceChanged: () => syncApi.marketingAssets('prop-1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stage room'));
+      await tester.pumpAndSettle();
+
+      // Switch failure renders inline inside drawer.
+      await tester.ensureVisible(find.text('Switch to Bedroom'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Switch to Bedroom'));
+      await tester.pumpAndSettle();
+      expect(find.text('Could not rename room right now'), findsOneWidget);
+
+      // Tailored submit CTAs for Declutter only and Blue sky & twilight.
+      await tester.ensureVisible(find.text('Declutter only'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Declutter only'));
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(FilledButton, 'Declutter room (1 credit)'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.text('Blue sky & twilight'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Blue sky & twilight'));
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(FilledButton, 'Apply sky & twilight (1 credit)'),
+        findsOneWidget,
+      );
+
+      // Staging error 500 shows Retry on SnackBar; Retry then hits 403 and syncs workspace.
+      syncApi.stageError = const ApiFailure('Temporary staging failure', 500);
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Apply sky & twilight (1 credit)'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Temporary staging failure'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+
+      syncApi.stageError = const ApiFailure('Limit reached', 403);
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(syncApi.marketingAssetsCalls, 1);
+      expect(find.text('0 left'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Darkroom InteractiveViewer enables pan when zoomed and resets zoom when switching shots',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+      const shot1 = MarketingAsset(
+        id: 'zoom-1',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-02T00:00:00Z',
+        url: 'mem://z1',
+      );
+      const shot2 = MarketingAsset(
+        id: 'zoom-2',
+        propertyId: 'prop-1',
+        roomLabel: 'Bedroom',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 1,
+        createdAt: '2026-12-02T00:01:00Z',
+        url: 'mem://z2',
+      );
+      final api = _FakeMarketingApi(initial: const [shot1, shot2]);
+      final ws = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way #18-04',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: api.stagingUsage,
+        assets: const [shot1, shot2],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: ws,
+            groups: buildStudioPhotoGroups(ws.assets),
+            initialIndex: 0,
+            api: api,
+            imageFor: (_) => MemoryImage(bytes),
+            bytesFor: (_) async => bytes,
+            onWorkspaceChanged: () => api.marketingAssets('prop-1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      var viewer = tester.widget<InteractiveViewer>(
+        find.byType(InteractiveViewer),
+      );
+      expect(viewer.panEnabled, isFalse);
+      final controller = viewer.transformationController!;
+
+      // Zoom in -> panEnabled flips true.
+      controller.value = Matrix4.diagonal3Values(2.0, 2.0, 1.0);
+      await tester.pump();
+      viewer = tester.widget<InteractiveViewer>(
+        find.byType(InteractiveViewer),
+      );
+      expect(viewer.panEnabled, isTrue);
+
+      // Switching via Next shot resets zoom back to identity and panEnabled to false.
+      await tester.tap(find.byTooltip('Next shot'));
+      await tester.pumpAndSettle();
+      viewer = tester.widget<InteractiveViewer>(
+        find.byType(InteractiveViewer),
+      );
+      expect(controller.value, Matrix4.identity());
+      expect(viewer.panEnabled, isFalse);
     },
   );
 }

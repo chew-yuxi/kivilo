@@ -5,6 +5,7 @@ import '../screens/report_screen.dart';
 import '../screens/properties_screen.dart';
 import '../screens/property_screen.dart';
 import '../screens/inspection_screen.dart';
+import '../screens/marketing_photos_screen.dart';
 import '../screens/renewal_screen.dart';
 import '../screens/team_screen.dart';
 import '../screens/tenancy_screen.dart';
@@ -46,6 +47,15 @@ Future<Widget?> notificationScreen(String? href, Api api) async {
   final renewal = RegExp(r'^/renewals/([^/]+)$').firstMatch(path);
   if (renewal != null) {
     return RenewalScreen(tenancyId: renewal.group(1)!, api: api);
+  }
+  final marketing = RegExp(r'^/properties/([^/]+)/marketing$').firstMatch(path);
+  if (marketing != null) {
+    return MarketingPhotosScreen(
+      propertyId: marketing.group(1)!,
+      propertyAddress: '',
+      api: api,
+      initialTab: 1,
+    );
   }
   final property = RegExp(r'^/properties/([^/]+)$').firstMatch(path);
   if (property != null) {

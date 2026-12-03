@@ -269,7 +269,7 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  Future<void> _refresh() async {
+  Future<RoomDetail> _refresh() {
     final next = _api.load(
       _load,
       savedFirst: false,
@@ -278,7 +278,7 @@ class _RoomScreenState extends State<RoomScreen> {
     setState(() {
       _loading = next;
     });
-    await next.fresh;
+    return next.fresh;
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -309,7 +309,13 @@ class _RoomScreenState extends State<RoomScreen> {
         ),
       ),
     );
-    if (mounted) await _refresh();
+    if (!mounted) return;
+    final room = await _refresh();
+    if (!mounted) return;
+    final step = _guideStep ?? _initialGuideStep(room);
+    if (step == 1 && _wideRoomPhotos(room).length >= 2) {
+      setState(() => _guideStep = 2);
+    }
   }
 
   Future<String?> _evidenceAction(EvidenceCapture capture) =>
@@ -539,7 +545,24 @@ class _RoomScreenState extends State<RoomScreen> {
         ),
       ),
     );
-    if (mounted) await _refresh();
+    if (!mounted) return;
+    final room = await _refresh();
+    if (!mounted) return;
+    final step = _guideStep ?? _initialGuideStep(room);
+    if (step == 2) {
+      final ordered = _orderedWalkthroughItems(room);
+      final next = ordered
+          .where((candidate) => !_checkedItemIds.contains(candidate.id))
+          .firstOrNull;
+      setState(() {
+        if (ordered.isNotEmpty && next == null) {
+          _focusedItemId = null;
+          _guideStep = 3;
+        } else {
+          _focusedItemId = next?.id;
+        }
+      });
+    }
   }
 
   Future<void> _addItem() async {
@@ -668,9 +691,19 @@ class _RoomScreenState extends State<RoomScreen> {
   /// Apply one note across every selected item in this room.
   Future<void> _setNoteForSelected(RoomDetail room) async {
     final count = _selected.length;
+    final existingNoteCount = room.items
+        .where(
+          (item) =>
+              _selected.contains(item.id) &&
+              (item.notes?.trim().isNotEmpty ?? false),
+        )
+        .length;
     final note = await showKiviloDrawer<String>(
       context: context,
-      builder: (_) => _BulkNoteDrawer(count: count),
+      builder: (_) => _BulkNoteDrawer(
+        count: count,
+        existingNoteCount: existingNoteCount,
+      ),
     );
     if (note == null || note.isEmpty || !mounted) return;
     final ids = _selected.toList();
@@ -713,6 +746,10 @@ class _RoomScreenState extends State<RoomScreen> {
     if (confirmed != true || !mounted) return;
     final ids = _selected.toList();
     await _run(() async {
+      final latestRoom = await _api.room(widget.inspectionId, widget.roomId);
+      for (final id in ids) {
+        if (!await _ensureMediaUploaded(latestRoom, itemId: id)) return;
+      }
       for (final id in ids) {
         await _api.deleteItem(widget.inspectionId, id);
       }
@@ -729,10 +766,11 @@ class _RoomScreenState extends State<RoomScreen> {
     if (!widget.editable || _busy) return;
     unawaited(HapticFeedback.mediumImpact());
     setState(() {
-      _selecting = true;
       if (_selected.contains(item.id)) {
         _selected.remove(item.id);
+        if (_selected.isEmpty) _selecting = false;
       } else {
+        _selecting = true;
         _selected.add(item.id);
       }
     });
@@ -1041,6 +1079,16 @@ class _RoomScreenState extends State<RoomScreen> {
           ),
         ),
       ),
+      bottomNavigationBar: _selecting
+          ? StreamBuilder<RoomDetail>(
+              stream: _loading.stream,
+              builder: (context, snapshot) {
+                final room = snapshot.data;
+                if (room == null) return const SizedBox.shrink();
+                return _bulkActionBar(room);
+              },
+            )
+          : null,
       body: KiviloContent(
         maxWidth: 1200,
         child: LayoutBuilder(
@@ -1101,7 +1149,7 @@ class _RoomScreenState extends State<RoomScreen> {
                           ? Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (room.items.length > 1) ...[
+                                if (room.items.length > 1 || _selecting) ...[
                                   TextButton(
                                     onPressed: _busy
                                         ? null
@@ -1125,89 +1173,6 @@ class _RoomScreenState extends State<RoomScreen> {
                           : null,
                     ),
                     const SizedBox(height: kiviloHeadingGap),
-                    if (_selecting) ...[
-                      Card(
-                        color: KiviloColors.pinkSoft,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          side: const BorderSide(color: KiviloColors.pinkBorder),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      _selected.isEmpty
-                                          ? t.tapLinesToSelectThem
-                                          : '${_selected.length} selected',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall
-                                          ?.copyWith(
-                                            color: KiviloColors.pinkDark,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                  ),
-                                  TextButton(
-                                    onPressed: _busy
-                                        ? null
-                                        : () => setState(() {
-                                            if (_selected.length ==
-                                                room.items.length) {
-                                              _selected.clear();
-                                            } else {
-                                              _selected
-                                                ..clear()
-                                                ..addAll(
-                                                  room.items.map((i) => i.id),
-                                                );
-                                            }
-                                          }),
-                                    child: Text(
-                                      _selected.length == room.items.length
-                                          ? 'Clear'
-                                          : 'Select all',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  FilledButton(
-                                    onPressed: _busy || _selected.isEmpty
-                                        ? null
-                                        : () => _setCondition(room),
-                                    child: Text(t.setCondition),
-                                  ),
-                                  OutlinedButton(
-                                    onPressed: _busy || _selected.isEmpty
-                                        ? null
-                                        : () => _setNoteForSelected(room),
-                                    child: const Text('Add note'),
-                                  ),
-                                  OutlinedButton(
-                                    style: kiviloDangerOutlined,
-                                    onPressed: _busy || _selected.isEmpty
-                                        ? null
-                                        : () => _deleteSelectedItems(room),
-                                    child: Text(t.delete),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
                     if (room.items.isEmpty)
                       Card(
                         child: Padding(
@@ -1363,63 +1328,91 @@ class _RoomScreenState extends State<RoomScreen> {
                           ),
                         ),
                     if (widget.editable && room.status != 'REVIEWED') ...[
-                      const SizedBox(height: kiviloSectionGap),
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
+                      Builder(
+                        builder: (context) {
+                          final guideStep = _guideStep ?? _initialGuideStep(room);
+                          final suppressBottomCta =
+                              !_guideDismissed && !_selecting && guideStep == 3;
+                          final missing = _missingDetails(room);
+                          if (suppressBottomCta && missing.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text(
-                                t.finishRoom,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                room.items.isEmpty
-                                    ? t.finishRoomEmpty
-                                    : t.checkEveryItemAgainstThePhotosYour,
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              if (_missingDetails(room) case final missing
-                                  when missing.isNotEmpty) ...[
-                                const SizedBox(height: 12),
-                                KiviloNotice(
-                                  tone: KiviloTone.warning,
+                              const SizedBox(height: kiviloSectionGap),
+                              Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(18),
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                        CrossAxisAlignment.stretch,
                                     children: [
-                                      Text(
-                                        t.worthCheckingBeforeYouReview,
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleSmall,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      for (final detail in missing)
-                                        Text('· $detail'),
+                                      if (!suppressBottomCta) ...[
+                                        Text(
+                                          t.finishRoom,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.titleMedium,
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Text(
+                                          room.items.isEmpty
+                                              ? t.finishRoomEmpty
+                                              : t.checkEveryItemAgainstThePhotosYour,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium,
+                                        ),
+                                      ],
+                                      if (missing.isNotEmpty) ...[
+                                        if (!suppressBottomCta)
+                                          const SizedBox(height: 12),
+                                        KiviloNotice(
+                                          tone: KiviloTone.warning,
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                t.worthCheckingBeforeYouReview,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.titleSmall,
+                                              ),
+                                              const SizedBox(height: 4),
+                                              for (final detail in missing)
+                                                Text('· $detail'),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                      if (!suppressBottomCta) ...[
+                                        const SizedBox(height: kiviloHeadingGap),
+                                        if (room.items.isEmpty)
+                                          OutlinedButton(
+                                            onPressed: _busy
+                                                ? null
+                                                : () => _nothingToRecord(room),
+                                            child: Text(t.nothingToRecord),
+                                          )
+                                        else
+                                          FilledButton.icon(
+                                            onPressed:
+                                                _busy ? null : _reviewRoom,
+                                            icon: const Icon(
+                                              Icons.check_rounded,
+                                            ),
+                                            label: Text(t.reviewedRoom),
+                                          ),
+                                      ],
                                     ],
                                   ),
                                 ),
-                              ],
-                              const SizedBox(height: kiviloHeadingGap),
-                              if (room.items.isEmpty)
-                                OutlinedButton(
-                                  onPressed: _busy
-                                      ? null
-                                      : () => _nothingToRecord(room),
-                                  child: Text(t.nothingToRecord),
-                                )
-                              else
-                                FilledButton.icon(
-                                  onPressed: _busy ? null : _reviewRoom,
-                                  icon: const Icon(Icons.check_rounded),
-                                  label: Text(t.reviewedRoom),
-                                ),
+                              ),
                             ],
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ],
                   ];
@@ -1603,6 +1596,85 @@ class _RoomScreenState extends State<RoomScreen> {
       ],
     );
   }
+
+  Widget _bulkActionBar(RoomDetail room) => SafeArea(
+    top: false,
+    child: Material(
+      color: KiviloColors.pinkSoft,
+      elevation: 8,
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: KiviloColors.pinkBorder)),
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _selected.isEmpty
+                        ? t.tapLinesToSelectThem
+                        : '${_selected.length} selected',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: KiviloColors.pinkDark,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                          if (_selected.length == room.items.length) {
+                            _selected.clear();
+                          } else {
+                            _selected
+                              ..clear()
+                              ..addAll(room.items.map((i) => i.id));
+                          }
+                        }),
+                  child: Text(
+                    _selected.length == room.items.length
+                        ? 'Clear'
+                        : 'Select all',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: _busy || _selected.isEmpty
+                      ? null
+                      : () => _setCondition(room),
+                  child: Text(t.setCondition),
+                ),
+                OutlinedButton(
+                  onPressed: _busy || _selected.isEmpty
+                      ? null
+                      : () => _setNoteForSelected(room),
+                  child: const Text('Add note'),
+                ),
+                OutlinedButton(
+                  style: kiviloDangerOutlined,
+                  onPressed: _busy || _selected.isEmpty
+                      ? null
+                      : () => _deleteSelectedItems(room),
+                  child: Text(t.delete),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   Widget _walkthroughGuideCard(RoomDetail room) {
     final text = Theme.of(context).textTheme;
@@ -2101,11 +2173,14 @@ class _RoomScreenState extends State<RoomScreen> {
         onTap: !widget.editable || _busy
             ? null
             : _selecting
-            ? () => setState(
-                () => _selected.contains(item.id)
-                    ? _selected.remove(item.id)
-                    : _selected.add(item.id),
-              )
+            ? () => setState(() {
+                if (_selected.contains(item.id)) {
+                  _selected.remove(item.id);
+                  if (_selected.isEmpty) _selecting = false;
+                } else {
+                  _selected.add(item.id);
+                }
+              })
             : () => _openItem(item),
         onLongPress: !widget.editable || _busy
             ? null
@@ -2129,11 +2204,14 @@ class _RoomScreenState extends State<RoomScreen> {
                       value: _selected.contains(item.id),
                       onChanged: _busy
                           ? null
-                          : (value) => setState(
-                              () => value!
-                                  ? _selected.add(item.id)
-                                  : _selected.remove(item.id),
-                            ),
+                          : (value) => setState(() {
+                              if (value!) {
+                                _selected.add(item.id);
+                              } else {
+                                _selected.remove(item.id);
+                                if (_selected.isEmpty) _selecting = false;
+                              }
+                            }),
                     )
                   else if (widget.editable) ...[
                     const Padding(
@@ -2316,8 +2394,9 @@ class _RoomScreenState extends State<RoomScreen> {
 }
 
 class _BulkNoteDrawer extends StatefulWidget {
-  const _BulkNoteDrawer({required this.count});
+  const _BulkNoteDrawer({required this.count, this.existingNoteCount = 0});
   final int count;
+  final int existingNoteCount;
 
   @override
   State<_BulkNoteDrawer> createState() => _BulkNoteDrawerState();
@@ -2333,32 +2412,54 @@ class _BulkNoteDrawerState extends State<_BulkNoteDrawer> {
   }
 
   @override
-  Widget build(BuildContext context) => KiviloDrawer(
-    title: Text(
-      'Add note to ${widget.count} ${widget.count == 1 ? t.line : t.lines}',
-    ),
-    content: TextField(
-      controller: _controller,
-      autofocus: true,
-      minLines: 2,
-      maxLines: 4,
-      textCapitalization: TextCapitalization.sentences,
-      decoration: InputDecoration(
-        labelText: t.note,
-        hintText: 'e.g. Clean and working at check-in',
+  Widget build(BuildContext context) {
+    final replacing = widget.existingNoteCount > 0;
+    return KiviloDrawer(
+      title: Text(
+        replacing
+            ? 'Replace notes on ${widget.count} ${widget.count == 1 ? t.line : t.lines}?'
+            : 'Add note to ${widget.count} ${widget.count == 1 ? t.line : t.lines}',
       ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(t.cancel),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (replacing) ...[
+            KiviloNotice(
+              tone: KiviloTone.warning,
+              child: Text(
+                widget.existingNoteCount == 1
+                    ? '1 selected item already has a note that will be replaced.'
+                    : '${widget.existingNoteCount} selected items already have notes that will be replaced.',
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: t.note,
+              hintText: 'e.g. Clean and working at check-in',
+            ),
+          ),
+        ],
       ),
-      FilledButton(
-        onPressed: () => Navigator.pop(context, _controller.text.trim()),
-        child: Text(t.save),
-      ),
-    ],
-  );
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(t.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(replacing ? 'Replace notes' : t.save),
+        ),
+      ],
+    );
+  }
 }
 
 class _EvidenceNoteDrawer extends StatefulWidget {
@@ -2533,7 +2634,10 @@ class _ItemEditorState extends State<ItemEditor> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(t.editItem, style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                _isDefaultNewItem ? 'Add item' : 'Edit item',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 4),
               Text(
                 t.editItemDetail,
@@ -2599,11 +2703,13 @@ class _ItemEditorState extends State<ItemEditor> {
                 decoration: InputDecoration(labelText: t.makeModelSerial),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _meterReading,
-                decoration: InputDecoration(labelText: t.meterReading),
-              ),
-              const SizedBox(height: 12),
+              if (_category == 'METER') ...[
+                TextField(
+                  controller: _meterReading,
+                  decoration: InputDecoration(labelText: t.meterReading),
+                ),
+                const SizedBox(height: 12),
+              ],
               TextField(
                 controller: _notes,
                 minLines: 2,

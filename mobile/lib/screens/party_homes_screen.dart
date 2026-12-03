@@ -217,8 +217,8 @@ class PartyHomeCard extends StatelessWidget {
         reportId != null &&
         (status == 'AWAITING_SIGNATURE' || status == 'COMPLETED');
     final report = tenancy.latestReportKind == 'CHECK_OUT'
-        ? 'Check-out report'
-        : 'Check-in report';
+        ? t.checkOutReport
+        : t.checkInReport;
 
     Widget row(String title, String subtitle, Widget screen) => ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -255,14 +255,17 @@ class PartyHomeCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   owner
-                      ? 'Tenant: ${tenancy.tenant}'
-                      : 'Landlord: ${tenancy.landlord}',
+                      ? t.partyTenantLine(tenancy.tenant)
+                      : t.partyLandlordLine(tenancy.landlord),
                   style: text.bodySmall,
                 ),
                 if (tenancy.startDate != null && tenancy.endDate != null) ...[
                   const SizedBox(height: 3),
                   Text(
-                    'Lease ${shortDate(tenancy.startDate!)} to ${shortDate(tenancy.endDate!)}',
+                    t.partyLeaseRange(
+                      shortDate(tenancy.startDate!),
+                      shortDate(tenancy.endDate!),
+                    ),
                     style: text.bodySmall,
                   ),
                 ],
@@ -289,22 +292,20 @@ class PartyHomeCard extends StatelessWidget {
                   ? (tenancy.latestReportKind == 'CHECK_OUT'
                         ? t.statusCompleted
                         : t.signed)
-                  : 'Waiting for signatures',
+                  : t.partyWaitingForSignatures,
               ReportScreen(id: reportId, api: api),
             ),
             const Divider(height: 1),
           ],
           row(
-            'Documents',
-            'Tenancy agreement and other files',
+            t.documents,
+            t.partyDocumentsDetail,
             SupportingDocumentsScreen(tenancyId: tenancy.id, api: api),
           ),
           const Divider(height: 1),
           row(
-            'Repairs and the home',
-            owner
-                ? 'Repairs, who pays, appliances and the agreed condition'
-                : 'Report a problem and follow each repair',
+            t.partyRepairsAndHome,
+            owner ? t.partyRepairsOwnerDetail : t.partyRepairsTenantDetail,
             TenancyScreen(tenancy: tenancy, api: api),
           ),
         ],

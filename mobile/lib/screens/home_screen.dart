@@ -64,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _dismissed = ValueNotifier<Set<String>>({});
   final _search = TextEditingController();
   final _propertiesKey = GlobalKey();
+  final _comingUpKey = GlobalKey();
   PropertyFilter _filter = PropertyFilter.all;
   String? _assigneeId;
   late final _reminderOwner = _api.currentOwnerId;
@@ -227,7 +228,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _contextChanged() {
     if (mounted) {
-      _assigneeId = null;
+      setState(() {
+        _assigneeId = null;
+        _filter = PropertyFilter.all;
+      });
       _refresh(newScope: true);
     }
   }
@@ -329,6 +333,8 @@ class _HomeScreenState extends State<HomeScreen> {
             builder: (_) => NewInspectionScreen(
               api: _api,
               initialProperty: result.toStartableProperty(),
+              initialBedrooms: result.bedrooms,
+              initialBathrooms: result.bathrooms,
               offerVerification:
                   _dueDiligence &&
                   (_freeChecksLeft == null || _freeChecksLeft! >= 2),
@@ -362,6 +368,9 @@ class _HomeScreenState extends State<HomeScreen> {
               agency: selectedAgency,
               country: result.country,
               initialAddress: result.address,
+              propertyId: result.id,
+              postalCode: result.postalCode,
+              propertyType: result.propertyType,
             ),
           ),
         );
@@ -509,14 +518,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _selectFilter(PropertyFilter filter) {
     final refetch = filter.state != _filter.state;
-    setState(() => _filter = filter);
-    if (refetch) _refresh();
+    final leavingSpecialState =
+        _filter.state != 'active' && filter.state == 'active';
+    setState(() {
+      if (leavingSpecialState) _search.clear();
+      _filter = filter;
+    });
+    if (refetch) _refresh(newScope: true);
   }
 
-  void _focusProperties(PropertyFilter filter) {
-    _selectFilter(filter);
+  void _scrollToKey(GlobalKey key) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _propertiesKey.currentContext;
+      final target = key.currentContext;
       if (mounted && target != null) {
         Scrollable.ensureVisible(
           target,
@@ -526,6 +539,19 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
     });
+  }
+
+  void _focusProperties(
+    PropertyFilter filter, {
+    required bool hasPropertiesSection,
+  }) {
+    _selectFilter(filter);
+    if (!hasPropertiesSection &&
+        filter == PropertyFilter.all &&
+        _assigneeId == null) {
+      return;
+    }
+    _scrollToKey(_propertiesKey);
   }
 
   void _selectTab(int index) {
@@ -775,7 +801,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       (data.dueDiligenceCounts!.needsYou > 0 ||
                           data.dueDiligenceCounts!.waiting > 0)));
           final hasProperties = work
-              ? properties.isNotEmpty || _filter.state != 'active'
+              ? properties.isNotEmpty ||
+                    _filter.state != 'active' ||
+                    _assigneeId != null
               : partyHomes.isNotEmpty;
 
           return LayoutBuilder(
@@ -804,6 +832,45 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: text.bodyMedium,
                     ),
                   ],
+                  if (work && !firstUse) ...[
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _createProperty,
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('New property'),
+                    ),
+                    if (latestDraft != null) ...[
+                      const SizedBox(height: 6),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          style: kiviloTertiary.copyWith(
+                            padding: const WidgetStatePropertyAll(
+                              EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                            ),
+                            minimumSize: const WidgetStatePropertyAll(
+                              Size(44, 44),
+                            ),
+                          ),
+                          onPressed: () => _open(latestDraft),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  t.homeResumeDraft(latestDraft.property),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.chevron_right, size: 18),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                   if (_workspace.showPicker) ...[
                     const SizedBox(height: 16),
                     WorkspacePicker(
@@ -811,32 +878,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       onChanged: _selectWorkspace,
                       onTeams: _teams,
                     ),
-                  ],
-                  if (work && teamDetail?.canManage == true) ...[
-                    const SizedBox(height: 12),
-                    KiviloSelectField<String?>(
-                      label: t.inspectionsResponsibleAgent,
-                      value: _assigneeId,
-                      options: [
-                        KiviloSelectOption<String?>(
-                          value: null,
-                          label: t.inspectionsAllAgents,
-                        ),
-                        for (final member in teamDetail!.members.where(
-                          (member) => member.active,
-                        ))
-                          KiviloSelectOption<String?>(
-                            value: member.stakeholderId,
-                            label: member.name,
-                          ),
-                      ],
-                      onChanged: (value) {
-                        setState(() => _assigneeId = value);
-                        _refresh();
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    Text(t.inspectionsTeamNote),
                   ],
                   if (_api.offlineCopy) ...[
                     const SizedBox(height: 12),
@@ -858,31 +899,35 @@ class _HomeScreenState extends State<HomeScreen> {
                         ? _startCard()
                         : _dashboard(
                             summary: summary,
-                            latestDraft: latestDraft,
                             dueDiligence: _dueDiligence,
                             checks: data.dueDiligenceCounts,
                             properties: properties,
+                            hasComingUp: groups.contains('COMING_UP'),
                           ),
                   ],
                   for (final group in groups) ...[
                     const SizedBox(height: kiviloSectionGap),
-                    HomeTaskSection(
-                      group: group,
-                      tasks: data.group(
-                        group,
-                        dismissed: _dismissed.value,
-                        includeInspectionReminders: !work,
+                    KeyedSubtree(
+                      key: group == 'COMING_UP' ? _comingUpKey : null,
+                      child: HomeTaskSection(
+                        group: group,
+                        tasks: data.group(
+                          group,
+                          dismissed: _dismissed.value,
+                          includeInspectionReminders: !work,
+                        ),
+                        truncated: data.truncated,
+                        onOpen: _open,
+                        onViewAll: () => _viewAll(group, includeDrafts: !work),
+                        onDismiss: (task) => _setDismissed(task, true),
                       ),
-                      truncated: data.truncated,
-                      onOpen: _open,
-                      onViewAll: () => _viewAll(group, includeDrafts: !work),
-                      onDismiss: (task) => _setDismissed(task, true),
                     ),
                   ],
                   if (work && !firstUse)
                     ..._propertiesSection(
                       properties: properties,
                       propertiesError: home.propertiesError,
+                      teamDetail: teamDetail,
                       cardWidth: cardWidth,
                       showAllClearIfEmpty:
                           groups.isEmpty && !hasDashboardActivity,
@@ -948,6 +993,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _propertiesSection({
     required List<PropertyWorkItem> properties,
     required String? propertiesError,
+    required AgencyDetail? teamDetail,
     required double cardWidth,
     required bool showAllClearIfEmpty,
   }) {
@@ -972,7 +1018,9 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
     final selectedFilterIndex = visibleFilters.indexOf(_filter);
     final hasNonDefaultFilter =
-        _filter != PropertyFilter.all || query.isNotEmpty;
+        _filter != PropertyFilter.all ||
+        query.isNotEmpty ||
+        _assigneeId != null;
 
     if (propertiesError != null && properties.isEmpty) {
       return [
@@ -999,6 +1047,32 @@ class _HomeScreenState extends State<HomeScreen> {
         key: _propertiesKey,
         child: KiviloSectionHeading(title: t.settingsProperties),
       ),
+      if (teamDetail?.canManage == true) ...[
+        const SizedBox(height: 12),
+        KiviloSelectField<String?>(
+          label: t.inspectionsResponsibleAgent,
+          value: _assigneeId,
+          options: [
+            KiviloSelectOption<String?>(
+              value: null,
+              label: t.inspectionsAllAgents,
+            ),
+            for (final member in teamDetail!.members.where(
+              (member) => member.active,
+            ))
+              KiviloSelectOption<String?>(
+                value: member.stakeholderId,
+                label: member.name,
+              ),
+          ],
+          onChanged: (value) {
+            setState(() => _assigneeId = value);
+            _refresh();
+          },
+        ),
+        const SizedBox(height: 8),
+        Text(t.inspectionsTeamNote),
+      ],
       const SizedBox(height: 12),
       if (properties.isNotEmpty || _filter.state != 'active') ...[
         TextField(
@@ -1068,8 +1142,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: double.infinity,
                   child: TextButton(
                     onPressed: () {
-                      _search.clear();
-                      _selectFilter(PropertyFilter.all);
+                      final refetch =
+                          _assigneeId != null || _filter.state != 'active';
+                      setState(() {
+                        _search.clear();
+                        _assigneeId = null;
+                        _filter = PropertyFilter.all;
+                      });
+                      if (refetch) _refresh(newScope: true);
                     },
                     child: Text(t.homeShowAllProperties),
                   ),
@@ -1096,14 +1176,13 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
   }
 
-  /// Fast top action (+ New property, optional 1-line resume link) followed by a
-  /// clean 2x2 summary grid so open drafts never block new entry or repeat below.
+  /// Clean 2x2 summary grid below top action & workspace context.
   Widget _dashboard({
     required HomeSummary summary,
-    required HomeTask? latestDraft,
     required bool dueDiligence,
     ({int needsYou, int waiting, int? freeLeft})? checks,
     required List<PropertyWorkItem> properties,
+    required bool hasComingUp,
   }) {
     final reportsSubtitle = [
       if (summary.reportsInProgress > 0)
@@ -1169,6 +1248,7 @@ class _HomeScreenState extends State<HomeScreen> {
               : summary.reportsAwaitingSignature > 0
               ? PropertyFilter.awaiting
               : PropertyFilter.all,
+          hasPropertiesSection: properties.isNotEmpty,
         ),
       ),
       _SummaryTileData(
@@ -1181,7 +1261,23 @@ class _HomeScreenState extends State<HomeScreen> {
             : summary.renewalsUpcoming > 0
             ? KiviloColors.pinkDark
             : null,
-        onTap: () => _focusProperties(PropertyFilter.all),
+        onTap: () {
+          if (hasComingUp) {
+            _scrollToKey(_comingUpKey);
+            return;
+          }
+          final targetFilter =
+              summary.renewalsOverdue > 0 &&
+                  properties.any(PropertyFilter.checkOutDue.includes)
+              ? PropertyFilter.checkOutDue
+              : properties.any(PropertyFilter.running.includes)
+              ? PropertyFilter.running
+              : PropertyFilter.all;
+          _focusProperties(
+            targetFilter,
+            hasPropertiesSection: properties.isNotEmpty,
+          );
+        },
       ),
       _SummaryTileData(
         icon: Icons.build_outlined,
@@ -1194,6 +1290,7 @@ class _HomeScreenState extends State<HomeScreen> {
           summary.maintenanceOpen > 0
               ? PropertyFilter.openRepairs
               : PropertyFilter.all,
+          hasPropertiesSection: properties.isNotEmpty,
         ),
       ),
       if (dueDiligence)
@@ -1224,41 +1321,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton.icon(
-          onPressed: _createProperty,
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text('New property'),
-        ),
-        if (latestDraft != null) ...[
-          const SizedBox(height: 6),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              style: kiviloTertiary.copyWith(
-                padding: const WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                ),
-                minimumSize: const WidgetStatePropertyAll(Size(44, 44)),
-              ),
-              onPressed: () => _open(latestDraft),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      t.homeResumeDraft(latestDraft.property),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.chevron_right, size: 18),
-                ],
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;

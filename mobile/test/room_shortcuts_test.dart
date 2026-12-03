@@ -112,6 +112,19 @@ Future<_Api> _open(WidgetTester tester) async {
   return api;
 }
 
+Future<void> _waitForLocalWork(
+  WidgetTester tester,
+  bool Function() ready,
+) async {
+  for (var attempt = 0; attempt < 100 && !ready(); attempt++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  expect(ready(), isTrue, reason: 'The local capture guard should finish.');
+}
+
 void main() {
   testWidgets('duplicates one line', (tester) async {
     final api = await _open(tester);
@@ -173,6 +186,7 @@ void main() {
       await tester.tap(find.widgetWithText(OutlinedButton, 'Delete'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await _waitForLocalWork(tester, () => api.deleted.isNotEmpty);
       await tester.pumpAndSettle();
       expect(api.deleted, ['sink']);
     },

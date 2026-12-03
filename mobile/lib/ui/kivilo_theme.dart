@@ -158,7 +158,7 @@ ThemeData buildKiviloTheme() {
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: Colors.white,
-      selectedItemColor: KiviloColors.pink,
+      selectedItemColor: KiviloColors.pinkDark,
       unselectedItemColor: KiviloColors.muted,
       type: BottomNavigationBarType.fixed,
       selectedLabelStyle: TextStyle(
