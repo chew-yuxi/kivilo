@@ -5,6 +5,20 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Building monograms & drawer z-order · 3 December 2026
+
+Source commit on `main`: `c559a42`. Visual comparison: [kivilo-monograms-drawer-20261203.png](../docs/ux/kivilo-monograms-drawer-20261203.png).
+
+- Replaced generic `Icons.home_outlined` placeholders on photo-less `PropertyCard` tiles with deterministic 2-letter building monograms (`propertyMonogram`) and a 6-hue dark/light tint palette (`48x48` squircle, `14px` radius, `1px` tinted border).
+- Fixed `KiviloAccountDrawer` z-order by placing the Home `Stack` + `KiviloFloatingSpeedDial` inside `Scaffold.body` and dismissing any open speed dial on drawer change, so the account sidebar slides cleanly in front of the bottom search bar.
+- Verification at `c559a42`: `flutter analyze` passed with 0 issues, `731/731` Flutter tests passed, OpenType `cmap` check confirmed zero added Material glyphs (`ADDED_IN_PATCH: []`) across all 3 binaries, zero native iOS/Android diffs, and Shorebird AOT checks verified `kivilo.nottoosweetlabs.com` and `ezisetpbwmentmdqvdjz.supabase.co`.
+
+| Build target | Branch commit / `link_key` | Shorebird patch | Channel & rollout |
+| :--- | :--- | :--- | :--- |
+| Android `1.0.1+31` (`release/kivilo-next-android31`) | `7769c40` (`7769c400a881bc04e40d2dc1ebc5f1e3c423283e`) | `#39` (id `872696`) | `stable`, `100%`, not rolled back |
+| iOS `1.0.1+31` (`release/kivilo-next-ios31`) | `8fc287a` (`8fc287aab2d14b1695d4739986daccc8f958a6bc`) | `#40` (id `872726`) | `stable`, `100%`, not rolled back |
+| iOS `1.0.0+26` (`release/kivilo-next-ios26`) | `907a4fb` (`907a4fb56c8266f5ee283f67a4d14d301fe3f09d`) | `#34` (id `872771`) | `stable`, `100%`, not rolled back |
+
 ## Calm 2-section Home, Up next carousel & monochrome filters · 3 December 2026
 
 Decluttered mobile Home / Properties (`bcca7ff`) across all three live builds with STABLE Shorebird OTA patches ([Before / After / Phantom board](../docs/ux/kivilo-clean-home-20261203.png)).
