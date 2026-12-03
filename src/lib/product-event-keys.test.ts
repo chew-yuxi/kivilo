@@ -25,4 +25,20 @@ describe('usage allowlist', () => {
     expect(productEventBatch.safeParse({ events: [event], stakeholderId: 'someone-else' }).success).toBe(false)
     expect(productEventBatch.safeParse({ events: [{ ...event, properties: { screen: 'arbitrary' } }] }).success).toBe(false)
   })
+
+  it('accepts expanded funnel, guide, walkthrough, and support events cleanly', () => {
+    const base = { id: event.id, occurredAt: event.occurredAt }
+    expect(
+      productEventBatch.safeParse({
+        source: 'IOS',
+        events: [
+          { ...base, name: 'marketing_walkthrough_viewed', properties: { trigger: 'first_visit', slide: 2 } },
+          { ...base, name: 'marketing_walkthrough_completed', properties: { slidesViewed: 4, action: 'start_campaign' } },
+          { ...base, name: 'guide_viewed', properties: { slug: 'handover-check-in-out', source: 'home' } },
+          { ...base, name: 'support_opened', properties: { source: 'home_footer' } },
+          { ...base, name: 'support_message_sent', properties: { caseState: 'new' } },
+        ],
+      }).success,
+    ).toBe(true)
+  })
 })

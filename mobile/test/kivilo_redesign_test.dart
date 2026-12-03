@@ -10,15 +10,22 @@ import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/models/renewal.dart';
+import 'package:kivilo/models/support.dart';
 import 'package:kivilo/screens/appearance_onboarding_screen.dart';
+import 'package:kivilo/screens/guides_screen.dart';
 import 'package:kivilo/screens/home_screen.dart';
 import 'package:kivilo/screens/settings_screen.dart';
+import 'package:kivilo/screens/studio_screen.dart';
+import 'package:kivilo/screens/support_chat_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/secure_session_store.dart';
+import 'package:kivilo/ui/app_welcome_drawer.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_drawer.dart';
+import 'package:kivilo/ui/kivilo_guides.dart';
 import 'package:kivilo/ui/kivilo_icons.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/ui/marketing_walkthrough_drawer.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -579,6 +586,320 @@ void main() {
     expect(find.byType(KiviloOpenDoorMark), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Home refresh causes zero layout shift and hides refreshingTasks text', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: HomeScreen(api: _RedesignApi()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Refreshing tasks…'), findsNothing);
+    final dyBefore = tester.getTopLeft(find.text('Up next')).dy;
+
+    await tester.drag(find.text('Portfolio'), const Offset(0, 300));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('Refreshing tasks…'), findsNothing);
+    expect(tester.getTopLeft(find.text('Up next')).dy, dyBefore);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('GuidesScreen lists 10 guides, filters cleanly, and opens SupportChatScreen', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final supportApi = _SupportTestApi();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: GuidesScreen(api: supportApi),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(kiviloGuidesCatalog.length, 10);
+    expect(find.text('Check-in and Check-out Handovers'), findsOneWidget);
+
+    await tester.tap(find.text('Marketing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Virtual Staging and Listing Marketing'), findsOneWidget);
+    expect(find.text('Check-in and Check-out Handovers'), findsNothing);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'basement');
+    await tester.pumpAndSettle();
+    expect(find.text('Offline Capture and Poor-Signal Sync'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Chat with Kivilo Support'),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+    await tester.tap(find.text('Chat with Kivilo Support'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportChatScreen), findsOneWidget);
+  });
+
+  testWidgets('SupportChatScreen renders AI + Staff bubbles and sends optimistic messages', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final supportApi = _SupportTestApi();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: SupportChatScreen(api: supportApi, enablePolling: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kivilo Support'), findsOneWidget);
+    expect(find.text('AI'), findsWidgets);
+    expect(find.text('Staff'), findsOneWidget);
+    expect(
+      find.text('A person from the Kivilo team will reply here.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byType(TextField),
+      'Can you check my last upload?',
+    );
+    await tester.tap(find.bySemanticsLabel('Send message'));
+    await tester.pumpAndSettle();
+    expect(supportApi.sentMessages, contains('Can you check my last upload?'));
+    expect(find.text('Can you check my last upload?'), findsOneWidget);
+  });
+
+  testWidgets('StudioScreen auto-opens 4-room walkthrough drawer once on first empty visit', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final tinyImage = MemoryImage(
+      Uint8List.fromList([
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
+        0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+        0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+        0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x60, 0x60, 0x60, 0x00,
+        0x00, 0x00, 0x05, 0x00, 0x01, 0x87, 0xA4, 0x2F, 0xB4, 0x00, 0x00, 0x00,
+        0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+      ]),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: StudioScreen(
+          api: _EmptyStudioTestApi(),
+          autoShowWalkthrough: true,
+          demoImageProviderBuilder: (_) => tinyImage,
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MarketingWalkthroughSheet), findsOneWidget);
+    expect(find.text('See demo'), findsNothing);
+    expect(find.text('Master bedroom'), findsOneWidget);
+    expect(find.text('Living room'), findsOneWidget);
+    expect(find.text('Kitchen'), findsOneWidget);
+    expect(find.text('Service yard'), findsOneWidget);
+
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MarketingWalkthroughSheet), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Welcome drawer advances across 3 slides including live staging slider', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final tinyImage = MemoryImage(
+      Uint8List.fromList([
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
+        0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+        0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+        0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x60, 0x60, 0x60, 0x00,
+        0x00, 0x00, 0x05, 0x00, 0x01, 0x87, 0xA4, 0x2F, 0xB4, 0x00, 0x00, 0x00,
+        0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+      ]),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => showAppWelcomeDrawer(
+                  context: context,
+                  origin: 'https://my.kivilo.app',
+                  imageBuilder: (_) => tinyImage,
+                ),
+                child: const Text('Open welcome'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open welcome'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fast handovers that hold up later'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear messy rooms in seconds'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Repairs, renewals and 24/7 help'), findsOneWidget);
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to Kivilo'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _SupportTestApi extends Api {
+  _SupportTestApi() : super(attachAuth: false);
+
+  final List<String> sentMessages = [];
+
+  @override
+  Future<SupportOverview> supportOverview() async => SupportOverview(
+    assistantEnabled: true,
+    assistantName: 'Kivilo AI',
+    activeCase: SupportCaseDetail(
+      id: 'case-1',
+      subject: 'Virtual staging question',
+      status: 'OPEN',
+      handedOff: true,
+      createdAt: DateTime(2026, 12, 4),
+      updatedAt: DateTime(2026, 12, 4),
+      messages: [
+        SupportChatMessage(
+          id: 'm1',
+          author: 'CUSTOMER',
+          body: 'How do credits work?',
+          createdAt: DateTime(2026, 12, 4, 10, 0),
+        ),
+        SupportChatMessage(
+          id: 'm2',
+          author: 'ASSISTANT',
+          body: 'Free HDR is unlimited and Pro includes 60 credits/mo.',
+          createdAt: DateTime(2026, 12, 4, 10, 1),
+        ),
+        SupportChatMessage(
+          id: 'm3',
+          author: 'STAFF',
+          body: 'Hi! Checked your account and topped up 1 extra credit.',
+          createdAt: DateTime(2026, 12, 4, 10, 5),
+        ),
+        for (var i = 0; i < sentMessages.length; i++)
+          SupportChatMessage(
+            id: 'local-$i',
+            author: 'CUSTOMER',
+            body: sentMessages[i],
+            createdAt: DateTime(2026, 12, 4, 10, 6),
+          ),
+      ],
+    ),
+    cases: const [],
+  );
+
+  @override
+  Future<SupportOverview> sendSupportMessage({
+    required String body,
+    String? caseId,
+    required String clientId,
+    String source = 'mobile',
+    String? locale,
+  }) async {
+    sentMessages.add(body);
+    return supportOverview();
+  }
+}
+
+class _EmptyStudioTestApi extends Api {
+  _EmptyStudioTestApi() : super(attachAuth: false);
+
+  @override
+  Future<UserProfile> me() async => const UserProfile(
+    id: 'yuxi',
+    name: 'Yuxi Lin',
+    roles: ['AGENT'],
+    country: 'SG',
+    contexts: UserContexts(work: true, landlord: false, tenant: false),
+  );
+
+  @override
+  Future<AgencyIndex> agencies() async =>
+      const AgencyIndex(agencies: [], invitations: []);
+
+  @override
+  Future<String?> workspacePreference() async => 'personal';
+
+  @override
+  Future<StudioOverview> studioOverview({
+    String? agencyId,
+    bool personal = false,
+  }) async => const StudioOverview(
+    stagingEnabled: true,
+    stagingUsage: StagingUsage(
+      used: 0,
+      limit: 1,
+      remaining: 1,
+      plan: 'FREE',
+      isTrial: true,
+    ),
+    origin: 'https://my.kivilo.app',
+    properties: [],
+  );
 }
 
 Future<bool> _loadRobotoIfAvailable() async {

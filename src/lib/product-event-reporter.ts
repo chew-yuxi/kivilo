@@ -2,8 +2,8 @@ import type { ScreenName } from '@/lib/product-event-keys'
 
 type PendingEvent = {
   id: string
-  name: 'screen_viewed'
-  properties: { screen: ScreenName }
+  name: string
+  properties: Record<string, unknown>
   release: string | null
   occurredAt: string
 }
@@ -44,6 +44,27 @@ export function reportScreen(owner: string, screen: ScreenName) {
     id: crypto.randomUUID(),
     name: 'screen_viewed',
     properties: { screen },
+    release: process.env.NEXT_PUBLIC_BUILD_ID ?? null,
+    occurredAt: new Date().toISOString(),
+  }
+  save(owner, [...pending(owner), event].slice(-20))
+  void flushProductEvents(owner)
+}
+
+export function reportProductAction(
+  owner: string,
+  name:
+    | 'marketing_walkthrough_viewed'
+    | 'marketing_walkthrough_completed'
+    | 'guide_viewed'
+    | 'support_opened'
+    | 'support_message_sent',
+  properties: Record<string, unknown>,
+) {
+  const event: PendingEvent = {
+    id: crypto.randomUUID(),
+    name,
+    properties,
     release: process.env.NEXT_PUBLIC_BUILD_ID ?? null,
     occurredAt: new Date().toISOString(),
   }

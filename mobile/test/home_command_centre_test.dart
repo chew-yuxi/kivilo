@@ -428,11 +428,12 @@ void main() {
     expect(find.text('Create your first property'), findsOneWidget);
   });
 
-  testWidgets('saved work is labelled while the fresh answer loads', (
+  testWidgets('saved work stays steady without refresh banner while fresh answer loads', (
     tester,
   ) async {
     final api = _HomeApi(byContext: {'work': _work});
     await _pump(tester, api);
+    final dyBefore = tester.getTopLeft(find.text('Continue the check-out')).dy;
     api.pending = Completer();
     await tester.drag(
       find.byType(SingleChildScrollView).first,
@@ -440,8 +441,9 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Refreshing tasks…'), findsOneWidget);
+    expect(find.text('Refreshing tasks…'), findsNothing);
     expect(find.text('Continue the check-out'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Continue the check-out')).dy, dyBefore);
     api.pending!.complete(_work);
     await tester.pumpAndSettle();
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));

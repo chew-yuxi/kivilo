@@ -17,6 +17,7 @@ import '../models/property_settings.dart';
 import '../models/handover.dart';
 import '../models/home_tasks.dart';
 import '../models/inspection.dart';
+import '../models/support.dart';
 import '../models/listing.dart';
 import '../models/maintenance.dart';
 import '../models/marketing_asset.dart';
@@ -2016,6 +2017,31 @@ class Api {
     final data = await _read(path, key) as Map<String, dynamic>;
     return StudioOverview.fromJson(data);
   }
+
+  Future<SupportOverview> supportOverview() async {
+    final data = await _read('/api/v1/support', 'support:overview') as Map<String, dynamic>;
+    return SupportOverview.fromJson(data);
+  }
+
+  Future<SupportOverview> sendSupportMessage({
+    required String body,
+    String? caseId,
+    required String clientId,
+    String source = 'mobile',
+    String? locale,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/support/messages',
+      data: {
+        'body': body,
+        'caseId': ?caseId,
+        'clientId': clientId,
+        'source': source,
+        'locale': ?locale,
+      },
+    );
+    return SupportOverview.fromJson(response.data!);
+  });
 
   Future<PropertyListingWorkspace> propertyListing(String propertyId) async {
     final data = await _read(

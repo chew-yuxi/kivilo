@@ -425,6 +425,21 @@ export type ListingEvent = $Result.DefaultSelection<Prisma.$ListingEventPayload>
  * Prospect enquiry submitted from a public PropertyListing page.
  */
 export type ListingEnquiry = $Result.DefaultSelection<Prisma.$ListingEnquiryPayload>
+/**
+ * Model SupportCase
+ * 
+ */
+export type SupportCase = $Result.DefaultSelection<Prisma.$SupportCasePayload>
+/**
+ * Model SupportMessage
+ * 
+ */
+export type SupportMessage = $Result.DefaultSelection<Prisma.$SupportMessagePayload>
+/**
+ * Model AdminAiDigest
+ * 
+ */
+export type AdminAiDigest = $Result.DefaultSelection<Prisma.$AdminAiDigestPayload>
 
 /**
  * Enums
@@ -705,7 +720,8 @@ export const NotificationKind: {
   REPORT_UPDATED: 'REPORT_UPDATED',
   RENEWAL_DUE: 'RENEWAL_DUE',
   CDD_REQUEST: 'CDD_REQUEST',
-  LISTING_ENQUIRY: 'LISTING_ENQUIRY'
+  LISTING_ENQUIRY: 'LISTING_ENQUIRY',
+  SUPPORT_REPLY: 'SUPPORT_REPLY'
 };
 
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
@@ -891,6 +907,26 @@ export const MarketingStagingStyle: {
 };
 
 export type MarketingStagingStyle = (typeof MarketingStagingStyle)[keyof typeof MarketingStagingStyle]
+
+
+export const SupportCaseStatus: {
+  OPEN: 'OPEN',
+  PENDING: 'PENDING',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+};
+
+export type SupportCaseStatus = (typeof SupportCaseStatus)[keyof typeof SupportCaseStatus]
+
+
+export const SupportMessageAuthor: {
+  CUSTOMER: 'CUSTOMER',
+  ASSISTANT: 'ASSISTANT',
+  STAFF: 'STAFF',
+  INTERNAL_NOTE: 'INTERNAL_NOTE'
+};
+
+export type SupportMessageAuthor = (typeof SupportMessageAuthor)[keyof typeof SupportMessageAuthor]
 
 }
 
@@ -1081,6 +1117,14 @@ export const MarketingAssetVariant: typeof $Enums.MarketingAssetVariant
 export type MarketingStagingStyle = $Enums.MarketingStagingStyle
 
 export const MarketingStagingStyle: typeof $Enums.MarketingStagingStyle
+
+export type SupportCaseStatus = $Enums.SupportCaseStatus
+
+export const SupportCaseStatus: typeof $Enums.SupportCaseStatus
+
+export type SupportMessageAuthor = $Enums.SupportMessageAuthor
+
+export const SupportMessageAuthor: typeof $Enums.SupportMessageAuthor
 
 /**
  * ##  Prisma Client ʲˢ
@@ -1892,6 +1936,36 @@ export class PrismaClient<
     * ```
     */
   get listingEnquiry(): Prisma.ListingEnquiryDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.supportCase`: Exposes CRUD operations for the **SupportCase** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SupportCases
+    * const supportCases = await prisma.supportCase.findMany()
+    * ```
+    */
+  get supportCase(): Prisma.SupportCaseDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.supportMessage`: Exposes CRUD operations for the **SupportMessage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SupportMessages
+    * const supportMessages = await prisma.supportMessage.findMany()
+    * ```
+    */
+  get supportMessage(): Prisma.SupportMessageDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.adminAiDigest`: Exposes CRUD operations for the **AdminAiDigest** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AdminAiDigests
+    * const adminAiDigests = await prisma.adminAiDigest.findMany()
+    * ```
+    */
+  get adminAiDigest(): Prisma.AdminAiDigestDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2407,7 +2481,10 @@ export namespace Prisma {
     MarketingAsset: 'MarketingAsset',
     PropertyListing: 'PropertyListing',
     ListingEvent: 'ListingEvent',
-    ListingEnquiry: 'ListingEnquiry'
+    ListingEnquiry: 'ListingEnquiry',
+    SupportCase: 'SupportCase',
+    SupportMessage: 'SupportMessage',
+    AdminAiDigest: 'AdminAiDigest'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2423,7 +2500,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7533,6 +7610,228 @@ export namespace Prisma {
           }
         }
       }
+      SupportCase: {
+        payload: Prisma.$SupportCasePayload<ExtArgs>
+        fields: Prisma.SupportCaseFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SupportCaseFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SupportCaseFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>
+          }
+          findFirst: {
+            args: Prisma.SupportCaseFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SupportCaseFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>
+          }
+          findMany: {
+            args: Prisma.SupportCaseFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>[]
+          }
+          create: {
+            args: Prisma.SupportCaseCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>
+          }
+          createMany: {
+            args: Prisma.SupportCaseCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SupportCaseCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>[]
+          }
+          delete: {
+            args: Prisma.SupportCaseDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>
+          }
+          update: {
+            args: Prisma.SupportCaseUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>
+          }
+          deleteMany: {
+            args: Prisma.SupportCaseDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SupportCaseUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SupportCaseUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>[]
+          }
+          upsert: {
+            args: Prisma.SupportCaseUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportCasePayload>
+          }
+          aggregate: {
+            args: Prisma.SupportCaseAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSupportCase>
+          }
+          groupBy: {
+            args: Prisma.SupportCaseGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SupportCaseGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SupportCaseCountArgs<ExtArgs>
+            result: $Utils.Optional<SupportCaseCountAggregateOutputType> | number
+          }
+        }
+      }
+      SupportMessage: {
+        payload: Prisma.$SupportMessagePayload<ExtArgs>
+        fields: Prisma.SupportMessageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SupportMessageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SupportMessageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          findFirst: {
+            args: Prisma.SupportMessageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SupportMessageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          findMany: {
+            args: Prisma.SupportMessageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>[]
+          }
+          create: {
+            args: Prisma.SupportMessageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          createMany: {
+            args: Prisma.SupportMessageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SupportMessageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>[]
+          }
+          delete: {
+            args: Prisma.SupportMessageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          update: {
+            args: Prisma.SupportMessageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          deleteMany: {
+            args: Prisma.SupportMessageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SupportMessageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SupportMessageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>[]
+          }
+          upsert: {
+            args: Prisma.SupportMessageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          aggregate: {
+            args: Prisma.SupportMessageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSupportMessage>
+          }
+          groupBy: {
+            args: Prisma.SupportMessageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SupportMessageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SupportMessageCountArgs<ExtArgs>
+            result: $Utils.Optional<SupportMessageCountAggregateOutputType> | number
+          }
+        }
+      }
+      AdminAiDigest: {
+        payload: Prisma.$AdminAiDigestPayload<ExtArgs>
+        fields: Prisma.AdminAiDigestFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AdminAiDigestFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AdminAiDigestFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>
+          }
+          findFirst: {
+            args: Prisma.AdminAiDigestFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AdminAiDigestFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>
+          }
+          findMany: {
+            args: Prisma.AdminAiDigestFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>[]
+          }
+          create: {
+            args: Prisma.AdminAiDigestCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>
+          }
+          createMany: {
+            args: Prisma.AdminAiDigestCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AdminAiDigestCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>[]
+          }
+          delete: {
+            args: Prisma.AdminAiDigestDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>
+          }
+          update: {
+            args: Prisma.AdminAiDigestUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>
+          }
+          deleteMany: {
+            args: Prisma.AdminAiDigestDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AdminAiDigestUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AdminAiDigestUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>[]
+          }
+          upsert: {
+            args: Prisma.AdminAiDigestUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminAiDigestPayload>
+          }
+          aggregate: {
+            args: Prisma.AdminAiDigestAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAdminAiDigest>
+          }
+          groupBy: {
+            args: Prisma.AdminAiDigestGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AdminAiDigestGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AdminAiDigestCountArgs<ExtArgs>
+            result: $Utils.Optional<AdminAiDigestCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -7725,6 +8024,9 @@ export namespace Prisma {
     propertyListing?: PropertyListingOmit
     listingEvent?: ListingEventOmit
     listingEnquiry?: ListingEnquiryOmit
+    supportCase?: SupportCaseOmit
+    supportMessage?: SupportMessageOmit
+    adminAiDigest?: AdminAiDigestOmit
   }
 
   /* Types for Logging */
@@ -7844,6 +8146,8 @@ export namespace Prisma {
     marketingAssets: number
     propertiesCreated: number
     listingsCreated: number
+    supportCases: number
+    supportMessages: number
   }
 
   export type StakeholderCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7886,6 +8190,8 @@ export namespace Prisma {
     marketingAssets?: boolean | StakeholderCountOutputTypeCountMarketingAssetsArgs
     propertiesCreated?: boolean | StakeholderCountOutputTypeCountPropertiesCreatedArgs
     listingsCreated?: boolean | StakeholderCountOutputTypeCountListingsCreatedArgs
+    supportCases?: boolean | StakeholderCountOutputTypeCountSupportCasesArgs
+    supportMessages?: boolean | StakeholderCountOutputTypeCountSupportMessagesArgs
   }
 
   // Custom InputTypes
@@ -8170,6 +8476,20 @@ export namespace Prisma {
    */
   export type StakeholderCountOutputTypeCountListingsCreatedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PropertyListingWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountSupportCasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportCaseWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountSupportMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportMessageWhereInput
   }
 
 
@@ -9513,6 +9833,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type SupportCaseCountOutputType
+   */
+
+  export type SupportCaseCountOutputType = {
+    messages: number
+  }
+
+  export type SupportCaseCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    messages?: boolean | SupportCaseCountOutputTypeCountMessagesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SupportCaseCountOutputType without action
+   */
+  export type SupportCaseCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCaseCountOutputType
+     */
+    select?: SupportCaseCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SupportCaseCountOutputType without action
+   */
+  export type SupportCaseCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportMessageWhereInput
+  }
+
+
+  /**
    * Models
    */
 
@@ -9779,6 +10130,8 @@ export namespace Prisma {
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
+    supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
+    supportMessages?: boolean | Stakeholder$supportMessagesArgs<ExtArgs>
     _count?: boolean | StakeholderCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["stakeholder"]>
 
@@ -9874,6 +10227,8 @@ export namespace Prisma {
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
+    supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
+    supportMessages?: boolean | Stakeholder$supportMessagesArgs<ExtArgs>
     _count?: boolean | StakeholderCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type StakeholderIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9932,6 +10287,8 @@ export namespace Prisma {
       marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
       propertiesCreated: Prisma.$PropertyPayload<ExtArgs>[]
       listingsCreated: Prisma.$PropertyListingPayload<ExtArgs>[]
+      supportCases: Prisma.$SupportCasePayload<ExtArgs>[]
+      supportMessages: Prisma.$SupportMessagePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -10404,6 +10761,8 @@ export namespace Prisma {
     marketingAssets<T extends Stakeholder$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     propertiesCreated<T extends Stakeholder$propertiesCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$propertiesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingsCreated<T extends Stakeholder$listingsCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$listingsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    supportCases<T extends Stakeholder$supportCasesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    supportMessages<T extends Stakeholder$supportMessagesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11855,6 +12214,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PropertyListingScalarFieldEnum | PropertyListingScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.supportCases
+   */
+  export type Stakeholder$supportCasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    where?: SupportCaseWhereInput
+    orderBy?: SupportCaseOrderByWithRelationInput | SupportCaseOrderByWithRelationInput[]
+    cursor?: SupportCaseWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportCaseScalarFieldEnum | SupportCaseScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.supportMessages
+   */
+  export type Stakeholder$supportMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    where?: SupportMessageWhereInput
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    cursor?: SupportMessageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
   }
 
   /**
@@ -94038,6 +94445,3410 @@ export namespace Prisma {
 
 
   /**
+   * Model SupportCase
+   */
+
+  export type AggregateSupportCase = {
+    _count: SupportCaseCountAggregateOutputType | null
+    _min: SupportCaseMinAggregateOutputType | null
+    _max: SupportCaseMaxAggregateOutputType | null
+  }
+
+  export type SupportCaseMinAggregateOutputType = {
+    id: string | null
+    stakeholderId: string | null
+    subject: string | null
+    status: $Enums.SupportCaseStatus | null
+    assistantHandedOffAt: Date | null
+    handoffReason: string | null
+    urgent: boolean | null
+    source: string | null
+    locale: string | null
+    lastCustomerAt: Date | null
+    lastReplyAt: Date | null
+    resolvedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SupportCaseMaxAggregateOutputType = {
+    id: string | null
+    stakeholderId: string | null
+    subject: string | null
+    status: $Enums.SupportCaseStatus | null
+    assistantHandedOffAt: Date | null
+    handoffReason: string | null
+    urgent: boolean | null
+    source: string | null
+    locale: string | null
+    lastCustomerAt: Date | null
+    lastReplyAt: Date | null
+    resolvedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SupportCaseCountAggregateOutputType = {
+    id: number
+    stakeholderId: number
+    subject: number
+    status: number
+    assistantHandedOffAt: number
+    handoffReason: number
+    urgent: number
+    source: number
+    locale: number
+    lastCustomerAt: number
+    lastReplyAt: number
+    resolvedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SupportCaseMinAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    subject?: true
+    status?: true
+    assistantHandedOffAt?: true
+    handoffReason?: true
+    urgent?: true
+    source?: true
+    locale?: true
+    lastCustomerAt?: true
+    lastReplyAt?: true
+    resolvedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SupportCaseMaxAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    subject?: true
+    status?: true
+    assistantHandedOffAt?: true
+    handoffReason?: true
+    urgent?: true
+    source?: true
+    locale?: true
+    lastCustomerAt?: true
+    lastReplyAt?: true
+    resolvedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SupportCaseCountAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    subject?: true
+    status?: true
+    assistantHandedOffAt?: true
+    handoffReason?: true
+    urgent?: true
+    source?: true
+    locale?: true
+    lastCustomerAt?: true
+    lastReplyAt?: true
+    resolvedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SupportCaseAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportCase to aggregate.
+     */
+    where?: SupportCaseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportCases to fetch.
+     */
+    orderBy?: SupportCaseOrderByWithRelationInput | SupportCaseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SupportCaseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportCases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportCases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SupportCases
+    **/
+    _count?: true | SupportCaseCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SupportCaseMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SupportCaseMaxAggregateInputType
+  }
+
+  export type GetSupportCaseAggregateType<T extends SupportCaseAggregateArgs> = {
+        [P in keyof T & keyof AggregateSupportCase]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSupportCase[P]>
+      : GetScalarType<T[P], AggregateSupportCase[P]>
+  }
+
+
+
+
+  export type SupportCaseGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportCaseWhereInput
+    orderBy?: SupportCaseOrderByWithAggregationInput | SupportCaseOrderByWithAggregationInput[]
+    by: SupportCaseScalarFieldEnum[] | SupportCaseScalarFieldEnum
+    having?: SupportCaseScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SupportCaseCountAggregateInputType | true
+    _min?: SupportCaseMinAggregateInputType
+    _max?: SupportCaseMaxAggregateInputType
+  }
+
+  export type SupportCaseGroupByOutputType = {
+    id: string
+    stakeholderId: string
+    subject: string
+    status: $Enums.SupportCaseStatus
+    assistantHandedOffAt: Date | null
+    handoffReason: string | null
+    urgent: boolean
+    source: string
+    locale: string | null
+    lastCustomerAt: Date
+    lastReplyAt: Date | null
+    resolvedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SupportCaseCountAggregateOutputType | null
+    _min: SupportCaseMinAggregateOutputType | null
+    _max: SupportCaseMaxAggregateOutputType | null
+  }
+
+  type GetSupportCaseGroupByPayload<T extends SupportCaseGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SupportCaseGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SupportCaseGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SupportCaseGroupByOutputType[P]>
+            : GetScalarType<T[P], SupportCaseGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SupportCaseSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    subject?: boolean
+    status?: boolean
+    assistantHandedOffAt?: boolean
+    handoffReason?: boolean
+    urgent?: boolean
+    source?: boolean
+    locale?: boolean
+    lastCustomerAt?: boolean
+    lastReplyAt?: boolean
+    resolvedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+    messages?: boolean | SupportCase$messagesArgs<ExtArgs>
+    _count?: boolean | SupportCaseCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportCase"]>
+
+  export type SupportCaseSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    subject?: boolean
+    status?: boolean
+    assistantHandedOffAt?: boolean
+    handoffReason?: boolean
+    urgent?: boolean
+    source?: boolean
+    locale?: boolean
+    lastCustomerAt?: boolean
+    lastReplyAt?: boolean
+    resolvedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportCase"]>
+
+  export type SupportCaseSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    subject?: boolean
+    status?: boolean
+    assistantHandedOffAt?: boolean
+    handoffReason?: boolean
+    urgent?: boolean
+    source?: boolean
+    locale?: boolean
+    lastCustomerAt?: boolean
+    lastReplyAt?: boolean
+    resolvedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportCase"]>
+
+  export type SupportCaseSelectScalar = {
+    id?: boolean
+    stakeholderId?: boolean
+    subject?: boolean
+    status?: boolean
+    assistantHandedOffAt?: boolean
+    handoffReason?: boolean
+    urgent?: boolean
+    source?: boolean
+    locale?: boolean
+    lastCustomerAt?: boolean
+    lastReplyAt?: boolean
+    resolvedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SupportCaseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "stakeholderId" | "subject" | "status" | "assistantHandedOffAt" | "handoffReason" | "urgent" | "source" | "locale" | "lastCustomerAt" | "lastReplyAt" | "resolvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["supportCase"]>
+  export type SupportCaseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+    messages?: boolean | SupportCase$messagesArgs<ExtArgs>
+    _count?: boolean | SupportCaseCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SupportCaseIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type SupportCaseIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+
+  export type $SupportCasePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SupportCase"
+    objects: {
+      stakeholder: Prisma.$StakeholderPayload<ExtArgs>
+      messages: Prisma.$SupportMessagePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      stakeholderId: string
+      subject: string
+      status: $Enums.SupportCaseStatus
+      assistantHandedOffAt: Date | null
+      handoffReason: string | null
+      urgent: boolean
+      source: string
+      locale: string | null
+      lastCustomerAt: Date
+      lastReplyAt: Date | null
+      resolvedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["supportCase"]>
+    composites: {}
+  }
+
+  type SupportCaseGetPayload<S extends boolean | null | undefined | SupportCaseDefaultArgs> = $Result.GetResult<Prisma.$SupportCasePayload, S>
+
+  type SupportCaseCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SupportCaseFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SupportCaseCountAggregateInputType | true
+    }
+
+  export interface SupportCaseDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SupportCase'], meta: { name: 'SupportCase' } }
+    /**
+     * Find zero or one SupportCase that matches the filter.
+     * @param {SupportCaseFindUniqueArgs} args - Arguments to find a SupportCase
+     * @example
+     * // Get one SupportCase
+     * const supportCase = await prisma.supportCase.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SupportCaseFindUniqueArgs>(args: SelectSubset<T, SupportCaseFindUniqueArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SupportCase that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SupportCaseFindUniqueOrThrowArgs} args - Arguments to find a SupportCase
+     * @example
+     * // Get one SupportCase
+     * const supportCase = await prisma.supportCase.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SupportCaseFindUniqueOrThrowArgs>(args: SelectSubset<T, SupportCaseFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportCase that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportCaseFindFirstArgs} args - Arguments to find a SupportCase
+     * @example
+     * // Get one SupportCase
+     * const supportCase = await prisma.supportCase.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SupportCaseFindFirstArgs>(args?: SelectSubset<T, SupportCaseFindFirstArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportCase that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportCaseFindFirstOrThrowArgs} args - Arguments to find a SupportCase
+     * @example
+     * // Get one SupportCase
+     * const supportCase = await prisma.supportCase.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SupportCaseFindFirstOrThrowArgs>(args?: SelectSubset<T, SupportCaseFindFirstOrThrowArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SupportCases that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportCaseFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SupportCases
+     * const supportCases = await prisma.supportCase.findMany()
+     * 
+     * // Get first 10 SupportCases
+     * const supportCases = await prisma.supportCase.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const supportCaseWithIdOnly = await prisma.supportCase.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SupportCaseFindManyArgs>(args?: SelectSubset<T, SupportCaseFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SupportCase.
+     * @param {SupportCaseCreateArgs} args - Arguments to create a SupportCase.
+     * @example
+     * // Create one SupportCase
+     * const SupportCase = await prisma.supportCase.create({
+     *   data: {
+     *     // ... data to create a SupportCase
+     *   }
+     * })
+     * 
+     */
+    create<T extends SupportCaseCreateArgs>(args: SelectSubset<T, SupportCaseCreateArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SupportCases.
+     * @param {SupportCaseCreateManyArgs} args - Arguments to create many SupportCases.
+     * @example
+     * // Create many SupportCases
+     * const supportCase = await prisma.supportCase.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SupportCaseCreateManyArgs>(args?: SelectSubset<T, SupportCaseCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SupportCases and returns the data saved in the database.
+     * @param {SupportCaseCreateManyAndReturnArgs} args - Arguments to create many SupportCases.
+     * @example
+     * // Create many SupportCases
+     * const supportCase = await prisma.supportCase.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SupportCases and only return the `id`
+     * const supportCaseWithIdOnly = await prisma.supportCase.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SupportCaseCreateManyAndReturnArgs>(args?: SelectSubset<T, SupportCaseCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SupportCase.
+     * @param {SupportCaseDeleteArgs} args - Arguments to delete one SupportCase.
+     * @example
+     * // Delete one SupportCase
+     * const SupportCase = await prisma.supportCase.delete({
+     *   where: {
+     *     // ... filter to delete one SupportCase
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SupportCaseDeleteArgs>(args: SelectSubset<T, SupportCaseDeleteArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SupportCase.
+     * @param {SupportCaseUpdateArgs} args - Arguments to update one SupportCase.
+     * @example
+     * // Update one SupportCase
+     * const supportCase = await prisma.supportCase.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SupportCaseUpdateArgs>(args: SelectSubset<T, SupportCaseUpdateArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SupportCases.
+     * @param {SupportCaseDeleteManyArgs} args - Arguments to filter SupportCases to delete.
+     * @example
+     * // Delete a few SupportCases
+     * const { count } = await prisma.supportCase.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SupportCaseDeleteManyArgs>(args?: SelectSubset<T, SupportCaseDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportCases.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportCaseUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SupportCases
+     * const supportCase = await prisma.supportCase.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SupportCaseUpdateManyArgs>(args: SelectSubset<T, SupportCaseUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportCases and returns the data updated in the database.
+     * @param {SupportCaseUpdateManyAndReturnArgs} args - Arguments to update many SupportCases.
+     * @example
+     * // Update many SupportCases
+     * const supportCase = await prisma.supportCase.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SupportCases and only return the `id`
+     * const supportCaseWithIdOnly = await prisma.supportCase.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SupportCaseUpdateManyAndReturnArgs>(args: SelectSubset<T, SupportCaseUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SupportCase.
+     * @param {SupportCaseUpsertArgs} args - Arguments to update or create a SupportCase.
+     * @example
+     * // Update or create a SupportCase
+     * const supportCase = await prisma.supportCase.upsert({
+     *   create: {
+     *     // ... data to create a SupportCase
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SupportCase we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SupportCaseUpsertArgs>(args: SelectSubset<T, SupportCaseUpsertArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SupportCases.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportCaseCountArgs} args - Arguments to filter SupportCases to count.
+     * @example
+     * // Count the number of SupportCases
+     * const count = await prisma.supportCase.count({
+     *   where: {
+     *     // ... the filter for the SupportCases we want to count
+     *   }
+     * })
+    **/
+    count<T extends SupportCaseCountArgs>(
+      args?: Subset<T, SupportCaseCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SupportCaseCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SupportCase.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportCaseAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SupportCaseAggregateArgs>(args: Subset<T, SupportCaseAggregateArgs>): Prisma.PrismaPromise<GetSupportCaseAggregateType<T>>
+
+    /**
+     * Group by SupportCase.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportCaseGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SupportCaseGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SupportCaseGroupByArgs['orderBy'] }
+        : { orderBy?: SupportCaseGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SupportCaseGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSupportCaseGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SupportCase model
+   */
+  readonly fields: SupportCaseFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SupportCase.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SupportCaseClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    stakeholder<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    messages<T extends SupportCase$messagesArgs<ExtArgs> = {}>(args?: Subset<T, SupportCase$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SupportCase model
+   */
+  interface SupportCaseFieldRefs {
+    readonly id: FieldRef<"SupportCase", 'String'>
+    readonly stakeholderId: FieldRef<"SupportCase", 'String'>
+    readonly subject: FieldRef<"SupportCase", 'String'>
+    readonly status: FieldRef<"SupportCase", 'SupportCaseStatus'>
+    readonly assistantHandedOffAt: FieldRef<"SupportCase", 'DateTime'>
+    readonly handoffReason: FieldRef<"SupportCase", 'String'>
+    readonly urgent: FieldRef<"SupportCase", 'Boolean'>
+    readonly source: FieldRef<"SupportCase", 'String'>
+    readonly locale: FieldRef<"SupportCase", 'String'>
+    readonly lastCustomerAt: FieldRef<"SupportCase", 'DateTime'>
+    readonly lastReplyAt: FieldRef<"SupportCase", 'DateTime'>
+    readonly resolvedAt: FieldRef<"SupportCase", 'DateTime'>
+    readonly createdAt: FieldRef<"SupportCase", 'DateTime'>
+    readonly updatedAt: FieldRef<"SupportCase", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SupportCase findUnique
+   */
+  export type SupportCaseFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportCase to fetch.
+     */
+    where: SupportCaseWhereUniqueInput
+  }
+
+  /**
+   * SupportCase findUniqueOrThrow
+   */
+  export type SupportCaseFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportCase to fetch.
+     */
+    where: SupportCaseWhereUniqueInput
+  }
+
+  /**
+   * SupportCase findFirst
+   */
+  export type SupportCaseFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportCase to fetch.
+     */
+    where?: SupportCaseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportCases to fetch.
+     */
+    orderBy?: SupportCaseOrderByWithRelationInput | SupportCaseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportCases.
+     */
+    cursor?: SupportCaseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportCases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportCases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportCases.
+     */
+    distinct?: SupportCaseScalarFieldEnum | SupportCaseScalarFieldEnum[]
+  }
+
+  /**
+   * SupportCase findFirstOrThrow
+   */
+  export type SupportCaseFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportCase to fetch.
+     */
+    where?: SupportCaseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportCases to fetch.
+     */
+    orderBy?: SupportCaseOrderByWithRelationInput | SupportCaseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportCases.
+     */
+    cursor?: SupportCaseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportCases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportCases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportCases.
+     */
+    distinct?: SupportCaseScalarFieldEnum | SupportCaseScalarFieldEnum[]
+  }
+
+  /**
+   * SupportCase findMany
+   */
+  export type SupportCaseFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportCases to fetch.
+     */
+    where?: SupportCaseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportCases to fetch.
+     */
+    orderBy?: SupportCaseOrderByWithRelationInput | SupportCaseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SupportCases.
+     */
+    cursor?: SupportCaseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportCases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportCases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportCases.
+     */
+    distinct?: SupportCaseScalarFieldEnum | SupportCaseScalarFieldEnum[]
+  }
+
+  /**
+   * SupportCase create
+   */
+  export type SupportCaseCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SupportCase.
+     */
+    data: XOR<SupportCaseCreateInput, SupportCaseUncheckedCreateInput>
+  }
+
+  /**
+   * SupportCase createMany
+   */
+  export type SupportCaseCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SupportCases.
+     */
+    data: SupportCaseCreateManyInput | SupportCaseCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportCase createManyAndReturn
+   */
+  export type SupportCaseCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * The data used to create many SupportCases.
+     */
+    data: SupportCaseCreateManyInput | SupportCaseCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportCase update
+   */
+  export type SupportCaseUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SupportCase.
+     */
+    data: XOR<SupportCaseUpdateInput, SupportCaseUncheckedUpdateInput>
+    /**
+     * Choose, which SupportCase to update.
+     */
+    where: SupportCaseWhereUniqueInput
+  }
+
+  /**
+   * SupportCase updateMany
+   */
+  export type SupportCaseUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SupportCases.
+     */
+    data: XOR<SupportCaseUpdateManyMutationInput, SupportCaseUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportCases to update
+     */
+    where?: SupportCaseWhereInput
+    /**
+     * Limit how many SupportCases to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportCase updateManyAndReturn
+   */
+  export type SupportCaseUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * The data used to update SupportCases.
+     */
+    data: XOR<SupportCaseUpdateManyMutationInput, SupportCaseUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportCases to update
+     */
+    where?: SupportCaseWhereInput
+    /**
+     * Limit how many SupportCases to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportCase upsert
+   */
+  export type SupportCaseUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SupportCase to update in case it exists.
+     */
+    where: SupportCaseWhereUniqueInput
+    /**
+     * In case the SupportCase found by the `where` argument doesn't exist, create a new SupportCase with this data.
+     */
+    create: XOR<SupportCaseCreateInput, SupportCaseUncheckedCreateInput>
+    /**
+     * In case the SupportCase was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SupportCaseUpdateInput, SupportCaseUncheckedUpdateInput>
+  }
+
+  /**
+   * SupportCase delete
+   */
+  export type SupportCaseDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+    /**
+     * Filter which SupportCase to delete.
+     */
+    where: SupportCaseWhereUniqueInput
+  }
+
+  /**
+   * SupportCase deleteMany
+   */
+  export type SupportCaseDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportCases to delete
+     */
+    where?: SupportCaseWhereInput
+    /**
+     * Limit how many SupportCases to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportCase.messages
+   */
+  export type SupportCase$messagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    where?: SupportMessageWhereInput
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    cursor?: SupportMessageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * SupportCase without action
+   */
+  export type SupportCaseDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportCase
+     */
+    select?: SupportCaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportCase
+     */
+    omit?: SupportCaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportCaseInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SupportMessage
+   */
+
+  export type AggregateSupportMessage = {
+    _count: SupportMessageCountAggregateOutputType | null
+    _min: SupportMessageMinAggregateOutputType | null
+    _max: SupportMessageMaxAggregateOutputType | null
+  }
+
+  export type SupportMessageMinAggregateOutputType = {
+    id: string | null
+    caseId: string | null
+    author: $Enums.SupportMessageAuthor | null
+    authorId: string | null
+    body: string | null
+    model: string | null
+    clientId: string | null
+    createdAt: Date | null
+  }
+
+  export type SupportMessageMaxAggregateOutputType = {
+    id: string | null
+    caseId: string | null
+    author: $Enums.SupportMessageAuthor | null
+    authorId: string | null
+    body: string | null
+    model: string | null
+    clientId: string | null
+    createdAt: Date | null
+  }
+
+  export type SupportMessageCountAggregateOutputType = {
+    id: number
+    caseId: number
+    author: number
+    authorId: number
+    body: number
+    model: number
+    clientId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type SupportMessageMinAggregateInputType = {
+    id?: true
+    caseId?: true
+    author?: true
+    authorId?: true
+    body?: true
+    model?: true
+    clientId?: true
+    createdAt?: true
+  }
+
+  export type SupportMessageMaxAggregateInputType = {
+    id?: true
+    caseId?: true
+    author?: true
+    authorId?: true
+    body?: true
+    model?: true
+    clientId?: true
+    createdAt?: true
+  }
+
+  export type SupportMessageCountAggregateInputType = {
+    id?: true
+    caseId?: true
+    author?: true
+    authorId?: true
+    body?: true
+    model?: true
+    clientId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type SupportMessageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportMessage to aggregate.
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportMessages to fetch.
+     */
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SupportMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SupportMessages
+    **/
+    _count?: true | SupportMessageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SupportMessageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SupportMessageMaxAggregateInputType
+  }
+
+  export type GetSupportMessageAggregateType<T extends SupportMessageAggregateArgs> = {
+        [P in keyof T & keyof AggregateSupportMessage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSupportMessage[P]>
+      : GetScalarType<T[P], AggregateSupportMessage[P]>
+  }
+
+
+
+
+  export type SupportMessageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportMessageWhereInput
+    orderBy?: SupportMessageOrderByWithAggregationInput | SupportMessageOrderByWithAggregationInput[]
+    by: SupportMessageScalarFieldEnum[] | SupportMessageScalarFieldEnum
+    having?: SupportMessageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SupportMessageCountAggregateInputType | true
+    _min?: SupportMessageMinAggregateInputType
+    _max?: SupportMessageMaxAggregateInputType
+  }
+
+  export type SupportMessageGroupByOutputType = {
+    id: string
+    caseId: string
+    author: $Enums.SupportMessageAuthor
+    authorId: string | null
+    body: string
+    model: string | null
+    clientId: string | null
+    createdAt: Date
+    _count: SupportMessageCountAggregateOutputType | null
+    _min: SupportMessageMinAggregateOutputType | null
+    _max: SupportMessageMaxAggregateOutputType | null
+  }
+
+  type GetSupportMessageGroupByPayload<T extends SupportMessageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SupportMessageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SupportMessageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SupportMessageGroupByOutputType[P]>
+            : GetScalarType<T[P], SupportMessageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SupportMessageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    caseId?: boolean
+    author?: boolean
+    authorId?: boolean
+    body?: boolean
+    model?: boolean
+    clientId?: boolean
+    createdAt?: boolean
+    supportCase?: boolean | SupportCaseDefaultArgs<ExtArgs>
+    authorUser?: boolean | SupportMessage$authorUserArgs<ExtArgs>
+  }, ExtArgs["result"]["supportMessage"]>
+
+  export type SupportMessageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    caseId?: boolean
+    author?: boolean
+    authorId?: boolean
+    body?: boolean
+    model?: boolean
+    clientId?: boolean
+    createdAt?: boolean
+    supportCase?: boolean | SupportCaseDefaultArgs<ExtArgs>
+    authorUser?: boolean | SupportMessage$authorUserArgs<ExtArgs>
+  }, ExtArgs["result"]["supportMessage"]>
+
+  export type SupportMessageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    caseId?: boolean
+    author?: boolean
+    authorId?: boolean
+    body?: boolean
+    model?: boolean
+    clientId?: boolean
+    createdAt?: boolean
+    supportCase?: boolean | SupportCaseDefaultArgs<ExtArgs>
+    authorUser?: boolean | SupportMessage$authorUserArgs<ExtArgs>
+  }, ExtArgs["result"]["supportMessage"]>
+
+  export type SupportMessageSelectScalar = {
+    id?: boolean
+    caseId?: boolean
+    author?: boolean
+    authorId?: boolean
+    body?: boolean
+    model?: boolean
+    clientId?: boolean
+    createdAt?: boolean
+  }
+
+  export type SupportMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "caseId" | "author" | "authorId" | "body" | "model" | "clientId" | "createdAt", ExtArgs["result"]["supportMessage"]>
+  export type SupportMessageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    supportCase?: boolean | SupportCaseDefaultArgs<ExtArgs>
+    authorUser?: boolean | SupportMessage$authorUserArgs<ExtArgs>
+  }
+  export type SupportMessageIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    supportCase?: boolean | SupportCaseDefaultArgs<ExtArgs>
+    authorUser?: boolean | SupportMessage$authorUserArgs<ExtArgs>
+  }
+  export type SupportMessageIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    supportCase?: boolean | SupportCaseDefaultArgs<ExtArgs>
+    authorUser?: boolean | SupportMessage$authorUserArgs<ExtArgs>
+  }
+
+  export type $SupportMessagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SupportMessage"
+    objects: {
+      supportCase: Prisma.$SupportCasePayload<ExtArgs>
+      authorUser: Prisma.$StakeholderPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      caseId: string
+      author: $Enums.SupportMessageAuthor
+      authorId: string | null
+      body: string
+      model: string | null
+      clientId: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["supportMessage"]>
+    composites: {}
+  }
+
+  type SupportMessageGetPayload<S extends boolean | null | undefined | SupportMessageDefaultArgs> = $Result.GetResult<Prisma.$SupportMessagePayload, S>
+
+  type SupportMessageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SupportMessageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SupportMessageCountAggregateInputType | true
+    }
+
+  export interface SupportMessageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SupportMessage'], meta: { name: 'SupportMessage' } }
+    /**
+     * Find zero or one SupportMessage that matches the filter.
+     * @param {SupportMessageFindUniqueArgs} args - Arguments to find a SupportMessage
+     * @example
+     * // Get one SupportMessage
+     * const supportMessage = await prisma.supportMessage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SupportMessageFindUniqueArgs>(args: SelectSubset<T, SupportMessageFindUniqueArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SupportMessage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SupportMessageFindUniqueOrThrowArgs} args - Arguments to find a SupportMessage
+     * @example
+     * // Get one SupportMessage
+     * const supportMessage = await prisma.supportMessage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SupportMessageFindUniqueOrThrowArgs>(args: SelectSubset<T, SupportMessageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportMessage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageFindFirstArgs} args - Arguments to find a SupportMessage
+     * @example
+     * // Get one SupportMessage
+     * const supportMessage = await prisma.supportMessage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SupportMessageFindFirstArgs>(args?: SelectSubset<T, SupportMessageFindFirstArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportMessage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageFindFirstOrThrowArgs} args - Arguments to find a SupportMessage
+     * @example
+     * // Get one SupportMessage
+     * const supportMessage = await prisma.supportMessage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SupportMessageFindFirstOrThrowArgs>(args?: SelectSubset<T, SupportMessageFindFirstOrThrowArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SupportMessages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SupportMessages
+     * const supportMessages = await prisma.supportMessage.findMany()
+     * 
+     * // Get first 10 SupportMessages
+     * const supportMessages = await prisma.supportMessage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const supportMessageWithIdOnly = await prisma.supportMessage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SupportMessageFindManyArgs>(args?: SelectSubset<T, SupportMessageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SupportMessage.
+     * @param {SupportMessageCreateArgs} args - Arguments to create a SupportMessage.
+     * @example
+     * // Create one SupportMessage
+     * const SupportMessage = await prisma.supportMessage.create({
+     *   data: {
+     *     // ... data to create a SupportMessage
+     *   }
+     * })
+     * 
+     */
+    create<T extends SupportMessageCreateArgs>(args: SelectSubset<T, SupportMessageCreateArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SupportMessages.
+     * @param {SupportMessageCreateManyArgs} args - Arguments to create many SupportMessages.
+     * @example
+     * // Create many SupportMessages
+     * const supportMessage = await prisma.supportMessage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SupportMessageCreateManyArgs>(args?: SelectSubset<T, SupportMessageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SupportMessages and returns the data saved in the database.
+     * @param {SupportMessageCreateManyAndReturnArgs} args - Arguments to create many SupportMessages.
+     * @example
+     * // Create many SupportMessages
+     * const supportMessage = await prisma.supportMessage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SupportMessages and only return the `id`
+     * const supportMessageWithIdOnly = await prisma.supportMessage.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SupportMessageCreateManyAndReturnArgs>(args?: SelectSubset<T, SupportMessageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SupportMessage.
+     * @param {SupportMessageDeleteArgs} args - Arguments to delete one SupportMessage.
+     * @example
+     * // Delete one SupportMessage
+     * const SupportMessage = await prisma.supportMessage.delete({
+     *   where: {
+     *     // ... filter to delete one SupportMessage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SupportMessageDeleteArgs>(args: SelectSubset<T, SupportMessageDeleteArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SupportMessage.
+     * @param {SupportMessageUpdateArgs} args - Arguments to update one SupportMessage.
+     * @example
+     * // Update one SupportMessage
+     * const supportMessage = await prisma.supportMessage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SupportMessageUpdateArgs>(args: SelectSubset<T, SupportMessageUpdateArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SupportMessages.
+     * @param {SupportMessageDeleteManyArgs} args - Arguments to filter SupportMessages to delete.
+     * @example
+     * // Delete a few SupportMessages
+     * const { count } = await prisma.supportMessage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SupportMessageDeleteManyArgs>(args?: SelectSubset<T, SupportMessageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportMessages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SupportMessages
+     * const supportMessage = await prisma.supportMessage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SupportMessageUpdateManyArgs>(args: SelectSubset<T, SupportMessageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportMessages and returns the data updated in the database.
+     * @param {SupportMessageUpdateManyAndReturnArgs} args - Arguments to update many SupportMessages.
+     * @example
+     * // Update many SupportMessages
+     * const supportMessage = await prisma.supportMessage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SupportMessages and only return the `id`
+     * const supportMessageWithIdOnly = await prisma.supportMessage.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SupportMessageUpdateManyAndReturnArgs>(args: SelectSubset<T, SupportMessageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SupportMessage.
+     * @param {SupportMessageUpsertArgs} args - Arguments to update or create a SupportMessage.
+     * @example
+     * // Update or create a SupportMessage
+     * const supportMessage = await prisma.supportMessage.upsert({
+     *   create: {
+     *     // ... data to create a SupportMessage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SupportMessage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SupportMessageUpsertArgs>(args: SelectSubset<T, SupportMessageUpsertArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SupportMessages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageCountArgs} args - Arguments to filter SupportMessages to count.
+     * @example
+     * // Count the number of SupportMessages
+     * const count = await prisma.supportMessage.count({
+     *   where: {
+     *     // ... the filter for the SupportMessages we want to count
+     *   }
+     * })
+    **/
+    count<T extends SupportMessageCountArgs>(
+      args?: Subset<T, SupportMessageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SupportMessageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SupportMessage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SupportMessageAggregateArgs>(args: Subset<T, SupportMessageAggregateArgs>): Prisma.PrismaPromise<GetSupportMessageAggregateType<T>>
+
+    /**
+     * Group by SupportMessage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SupportMessageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SupportMessageGroupByArgs['orderBy'] }
+        : { orderBy?: SupportMessageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SupportMessageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSupportMessageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SupportMessage model
+   */
+  readonly fields: SupportMessageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SupportMessage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SupportMessageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    supportCase<T extends SupportCaseDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SupportCaseDefaultArgs<ExtArgs>>): Prisma__SupportCaseClient<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    authorUser<T extends SupportMessage$authorUserArgs<ExtArgs> = {}>(args?: Subset<T, SupportMessage$authorUserArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SupportMessage model
+   */
+  interface SupportMessageFieldRefs {
+    readonly id: FieldRef<"SupportMessage", 'String'>
+    readonly caseId: FieldRef<"SupportMessage", 'String'>
+    readonly author: FieldRef<"SupportMessage", 'SupportMessageAuthor'>
+    readonly authorId: FieldRef<"SupportMessage", 'String'>
+    readonly body: FieldRef<"SupportMessage", 'String'>
+    readonly model: FieldRef<"SupportMessage", 'String'>
+    readonly clientId: FieldRef<"SupportMessage", 'String'>
+    readonly createdAt: FieldRef<"SupportMessage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SupportMessage findUnique
+   */
+  export type SupportMessageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessage to fetch.
+     */
+    where: SupportMessageWhereUniqueInput
+  }
+
+  /**
+   * SupportMessage findUniqueOrThrow
+   */
+  export type SupportMessageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessage to fetch.
+     */
+    where: SupportMessageWhereUniqueInput
+  }
+
+  /**
+   * SupportMessage findFirst
+   */
+  export type SupportMessageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessage to fetch.
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportMessages to fetch.
+     */
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportMessages.
+     */
+    cursor?: SupportMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportMessages.
+     */
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * SupportMessage findFirstOrThrow
+   */
+  export type SupportMessageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessage to fetch.
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportMessages to fetch.
+     */
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportMessages.
+     */
+    cursor?: SupportMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportMessages.
+     */
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * SupportMessage findMany
+   */
+  export type SupportMessageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessages to fetch.
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportMessages to fetch.
+     */
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SupportMessages.
+     */
+    cursor?: SupportMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportMessages.
+     */
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * SupportMessage create
+   */
+  export type SupportMessageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SupportMessage.
+     */
+    data: XOR<SupportMessageCreateInput, SupportMessageUncheckedCreateInput>
+  }
+
+  /**
+   * SupportMessage createMany
+   */
+  export type SupportMessageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SupportMessages.
+     */
+    data: SupportMessageCreateManyInput | SupportMessageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportMessage createManyAndReturn
+   */
+  export type SupportMessageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * The data used to create many SupportMessages.
+     */
+    data: SupportMessageCreateManyInput | SupportMessageCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportMessage update
+   */
+  export type SupportMessageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SupportMessage.
+     */
+    data: XOR<SupportMessageUpdateInput, SupportMessageUncheckedUpdateInput>
+    /**
+     * Choose, which SupportMessage to update.
+     */
+    where: SupportMessageWhereUniqueInput
+  }
+
+  /**
+   * SupportMessage updateMany
+   */
+  export type SupportMessageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SupportMessages.
+     */
+    data: XOR<SupportMessageUpdateManyMutationInput, SupportMessageUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportMessages to update
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * Limit how many SupportMessages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportMessage updateManyAndReturn
+   */
+  export type SupportMessageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * The data used to update SupportMessages.
+     */
+    data: XOR<SupportMessageUpdateManyMutationInput, SupportMessageUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportMessages to update
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * Limit how many SupportMessages to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportMessage upsert
+   */
+  export type SupportMessageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SupportMessage to update in case it exists.
+     */
+    where: SupportMessageWhereUniqueInput
+    /**
+     * In case the SupportMessage found by the `where` argument doesn't exist, create a new SupportMessage with this data.
+     */
+    create: XOR<SupportMessageCreateInput, SupportMessageUncheckedCreateInput>
+    /**
+     * In case the SupportMessage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SupportMessageUpdateInput, SupportMessageUncheckedUpdateInput>
+  }
+
+  /**
+   * SupportMessage delete
+   */
+  export type SupportMessageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter which SupportMessage to delete.
+     */
+    where: SupportMessageWhereUniqueInput
+  }
+
+  /**
+   * SupportMessage deleteMany
+   */
+  export type SupportMessageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportMessages to delete
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * Limit how many SupportMessages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportMessage.authorUser
+   */
+  export type SupportMessage$authorUserArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Stakeholder
+     */
+    select?: StakeholderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Stakeholder
+     */
+    omit?: StakeholderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StakeholderInclude<ExtArgs> | null
+    where?: StakeholderWhereInput
+  }
+
+  /**
+   * SupportMessage without action
+   */
+  export type SupportMessageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AdminAiDigest
+   */
+
+  export type AggregateAdminAiDigest = {
+    _count: AdminAiDigestCountAggregateOutputType | null
+    _avg: AdminAiDigestAvgAggregateOutputType | null
+    _sum: AdminAiDigestSumAggregateOutputType | null
+    _min: AdminAiDigestMinAggregateOutputType | null
+    _max: AdminAiDigestMaxAggregateOutputType | null
+  }
+
+  export type AdminAiDigestAvgAggregateOutputType = {
+    periodDays: number | null
+  }
+
+  export type AdminAiDigestSumAggregateOutputType = {
+    periodDays: number | null
+  }
+
+  export type AdminAiDigestMinAggregateOutputType = {
+    id: string | null
+    periodDays: number | null
+    model: string | null
+    summary: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type AdminAiDigestMaxAggregateOutputType = {
+    id: string | null
+    periodDays: number | null
+    model: string | null
+    summary: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type AdminAiDigestCountAggregateOutputType = {
+    id: number
+    periodDays: number
+    model: number
+    summary: number
+    highlights: number
+    metrics: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AdminAiDigestAvgAggregateInputType = {
+    periodDays?: true
+  }
+
+  export type AdminAiDigestSumAggregateInputType = {
+    periodDays?: true
+  }
+
+  export type AdminAiDigestMinAggregateInputType = {
+    id?: true
+    periodDays?: true
+    model?: true
+    summary?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type AdminAiDigestMaxAggregateInputType = {
+    id?: true
+    periodDays?: true
+    model?: true
+    summary?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type AdminAiDigestCountAggregateInputType = {
+    id?: true
+    periodDays?: true
+    model?: true
+    summary?: true
+    highlights?: true
+    metrics?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AdminAiDigestAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AdminAiDigest to aggregate.
+     */
+    where?: AdminAiDigestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminAiDigests to fetch.
+     */
+    orderBy?: AdminAiDigestOrderByWithRelationInput | AdminAiDigestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AdminAiDigestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminAiDigests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminAiDigests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AdminAiDigests
+    **/
+    _count?: true | AdminAiDigestCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AdminAiDigestAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AdminAiDigestSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AdminAiDigestMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AdminAiDigestMaxAggregateInputType
+  }
+
+  export type GetAdminAiDigestAggregateType<T extends AdminAiDigestAggregateArgs> = {
+        [P in keyof T & keyof AggregateAdminAiDigest]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAdminAiDigest[P]>
+      : GetScalarType<T[P], AggregateAdminAiDigest[P]>
+  }
+
+
+
+
+  export type AdminAiDigestGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AdminAiDigestWhereInput
+    orderBy?: AdminAiDigestOrderByWithAggregationInput | AdminAiDigestOrderByWithAggregationInput[]
+    by: AdminAiDigestScalarFieldEnum[] | AdminAiDigestScalarFieldEnum
+    having?: AdminAiDigestScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AdminAiDigestCountAggregateInputType | true
+    _avg?: AdminAiDigestAvgAggregateInputType
+    _sum?: AdminAiDigestSumAggregateInputType
+    _min?: AdminAiDigestMinAggregateInputType
+    _max?: AdminAiDigestMaxAggregateInputType
+  }
+
+  export type AdminAiDigestGroupByOutputType = {
+    id: string
+    periodDays: number
+    model: string
+    summary: string
+    highlights: JsonValue
+    metrics: JsonValue
+    createdById: string | null
+    createdAt: Date
+    _count: AdminAiDigestCountAggregateOutputType | null
+    _avg: AdminAiDigestAvgAggregateOutputType | null
+    _sum: AdminAiDigestSumAggregateOutputType | null
+    _min: AdminAiDigestMinAggregateOutputType | null
+    _max: AdminAiDigestMaxAggregateOutputType | null
+  }
+
+  type GetAdminAiDigestGroupByPayload<T extends AdminAiDigestGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AdminAiDigestGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AdminAiDigestGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AdminAiDigestGroupByOutputType[P]>
+            : GetScalarType<T[P], AdminAiDigestGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AdminAiDigestSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodDays?: boolean
+    model?: boolean
+    summary?: boolean
+    highlights?: boolean
+    metrics?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["adminAiDigest"]>
+
+  export type AdminAiDigestSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodDays?: boolean
+    model?: boolean
+    summary?: boolean
+    highlights?: boolean
+    metrics?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["adminAiDigest"]>
+
+  export type AdminAiDigestSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodDays?: boolean
+    model?: boolean
+    summary?: boolean
+    highlights?: boolean
+    metrics?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["adminAiDigest"]>
+
+  export type AdminAiDigestSelectScalar = {
+    id?: boolean
+    periodDays?: boolean
+    model?: boolean
+    summary?: boolean
+    highlights?: boolean
+    metrics?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type AdminAiDigestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "periodDays" | "model" | "summary" | "highlights" | "metrics" | "createdById" | "createdAt", ExtArgs["result"]["adminAiDigest"]>
+
+  export type $AdminAiDigestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AdminAiDigest"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      periodDays: number
+      model: string
+      summary: string
+      highlights: Prisma.JsonValue
+      metrics: Prisma.JsonValue
+      createdById: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["adminAiDigest"]>
+    composites: {}
+  }
+
+  type AdminAiDigestGetPayload<S extends boolean | null | undefined | AdminAiDigestDefaultArgs> = $Result.GetResult<Prisma.$AdminAiDigestPayload, S>
+
+  type AdminAiDigestCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AdminAiDigestFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AdminAiDigestCountAggregateInputType | true
+    }
+
+  export interface AdminAiDigestDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AdminAiDigest'], meta: { name: 'AdminAiDigest' } }
+    /**
+     * Find zero or one AdminAiDigest that matches the filter.
+     * @param {AdminAiDigestFindUniqueArgs} args - Arguments to find a AdminAiDigest
+     * @example
+     * // Get one AdminAiDigest
+     * const adminAiDigest = await prisma.adminAiDigest.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AdminAiDigestFindUniqueArgs>(args: SelectSubset<T, AdminAiDigestFindUniqueArgs<ExtArgs>>): Prisma__AdminAiDigestClient<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AdminAiDigest that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AdminAiDigestFindUniqueOrThrowArgs} args - Arguments to find a AdminAiDigest
+     * @example
+     * // Get one AdminAiDigest
+     * const adminAiDigest = await prisma.adminAiDigest.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AdminAiDigestFindUniqueOrThrowArgs>(args: SelectSubset<T, AdminAiDigestFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AdminAiDigestClient<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AdminAiDigest that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminAiDigestFindFirstArgs} args - Arguments to find a AdminAiDigest
+     * @example
+     * // Get one AdminAiDigest
+     * const adminAiDigest = await prisma.adminAiDigest.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AdminAiDigestFindFirstArgs>(args?: SelectSubset<T, AdminAiDigestFindFirstArgs<ExtArgs>>): Prisma__AdminAiDigestClient<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AdminAiDigest that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminAiDigestFindFirstOrThrowArgs} args - Arguments to find a AdminAiDigest
+     * @example
+     * // Get one AdminAiDigest
+     * const adminAiDigest = await prisma.adminAiDigest.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AdminAiDigestFindFirstOrThrowArgs>(args?: SelectSubset<T, AdminAiDigestFindFirstOrThrowArgs<ExtArgs>>): Prisma__AdminAiDigestClient<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AdminAiDigests that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminAiDigestFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AdminAiDigests
+     * const adminAiDigests = await prisma.adminAiDigest.findMany()
+     * 
+     * // Get first 10 AdminAiDigests
+     * const adminAiDigests = await prisma.adminAiDigest.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const adminAiDigestWithIdOnly = await prisma.adminAiDigest.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AdminAiDigestFindManyArgs>(args?: SelectSubset<T, AdminAiDigestFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AdminAiDigest.
+     * @param {AdminAiDigestCreateArgs} args - Arguments to create a AdminAiDigest.
+     * @example
+     * // Create one AdminAiDigest
+     * const AdminAiDigest = await prisma.adminAiDigest.create({
+     *   data: {
+     *     // ... data to create a AdminAiDigest
+     *   }
+     * })
+     * 
+     */
+    create<T extends AdminAiDigestCreateArgs>(args: SelectSubset<T, AdminAiDigestCreateArgs<ExtArgs>>): Prisma__AdminAiDigestClient<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AdminAiDigests.
+     * @param {AdminAiDigestCreateManyArgs} args - Arguments to create many AdminAiDigests.
+     * @example
+     * // Create many AdminAiDigests
+     * const adminAiDigest = await prisma.adminAiDigest.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AdminAiDigestCreateManyArgs>(args?: SelectSubset<T, AdminAiDigestCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AdminAiDigests and returns the data saved in the database.
+     * @param {AdminAiDigestCreateManyAndReturnArgs} args - Arguments to create many AdminAiDigests.
+     * @example
+     * // Create many AdminAiDigests
+     * const adminAiDigest = await prisma.adminAiDigest.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AdminAiDigests and only return the `id`
+     * const adminAiDigestWithIdOnly = await prisma.adminAiDigest.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AdminAiDigestCreateManyAndReturnArgs>(args?: SelectSubset<T, AdminAiDigestCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AdminAiDigest.
+     * @param {AdminAiDigestDeleteArgs} args - Arguments to delete one AdminAiDigest.
+     * @example
+     * // Delete one AdminAiDigest
+     * const AdminAiDigest = await prisma.adminAiDigest.delete({
+     *   where: {
+     *     // ... filter to delete one AdminAiDigest
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AdminAiDigestDeleteArgs>(args: SelectSubset<T, AdminAiDigestDeleteArgs<ExtArgs>>): Prisma__AdminAiDigestClient<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AdminAiDigest.
+     * @param {AdminAiDigestUpdateArgs} args - Arguments to update one AdminAiDigest.
+     * @example
+     * // Update one AdminAiDigest
+     * const adminAiDigest = await prisma.adminAiDigest.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AdminAiDigestUpdateArgs>(args: SelectSubset<T, AdminAiDigestUpdateArgs<ExtArgs>>): Prisma__AdminAiDigestClient<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AdminAiDigests.
+     * @param {AdminAiDigestDeleteManyArgs} args - Arguments to filter AdminAiDigests to delete.
+     * @example
+     * // Delete a few AdminAiDigests
+     * const { count } = await prisma.adminAiDigest.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AdminAiDigestDeleteManyArgs>(args?: SelectSubset<T, AdminAiDigestDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AdminAiDigests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminAiDigestUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AdminAiDigests
+     * const adminAiDigest = await prisma.adminAiDigest.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AdminAiDigestUpdateManyArgs>(args: SelectSubset<T, AdminAiDigestUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AdminAiDigests and returns the data updated in the database.
+     * @param {AdminAiDigestUpdateManyAndReturnArgs} args - Arguments to update many AdminAiDigests.
+     * @example
+     * // Update many AdminAiDigests
+     * const adminAiDigest = await prisma.adminAiDigest.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AdminAiDigests and only return the `id`
+     * const adminAiDigestWithIdOnly = await prisma.adminAiDigest.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AdminAiDigestUpdateManyAndReturnArgs>(args: SelectSubset<T, AdminAiDigestUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AdminAiDigest.
+     * @param {AdminAiDigestUpsertArgs} args - Arguments to update or create a AdminAiDigest.
+     * @example
+     * // Update or create a AdminAiDigest
+     * const adminAiDigest = await prisma.adminAiDigest.upsert({
+     *   create: {
+     *     // ... data to create a AdminAiDigest
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AdminAiDigest we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AdminAiDigestUpsertArgs>(args: SelectSubset<T, AdminAiDigestUpsertArgs<ExtArgs>>): Prisma__AdminAiDigestClient<$Result.GetResult<Prisma.$AdminAiDigestPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AdminAiDigests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminAiDigestCountArgs} args - Arguments to filter AdminAiDigests to count.
+     * @example
+     * // Count the number of AdminAiDigests
+     * const count = await prisma.adminAiDigest.count({
+     *   where: {
+     *     // ... the filter for the AdminAiDigests we want to count
+     *   }
+     * })
+    **/
+    count<T extends AdminAiDigestCountArgs>(
+      args?: Subset<T, AdminAiDigestCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AdminAiDigestCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AdminAiDigest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminAiDigestAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AdminAiDigestAggregateArgs>(args: Subset<T, AdminAiDigestAggregateArgs>): Prisma.PrismaPromise<GetAdminAiDigestAggregateType<T>>
+
+    /**
+     * Group by AdminAiDigest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminAiDigestGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AdminAiDigestGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AdminAiDigestGroupByArgs['orderBy'] }
+        : { orderBy?: AdminAiDigestGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AdminAiDigestGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAdminAiDigestGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AdminAiDigest model
+   */
+  readonly fields: AdminAiDigestFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AdminAiDigest.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AdminAiDigestClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AdminAiDigest model
+   */
+  interface AdminAiDigestFieldRefs {
+    readonly id: FieldRef<"AdminAiDigest", 'String'>
+    readonly periodDays: FieldRef<"AdminAiDigest", 'Int'>
+    readonly model: FieldRef<"AdminAiDigest", 'String'>
+    readonly summary: FieldRef<"AdminAiDigest", 'String'>
+    readonly highlights: FieldRef<"AdminAiDigest", 'Json'>
+    readonly metrics: FieldRef<"AdminAiDigest", 'Json'>
+    readonly createdById: FieldRef<"AdminAiDigest", 'String'>
+    readonly createdAt: FieldRef<"AdminAiDigest", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AdminAiDigest findUnique
+   */
+  export type AdminAiDigestFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminAiDigest to fetch.
+     */
+    where: AdminAiDigestWhereUniqueInput
+  }
+
+  /**
+   * AdminAiDigest findUniqueOrThrow
+   */
+  export type AdminAiDigestFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminAiDigest to fetch.
+     */
+    where: AdminAiDigestWhereUniqueInput
+  }
+
+  /**
+   * AdminAiDigest findFirst
+   */
+  export type AdminAiDigestFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminAiDigest to fetch.
+     */
+    where?: AdminAiDigestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminAiDigests to fetch.
+     */
+    orderBy?: AdminAiDigestOrderByWithRelationInput | AdminAiDigestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AdminAiDigests.
+     */
+    cursor?: AdminAiDigestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminAiDigests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminAiDigests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminAiDigests.
+     */
+    distinct?: AdminAiDigestScalarFieldEnum | AdminAiDigestScalarFieldEnum[]
+  }
+
+  /**
+   * AdminAiDigest findFirstOrThrow
+   */
+  export type AdminAiDigestFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminAiDigest to fetch.
+     */
+    where?: AdminAiDigestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminAiDigests to fetch.
+     */
+    orderBy?: AdminAiDigestOrderByWithRelationInput | AdminAiDigestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AdminAiDigests.
+     */
+    cursor?: AdminAiDigestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminAiDigests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminAiDigests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminAiDigests.
+     */
+    distinct?: AdminAiDigestScalarFieldEnum | AdminAiDigestScalarFieldEnum[]
+  }
+
+  /**
+   * AdminAiDigest findMany
+   */
+  export type AdminAiDigestFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminAiDigests to fetch.
+     */
+    where?: AdminAiDigestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminAiDigests to fetch.
+     */
+    orderBy?: AdminAiDigestOrderByWithRelationInput | AdminAiDigestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AdminAiDigests.
+     */
+    cursor?: AdminAiDigestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminAiDigests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminAiDigests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminAiDigests.
+     */
+    distinct?: AdminAiDigestScalarFieldEnum | AdminAiDigestScalarFieldEnum[]
+  }
+
+  /**
+   * AdminAiDigest create
+   */
+  export type AdminAiDigestCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AdminAiDigest.
+     */
+    data: XOR<AdminAiDigestCreateInput, AdminAiDigestUncheckedCreateInput>
+  }
+
+  /**
+   * AdminAiDigest createMany
+   */
+  export type AdminAiDigestCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AdminAiDigests.
+     */
+    data: AdminAiDigestCreateManyInput | AdminAiDigestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AdminAiDigest createManyAndReturn
+   */
+  export type AdminAiDigestCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * The data used to create many AdminAiDigests.
+     */
+    data: AdminAiDigestCreateManyInput | AdminAiDigestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AdminAiDigest update
+   */
+  export type AdminAiDigestUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AdminAiDigest.
+     */
+    data: XOR<AdminAiDigestUpdateInput, AdminAiDigestUncheckedUpdateInput>
+    /**
+     * Choose, which AdminAiDigest to update.
+     */
+    where: AdminAiDigestWhereUniqueInput
+  }
+
+  /**
+   * AdminAiDigest updateMany
+   */
+  export type AdminAiDigestUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AdminAiDigests.
+     */
+    data: XOR<AdminAiDigestUpdateManyMutationInput, AdminAiDigestUncheckedUpdateManyInput>
+    /**
+     * Filter which AdminAiDigests to update
+     */
+    where?: AdminAiDigestWhereInput
+    /**
+     * Limit how many AdminAiDigests to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminAiDigest updateManyAndReturn
+   */
+  export type AdminAiDigestUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * The data used to update AdminAiDigests.
+     */
+    data: XOR<AdminAiDigestUpdateManyMutationInput, AdminAiDigestUncheckedUpdateManyInput>
+    /**
+     * Filter which AdminAiDigests to update
+     */
+    where?: AdminAiDigestWhereInput
+    /**
+     * Limit how many AdminAiDigests to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminAiDigest upsert
+   */
+  export type AdminAiDigestUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AdminAiDigest to update in case it exists.
+     */
+    where: AdminAiDigestWhereUniqueInput
+    /**
+     * In case the AdminAiDigest found by the `where` argument doesn't exist, create a new AdminAiDigest with this data.
+     */
+    create: XOR<AdminAiDigestCreateInput, AdminAiDigestUncheckedCreateInput>
+    /**
+     * In case the AdminAiDigest was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AdminAiDigestUpdateInput, AdminAiDigestUncheckedUpdateInput>
+  }
+
+  /**
+   * AdminAiDigest delete
+   */
+  export type AdminAiDigestDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+    /**
+     * Filter which AdminAiDigest to delete.
+     */
+    where: AdminAiDigestWhereUniqueInput
+  }
+
+  /**
+   * AdminAiDigest deleteMany
+   */
+  export type AdminAiDigestDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AdminAiDigests to delete
+     */
+    where?: AdminAiDigestWhereInput
+    /**
+     * Limit how many AdminAiDigests to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminAiDigest without action
+   */
+  export type AdminAiDigestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminAiDigest
+     */
+    select?: AdminAiDigestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminAiDigest
+     */
+    omit?: AdminAiDigestOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -95200,6 +99011,54 @@ export namespace Prisma {
   export type ListingEnquiryScalarFieldEnum = (typeof ListingEnquiryScalarFieldEnum)[keyof typeof ListingEnquiryScalarFieldEnum]
 
 
+  export const SupportCaseScalarFieldEnum: {
+    id: 'id',
+    stakeholderId: 'stakeholderId',
+    subject: 'subject',
+    status: 'status',
+    assistantHandedOffAt: 'assistantHandedOffAt',
+    handoffReason: 'handoffReason',
+    urgent: 'urgent',
+    source: 'source',
+    locale: 'locale',
+    lastCustomerAt: 'lastCustomerAt',
+    lastReplyAt: 'lastReplyAt',
+    resolvedAt: 'resolvedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SupportCaseScalarFieldEnum = (typeof SupportCaseScalarFieldEnum)[keyof typeof SupportCaseScalarFieldEnum]
+
+
+  export const SupportMessageScalarFieldEnum: {
+    id: 'id',
+    caseId: 'caseId',
+    author: 'author',
+    authorId: 'authorId',
+    body: 'body',
+    model: 'model',
+    clientId: 'clientId',
+    createdAt: 'createdAt'
+  };
+
+  export type SupportMessageScalarFieldEnum = (typeof SupportMessageScalarFieldEnum)[keyof typeof SupportMessageScalarFieldEnum]
+
+
+  export const AdminAiDigestScalarFieldEnum: {
+    id: 'id',
+    periodDays: 'periodDays',
+    model: 'model',
+    summary: 'summary',
+    highlights: 'highlights',
+    metrics: 'metrics',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type AdminAiDigestScalarFieldEnum = (typeof AdminAiDigestScalarFieldEnum)[keyof typeof AdminAiDigestScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -96000,6 +99859,34 @@ export namespace Prisma {
    */
   export type ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MarketingStagingStyle[]'>
     
+
+
+  /**
+   * Reference to a field of type 'SupportCaseStatus'
+   */
+  export type EnumSupportCaseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportCaseStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportCaseStatus[]'
+   */
+  export type ListEnumSupportCaseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportCaseStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportMessageAuthor'
+   */
+  export type EnumSupportMessageAuthorFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportMessageAuthor'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportMessageAuthor[]'
+   */
+  export type ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportMessageAuthor[]'>
+    
   /**
    * Deep Input Types
    */
@@ -96064,6 +99951,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
+    supportCases?: SupportCaseListRelationFilter
+    supportMessages?: SupportMessageListRelationFilter
   }
 
   export type StakeholderOrderByWithRelationInput = {
@@ -96122,6 +100011,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetOrderByRelationAggregateInput
     propertiesCreated?: PropertyOrderByRelationAggregateInput
     listingsCreated?: PropertyListingOrderByRelationAggregateInput
+    supportCases?: SupportCaseOrderByRelationAggregateInput
+    supportMessages?: SupportMessageOrderByRelationAggregateInput
   }
 
   export type StakeholderWhereUniqueInput = Prisma.AtLeast<{
@@ -96183,6 +100074,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
+    supportCases?: SupportCaseListRelationFilter
+    supportMessages?: SupportMessageListRelationFilter
   }, "id" | "email" | "authUserId">
 
   export type StakeholderOrderByWithAggregationInput = {
@@ -102381,6 +106274,251 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"ListingEnquiry"> | Date | string
   }
 
+  export type SupportCaseWhereInput = {
+    AND?: SupportCaseWhereInput | SupportCaseWhereInput[]
+    OR?: SupportCaseWhereInput[]
+    NOT?: SupportCaseWhereInput | SupportCaseWhereInput[]
+    id?: StringFilter<"SupportCase"> | string
+    stakeholderId?: StringFilter<"SupportCase"> | string
+    subject?: StringFilter<"SupportCase"> | string
+    status?: EnumSupportCaseStatusFilter<"SupportCase"> | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    handoffReason?: StringNullableFilter<"SupportCase"> | string | null
+    urgent?: BoolFilter<"SupportCase"> | boolean
+    source?: StringFilter<"SupportCase"> | string
+    locale?: StringNullableFilter<"SupportCase"> | string | null
+    lastCustomerAt?: DateTimeFilter<"SupportCase"> | Date | string
+    lastReplyAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    resolvedAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    createdAt?: DateTimeFilter<"SupportCase"> | Date | string
+    updatedAt?: DateTimeFilter<"SupportCase"> | Date | string
+    stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    messages?: SupportMessageListRelationFilter
+  }
+
+  export type SupportCaseOrderByWithRelationInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    subject?: SortOrder
+    status?: SortOrder
+    assistantHandedOffAt?: SortOrderInput | SortOrder
+    handoffReason?: SortOrderInput | SortOrder
+    urgent?: SortOrder
+    source?: SortOrder
+    locale?: SortOrderInput | SortOrder
+    lastCustomerAt?: SortOrder
+    lastReplyAt?: SortOrderInput | SortOrder
+    resolvedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    stakeholder?: StakeholderOrderByWithRelationInput
+    messages?: SupportMessageOrderByRelationAggregateInput
+  }
+
+  export type SupportCaseWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: SupportCaseWhereInput | SupportCaseWhereInput[]
+    OR?: SupportCaseWhereInput[]
+    NOT?: SupportCaseWhereInput | SupportCaseWhereInput[]
+    stakeholderId?: StringFilter<"SupportCase"> | string
+    subject?: StringFilter<"SupportCase"> | string
+    status?: EnumSupportCaseStatusFilter<"SupportCase"> | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    handoffReason?: StringNullableFilter<"SupportCase"> | string | null
+    urgent?: BoolFilter<"SupportCase"> | boolean
+    source?: StringFilter<"SupportCase"> | string
+    locale?: StringNullableFilter<"SupportCase"> | string | null
+    lastCustomerAt?: DateTimeFilter<"SupportCase"> | Date | string
+    lastReplyAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    resolvedAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    createdAt?: DateTimeFilter<"SupportCase"> | Date | string
+    updatedAt?: DateTimeFilter<"SupportCase"> | Date | string
+    stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    messages?: SupportMessageListRelationFilter
+  }, "id">
+
+  export type SupportCaseOrderByWithAggregationInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    subject?: SortOrder
+    status?: SortOrder
+    assistantHandedOffAt?: SortOrderInput | SortOrder
+    handoffReason?: SortOrderInput | SortOrder
+    urgent?: SortOrder
+    source?: SortOrder
+    locale?: SortOrderInput | SortOrder
+    lastCustomerAt?: SortOrder
+    lastReplyAt?: SortOrderInput | SortOrder
+    resolvedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SupportCaseCountOrderByAggregateInput
+    _max?: SupportCaseMaxOrderByAggregateInput
+    _min?: SupportCaseMinOrderByAggregateInput
+  }
+
+  export type SupportCaseScalarWhereWithAggregatesInput = {
+    AND?: SupportCaseScalarWhereWithAggregatesInput | SupportCaseScalarWhereWithAggregatesInput[]
+    OR?: SupportCaseScalarWhereWithAggregatesInput[]
+    NOT?: SupportCaseScalarWhereWithAggregatesInput | SupportCaseScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SupportCase"> | string
+    stakeholderId?: StringWithAggregatesFilter<"SupportCase"> | string
+    subject?: StringWithAggregatesFilter<"SupportCase"> | string
+    status?: EnumSupportCaseStatusWithAggregatesFilter<"SupportCase"> | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: DateTimeNullableWithAggregatesFilter<"SupportCase"> | Date | string | null
+    handoffReason?: StringNullableWithAggregatesFilter<"SupportCase"> | string | null
+    urgent?: BoolWithAggregatesFilter<"SupportCase"> | boolean
+    source?: StringWithAggregatesFilter<"SupportCase"> | string
+    locale?: StringNullableWithAggregatesFilter<"SupportCase"> | string | null
+    lastCustomerAt?: DateTimeWithAggregatesFilter<"SupportCase"> | Date | string
+    lastReplyAt?: DateTimeNullableWithAggregatesFilter<"SupportCase"> | Date | string | null
+    resolvedAt?: DateTimeNullableWithAggregatesFilter<"SupportCase"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SupportCase"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SupportCase"> | Date | string
+  }
+
+  export type SupportMessageWhereInput = {
+    AND?: SupportMessageWhereInput | SupportMessageWhereInput[]
+    OR?: SupportMessageWhereInput[]
+    NOT?: SupportMessageWhereInput | SupportMessageWhereInput[]
+    id?: StringFilter<"SupportMessage"> | string
+    caseId?: StringFilter<"SupportMessage"> | string
+    author?: EnumSupportMessageAuthorFilter<"SupportMessage"> | $Enums.SupportMessageAuthor
+    authorId?: StringNullableFilter<"SupportMessage"> | string | null
+    body?: StringFilter<"SupportMessage"> | string
+    model?: StringNullableFilter<"SupportMessage"> | string | null
+    clientId?: StringNullableFilter<"SupportMessage"> | string | null
+    createdAt?: DateTimeFilter<"SupportMessage"> | Date | string
+    supportCase?: XOR<SupportCaseScalarRelationFilter, SupportCaseWhereInput>
+    authorUser?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
+  }
+
+  export type SupportMessageOrderByWithRelationInput = {
+    id?: SortOrder
+    caseId?: SortOrder
+    author?: SortOrder
+    authorId?: SortOrderInput | SortOrder
+    body?: SortOrder
+    model?: SortOrderInput | SortOrder
+    clientId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    supportCase?: SupportCaseOrderByWithRelationInput
+    authorUser?: StakeholderOrderByWithRelationInput
+  }
+
+  export type SupportMessageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    clientId?: string
+    AND?: SupportMessageWhereInput | SupportMessageWhereInput[]
+    OR?: SupportMessageWhereInput[]
+    NOT?: SupportMessageWhereInput | SupportMessageWhereInput[]
+    caseId?: StringFilter<"SupportMessage"> | string
+    author?: EnumSupportMessageAuthorFilter<"SupportMessage"> | $Enums.SupportMessageAuthor
+    authorId?: StringNullableFilter<"SupportMessage"> | string | null
+    body?: StringFilter<"SupportMessage"> | string
+    model?: StringNullableFilter<"SupportMessage"> | string | null
+    createdAt?: DateTimeFilter<"SupportMessage"> | Date | string
+    supportCase?: XOR<SupportCaseScalarRelationFilter, SupportCaseWhereInput>
+    authorUser?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
+  }, "id" | "clientId">
+
+  export type SupportMessageOrderByWithAggregationInput = {
+    id?: SortOrder
+    caseId?: SortOrder
+    author?: SortOrder
+    authorId?: SortOrderInput | SortOrder
+    body?: SortOrder
+    model?: SortOrderInput | SortOrder
+    clientId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: SupportMessageCountOrderByAggregateInput
+    _max?: SupportMessageMaxOrderByAggregateInput
+    _min?: SupportMessageMinOrderByAggregateInput
+  }
+
+  export type SupportMessageScalarWhereWithAggregatesInput = {
+    AND?: SupportMessageScalarWhereWithAggregatesInput | SupportMessageScalarWhereWithAggregatesInput[]
+    OR?: SupportMessageScalarWhereWithAggregatesInput[]
+    NOT?: SupportMessageScalarWhereWithAggregatesInput | SupportMessageScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SupportMessage"> | string
+    caseId?: StringWithAggregatesFilter<"SupportMessage"> | string
+    author?: EnumSupportMessageAuthorWithAggregatesFilter<"SupportMessage"> | $Enums.SupportMessageAuthor
+    authorId?: StringNullableWithAggregatesFilter<"SupportMessage"> | string | null
+    body?: StringWithAggregatesFilter<"SupportMessage"> | string
+    model?: StringNullableWithAggregatesFilter<"SupportMessage"> | string | null
+    clientId?: StringNullableWithAggregatesFilter<"SupportMessage"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SupportMessage"> | Date | string
+  }
+
+  export type AdminAiDigestWhereInput = {
+    AND?: AdminAiDigestWhereInput | AdminAiDigestWhereInput[]
+    OR?: AdminAiDigestWhereInput[]
+    NOT?: AdminAiDigestWhereInput | AdminAiDigestWhereInput[]
+    id?: StringFilter<"AdminAiDigest"> | string
+    periodDays?: IntFilter<"AdminAiDigest"> | number
+    model?: StringFilter<"AdminAiDigest"> | string
+    summary?: StringFilter<"AdminAiDigest"> | string
+    highlights?: JsonFilter<"AdminAiDigest">
+    metrics?: JsonFilter<"AdminAiDigest">
+    createdById?: StringNullableFilter<"AdminAiDigest"> | string | null
+    createdAt?: DateTimeFilter<"AdminAiDigest"> | Date | string
+  }
+
+  export type AdminAiDigestOrderByWithRelationInput = {
+    id?: SortOrder
+    periodDays?: SortOrder
+    model?: SortOrder
+    summary?: SortOrder
+    highlights?: SortOrder
+    metrics?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AdminAiDigestWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AdminAiDigestWhereInput | AdminAiDigestWhereInput[]
+    OR?: AdminAiDigestWhereInput[]
+    NOT?: AdminAiDigestWhereInput | AdminAiDigestWhereInput[]
+    periodDays?: IntFilter<"AdminAiDigest"> | number
+    model?: StringFilter<"AdminAiDigest"> | string
+    summary?: StringFilter<"AdminAiDigest"> | string
+    highlights?: JsonFilter<"AdminAiDigest">
+    metrics?: JsonFilter<"AdminAiDigest">
+    createdById?: StringNullableFilter<"AdminAiDigest"> | string | null
+    createdAt?: DateTimeFilter<"AdminAiDigest"> | Date | string
+  }, "id">
+
+  export type AdminAiDigestOrderByWithAggregationInput = {
+    id?: SortOrder
+    periodDays?: SortOrder
+    model?: SortOrder
+    summary?: SortOrder
+    highlights?: SortOrder
+    metrics?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AdminAiDigestCountOrderByAggregateInput
+    _avg?: AdminAiDigestAvgOrderByAggregateInput
+    _max?: AdminAiDigestMaxOrderByAggregateInput
+    _min?: AdminAiDigestMinOrderByAggregateInput
+    _sum?: AdminAiDigestSumOrderByAggregateInput
+  }
+
+  export type AdminAiDigestScalarWhereWithAggregatesInput = {
+    AND?: AdminAiDigestScalarWhereWithAggregatesInput | AdminAiDigestScalarWhereWithAggregatesInput[]
+    OR?: AdminAiDigestScalarWhereWithAggregatesInput[]
+    NOT?: AdminAiDigestScalarWhereWithAggregatesInput | AdminAiDigestScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AdminAiDigest"> | string
+    periodDays?: IntWithAggregatesFilter<"AdminAiDigest"> | number
+    model?: StringWithAggregatesFilter<"AdminAiDigest"> | string
+    summary?: StringWithAggregatesFilter<"AdminAiDigest"> | string
+    highlights?: JsonWithAggregatesFilter<"AdminAiDigest">
+    metrics?: JsonWithAggregatesFilter<"AdminAiDigest">
+    createdById?: StringNullableWithAggregatesFilter<"AdminAiDigest"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AdminAiDigest"> | Date | string
+  }
+
   export type StakeholderCreateInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -102436,6 +106574,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateInput = {
@@ -102493,6 +106633,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUpdateInput = {
@@ -102550,6 +106692,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateInput = {
@@ -102607,6 +106751,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderCreateManyInput = {
@@ -109356,6 +113502,280 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SupportCaseCreateInput = {
+    id?: string
+    subject: string
+    status?: $Enums.SupportCaseStatus
+    assistantHandedOffAt?: Date | string | null
+    handoffReason?: string | null
+    urgent?: boolean
+    source?: string
+    locale?: string | null
+    lastCustomerAt?: Date | string
+    lastReplyAt?: Date | string | null
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    stakeholder: StakeholderCreateNestedOneWithoutSupportCasesInput
+    messages?: SupportMessageCreateNestedManyWithoutSupportCaseInput
+  }
+
+  export type SupportCaseUncheckedCreateInput = {
+    id?: string
+    stakeholderId: string
+    subject: string
+    status?: $Enums.SupportCaseStatus
+    assistantHandedOffAt?: Date | string | null
+    handoffReason?: string | null
+    urgent?: boolean
+    source?: string
+    locale?: string | null
+    lastCustomerAt?: Date | string
+    lastReplyAt?: Date | string | null
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: SupportMessageUncheckedCreateNestedManyWithoutSupportCaseInput
+  }
+
+  export type SupportCaseUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stakeholder?: StakeholderUpdateOneRequiredWithoutSupportCasesNestedInput
+    messages?: SupportMessageUpdateManyWithoutSupportCaseNestedInput
+  }
+
+  export type SupportCaseUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: SupportMessageUncheckedUpdateManyWithoutSupportCaseNestedInput
+  }
+
+  export type SupportCaseCreateManyInput = {
+    id?: string
+    stakeholderId: string
+    subject: string
+    status?: $Enums.SupportCaseStatus
+    assistantHandedOffAt?: Date | string | null
+    handoffReason?: string | null
+    urgent?: boolean
+    source?: string
+    locale?: string | null
+    lastCustomerAt?: Date | string
+    lastReplyAt?: Date | string | null
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupportCaseUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportCaseUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageCreateInput = {
+    id?: string
+    author: $Enums.SupportMessageAuthor
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
+    supportCase: SupportCaseCreateNestedOneWithoutMessagesInput
+    authorUser?: StakeholderCreateNestedOneWithoutSupportMessagesInput
+  }
+
+  export type SupportMessageUncheckedCreateInput = {
+    id?: string
+    caseId: string
+    author: $Enums.SupportMessageAuthor
+    authorId?: string | null
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SupportMessageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    supportCase?: SupportCaseUpdateOneRequiredWithoutMessagesNestedInput
+    authorUser?: StakeholderUpdateOneWithoutSupportMessagesNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    caseId?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    authorId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageCreateManyInput = {
+    id?: string
+    caseId: string
+    author: $Enums.SupportMessageAuthor
+    authorId?: string | null
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SupportMessageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    caseId?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    authorId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminAiDigestCreateInput = {
+    id?: string
+    periodDays?: number
+    model: string
+    summary: string
+    highlights: JsonNullValueInput | InputJsonValue
+    metrics: JsonNullValueInput | InputJsonValue
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AdminAiDigestUncheckedCreateInput = {
+    id?: string
+    periodDays?: number
+    model: string
+    summary: string
+    highlights: JsonNullValueInput | InputJsonValue
+    metrics: JsonNullValueInput | InputJsonValue
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AdminAiDigestUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodDays?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    highlights?: JsonNullValueInput | InputJsonValue
+    metrics?: JsonNullValueInput | InputJsonValue
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminAiDigestUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodDays?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    highlights?: JsonNullValueInput | InputJsonValue
+    metrics?: JsonNullValueInput | InputJsonValue
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminAiDigestCreateManyInput = {
+    id?: string
+    periodDays?: number
+    model: string
+    summary: string
+    highlights: JsonNullValueInput | InputJsonValue
+    metrics: JsonNullValueInput | InputJsonValue
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AdminAiDigestUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodDays?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    highlights?: JsonNullValueInput | InputJsonValue
+    metrics?: JsonNullValueInput | InputJsonValue
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminAiDigestUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodDays?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    highlights?: JsonNullValueInput | InputJsonValue
+    metrics?: JsonNullValueInput | InputJsonValue
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -109617,6 +114037,18 @@ export namespace Prisma {
     none?: PropertyListingWhereInput
   }
 
+  export type SupportCaseListRelationFilter = {
+    every?: SupportCaseWhereInput
+    some?: SupportCaseWhereInput
+    none?: SupportCaseWhereInput
+  }
+
+  export type SupportMessageListRelationFilter = {
+    every?: SupportMessageWhereInput
+    some?: SupportMessageWhereInput
+    none?: SupportMessageWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -109743,6 +114175,14 @@ export namespace Prisma {
   }
 
   export type PropertyListingOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SupportCaseOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SupportMessageOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -114637,6 +119077,166 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
+  export type EnumSupportCaseStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportCaseStatus | EnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportCaseStatus[] | ListEnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportCaseStatus[] | ListEnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportCaseStatusFilter<$PrismaModel> | $Enums.SupportCaseStatus
+  }
+
+  export type SupportCaseCountOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    subject?: SortOrder
+    status?: SortOrder
+    assistantHandedOffAt?: SortOrder
+    handoffReason?: SortOrder
+    urgent?: SortOrder
+    source?: SortOrder
+    locale?: SortOrder
+    lastCustomerAt?: SortOrder
+    lastReplyAt?: SortOrder
+    resolvedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupportCaseMaxOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    subject?: SortOrder
+    status?: SortOrder
+    assistantHandedOffAt?: SortOrder
+    handoffReason?: SortOrder
+    urgent?: SortOrder
+    source?: SortOrder
+    locale?: SortOrder
+    lastCustomerAt?: SortOrder
+    lastReplyAt?: SortOrder
+    resolvedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupportCaseMinOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    subject?: SortOrder
+    status?: SortOrder
+    assistantHandedOffAt?: SortOrder
+    handoffReason?: SortOrder
+    urgent?: SortOrder
+    source?: SortOrder
+    locale?: SortOrder
+    lastCustomerAt?: SortOrder
+    lastReplyAt?: SortOrder
+    resolvedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumSupportCaseStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportCaseStatus | EnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportCaseStatus[] | ListEnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportCaseStatus[] | ListEnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportCaseStatusWithAggregatesFilter<$PrismaModel> | $Enums.SupportCaseStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportCaseStatusFilter<$PrismaModel>
+    _max?: NestedEnumSupportCaseStatusFilter<$PrismaModel>
+  }
+
+  export type EnumSupportMessageAuthorFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportMessageAuthor | EnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportMessageAuthor[] | ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportMessageAuthor[] | ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportMessageAuthorFilter<$PrismaModel> | $Enums.SupportMessageAuthor
+  }
+
+  export type SupportCaseScalarRelationFilter = {
+    is?: SupportCaseWhereInput
+    isNot?: SupportCaseWhereInput
+  }
+
+  export type SupportMessageCountOrderByAggregateInput = {
+    id?: SortOrder
+    caseId?: SortOrder
+    author?: SortOrder
+    authorId?: SortOrder
+    body?: SortOrder
+    model?: SortOrder
+    clientId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportMessageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    caseId?: SortOrder
+    author?: SortOrder
+    authorId?: SortOrder
+    body?: SortOrder
+    model?: SortOrder
+    clientId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportMessageMinOrderByAggregateInput = {
+    id?: SortOrder
+    caseId?: SortOrder
+    author?: SortOrder
+    authorId?: SortOrder
+    body?: SortOrder
+    model?: SortOrder
+    clientId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EnumSupportMessageAuthorWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportMessageAuthor | EnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportMessageAuthor[] | ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportMessageAuthor[] | ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportMessageAuthorWithAggregatesFilter<$PrismaModel> | $Enums.SupportMessageAuthor
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportMessageAuthorFilter<$PrismaModel>
+    _max?: NestedEnumSupportMessageAuthorFilter<$PrismaModel>
+  }
+
+  export type AdminAiDigestCountOrderByAggregateInput = {
+    id?: SortOrder
+    periodDays?: SortOrder
+    model?: SortOrder
+    summary?: SortOrder
+    highlights?: SortOrder
+    metrics?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AdminAiDigestAvgOrderByAggregateInput = {
+    periodDays?: SortOrder
+  }
+
+  export type AdminAiDigestMaxOrderByAggregateInput = {
+    id?: SortOrder
+    periodDays?: SortOrder
+    model?: SortOrder
+    summary?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AdminAiDigestMinOrderByAggregateInput = {
+    id?: SortOrder
+    periodDays?: SortOrder
+    model?: SortOrder
+    summary?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AdminAiDigestSumOrderByAggregateInput = {
+    periodDays?: SortOrder
+  }
+
   export type TeamCreateNestedOneWithoutMembersInput = {
     create?: XOR<TeamCreateWithoutMembersInput, TeamUncheckedCreateWithoutMembersInput>
     connectOrCreate?: TeamCreateOrConnectWithoutMembersInput
@@ -114934,6 +119534,20 @@ export namespace Prisma {
     connect?: PropertyListingWhereUniqueInput | PropertyListingWhereUniqueInput[]
   }
 
+  export type SupportCaseCreateNestedManyWithoutStakeholderInput = {
+    create?: XOR<SupportCaseCreateWithoutStakeholderInput, SupportCaseUncheckedCreateWithoutStakeholderInput> | SupportCaseCreateWithoutStakeholderInput[] | SupportCaseUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: SupportCaseCreateOrConnectWithoutStakeholderInput | SupportCaseCreateOrConnectWithoutStakeholderInput[]
+    createMany?: SupportCaseCreateManyStakeholderInputEnvelope
+    connect?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+  }
+
+  export type SupportMessageCreateNestedManyWithoutAuthorUserInput = {
+    create?: XOR<SupportMessageCreateWithoutAuthorUserInput, SupportMessageUncheckedCreateWithoutAuthorUserInput> | SupportMessageCreateWithoutAuthorUserInput[] | SupportMessageUncheckedCreateWithoutAuthorUserInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutAuthorUserInput | SupportMessageCreateOrConnectWithoutAuthorUserInput[]
+    createMany?: SupportMessageCreateManyAuthorUserInputEnvelope
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+  }
+
   export type AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput = {
     create?: XOR<AgencyMembershipCreateWithoutStakeholderInput, AgencyMembershipUncheckedCreateWithoutStakeholderInput> | AgencyMembershipCreateWithoutStakeholderInput[] | AgencyMembershipUncheckedCreateWithoutStakeholderInput[]
     connectOrCreate?: AgencyMembershipCreateOrConnectWithoutStakeholderInput | AgencyMembershipCreateOrConnectWithoutStakeholderInput[]
@@ -115223,6 +119837,20 @@ export namespace Prisma {
     connectOrCreate?: PropertyListingCreateOrConnectWithoutCreatedByInput | PropertyListingCreateOrConnectWithoutCreatedByInput[]
     createMany?: PropertyListingCreateManyCreatedByInputEnvelope
     connect?: PropertyListingWhereUniqueInput | PropertyListingWhereUniqueInput[]
+  }
+
+  export type SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput = {
+    create?: XOR<SupportCaseCreateWithoutStakeholderInput, SupportCaseUncheckedCreateWithoutStakeholderInput> | SupportCaseCreateWithoutStakeholderInput[] | SupportCaseUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: SupportCaseCreateOrConnectWithoutStakeholderInput | SupportCaseCreateOrConnectWithoutStakeholderInput[]
+    createMany?: SupportCaseCreateManyStakeholderInputEnvelope
+    connect?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+  }
+
+  export type SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput = {
+    create?: XOR<SupportMessageCreateWithoutAuthorUserInput, SupportMessageUncheckedCreateWithoutAuthorUserInput> | SupportMessageCreateWithoutAuthorUserInput[] | SupportMessageUncheckedCreateWithoutAuthorUserInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutAuthorUserInput | SupportMessageCreateOrConnectWithoutAuthorUserInput[]
+    createMany?: SupportMessageCreateManyAuthorUserInputEnvelope
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -115831,6 +120459,34 @@ export namespace Prisma {
     deleteMany?: PropertyListingScalarWhereInput | PropertyListingScalarWhereInput[]
   }
 
+  export type SupportCaseUpdateManyWithoutStakeholderNestedInput = {
+    create?: XOR<SupportCaseCreateWithoutStakeholderInput, SupportCaseUncheckedCreateWithoutStakeholderInput> | SupportCaseCreateWithoutStakeholderInput[] | SupportCaseUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: SupportCaseCreateOrConnectWithoutStakeholderInput | SupportCaseCreateOrConnectWithoutStakeholderInput[]
+    upsert?: SupportCaseUpsertWithWhereUniqueWithoutStakeholderInput | SupportCaseUpsertWithWhereUniqueWithoutStakeholderInput[]
+    createMany?: SupportCaseCreateManyStakeholderInputEnvelope
+    set?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+    disconnect?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+    delete?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+    connect?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+    update?: SupportCaseUpdateWithWhereUniqueWithoutStakeholderInput | SupportCaseUpdateWithWhereUniqueWithoutStakeholderInput[]
+    updateMany?: SupportCaseUpdateManyWithWhereWithoutStakeholderInput | SupportCaseUpdateManyWithWhereWithoutStakeholderInput[]
+    deleteMany?: SupportCaseScalarWhereInput | SupportCaseScalarWhereInput[]
+  }
+
+  export type SupportMessageUpdateManyWithoutAuthorUserNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutAuthorUserInput, SupportMessageUncheckedCreateWithoutAuthorUserInput> | SupportMessageCreateWithoutAuthorUserInput[] | SupportMessageUncheckedCreateWithoutAuthorUserInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutAuthorUserInput | SupportMessageCreateOrConnectWithoutAuthorUserInput[]
+    upsert?: SupportMessageUpsertWithWhereUniqueWithoutAuthorUserInput | SupportMessageUpsertWithWhereUniqueWithoutAuthorUserInput[]
+    createMany?: SupportMessageCreateManyAuthorUserInputEnvelope
+    set?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    disconnect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    delete?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    update?: SupportMessageUpdateWithWhereUniqueWithoutAuthorUserInput | SupportMessageUpdateWithWhereUniqueWithoutAuthorUserInput[]
+    updateMany?: SupportMessageUpdateManyWithWhereWithoutAuthorUserInput | SupportMessageUpdateManyWithWhereWithoutAuthorUserInput[]
+    deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+  }
+
   export type AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput = {
     create?: XOR<AgencyMembershipCreateWithoutStakeholderInput, AgencyMembershipUncheckedCreateWithoutStakeholderInput> | AgencyMembershipCreateWithoutStakeholderInput[] | AgencyMembershipUncheckedCreateWithoutStakeholderInput[]
     connectOrCreate?: AgencyMembershipCreateOrConnectWithoutStakeholderInput | AgencyMembershipCreateOrConnectWithoutStakeholderInput[]
@@ -116405,6 +121061,34 @@ export namespace Prisma {
     update?: PropertyListingUpdateWithWhereUniqueWithoutCreatedByInput | PropertyListingUpdateWithWhereUniqueWithoutCreatedByInput[]
     updateMany?: PropertyListingUpdateManyWithWhereWithoutCreatedByInput | PropertyListingUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: PropertyListingScalarWhereInput | PropertyListingScalarWhereInput[]
+  }
+
+  export type SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput = {
+    create?: XOR<SupportCaseCreateWithoutStakeholderInput, SupportCaseUncheckedCreateWithoutStakeholderInput> | SupportCaseCreateWithoutStakeholderInput[] | SupportCaseUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: SupportCaseCreateOrConnectWithoutStakeholderInput | SupportCaseCreateOrConnectWithoutStakeholderInput[]
+    upsert?: SupportCaseUpsertWithWhereUniqueWithoutStakeholderInput | SupportCaseUpsertWithWhereUniqueWithoutStakeholderInput[]
+    createMany?: SupportCaseCreateManyStakeholderInputEnvelope
+    set?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+    disconnect?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+    delete?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+    connect?: SupportCaseWhereUniqueInput | SupportCaseWhereUniqueInput[]
+    update?: SupportCaseUpdateWithWhereUniqueWithoutStakeholderInput | SupportCaseUpdateWithWhereUniqueWithoutStakeholderInput[]
+    updateMany?: SupportCaseUpdateManyWithWhereWithoutStakeholderInput | SupportCaseUpdateManyWithWhereWithoutStakeholderInput[]
+    deleteMany?: SupportCaseScalarWhereInput | SupportCaseScalarWhereInput[]
+  }
+
+  export type SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutAuthorUserInput, SupportMessageUncheckedCreateWithoutAuthorUserInput> | SupportMessageCreateWithoutAuthorUserInput[] | SupportMessageUncheckedCreateWithoutAuthorUserInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutAuthorUserInput | SupportMessageCreateOrConnectWithoutAuthorUserInput[]
+    upsert?: SupportMessageUpsertWithWhereUniqueWithoutAuthorUserInput | SupportMessageUpsertWithWhereUniqueWithoutAuthorUserInput[]
+    createMany?: SupportMessageCreateManyAuthorUserInputEnvelope
+    set?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    disconnect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    delete?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    update?: SupportMessageUpdateWithWhereUniqueWithoutAuthorUserInput | SupportMessageUpdateWithWhereUniqueWithoutAuthorUserInput[]
+    updateMany?: SupportMessageUpdateManyWithWhereWithoutAuthorUserInput | SupportMessageUpdateManyWithWhereWithoutAuthorUserInput[]
+    deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
   }
 
   export type StakeholderCreateNestedOneWithoutAcquisitionInput = {
@@ -122013,6 +126697,100 @@ export namespace Prisma {
     update?: XOR<XOR<PropertyListingUpdateToOneWithWhereWithoutEnquiriesInput, PropertyListingUpdateWithoutEnquiriesInput>, PropertyListingUncheckedUpdateWithoutEnquiriesInput>
   }
 
+  export type StakeholderCreateNestedOneWithoutSupportCasesInput = {
+    create?: XOR<StakeholderCreateWithoutSupportCasesInput, StakeholderUncheckedCreateWithoutSupportCasesInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutSupportCasesInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type SupportMessageCreateNestedManyWithoutSupportCaseInput = {
+    create?: XOR<SupportMessageCreateWithoutSupportCaseInput, SupportMessageUncheckedCreateWithoutSupportCaseInput> | SupportMessageCreateWithoutSupportCaseInput[] | SupportMessageUncheckedCreateWithoutSupportCaseInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutSupportCaseInput | SupportMessageCreateOrConnectWithoutSupportCaseInput[]
+    createMany?: SupportMessageCreateManySupportCaseInputEnvelope
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+  }
+
+  export type SupportMessageUncheckedCreateNestedManyWithoutSupportCaseInput = {
+    create?: XOR<SupportMessageCreateWithoutSupportCaseInput, SupportMessageUncheckedCreateWithoutSupportCaseInput> | SupportMessageCreateWithoutSupportCaseInput[] | SupportMessageUncheckedCreateWithoutSupportCaseInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutSupportCaseInput | SupportMessageCreateOrConnectWithoutSupportCaseInput[]
+    createMany?: SupportMessageCreateManySupportCaseInputEnvelope
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+  }
+
+  export type EnumSupportCaseStatusFieldUpdateOperationsInput = {
+    set?: $Enums.SupportCaseStatus
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutSupportCasesNestedInput = {
+    create?: XOR<StakeholderCreateWithoutSupportCasesInput, StakeholderUncheckedCreateWithoutSupportCasesInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutSupportCasesInput
+    upsert?: StakeholderUpsertWithoutSupportCasesInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutSupportCasesInput, StakeholderUpdateWithoutSupportCasesInput>, StakeholderUncheckedUpdateWithoutSupportCasesInput>
+  }
+
+  export type SupportMessageUpdateManyWithoutSupportCaseNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutSupportCaseInput, SupportMessageUncheckedCreateWithoutSupportCaseInput> | SupportMessageCreateWithoutSupportCaseInput[] | SupportMessageUncheckedCreateWithoutSupportCaseInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutSupportCaseInput | SupportMessageCreateOrConnectWithoutSupportCaseInput[]
+    upsert?: SupportMessageUpsertWithWhereUniqueWithoutSupportCaseInput | SupportMessageUpsertWithWhereUniqueWithoutSupportCaseInput[]
+    createMany?: SupportMessageCreateManySupportCaseInputEnvelope
+    set?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    disconnect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    delete?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    update?: SupportMessageUpdateWithWhereUniqueWithoutSupportCaseInput | SupportMessageUpdateWithWhereUniqueWithoutSupportCaseInput[]
+    updateMany?: SupportMessageUpdateManyWithWhereWithoutSupportCaseInput | SupportMessageUpdateManyWithWhereWithoutSupportCaseInput[]
+    deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+  }
+
+  export type SupportMessageUncheckedUpdateManyWithoutSupportCaseNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutSupportCaseInput, SupportMessageUncheckedCreateWithoutSupportCaseInput> | SupportMessageCreateWithoutSupportCaseInput[] | SupportMessageUncheckedCreateWithoutSupportCaseInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutSupportCaseInput | SupportMessageCreateOrConnectWithoutSupportCaseInput[]
+    upsert?: SupportMessageUpsertWithWhereUniqueWithoutSupportCaseInput | SupportMessageUpsertWithWhereUniqueWithoutSupportCaseInput[]
+    createMany?: SupportMessageCreateManySupportCaseInputEnvelope
+    set?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    disconnect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    delete?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    update?: SupportMessageUpdateWithWhereUniqueWithoutSupportCaseInput | SupportMessageUpdateWithWhereUniqueWithoutSupportCaseInput[]
+    updateMany?: SupportMessageUpdateManyWithWhereWithoutSupportCaseInput | SupportMessageUpdateManyWithWhereWithoutSupportCaseInput[]
+    deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+  }
+
+  export type SupportCaseCreateNestedOneWithoutMessagesInput = {
+    create?: XOR<SupportCaseCreateWithoutMessagesInput, SupportCaseUncheckedCreateWithoutMessagesInput>
+    connectOrCreate?: SupportCaseCreateOrConnectWithoutMessagesInput
+    connect?: SupportCaseWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutSupportMessagesInput = {
+    create?: XOR<StakeholderCreateWithoutSupportMessagesInput, StakeholderUncheckedCreateWithoutSupportMessagesInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutSupportMessagesInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type EnumSupportMessageAuthorFieldUpdateOperationsInput = {
+    set?: $Enums.SupportMessageAuthor
+  }
+
+  export type SupportCaseUpdateOneRequiredWithoutMessagesNestedInput = {
+    create?: XOR<SupportCaseCreateWithoutMessagesInput, SupportCaseUncheckedCreateWithoutMessagesInput>
+    connectOrCreate?: SupportCaseCreateOrConnectWithoutMessagesInput
+    upsert?: SupportCaseUpsertWithoutMessagesInput
+    connect?: SupportCaseWhereUniqueInput
+    update?: XOR<XOR<SupportCaseUpdateToOneWithWhereWithoutMessagesInput, SupportCaseUpdateWithoutMessagesInput>, SupportCaseUncheckedUpdateWithoutMessagesInput>
+  }
+
+  export type StakeholderUpdateOneWithoutSupportMessagesNestedInput = {
+    create?: XOR<StakeholderCreateWithoutSupportMessagesInput, StakeholderUncheckedCreateWithoutSupportMessagesInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutSupportMessagesInput
+    upsert?: StakeholderUpsertWithoutSupportMessagesInput
+    disconnect?: StakeholderWhereInput | boolean
+    delete?: StakeholderWhereInput | boolean
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutSupportMessagesInput, StakeholderUpdateWithoutSupportMessagesInput>, StakeholderUncheckedUpdateWithoutSupportMessagesInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -123241,6 +128019,40 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel>
     _max?: NestedEnumMarketingStagingStyleNullableFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSupportCaseStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportCaseStatus | EnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportCaseStatus[] | ListEnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportCaseStatus[] | ListEnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportCaseStatusFilter<$PrismaModel> | $Enums.SupportCaseStatus
+  }
+
+  export type NestedEnumSupportCaseStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportCaseStatus | EnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportCaseStatus[] | ListEnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportCaseStatus[] | ListEnumSupportCaseStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportCaseStatusWithAggregatesFilter<$PrismaModel> | $Enums.SupportCaseStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportCaseStatusFilter<$PrismaModel>
+    _max?: NestedEnumSupportCaseStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSupportMessageAuthorFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportMessageAuthor | EnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportMessageAuthor[] | ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportMessageAuthor[] | ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportMessageAuthorFilter<$PrismaModel> | $Enums.SupportMessageAuthor
+  }
+
+  export type NestedEnumSupportMessageAuthorWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportMessageAuthor | EnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportMessageAuthor[] | ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportMessageAuthor[] | ListEnumSupportMessageAuthorFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportMessageAuthorWithAggregatesFilter<$PrismaModel> | $Enums.SupportMessageAuthor
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportMessageAuthorFilter<$PrismaModel>
+    _max?: NestedEnumSupportMessageAuthorFilter<$PrismaModel>
   }
 
   export type TeamCreateWithoutMembersInput = {
@@ -125109,6 +129921,80 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SupportCaseCreateWithoutStakeholderInput = {
+    id?: string
+    subject: string
+    status?: $Enums.SupportCaseStatus
+    assistantHandedOffAt?: Date | string | null
+    handoffReason?: string | null
+    urgent?: boolean
+    source?: string
+    locale?: string | null
+    lastCustomerAt?: Date | string
+    lastReplyAt?: Date | string | null
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: SupportMessageCreateNestedManyWithoutSupportCaseInput
+  }
+
+  export type SupportCaseUncheckedCreateWithoutStakeholderInput = {
+    id?: string
+    subject: string
+    status?: $Enums.SupportCaseStatus
+    assistantHandedOffAt?: Date | string | null
+    handoffReason?: string | null
+    urgent?: boolean
+    source?: string
+    locale?: string | null
+    lastCustomerAt?: Date | string
+    lastReplyAt?: Date | string | null
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: SupportMessageUncheckedCreateNestedManyWithoutSupportCaseInput
+  }
+
+  export type SupportCaseCreateOrConnectWithoutStakeholderInput = {
+    where: SupportCaseWhereUniqueInput
+    create: XOR<SupportCaseCreateWithoutStakeholderInput, SupportCaseUncheckedCreateWithoutStakeholderInput>
+  }
+
+  export type SupportCaseCreateManyStakeholderInputEnvelope = {
+    data: SupportCaseCreateManyStakeholderInput | SupportCaseCreateManyStakeholderInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SupportMessageCreateWithoutAuthorUserInput = {
+    id?: string
+    author: $Enums.SupportMessageAuthor
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
+    supportCase: SupportCaseCreateNestedOneWithoutMessagesInput
+  }
+
+  export type SupportMessageUncheckedCreateWithoutAuthorUserInput = {
+    id?: string
+    caseId: string
+    author: $Enums.SupportMessageAuthor
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SupportMessageCreateOrConnectWithoutAuthorUserInput = {
+    where: SupportMessageWhereUniqueInput
+    create: XOR<SupportMessageCreateWithoutAuthorUserInput, SupportMessageUncheckedCreateWithoutAuthorUserInput>
+  }
+
+  export type SupportMessageCreateManyAuthorUserInputEnvelope = {
+    data: SupportMessageCreateManyAuthorUserInput | SupportMessageCreateManyAuthorUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type TeamUpsertWithoutMembersInput = {
     update: XOR<TeamUpdateWithoutMembersInput, TeamUncheckedUpdateWithoutMembersInput>
     create: XOR<TeamCreateWithoutMembersInput, TeamUncheckedCreateWithoutMembersInput>
@@ -126437,6 +131323,72 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"PropertyListing"> | Date | string
   }
 
+  export type SupportCaseUpsertWithWhereUniqueWithoutStakeholderInput = {
+    where: SupportCaseWhereUniqueInput
+    update: XOR<SupportCaseUpdateWithoutStakeholderInput, SupportCaseUncheckedUpdateWithoutStakeholderInput>
+    create: XOR<SupportCaseCreateWithoutStakeholderInput, SupportCaseUncheckedCreateWithoutStakeholderInput>
+  }
+
+  export type SupportCaseUpdateWithWhereUniqueWithoutStakeholderInput = {
+    where: SupportCaseWhereUniqueInput
+    data: XOR<SupportCaseUpdateWithoutStakeholderInput, SupportCaseUncheckedUpdateWithoutStakeholderInput>
+  }
+
+  export type SupportCaseUpdateManyWithWhereWithoutStakeholderInput = {
+    where: SupportCaseScalarWhereInput
+    data: XOR<SupportCaseUpdateManyMutationInput, SupportCaseUncheckedUpdateManyWithoutStakeholderInput>
+  }
+
+  export type SupportCaseScalarWhereInput = {
+    AND?: SupportCaseScalarWhereInput | SupportCaseScalarWhereInput[]
+    OR?: SupportCaseScalarWhereInput[]
+    NOT?: SupportCaseScalarWhereInput | SupportCaseScalarWhereInput[]
+    id?: StringFilter<"SupportCase"> | string
+    stakeholderId?: StringFilter<"SupportCase"> | string
+    subject?: StringFilter<"SupportCase"> | string
+    status?: EnumSupportCaseStatusFilter<"SupportCase"> | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    handoffReason?: StringNullableFilter<"SupportCase"> | string | null
+    urgent?: BoolFilter<"SupportCase"> | boolean
+    source?: StringFilter<"SupportCase"> | string
+    locale?: StringNullableFilter<"SupportCase"> | string | null
+    lastCustomerAt?: DateTimeFilter<"SupportCase"> | Date | string
+    lastReplyAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    resolvedAt?: DateTimeNullableFilter<"SupportCase"> | Date | string | null
+    createdAt?: DateTimeFilter<"SupportCase"> | Date | string
+    updatedAt?: DateTimeFilter<"SupportCase"> | Date | string
+  }
+
+  export type SupportMessageUpsertWithWhereUniqueWithoutAuthorUserInput = {
+    where: SupportMessageWhereUniqueInput
+    update: XOR<SupportMessageUpdateWithoutAuthorUserInput, SupportMessageUncheckedUpdateWithoutAuthorUserInput>
+    create: XOR<SupportMessageCreateWithoutAuthorUserInput, SupportMessageUncheckedCreateWithoutAuthorUserInput>
+  }
+
+  export type SupportMessageUpdateWithWhereUniqueWithoutAuthorUserInput = {
+    where: SupportMessageWhereUniqueInput
+    data: XOR<SupportMessageUpdateWithoutAuthorUserInput, SupportMessageUncheckedUpdateWithoutAuthorUserInput>
+  }
+
+  export type SupportMessageUpdateManyWithWhereWithoutAuthorUserInput = {
+    where: SupportMessageScalarWhereInput
+    data: XOR<SupportMessageUpdateManyMutationInput, SupportMessageUncheckedUpdateManyWithoutAuthorUserInput>
+  }
+
+  export type SupportMessageScalarWhereInput = {
+    AND?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+    OR?: SupportMessageScalarWhereInput[]
+    NOT?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+    id?: StringFilter<"SupportMessage"> | string
+    caseId?: StringFilter<"SupportMessage"> | string
+    author?: EnumSupportMessageAuthorFilter<"SupportMessage"> | $Enums.SupportMessageAuthor
+    authorId?: StringNullableFilter<"SupportMessage"> | string | null
+    body?: StringFilter<"SupportMessage"> | string
+    model?: StringNullableFilter<"SupportMessage"> | string | null
+    clientId?: StringNullableFilter<"SupportMessage"> | string | null
+    createdAt?: DateTimeFilter<"SupportMessage"> | Date | string
+  }
+
   export type StakeholderCreateWithoutAcquisitionInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -126491,6 +131443,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutAcquisitionInput = {
@@ -126547,6 +131501,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutAcquisitionInput = {
@@ -126619,6 +131575,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAcquisitionInput = {
@@ -126675,6 +131633,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderCreateWithoutTeamInput = {
@@ -126731,6 +131691,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutTeamInput = {
@@ -126787,6 +131749,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutTeamInput = {
@@ -127670,6 +132634,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutAgencyMembershipsInput = {
@@ -127726,6 +132692,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutAgencyMembershipsInput = {
@@ -127885,6 +132853,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAgencyMembershipsInput = {
@@ -127941,6 +132911,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type NotificationUpsertWithWhereUniqueWithoutAgencyMembershipInput = {
@@ -128139,6 +133111,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutSubscriptionInput = {
@@ -128195,6 +133169,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutSubscriptionInput = {
@@ -128256,6 +133232,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutSubscriptionsManagedInput = {
@@ -128312,6 +133290,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutSubscriptionsManagedInput = {
@@ -128532,6 +133512,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSubscriptionInput = {
@@ -128588,6 +133570,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUpsertWithoutSubscriptionsManagedInput = {
@@ -128655,6 +133639,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSubscriptionsManagedInput = {
@@ -128711,6 +133697,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type GooglePlayPurchaseUpsertWithoutSubscriptionInput = {
@@ -128861,6 +133849,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutAppleBillingAccountsInput = {
@@ -128917,6 +133907,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutAppleBillingAccountsInput = {
@@ -129031,6 +134023,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAppleBillingAccountsInput = {
@@ -129087,6 +134081,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type ApplePurchaseUpsertWithWhereUniqueWithoutAccountInput = {
@@ -129314,6 +134310,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutGooglePlayBillingAccountsInput = {
@@ -129370,6 +134368,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutGooglePlayBillingAccountsInput = {
@@ -129492,6 +134492,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutGooglePlayBillingAccountsInput = {
@@ -129548,6 +134550,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type GooglePlayPurchaseUpsertWithWhereUniqueWithoutAccountInput = {
@@ -129779,6 +134783,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutBrandingInput = {
@@ -129835,6 +134841,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutBrandingInput = {
@@ -129907,6 +134915,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutBrandingInput = {
@@ -129963,6 +134973,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderCreateWithoutPropertiesCreatedInput = {
@@ -130019,6 +135031,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutPropertiesCreatedInput = {
@@ -130075,6 +135089,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutPropertiesCreatedInput = {
@@ -130577,6 +135593,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutPropertiesCreatedInput = {
@@ -130633,6 +135651,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type AgencyUpsertWithoutPropertiesInput = {
@@ -131394,6 +136414,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsLandlordInput = {
@@ -131450,6 +136472,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsLandlordInput = {
@@ -131511,6 +136535,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsTenantInput = {
@@ -131567,6 +136593,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsTenantInput = {
@@ -131628,6 +136656,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsAgentInput = {
@@ -131684,6 +136714,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsAgentInput = {
@@ -132296,6 +137328,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsLandlordInput = {
@@ -132352,6 +137386,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUpsertWithoutTenanciesAsTenantInput = {
@@ -132419,6 +137455,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsTenantInput = {
@@ -132475,6 +137513,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUpsertWithoutTenanciesAsAgentInput = {
@@ -132542,6 +137582,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsAgentInput = {
@@ -132598,6 +137640,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type AgencyUpsertWithoutTenanciesInput = {
@@ -132996,6 +138040,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenancyCollaborationsInput = {
@@ -133052,6 +138098,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenancyCollaborationsInput = {
@@ -133113,6 +138161,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenancyAccessGrantedInput = {
@@ -133169,6 +138219,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenancyAccessGrantedInput = {
@@ -133312,6 +138364,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenancyCollaborationsInput = {
@@ -133368,6 +138422,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUpsertWithoutTenancyAccessGrantedInput = {
@@ -133435,6 +138491,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenancyAccessGrantedInput = {
@@ -133491,6 +138549,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type TenancyCreateWithoutInspectionsInput = {
@@ -133612,6 +138672,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutInspectionsRunInput = {
@@ -133668,6 +138730,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutInspectionsRunInput = {
@@ -133729,6 +138793,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutReportInspectionsInput = {
@@ -133785,6 +138851,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutReportInspectionsInput = {
@@ -134692,6 +139760,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutInspectionsRunInput = {
@@ -134748,6 +139818,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUpsertWithoutReportInspectionsInput = {
@@ -134815,6 +139887,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutReportInspectionsInput = {
@@ -134871,6 +139945,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type AgencyUpsertWithoutReportInspectionsInput = {
@@ -135570,6 +140646,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutInspectionAccessGrantsInput = {
@@ -135626,6 +140704,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutInspectionAccessGrantsInput = {
@@ -135791,6 +140871,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutInspectionAccessGrantsInput = {
@@ -135847,6 +140929,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type RoomCreateWithoutCapturesInput = {
@@ -137519,6 +142603,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceCasesReportedInput = {
@@ -137575,6 +142661,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceCasesReportedInput = {
@@ -138129,6 +143217,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceCasesReportedInput = {
@@ -138185,6 +143275,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type MaintenanceEventUpsertWithWhereUniqueWithoutMaintenanceCaseInput = {
@@ -138559,6 +143651,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceEventsInput = {
@@ -138615,6 +143709,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceEventsInput = {
@@ -138752,6 +143848,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceEventsInput = {
@@ -138808,6 +143906,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type MaintenanceCaseCreateWithoutVisitsInput = {
@@ -139252,6 +144352,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceEvidenceUploadedInput = {
@@ -139308,6 +144410,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceEvidenceUploadedInput = {
@@ -139482,6 +144586,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceEvidenceUploadedInput = {
@@ -139538,6 +144644,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type MaintenanceVisitCreateWithoutVerificationInput = {
@@ -139625,6 +144733,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceVerificationsInput = {
@@ -139681,6 +144791,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceVerificationsInput = {
@@ -139790,6 +144902,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceVerificationsInput = {
@@ -139846,6 +144960,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type MaintenanceCaseCreateWithoutResponsibilityProposalsInput = {
@@ -139961,6 +145077,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutResponsibilityProposedInput = {
@@ -140017,6 +145135,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutResponsibilityProposedInput = {
@@ -140078,6 +145198,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutResponsibilityRespondedInput = {
@@ -140134,6 +145256,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutResponsibilityRespondedInput = {
@@ -140271,6 +145395,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutResponsibilityProposedInput = {
@@ -140327,6 +145453,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUpsertWithoutResponsibilityRespondedInput = {
@@ -140394,6 +145522,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutResponsibilityRespondedInput = {
@@ -140450,6 +145580,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type MaintenanceVisitCreateWithoutProviderInput = {
@@ -140617,6 +145749,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutFloorPlansUploadedInput = {
@@ -140673,6 +145807,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutFloorPlansUploadedInput = {
@@ -140840,6 +145976,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutFloorPlansUploadedInput = {
@@ -140896,6 +146034,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type FloorPlanPinUpsertWithWhereUniqueWithoutFloorPlanInput = {
@@ -141143,6 +146283,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutSupportingDocumentRequestsInput = {
@@ -141199,6 +146341,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutSupportingDocumentRequestsInput = {
@@ -141376,6 +146520,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSupportingDocumentRequestsInput = {
@@ -141432,6 +146578,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type SupportingDocumentFileUpsertWithWhereUniqueWithoutRequestInput = {
@@ -141529,6 +146677,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutSupportingDocumentFilesInput = {
@@ -141585,6 +146735,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutSupportingDocumentFilesInput = {
@@ -141688,6 +146840,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSupportingDocumentFilesInput = {
@@ -141744,6 +146898,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderCreateWithoutDeviceInstallationsInput = {
@@ -141800,6 +146956,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutDeviceInstallationsInput = {
@@ -141856,6 +147014,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutDeviceInstallationsInput = {
@@ -141960,6 +147120,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutDeviceInstallationsInput = {
@@ -142016,6 +147178,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type NotificationPushDeliveryUpsertWithWhereUniqueWithoutInstallationInput = {
@@ -142103,6 +147267,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutNotificationsInput = {
@@ -142159,6 +147325,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutNotificationsInput = {
@@ -142361,6 +147529,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutNotificationsInput = {
@@ -142417,6 +147587,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type TenancyUpsertWithoutNotificationsInput = {
@@ -143473,6 +148645,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutFindingPhotoDraftsInput = {
@@ -143529,6 +148703,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutFindingPhotoDraftsInput = {
@@ -143775,6 +148951,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutFindingPhotoDraftsInput = {
@@ -143831,6 +149009,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type FindingUpsertWithoutPhotoDraftsInput = {
@@ -144185,6 +149365,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutSignaturesInput = {
@@ -144241,6 +149423,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutSignaturesInput = {
@@ -144406,6 +149590,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSignaturesInput = {
@@ -144462,6 +149648,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type InspectionCreateWithoutReportEmailsInput = {
@@ -144605,6 +149793,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutReportEmailsInput = {
@@ -144661,6 +149851,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutReportEmailsInput = {
@@ -144826,6 +150018,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutReportEmailsInput = {
@@ -144882,6 +150076,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type InspectionCreateWithoutAssessmentsInput = {
@@ -145253,6 +150449,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaCreatedInput = {
@@ -145309,6 +150507,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaCreatedInput = {
@@ -145370,6 +150570,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaPublishedInput = {
@@ -145426,6 +150628,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaPublishedInput = {
@@ -145620,6 +150824,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaDisputedInput = {
@@ -145676,6 +150882,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaDisputedInput = {
@@ -145841,6 +151049,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaCreatedInput = {
@@ -145897,6 +151107,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUpsertWithoutAddendaPublishedInput = {
@@ -145964,6 +151176,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaPublishedInput = {
@@ -146020,6 +151234,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type ReportAddendumEntryUpsertWithWhereUniqueWithoutAddendumInput = {
@@ -146184,6 +151400,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaDisputedInput = {
@@ -146240,6 +151458,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type ReportAddendumCreateWithoutEntriesInput = {
@@ -146799,6 +152019,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendumAcknowledgementsInput = {
@@ -146855,6 +152077,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendumAcknowledgementsInput = {
@@ -146982,6 +152206,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendumAcknowledgementsInput = {
@@ -147038,6 +152264,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderCreateWithoutDeletionRequestsInput = {
@@ -147094,6 +152322,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutDeletionRequestsInput = {
@@ -147150,6 +152380,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutDeletionRequestsInput = {
@@ -147246,6 +152478,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutDeletionRequestsInput = {
@@ -147302,6 +152536,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type AccountDeletionStoragePurgeUpsertWithWhereUniqueWithoutRequestInput = {
@@ -147453,6 +152689,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutErrorEventsInput = {
@@ -147509,6 +152747,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutErrorEventsInput = {
@@ -147581,6 +152821,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutErrorEventsInput = {
@@ -147637,6 +152879,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderCreateWithoutProductEventsInput = {
@@ -147693,6 +152937,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutProductEventsInput = {
@@ -147749,6 +152995,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutProductEventsInput = {
@@ -147821,6 +153069,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutProductEventsInput = {
@@ -147877,6 +153127,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type InspectionCreateWithoutIssuedReportFilesInput = {
@@ -148138,6 +153390,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutAssessmentResponsesInput = {
@@ -148194,6 +153448,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutAssessmentResponsesInput = {
@@ -148297,6 +153553,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAssessmentResponsesInput = {
@@ -148353,6 +153611,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderCreateWithoutCddCasesAsAgentInput = {
@@ -148409,6 +153669,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutCddCasesAsAgentInput = {
@@ -148465,6 +153727,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutCddCasesAsAgentInput = {
@@ -148526,6 +153790,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutCddCasesAsClientInput = {
@@ -148582,6 +153848,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutCddCasesAsClientInput = {
@@ -148973,6 +154241,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutCddCasesAsAgentInput = {
@@ -149029,6 +154299,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUpsertWithoutCddCasesAsClientInput = {
@@ -149096,6 +154368,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutCddCasesAsClientInput = {
@@ -149152,6 +154426,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type PropertyUpsertWithoutCddCasesInput = {
@@ -150380,6 +155656,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutMarketingAssetsInput = {
@@ -150436,6 +155714,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutMarketingAssetsInput = {
@@ -150664,6 +155944,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMarketingAssetsInput = {
@@ -150720,6 +156002,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type MarketingAssetUpsertWithoutDerivedAssetsInput = {
@@ -150900,6 +156184,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderUncheckedCreateWithoutListingsCreatedInput = {
@@ -150956,6 +156242,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
 
   export type StakeholderCreateOrConnectWithoutListingsCreatedInput = {
@@ -151151,6 +156439,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutListingsCreatedInput = {
@@ -151207,6 +156497,8 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type ListingEventUpsertWithWhereUniqueWithoutListingInput = {
@@ -151506,6 +156798,632 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     events?: ListingEventUncheckedUpdateManyWithoutListingNestedInput
+  }
+
+  export type StakeholderCreateWithoutSupportCasesInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutSupportCasesInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutSupportCasesInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutSupportCasesInput, StakeholderUncheckedCreateWithoutSupportCasesInput>
+  }
+
+  export type SupportMessageCreateWithoutSupportCaseInput = {
+    id?: string
+    author: $Enums.SupportMessageAuthor
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
+    authorUser?: StakeholderCreateNestedOneWithoutSupportMessagesInput
+  }
+
+  export type SupportMessageUncheckedCreateWithoutSupportCaseInput = {
+    id?: string
+    author: $Enums.SupportMessageAuthor
+    authorId?: string | null
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SupportMessageCreateOrConnectWithoutSupportCaseInput = {
+    where: SupportMessageWhereUniqueInput
+    create: XOR<SupportMessageCreateWithoutSupportCaseInput, SupportMessageUncheckedCreateWithoutSupportCaseInput>
+  }
+
+  export type SupportMessageCreateManySupportCaseInputEnvelope = {
+    data: SupportMessageCreateManySupportCaseInput | SupportMessageCreateManySupportCaseInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type StakeholderUpsertWithoutSupportCasesInput = {
+    update: XOR<StakeholderUpdateWithoutSupportCasesInput, StakeholderUncheckedUpdateWithoutSupportCasesInput>
+    create: XOR<StakeholderCreateWithoutSupportCasesInput, StakeholderUncheckedCreateWithoutSupportCasesInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutSupportCasesInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutSupportCasesInput, StakeholderUncheckedUpdateWithoutSupportCasesInput>
+  }
+
+  export type StakeholderUpdateWithoutSupportCasesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutSupportCasesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type SupportMessageUpsertWithWhereUniqueWithoutSupportCaseInput = {
+    where: SupportMessageWhereUniqueInput
+    update: XOR<SupportMessageUpdateWithoutSupportCaseInput, SupportMessageUncheckedUpdateWithoutSupportCaseInput>
+    create: XOR<SupportMessageCreateWithoutSupportCaseInput, SupportMessageUncheckedCreateWithoutSupportCaseInput>
+  }
+
+  export type SupportMessageUpdateWithWhereUniqueWithoutSupportCaseInput = {
+    where: SupportMessageWhereUniqueInput
+    data: XOR<SupportMessageUpdateWithoutSupportCaseInput, SupportMessageUncheckedUpdateWithoutSupportCaseInput>
+  }
+
+  export type SupportMessageUpdateManyWithWhereWithoutSupportCaseInput = {
+    where: SupportMessageScalarWhereInput
+    data: XOR<SupportMessageUpdateManyMutationInput, SupportMessageUncheckedUpdateManyWithoutSupportCaseInput>
+  }
+
+  export type SupportCaseCreateWithoutMessagesInput = {
+    id?: string
+    subject: string
+    status?: $Enums.SupportCaseStatus
+    assistantHandedOffAt?: Date | string | null
+    handoffReason?: string | null
+    urgent?: boolean
+    source?: string
+    locale?: string | null
+    lastCustomerAt?: Date | string
+    lastReplyAt?: Date | string | null
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    stakeholder: StakeholderCreateNestedOneWithoutSupportCasesInput
+  }
+
+  export type SupportCaseUncheckedCreateWithoutMessagesInput = {
+    id?: string
+    stakeholderId: string
+    subject: string
+    status?: $Enums.SupportCaseStatus
+    assistantHandedOffAt?: Date | string | null
+    handoffReason?: string | null
+    urgent?: boolean
+    source?: string
+    locale?: string | null
+    lastCustomerAt?: Date | string
+    lastReplyAt?: Date | string | null
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupportCaseCreateOrConnectWithoutMessagesInput = {
+    where: SupportCaseWhereUniqueInput
+    create: XOR<SupportCaseCreateWithoutMessagesInput, SupportCaseUncheckedCreateWithoutMessagesInput>
+  }
+
+  export type StakeholderCreateWithoutSupportMessagesInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutSupportMessagesInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutSupportMessagesInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutSupportMessagesInput, StakeholderUncheckedCreateWithoutSupportMessagesInput>
+  }
+
+  export type SupportCaseUpsertWithoutMessagesInput = {
+    update: XOR<SupportCaseUpdateWithoutMessagesInput, SupportCaseUncheckedUpdateWithoutMessagesInput>
+    create: XOR<SupportCaseCreateWithoutMessagesInput, SupportCaseUncheckedCreateWithoutMessagesInput>
+    where?: SupportCaseWhereInput
+  }
+
+  export type SupportCaseUpdateToOneWithWhereWithoutMessagesInput = {
+    where?: SupportCaseWhereInput
+    data: XOR<SupportCaseUpdateWithoutMessagesInput, SupportCaseUncheckedUpdateWithoutMessagesInput>
+  }
+
+  export type SupportCaseUpdateWithoutMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stakeholder?: StakeholderUpdateOneRequiredWithoutSupportCasesNestedInput
+  }
+
+  export type SupportCaseUncheckedUpdateWithoutMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StakeholderUpsertWithoutSupportMessagesInput = {
+    update: XOR<StakeholderUpdateWithoutSupportMessagesInput, StakeholderUncheckedUpdateWithoutSupportMessagesInput>
+    create: XOR<StakeholderCreateWithoutSupportMessagesInput, StakeholderUncheckedCreateWithoutSupportMessagesInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutSupportMessagesInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutSupportMessagesInput, StakeholderUncheckedUpdateWithoutSupportMessagesInput>
+  }
+
+  export type StakeholderUpdateWithoutSupportMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutSupportMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
   }
 
   export type AgencyMembershipCreateManyStakeholderInput = {
@@ -152095,6 +158013,32 @@ export namespace Prisma {
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type SupportCaseCreateManyStakeholderInput = {
+    id?: string
+    subject: string
+    status?: $Enums.SupportCaseStatus
+    assistantHandedOffAt?: Date | string | null
+    handoffReason?: string | null
+    urgent?: boolean
+    source?: string
+    locale?: string | null
+    lastCustomerAt?: Date | string
+    lastReplyAt?: Date | string | null
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupportMessageCreateManyAuthorUserInput = {
+    id?: string
+    caseId: string
+    author: $Enums.SupportMessageAuthor
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
   }
 
   export type AgencyMembershipUpdateWithoutStakeholderInput = {
@@ -154040,6 +159984,86 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SupportCaseUpdateWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: SupportMessageUpdateManyWithoutSupportCaseNestedInput
+  }
+
+  export type SupportCaseUncheckedUpdateWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: SupportMessageUncheckedUpdateManyWithoutSupportCaseNestedInput
+  }
+
+  export type SupportCaseUncheckedUpdateManyWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    status?: EnumSupportCaseStatusFieldUpdateOperationsInput | $Enums.SupportCaseStatus
+    assistantHandedOffAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoffReason?: NullableStringFieldUpdateOperationsInput | string | null
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    source?: StringFieldUpdateOperationsInput | string
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    lastCustomerAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastReplyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageUpdateWithoutAuthorUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    supportCase?: SupportCaseUpdateOneRequiredWithoutMessagesNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateWithoutAuthorUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    caseId?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageUncheckedUpdateManyWithoutAuthorUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    caseId?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StakeholderCreateManyTeamInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -154108,6 +160132,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTeamInput = {
@@ -154164,6 +160190,8 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type StakeholderUncheckedUpdateManyWithoutTeamInput = {
@@ -158623,6 +164651,46 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     contact?: StringFieldUpdateOperationsInput | string
     message?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageCreateManySupportCaseInput = {
+    id?: string
+    author: $Enums.SupportMessageAuthor
+    authorId?: string | null
+    body: string
+    model?: string | null
+    clientId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SupportMessageUpdateWithoutSupportCaseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    authorUser?: StakeholderUpdateOneWithoutSupportMessagesNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateWithoutSupportCaseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    authorId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageUncheckedUpdateManyWithoutSupportCaseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    author?: EnumSupportMessageAuthorFieldUpdateOperationsInput | $Enums.SupportMessageAuthor
+    authorId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

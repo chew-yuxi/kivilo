@@ -11,14 +11,18 @@ import 'package:kivilo/models/home_tasks.dart';
 import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/property_work.dart';
+import 'package:kivilo/models/support.dart';
 import 'package:kivilo/screens/appearance_onboarding_screen.dart';
+import 'package:kivilo/screens/guides_screen.dart';
 import 'package:kivilo/screens/home_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/screens/settings_screen.dart';
 import 'package:kivilo/screens/sign_in_screen.dart';
 import 'package:kivilo/screens/studio_screen.dart';
+import 'package:kivilo/screens/support_chat_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/secure_session_store.dart';
+import 'package:kivilo/ui/app_welcome_drawer.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -188,6 +192,49 @@ class _ScreenshotApi extends Api {
 
   @override
   Future<Map<String, dynamic>> deletionRequest() async => {'request': null};
+
+  @override
+  Future<SupportOverview> supportOverview() async => SupportOverview(
+    assistantEnabled: true,
+    assistantName: 'Kivilo AI',
+    activeCase: SupportCaseDetail(
+      id: 'case-wave3',
+      subject: 'Staging credits question',
+      status: 'OPEN',
+      handedOff: true,
+      createdAt: DateTime(2026, 12, 4),
+      updatedAt: DateTime(2026, 12, 4),
+      messages: [
+        SupportChatMessage(
+          id: 'w1',
+          author: 'CUSTOMER',
+          body: 'Does virtual staging keep the room dimensions identical?',
+          createdAt: DateTime(2026, 12, 4, 10, 0),
+        ),
+        SupportChatMessage(
+          id: 'w2',
+          author: 'ASSISTANT',
+          body:
+              'Yes! Kivilo locks existing walls, windows, aircon units and floor tiles so staged listings reflect real proportions. Standard uses 1 credit and Studio HD 2K uses 2 credits.',
+          createdAt: DateTime(2026, 12, 4, 10, 1),
+        ),
+        SupportChatMessage(
+          id: 'w3',
+          author: 'CUSTOMER',
+          body: 'Thanks! Could someone check my Pro invoice receipt?',
+          createdAt: DateTime(2026, 12, 4, 10, 2),
+        ),
+        SupportChatMessage(
+          id: 'w4',
+          author: 'STAFF',
+          body:
+              'Hi Yuxi, I have checked your billing record and emailed a fresh PDF copy.',
+          createdAt: DateTime(2026, 12, 4, 10, 4),
+        ),
+      ],
+    ),
+    cases: const [],
+  );
 
   @override
   Future<HomeTasks> homeTasks({
@@ -368,6 +415,20 @@ class _ScreenshotApi extends Api {
     bool personal = false,
   }) async {
     if (readingSavedCopy) throw StateError('empty');
+    if (emptyPortfolio) {
+      return const StudioOverview(
+        stagingEnabled: true,
+        stagingUsage: StagingUsage(
+          used: 0,
+          limit: 1,
+          remaining: 1,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+        origin: 'https://my.kivilo.app',
+        properties: [],
+      );
+    }
     return const StudioOverview(
       stagingEnabled: true,
       stagingUsage: StagingUsage(
@@ -525,8 +586,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 180)),
+    );
+    await tester.pumpAndSettle();
     await _capture(tester, darkKey, '04-dark-home.png');
 
     // 5. Light Settings (including Appearance + bottom Open Door footer)
@@ -544,8 +607,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 180)),
+    );
+    await tester.pumpAndSettle();
     await _capture(tester, settingsKey, '05-light-settings.png');
 
     // Journey screens board: SignIn, Light Property, Dark Property, Light Marketing, Dark Marketing.
@@ -650,8 +715,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 180)),
+    );
+    await tester.pumpAndSettle();
     await _capture(
       tester,
       homeKey,
@@ -717,13 +784,164 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 180)),
+    );
+    await tester.pumpAndSettle();
     await _capture(
       tester,
       emptyKey,
       '05-dark-first-property.png',
       dir: 'build/kivilo-wave2',
+    );
+  });
+
+  testWidgets('render Wave 3 walkthrough, guides, and support chat visuals', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(780, 1688);
+    addTearDown(tester.view.reset);
+
+    final realDemoImages = <String, ImageProvider>{};
+    for (final slug in ['bedroom', 'living', 'kitchen', 'yard']) {
+      for (final kind in ['before', 'after']) {
+        final file = File('../public/marketing-demo/$slug-$kind.jpg');
+        if (file.existsSync()) {
+          realDemoImages['$slug-$kind'] = MemoryImage(file.readAsBytesSync());
+        }
+      }
+    }
+    ImageProvider resolveDemo(String url) {
+      for (final entry in realDemoImages.entries) {
+        if (url.contains('${entry.key}.jpg')) return entry.value;
+      }
+      return MemoryImage(_tinyPng);
+    }
+
+    // 1. Dark Studio auto-opened 4-room walkthrough drawer
+    final walkthroughKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: walkthroughKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: StudioScreen(
+            api: _ScreenshotApi(emptyPortfolio: true),
+            autoShowWalkthrough: true,
+            demoImageProviderBuilder: resolveDemo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 180)),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      walkthroughKey,
+      '01-dark-walkthrough-drawer.png',
+      dir: 'build/kivilo-wave3',
+    );
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+
+    // 2. Dark Guides hub
+    final guidesKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: guidesKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: GuidesScreen(
+            api: _ScreenshotApi(),
+            demoImageBuilder: resolveDemo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      guidesKey,
+      '02-dark-guides-hub.png',
+      dir: 'build/kivilo-wave3',
+    );
+
+    // 3. Dark Support chat (AI + Staff + Handoff)
+    final supportKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: supportKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: SupportChatScreen(
+            api: _ScreenshotApi(),
+            enablePolling: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      supportKey,
+      '03-dark-support-chat.png',
+      dir: 'build/kivilo-wave3',
+    );
+
+    // 4. Dark App Welcome drawer (Slide 2 interactive before/after)
+    final welcomeKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: welcomeKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => showAppWelcomeDrawer(
+                    context: context,
+                    origin: 'https://my.kivilo.app',
+                    imageBuilder: resolveDemo,
+                  ),
+                  child: const Text('Welcome'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Welcome'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 180)),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      welcomeKey,
+      '04-dark-welcome-drawer.png',
+      dir: 'build/kivilo-wave3',
     );
   });
 }

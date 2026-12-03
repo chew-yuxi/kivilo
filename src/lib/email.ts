@@ -97,6 +97,27 @@ export async function sendMaintenanceNotification(
   if (error) throw new Error(`Resend refused the maintenance notification: ${error.message}`)
 }
 
+export async function sendSupportReplyNotification(
+  to: string,
+  notification: { id: string; title: string; body: string },
+) {
+  const appUrl = (process.env.KIVILO_APP_URL?.trim() || 'https://my.kivilo.app').replace(/\/$/u, '')
+  const { error } = await resend().emails.send(
+    {
+      from: sender(),
+      to,
+      subject: notification.title,
+      text: [
+        notification.body,
+        '',
+        `Open Support in Kivilo to read and reply: ${appUrl}/support`,
+      ].join('\n'),
+    },
+    { idempotencyKey: `support-reply-${notification.id}` },
+  )
+  if (error) throw new Error(`Resend refused the support reply email: ${error.message}`)
+}
+
 export function renewalReminderEmail(notification: { title: string; body: string }, m: Messages = en) {
   return {
     subject: notification.title,

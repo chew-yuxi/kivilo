@@ -1062,6 +1062,45 @@ exports.Prisma.ListingEnquiryScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.SupportCaseScalarFieldEnum = {
+  id: 'id',
+  stakeholderId: 'stakeholderId',
+  subject: 'subject',
+  status: 'status',
+  assistantHandedOffAt: 'assistantHandedOffAt',
+  handoffReason: 'handoffReason',
+  urgent: 'urgent',
+  source: 'source',
+  locale: 'locale',
+  lastCustomerAt: 'lastCustomerAt',
+  lastReplyAt: 'lastReplyAt',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SupportMessageScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  author: 'author',
+  authorId: 'authorId',
+  body: 'body',
+  model: 'model',
+  clientId: 'clientId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AdminAiDigestScalarFieldEnum = {
+  id: 'id',
+  periodDays: 'periodDays',
+  model: 'model',
+  summary: 'summary',
+  highlights: 'highlights',
+  metrics: 'metrics',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1304,7 +1343,8 @@ exports.NotificationKind = exports.$Enums.NotificationKind = {
   REPORT_UPDATED: 'REPORT_UPDATED',
   RENEWAL_DUE: 'RENEWAL_DUE',
   CDD_REQUEST: 'CDD_REQUEST',
-  LISTING_ENQUIRY: 'LISTING_ENQUIRY'
+  LISTING_ENQUIRY: 'LISTING_ENQUIRY',
+  SUPPORT_REPLY: 'SUPPORT_REPLY'
 };
 
 exports.ChangeType = exports.$Enums.ChangeType = {
@@ -1413,6 +1453,20 @@ exports.MarketingStagingStyle = exports.$Enums.MarketingStagingStyle = {
   DAY_TO_DUSK: 'DAY_TO_DUSK'
 };
 
+exports.SupportCaseStatus = exports.$Enums.SupportCaseStatus = {
+  OPEN: 'OPEN',
+  PENDING: 'PENDING',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+};
+
+exports.SupportMessageAuthor = exports.$Enums.SupportMessageAuthor = {
+  CUSTOMER: 'CUSTOMER',
+  ASSISTANT: 'ASSISTANT',
+  STAFF: 'STAFF',
+  INTERNAL_NOTE: 'INTERNAL_NOTE'
+};
+
 exports.Prisma.ModelName = {
   Stakeholder: 'Stakeholder',
   AccountAcquisition: 'AccountAcquisition',
@@ -1482,7 +1536,10 @@ exports.Prisma.ModelName = {
   MarketingAsset: 'MarketingAsset',
   PropertyListing: 'PropertyListing',
   ListingEvent: 'ListingEvent',
-  ListingEnquiry: 'ListingEnquiry'
+  ListingEnquiry: 'ListingEnquiry',
+  SupportCase: 'SupportCase',
+  SupportMessage: 'SupportMessage',
+  AdminAiDigest: 'AdminAiDigest'
 };
 
 /**

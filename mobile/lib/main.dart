@@ -17,6 +17,7 @@ import 'services/foreground_capture_retry.dart';
 import 'services/push_notifications.dart';
 import 'services/patch_update.dart';
 import 'services/product_events.dart';
+import 'services/walkthrough_prefs.dart';
 import 'services/play_billing.dart';
 import 'services/apple_billing.dart';
 import 'screens/appearance_onboarding_screen.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLanguage.load();
   await AppAppearance.load();
+  await AppWalkthrough.load();
 
   if (Config.isPushComplete) {
     await Firebase.initializeApp(

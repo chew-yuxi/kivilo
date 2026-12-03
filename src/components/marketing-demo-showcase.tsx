@@ -2,7 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { reportProductAction } from '@/lib/product-event-reporter'
 
 export type DemoProperty = {
   id: string
@@ -10,6 +11,52 @@ export type DemoProperty = {
   agencyName: string | null
   totalPhotos: number
 }
+
+type DemoRoomSlug = 'bedroom' | 'living' | 'kitchen' | 'yard'
+
+const DEMO_ROOMS: Array<{
+  slug: DemoRoomSlug
+  label: string
+  propertyType: string
+  beforeLabel: string
+  afterLabel: string
+  caption: string
+}> = [
+  {
+    slug: 'bedroom',
+    label: 'Master bedroom',
+    propertyType: 'HDB 4-room · Japandi',
+    beforeLabel: 'Messy room',
+    afterLabel: 'Japandi staged',
+    caption: 'Walls, aircon, window view and beige tiles stay locked while clutter becomes a calm oak master suite.',
+  },
+  {
+    slug: 'living',
+    label: 'Living room',
+    propertyType: 'Condo · Modern Condo',
+    beforeLabel: 'Messy room',
+    afterLabel: 'Modern staged',
+    caption: 'Balcony glass and skyline stay untouched as boxes and laundry racks clear into a bright lounge.',
+  },
+  {
+    slug: 'kitchen',
+    label: 'Kitchen',
+    propertyType: 'HDB / Condo · Minimalist',
+    beforeLabel: 'Cluttered',
+    afterLabel: 'Decluttered',
+    caption: 'Cabinets, quartz counters and cooker hood stay exact while dishes, bags and cords disappear.',
+  },
+  {
+    slug: 'yard',
+    label: 'Service yard',
+    propertyType: 'Condo / Landed · Declutter',
+    beforeLabel: 'Cluttered',
+    afterLabel: 'Clean & bright',
+    caption: 'Grilles, piping and washer alcove stay intact while pails and cartons clear into a bright utility nook.',
+  },
+]
+
+const WALKTHROUGH_STORAGE_KEY = 'kivilo.marketingWalkthroughSeen'
 
 export function NewCampaignPicker({ properties }: { properties: DemoProperty[] }) {
   const [open, setOpen] = useState(false)
@@ -59,18 +106,73 @@ export function NewCampaignPicker({ properties }: { properties: DemoProperty[] }
 }
 
 export function MarketingDemoShowcase({
-  defaultOpen,
+  agentId,
+  autoOpen,
+  showEmptyTrigger,
   ctaLabel,
   properties,
 }: {
-  defaultOpen: boolean
+  agentId?: string
+  autoOpen: boolean
+  showEmptyTrigger?: boolean
   ctaLabel: string
   properties: DemoProperty[]
 }) {
-  const [open, setOpen] = useState(defaultOpen)
-  const [room, setRoom] = useState<'bedroom' | 'living'>('bedroom')
+  const [open, setOpen] = useState(false)
+  const [roomIndex, setRoomIndex] = useState(0)
+  const [viewedRooms, setViewedRooms] = useState<Set<number>>(() => new Set([0]))
   const [split, setSplit] = useState(50)
   const [pickerOpen, setPickerOpen] = useState(false)
+
+  useEffect(() => {
+    if (!autoOpen) return
+    try {
+      if (window.localStorage.getItem(WALKTHROUGH_STORAGE_KEY) === '1') return
+    } catch {
+      // Ignore storage access restrictions.
+    }
+    const timer = window.setTimeout(() => {
+      setOpen(true)
+      if (agentId) {
+        reportProductAction(agentId, 'marketing_walkthrough_viewed', {
+          trigger: 'first_visit',
+          slide: 0,
+        })
+      }
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [agentId, autoOpen])
+
+  function markSeen() {
+    try {
+      window.localStorage.setItem(WALKTHROUGH_STORAGE_KEY, '1')
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  function closeModal(action: 'dismiss' | 'start_campaign') {
+    markSeen()
+    if (agentId) {
+      reportProductAction(agentId, 'marketing_walkthrough_completed', {
+        slidesViewed: Math.max(1, viewedRooms.size),
+        action,
+      })
+    }
+    setOpen(false)
+  }
+
+  function openManual() {
+    setRoomIndex(0)
+    setSplit(50)
+    setOpen(true)
+    if (agentId) {
+      reportProductAction(agentId, 'marketing_walkthrough_viewed', {
+        trigger: 'empty_state',
+        slide: 0,
+      })
+    }
+  }
 
   function updateSplitFromPointer(clientX: number, rect: DOMRect) {
     if (!rect.width) return
@@ -78,216 +180,245 @@ export function MarketingDemoShowcase({
     setSplit(Math.round(pct))
   }
 
+  const active = DEMO_ROOMS[roomIndex] ?? DEMO_ROOMS[0]
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-end">
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-        >
-          {open ? 'Hide interactive demo' : 'See interactive demo'}
-        </button>
-      </div>
+    <>
+      {showEmptyTrigger && (
+        <div className="flex justify-center pt-1">
+          <button
+            type="button"
+            onClick={openManual}
+            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-gray-50"
+          >
+            Preview 4-room staging walkthrough
+          </button>
+        </div>
+      )}
 
       {open && (
-        <section className="overflow-hidden rounded-2xl bg-gray-900 p-5 text-white sm:p-6">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
-            <div className="space-y-3 lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                  Live demo
-                </span>
-                <span className="text-xs text-gray-300">
-                  Drag slider to compare real room-locked staging
-                </span>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Marketing walkthrough"
+        >
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-gray-200 bg-white p-5 text-ink shadow-xl sm:p-7">
+            <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">
+                  Marketing walkthrough
+                </p>
+                <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">
+                  Turn messy rooms into listings that lease faster
+                </h2>
+                <p className="mt-0.5 text-sm text-[#52525b]">
+                  Original Singapore unit examples across 4 room types. Walls, windows and dimensions stay locked.
+                </p>
               </div>
-
-              <div
-                onPointerDown={(event) => {
-                  event.currentTarget.setPointerCapture(event.pointerId)
-                  updateSplitFromPointer(event.clientX, event.currentTarget.getBoundingClientRect())
-                }}
-                onPointerMove={(event) => {
-                  if (event.buttons > 0 || event.currentTarget.hasPointerCapture(event.pointerId)) {
-                    updateSplitFromPointer(event.clientX, event.currentTarget.getBoundingClientRect())
-                  }
-                }}
-                onPointerUp={(event) => {
-                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                    event.currentTarget.releasePointerCapture(event.pointerId)
-                  }
-                }}
-                onPointerCancel={(event) => {
-                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                    event.currentTarget.releasePointerCapture(event.pointerId)
-                  }
-                }}
-                className="relative aspect-[4/3] w-full touch-none cursor-ew-resize overflow-hidden rounded-xl bg-black select-none"
+              <button
+                type="button"
+                onClick={() => closeModal('dismiss')}
+                className="rounded-full bg-[#f5f5f7] px-3 py-1.5 text-xs font-semibold text-ink hover:bg-[#e7e7ec]"
               >
-                <img
-                  src={`/marketing-demo/${room}-after.jpg`}
-                  alt="HD (2K) staged"
-                  draggable={false}
-                  className="pointer-events-none h-full w-full object-cover"
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 overflow-hidden"
-                  style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
-                >
-                  <img
-                    src={`/marketing-demo/${room}-before.jpg`}
-                    alt="Empty unit"
-                    draggable={false}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div
-                  className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white shadow"
-                  style={{ left: `${split}%` }}
-                />
-                <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
-                  Empty unit
-                </span>
-                <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
-                  HD (2K) staged
-                </span>
-              </div>
-
-              <input
-                type="range"
-                aria-label="Compare empty unit and staged photo"
-                min={5}
-                max={95}
-                value={split}
-                onChange={(event) => setSplit(Number(event.target.value))}
-                className="w-full accent-brand-600"
-              />
-
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRoom('bedroom')
-                    setSplit(50)
-                  }}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                    room === 'bedroom'
-                      ? 'bg-white text-gray-900'
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  }`}
-                >
-                  Master bedroom
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRoom('living')
-                    setSplit(50)
-                  }}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                    room === 'living'
-                      ? 'bg-white text-gray-900'
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  }`}
-                >
-                  Living room
-                </button>
-              </div>
+                Close
+              </button>
             </div>
 
-            <div className="space-y-4 lg:col-span-5">
-              <div>
-                <h2 className="text-lg font-bold tracking-tight text-white">
-                  Turn empty rooms into listings that lease faster
-                </h2>
-                <p className="mt-1 text-sm text-gray-300">
-                  Walls, windows and room dimensions stay locked. Built for Singapore condos, HDB and landed homes.
+            <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:items-start">
+              <div className="space-y-3 lg:col-span-7">
+                <div className="flex flex-wrap gap-2">
+                  {DEMO_ROOMS.map((room, idx) => (
+                    <button
+                      key={room.slug}
+                      type="button"
+                      onClick={() => {
+                        setRoomIndex(idx)
+                        setSplit(50)
+                        setViewedRooms((prev) => new Set(prev).add(idx))
+                        if (agentId) {
+                          reportProductAction(agentId, 'marketing_walkthrough_viewed', {
+                            trigger: 'manual',
+                            slide: idx,
+                          })
+                        }
+                      }}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                        idx === roomIndex
+                          ? 'bg-ink text-white'
+                          : 'bg-[#f5f5f7] text-[#52525b] hover:bg-[#e7e7ec]'
+                      }`}
+                    >
+                      {room.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div
+                  onPointerDown={(event) => {
+                    event.currentTarget.setPointerCapture(event.pointerId)
+                    updateSplitFromPointer(event.clientX, event.currentTarget.getBoundingClientRect())
+                  }}
+                  onPointerMove={(event) => {
+                    if (event.buttons > 0 || event.currentTarget.hasPointerCapture(event.pointerId)) {
+                      updateSplitFromPointer(event.clientX, event.currentTarget.getBoundingClientRect())
+                    }
+                  }}
+                  onPointerUp={(event) => {
+                    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                      event.currentTarget.releasePointerCapture(event.pointerId)
+                    }
+                  }}
+                  onPointerCancel={(event) => {
+                    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                      event.currentTarget.releasePointerCapture(event.pointerId)
+                    }
+                  }}
+                  className="relative aspect-[4/3] w-full touch-none cursor-ew-resize overflow-hidden rounded-2xl bg-[#f5f5f7] select-none"
+                >
+                  <img
+                    src={`/marketing-demo/${active.slug}-after.jpg`}
+                    alt={`${active.label} ${active.afterLabel}`}
+                    draggable={false}
+                    className="pointer-events-none h-full w-full object-cover"
+                  />
+                  <div
+                    className="pointer-events-none absolute inset-0 overflow-hidden"
+                    style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
+                  >
+                    <img
+                      src={`/marketing-demo/${active.slug}-before.jpg`}
+                      alt={`${active.label} ${active.beforeLabel}`}
+                      draggable={false}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div
+                    className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white shadow"
+                    style={{ left: `${split}%` }}
+                  />
+                  <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
+                    {active.beforeLabel}
+                  </span>
+                  <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
+                    {active.afterLabel}
+                  </span>
+                </div>
+
+                <input
+                  type="range"
+                  aria-label="Compare messy room and staged photo"
+                  min={5}
+                  max={95}
+                  value={split}
+                  onChange={(event) => setSplit(Number(event.target.value))}
+                  className="w-full accent-brand-600"
+                />
+
+                <p className="text-xs text-[#52525b]">
+                  <span className="font-semibold text-ink">{active.propertyType}:</span>{' '}
+                  {active.caption}
                 </p>
               </div>
 
-              <ol className="space-y-3 text-sm">
-                <li className="flex gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                    1
-                  </span>
-                  <div>
-                    <p className="font-semibold text-white">Stage & brighten in 10 seconds</p>
-                    <p className="text-xs text-gray-300">
-                      Free HDR lighting polish, 4 furnishing styles, plus Declutter and Blue sky &amp; twilight.
-                    </p>
-                  </div>
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                    2
-                  </span>
-                  <div>
-                    <p className="font-semibold text-white">Auto-write copy, MRT & 1 km schools</p>
-                    <p className="text-xs text-gray-300">
-                      Generate portal-ready headlines, highlights and nearby amenities in one click.
-                    </p>
-                  </div>
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                    3
-                  </span>
-                  <div>
-                    <p className="font-semibold text-white">Blast & prove every landlord lead</p>
-                    <p className="text-xs text-gray-300">
-                      Export CEA-marked photos and track views and enquiries by portal.
-                    </p>
-                  </div>
-                </li>
-              </ol>
+              <div className="space-y-4 rounded-2xl bg-[#f5f5f7] p-5 lg:col-span-5">
+                <ol className="space-y-3 text-sm">
+                  <li className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
+                      1
+                    </span>
+                    <div>
+                      <p className="font-semibold text-ink">Stage & brighten in 10 seconds</p>
+                      <p className="text-xs text-[#52525b]">
+                        Free HDR lighting polish, 4 furnishing styles, plus Declutter and Blue sky & twilight.
+                      </p>
+                    </div>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
+                      2
+                    </span>
+                    <div>
+                      <p className="font-semibold text-ink">Auto-write copy, MRT & 1 km schools</p>
+                      <p className="text-xs text-[#52525b]">
+                        Generate portal-ready headlines, highlights and nearby amenities in one tap.
+                      </p>
+                    </div>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
+                      3
+                    </span>
+                    <div>
+                      <p className="font-semibold text-ink">Blast & prove every landlord lead</p>
+                      <p className="text-xs text-[#52525b]">
+                        Export CEA-marked photos and track views and enquiries by portal.
+                      </p>
+                    </div>
+                  </li>
+                </ol>
 
-              {properties.length > 0 ? (
-                <div className="space-y-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setPickerOpen((v) => !v)}
-                    className="action-primary w-full"
+                {properties.length > 0 ? (
+                  <div className="space-y-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setPickerOpen((v) => !v)}
+                      className="action-primary w-full"
+                    >
+                      {ctaLabel}
+                    </button>
+                    {pickerOpen && (
+                      <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-3">
+                        <p className="text-xs font-semibold text-ink">
+                          Pick a property or add a new address:
+                        </p>
+                        <div className="max-h-44 space-y-1.5 overflow-y-auto">
+                          <Link
+                            href="/properties/new"
+                            onClick={() => closeModal('start_campaign')}
+                            className="block rounded-lg border border-brand-200 bg-[#fde8f1] px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100"
+                          >
+                            + Add new property
+                          </Link>
+                          {properties.map((p) => (
+                            <Link
+                              key={p.id}
+                              href={`/properties/${p.id}/marketing`}
+                              onClick={() => closeModal('start_campaign')}
+                              className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2 text-xs text-ink hover:bg-gray-50"
+                            >
+                              <span className="truncate font-medium">{p.address}</span>
+                              <span className="ml-2 shrink-0 text-[11px] text-[#52525b]">
+                                {p.totalPhotos > 0 ? `${p.totalPhotos} photos` : 'Start'}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    href="/properties/new"
+                    onClick={() => closeModal('start_campaign')}
+                    className="action-primary block w-full text-center"
                   >
                     {ctaLabel}
-                  </button>
-                  {pickerOpen && (
-                    <div className="rounded-xl bg-gray-800 p-3 space-y-2">
-                      <p className="text-xs font-semibold text-gray-300">
-                        Pick a property or add a new address:
-                      </p>
-                      <div className="max-h-48 space-y-1.5 overflow-y-auto">
-                        <Link
-                          href="/properties/new"
-                          className="block rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/15"
-                        >
-                          + Add new property
-                        </Link>
-                        {properties.map((p) => (
-                          <Link
-                            key={p.id}
-                            href={`/properties/${p.id}/marketing`}
-                            className="flex items-center justify-between rounded-lg bg-gray-900/70 px-3 py-2 text-xs text-white hover:bg-gray-900"
-                          >
-                            <span className="truncate font-medium">{p.address}</span>
-                            <span className="ml-2 shrink-0 text-[11px] text-gray-400">
-                              {p.totalPhotos > 0 ? `${p.totalPhotos} photos` : 'Start'}
-                            </span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <Link href="/properties/new" className="action-primary block w-full text-center">
-                  {ctaLabel}
-                </Link>
-              )}
+                  </Link>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => closeModal('dismiss')}
+                  className="w-full py-1.5 text-center text-xs font-medium text-[#52525b] hover:text-ink"
+                >
+                  Not now
+                </button>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
       )}
-    </div>
+    </>
   )
 }

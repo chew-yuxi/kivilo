@@ -88,6 +88,8 @@ model Stakeholder {
   marketingAssets  MarketingAsset[] @relation("MarketingAssetUploader")
   propertiesCreated Property[] @relation("PropertyCreator")
   listingsCreated PropertyListing[] @relation("ListingCreator")
+  supportCases     SupportCase[]
+  supportMessages  SupportMessage[] @relation("SupportMessageAuthor")
 
   @@index([name])
   @@index([teamId])
@@ -1092,6 +1094,8 @@ enum NotificationKind {
   CDD_REQUEST
   /// A prospect submitted an enquiry on a published property listing.
   LISTING_ENQUIRY
+  /// Support team replied to the stakeholder's support case.
+  SUPPORT_REPLY
 }
 
 /// Optional private tenancy paperwork, separate from the signed condition report.
@@ -2035,4 +2039,74 @@ model ListingEnquiry {
   listing PropertyListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([listingId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Support Chat & Frontier AI Product Insights
+// ---------------------------------------------------------------------------
+
+enum SupportCaseStatus {
+  OPEN
+  PENDING
+  RESOLVED
+  CLOSED
+}
+
+enum SupportMessageAuthor {
+  CUSTOMER
+  ASSISTANT
+  STAFF
+  INTERNAL_NOTE
+}
+
+model SupportCase {
+  id                  String            @id @default(cuid())
+  stakeholderId       String
+  subject             String
+  status              SupportCaseStatus @default(OPEN)
+  assistantHandedOffAt DateTime?
+  handoffReason       String?
+  urgent              Boolean           @default(false)
+  source              String            @default("mobile")
+  locale              String?
+  lastCustomerAt      DateTime          @default(now())
+  lastReplyAt         DateTime?
+  resolvedAt          DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  stakeholder Stakeholder      @relation(fields: [stakeholderId], references: [id], onDelete: Cascade)
+  messages    SupportMessage[]
+
+  @@index([stakeholderId, updatedAt])
+  @@index([status, updatedAt])
+}
+
+model SupportMessage {
+  id        String               @id @default(cuid())
+  caseId    String
+  author    SupportMessageAuthor
+  authorId  String?
+  body      String
+  model     String?
+  clientId  String?              @unique
+  createdAt DateTime             @default(now())
+
+  supportCase SupportCase  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  authorUser  Stakeholder? @relation("SupportMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([caseId, createdAt])
+}
+
+model AdminAiDigest {
+  id          String   @id @default(cuid())
+  periodDays  Int      @default(7)
+  model       String
+  summary     String
+  highlights  Json
+  metrics     Json
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
 }

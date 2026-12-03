@@ -23,7 +23,16 @@ enum ProductScreenName {
   account('account'),
   renewal('renewal'),
   report('report'),
-  addenda('addenda');
+  addenda('addenda'),
+  home('home'),
+  properties('properties'),
+  studio('studio'),
+  marketingPhotos('marketing_photos'),
+  guides('guides'),
+  support('support'),
+  billing('billing'),
+  team('team'),
+  cdd('cdd');
 
   const ProductScreenName(this.value);
   final String value;
@@ -139,13 +148,19 @@ class ProductEvents {
 
   bool _isOwner(String owner) => _snapshot()?.ownerId == owner;
 
-  Future<void> record(ProductScreenName screen) async {
+  Future<void> record(ProductScreenName screen) =>
+      _recordRaw('screen_viewed', {'screen': screen.value});
+
+  Future<void> recordAction(String name, Map<String, Object?> properties) =>
+      _recordRaw(name, properties);
+
+  Future<void> _recordRaw(String name, Map<String, Object?> properties) async {
     final session = _snapshot();
     if (session == null) return;
     final event = <String, Object?>{
       'id': newCaptureId(),
-      'name': 'screen_viewed',
-      'properties': {'screen': screen.value},
+      'name': name,
+      'properties': properties,
       'release': _release,
       'occurredAt': DateTime.now().toUtc().toIso8601String(),
     };

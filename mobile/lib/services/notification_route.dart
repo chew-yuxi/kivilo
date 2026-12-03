@@ -8,6 +8,7 @@ import '../screens/inspection_screen.dart';
 import '../screens/marketing_photos_screen.dart';
 import '../screens/renewal_screen.dart';
 import '../screens/team_screen.dart';
+import '../screens/support_chat_screen.dart';
 import '../screens/tenancy_screen.dart';
 import '../screens/supporting_documents_screen.dart';
 import 'api.dart';
@@ -19,6 +20,9 @@ import 'api.dart';
 /// everything else. Each screen authorizes its own read, so an href never grants access.
 Future<Widget?> notificationScreen(String? href, Api api) async {
   final path = href ?? '';
+  if (path == '/support') {
+    return SupportChatScreen(api: api, source: 'notification');
+  }
   if (path == '/team') return TeamScreen(api: api);
   // Older notifications link to /inspections; the Properties tab replaced that list.
   if (path == '/inspections') return PropertiesScreen(api: api);

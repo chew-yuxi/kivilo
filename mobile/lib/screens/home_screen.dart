@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,7 +14,9 @@ import '../services/api.dart';
 import '../services/apple_billing.dart';
 import '../services/play_billing.dart';
 import '../services/product_events.dart';
+import '../services/walkthrough_prefs.dart';
 import '../services/workspace.dart';
+import '../ui/app_welcome_drawer.dart';
 import '../ui/handover_guide.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_drawer.dart';
@@ -24,7 +28,11 @@ import '../ui/marketing_icon.dart';
 import '../ui/search_icon.dart';
 import 'cdd_screen.dart';
 import 'country_screen.dart';
+import 'guides_screen.dart';
 import 'home_tasks.dart';
+import 'studio_screen.dart';
+import 'support_chat_screen.dart';
+import 'team_screen.dart';
 import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
 import 'move_out_screen.dart';
@@ -37,8 +45,6 @@ import 'property_card.dart';
 import 'property_screen.dart';
 import 'service_directory_screen.dart';
 import 'settings_screen.dart';
-import 'studio_screen.dart';
-import 'team_screen.dart';
 
 class _HomeSnapshot {
   const _HomeSnapshot({
@@ -57,8 +63,15 @@ class _HomeSnapshot {
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.api});
+  const HomeScreen({
+    super.key,
+    this.api,
+    this.autoShowWelcome,
+    this.demoImageProviderBuilder,
+  });
   final Api? api;
+  final bool? autoShowWelcome;
+  final ImageProvider Function(String url)? demoImageProviderBuilder;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -78,6 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _searchOpen = false;
   bool _dialOpen = false;
   bool _hasActiveWork = false;
+  bool _welcomeShown = false;
   List<PropertyWorkItem> _latestProperties = const [];
   late final _reminderOwner = _api.currentOwnerId;
   late final _remindersReady = _api
@@ -318,15 +332,40 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openHelp() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(t.howAHandoverWorks)),
-          body: const SingleChildScrollView(
-            padding: kiviloScreenPadding,
-            child: HandoverGuide(),
-          ),
+        builder: (_) => GuidesScreen(
+          api: _api,
+          source: 'home',
+          demoImageBuilder: widget.demoImageProviderBuilder,
         ),
       ),
     );
+  }
+
+  void _openSupportChat() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SupportChatScreen(api: _api, source: 'home_footer'),
+      ),
+    );
+  }
+
+  void _maybeShowWelcome() {
+    if (_welcomeShown || _askCountry || _tab != 0) return;
+    final shouldShow = widget.autoShowWelcome ?? AppWalkthrough.needsAppWelcome;
+    if (!shouldShow) return;
+    _welcomeShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      unawaited(AppWalkthrough.markAppWelcomeSeen());
+      final base = Config.apiBase.trim().isEmpty
+          ? 'https://my.kivilo.app'
+          : Config.apiBase;
+      await showAppWelcomeDrawer(
+        context: context,
+        origin: base,
+        imageBuilder: widget.demoImageProviderBuilder,
+      );
+    });
   }
 
   Future<void> _openSupportPath(String path) async {
@@ -737,6 +776,9 @@ class _HomeScreenState extends State<HomeScreen> {
       _tab = clamped;
       _visitedTabs.add(_tabs[clamped]);
     });
+    if (_tabs[clamped] == 'studio') {
+      ProductEvents.current?.record(ProductScreenName.studio);
+    }
     if (_pageController.hasClients) {
       if (MediaQuery.disableAnimationsOf(context)) {
         _pageController.jumpToPage(clamped);
@@ -895,6 +937,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                         _tab = index;
                                         _visitedTabs.add(_tabs[index]);
                                       });
+                                      if (_tabs[index] == 'studio') {
+                                        ProductEvents.current?.record(
+                                          ProductScreenName.studio,
+                                        );
+                                      }
                                     },
                                     children: [
                                       for (final tab in _tabs)
@@ -1034,6 +1081,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (!snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
                   }
+                  _maybeShowWelcome();
                   final home = snapshot.data!;
                   final data = home.tasks;
                   final properties = home.properties;
@@ -1144,16 +1192,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                   t.offlineShowingTasksAsTheyWereLast,
                                 ),
                               ),
-                            ] else if (snapshot.connectionState !=
-                                ConnectionState.done) ...[
-                              const SizedBox(height: 8),
-                              Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  t.refreshingTasks,
-                                  style: text.bodySmall,
-                                ),
-                              ),
                             ],
                             if (work && firstUse) ...[
                               const SizedBox(height: 6),
@@ -1183,7 +1221,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               const SizedBox(height: 28),
                               _SupportFooter(
                                 onGuides: _openHelp,
-                                onChat: () => _openSupportPath('/support'),
+                                onChat: _openSupportChat,
                                 onLegal: () => _openSupportPath('/privacy'),
                               ),
                             ],

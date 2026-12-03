@@ -1,22 +1,91 @@
+import Link from 'next/link'
 import { adminUsage } from '@/lib/admin-usage'
 import { adminAcquisition } from '@/lib/admin-acquisition'
 import { adminBillingIncidents } from '@/lib/admin'
+import { adminExpandedAnalytics } from '@/lib/admin-analytics'
+import { listAdminAiDigests } from '@/lib/admin-ai-review'
+import { isSupportAiConfigured } from '@/lib/ai-provider'
+import { AdminAiReviewPanel } from '@/components/admin-ai-review-panel'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Usage and errors', robots: { index: false, follow: false } }
 
 export default async function AdminPage() {
-  const [data, acquisition, billing] = await Promise.all([adminUsage(), adminAcquisition(), adminBillingIncidents()])
+  const [data, acquisition, billing, expanded, digests] = await Promise.all([
+    adminUsage(),
+    adminAcquisition(),
+    adminBillingIncidents(),
+    adminExpandedAnalytics(),
+    listAdminAiDigests(),
+  ])
   const stages = [
     ['Created', data.created], ['Has captures', data.captured], ['Room reviewed', data.reviewed],
     ['Sent for signature', data.sent], ['Countersigned', data.completed],
   ] as const
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Usage and errors</h1>
-        <p className="mt-1 text-sm text-gray-500">Last 30 days · {data.active} accounts with recorded screen views</p>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Usage and errors</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Last 30 days · {data.active} accounts active ({expanded.usage.activeUsers7d} in last 7 days)
+          </p>
+        </div>
+        <nav className="flex gap-2 text-xs font-semibold">
+          <Link href="/admin" className="rounded-full bg-ink px-3.5 py-1.5 text-white">
+            Overview &amp; AI Review
+          </Link>
+          <Link href="/admin/support" className="rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-gray-700 hover:bg-gray-200">
+            Support Inbox ({expanded.support.needsStaffReply})
+          </Link>
+        </nav>
       </div>
+
+      <AdminAiReviewPanel initialDigests={digests} aiConfigured={isSupportAiConfigured()} />
+
+      <section className="grid gap-6 md:grid-cols-2">
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3">
+          <h2 className="text-base font-semibold text-gray-900">Marketing &amp; Staging Funnel</h2>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl bg-[#f5f5f7] p-3">
+              <p className="text-xl font-semibold">{expanded.marketing.propertiesWithPhotos}</p>
+              <p className="text-[11px] text-gray-500">Properties</p>
+            </div>
+            <div className="rounded-xl bg-[#f5f5f7] p-3">
+              <p className="text-xl font-semibold">{expanded.marketing.stagedTotal}</p>
+              <p className="text-[11px] text-gray-500">AI staged</p>
+            </div>
+            <div className="rounded-xl bg-[#f5f5f7] p-3">
+              <p className="text-xl font-semibold">{expanded.marketing.publishedListings}</p>
+              <p className="text-[11px] text-gray-500">Live listings</p>
+            </div>
+          </div>
+          <p className="text-xs text-gray-500">
+            30d listing views: {expanded.marketing.listingViews30d} · 30d enquiries: {expanded.marketing.listingEnquiries30d} · Free HDR: {expanded.marketing.enhancedTotal}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3">
+          <h2 className="text-base font-semibold text-gray-900">Support Health</h2>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl bg-[#f5f5f7] p-3">
+              <p className="text-xl font-semibold">{expanded.support.needsStaffReply}</p>
+              <p className="text-[11px] text-gray-500">Needs staff</p>
+            </div>
+            <div className="rounded-xl bg-[#f5f5f7] p-3">
+              <p className="text-xl font-semibold">{expanded.support.aiSelfServeRatePct}%</p>
+              <p className="text-[11px] text-gray-500">AI resolved</p>
+            </div>
+            <div className="rounded-xl bg-[#f5f5f7] p-3">
+              <p className="text-xl font-semibold">{expanded.support.resolved30d}</p>
+              <p className="text-[11px] text-gray-500">Resolved 30d</p>
+            </div>
+          </div>
+          <p className="text-xs text-gray-500">
+            Open: {expanded.support.openCases} · Pending: {expanded.support.pendingCases} · Walkthroughs/Guides 7d: {expanded.usage.actionEvents7d.marketing_walkthrough_viewed ?? 0} / {expanded.usage.actionEvents7d.guide_viewed ?? 0}
+          </p>
+        </div>
+      </section>
       <section>
         <h2 className="mb-3 text-lg font-semibold">Acquisition and conversion</h2>
         <p className="mb-4 text-sm text-gray-500">

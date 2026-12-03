@@ -17,7 +17,6 @@ import '../services/apple_billing.dart';
 import '../services/store_billing.dart';
 import '../services/push_notifications.dart';
 import '../services/saved_signature.dart';
-import '../ui/handover_guide.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_icons.dart';
@@ -25,6 +24,8 @@ import '../ui/kivilo_theme.dart';
 import 'branding_drawer.dart';
 import 'country_screen.dart';
 import 'billing_screen.dart';
+import 'guides_screen.dart';
+import 'support_chat_screen.dart';
 import 'team_screen.dart';
 import '../ui/kivilo_layout.dart';
 
@@ -738,16 +739,13 @@ class _SettingsScreenState extends State<SettingsScreen>
                         const SizedBox(height: kiviloHeadingGap),
                         _linkCard(
                           icon: Icons.info_outline,
-                          title: t.howAHandoverWorks,
-                          subtitle: t.captureWriteTheInventoryThenSign,
+                          title: 'Kivilo feature guides',
+                          subtitle: 'All 10 step-by-step guides & walkthroughs',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => Scaffold(
-                                appBar: AppBar(title: Text(t.howAHandoverWorks)),
-                                body: const SingleChildScrollView(
-                                  padding: kiviloScreenPadding,
-                                  child: HandoverGuide(),
-                                ),
+                              builder: (_) => GuidesScreen(
+                                api: widget.api,
+                                source: 'settings',
                               ),
                             ),
                           ),
@@ -771,7 +769,14 @@ class _SettingsScreenState extends State<SettingsScreen>
                           icon: Icons.help_outline,
                           title: t.settingsHelp,
                           subtitle: t.settingsHelpDetail,
-                          onTap: () => _openPage('/support'),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => SupportChatScreen(
+                                api: widget.api,
+                                source: 'settings',
+                              ),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: kiviloSectionGap),
                         KiviloSectionHeading(

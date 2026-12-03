@@ -845,6 +845,7 @@ void main() {
           theme: buildKiviloTheme(),
           home: StudioScreen(
             api: api,
+            autoShowWalkthrough: false,
             demoImageProviderBuilder: (_) => MemoryImage(demoBytes),
           ),
         ),
@@ -854,20 +855,16 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      // Credit badge + interactive demo + 3-step ROI walkthrough are shown
+      // Credit badge + Campaign Hub shown without walkthrough overlay or bare units.
       expect(find.text('1 free staging credit left · HDR free'), findsOneWidget);
-      expect(find.byType(BeforeAfterComparisonViewer), findsOneWidget);
-      expect(find.text('Try on your own photo (1 free)'), findsOneWidget);
-      expect(find.text('Stage & brighten in 10 seconds'), findsOneWidget);
-
-      // Bare property is NOT dumped into the Marketing feed
-      expect(find.text('99 Bare Unit #02-01'), findsNothing);
-
-      // Active campaign & performance strip ARE visible
+      expect(find.text('See demo'), findsNothing);
+      expect(find.text('Preview 4-room walkthrough'), findsNothing);
+      expect(find.text('12 Marina Way #18-04'), findsOneWidget);
       expect(find.text('42'), findsOneWidget);
       expect(find.text('5'), findsOneWidget);
+      expect(find.text('99 Bare Unit #02-01'), findsNothing);
 
-      // Tapping New campaign opens the property picker showing bare properties + Add new property
+      // Open New campaign picker from the sticky bottom CTA.
       await tester.tap(find.text('New campaign'));
       await tester.pumpAndSettle();
       expect(find.text('Start a marketing campaign'), findsOneWidget);
@@ -1771,7 +1768,7 @@ void main() {
   );
 
   testWidgets(
-    'StudioScreen hides duplicate CTA, toggles Hide demo without crash, and shows billing guidance',
+    'StudioScreen uses unified empty card, opens 4-room walkthrough drawer, and shows billing guidance',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -1800,6 +1797,7 @@ void main() {
           theme: buildKiviloTheme(),
           home: StudioScreen(
             api: emptyApi,
+            autoShowWalkthrough: false,
             demoImageProviderBuilder: (_) => MemoryImage(demoBytes),
           ),
         ),
@@ -1809,12 +1807,15 @@ void main() {
       });
       await tester.pumpAndSettle();
 
+      // No awkward top-right toggle button and no fixed bottom New campaign bar on empty screen.
+      expect(find.text('See demo'), findsNothing);
+      expect(find.text('Hide demo'), findsNothing);
       expect(find.text('New campaign'), findsNothing);
-      expect(find.text('HD staged'), findsOneWidget);
       expect(
-        find.textContaining('4 furnishing styles, plus Declutter and Blue sky & twilight'),
+        find.text('Turn empty or cluttered rooms into leased listings'),
         findsOneWidget,
       );
+
       // Tapping trial-used banner without StoreBilling shows Account tab guidance.
       await tester.tap(
         find.text('Free staging trial used · Upgrade to Pro (60/mo)'),
@@ -1825,12 +1826,25 @@ void main() {
         findsOneWidget,
       );
 
-      // Hide demo reveals non-scrollable empty state without throwing unbounded viewport error, and shows bottom New campaign.
-      await tester.tap(find.text('Hide demo'));
+      // Opening the walkthrough pop-up drawer displays all 4 original SG room chips.
+      final previewFinder = find.text('Preview 4-room walkthrough');
+      await tester.ensureVisible(previewFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(previewFinder);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('No active marketing campaigns'), findsOneWidget);
-      expect(find.text('New campaign'), findsOneWidget);
+      expect(find.byType(BeforeAfterComparisonViewer), findsOneWidget);
+      expect(find.text('Stage & brighten in 10 seconds'), findsOneWidget);
+      expect(find.text('Master bedroom'), findsOneWidget);
+      expect(find.text('Living room'), findsOneWidget);
+      expect(find.text('Kitchen'), findsOneWidget);
+      expect(find.text('Service yard'), findsOneWidget);
+      expect(find.text('Japandi staged'), findsOneWidget);
+      await tester.ensureVisible(find.text('Kitchen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kitchen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Decluttered'), findsOneWidget);
     },
   );
 

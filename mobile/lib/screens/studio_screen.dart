@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
@@ -6,12 +8,15 @@ import '../services/api.dart';
 import '../services/apple_billing.dart';
 import '../services/photo_cache.dart';
 import '../services/play_billing.dart';
+import '../services/product_events.dart';
 import '../services/store_billing.dart';
+import '../services/walkthrough_prefs.dart';
 import '../services/workspace.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marketing_icon.dart';
+import '../ui/marketing_walkthrough_drawer.dart';
 import '../ui/workspace_picker.dart';
 import 'billing_screen.dart';
 import 'inspection_screen.dart';
@@ -22,8 +27,8 @@ import 'new_property_screen.dart';
 import 'property_screen.dart';
 import 'team_screen.dart';
 
-/// Top-level Marketing Campaign Hub: interactive Before/After showcase,
-/// 3-step ROI walkthrough, active campaign performance, and quick campaign launcher.
+/// Top-level Marketing Campaign Hub: unified theme cards, pop-up 4-room
+/// walkthrough drawer for first-time visitors, performance strip, and campaigns.
 class StudioScreen extends StatefulWidget {
   const StudioScreen({
     super.key,
@@ -31,12 +36,14 @@ class StudioScreen extends StatefulWidget {
     this.workspace,
     this.billing,
     this.demoImageProviderBuilder,
+    this.autoShowWalkthrough,
   });
 
   final Api? api;
   final Workspace? workspace;
   final StoreBilling? billing;
   final ImageProvider Function(String url)? demoImageProviderBuilder;
+  final bool? autoShowWalkthrough;
 
   @override
   State<StudioScreen> createState() => _StudioScreenState();
@@ -47,11 +54,7 @@ class _StudioScreenState extends State<StudioScreen> {
   late final _workspace = widget.workspace ?? Workspace(_api);
   late Loading<StudioOverview> _loading;
   int _scope = 0;
-
-  // Interactive showcase state
-  bool? _showDemoOverride;
-  int _demoRoomIndex = 0; // 0 = Master bedroom, 1 = Living room
-  double _demoSplit = 0.5;
+  bool _walkthroughOpenedThisSession = false;
 
   String get _retainKey => 'studio:${_workspace.value}';
 
@@ -61,6 +64,7 @@ class _StudioScreenState extends State<StudioScreen> {
   @override
   void initState() {
     super.initState();
+    ProductEvents.current?.record(ProductScreenName.studio);
     _workspace.addListener(_workspaceChanged);
     _loading = _api.load(_load, retainKey: _retainKey);
   }
@@ -309,8 +313,19 @@ class _StudioScreenState extends State<StudioScreen> {
           0,
           (sum, item) => sum + (item.listing?.enquiries ?? 0),
         );
-        final showDemo =
-            _showDemoOverride ?? (campaigns.isEmpty || totalStaged == 0);
+        final shouldAutoWalkthrough =
+            data != null &&
+            !snapshot.hasError &&
+            campaigns.isEmpty &&
+            totalStaged == 0 &&
+            !_walkthroughOpenedThisSession &&
+            (widget.autoShowWalkthrough ?? AppWalkthrough.needsMarketingTour);
+        if (shouldAutoWalkthrough) {
+          _walkthroughOpenedThisSession = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _openWalkthrough(data, trigger: 'first_visit');
+          });
+        }
         final canUpgradeBanner =
             data != null &&
             data.stagingUsage.isTrial &&
@@ -319,9 +334,7 @@ class _StudioScreenState extends State<StudioScreen> {
         return Scaffold(
           backgroundColor: kivilo.canvas,
           bottomNavigationBar:
-              (data == null ||
-                  snapshot.hasError ||
-                  (showDemo && campaigns.isEmpty))
+              (data == null || snapshot.hasError || campaigns.isEmpty)
               ? null
               : Material(
                   color: BottomNavigationBarTheme.of(context).backgroundColor,
@@ -378,19 +391,6 @@ class _StudioScreenState extends State<StudioScreen> {
                                   'Marketing',
                                   style: text.headlineMedium,
                                 ),
-                              ),
-                              OutlinedButton(
-                                onPressed: () => setState(
-                                  () => _showDemoOverride = !showDemo,
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                ),
-                                child: Text(showDemo ? 'Hide demo' : 'See demo'),
                               ),
                             ],
                           ),
@@ -461,23 +461,6 @@ class _StudioScreenState extends State<StudioScreen> {
                               leads: totalLeads,
                             ),
                           ],
-                          if (showDemo) ...[
-                            const SizedBox(height: 16),
-                            _MarketingShowcaseCard(
-                              origin: data.origin,
-                              usage: data.stagingUsage,
-                              roomIndex: _demoRoomIndex,
-                              split: _demoSplit,
-                              imageFor: _imageFor,
-                              onRoomChanged: (next) => setState(() {
-                                _demoRoomIndex = next;
-                                _demoSplit = 0.5;
-                              }),
-                              onSplitChanged: (next) =>
-                                  setState(() => _demoSplit = next),
-                              onTryNow: () => _startCampaign(data),
-                            ),
-                          ],
                           const SizedBox(height: kiviloSectionGap),
                           if (campaigns.isNotEmpty) ...[
                             KiviloEyebrow(
@@ -497,40 +480,13 @@ class _StudioScreenState extends State<StudioScreen> {
                               ),
                               const SizedBox(height: 12),
                             ],
-                          ] else if (!showDemo) ...[
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 32,
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Icon(
-                                    Icons.photo_camera_outlined,
-                                    size: 36,
-                                    color: kivilo.inkSubtle,
-                                  ),
-                                  const SizedBox(height: 14),
-                                  Text(
-                                    'No active marketing campaigns',
-                                    textAlign: TextAlign.center,
-                                    style: text.titleMedium,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'Tap New campaign below to stage photos, auto-write listing copy with MRT and schools, and publish a tracked link.',
-                                    textAlign: TextAlign.center,
-                                    style: text.bodyMedium,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  OutlinedButton(
-                                    onPressed: () =>
-                                        setState(() => _showDemoOverride = true),
-                                    child: const Text('See live demo'),
-                                  ),
-                                ],
+                          ] else ...[
+                            _MarketingEmptyCard(
+                              usage: data.stagingUsage,
+                              onStart: () => _startCampaign(data),
+                              onPreview: () => _openWalkthrough(
+                                data,
+                                trigger: 'empty_state',
                               ),
                             ),
                           ],
@@ -542,6 +498,24 @@ class _StudioScreenState extends State<StudioScreen> {
         );
       },
     );
+  }
+
+  Future<void> _openWalkthrough(
+    StudioOverview data, {
+    required String trigger,
+  }) async {
+    unawaited(AppWalkthrough.markMarketingTourSeen());
+    if (!mounted) return;
+    final start = await showMarketingWalkthroughDrawer(
+      context: context,
+      origin: data.origin,
+      usage: data.stagingUsage,
+      imageBuilder: widget.demoImageProviderBuilder,
+      trigger: trigger,
+    );
+    if (start && mounted) {
+      await _startCampaign(data);
+    }
   }
 }
 
@@ -589,257 +563,75 @@ class _PerformanceStrip extends StatelessWidget {
   }
 }
 
-class _MarketingShowcaseCard extends StatelessWidget {
-  const _MarketingShowcaseCard({
-    required this.origin,
+class _MarketingEmptyCard extends StatelessWidget {
+  const _MarketingEmptyCard({
     required this.usage,
-    required this.roomIndex,
-    required this.split,
-    required this.imageFor,
-    required this.onRoomChanged,
-    required this.onSplitChanged,
-    required this.onTryNow,
+    required this.onStart,
+    required this.onPreview,
   });
 
-  final String origin;
   final StagingUsage usage;
-  final int roomIndex;
-  final double split;
-  final ImageProvider Function(String url) imageFor;
-  final ValueChanged<int> onRoomChanged;
-  final ValueChanged<double> onSplitChanged;
-  final VoidCallback onTryNow;
+  final VoidCallback onStart;
+  final VoidCallback onPreview;
 
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
-    final base = origin.endsWith('/')
-        ? origin.substring(0, origin.length - 1)
-        : origin;
-    final slug = roomIndex == 0 ? 'bedroom' : 'living';
-    final beforeUrl = '$base/marketing-demo/$slug-before.jpg';
-    final afterUrl = '$base/marketing-demo/$slug-after.jpg';
-
     final ctaLabel = usage.unlimited
         ? 'Start a marketing campaign'
         : usage.isTrial && usage.remaining > 0
         ? 'Try on your own photo (1 free)'
         : 'Start a marketing campaign';
-
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF111827),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    return Card(
+      color: kivilo.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: kivilo.ctaBg,
-                  borderRadius: BorderRadius.circular(99),
+                  color: kivilo.roseBlush,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  'LIVE DEMO',
-                  style: TextStyle(
-                    color: kivilo.ctaFg,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                  ),
+                child: Icon(
+                  Icons.photo_camera_outlined,
+                  size: 22,
+                  color: kivilo.accent,
                 ),
               ),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  'Drag slider to compare real staging',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          BeforeAfterComparisonViewer(
-            beforeImage: imageFor(beforeUrl),
-            afterImage: imageFor(afterUrl),
-            beforeLabel: 'Empty unit',
-            afterLabel: 'HD staged',
-            split: split,
-            onSplitChanged: onSplitChanged,
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _DemoRoomChip(
-                label: 'Master bedroom',
-                selected: roomIndex == 0,
-                onTap: () => onRoomChanged(0),
-              ),
-              _DemoRoomChip(
-                label: 'Living room',
-                selected: roomIndex == 1,
-                onTap: () => onRoomChanged(1),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Turn empty rooms into listings that lease faster',
-            style: text.titleMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
             ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Walls, windows and room dimensions stay locked. Built for Singapore condos, HDB and landed homes.',
-            style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.35),
-          ),
-          const SizedBox(height: 14),
-          const _WalkthroughStep(
-            number: '1',
-            title: 'Stage & brighten in 10 seconds',
-            body:
-                'Free HDR lighting polish, 4 furnishing styles, plus Declutter and Blue sky & twilight.',
-          ),
-          const SizedBox(height: 10),
-          const _WalkthroughStep(
-            number: '2',
-            title: 'Auto-write copy, MRT & 1 km schools',
-            body:
-                'Generate portal-ready headlines, highlights and nearby amenities in one tap.',
-          ),
-          const SizedBox(height: 10),
-          const _WalkthroughStep(
-            number: '3',
-            title: 'Blast & prove every landlord lead',
-            body:
-                'Export CEA-marked photos and track views and enquiries by portal.',
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: onTryNow,
-            child: Text(ctaLabel),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DemoRoomChip extends StatelessWidget {
-  const _DemoRoomChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-        child: Center(
-          widthFactor: 1,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: selected ? Colors.white : const Color(0xFF1F2937),
-              borderRadius: BorderRadius.circular(99),
+            const SizedBox(height: 14),
+            Text(
+              'Turn empty or cluttered rooms into leased listings',
+              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: selected ? KiviloColors.ink : Colors.white70,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+            const SizedBox(height: 6),
+            Text(
+              'Stage rooms to true Singapore proportions in 10 seconds with walls locked, auto-write MRT and 1 km school copy, and publish a tracked landlord link.',
+              style: text.bodyMedium?.copyWith(
+                color: kivilo.inkSecondary,
+                height: 1.4,
               ),
             ),
-          ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: onStart,
+              child: Text(ctaLabel),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: onPreview,
+              child: const Text('Preview 4-room walkthrough'),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _WalkthroughStep extends StatelessWidget {
-  const _WalkthroughStep({
-    required this.number,
-    required this.title,
-    required this.body,
-  });
-
-  final String number;
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 22,
-          height: 22,
-          decoration: BoxDecoration(
-            color: kivilo.ctaBg,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Text(
-              number,
-              style: TextStyle(
-                color: kivilo.ctaFg,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                body,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                  height: 1.3,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

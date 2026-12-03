@@ -107,7 +107,9 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
       )}
 
       <MarketingDemoShowcase
-        defaultOpen={campaigns.length === 0 || totalStaged === 0}
+        agentId={agent.id}
+        autoOpen={campaigns.length === 0 && totalStaged === 0}
+        showEmptyTrigger={campaigns.length === 0}
         ctaLabel={ctaLabel}
         properties={studio.properties.map((p) => ({
           id: p.id,
