@@ -247,6 +247,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               builder: (_) => NewInspectionScreen(
                 api: _api,
                 initialProperty: result.toStartableProperty(),
+                initialBedrooms: result.bedrooms,
+                initialBathrooms: result.bathrooms,
                 initialAgency: agency,
                 country: result.country,
               ),
@@ -274,6 +276,9 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 agency: selectedAgency,
                 country: result.country,
                 initialAddress: result.address,
+                propertyId: result.id,
+                postalCode: result.postalCode,
+                propertyType: result.propertyType,
               ),
             ),
           );

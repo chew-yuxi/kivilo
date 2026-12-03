@@ -21,14 +21,21 @@ class NewPropertyResult {
     required this.propertyType,
     required this.country,
     required this.goal,
+    this.postalCode,
+    this.bedrooms,
+    this.bathrooms,
     this.agencyId,
     this.agencyName,
   });
 
   final String propertyId;
+  String get id => propertyId;
   final String address;
   final String propertyType;
   final String country;
+  final String? postalCode;
+  final int? bedrooms;
+  final int? bathrooms;
   final String? agencyId;
   final String? agencyName;
   final NewPropertyGoal goal;
@@ -70,7 +77,10 @@ class NewPropertyScreen extends StatefulWidget {
 class _NewPropertyScreenState extends State<NewPropertyScreen> {
   late final _api = widget.api ?? Api();
   final _formKey = GlobalKey<FormState>();
-  _PropertyStep _step = _PropertyStep.team;
+  List<_PropertyStep> get _steps => widget.agencies.isEmpty
+      ? const [_PropertyStep.address, _PropertyStep.details, _PropertyStep.goal]
+      : _PropertyStep.values;
+  late _PropertyStep _step = _steps.first;
   final _search = TextEditingController();
   final _line1 = TextEditingController();
   final _unit = TextEditingController();
@@ -79,7 +89,9 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   final _bathrooms = TextEditingController();
   final _areaSqft = TextEditingController();
 
-  late String? _agencyId = widget.initialAgency?.id;
+  late String? _agencyId = widget.agencies.isEmpty
+      ? null
+      : widget.initialAgency?.id;
   late NewPropertyGoal _goal = widget.initialGoal;
   String _propertyType = 'PRIVATE_NON_LANDED';
   String? _detectedHint;
@@ -183,6 +195,9 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
           address: result['address'] as String? ?? line1,
           propertyType: _propertyType,
           country: widget.country,
+          postalCode: postal.isEmpty ? null : postal,
+          bedrooms: int.tryParse(_bedrooms.text.trim()),
+          bathrooms: int.tryParse(_bathrooms.text.trim()),
           agencyId: _agencyId,
           agencyName: selectedAgency?.name,
           goal: _goal,
@@ -208,16 +223,16 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     if (_step == _PropertyStep.goal) {
       _submit();
     } else {
-      _moveTo(_PropertyStep.values[_step.index + 1]);
+      _moveTo(_steps[_steps.indexOf(_step) + 1]);
     }
   }
 
   void _back() {
     if (_saving) return;
-    if (_step == _PropertyStep.team) {
+    if (_step == _steps.first) {
       Navigator.of(context).maybePop();
     } else {
-      _moveTo(_PropertyStep.values[_step.index - 1]);
+      _moveTo(_steps[_steps.indexOf(_step) - 1]);
     }
   }
 
@@ -259,9 +274,9 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       ('COMMERCIAL', 'Commercial'),
     ];
     return PopScope<NewPropertyResult>(
-      canPop: _step == _PropertyStep.team && !_saving,
+      canPop: _step == _steps.first && !_saving,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_saving && _step != _PropertyStep.team) _back();
+        if (!didPop && !_saving && _step != _steps.first) _back();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -297,7 +312,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
               padding: kiviloScreenPadding,
               children: [
                 Text(
-                  'Step ${_step.index + 1} of ${_PropertyStep.values.length}',
+                  'Step ${_steps.indexOf(_step) + 1} of ${_steps.length}',
                   style: text.bodySmall,
                 ),
                 const SizedBox(height: 8),
@@ -458,35 +473,77 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                   const SizedBox(height: 16),
                   Text('Unit details (optional)', style: text.titleSmall),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _bedrooms,
-                          validator: (v) => _optionalNumber(v, 0, 20),
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Beds'),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final textScale =
+                          MediaQuery.textScalerOf(context).scale(14) / 14;
+                      final beds = TextFormField(
+                        controller: _bedrooms,
+                        validator: (v) => _optionalNumber(v, 0, 20),
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Beds',
+                          errorMaxLines: 3,
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _bathrooms,
-                          validator: (v) => _optionalNumber(v, 0, 20),
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Baths'),
+                      );
+                      final baths = TextFormField(
+                        controller: _bathrooms,
+                        validator: (v) => _optionalNumber(v, 0, 20),
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Baths',
+                          errorMaxLines: 3,
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _areaSqft,
-                          validator: (v) => _optionalNumber(v, 100, 100000),
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Sqft'),
+                      );
+                      final sqft = TextFormField(
+                        controller: _areaSqft,
+                        validator: (v) => _optionalNumber(v, 100, 100000),
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Sqft',
+                          errorMaxLines: 3,
                         ),
-                      ),
-                    ],
+                      );
+                      if (textScale >= 1.6 || constraints.maxWidth < 260) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            beds,
+                            const SizedBox(height: 12),
+                            baths,
+                            const SizedBox(height: 12),
+                            sqft,
+                          ],
+                        );
+                      }
+                      if (constraints.maxWidth < 330 || textScale >= 1.35) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: beds),
+                                const SizedBox(width: 10),
+                                Expanded(child: baths),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            sqft,
+                          ],
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: beds),
+                          const SizedBox(width: 10),
+                          Expanded(child: baths),
+                          const SizedBox(width: 10),
+                          Expanded(child: sqft),
+                        ],
+                      );
+                    },
                   ),
                 ],
                 if (_step == _PropertyStep.goal) ...[
@@ -529,7 +586,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                   _GoalCard(
                     icon: Icons.apartment_rounded,
                     title: 'Property record only',
-                    subtitle: 'Save the address and decide what to do next',
+                    subtitle: 'Save the address and decide what to do next.',
                     selected: _goal == NewPropertyGoal.propertyOnly,
                     onTap: _saving
                         ? null

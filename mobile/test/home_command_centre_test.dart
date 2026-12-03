@@ -504,7 +504,7 @@ void main() {
     );
     final api = _HomeApi(byContext: {'work': many});
     await _pump(tester, api);
-    expect(find.text('Waiting on others · 5'), findsOneWidget);
+    expect(find.text('Waiting on others · 8+'), findsOneWidget);
     expect(find.text('Row 5'), findsNothing);
     await _reveal(tester, find.text('View all 8+'));
     await tester.tap(find.text('View all 8+'));

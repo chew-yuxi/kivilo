@@ -14,6 +14,7 @@ import '../services/capture_queue.dart';
 import '../services/capture_store.dart';
 import '../services/read_cache.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_theme.dart';
 import 'supporting_documents_screen.dart';
 
 class MoveOutScreen extends StatefulWidget {
@@ -23,6 +24,9 @@ class MoveOutScreen extends StatefulWidget {
     this.agency,
     required this.country,
     this.initialAddress,
+    this.propertyId,
+    this.postalCode,
+    this.propertyType,
     this.cache,
     this.queue,
   });
@@ -30,6 +34,9 @@ class MoveOutScreen extends StatefulWidget {
   final AgencySummary? agency;
   final String country;
   final String? initialAddress;
+  final String? propertyId;
+  final String? postalCode;
+  final String? propertyType;
   final ReadCache? cache;
   final CaptureQueue? queue;
   @override
@@ -52,7 +59,8 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
   bool busy = false, loaded = false;
   String? error, targetError;
   Future<void> writes = Future.value();
-  String get key => 'move-out-visit:${widget.agency?.id ?? 'personal'}';
+  String get key =>
+      'move-out-visit:${widget.agency?.id ?? 'personal'}:${widget.propertyId ?? 'new'}';
   String get stage => 'move-out-draft:$visitId';
   Map<String, dynamic>? get selected =>
       targets.where((t) => t['id'] == term).firstOrNull;
@@ -89,7 +97,10 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
             ? null
             : Map<String, dynamic>.from(data['editing']);
         pickerIntent = data['picker'];
-        photos = await queue.forRoom(stage, owner!);
+        photos = (await queue.forRoom(
+          stage,
+          owner!,
+        )).where((p) => !p.deleteRequested).toList();
         if (pickerIntent != null) await _recoverPicked();
       }
       if (address.trim().isEmpty &&
@@ -97,17 +108,33 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
           widget.initialAddress!.trim().isNotEmpty) {
         address = widget.initialAddress!.trim();
       }
+      if (widget.propertyId != null) {
+        if ((details['postalCode'] ?? '').isEmpty &&
+            (widget.postalCode ?? '').isNotEmpty) {
+          details['postalCode'] = widget.postalCode!;
+        }
+        if ((details['propertyType'] ?? '').isEmpty &&
+            (widget.propertyType ?? '').isNotEmpty) {
+          details['propertyType'] = widget.propertyType!;
+        }
+        if (data is! Map && step == 'address' && address.trim().isNotEmpty) {
+          step = 'walk';
+          visitedAt = DateTime.now().toUtc().toIso8601String();
+        }
+      }
       if (!mounted) return;
       setState(() => loaded = true);
-      try {
-        final rows = await widget.api.moveOutTargets(widget.agency?.id);
-        if (mounted) setState(() => targets = rows);
-      } catch (_) {
-        if (mounted) {
-          setState(
-            () => targetError =
-                'Connect to see existing tenancies. You can start a new address here.',
-          );
+      if (widget.propertyId == null) {
+        try {
+          final rows = await widget.api.moveOutTargets(widget.agency?.id);
+          if (mounted) setState(() => targets = rows);
+        } catch (_) {
+          if (mounted) {
+            setState(
+              () => targetError =
+                  'Connect to see existing tenancies. You can start a new address here.',
+            );
+          }
         }
       }
     } catch (e) {
@@ -233,9 +260,131 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
         clientId: intent['id'],
       );
     }
-    photos = await queue.forRoom(stage, owner!);
+    photos = (await queue.forRoom(
+      stage,
+      owner!,
+    )).where((p) => !p.deleteRequested).toList();
     pickerIntent = null;
     await _persist();
+  }
+
+  Future<bool> _deleteDraftPhoto(PendingCapture photo) async {
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (context) => KiviloDrawer(
+        title: Text(t.deletePhotoTitle),
+        content: Text(t.thisRemovesItFromTheRoomAnd),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            style: kiviloDangerFilled,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return false;
+    await _run(() async {
+      await queue.requestDelete(photo.id);
+      photos = (await queue.forRoom(
+        stage,
+        owner!,
+      )).where((p) => !p.deleteRequested).toList();
+    });
+    return true;
+  }
+
+  Future<void> _deleteIssue(Map<String, dynamic> target) async {
+    final issuePhotos = photos
+        .where((photo) => photo.itemId == target['id'])
+        .toList();
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (context) => KiviloDrawer(
+        title: const Text('Delete this issue?'),
+        content: Text(
+          issuePhotos.isNotEmpty
+              ? 'This removes the issue and its draft photos from this device.'
+              : 'This removes the issue from this walkthrough.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            style: kiviloDangerFilled,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(() async {
+      for (final photo in issuePhotos) {
+        await queue.requestDelete(photo.id);
+      }
+      issues.removeWhere((i) => i['id'] == target['id']);
+      if (editing?['id'] == target['id']) editing = null;
+      photos = (await queue.forRoom(
+        stage,
+        owner!,
+      )).where((p) => !p.deleteRequested).toList();
+      await _persist();
+    });
+  }
+
+  Future<void> _discardDraft() async {
+    final hasWork = issues.isNotEmpty || photos.isNotEmpty;
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (context) => KiviloDrawer(
+        title: const Text('Discard draft?'),
+        content: Text(
+          hasWork
+              ? 'Saved issues and draft photos on this device will be removed.'
+              : 'This clears your current walkthrough draft.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            style: kiviloDangerFilled,
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Discard draft'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(() async {
+      for (final photo in photos) {
+        await queue.requestDelete(photo.id);
+      }
+      await cache.deleteForOwner(owner!, key);
+      if (widget.propertyId != null) {
+        if (mounted) Navigator.pop(context);
+        return;
+      }
+      visitId = newCaptureId();
+      step = 'address';
+      term = '';
+      address = (widget.initialAddress ?? '').trim();
+      visitedAt = null;
+      reportId = null;
+      editing = null;
+      pickerIntent = null;
+      issues.clear();
+      details.clear();
+      photos = [];
+    });
   }
 
   Future<void> _viewDraftPhoto(PendingCapture photo) async {
@@ -244,9 +393,23 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
     final file = File('${root.path}/${photo.relativePath}');
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => Scaffold(
+        builder: (viewerContext) => Scaffold(
           backgroundColor: Colors.black,
-          appBar: AppBar(title: Text(t.photo)),
+          appBar: AppBar(
+            title: Text(t.photo),
+            actions: [
+              IconButton(
+                onPressed: () async {
+                  if (await _deleteDraftPhoto(photo) &&
+                      viewerContext.mounted) {
+                    Navigator.pop(viewerContext);
+                  }
+                },
+                icon: const Icon(Icons.delete_outline),
+                tooltip: t.delete,
+              ),
+            ],
+          ),
           body: Center(
             child: InteractiveViewer(
               child: Image.file(file, fit: BoxFit.contain),
@@ -299,11 +462,16 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
             ? await widget.api.saveTenancyMoveOut(term, visitId, visit)
             : await widget.api.createInspection({
                 ...details,
+                if (widget.propertyId != null) 'propertyId': widget.propertyId,
                 'country': widget.country,
                 'clientId': visitId,
                 if (widget.agency != null) 'agencyId': widget.agency!.id,
                 'line1': address,
-                'propertyType': details['propertyType'] ?? 'PRIVATE_NON_LANDED',
+                'postalCode': details['postalCode'] ?? widget.postalCode ?? '',
+                'propertyType':
+                    details['propertyType'] ??
+                    widget.propertyType ??
+                    'PRIVATE_NON_LANDED',
                 'landlordEmail': (details['landlordEmail'] ?? '').trim().isEmpty
                     ? null
                     : details['landlordEmail']!.trim(),
@@ -628,30 +796,43 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                             .indexed)
                                       Semantics(
                                         label: '${t.photo} ${index + 1}',
-                                        button: true,
-                                        child: InkWell(
-                                          onTap: () => _viewDraftPhoto(photo),
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                            child: Image.file(
-                                              File(
-                                                '${root.path}/${photo.relativePath}',
-                                              ),
-                                              width: 80,
-                                              height: 80,
-                                              fit: BoxFit.contain,
-                                              cacheWidth: 200,
-                                              errorBuilder: (_, _, _) =>
-                                                  const SizedBox.square(
-                                                    dimension: 80,
-                                                    child: Icon(
-                                                      Icons.image_outlined,
-                                                    ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            InkWell(
+                                              onTap: () =>
+                                                  _viewDraftPhoto(photo),
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                child: Image.file(
+                                                  File(
+                                                    '${root.path}/${photo.relativePath}',
                                                   ),
+                                                  width: 80,
+                                                  height: 80,
+                                                  fit: BoxFit.contain,
+                                                  cacheWidth: 200,
+                                                  errorBuilder: (_, _, _) =>
+                                                      const SizedBox.square(
+                                                        dimension: 80,
+                                                        child: Icon(
+                                                          Icons.image_outlined,
+                                                        ),
+                                                      ),
+                                                ),
+                                              ),
                                             ),
-                                          ),
+                                            IconButton(
+                                              tooltip: t.delete,
+                                              icon: const Icon(
+                                                Icons.delete_outline,
+                                                size: 20,
+                                              ),
+                                              onPressed: () =>
+                                                  _deleteDraftPhoto(photo),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                   ],
@@ -676,11 +857,16 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                             },
                             child: const Text('Save issue'),
                           ),
-                          if (!photos.any((p) => p.itemId == issue['id']))
-                            TextButton(
-                              onPressed: () => _change(() => editing = null),
-                              child: const Text('Cancel'),
+                          if (issues.any((i) => i['id'] == issue['id']))
+                            OutlinedButton(
+                              style: kiviloDangerOutlined,
+                              onPressed: () => _deleteIssue(issue),
+                              child: const Text('Delete issue'),
                             ),
+                          TextButton(
+                            onPressed: () => _change(() => editing = null),
+                            child: const Text('Cancel'),
+                          ),
                         ] else ...[
                           for (final i in issues)
                             ListTile(
@@ -698,10 +884,23 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                 ].join(' · '),
                               ),
                               trailing: step == 'walk'
-                                  ? TextButton(
-                                      onPressed: () =>
-                                          _change(() => editing = Map.of(i)),
-                                      child: const Text('Edit'),
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TextButton(
+                                          onPressed: () => _change(
+                                            () => editing = Map.of(i),
+                                          ),
+                                          child: const Text('Edit'),
+                                        ),
+                                        IconButton(
+                                          tooltip: t.delete,
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                          ),
+                                          onPressed: () => _deleteIssue(i),
+                                        ),
+                                      ],
                                     )
                                   : null,
                             ),
@@ -728,6 +927,11 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                     : 'Review visit',
                               ),
                             ),
+                            TextButton(
+                              style: kiviloTertiary,
+                              onPressed: _discardDraft,
+                              child: const Text('Discard draft / Change address'),
+                            ),
                             if (error == null && !busy)
                               const Text('Walkthrough saved on this device.'),
                           ] else ...[
@@ -741,7 +945,14 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                               for (final entry in {
-                                'postalCode': 'Postal code',
+                                if (widget.propertyId == null ||
+                                    (details['postalCode'] ??
+                                            widget.postalCode ??
+                                            '')
+                                        .isEmpty)
+                                  'postalCode': widget.country == 'MY'
+                                      ? 'Postcode'
+                                      : 'Postal code',
                                 'landlordName': 'Landlord name',
                                 'tenantName': 'Tenant name',
                                 'landlordEmail': 'Landlord email (optional)',
@@ -759,11 +970,12 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                       ? TextInputType.number
                                       : TextInputType.name,
                                 ),
-                              KiviloSelectField<String>(
-                                value:
-                                    details['propertyType'] ??
-                                    'PRIVATE_NON_LANDED',
-                                label: 'Property type',
+                              if (widget.propertyId == null)
+                                KiviloSelectField<String>(
+                                  value:
+                                      details['propertyType'] ??
+                                      'PRIVATE_NON_LANDED',
+                                  label: 'Property type',
                                 options: [
                                   const KiviloSelectOption(
                                     value: 'PRIVATE_NON_LANDED',

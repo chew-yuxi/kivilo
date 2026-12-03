@@ -260,7 +260,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
         content: Text(
           reopening
               ? 'This check-out has no signatures, updates, or deposit statement yet. Reopening moves it back to Review so you can edit rooms, items, or photos.'
-              : t.recallCheckOutBody,
+              : '${t.recallCheckOutBody} Previously emailed signing links will stop working.',
         ),
         actions: [
           TextButton(
@@ -956,6 +956,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           ],
                           if (optionalSigning &&
                               inspection.status == 'AWAITING_SIGNATURE') ...[
+                            const SizedBox(height: kiviloButtonGap),
                             TextButton(
                               onPressed: _busy
                                   ? null

@@ -163,23 +163,25 @@ void main() {
     },
   );
   testWidgets(
-    'Personal alone and Malaysian forms allow empty unit details; a failed save is retryable',
+    'Personal alone skips the team step and Malaysian forms allow empty unit details; a failed save is retryable',
     (t) async {
       final api = _PropertyApi()..failOnce = true;
       await _open(t, api, country: 'MY', hasTeam: false);
-      expect(find.text('No team (Personal)'), findsOneWidget);
-      await _tap(t, 'Next');
+      expect(find.text('Step 1 of 3'), findsOneWidget);
+      expect(find.text('No team (Personal)'), findsNothing);
       await t.enterText(_field('Street address'), '8 Jalan Ampang');
       await t.enterText(_field('Postcode'), '1234');
       await _tap(t, 'Next');
       expect(find.text('Enter the 5-digit postcode.'), findsOneWidget);
       await t.enterText(_field('Postcode'), '50450');
       await _tap(t, 'Next');
+      expect(find.text('Step 2 of 3'), findsOneWidget);
       expect(find.text('HDB'), findsNothing);
       await _tap(t, 'Next');
+      expect(find.text('Step 3 of 3'), findsOneWidget);
       await _tap(t, 'Property record only');
       await _tap(t, 'Create property');
-      expect(find.text('Step 4 of 4'), findsOneWidget);
+      expect(find.text('Step 3 of 3'), findsOneWidget);
       await _tap(t, 'Create property');
       expect(api.submissions.length, 2);
       expect(api.submissions.last, api.submissions.first);
