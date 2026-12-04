@@ -138,6 +138,8 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
       db.accountAcquisition.deleteMany({ where: { stakeholderId: person.id } }),
       db.tenancyCollaborator.deleteMany({ where: { stakeholderId: person.id } }),
       db.inspectionAccessGrant.deleteMany({ where: { stakeholderId: person.id } }),
+      db.supportCase.deleteMany({ where: { stakeholderId: person.id } }),
+      db.stagingCreditLedger.deleteMany({ where: { stakeholderId: person.id } }),
     ])
 
     // A plan this person pays for would keep charging their card after they are gone,
@@ -238,9 +240,15 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
         where: { tenancy: soleSupportingDocumentTenancy(person.id) },
       })
       // A capture or room deleted before this request can still have an independent
-      // Storage tombstone. We cannot reconstruct its former owner after its DB row is
-      // gone, so conservatively wait for every general purge to finish as well.
-      const generalStorageLeft = await tx.storagePurge.count({ where: { completedAt: null } })
+      // Storage tombstone. Wait for near-term tombstones (within 24 hours, covering
+      // active upload URL expiry windows) while allowing 30-day bin tombstones to
+      // drain through the scheduled trash worker instead of blocking account deletion.
+      const generalStorageLeft = await tx.storagePurge.count({
+        where: {
+          completedAt: null,
+          readyAt: { lte: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+        },
+      })
       if (soleDraftsLeft || soleDocumentsLeft || storageLeft || generalStorageLeft) {
         throw new Error(`Deletion remains PROCESSING: ${soleDraftsLeft} sole-party drafts, ${soleDocumentsLeft} sole-party document requests, ${storageLeft} request room prefixes, and ${generalStorageLeft} general Storage tombstones await cleanup. Rerun the Storage purge worker after signed upload URLs expire, then retry this request.`)
       }
@@ -298,6 +306,44 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
       await tx.accountAcquisition.deleteMany({ where: { stakeholderId: person.id } })
       await tx.tenancyCollaborator.deleteMany({ where: { stakeholderId: person.id } })
       await tx.inspectionAccessGrant.deleteMany({ where: { stakeholderId: person.id } })
+      await tx.supportCase.deleteMany({ where: { stakeholderId: person.id } })
+      await tx.stagingCreditLedger.deleteMany({ where: { stakeholderId: person.id } })
+      // Unpublish public listings and clear viewer enquiries on properties belonging
+      // solely to this account so contact details never stay live after deletion.
+      const soleListings = await tx.propertyListing.findMany({
+        where: {
+          property: {
+            agencyId: null,
+            OR: [
+              { createdById: person.id },
+              { tenancies: { some: { agentId: person.id } } },
+            ],
+            tenancies: {
+              every: {
+                landlordId: person.id,
+                tenantId: person.id,
+                OR: [{ agentId: null }, { agentId: person.id }],
+                collaborators: { none: { stakeholderId: { not: person.id } } },
+              },
+            },
+          },
+        },
+        select: { id: true },
+      })
+      const soleListingIds = soleListings.map((l) => l.id)
+      if (soleListingIds.length > 0) {
+        await tx.listingEnquiry.deleteMany({ where: { listingId: { in: soleListingIds } } })
+        await tx.propertyListing.updateMany({
+          where: { id: { in: soleListingIds } },
+          data: {
+            published: false,
+            whatsappNumber: null,
+            agentName: null,
+            agentCea: null,
+            agencyName: null,
+          },
+        })
+      }
       // The logo object went before this transaction; see above.
       await tx.agentBranding.deleteMany({ where: { stakeholderId: person.id } })
 

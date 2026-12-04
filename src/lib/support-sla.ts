@@ -1,7 +1,9 @@
 import { Prisma } from '@/generated/prisma'
 import { db } from '@/lib/db'
+import { supportFallbackReply } from '@/lib/support-ai'
 import { isProdAlertsEnabled, sendSupportOwnerPing } from '@/lib/support-alerts'
 
+const STUCK_ASSISTANT_MS = 5 * 60_000
 const FOUR_HOURS_MS = 4 * 3_600_000
 const TWENTY_FOUR_HOURS_MS = 24 * 3_600_000
 
@@ -132,14 +134,118 @@ export async function listSlaWatchlist(now = new Date()): Promise<SupportSlaWatc
 }
 
 /**
+ * Determines whether an active non-escalated OPEN support case has waited >= 5 minutes
+ * without any ASSISTANT or STAFF reply since `lastCustomerAt` (e.g. dropped `after()`).
+ */
+export function isStuckAssistantCase(input: SupportSlaInput, now = new Date()): boolean {
+  if (input.status !== 'OPEN' || input.assistantHandedOffAt !== null) {
+    return false
+  }
+  const lastCustomerMs = input.lastCustomerAt.getTime()
+  if (now.getTime() - lastCustomerMs < STUCK_ASSISTANT_MS) {
+    return false
+  }
+  return !input.messages.some(
+    (m) =>
+      (m.author === 'ASSISTANT' || m.author === 'STAFF') &&
+      m.createdAt.getTime() >= lastCustomerMs,
+  )
+}
+
+/**
+ * Rescues OPEN support cases where the AI assistant never replied within 5 minutes
+ * (e.g. serverless `after()` timeout), escalating cleanly with a fallback reply.
+ */
+export async function rescueStuckAssistantCases(
+  now = new Date(),
+  options?: { notify?: boolean },
+): Promise<{ checked: number; rescued: number }> {
+  const cutoff = new Date(now.getTime() - STUCK_ASSISTANT_MS)
+  const cases = await db.supportCase.findMany({
+    where: {
+      status: 'OPEN',
+      assistantHandedOffAt: null,
+      lastCustomerAt: { lte: cutoff },
+    },
+    orderBy: { lastCustomerAt: 'asc' },
+    take: 50,
+    include: {
+      stakeholder: { select: { name: true, email: true } },
+      messages: {
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        select: { author: true, body: true, createdAt: true, clientId: true },
+      },
+    },
+  })
+
+  let rescued = 0
+  for (const c of cases) {
+    if (!isStuckAssistantCase(c, now)) continue
+
+    const claimed = await db.$transaction(async (tx) => {
+      const updated = await tx.supportCase.updateMany({
+        where: { id: c.id, status: 'OPEN', assistantHandedOffAt: null },
+        data: { assistantHandedOffAt: now, handoffReason: 'assistant_timeout' },
+      })
+      if (updated.count === 0) return false
+
+      try {
+        await tx.supportMessage.create({
+          data: {
+            caseId: c.id,
+            author: 'ASSISTANT',
+            body: supportFallbackReply(),
+            clientId: `assistant-timeout:${c.id}:${c.lastCustomerAt.toISOString()}`,
+          },
+        })
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
+          throw error
+        }
+      }
+      return true
+    })
+
+    if (!claimed) continue
+    rescued += 1
+
+    if (options?.notify !== false) {
+      const latestCustomerBody =
+        c.messages.find((m) => m.author === 'CUSTOMER')?.body?.trim() || c.subject
+      await sendSupportOwnerPing({
+        heading: 'Support: AI timed out, needs human reply',
+        caseId: c.id,
+        agentName: c.stakeholder.name,
+        agentEmail: c.stakeholder.email,
+        excerpt: latestCustomerBody,
+        reason: 'assistant_timeout',
+        urgent: c.urgent,
+      })
+    }
+  }
+
+  return { checked: cases.length, rescued }
+}
+
+/**
  * Checks escalated OPEN support cases and fires deduped 4h / 24h Telegram SLA pings.
  */
 export async function checkSupportSlaAndAlert(
   now = new Date(),
   options?: { force?: boolean },
 ) {
-  if (!options?.force && !isProdAlertsEnabled()) {
-    return { checked: 0, alerted4h: 0, alerted24h: 0, skipped: 'alerts_disabled' as const }
+  const alertsActive = Boolean(options?.force) || isProdAlertsEnabled()
+  const rescue = await rescueStuckAssistantCases(now, { notify: alertsActive })
+
+  if (!alertsActive) {
+    return {
+      checked: 0,
+      alerted4h: 0,
+      alerted24h: 0,
+      rescued: rescue.rescued,
+      skipped: 'alerts_disabled' as const,
+    }
   }
 
   const cases = await db.supportCase.findMany({
@@ -196,5 +302,5 @@ export async function checkSupportSlaAndAlert(
     else alerted4h += 1
   }
 
-  return { checked: cases.length, alerted4h, alerted24h }
+  return { checked: cases.length, alerted4h, alerted24h, rescued: rescue.rescued }
 }

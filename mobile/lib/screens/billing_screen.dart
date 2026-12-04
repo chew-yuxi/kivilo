@@ -398,28 +398,34 @@ class _BillingScreenState extends State<BillingScreen>
                   Text(
                     t.billingRestoreDetail(widget.billing.storeName),
                   ),
-                  if (widget.billing.provider == 'apple') ...[
-                    const SizedBox(height: kiviloHeadingGap),
-                    Text(t.paymentIsChargedToYourAppleAccount),
-                    const SizedBox(height: kiviloButtonGap),
-                    TextButton(
-                      style: kiviloTertiaryStyle(context),
-                      onPressed: () => _openTerms(
-                        'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
-                      ),
-                      child: Text(t.termsOfUse),
+                  const SizedBox(height: kiviloHeadingGap),
+                  Text(
+                    widget.billing.provider == 'apple'
+                        ? t.paymentIsChargedToYourAppleAccount
+                        : 'Payment is charged to your Google Play account. Subscriptions renew monthly until canceled in Google Play subscriptions.',
+                  ),
+                  const SizedBox(height: kiviloButtonGap),
+                  TextButton(
+                    style: kiviloTertiaryStyle(context),
+                    onPressed: () => _openTerms(
+                      widget.billing.provider == 'apple'
+                          ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
+                          : Uri.parse(
+                              Config.apiBase,
+                            ).resolve('/terms').toString(),
                     ),
-                    const SizedBox(height: kiviloButtonGap),
-                    TextButton(
-                      style: kiviloTertiaryStyle(context),
-                      onPressed: () => _openTerms(
-                        Uri.parse(
-                          Config.apiBase,
-                        ).resolve('/privacy').toString(),
-                      ),
-                      child: Text(t.settingsPrivacyPolicy),
+                    child: Text(t.termsOfUse),
+                  ),
+                  const SizedBox(height: kiviloButtonGap),
+                  TextButton(
+                    style: kiviloTertiaryStyle(context),
+                    onPressed: () => _openTerms(
+                      Uri.parse(
+                        Config.apiBase,
+                      ).resolve('/privacy').toString(),
                     ),
-                  ],
+                    child: Text(t.settingsPrivacyPolicy),
+                  ),
                 ],
               ),
             );

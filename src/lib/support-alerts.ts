@@ -382,3 +382,35 @@ export async function sendOpsDigestAlert(summaryText: string): Promise<void> {
     console.error('Ops digest email failed:', error instanceof Error ? error.message : 'unknown')
   }
 }
+
+export async function sendAccountDeletionAlert(payload: {
+  requestId: string
+  stakeholderName: string
+  stakeholderEmail: string | null
+  dueAt: Date
+}): Promise<void> {
+  if (!isProdAlertsEnabled()) return
+  const accountLabel = payload.stakeholderEmail
+    ? `${payload.stakeholderName} (${payload.stakeholderEmail})`
+    : payload.stakeholderName
+  const dueDate = payload.dueAt.toISOString().slice(0, 10)
+  const text = [
+    '<b>Account deletion requested</b>',
+    `Request: <code>${escapeTelegramHtml(payload.requestId)}</code>`,
+    `Account: <b>${escapeTelegramHtml(accountLabel)}</b>`,
+    `Due by: <code>${escapeTelegramHtml(dueDate)}</code>`,
+    '<i>Run scripts/fulfill-account-deletion.ts before the due date.</i>',
+  ].join('\n')
+
+  const target = supportTelegramTarget()
+  if (target) {
+    const ok = await postTelegramMessage(target, text, { parseMode: 'HTML' })
+    if (ok) return
+  }
+
+  try {
+    await sendOwnerAlertEmail('Account deletion requested', stripTelegramHtmlTags(text))
+  } catch (error) {
+    console.error('Account deletion alert failed:', error instanceof Error ? error.message : 'unknown')
+  }
+}

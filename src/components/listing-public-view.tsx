@@ -58,6 +58,7 @@ export function ListingPublicView({
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
   const [message, setMessage] = useState('')
+  const [website, setWebsite] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -144,6 +145,7 @@ export function ListingPublicView({
           contact: contact.trim(),
           message: message.trim() || null,
           source,
+          ...(website.trim() ? { website: website.trim() } : {}),
         }),
       })
       if (!response.ok) {
@@ -390,6 +392,16 @@ export function ListingPublicView({
                   </p>
                 ) : (
                   <>
+                    <input
+                      type="text"
+                      name="website"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="sr-only"
+                    />
                     <div className="space-y-1">
                       <label htmlFor="enquiry-name" className="block text-xs font-medium text-gray-700">
                         Your name

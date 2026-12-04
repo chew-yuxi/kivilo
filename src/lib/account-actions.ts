@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { requireAgent } from '@/lib/auth'
 import { AgencyActionError } from '@/lib/agency-errors'
+import { sendAccountDeletionAlert } from '@/lib/support-alerts'
 import type { Country } from '@/generated/prisma'
 
 /// Where this account works: the country its new properties are made in, and whether
@@ -37,6 +38,12 @@ export async function requestAccountDeletion() {
     update: {},
     create: { stakeholderId: agent.id, email: agent.email, dueAt },
   })
+  void sendAccountDeletionAlert({
+    requestId: request.id,
+    stakeholderName: agent.name,
+    stakeholderEmail: agent.email,
+    dueAt: request.dueAt,
+  }).catch(() => {})
   revalidatePath('/delete-account')
   return request
 }

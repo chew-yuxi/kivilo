@@ -2,6 +2,7 @@ import { checkSupportSlaAndAlert } from '@/lib/support-sla'
 import { ensureTelegramSupportWebhook } from '@/lib/telegram-bot-admin'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET

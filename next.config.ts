@@ -7,6 +7,11 @@ const buildId =
   process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? `local-${Date.now().toString(36)}`
 
 const pdfkitFonts = './node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**/*.cjs'
+const pdfjsAssets = [
+  './node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
+  './node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/standard_fonts/**',
+  './node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/cmaps/**',
+]
 
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_ID: buildId },
@@ -27,12 +32,9 @@ const nextConfig: NextConfig = {
     '/api/v1/cdd/\\[id\\]/record': [pdfkitFonts],
     '/api/internal/report-emails': [pdfkitFonts],
     '/sign/\\[inspectionId\\]/pdf': [pdfkitFonts],
-    // PDF.js loads its worker and fonts dynamically when reading an agreement.
-    '/api/v1/tenancies/\\[id\\]/documents/agreement/files/\\[fileId\\]/analysis': [
-      './node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
-      './node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/standard_fonts/**',
-      './node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/cmaps/**',
-    ],
+    // PDF.js loads its worker and fonts dynamically when reading an agreement or floor plan PDF.
+    '/api/v1/tenancies/\\[id\\]/documents/agreement/files/\\[fileId\\]/analysis': pdfjsAssets,
+    '/api/v1/properties/\\[id\\]/floor-plans': pdfjsAssets,
   },
 
   async headers() {

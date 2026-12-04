@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-3xl px-6 py-12 text-gray-800">
       <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
       <h1 className="mt-8 text-3xl font-semibold">Privacy policy</h1>
-      <p className="mt-2 text-sm text-gray-500">Last updated 1 November 2026</p>
+      <p className="mt-2 text-sm text-gray-500">Last updated 4 December 2026</p>
 
       <p className="mt-6 leading-relaxed">
         Kivilo is operated by NotTooSweetLabs Pte. Ltd. in Singapore. For privacy
@@ -70,6 +70,15 @@ export default function PrivacyPage() {
           understand which sources bring people who use Kivilo. We do not use this cookie
           to read private reports or follow you across unrelated websites.
         </p>
+        <p>
+          When an agent uses Marketing Studio or publishes a public property listing page
+          (<code className="text-sm">/l/[slug]</code>), we handle uploaded listing photos,
+          enhanced or virtually staged variants, generated copy, floor plans, optional agent
+          contact details, aggregated page interaction counts, and enquiries submitted by
+          prospective viewers (their name, contact details, message and a one-way network
+          address hash for abuse rate limiting). When a signed-in user contacts in-app support,
+          we keep those support messages and troubleshooting context to respond to the request.
+        </p>
       </section>
 
       <section className="mt-8 space-y-3 leading-relaxed">
@@ -120,24 +129,28 @@ export default function PrivacyPage() {
       <section className="mt-8 space-y-3 leading-relaxed">
         <h2 className="text-xl font-semibold">Service providers and sharing</h2>
         <p>
-          Supabase provides authentication, database and private media storage. Its
-          primary database, authentication service and media for our project are hosted
-          in Singapore. Database backups, where available on our plan, follow the
-          selected project region. Support access, service logs and media delivery can
-          occur elsewhere. Vercel hosts the web service in a Singapore
-          function region, while its platform operations and backups may process data
-          in other countries. Resend carries sign-in and service emails and stores
-          their content and delivery logs in the United States. Firebase Cloud
-          Messaging and Apple Push Notification service route optional mobile
-          notifications; Firebase may process data globally. Stripe processes
-          payment for Pro plans bought on our website. Dilisense, in Switzerland, receives a
-          client&apos;s name and date of birth for each client check to search its politically
-          exposed persons records, and says it does not log these requests. Apple and Google process
-          subscriptions bought through their app stores. These providers handle the
-          payment details; we never see or store a card number.
+          PlanetScale hosts our primary PostgreSQL database and authentication session records in
+          Singapore, with automated backups in the selected project region. Cloudflare R2 provides
+          private object storage with expiring signed links for inspection photos and videos,
+          floor plans, supporting documents, and Marketing Studio assets. Vercel hosts the web
+          application and API in a Singapore function region, while platform operations and logs
+          may process data in other countries. Resend delivers six-digit sign-in codes, report
+          links, enquiry alerts and service emails and stores delivery logs in the United States.
+          Google Gemini powers optional Marketing Studio features (virtual staging, lighting
+          enhancement, room detection and listing copy suggestions) and first-line in-app support
+          replies when an agent chooses to use them; signed condition reports are not sent to AI
+          unless a user explicitly adds content in Marketing Studio or support chat. Firebase Cloud
+          Messaging and Apple Push Notification service route optional mobile notifications;
+          Firebase may process data globally. Stripe processes payment for Pro plans bought on our
+          website. Dilisense, in Switzerland, receives a client&apos;s name and date of birth for each
+          client check to search its politically exposed persons records, and says it does not log
+          these requests. Apple and Google process subscriptions bought through their app stores.
+          Telegram delivers internal operator notifications for escalated support chats and
+          account-deletion requests. These payment providers handle card and store payment details
+          directly; we never see or store a card number.
         </p>
         <p>
-          We keep report media in a private bucket. Anyone who holds a
+          We keep report and tenancy media in a private Cloudflare R2 bucket. Anyone who holds a
           private report link can view that report until the inspector revokes the
           link; report photos use expiring signed URLs.
         </p>
@@ -188,9 +201,10 @@ export default function PrivacyPage() {
         </p>
         <p>
           Some service-provider copies can remain after deletion from Kivilo&apos;s
-          active records. Resend retains email
-          and delivery logs for 30 days on its standard plans, with seven-day backups;
-          Supabase&apos;s database backup period depends on its plan. Firebase can keep
+          active records. Resend retains email and delivery logs for 30 days on its standard
+          plans, with seven-day backups; PlanetScale&apos;s database backup retention depends on
+          the active database plan; and deleted Cloudflare R2 objects are purged after deletion-bin
+          (up to 30 days) and upload expiry windows end. Firebase can keep
           a device installation ID until a separate deletion request is made to it,
           then remove it from live and backup systems within 180 days. Kivilo does not
           currently request that separate deletion when an account is closed.
@@ -206,10 +220,12 @@ export default function PrivacyPage() {
           </Link>. If you cannot sign in, email us from your account address. We
           acknowledge requests and aim to complete them within 30 days. When we
           fulfill a request, we remove the sign-in account, contact and identity
-          fields, our push-device registration, account-specific notification
-          history, error reports, acquisition and conversion records, and screen usage events recorded while you were signed in. We remove
-          unsigned drafts that belong solely to the requesting account and verify that
-          their stored media is removed after outstanding upload links expire. We
+          fields, support chat threads, staging credit ledger entries, our push-device
+          registration, account-specific notification history, error reports, acquisition and
+          conversion records, and screen usage events recorded while you were signed in, and we
+          unpublish public listings and clear viewer enquiries on properties belonging solely to
+          that account. We remove unsigned drafts that belong solely to the requesting account and
+          verify that their stored media is removed after outstanding upload links expire. We
           cancel website and Google Play Pro plans you pay for. Apple subscriptions
           must be canceled in your Apple account&apos;s subscription settings; deleting
           your Kivilo account does not cancel Apple&apos;s recurring charge. You can

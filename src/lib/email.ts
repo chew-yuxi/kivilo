@@ -114,6 +114,35 @@ export async function sendSupportReplyNotification(
   if (error) throw new Error(`Resend refused the support reply email: ${error.message}`)
 }
 
+export function listingEnquiryEmail(
+  notification: { title: string; body: string; href: string },
+) {
+  const origin = process.env.KIVILO_APP_URL?.trim() || 'https://my.kivilo.app'
+  const link = new URL(notification.href, origin).href
+  return {
+    subject: notification.title,
+    text: [
+      notification.body,
+      '',
+      `View enquiry in Kivilo: ${link}`,
+      '',
+      'Reply directly using the prospect phone number or email above.',
+    ].join('\n'),
+  }
+}
+
+export async function sendListingEnquiryNotification(
+  to: string,
+  notification: { id: string; title: string; body: string; href: string },
+) {
+  const { subject, text } = listingEnquiryEmail(notification)
+  const { error } = await resend().emails.send(
+    { from: sender(), to, subject, text },
+    { idempotencyKey: `listing-enquiry-${notification.id}` },
+  )
+  if (error) throw new Error(`Resend refused the listing enquiry email: ${error.message}`)
+}
+
 export function renewalReminderEmail(notification: { title: string; body: string }, m: Messages = en) {
   return {
     subject: notification.title,

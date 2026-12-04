@@ -1,7 +1,7 @@
 import { after } from 'next/server'
 import { deliverableNotificationKinds } from '@/lib/cdd/availability'
 import { db } from '@/lib/db'
-import { sendCddRequest, sendMaintenanceNotification, sendReportUpdateNotification, sendRenewalReminder, sendPropertySharedNotification, sendAgencyInvitationNotification, sendSupportingDocumentNotification, sendSupportReplyNotification } from '@/lib/email'
+import { sendCddRequest, sendListingEnquiryNotification, sendMaintenanceNotification, sendReportUpdateNotification, sendRenewalReminder, sendPropertySharedNotification, sendAgencyInvitationNotification, sendSupportingDocumentNotification, sendSupportReplyNotification } from '@/lib/email'
 import { queueRenewalReminders } from '@/lib/renewals'
 import { deliverPushOutbox } from '@/lib/push'
 import { activeNotificationRecipients, notificationCanBeDelivered } from '@/lib/notification-recipients'
@@ -85,6 +85,11 @@ export async function deliverNotificationOutbox(limit = 25) {
         await sendRenewalReminder(notification.recipient.email!, notification, m)
       } else if (notification.kind === 'SUPPORT_REPLY') {
         await sendSupportReplyNotification(notification.recipient.email!, notification)
+      } else if (notification.kind === 'LISTING_ENQUIRY') {
+        await sendListingEnquiryNotification(notification.recipient.email!, {
+          ...notification,
+          href: notification.href ?? '/inspections',
+        })
       } else {
         await sendMaintenanceNotification(notification.recipient.email!, notification, m)
       }

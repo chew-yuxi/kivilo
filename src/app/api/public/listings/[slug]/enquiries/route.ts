@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { submitListingEnquiry } from '@/lib/listings'
+import { ListingRateLimitError, submitListingEnquiry } from '@/lib/listings'
 import { ZodError } from 'zod'
 
 export const dynamic = 'force-dynamic'
@@ -11,9 +11,19 @@ export async function POST(
   try {
     const { slug } = await context.params
     const body = await request.json()
-    const result = await submitListingEnquiry(slug, body)
+    const ip =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+      request.headers.get('x-real-ip')
+    const userAgent = request.headers.get('user-agent')
+    const result = await submitListingEnquiry(slug, body, { ip, userAgent })
     return NextResponse.json(result)
   } catch (error) {
+    if (error instanceof ListingRateLimitError) {
+      return NextResponse.json(
+        { error: 'rate_limited', message: error.message },
+        { status: 429 },
+      )
+    }
     if (error instanceof ZodError) {
       const detail = error.issues[0]?.message
       return NextResponse.json(

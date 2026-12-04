@@ -1,6 +1,23 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { FREE_ACTIVE_PROPERTIES, FREE_CLIENT_CHECKS } from '@/lib/plan-limits'
+import {
+  CAPTURE_MAX_VIDEOS_PER_ROOM,
+  CAPTURE_PHOTO_MAX_BYTES,
+  CAPTURE_VIDEO_MAX_BYTES,
+  CAPTURE_VIDEO_MAX_DURATION_SEC,
+  FREE_ACTIVE_PROPERTIES,
+  FREE_CLIENT_CHECKS,
+  FREE_MARKETING_ORIGINALS_PER_PROPERTY,
+  FREE_MONTHLY_STAGINGS,
+  FREE_STORAGE_BYTES,
+  PRO_ACTIVE_PROPERTIES_PER_SEAT,
+  PRO_MARKETING_ORIGINALS_PER_PROPERTY,
+  PRO_MONTHLY_STAGINGS,
+  PRO_STORAGE_BYTES_PER_SEAT,
+} from '@/lib/plan-limits'
+
+const gib = (bytes: number) => Math.round(bytes / (1024 * 1024 * 1024))
+const mib = (bytes: number) => Math.round(bytes / (1024 * 1024))
 
 export const metadata: Metadata = {
   title: 'Terms of service | Kivilo',
@@ -15,7 +32,7 @@ export default function TermsPage() {
     <main className="mx-auto max-w-3xl px-6 py-12 text-gray-800">
       <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
       <h1 className="mt-8 text-3xl font-semibold">Terms of service</h1>
-      <p className="mt-2 text-sm text-gray-500">Last updated 1 November 2026</p>
+      <p className="mt-2 text-sm text-gray-500">Last updated 4 December 2026</p>
 
       <p className="mt-6 leading-relaxed">
         These terms are an agreement between you and NotTooSweetLabs Pte. Ltd., the Singapore
@@ -79,6 +96,21 @@ export default function TermsPage() {
         </p>
       </Section>
 
+      <Section title="Marketing Studio and public listings">
+        <p>
+          Marketing Studio lets agents enhance property photos, generate AI virtual staging preview
+          images, draft listing descriptions, and publish shareable property listing pages. Virtual
+          staging and generated copy are optional marketing aids and are kept separate from signed
+          condition reports. Agents are responsible for reviewing every staged image and generated
+          description before publishing, and for clearly disclosing virtually staged furniture or
+          edits as required by local advertising rules and property portals.
+        </p>
+        <p>
+          Agents are also responsible for the details, availability, and contact information shown
+          on their public listing pages and for handling enquiries received through them.
+        </p>
+      </Section>
+
       <Section title="Your content and data">
         <p>
           You keep ownership of the photos, notes, documents and other content you add. You give us
@@ -91,8 +123,17 @@ export default function TermsPage() {
 
       <Section title="Plans and payment">
         <p>
-          The Free plan includes up to {FREE_ACTIVE_PROPERTIES} active properties and{' '}
-          {FREE_CLIENT_CHECKS} client checks per agent. Pro is charged per agent seat each month.
+          The Free plan includes up to {FREE_ACTIVE_PROPERTIES} active properties,{' '}
+          {FREE_CLIENT_CHECKS} client checks per agent, {FREE_MONTHLY_STAGINGS} trial virtual
+          staging credit, up to {FREE_MARKETING_ORIGINALS_PER_PROPERTY} original marketing photos
+          per property, and {gib(FREE_STORAGE_BYTES)} GB of workspace storage. Pro is charged per
+          agent seat each month and includes up to {PRO_ACTIVE_PROPERTIES_PER_SEAT} active
+          properties per seat, unlimited client checks, {PRO_MONTHLY_STAGINGS} virtual staging
+          credits per seat per month, up to {PRO_MARKETING_ORIGINALS_PER_PROPERTY} original
+          marketing photos per property, and {gib(PRO_STORAGE_BYTES_PER_SEAT)} GB of workspace
+          storage per seat. Media uploads are capped at {mib(CAPTURE_PHOTO_MAX_BYTES)} MB per photo
+          and {mib(CAPTURE_VIDEO_MAX_BYTES)} MB / {CAPTURE_VIDEO_MAX_DURATION_SEC} seconds per room
+          walkthrough video (up to {CAPTURE_MAX_VIDEOS_PER_ROOM} videos per room on Pro).
           Plans bought on our website are paid through Stripe; plans bought in the app are paid
           through Google Play or the Apple App Store, under their terms. A plan renews until it is
           cancelled where it was bought, and stays active until the end of the paid period. Fees

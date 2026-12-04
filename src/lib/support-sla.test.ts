@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateSupportSla } from '@/lib/support-sla'
+import { evaluateSupportSla, isStuckAssistantCase } from '@/lib/support-sla'
 
 const BASE = new Date('2026-12-04T00:00:00.000Z')
 const hoursLater = (h: number) => new Date(BASE.getTime() + h * 3_600_000)
@@ -115,5 +115,107 @@ describe('support SLA evaluator', () => {
       waitHours: 25,
       dedupeClientId: `sla:24h:case_5:${hoursLater(1).toISOString()}`,
     })
+  })
+})
+
+describe('stuck assistant timeout helper', () => {
+  const minsLater = (m: number) => new Date(BASE.getTime() + m * 60_000)
+
+  it('returns false when younger than 5 minutes', () => {
+    expect(
+      isStuckAssistantCase(
+        {
+          id: 'case_fast',
+          status: 'OPEN',
+          assistantHandedOffAt: null,
+          lastCustomerAt: BASE,
+          urgent: false,
+          messages: [{ author: 'CUSTOMER', createdAt: BASE, clientId: null }],
+        },
+        minsLater(4.9),
+      ),
+    ).toBe(false)
+  })
+
+  it('returns true at >= 5 minutes when open, unescalated, and unanswered', () => {
+    expect(
+      isStuckAssistantCase(
+        {
+          id: 'case_stuck',
+          status: 'OPEN',
+          assistantHandedOffAt: null,
+          lastCustomerAt: BASE,
+          urgent: false,
+          messages: [{ author: 'CUSTOMER', createdAt: BASE, clientId: null }],
+        },
+        minsLater(5),
+      ),
+    ).toBe(true)
+  })
+
+  it('returns false once assistant or staff replied since lastCustomerAt', () => {
+    expect(
+      isStuckAssistantCase(
+        {
+          id: 'case_ai_replied',
+          status: 'OPEN',
+          assistantHandedOffAt: null,
+          lastCustomerAt: BASE,
+          urgent: false,
+          messages: [
+            { author: 'CUSTOMER', createdAt: BASE, clientId: null },
+            { author: 'ASSISTANT', createdAt: minsLater(1), clientId: null },
+          ],
+        },
+        minsLater(10),
+      ),
+    ).toBe(false)
+
+    expect(
+      isStuckAssistantCase(
+        {
+          id: 'case_staff_replied',
+          status: 'OPEN',
+          assistantHandedOffAt: null,
+          lastCustomerAt: BASE,
+          urgent: false,
+          messages: [
+            { author: 'CUSTOMER', createdAt: BASE, clientId: null },
+            { author: 'STAFF', createdAt: BASE, clientId: null },
+          ],
+        },
+        minsLater(10),
+      ),
+    ).toBe(false)
+  })
+
+  it('returns false when already handed off or resolved', () => {
+    expect(
+      isStuckAssistantCase(
+        {
+          id: 'case_handed_off',
+          status: 'OPEN',
+          assistantHandedOffAt: minsLater(1),
+          lastCustomerAt: BASE,
+          urgent: false,
+          messages: [],
+        },
+        minsLater(10),
+      ),
+    ).toBe(false)
+
+    expect(
+      isStuckAssistantCase(
+        {
+          id: 'case_resolved',
+          status: 'RESOLVED',
+          assistantHandedOffAt: null,
+          lastCustomerAt: BASE,
+          urgent: false,
+          messages: [],
+        },
+        minsLater(10),
+      ),
+    ).toBe(false)
   })
 })

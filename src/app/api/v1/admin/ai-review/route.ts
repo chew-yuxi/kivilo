@@ -2,6 +2,8 @@ import { authed } from '@/lib/api/route'
 import { isAdmin } from '@/lib/admin'
 import { runAdminAiReview } from '@/lib/admin-ai-review'
 
+export const maxDuration = 120
+
 export const POST = authed(async (agent, _params, request) => {
   if (!isAdmin(agent.email)) throw new Error('Route not found')
   let periodDays = 7

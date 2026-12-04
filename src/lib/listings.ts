@@ -7,6 +7,7 @@ import { currency } from '@/lib/country'
 import { getBranding } from '@/lib/branding'
 import { createDownloadUrls } from '@/lib/storage'
 import { recordEvent } from '@/lib/property-history'
+import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
 import type { Prisma } from '@/generated/prisma'
 
 export const LISTING_CHANNELS = [
@@ -92,11 +93,19 @@ export const recordListingEventSchema = z.object({
   assetId: z.string().trim().max(64).optional(),
 })
 
+export class ListingRateLimitError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ListingRateLimitError'
+  }
+}
+
 export const submitListingEnquirySchema = z.object({
   name: z.string().trim().min(1, 'Enter your name').max(120),
   contact: z.string().trim().min(4, 'Enter your phone number or email').max(160),
   message: z.string().trim().max(1500).optional().nullable(),
   source: z.string().trim().max(48).optional(),
+  website: z.string().max(200).optional(),
 })
 
 export function sanitizeListingSource(raw?: string | null): string {
@@ -699,8 +708,15 @@ export async function recordListingEvent(
   return { ok: true }
 }
 
-export async function submitListingEnquiry(slug: string, raw: unknown) {
+export async function submitListingEnquiry(
+  slug: string,
+  raw: unknown,
+  context: { ip?: string | null; userAgent?: string | null } = {},
+) {
   const input = submitListingEnquirySchema.parse(raw)
+  if (input.website && input.website.trim().length > 0) {
+    return { id: 'ignored', ok: true }
+  }
   const listing = await db.propertyListing.findFirst({
     where: { slug, published: true, property: { trashedAt: null, archivedAt: null } },
     select: {
@@ -722,9 +738,56 @@ export async function submitListingEnquiry(slug: string, raw: unknown) {
   })
   if (!listing) throw new Error('Listing not found')
 
+  const now = new Date()
+  const visitorHash = createHash('sha256')
+    .update(`enquiry|${slug}|${context.ip?.trim() || 'unknown'}`)
+    .digest('hex')
+    .slice(0, 24)
+
+  const [recentByVisitor, recentByListing] = await Promise.all([
+    db.listingEvent.count({
+      where: {
+        listingId: listing.id,
+        kind: 'ENQUIRY_SUBMIT',
+        visitorHash,
+        createdAt: { gte: new Date(now.getTime() - 15 * 60_000) },
+      },
+    }),
+    db.listingEvent.count({
+      where: {
+        listingId: listing.id,
+        kind: 'ENQUIRY_SUBMIT',
+        createdAt: { gte: new Date(now.getTime() - 60 * 60_000) },
+      },
+    }),
+  ])
+  if (recentByVisitor >= 5) {
+    throw new ListingRateLimitError('Too many enquiries. Please try again shortly.')
+  }
+  if (recentByListing >= 20) {
+    throw new ListingRateLimitError(
+      'This listing has reached its hourly enquiry limit. Please contact the agent directly.',
+    )
+  }
+
   const source = sanitizeListingSource(input.source)
-  const recipientId =
-    listing.createdById ?? listing.property.tenancies[0]?.agentId ?? listing.property.createdById ?? null
+  const candidates = [...new Set([
+    listing.createdById,
+    listing.property.tenancies[0]?.agentId,
+    listing.property.createdById,
+  ].filter((id): id is string => Boolean(id)))]
+
+  let recipientId: string | null = null
+  for (const candidateId of candidates) {
+    const active = await db.property.findFirst({
+      where: { id: listing.propertyId, ...marketingPropertyScope(candidateId) },
+      select: { id: true },
+    })
+    if (active) {
+      recipientId = candidateId
+      break
+    }
+  }
 
   const enquiry = await db.$transaction(async (tx) => {
     const created = await tx.listingEnquiry.create({
@@ -741,6 +804,7 @@ export async function submitListingEnquiry(slug: string, raw: unknown) {
         listingId: listing.id,
         kind: 'ENQUIRY_SUBMIT',
         source,
+        visitorHash,
       },
     })
     if (recipientId) {
@@ -756,6 +820,10 @@ export async function submitListingEnquiry(slug: string, raw: unknown) {
     }
     return created
   })
+
+  if (recipientId) {
+    scheduleNotificationDelivery(10)
+  }
 
   return { id: enquiry.id, ok: true }
 }
