@@ -46,6 +46,10 @@ export async function proxy(request: NextRequest) {
     if (documentRequest && /^\/tenancies\/[^/]+\/documents$/.test(destination.pathname)) {
       destination.searchParams.set('requestId', documentRequest)
     }
+    const supportCase = request.nextUrl.searchParams.get('case')
+    if (supportCase && destination.pathname === '/admin/support') {
+      destination.searchParams.set('case', supportCase)
+    }
     if (destination.pathname.startsWith('/sign/') && (request.nextUrl.searchParams.has('round') || request.nextUrl.searchParams.has('email'))) {
       destination.searchParams.set('round', request.nextUrl.searchParams.get('round') ?? '0')
     }
@@ -64,5 +68,5 @@ export const config = {
   /// signing a report, opening their handover and acknowledging an update to it. Those need the same session
   /// refresh and the same redirect when signed out. Shared reports are deliberately
   /// outside it: the token in the URL is the credential there.
-  matcher: ['/inspections/:path*', '/renewals/:path*', '/team/:path*', '/properties/:path*', '/studio/:path*', '/tenancies/:path*', '/account', '/admin', '/sign/:path*', '/cdd/:path*', '/updates/:path*', '/handover/:path*'],
+  matcher: ['/inspections/:path*', '/renewals/:path*', '/team/:path*', '/properties/:path*', '/studio/:path*', '/tenancies/:path*', '/account', '/admin/:path*', '/sign/:path*', '/cdd/:path*', '/updates/:path*', '/handover/:path*'],
 }

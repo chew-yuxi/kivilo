@@ -8,6 +8,7 @@
     { "path": "/api/internal/report-emails", "schedule": "* * * * *" },
     { "path": "/api/internal/sanctions-lists", "schedule": "0 18 * * *" },
     { "path": "/api/internal/cdd-reminders", "schedule": "17 * * * *" },
-    { "path": "/api/internal/ai-review", "schedule": "0 1 * * *" }
+    { "path": "/api/internal/ai-review", "schedule": "0 1 * * *" },
+    { "path": "/api/internal/support-sla", "schedule": "37 * * * *" }
   ]
 }

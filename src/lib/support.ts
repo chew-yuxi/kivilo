@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/admin'
 import { isSupportAiConfigured } from '@/lib/ai-provider'
 import { stagingUsageForActor } from '@/lib/marketing-media'
 import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
-import { sendSupportOwnerPing } from '@/lib/support-alerts'
+import { sendSupportAiHandledLog, sendSupportOwnerPing } from '@/lib/support-alerts'
 import {
   generateKiviloSupportReply,
   supportFallbackReply,
@@ -203,7 +203,7 @@ export async function runSupportAssistantTurn(params: {
   }
 
   const now = new Date()
-  await db.$transaction(async (tx) => {
+  const savedTurn = await db.$transaction(async (tx) => {
     const current = await tx.supportCase.findUnique({
       where: { id: supportCase.id },
       include: {
@@ -215,7 +215,7 @@ export async function runSupportAssistantTurn(params: {
         },
       },
     })
-    if (!current || current.messages[0]?.id !== params.triggerMessageId) return
+    if (!current || current.messages[0]?.id !== params.triggerMessageId) return false
     await tx.supportMessage.create({
       data: {
         caseId: supportCase.id,
@@ -237,7 +237,10 @@ export async function runSupportAssistantTurn(params: {
           : {}),
       },
     })
+    return true
   })
+
+  if (!savedTurn) return
 
   if (handoff) {
     await sendSupportOwnerPing({
@@ -248,6 +251,15 @@ export async function runSupportAssistantTurn(params: {
       excerpt: params.triggerBody,
       reason: handoff.reason,
       urgent: handoff.urgent,
+    })
+  } else {
+    await sendSupportAiHandledLog({
+      caseId: supportCase.id,
+      agentName: supportCase.stakeholder.name,
+      agentEmail: supportCase.stakeholder.email,
+      customerExcerpt: params.triggerBody,
+      assistantReply: reply,
+      model,
     })
   }
 }
@@ -415,15 +427,25 @@ export async function listAdminSupportCases(statusFilter?: string) {
   }
 }
 
-export async function replyToSupportCaseAsStaff(caseId: string, rawInput: unknown) {
-  const admin = await requireAdmin()
+export async function postSupportStaffReply(
+  caseId: string,
+  authorId: string | null,
+  rawInput: unknown,
+) {
   const input = adminReplySchema.parse(rawInput)
   const now = new Date()
 
   const result = await db.$transaction(async (tx) => {
     const existing = await tx.supportCase.findUnique({
       where: { id: caseId },
-      select: { id: true, stakeholderId: true, subject: true, assistantHandedOffAt: true },
+      select: {
+        id: true,
+        stakeholderId: true,
+        subject: true,
+        status: true,
+        assistantHandedOffAt: true,
+        stakeholder: { select: { name: true, email: true } },
+      },
     })
     if (!existing) throw new Error('Support case not found')
 
@@ -431,13 +453,14 @@ export async function replyToSupportCaseAsStaff(caseId: string, rawInput: unknow
       data: {
         caseId,
         author: input.kind,
-        authorId: admin.id,
+        authorId,
         body: input.body,
       },
     })
 
+    let nextStatus = existing.status
     if (input.kind === 'STAFF') {
-      const nextStatus = input.nextStatus ?? 'PENDING'
+      nextStatus = input.nextStatus ?? 'PENDING'
       await tx.supportCase.update({
         where: { id: caseId },
         data: {
@@ -461,7 +484,13 @@ export async function replyToSupportCaseAsStaff(caseId: string, rawInput: unknow
         },
       })
     }
-    return message
+    return {
+      message,
+      caseSubject: existing.subject,
+      agentName: existing.stakeholder.name,
+      agentEmail: existing.stakeholder.email,
+      status: nextStatus,
+    }
   })
 
   if (input.kind === 'STAFF') {
@@ -470,8 +499,13 @@ export async function replyToSupportCaseAsStaff(caseId: string, rawInput: unknow
   return result
 }
 
-export async function updateSupportCaseStatusAsAdmin(caseId: string, rawInput: unknown) {
-  await requireAdmin()
+export async function replyToSupportCaseAsStaff(caseId: string, rawInput: unknown) {
+  const admin = await requireAdmin()
+  const result = await postSupportStaffReply(caseId, admin.id, rawInput)
+  return result.message
+}
+
+export async function setSupportCaseStatus(caseId: string, rawInput: unknown) {
   const { status } = adminStatusSchema.parse(rawInput)
   const now = new Date()
   return db.supportCase.update({
@@ -480,6 +514,12 @@ export async function updateSupportCaseStatusAsAdmin(caseId: string, rawInput: u
       status,
       ...(status === 'RESOLVED' || status === 'CLOSED' ? { resolvedAt: now } : { resolvedAt: null }),
     },
-    select: { id: true, status: true, updatedAt: true },
+    select: { id: true, status: true, subject: true, updatedAt: true },
   })
+}
+
+export async function updateSupportCaseStatusAsAdmin(caseId: string, rawInput: unknown) {
+  await requireAdmin()
+  const updated = await setSupportCaseStatus(caseId, rawInput)
+  return { id: updated.id, status: updated.status, updatedAt: updated.updatedAt }
 }
