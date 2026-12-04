@@ -5,6 +5,18 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Dot-free filter pills, Up next counts & card copy, 4 December 2026
+
+Source commit on `main`: `181426d`. Before and after visual proof board: [kivilo-dotfree-filters-20261204.png](../docs/ux/kivilo-dotfree-filters-20261204.png).
+
+- **Muted tabular counts in pills and tabs (`mobile/lib/ui/kivilo_components.dart`, `mobile/lib/ui/kivilo_view_tabs.dart`, `mobile/lib/screens/property_screen.dart`, `mobile/lib/screens/properties_screen.dart`):** Added optional `counts` props rendering a 6px gap and muted `tabularFigures` count beside the pill or tab label instead of middle dots (e.g. `Maintenance log 2`, `In progress 2`). Routine pills stay word-only.
+- **Dot-free Home cards, `PropertyCard` & Welcome eyebrows (`mobile/lib/screens/home_screen.dart`, `mobile/lib/screens/property_card.dart`, `mobile/lib/ui/app_welcome_drawer.dart`):** Separated `Up next` card counts (`Needs action 2`, `Maintenance log 2`, `Coming up 1`, `Waiting 1`, `Client checks 2`) cleanly from titles, replaced middle dots on `HomeScreen` subtitles and `PropertyCard` metadata/micro-pills with commas or parentheses, and updated Welcome slide eyebrows to spaced `01  HANDOVERS`, `02  MARKETING`, and `03  REPAIRS & HELP`.
+- **Checks & verification:** `flutter analyze` (`0` issues), `flutter test` (`737` passed, `0` failed, `0` skipped), `RENDER_STAGE=1` screenshot suite (`4/4`), `63/63` targeted tests across all 3 release worktrees with zero native diffs, OpenType `cmap` audit (`ADDED_IN_PATCH: []` on all 3 releases), AOT host verification (`kivilo.nottoosweetlabs.com` & `ezisetpbwmentmdqvdjz.supabase.co`), and zero em/en dashes.
+- **Live Shorebird `stable` patches (`100.0%` rollout, `is_rolled_back: false`):**
+  - Android `1.0.1+31`: Patch `#46` (`id: 874499`, `link_key: 05316d6d30f74f4f8051f462c26c7c9b949008d3`, `arm`/`aarch64`/`x86_64`)
+  - iOS `1.0.1+31`: Patch `#47` (`id: 874514`, `link_key: bdd547d3a30aef33fb2cb5e1fdb3bbb056a45367`, `aarch64`)
+  - iOS `1.0.0+26`: Patch `#37` (`id: 874528`, `link_key: 6db974eb2dcd0ff7d94861cb43b227317836db37`, `aarch64`)
+
 ## Illustrated welcome slides, Maintenance log hub & Property section pills · 4 December 2026
 
 Source commits on `main`: `951fdb0` and `f1045cb` (deployed to Vercel Production `https://kivilo-f21zk7kse-chewyuxis-projects.vercel.app`, alias `https://my.kivilo.app`, serving `public/onboarding/welcome-handover.jpg` and `public/onboarding/welcome-tenancy.jpg`). Visual proof board: [kivilo-welcome-maintenance-20261204.png](../docs/ux/kivilo-welcome-maintenance-20261204.png).
