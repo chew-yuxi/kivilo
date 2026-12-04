@@ -573,7 +573,10 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
               label: Text(t.retryUploads),
             ),
           ),
-        if (_photoAction) const LinearProgressIndicator(),
+        SizedBox(
+          height: 4,
+          child: _photoAction ? const LinearProgressIndicator() : null,
+        ),
         for (final photo in photos) ...[
           const SizedBox(height: 10),
           Card(
@@ -1094,7 +1097,7 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
                         if (_photos != null) await _photos!.discard();
                         await widget.onRemove!();
                       }),
-                style: kiviloDangerOutlined,
+                style: kiviloDangerOutlinedStyle(context),
                 child: Text(t.deleteFinding),
               ),
             ],

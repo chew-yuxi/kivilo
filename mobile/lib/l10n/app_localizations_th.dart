@@ -15,7 +15,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String settingsVersionPatch(String version, int patch) {
-    return '$version · แพตช์ $patch';
+    return '$version, แพตช์ $patch';
   }
 
   @override
@@ -153,7 +153,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String settingsDeletionDates(String requested, String due) {
-    return 'ขอเมื่อ $requested · กำหนด $due';
+    return 'ขอเมื่อ $requested, กำหนด $due';
   }
 
   @override
@@ -162,7 +162,7 @@ class AppLocalizationsTh extends AppLocalizations {
     String due,
     String completed,
   ) {
-    return 'ขอเมื่อ $requested · กำหนด $due · เสร็จเมื่อ $completed';
+    return 'ขอเมื่อ $requested, กำหนด $due, เสร็จเมื่อ $completed';
   }
 
   @override
@@ -237,7 +237,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String roomSummaryWithItems(String summary, int count) {
-    return '$summary · $count รายการ';
+    return '$summary, $count รายการ';
   }
 
   @override
@@ -600,7 +600,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String homeCounts(int inProgress, int awaiting) {
-    return 'กำลังดำเนินการ $inProgress · รอลายเซ็น $awaiting';
+    return 'กำลังดำเนินการ $inProgress, รอลายเซ็น $awaiting';
   }
 
   @override
@@ -1133,7 +1133,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tenancyDanger => 'มีอันตรายเร่งด่วนหรือไม่';
 
   @override
-  String get tenancyDangerNumbers => 'ตำรวจ 999 · ดับเพลิงหรือรถพยาบาล 995';
+  String get tenancyDangerNumbers => 'ตำรวจ 999, ดับเพลิงหรือรถพยาบาล 995';
 
   @override
   String get reportProblem => 'แจ้งปัญหา';
@@ -1143,7 +1143,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String defectPeriodSummary(int days, String date) {
-    return '$days วัน · แจ้งภายใน $date (เวลาสิงคโปร์)';
+    return '$days วัน: แจ้งภายใน $date (เวลาสิงคโปร์)';
   }
 
   @override
@@ -1231,7 +1231,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String propertyCounts(int tenancies, int inspections, int photos) {
-    return 'สัญญาเช่า $tenancies · การตรวจ $inspections · รูปภาพ $photos';
+    return 'สัญญาเช่า $tenancies, การตรวจ $inspections, รูปภาพ $photos';
   }
 
   @override
@@ -1337,7 +1337,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String propertyListCounts(int tenancies, int inspections) {
-    return 'สัญญาเช่า $tenancies · การตรวจ $inspections';
+    return 'สัญญาเช่า $tenancies, การตรวจ $inspections';
   }
 
   @override
@@ -1362,7 +1362,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String teamInvitationRole(String role, String date) {
-    return '$role · หมดอายุ $date';
+    return '$role, หมดอายุ $date';
   }
 
   @override
@@ -1377,7 +1377,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String teamRoleMembers(String role, int count) {
-    return '$role · สมาชิก $count คน';
+    return '$role, สมาชิก $count คน';
   }
 
   @override
@@ -1393,7 +1393,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String teamRoleSummary(String role) {
-    return '$role · นายหน้าเห็นสัญญาเช่าที่ได้รับมอบหมาย เจ้าของและผู้จัดการดูแลพอร์ตของทีม';
+    return '$role: นายหน้าเห็นสัญญาเช่าที่ได้รับมอบหมาย เจ้าของและผู้จัดการดูแลพอร์ตของทีม';
   }
 
   @override
@@ -1667,7 +1667,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String accessTeamTenancy(String team) {
-    return 'สัญญาเช่าของทีม · $team';
+    return 'สัญญาเช่าของทีม: $team';
   }
 
   @override
@@ -2051,7 +2051,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String findingEstimatedCost(String amount) {
-    return 'ค่าใช้จ่ายโดยประมาณ · SGD $amount';
+    return 'ค่าใช้จ่ายโดยประมาณ: SGD $amount';
   }
 
   @override
@@ -2276,7 +2276,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String roomCounts(int items, int photos, int videos) {
-    return '$items รายการ · รูปภาพ $photos · วิดีโอ $videos';
+    return '$items รายการ, รูปภาพ $photos, วิดีโอ $videos';
   }
 
   @override
@@ -2515,7 +2515,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String atCheckInDate(String date) {
-    return 'ตอนเช็กอิน · $date';
+    return 'ตอนเช็กอิน: $date';
   }
 
   @override
@@ -2523,7 +2523,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String atCheckInLine(String name, String condition, int count) {
-    return 'ตอนเช็กอิน: $name · $condition · จำนวน $count';
+    return 'ตอนเช็กอิน: $name, $condition, จำนวน $count';
   }
 
   @override
@@ -2635,7 +2635,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get inTheReport => 'อยู่ในรายงานแล้ว';
 
   @override
-  String get uploadedUpdating => 'อัปโหลดแล้ว · กำลังอัปเดตรายงาน';
+  String get uploadedUpdating => 'อัปโหลดแล้ว, กำลังอัปเดตรายงาน';
 
   @override
   String get readyToMark => 'พร้อมทำเครื่องหมาย';
@@ -2662,7 +2662,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get uploadingNotes => 'กำลังอัปโหลดหมายเหตุและเครื่องหมาย';
 
   @override
-  String get savedWaiting => 'บันทึกไว้อย่างปลอดภัย · รออัปโหลด';
+  String get savedWaiting => 'บันทึกไว้อย่างปลอดภัย, รออัปโหลด';
 
   @override
   String get photoNote => 'หมายเหตุรูปภาพ';
@@ -2797,7 +2797,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String signedByBoth(String date) {
-    return 'ทั้งสองฝ่ายลงนามแล้ว · $date';
+    return 'ทั้งสองฝ่ายลงนามแล้ว, $date';
   }
 
   @override
@@ -2863,7 +2863,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String updatedOn(String date, int number) {
-    return 'อัปเดตเมื่อ $date · บันทึกเพิ่มเติมที่ $number';
+    return 'อัปเดตเมื่อ $date, บันทึกเพิ่มเติมที่ $number';
   }
 
   @override
@@ -2871,7 +2871,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String moveInConditionLine(String reported, String deadline) {
-    return 'สภาพตอนผู้เช่าย้ายเข้า · แจ้งเมื่อ $reported · กำหนด $deadline';
+    return 'สภาพตอนผู้เช่าย้ายเข้า: แจ้งเมื่อ $reported, กำหนด $deadline';
   }
 
   @override
@@ -3017,11 +3017,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get savedFinishMarking =>
-      'บันทึกในโทรศัพท์แล้ว · ทำเครื่องหมายให้เสร็จ';
+      'บันทึกในโทรศัพท์แล้ว: ทำเครื่องหมายให้เสร็จ';
 
   @override
   String get savedUploadFailed =>
-      'บันทึกในโทรศัพท์แล้ว · อัปโหลดไม่สำเร็จ ลองอีกครั้งเมื่อเชื่อมต่อ';
+      'บันทึกในโทรศัพท์แล้ว อัปโหลดไม่สำเร็จ ลองอีกครั้งเมื่อเชื่อมต่อ';
 
   @override
   String uploadingPercent(int percent) {
@@ -3318,7 +3318,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String reportedOnDeadline(String date, String deadline) {
-    return 'แจ้งเมื่อ $date · กำหนดแจ้งความชำรุด $deadline';
+    return 'แจ้งเมื่อ $date, กำหนดแจ้งความชำรุด $deadline';
   }
 
   @override
@@ -3426,7 +3426,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String repairedOnCost(String date, String cost) {
-    return 'ซ่อมเมื่อ $date · S\$$cost';
+    return 'ซ่อมเมื่อ $date, S\$$cost';
   }
 
   @override
@@ -3940,7 +3940,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String sameParties(String tenant) {
-    return 'ผู้ให้เช่าและผู้เช่าเดิม · $tenant';
+    return 'ผู้ให้เช่าและผู้เช่าเดิม: $tenant';
   }
 
   @override
@@ -4138,7 +4138,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String tenancyEnds(String tenant, String date) {
-    return '$tenant · สัญญาเช่าสิ้นสุด $date';
+    return '$tenant, สัญญาเช่าสิ้นสุด $date';
   }
 
   @override
@@ -5477,11 +5477,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get propertyTypeGcbDetail => 'บ้านเดี่ยวขนาดใหญ่พร้อมพื้นที่รอบบ้าน';
 
   @override
-  String get guessedFromAddress => 'คาดเดาจากที่อยู่ · แตะเพื่อเปลี่ยน';
+  String get guessedFromAddress => 'คาดเดาจากที่อยู่, แตะเพื่อเปลี่ยน';
 
   @override
   String guessedFromAddressReason(String reason) {
-    return 'คาดเดาจากที่อยู่ ($reason) · แตะเพื่อเปลี่ยน';
+    return 'คาดเดาจากที่อยู่ ($reason), แตะเพื่อเปลี่ยน';
   }
 
   @override
@@ -5917,10 +5917,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get markQuickSize => 'ขนาดด่วน';
 
   @override
-  String get markCaliperCard => 'บัตร · 8.56 cm';
+  String get markCaliperCard => 'บัตร, 8.56 cm';
 
   @override
-  String get markCaliperCoin => 'เหรียญ SG \$1 · 2.47 cm';
+  String get markCaliperCoin => 'เหรียญ SG \$1, 2.47 cm';
 
   @override
   String get markCaliperResetRef => 'รีเซ็ตอ้างอิง';
@@ -6032,7 +6032,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get billingProExtraBenefits =>
-      'เครดิตจัดแต่งภาพเสมือนจริง 60 ครั้ง/เดือน · ตรวจประวัติลูกค้าไม่จำกัด';
+      'เครดิตจัดแต่งภาพเสมือนจริง 60 ครั้ง/เดือน, ตรวจประวัติลูกค้าไม่จำกัด';
 
   @override
   String get partyWaitingForSignatures => 'รอลงนาม';
@@ -6160,7 +6160,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String billingSeatOptionDescription(int properties, String price) {
-    return '$properties ทรัพย์สินที่ใช้งานอยู่ · $price/เดือน';
+    return '$properties ทรัพย์สินที่ใช้งานอยู่, $price/เดือน';
   }
 
   @override

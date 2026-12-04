@@ -198,7 +198,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await _reveal(tester, find.text('Same landlord as last time'));
-      expect(find.text('Lee Landlord · lee@example.test'), findsOneWidget);
+      expect(find.text('Lee Landlord, lee@example.test'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'Landlord name (required)'), findsNothing);
       final tenant = find.widgetWithText(TextFormField, 'Tenant name (required)');
       await _reveal(tester, tenant);

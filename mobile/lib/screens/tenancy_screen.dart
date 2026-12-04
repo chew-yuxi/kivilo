@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
@@ -6,6 +9,8 @@ import '../models/maintenance.dart';
 import '../services/api.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/page_context_title.dart';
@@ -29,12 +34,14 @@ class TenancyScreen extends StatefulWidget {
     this.api,
     this.embedded = false,
     this.assetsSectionKey,
+    this.refreshTrigger,
   });
   final TenancySummary tenancy;
   final InspectionSummary? currentInspection;
   final Api? api;
   final bool embedded;
   final Key? assetsSectionKey;
+  final ValueListenable<int>? refreshTrigger;
 
   @override
   State<TenancyScreen> createState() => _TenancyScreenState();
@@ -49,11 +56,36 @@ class _TenancyScreenState extends State<TenancyScreen> {
     retainKey: 'tenancy:${widget.tenancy.id}',
   );
 
-  Future<_TenancyData> _load() async => (
-    await _api.maintenanceCases(widget.tenancy.id),
-    await _api.propertyAssets(widget.tenancy.propertyId),
-    await _api.tenancy(widget.tenancy.id),
-  );
+  @override
+  void initState() {
+    super.initState();
+    widget.refreshTrigger?.addListener(_externalRefresh);
+  }
+
+  @override
+  void didUpdateWidget(covariant TenancyScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshTrigger != widget.refreshTrigger) {
+      oldWidget.refreshTrigger?.removeListener(_externalRefresh);
+      widget.refreshTrigger?.addListener(_externalRefresh);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.refreshTrigger?.removeListener(_externalRefresh);
+    super.dispose();
+  }
+
+  void _externalRefresh() {
+    if (mounted) unawaited(_refresh());
+  }
+
+  Future<_TenancyData> _load() => (
+    _api.maintenanceCases(widget.tenancy.id),
+    _api.propertyAssets(widget.tenancy.propertyId),
+    _api.tenancy(widget.tenancy.id),
+  ).wait;
 
   Future<void> _refresh() async {
     final next = _api.load(
@@ -64,7 +96,11 @@ class _TenancyScreenState extends State<TenancyScreen> {
     setState(() {
       _loading = next;
     });
-    await next.fresh;
+    try {
+      await next.fresh;
+    } catch (_) {
+      // Handled in StreamBuilder.
+    }
   }
 
   Future<void> _report(
@@ -72,8 +108,8 @@ class _TenancyScreenState extends State<TenancyScreen> {
     TenancyDetail terms,
   ) async {
     final id = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => NewMaintenanceCaseScreen(
+      kiviloModalRoute(
+        (_) => NewMaintenanceCaseScreen(
           tenancyId: widget.tenancy.id,
           assets: assets,
           api: _api,
@@ -195,7 +231,7 @@ class _TenancyScreenState extends State<TenancyScreen> {
             actions: [
               if (asset != null)
                 OutlinedButton(
-                  style: kiviloDangerOutlined,
+                  style: kiviloDangerOutlinedStyle(context),
                   onPressed: () => Navigator.pop(context, 'retire'),
                   child: Text(t.retireAsset),
                 ),
@@ -434,13 +470,18 @@ class _TenancyScreenState extends State<TenancyScreen> {
   @override
   Widget build(BuildContext context) {
     final body = StreamBuilder<_TenancyData>(
+      initialData: _loading.latest,
       stream: _loading.stream,
       builder: (context, snapshot) {
-        if (!snapshot.hasData && !snapshot.hasError) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
+        final refusal =
+            snapshot.hasError &&
+            snapshot.error is ApiFailure &&
+            const {401, 403, 404}.contains(
+              (snapshot.error as ApiFailure).statusCode,
+            );
+        if (snapshot.hasError && (!snapshot.hasData || refusal)) {
           return KiviloMessage(
+            scrollable: !widget.embedded,
             icon: Icons.cloud_off_outlined,
             title: widget.embedded
                 ? t.couldNotLoadRepairsAndAssets
@@ -449,6 +490,11 @@ class _TenancyScreenState extends State<TenancyScreen> {
             actionLabel: 'Try again',
             onAction: _refresh,
           );
+        }
+        if (!snapshot.hasData) {
+          return widget.embedded
+              ? const KiviloEmbeddedTenancySkeleton()
+              : const KiviloListSkeleton(rows: 4);
         }
         final (cases, assets, terms) = snapshot.data!;
         final children = <Widget>[
@@ -654,7 +700,7 @@ class _TenancyScreenState extends State<TenancyScreen> {
                 subtitle: Text(
                   window.deadline == null
                       ? t.defectPeriodDisabled
-                      : '${window.windowDays} days · Report by ${calendarDate(window.deadline!)} (${countryName(terms.country)} time)',
+                      : '${window.windowDays} days, report by ${calendarDate(window.deadline!)} (${countryName(terms.country)} time)',
                 ),
                 trailing: window.canEditWindow
                     ? TextButton(
@@ -688,7 +734,7 @@ class _TenancyScreenState extends State<TenancyScreen> {
                     ?cases[index].asset,
                     if (cases[index].repairAttempts > 0)
                       t.repairAttempts(cases[index].repairAttempts),
-                  ].join(' · '),
+                  ].join(', '),
                 ),
                 leading: Icon(
                   cases[index].priority == 'SAFETY_EMERGENCY'
@@ -749,17 +795,45 @@ class _TenancyScreenState extends State<TenancyScreen> {
                     if (assets[index].identifier != null)
                       assets[index].identifier!,
                     t.assetRepairs(assets[index].repairVisitsLast365Days),
-                  ].join(' · '),
+                  ].join(', '),
                 ),
                 trailing: widget.tenancy.role == 'TENANT'
                     ? (assets[index].repairVisitsLast365Days >= 4
-                          ? Chip(label: Text(t.assetRepeatFault))
+                          ? Chip(
+                              backgroundColor: context.kivilo.amberSoft,
+                              side: BorderSide(
+                                color: context.kivilo.amber.withValues(
+                                  alpha: 0.35,
+                                ),
+                              ),
+                              label: Text(
+                                t.assetRepeatFault,
+                                style: TextStyle(
+                                  color: context.kivilo.amber,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            )
                           : null)
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (assets[index].repairVisitsLast365Days >= 4)
-                            Chip(label: Text(t.assetRepeatFault)),
+                            Chip(
+                              backgroundColor: context.kivilo.amberSoft,
+                              side: BorderSide(
+                                color: context.kivilo.amber.withValues(
+                                  alpha: 0.35,
+                                ),
+                              ),
+                              label: Text(
+                                t.assetRepeatFault,
+                                style: TextStyle(
+                                  color: context.kivilo.amber,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           const Icon(Icons.chevron_right),
                         ],
                       ),
@@ -778,11 +852,24 @@ class _TenancyScreenState extends State<TenancyScreen> {
         }
         return RefreshIndicator(
           onRefresh: _refresh,
-          child: ListView(padding: kiviloScreenPadding, children: children),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: kiviloScreenPadding,
+            children: children,
+          ),
         );
       },
     );
-    if (widget.embedded) return body;
+    if (widget.embedded) {
+      return AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: body,
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
@@ -863,41 +950,50 @@ class _TenancyScreenState extends State<TenancyScreen> {
     ),
   );
 
-  Widget _emptyMaintenance() => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          Icon(Icons.task_alt, color: context.kivilo.green, size: 32),
-          const SizedBox(height: 12),
-          Text(
-            t.noMaintenanceReported,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ],
-      ),
-    ),
+  Widget _emptyMaintenance() => _emptyNoticeCard(
+    icon: Icons.check_circle_outline,
+    iconColor: context.kivilo.green,
+    message: t.noMaintenanceReported,
+    emphasized: true,
   );
 
-  Widget _emptyAssets() => Card(
+  Widget _emptyAssets() => _emptyNoticeCard(
+    icon: Icons.inventory_2_outlined,
+    iconColor: context.kivilo.inkSubtle,
+    message: t.assetsEmpty,
+  );
+
+  Widget _emptyNoticeCard({
+    required IconData icon,
+    required Color iconColor,
+    required String message,
+    bool emphasized = false,
+  }) => Card(
     child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Icon(
-            Icons.inventory_2_outlined,
-            color: context.kivilo.inkSubtle,
-            size: 28,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              t.assetsEmpty,
-              style: Theme.of(context).textTheme.bodyMedium,
+      padding: EdgeInsets.all(emphasized ? 24 : 16),
+      child: emphasized
+          ? Column(
+              children: [
+                Icon(icon, color: iconColor, size: 32),
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Icon(icon, color: iconColor, size: 28),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
     ),
   );
 }

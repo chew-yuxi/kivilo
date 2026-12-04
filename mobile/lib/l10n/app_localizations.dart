@@ -109,7 +109,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionPatch.
   ///
   /// In en, this message translates to:
-  /// **'{version} · Patch {patch}'**
+  /// **'{version}, Patch {patch}'**
   String settingsVersionPatch(String version, int patch);
 
   /// No description provided for @settingsDeletionDrawerTitle.
@@ -349,13 +349,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeletionDates.
   ///
   /// In en, this message translates to:
-  /// **'Requested {requested} · Due {due}'**
+  /// **'Requested {requested}, due {due}'**
   String settingsDeletionDates(String requested, String due);
 
   /// No description provided for @settingsDeletionDatesCompleted.
   ///
   /// In en, this message translates to:
-  /// **'Requested {requested} · Due {due} · Completed {completed}'**
+  /// **'Requested {requested}, due {due}, completed {completed}'**
   String settingsDeletionDatesCompleted(
     String requested,
     String due,
@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomSummaryWithItems.
   ///
   /// In en, this message translates to:
-  /// **'{summary} · {count, plural, =1{1 item} other{{count} items}}'**
+  /// **'{summary}, {count, plural, =1{1 item} other{{count} items}}'**
   String roomSummaryWithItems(String summary, int count);
 
   /// No description provided for @errorNoConnection.
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeCounts.
   ///
   /// In en, this message translates to:
-  /// **'{inProgress} in progress · {awaiting} awaiting signatures'**
+  /// **'{inProgress} in progress, {awaiting} awaiting signatures'**
   String homeCounts(int inProgress, int awaiting);
 
   /// No description provided for @homeViewInspections.
@@ -2075,7 +2075,7 @@ abstract class AppLocalizations {
   /// No description provided for @tenancyDangerNumbers.
   ///
   /// In en, this message translates to:
-  /// **'Police 999 · Fire or ambulance 995'**
+  /// **'Police 999, Fire or ambulance 995'**
   String get tenancyDangerNumbers;
 
   /// No description provided for @reportProblem.
@@ -2093,7 +2093,7 @@ abstract class AppLocalizations {
   /// No description provided for @defectPeriodSummary.
   ///
   /// In en, this message translates to:
-  /// **'{days, plural, =1{1 day} other{{days} days}} · Report by {date} (Singapore time)'**
+  /// **'{days, plural, =1{1 day} other{{days} days}}: report by {date} (Singapore time)'**
   String defectPeriodSummary(int days, String date);
 
   /// No description provided for @edit.
@@ -2243,7 +2243,7 @@ abstract class AppLocalizations {
   /// No description provided for @propertyCounts.
   ///
   /// In en, this message translates to:
-  /// **'{tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}} · {inspections, plural, =1{1 inspection} other{{inspections} inspections}} · {photos, plural, =1{1 photo} other{{photos} photos}}'**
+  /// **'{tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}}, {inspections, plural, =1{1 inspection} other{{inspections} inspections}}, {photos, plural, =1{1 photo} other{{photos} photos}}'**
   String propertyCounts(int tenancies, int inspections, int photos);
 
   /// No description provided for @propertyTenancyAccess.
@@ -2417,7 +2417,7 @@ abstract class AppLocalizations {
   /// No description provided for @propertyListCounts.
   ///
   /// In en, this message translates to:
-  /// **'{tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}} · {inspections, plural, =1{1 inspection} other{{inspections} inspections}}'**
+  /// **'{tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}}, {inspections, plural, =1{1 inspection} other{{inspections} inspections}}'**
   String propertyListCounts(int tenancies, int inspections);
 
   /// No description provided for @propertyRestoreBefore.
@@ -2453,7 +2453,7 @@ abstract class AppLocalizations {
   /// No description provided for @teamInvitationRole.
   ///
   /// In en, this message translates to:
-  /// **'{role} · Expires {date}'**
+  /// **'{role}, expires {date}'**
   String teamInvitationRole(String role, String date);
 
   /// No description provided for @teamJoinDetail.
@@ -2477,7 +2477,7 @@ abstract class AppLocalizations {
   /// No description provided for @teamRoleMembers.
   ///
   /// In en, this message translates to:
-  /// **'{role} · {count, plural, =1{1 member} other{{count} members}}'**
+  /// **'{role}, {count, plural, =1{1 member} other{{count} members}}'**
   String teamRoleMembers(String role, int count);
 
   /// No description provided for @teamOpenWorkspace.
@@ -2501,7 +2501,7 @@ abstract class AppLocalizations {
   /// No description provided for @teamRoleSummary.
   ///
   /// In en, this message translates to:
-  /// **'{role} · Agents see assigned tenancies. Owners and managers oversee the team portfolio.'**
+  /// **'{role}: Agents see assigned tenancies. Owners and managers oversee the team portfolio.'**
   String teamRoleSummary(String role);
 
   /// No description provided for @teamInviteMember.
@@ -2981,7 +2981,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessTeamTenancy.
   ///
   /// In en, this message translates to:
-  /// **'Team tenancy · {team}'**
+  /// **'Team tenancy: {team}'**
   String accessTeamTenancy(String team);
 
   /// No description provided for @accessPrivate.
@@ -3623,7 +3623,7 @@ abstract class AppLocalizations {
   /// No description provided for @findingEstimatedCost.
   ///
   /// In en, this message translates to:
-  /// **'Estimated cost · SGD {amount}'**
+  /// **'Estimated cost: SGD {amount}'**
   String findingEstimatedCost(String amount);
 
   /// No description provided for @findingsConfirmFirst.
@@ -4025,7 +4025,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomCounts.
   ///
   /// In en, this message translates to:
-  /// **'{items, plural, =1{1 item} other{{items} items}} · {photos, plural, =1{1 photo} other{{photos} photos}} · {videos, plural, =1{1 video} other{{videos} videos}}'**
+  /// **'{items, plural, =1{1 item} other{{items} items}}, {photos, plural, =1{1 photo} other{{photos} photos}}, {videos, plural, =1{1 video} other{{videos} videos}}'**
   String roomCounts(int items, int photos, int videos);
 
   /// No description provided for @roomFixedBody.
@@ -4409,7 +4409,7 @@ abstract class AppLocalizations {
   /// No description provided for @atCheckInDate.
   ///
   /// In en, this message translates to:
-  /// **'At check-in · {date}'**
+  /// **'At check-in: {date}'**
   String atCheckInDate(String date);
 
   /// No description provided for @retryUploads.
@@ -4421,7 +4421,7 @@ abstract class AppLocalizations {
   /// No description provided for @atCheckInLine.
   ///
   /// In en, this message translates to:
-  /// **'At check-in: {name} · {condition} · Qty {count}'**
+  /// **'At check-in: {name}, {condition}, Qty {count}'**
   String atCheckInLine(String name, String condition, int count);
 
   /// No description provided for @serialAtCheckIn.
@@ -4583,7 +4583,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadedUpdating.
   ///
   /// In en, this message translates to:
-  /// **'Uploaded · updating report'**
+  /// **'Uploaded, updating report'**
   String get uploadedUpdating;
 
   /// No description provided for @readyToMark.
@@ -4637,7 +4637,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Saved safely · waiting to upload'**
+  /// **'Saved safely, waiting to upload'**
   String get savedWaiting;
 
   /// No description provided for @photoNote.
@@ -4870,7 +4870,7 @@ abstract class AppLocalizations {
   /// No description provided for @signedByBoth.
   ///
   /// In en, this message translates to:
-  /// **'Signed by both parties · {date}'**
+  /// **'Signed by both parties, {date}'**
   String signedByBoth(String date);
 
   /// No description provided for @dateRange.
@@ -4966,7 +4966,7 @@ abstract class AppLocalizations {
   /// No description provided for @updatedOn.
   ///
   /// In en, this message translates to:
-  /// **'Updated {date} · Update {number}'**
+  /// **'Updated {date}, Update {number}'**
   String updatedOn(String date, int number);
 
   /// No description provided for @pendingAcknowledgement.
@@ -4978,7 +4978,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveInConditionLine.
   ///
   /// In en, this message translates to:
-  /// **'Tenant move-in condition · Reported {reported} · Deadline {deadline}'**
+  /// **'Tenant move-in condition: Reported {reported}, Deadline {deadline}'**
   String moveInConditionLine(String reported, String deadline);
 
   /// No description provided for @disputedByOn.
@@ -5206,13 +5206,13 @@ abstract class AppLocalizations {
   /// No description provided for @savedFinishMarking.
   ///
   /// In en, this message translates to:
-  /// **'Saved on this phone · Finish marking'**
+  /// **'Saved on this phone: Finish marking'**
   String get savedFinishMarking;
 
   /// No description provided for @savedUploadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Saved on this phone · Upload failed. Retry when connected.'**
+  /// **'Saved on this phone. Upload failed. Retry when connected.'**
   String get savedUploadFailed;
 
   /// No description provided for @uploadingPercent.
@@ -5734,7 +5734,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportedOnDeadline.
   ///
   /// In en, this message translates to:
-  /// **'Reported {date} · Defect deadline {deadline}'**
+  /// **'Reported {date}, Defect deadline {deadline}'**
   String reportedOnDeadline(String date, String deadline);
 
   /// No description provided for @moveInDetail.
@@ -5926,7 +5926,7 @@ abstract class AppLocalizations {
   /// No description provided for @repairedOnCost.
   ///
   /// In en, this message translates to:
-  /// **'Repaired {date} · S\${cost}'**
+  /// **'Repaired {date}, S\${cost}'**
   String repairedOnCost(String date, String cost);
 
   /// No description provided for @beforeRepair.
@@ -6826,7 +6826,7 @@ abstract class AppLocalizations {
   /// No description provided for @sameParties.
   ///
   /// In en, this message translates to:
-  /// **'Same landlord and tenant · {tenant}'**
+  /// **'Same landlord and tenant: {tenant}'**
   String sameParties(String tenant);
 
   /// No description provided for @startsOn.
@@ -7174,7 +7174,7 @@ abstract class AppLocalizations {
   /// No description provided for @tenancyEnds.
   ///
   /// In en, this message translates to:
-  /// **'{tenant} · Tenancy ends {date}'**
+  /// **'{tenant}, Tenancy ends {date}'**
   String tenancyEnds(String tenant, String date);
 
   /// No description provided for @startRenewal.
@@ -9610,13 +9610,13 @@ abstract class AppLocalizations {
   /// No description provided for @guessedFromAddress.
   ///
   /// In en, this message translates to:
-  /// **'Guessed from address · tap to change'**
+  /// **'Guessed from address, tap to change'**
   String get guessedFromAddress;
 
   /// No description provided for @guessedFromAddressReason.
   ///
   /// In en, this message translates to:
-  /// **'Guessed from address ({reason}) · tap to change'**
+  /// **'Guessed from address ({reason}), tap to change'**
   String guessedFromAddressReason(String reason);
 
   /// No description provided for @landedHouse.
@@ -10372,13 +10372,13 @@ abstract class AppLocalizations {
   /// No description provided for @markCaliperCard.
   ///
   /// In en, this message translates to:
-  /// **'Card · 8.56 cm'**
+  /// **'Card, 8.56 cm'**
   String get markCaliperCard;
 
   /// No description provided for @markCaliperCoin.
   ///
   /// In en, this message translates to:
-  /// **'SG \$1 coin · 2.47 cm'**
+  /// **'SG \$1 coin, 2.47 cm'**
   String get markCaliperCoin;
 
   /// No description provided for @markCaliperResetRef.
@@ -10570,7 +10570,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingProExtraBenefits.
   ///
   /// In en, this message translates to:
-  /// **'60/mo virtual staging credits · unlimited client checks'**
+  /// **'60/mo virtual staging credits, unlimited client checks'**
   String get billingProExtraBenefits;
 
   /// No description provided for @partyWaitingForSignatures.
@@ -10756,7 +10756,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingSeatOptionDescription.
   ///
   /// In en, this message translates to:
-  /// **'{properties} active properties · {price}/month'**
+  /// **'{properties} active properties, {price}/month'**
   String billingSeatOptionDescription(int properties, String price);
 
   /// No description provided for @billingPricePerMonth.

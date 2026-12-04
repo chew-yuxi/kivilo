@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../screens/photo_mark_screen.dart';
+import 'kivilo_components.dart';
 import 'kivilo_theme.dart';
 import '../services/photo_cache.dart';
 
@@ -70,28 +71,31 @@ class MarkedPhoto extends StatelessWidget {
       ((annotations?['marks'] as List<dynamic>?) ?? const [])
           .cast<Map<String, dynamic>>();
 
-  Widget _image(BoxFit imageFit) => Image(
-    image: ResizeImage.resizeIfNeeded(cacheWidth, null, image),
-    fit: imageFit,
-    gaplessPlayback: true,
-    semanticLabel: semanticLabel,
-    frameBuilder: placeholder == null
-        ? null
-        : (_, child, frame, synchronous) => frame != null || synchronous
-              ? child
-              : Image(
-                  image: placeholder!,
-                  fit: imageFit,
-                  gaplessPlayback: true,
-                  // The full photo reports its own failure; a missing small copy
-                  // only means nothing shows until it arrives.
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
-    errorBuilder: (_, _, _) => ColoredBox(
-      color: KiviloColors.canvas,
-      child: Icon(errorIcon, color: KiviloColors.subtle),
-    ),
-  );
+  Widget _image(BuildContext context, BoxFit imageFit) {
+    final kivilo = context.kivilo;
+    return Image(
+      image: ResizeImage.resizeIfNeeded(cacheWidth, null, image),
+      fit: imageFit,
+      gaplessPlayback: true,
+      semanticLabel: semanticLabel,
+      frameBuilder: placeholder == null
+          ? kiviloImageFadeFrameBuilder
+          : (_, child, frame, synchronous) => frame != null || synchronous
+                ? child
+                : Image(
+                    image: placeholder!,
+                    fit: imageFit,
+                    gaplessPlayback: true,
+                    // The full photo reports its own failure; a missing small copy
+                    // only means nothing shows until it arrives.
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+      errorBuilder: (_, _, _) => ColoredBox(
+        color: kivilo.surfaceRaised,
+        child: Icon(errorIcon, color: kivilo.inkSubtle),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +124,7 @@ class MarkedPhoto extends StatelessWidget {
             child: Stack(
               fit: marked ? StackFit.expand : StackFit.passthrough,
               children: [
-                _image(marked ? BoxFit.fill : fit),
+                _image(context, marked ? BoxFit.fill : fit),
                 if (marked)
                   Positioned.fill(
                     child: CustomPaint(painter: MarkPainter(marks)),

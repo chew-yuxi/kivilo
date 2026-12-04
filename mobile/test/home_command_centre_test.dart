@@ -242,6 +242,7 @@ void main() {
       expect(find.byType(BottomNavigationBar), findsNothing);
       expect(find.text('Home'), findsNothing);
       expect(find.text('Properties'), findsOneWidget);
+      expect(find.text('Repairs'), findsOneWidget);
       expect(find.text('Marketing'), findsOneWidget);
       expect(find.text('Search Kivilo'), findsOneWidget);
       expect(find.bySemanticsLabel('Quick actions'), findsOneWidget);
@@ -605,7 +606,7 @@ void main() {
         task('a', date: '2026-10-01', dateKind: 'DEADLINE', overdue: true),
         now: now,
       ),
-      'Overdue · was due by 1 Oct 2026',
+      'Overdue, due 1 Oct 2026',
     );
     expect(
       homeTaskDate(task('b', date: '2026-11-09', dateKind: 'DEADLINE'), now: now),
@@ -627,6 +628,7 @@ void main() {
       expect(find.text('Home'), findsNothing);
       expect(find.text('Properties'), findsOneWidget);
       expect(find.text('Portfolio'), findsOneWidget);
+      expect(find.text('Repairs'), findsOneWidget);
       expect(find.text('Marketing'), findsOneWidget);
       expect(find.text('05-04, 8 Farrer Road, Singapore 268820'), findsOneWidget);
       expect(

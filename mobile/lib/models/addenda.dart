@@ -54,7 +54,7 @@ class AddendumTarget {
   /// `item:<id>` or `entry:<id>`.
   final String key;
 
-  /// "Kitchen · Dishwasher (Bosch SMS2)".
+  /// "Kitchen: Dishwasher (Bosch SMS2)".
   final String label;
 }
 

@@ -108,10 +108,10 @@ void main() {
     expect(find.text('Acknowledge report'), findsNothing);
     expect(find.text('Close without action'), findsNothing);
     await tester.scrollUntilVisible(
-      find.text('Avery Agent · 11 Oct 2026'),
+      find.text('Avery Agent, 11 Oct 2026'),
       300,
     );
-    expect(find.text('Taylor Tenant · 10 Oct 2026'), findsOneWidget);
+    expect(find.text('Taylor Tenant, 10 Oct 2026'), findsOneWidget);
   });
 
   testWidgets('the landlord side confirms a repair the tenant recorded', (
@@ -136,7 +136,7 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Repaired 12 Oct 2026 · S\$95.00'), findsOneWidget);
+    expect(find.text('Repaired 12 Oct 2026, S\$95.00'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Did the repair work?'), 200);
     expect(find.text('Fixed'), findsOneWidget);
     expect(find.text('Not fixed'), findsOneWidget);

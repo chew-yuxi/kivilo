@@ -1010,7 +1010,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Waiting on others · 8'), findsOneWidget);
+    expect(find.text('Waiting on others'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
     expect(find.text('View all 8'), findsOneWidget);
   });
 

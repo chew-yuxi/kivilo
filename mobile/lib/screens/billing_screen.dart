@@ -32,6 +32,7 @@ class _BillingScreenState extends State<BillingScreen>
   String? _selectedProduct;
   String? _error;
   bool _loading = true;
+  bool _refreshing = false;
   int _generation = 0;
   late final StreamSubscription<void> _changes;
 
@@ -77,11 +78,12 @@ class _BillingScreenState extends State<BillingScreen>
     }
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool refreshing = false}) async {
     if (!mounted) return;
     final generation = ++_generation;
     setState(() {
-      _loading = true;
+      _loading = !refreshing;
+      _refreshing = refreshing;
       _error = null;
     });
     try {
@@ -108,7 +110,10 @@ class _BillingScreenState extends State<BillingScreen>
       }
     } finally {
       if (mounted && generation == _generation) {
-        setState(() => _loading = false);
+        setState(() {
+          _loading = false;
+          _refreshing = false;
+        });
       }
     }
   }
@@ -165,14 +170,14 @@ class _BillingScreenState extends State<BillingScreen>
             final selected = _products
                 .where((product) => product.id == _selectedProduct)
                 .firstOrNull;
-            final busy = _loading || widget.billing.busy;
+            final busy = _loading || _refreshing || widget.billing.busy;
             final currentPlan =
                 status?.pro == true && selected?.id == status?.currentProductId;
             final team = _teams
                 .where((team) => team.id == _workspace)
                 .firstOrNull;
             return RefreshIndicator(
-              onRefresh: _load,
+              onRefresh: () => _load(refreshing: true),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: kiviloScreenPadding,
@@ -191,20 +196,16 @@ class _BillingScreenState extends State<BillingScreen>
                         KiviloSelectOption(value: team.id, label: team.name),
                     ],
                     onChanged: (value) {
-                      setState(() {
-                        _workspace = value;
-                        _status = null;
-                        _products = [];
-                        _selectedProduct = null;
-                      });
+                      setState(() => _workspace = value);
                       unawaited(_load());
                     },
                   ),
-                  const SizedBox(height: 24),
-                  if (_loading) ...[
-                    const LinearProgressIndicator(),
-                    const SizedBox(height: kiviloHeadingGap),
-                  ],
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 4,
+                    child: _loading ? const LinearProgressIndicator() : null,
+                  ),
+                  const SizedBox(height: 12),
                   if (_error != null) ...[
                     KiviloNotice(
                       tone: KiviloTone.error,
@@ -381,10 +382,13 @@ class _BillingScreenState extends State<BillingScreen>
                     const SizedBox(height: kiviloHeadingGap),
                     Text(widget.billing.message!),
                   ],
-                  if (widget.billing.busy) ...[
-                    const SizedBox(height: 12),
-                    const LinearProgressIndicator(),
-                  ],
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 4,
+                    child: widget.billing.busy
+                        ? const LinearProgressIndicator()
+                        : null,
+                  ),
                   const SizedBox(height: kiviloSectionGap),
                   TextButton(
                     onPressed: busy ? null : () => widget.billing.restore(),
@@ -399,7 +403,7 @@ class _BillingScreenState extends State<BillingScreen>
                     Text(t.paymentIsChargedToYourAppleAccount),
                     const SizedBox(height: kiviloButtonGap),
                     TextButton(
-                      style: kiviloTertiary,
+                      style: kiviloTertiaryStyle(context),
                       onPressed: () => _openTerms(
                         'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
                       ),
@@ -407,7 +411,7 @@ class _BillingScreenState extends State<BillingScreen>
                     ),
                     const SizedBox(height: kiviloButtonGap),
                     TextButton(
-                      style: kiviloTertiary,
+                      style: kiviloTertiaryStyle(context),
                       onPressed: () => _openTerms(
                         Uri.parse(
                           Config.apiBase,

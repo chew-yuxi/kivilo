@@ -140,6 +140,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('I reviewed this room'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Nothing to record'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Nothing to record'));
     await tester.pumpAndSettle();
     expect(api.reviewed, isEmpty);
@@ -147,6 +153,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.reviewed, isEmpty);
 
+    await tester.scrollUntilVisible(
+      find.text('Nothing to record'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Nothing to record'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));

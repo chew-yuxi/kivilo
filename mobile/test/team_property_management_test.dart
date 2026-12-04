@@ -17,6 +17,7 @@ import 'package:kivilo/screens/tenancy_access_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/notification_route.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
+import 'package:kivilo/ui/kivilo_skeleton.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 
 const _owner = AgencyMember(
@@ -780,7 +781,7 @@ void main() {
       await tester.tap(find.text('Green Agency'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Personal home'), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(KiviloListSkeleton), findsOneWidget);
       api.workPending!.complete(const [
         InspectionSummary(
           id: 'team-report',
@@ -846,7 +847,7 @@ void main() {
       await tester.tap(find.text('Recently deleted'));
       await tester.pump();
       expect(find.text('12 Green Road'), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(KiviloListSkeleton), findsOneWidget);
       api.trashPending!.complete(const []);
       await tester.pumpAndSettle();
       expect(find.text('Nothing in Recently deleted'), findsOneWidget);

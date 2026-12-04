@@ -341,7 +341,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final tenant = find.text('Tenant · Awaiting signature');
+    final tenant = find.text('Tenant: Awaiting signature');
     await tester.scrollUntilVisible(tenant, 300);
     await tester.pumpAndSettle();
     await tester.tap(tenant);

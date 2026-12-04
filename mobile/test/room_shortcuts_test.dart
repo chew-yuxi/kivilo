@@ -197,16 +197,16 @@ void main() {
   ) async {
     await _open(tester);
     expect(find.text('Worth checking before you review'), findsOneWidget);
-    expect(find.text('· Fridge: no serial or model number'), findsOneWidget);
+    expect(find.text('Fridge: no serial or model number'), findsOneWidget);
     expect(
-      find.text('· Cabinets: marked Damaged with no description'),
+      find.text('Cabinets: marked Damaged with no description'),
       findsOneWidget,
     );
     expect(
-      find.text('· Cabinets: marked Damaged with no photo linked'),
+      find.text('Cabinets: marked Damaged with no photo linked'),
       findsOneWidget,
     );
-    expect(find.text('· Sink and tap: no serial or model number'), findsNothing);
+    expect(find.text('Sink and tap: no serial or model number'), findsNothing);
     final review = tester.widget<FilledButton>(
       find.ancestor(
         of: find.text('I reviewed this room'),

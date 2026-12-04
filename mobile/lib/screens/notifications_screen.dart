@@ -47,52 +47,65 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(t.notifications)),
-    body: KiviloContent(
-      maxWidth: 840,
-      child: StreamBuilder<List<NotificationModel>>(
-        stream: _loading.stream,
-        builder: (context, snapshot) {
-          if (!snapshot.hasData && !snapshot.hasError) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return KiviloMessage(
-              icon: Icons.cloud_off_outlined,
-              title: t.couldNotLoadNotifications,
-              body: plainError(snapshot.error!),
-              actionLabel: 'Try again',
-              onAction: _refresh,
-            );
-          }
-          final items = snapshot.data!;
-          if (items.isEmpty) {
-            return KiviloMessage(
-              icon: Icons.notifications_none_outlined,
-              title: t.noNotificationsYet,
-              body:
-                  'Updates about your properties, repairs and reports will appear here.',
-            );
-          }
-          return ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return ListTile(
-                leading: Icon(
-                  item.readAt == null
-                      ? Icons.notifications_active_outlined
-                      : Icons.notifications_none,
-                ),
-                title: Text(item.title),
-                subtitle: Text(item.body),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _open(item),
+      body: KiviloContent(
+        maxWidth: 840,
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: StreamBuilder<List<NotificationModel>>(
+            initialData: _loading.latest,
+            stream: _loading.stream,
+            builder: (context, snapshot) {
+              if (!snapshot.hasData && !snapshot.hasError) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError && !snapshot.hasData) {
+                return KiviloMessage(
+                  icon: Icons.cloud_off_outlined,
+                  title: t.couldNotLoadNotifications,
+                  body: plainError(snapshot.error!),
+                  actionLabel: 'Try again',
+                  onAction: _refresh,
+                );
+              }
+              final items = snapshot.data!;
+              if (items.isEmpty) {
+                return KiviloMessage(
+                  icon: Icons.notifications_none_outlined,
+                  title: t.noNotificationsYet,
+                  body:
+                      'Updates about your properties, repairs and reports will appear here.',
+                );
+              }
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: kiviloScreenPadding,
+                children: [
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (var index = 0; index < items.length; index++) ...[
+                          if (index > 0) const Divider(height: 1),
+                          ListTile(
+                            leading: Icon(
+                              items[index].readAt == null
+                                  ? Icons.notifications_active_outlined
+                                  : Icons.notifications_none,
+                            ),
+                            title: Text(items[index].title),
+                            subtitle: Text(items[index].body),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => _open(items[index]),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               );
             },
-          );
-        },
+          ),
+        ),
       ),
-    ),
-  );
+    );
 }

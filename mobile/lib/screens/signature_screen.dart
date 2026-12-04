@@ -249,7 +249,7 @@ class _SignatureScreenState extends State<SignatureScreen> {
               ),
               const SizedBox(height: kiviloButtonGap),
               TextButton(
-                style: kiviloTertiary,
+                style: kiviloTertiaryStyle(context),
                 onPressed: _busy
                     ? null
                     : () => setState(() {

@@ -7,6 +7,7 @@ import '../services/workspace.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/workspace_picker.dart';
 import 'report_screen.dart';
@@ -97,9 +98,16 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
           child: RefreshIndicator(
             onRefresh: _refresh,
             child: StreamBuilder<List<TenancySummary>>(
+              initialData: _loading.latest,
               stream: _loading.stream,
               builder: (context, snapshot) {
-                if (snapshot.hasError) {
+                final refusal =
+                    snapshot.hasError &&
+                    snapshot.error is ApiFailure &&
+                    const {401, 403, 404}.contains(
+                      (snapshot.error as ApiFailure).statusCode,
+                    );
+                if (snapshot.hasError && (!snapshot.hasData || refusal)) {
                   return KiviloMessage(
                     icon: Icons.cloud_off_outlined,
                     title: t.couldNotLoadYourHomes,
@@ -109,7 +117,7 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
                   );
                 }
                 if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const KiviloListSkeleton(rows: 3);
                 }
                 final homes = snapshot.data!;
                 // Two homes a row on a tablet, as the Properties cards are.
@@ -153,11 +161,43 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
                           Card(
                             child: Padding(
                               padding: const EdgeInsets.all(24),
-                              child: Text(
-                                owner
-                                    ? t.noHomesWhereYouAreTheLandlord
-                                    : t.noHomesWhereYouAreTheTenant,
-                                textAlign: TextAlign.center,
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: context.kivilo.roseBlush,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      Icons.home_outlined,
+                                      color: context.kivilo.accent,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    owner
+                                        ? t.noHomesWhereYouAreTheLandlord
+                                        : t.noHomesWhereYouAreTheTenant,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    t.reportsYouAgreedRepairsAndThePeople,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: context.kivilo.inkSecondary,
+                                        ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

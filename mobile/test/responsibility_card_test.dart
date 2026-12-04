@@ -124,7 +124,7 @@ void main() {
     );
     expect(find.text('Your answer is needed'), findsOneWidget);
     expect(find.text('Landlord proposes'), findsOneWidget);
-    expect(find.text('Minor repair clause · Clause 5(c)'), findsOneWidget);
+    expect(find.text('Minor repair clause, Clause 5(c)'), findsOneWidget);
     expect(find.text('Suggest a change'), findsOneWidget);
 
     await tester.tap(find.text('Accept'));

@@ -18,6 +18,8 @@ import '../ui/check_in_reference_view.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marked_network_photo.dart';
 import '../ui/page_context_title.dart';
@@ -417,8 +419,8 @@ class _RoomScreenState extends State<RoomScreen> {
       if (capture.kind == 'VIDEO') {
         await Navigator.push<void>(
           context,
-          MaterialPageRoute(
-            builder: (_) => VideoScreen.network(url: capture.url),
+          kiviloMediaRoute(
+            (_) => VideoScreen.network(url: capture.url),
           ),
         );
       } else {
@@ -448,8 +450,8 @@ class _RoomScreenState extends State<RoomScreen> {
     if (action == 'mark') {
       final result = await Navigator.push<PhotoMarksResult>(
         context,
-        MaterialPageRoute(
-          builder: (_) => PhotoMarkScreen(
+        kiviloMediaRoute(
+          (_) => PhotoMarkScreen(
             image: StoredNetworkImage(capture.url),
             placeholder: capture.posterUrl == null
                 ? null
@@ -491,6 +493,7 @@ class _RoomScreenState extends State<RoomScreen> {
         ),
       );
       if (confirmed == true) {
+        unawaited(HapticFeedback.mediumImpact());
         await _run(
           () => _evidenceBackend.deleteCapture(widget.inspectionId, capture.id),
         );
@@ -744,6 +747,7 @@ class _RoomScreenState extends State<RoomScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    unawaited(HapticFeedback.mediumImpact());
     final ids = _selected.toList();
     await _run(() async {
       final latestRoom = await _api.room(widget.inspectionId, widget.roomId);
@@ -821,6 +825,7 @@ class _RoomScreenState extends State<RoomScreen> {
       ),
     );
     if (confirmed == true) {
+      unawaited(HapticFeedback.mediumImpact());
       await _run(() async {
         final room = await _api.room(widget.inspectionId, widget.roomId);
         if (!await _ensureMediaUploaded(room, itemId: item.id)) return;
@@ -856,6 +861,7 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _reviewRoom({bool nothingToRecord = false}) => _run(() async {
+    unawaited(HapticFeedback.mediumImpact());
     final room = await _api.room(widget.inspectionId, widget.roomId);
     if (!await _ensureMediaUploaded(room)) return;
     if (room.status != 'REVIEW' && room.status != 'REVIEWED') {
@@ -1066,6 +1072,7 @@ class _RoomScreenState extends State<RoomScreen> {
         centerTitle: false,
         toolbarHeight: 72,
         title: StreamBuilder<RoomDetail>(
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) => PageContextTitle(
             title: snapshot.data?.name ?? t.room,
@@ -1075,20 +1082,28 @@ class _RoomScreenState extends State<RoomScreen> {
               if (widget.property != null) widget.property!,
               if (widget.inspectionKind == null && widget.property == null)
                 t.roomInventory,
-            ].join(' · '),
+            ].join(', '),
           ),
         ),
       ),
-      bottomNavigationBar: _selecting
-          ? StreamBuilder<RoomDetail>(
-              stream: _loading.stream,
-              builder: (context, snapshot) {
-                final room = snapshot.data;
-                if (room == null) return const SizedBox.shrink();
-                return _bulkActionBar(room);
-              },
-            )
-          : null,
+      bottomNavigationBar: AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.bottomCenter,
+        child: _selecting
+            ? StreamBuilder<RoomDetail>(
+                initialData: _loading.latest,
+                stream: _loading.stream,
+                builder: (context, snapshot) {
+                  final room = snapshot.data;
+                  if (room == null) return const SizedBox.shrink();
+                  return _bulkActionBar(room);
+                },
+              )
+            : const SizedBox.shrink(),
+      ),
       body: KiviloContent(
         maxWidth: 1200,
         child: LayoutBuilder(
@@ -1097,12 +1112,16 @@ class _RoomScreenState extends State<RoomScreen> {
             return RefreshIndicator(
               onRefresh: _refresh,
               child: StreamBuilder<RoomDetail>(
+                initialData: _loading.latest,
                 stream: _loading.stream,
                 builder: (context, snapshot) {
-                  if (!snapshot.hasData && !snapshot.hasError) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.hasError) {
+                  final refusal =
+                      snapshot.hasError &&
+                      snapshot.error is ApiFailure &&
+                      const {401, 403, 404}.contains(
+                        (snapshot.error as ApiFailure).statusCode,
+                      );
+                  if (snapshot.hasError && (!snapshot.hasData || refusal)) {
                     return KiviloMessage(
                       icon: Icons.cloud_off_outlined,
                       title: t.couldNotOpenThisRoom,
@@ -1110,6 +1129,9 @@ class _RoomScreenState extends State<RoomScreen> {
                       actionLabel: 'Try again',
                       onAction: _refresh,
                     );
+                  }
+                  if (!snapshot.hasData) {
+                    return const KiviloListSkeleton(rows: 4);
                   }
                   final kivilo = context.kivilo;
                   final room = snapshot.data!;
@@ -1130,15 +1152,34 @@ class _RoomScreenState extends State<RoomScreen> {
                           child: Text(_showCheckIn ? t.hide : t.show),
                         ),
                       ),
-                      if (_showCheckIn) ...[
-                        const SizedBox(height: kiviloHeadingGap),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-                            child: CheckInReferenceView(reference: checkIn),
-                          ),
-                        ),
-                      ],
+                      AnimatedSize(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topCenter,
+                        child: _showCheckIn
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const SizedBox(height: kiviloHeadingGap),
+                                  Card(
+                                    child: Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        16,
+                                        16,
+                                        6,
+                                      ),
+                                      child: CheckInReferenceView(
+                                        reference: checkIn,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                       const SizedBox(height: kiviloSectionGap),
                     ],
                     KiviloSectionHeading(
@@ -1154,10 +1195,13 @@ class _RoomScreenState extends State<RoomScreen> {
                                   TextButton(
                                     onPressed: _busy
                                         ? null
-                                        : () => setState(() {
-                                            _selecting = !_selecting;
-                                            _selected.clear();
-                                          }),
+                                        : () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() {
+                                              _selecting = !_selecting;
+                                              _selected.clear();
+                                            });
+                                          },
                                     child: Text(_selecting ? t.done : t.select),
                                   ),
                                   const SizedBox(width: 8),
@@ -1201,6 +1245,14 @@ class _RoomScreenState extends State<RoomScreen> {
                                   t.addAnItemToRecordItsCondition,
                                   textAlign: TextAlign.center,
                                   style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                const SizedBox(height: 12),
+                                OutlinedButton.icon(
+                                  onPressed: _busy || _addingItem
+                                      ? null
+                                      : _addItem,
+                                  icon: const Icon(Icons.add),
+                                  label: Text(t.add),
                                 ),
                               ],
                             ],
@@ -1383,7 +1435,38 @@ class _RoomScreenState extends State<RoomScreen> {
                                               ),
                                               const SizedBox(height: 4),
                                               for (final detail in missing)
-                                                Text('· $detail'),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        top: 2,
+                                                      ),
+                                                  child: Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Container(
+                                                        width: 5,
+                                                        height: 5,
+                                                        margin:
+                                                            const EdgeInsets.only(
+                                                              top: 7,
+                                                              right: 8,
+                                                            ),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                              color:
+                                                                  kivilo.amber,
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
+                                                      ),
+                                                      Expanded(
+                                                        child: Text(detail),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
                                             ],
                                           ),
                                         ),
@@ -1418,6 +1501,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     ],
                   ];
                   return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: kiviloScreenPadding,
                     children: [
                       if (_api.offlineCopy) ...[
@@ -1491,18 +1575,25 @@ class _RoomScreenState extends State<RoomScreen> {
                           room.status != 'REVIEWED' &&
                           !_selecting) ...[
                         const SizedBox(height: 10),
-                        if (_guideDismissed)
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: TextButton(
-                              style: kiviloTertiary,
-                              onPressed: () =>
-                                  setState(() => _guideDismissed = false),
-                              child: Text(t.walkthroughShow),
-                            ),
-                          )
-                        else
-                          _walkthroughGuideCard(room),
+                        AnimatedSize(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 200),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: _guideDismissed
+                              ? Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton(
+                                    style: kiviloTertiaryStyle(context),
+                                    onPressed: () => setState(
+                                      () => _guideDismissed = false,
+                                    ),
+                                    child: Text(t.walkthroughShow),
+                                  ),
+                                )
+                              : _walkthroughGuideCard(room),
+                        ),
                       ] else if (widget.editable &&
                           room.status == 'REVIEWED' &&
                           _nextUnreviewedRoom != null) ...[
@@ -1670,7 +1761,7 @@ class _RoomScreenState extends State<RoomScreen> {
                   child: const Text('Add note'),
                 ),
                 OutlinedButton(
-                  style: kiviloDangerOutlined,
+                  style: kiviloDangerOutlinedStyle(context),
                   onPressed: _busy || _selected.isEmpty
                       ? null
                       : () => _deleteSelectedItems(room),
@@ -1763,7 +1854,7 @@ class _RoomScreenState extends State<RoomScreen> {
                   ),
                 ),
                 TextButton(
-                  style: kiviloTertiary.copyWith(
+                  style: kiviloTertiaryStyle(context).copyWith(
                     visualDensity: VisualDensity.compact,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -1787,7 +1878,11 @@ class _RoomScreenState extends State<RoomScreen> {
                         onTap: () => setState(() => _guideStep = i),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 180),
+                            curve: Curves.easeOutCubic,
                             height: 5,
                             decoration: BoxDecoration(
                               color: i <= step
@@ -1846,6 +1941,13 @@ class _RoomScreenState extends State<RoomScreen> {
                                     url: photo.posterUrl ?? photo.url,
                                     annotations: photo.annotations,
                                     fit: BoxFit.cover,
+                                    cacheWidth:
+                                        (92 *
+                                                MediaQuery.devicePixelRatioOf(
+                                                  context,
+                                                ))
+                                            .round()
+                                            .clamp(140, 320),
                                   ),
                                 ),
                               ),
@@ -1912,7 +2014,7 @@ class _RoomScreenState extends State<RoomScreen> {
               Align(
                 alignment: Alignment.center,
                 child: TextButton(
-                  style: kiviloTertiary.copyWith(
+                  style: kiviloTertiaryStyle(context).copyWith(
                     visualDensity: VisualDensity.compact,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -1987,7 +2089,7 @@ class _RoomScreenState extends State<RoomScreen> {
                         const SizedBox(height: 4),
                         Text(
                           '${t.atCheckInPrefix} ${itemConditionLabels[currentBaseline.condition] ?? currentBaseline.condition}'
-                          '${currentBaseline.notes?.trim().isNotEmpty == true ? ' · ${currentBaseline.notes!.trim()}' : ''}',
+                          '${currentBaseline.notes?.trim().isNotEmpty == true ? ': ${currentBaseline.notes!.trim()}' : ''}',
                           style: text.bodySmall,
                         ),
                       ],
@@ -2092,6 +2194,10 @@ class _RoomScreenState extends State<RoomScreen> {
                             url: capture.posterUrl ?? capture.url,
                             annotations: capture.annotations,
                             fit: BoxFit.contain,
+                            cacheWidth:
+                                (120 * MediaQuery.devicePixelRatioOf(context))
+                                    .round()
+                                    .clamp(160, 360),
                           )
                         : VideoPoster(posterUrl: capture.posterUrl),
                   ),
@@ -2173,7 +2279,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 _quoted(t.fieldReading, baseline.meterReading),
               if (_differs(baseline.notes, item.notes))
                 _quoted(t.fieldNotes, baseline.notes),
-            ].join(' · '),
+            ].join(', '),
           ].join(' ');
     final kivilo = context.kivilo;
     final isSelected = _selecting && _selected.contains(item.id);
@@ -2190,14 +2296,17 @@ class _RoomScreenState extends State<RoomScreen> {
         onTap: !widget.editable || _busy
             ? null
             : _selecting
-            ? () => setState(() {
-                if (_selected.contains(item.id)) {
-                  _selected.remove(item.id);
-                  if (_selected.isEmpty) _selecting = false;
-                } else {
-                  _selected.add(item.id);
-                }
-              })
+            ? () {
+                HapticFeedback.selectionClick();
+                setState(() {
+                  if (_selected.contains(item.id)) {
+                    _selected.remove(item.id);
+                    if (_selected.isEmpty) _selecting = false;
+                  } else {
+                    _selected.add(item.id);
+                  }
+                });
+              }
             : () => _openItem(item),
         onLongPress: !widget.editable || _busy
             ? null
@@ -2754,110 +2863,149 @@ class _ItemEditorState extends State<ItemEditor> {
                 else
                   Text(t.finishUploadingBeforeLink),
               ],
-              if (_showExistingMedia) ...[
-                const SizedBox(height: 4),
-                Text(
-                  t.linkRoomMediaDetail,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 10),
-                if (widget.captures.isEmpty)
-                  Text(t.noRoomMedia)
-                else
-                  ...widget.captures.indexed.map((entry) {
-                    final (index, capture) = entry;
-                    final selected = _evidenceCaptureIds.contains(capture.id);
-                    final detail = [
-                      if (capture.note?.trim().isNotEmpty ?? false)
-                        capture.note!.trim(),
-                      if (capture.annotations != null) t.hasPhotoMarks,
-                    ].join(' · ');
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Material(
-                        color: selected
-                            ? kivilo.roseBlush
-                            : (dark ? kivilo.surfaceRaised : kivilo.surface),
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => setState(() {
-                            _evidenceChanged = true;
-                            if (selected) {
-                              _evidenceCaptureIds.remove(capture.id);
-                            } else {
-                              _evidenceCaptureIds.add(capture.id);
-                            }
-                          }),
-                          child: Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Row(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: SizedBox(
-                                    width: 54,
-                                    height: 54,
-                                    child: ColoredBox(
-                                      color: kivilo.canvas,
-                                      child: capture.kind == 'PHOTO'
-                                          ? MarkedNetworkPhoto(
-                                              url:
-                                                  capture.posterUrl ??
-                                                  capture.url,
-                                              annotations: capture.annotations,
-                                            )
-                                          : VideoPoster(
-                                              posterUrl: capture.posterUrl,
-                                              iconSize: 24,
+              AnimatedSize(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: _showExistingMedia
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 4),
+                          Text(
+                            t.linkRoomMediaDetail,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: 10),
+                          if (widget.captures.isEmpty)
+                            Text(t.noRoomMedia)
+                          else
+                            ...widget.captures.indexed.map((entry) {
+                              final (index, capture) = entry;
+                              final selected = _evidenceCaptureIds.contains(
+                                capture.id,
+                              );
+                              final detail = [
+                                if (capture.note?.trim().isNotEmpty ?? false)
+                                  capture.note!.trim(),
+                                if (capture.annotations != null)
+                                  t.hasPhotoMarks,
+                              ].join(', ');
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Material(
+                                  color: selected
+                                      ? kivilo.roseBlush
+                                      : (dark
+                                            ? kivilo.surfaceRaised
+                                            : kivilo.surface),
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(14),
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      setState(() {
+                                        _evidenceChanged = true;
+                                        if (selected) {
+                                          _evidenceCaptureIds.remove(
+                                            capture.id,
+                                          );
+                                        } else {
+                                          _evidenceCaptureIds.add(capture.id);
+                                        }
+                                      });
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(10),
+                                      child: Row(
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              8,
                                             ),
+                                            child: SizedBox(
+                                              width: 54,
+                                              height: 54,
+                                              child: ColoredBox(
+                                                color: kivilo.canvas,
+                                                child: capture.kind == 'PHOTO'
+                                                    ? MarkedNetworkPhoto(
+                                                        url:
+                                                            capture.posterUrl ??
+                                                            capture.url,
+                                                        annotations:
+                                                            capture.annotations,
+                                                        cacheWidth:
+                                                            (54 *
+                                                                    MediaQuery.devicePixelRatioOf(
+                                                                      context,
+                                                                    ))
+                                                                .round()
+                                                                .clamp(
+                                                                  96,
+                                                                  220,
+                                                                ),
+                                                      )
+                                                    : VideoPoster(
+                                                        posterUrl:
+                                                            capture.posterUrl,
+                                                        iconSize: 24,
+                                                      ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  capture.kind == 'PHOTO'
+                                                      ? t.photoNumber(index + 1)
+                                                      : t.videoNumber(
+                                                          index + 1,
+                                                        ),
+                                                  style: Theme.of(
+                                                    context,
+                                                  ).textTheme.labelLarge,
+                                                ),
+                                                if (detail.isNotEmpty) ...[
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    detail,
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: Theme.of(
+                                                      context,
+                                                    ).textTheme.bodySmall,
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          ),
+                                          Icon(
+                                            selected
+                                                ? Icons.check_circle
+                                                : Icons.circle_outlined,
+                                            color: selected
+                                                ? kivilo.accent
+                                                : kivilo.inkSubtle,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        capture.kind == 'PHOTO'
-                                            ? t.photoNumber(index + 1)
-                                            : t.videoNumber(index + 1),
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.labelLarge,
-                                      ),
-                                      if (detail.isNotEmpty) ...[
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          detail,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                Icon(
-                                  selected
-                                      ? Icons.check_circle
-                                      : Icons.circle_outlined,
-                                  color: selected
-                                      ? kivilo.accent
-                                      : kivilo.inkSubtle,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-              ],
+                              );
+                            }),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Text(_error!, style: TextStyle(color: kivilo.red)),

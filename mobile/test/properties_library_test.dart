@@ -550,7 +550,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Landlord email not provided · Tenant email not provided'),
+      find.text('Landlord email not provided, Tenant email not provided'),
       findsOneWidget,
     );
     await tester.tap(find.text('Tenancy details'));
@@ -795,12 +795,12 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: buildKiviloTheme(), home: PropertyScreen(propertyId: 'property-1', api: api)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Landlord identity · Landlord'), findsOneWidget);
+    expect(find.text('Landlord identity: Landlord'), findsOneWidget);
     expect(find.textContaining('Verified'), findsOneWidget);
-    expect(find.text('Tenant identity · Alice Tan'), findsOneWidget);
-    expect(find.text('Not verified yet · CEA requires it before signing'), findsOneWidget);
+    expect(find.text('Tenant identity: Alice Tan'), findsOneWidget);
+    expect(find.text('Not verified yet, CEA requires it before signing'), findsOneWidget);
 
-    await tester.tap(find.text('Tenant identity · Alice Tan'));
+    await tester.tap(find.text('Tenant identity: Alice Tan'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
     await tester.pumpAndSettle();
@@ -813,6 +813,6 @@ void main() {
     final api = _LibraryApi();
     await tester.pumpWidget(MaterialApp(theme: buildKiviloTheme(), home: PropertyScreen(propertyId: 'property-1', api: api)));
     await tester.pumpAndSettle();
-    expect(find.textContaining('identity ·'), findsNothing);
+    expect(find.textContaining('identity:'), findsNothing);
   });
 }

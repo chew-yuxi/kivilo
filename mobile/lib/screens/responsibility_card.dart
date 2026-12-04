@@ -310,7 +310,7 @@ class _ProposalPanel extends StatelessWidget {
       _Tone.pending => (Icons.schedule_rounded, kivilo.amber),
       _ => (Icons.cancel_outlined, kivilo.red),
     };
-    final why = [basisLabels[proposal.basis]!, ?proposal.clauseRef].join(' · ');
+    final why = [basisLabels[proposal.basis]!, ?proposal.clauseRef].join(', ');
     return _Panel(
       tone: tone,
       child: Column(

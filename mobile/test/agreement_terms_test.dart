@@ -236,7 +236,7 @@ void main() {
       );
       expect(find.text('Agree each repair separately.'), findsOneWidget);
       expect(
-        find.textContaining('Previous agreement.pdf · Page 4'),
+        find.textContaining('Previous agreement.pdf, Page 4'),
         findsOneWidget,
       );
       expect(find.textContaining('previous agreement'), findsOneWidget);

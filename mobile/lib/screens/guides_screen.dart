@@ -5,6 +5,7 @@ import '../models/listing.dart';
 import '../services/api.dart';
 import '../services/product_events.dart';
 import '../ui/app_welcome_drawer.dart';
+import '../ui/kivilo_components.dart';
 import '../ui/kivilo_guides.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
@@ -116,11 +117,14 @@ class _GuidesScreenState extends State<GuidesScreen> {
         title: const Text('Kivilo Guides'),
         actions: [
           TextButton(
-            onPressed: _replayWelcome,
-            child: Text(
-              'Welcome tour',
-              style: TextStyle(color: kivilo.accent, fontWeight: FontWeight.w600),
+            style: kiviloTertiaryStyle(context).copyWith(
+              minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 12),
+              ),
             ),
+            onPressed: _replayWelcome,
+            child: const Text('Welcome tour'),
           ),
         ],
       ),
@@ -143,6 +147,13 @@ class _GuidesScreenState extends State<GuidesScreen> {
                   padding: const EdgeInsets.all(12),
                   child: SearchIcon(size: 18, color: kivilo.inkSecondary),
                 ),
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () => setState(_search.clear),
+                        icon: const Icon(Icons.close),
+                      ),
                 filled: true,
                 fillColor: kivilo.surface,
                 border: OutlineInputBorder(
@@ -152,28 +163,61 @@ class _GuidesScreenState extends State<GuidesScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final c in KiviloGuideCategory.values) ...[
-                    if (c != KiviloGuideCategory.values.first)
-                      const SizedBox(width: 8),
-                    _GuideCategoryPill(
-                      label: _categoryLabel(c),
-                      selected: _category == c,
-                      onTap: () => setState(() => _category = c),
-                    ),
-                  ],
-                ],
+            KiviloFilterPills(
+              labels: [
+                for (final c in KiviloGuideCategory.values) _categoryLabel(c),
+              ],
+              selected: KiviloGuideCategory.values.indexOf(_category),
+              onChanged: (idx) => setState(
+                () => _category = KiviloGuideCategory.values[idx],
               ),
             ),
             const SizedBox(height: 16),
+            if (visible.isEmpty) ...[
+              Card(
+                color: kivilo.surface,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      Text(
+                        _search.text.trim().isNotEmpty
+                            ? 'No guides match "${_search.text.trim()}"'
+                            : 'No guides in this category yet',
+                        textAlign: TextAlign.center,
+                        style: text.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Try a broader word or clear your filters to browse all 10 guides.',
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(
+                          color: kivilo.inkSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      OutlinedButton(
+                        onPressed: () => setState(() {
+                          _search.clear();
+                          _category = KiviloGuideCategory.all;
+                        }),
+                        child: Text(
+                          _search.text.trim().isNotEmpty
+                              ? 'Clear search'
+                              : 'Show all guides',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
             for (final guide in visible) ...[
               Card(
                 color: kivilo.surface,
+                clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
                   onTap: () => _openGuide(guide),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
@@ -210,7 +254,7 @@ class _GuidesScreenState extends State<GuidesScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '${guide.readTime} read · ${guide.steps.length} steps',
+                                '${guide.readTime} read, ${guide.steps.length} steps',
                                 style: TextStyle(
                                   color: kivilo.inkSubtle,
                                   fontSize: 11.5,
@@ -391,49 +435,6 @@ class _GuideDetailScreen extends StatelessWidget {
               label: const Text('Ask Kivilo Support about this'),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _GuideCategoryPill extends StatelessWidget {
-  const _GuideCategoryPill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    final text = Theme.of(context).textTheme;
-    return Material(
-      color: selected ? kivilo.pillActiveBg : kivilo.pillIdleBg,
-      borderRadius: BorderRadius.circular(99),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 38),
-          child: Center(
-            widthFactor: 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Text(
-                label,
-                style: text.labelMedium?.copyWith(
-                  color: selected ? kivilo.pillActiveFg : kivilo.pillIdleFg,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );

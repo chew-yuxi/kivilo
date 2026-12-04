@@ -79,7 +79,7 @@ Future<void> _pump(WidgetTester tester, _FakeApi api) async {
   );
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
-    find.text('Tenant · Awaiting signature'),
+    find.text('Tenant: Awaiting signature'),
     300,
   );
 }
@@ -118,7 +118,7 @@ void main() {
   ) async {
     await _pump(tester, _FakeApi(withParties: false));
 
-    expect(find.text('Landlord · Awaiting signature'), findsOneWidget);
+    expect(find.text('Landlord: Awaiting signature'), findsOneWidget);
     expect(find.text('No email on file'), findsNothing);
     expect(find.byIcon(Icons.mail_outline), findsNothing);
   });

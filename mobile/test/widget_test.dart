@@ -34,7 +34,7 @@ void main() {
       expect(room(videos: 1, photos: 3).countsLabel, '1 video, 3 photos');
       expect(
         room(videos: 2, photos: 1, items: 4).countsLabel,
-        '2 videos, 1 photo · 4 items',
+        '2 videos, 1 photo, 4 items',
       );
     });
 

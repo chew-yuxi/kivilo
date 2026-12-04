@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/listing.dart';
 import '../screens/marketing_photos_screen.dart';
@@ -29,7 +30,7 @@ const List<MarketingDemoRoomSpec> kMarketingDemoRooms = [
   MarketingDemoRoomSpec(
     slug: 'bedroom',
     label: 'Master bedroom',
-    propertyType: 'HDB 4-room · Japandi',
+    propertyType: 'HDB 4-room, Japandi',
     beforeLabel: 'Messy room',
     afterLabel: 'Japandi staged',
     caption:
@@ -38,7 +39,7 @@ const List<MarketingDemoRoomSpec> kMarketingDemoRooms = [
   MarketingDemoRoomSpec(
     slug: 'living',
     label: 'Living room',
-    propertyType: 'Condo · Modern Condo',
+    propertyType: 'Condo, Modern Condo',
     beforeLabel: 'Messy room',
     afterLabel: 'Modern staged',
     caption:
@@ -47,7 +48,7 @@ const List<MarketingDemoRoomSpec> kMarketingDemoRooms = [
   MarketingDemoRoomSpec(
     slug: 'kitchen',
     label: 'Kitchen',
-    propertyType: 'HDB / Condo · Minimalist',
+    propertyType: 'HDB / Condo, Minimalist',
     beforeLabel: 'Cluttered',
     afterLabel: 'Decluttered',
     caption:
@@ -56,7 +57,7 @@ const List<MarketingDemoRoomSpec> kMarketingDemoRooms = [
   MarketingDemoRoomSpec(
     slug: 'yard',
     label: 'Service yard',
-    propertyType: 'Condo / Landed · Declutter',
+    propertyType: 'Condo / Landed, Declutter',
     beforeLabel: 'Cluttered',
     afterLabel: 'Clean & bright',
     caption:
@@ -187,7 +188,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -198,6 +199,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                         label: kMarketingDemoRooms[i].label,
                         selected: i == _roomIndex,
                         onTap: () {
+                          HapticFeedback.selectionClick();
                           setState(() {
                             _roomIndex = i;
                             _split = 0.5;
@@ -213,7 +215,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               BeforeAfterComparisonViewer(
                 beforeImage: _imageFor(beforeUrl),
                 afterImage: _imageFor(afterUrl),
@@ -223,17 +225,23 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                 onSplitChanged: (next) => setState(() => _split = next),
               ),
               const SizedBox(height: 10),
-              Text(
-                '${spec.propertyType}: ${spec.caption}',
-                style: TextStyle(
-                  color: kivilo.inkSecondary,
-                  fontSize: 12.5,
-                  height: 1.35,
+              AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
+                child: Text(
+                  '${spec.propertyType}: ${spec.caption}',
+                  key: ValueKey(spec.slug),
+                  style: TextStyle(
+                    color: kivilo.inkSecondary,
+                    fontSize: 12.5,
+                    height: 1.35,
+                  ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: kivilo.surfaceRaised,
                   borderRadius: BorderRadius.circular(16),
@@ -263,7 +271,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => _finish(true),
                 child: Text(ctaLabel),
@@ -298,18 +306,25 @@ class _WalkthroughRoomPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Material(
-      color: selected ? kivilo.pillActiveBg : kivilo.pillIdleBg,
-      borderRadius: BorderRadius.circular(99),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(99),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: const BoxConstraints(minHeight: 44),
           child: Center(
             widthFactor: 1,
-            child: Padding(
+            child: AnimatedContainer(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 160),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: selected ? kivilo.pillActiveBg : kivilo.pillIdleBg,
+                borderRadius: BorderRadius.circular(99),
+              ),
               child: Text(
                 label,
                 style: TextStyle(

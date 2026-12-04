@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../models/renewal.dart';
 import '../services/api.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
 import '../ui/kivilo_theme.dart';
 import 'inspection_screen.dart';
 import 'renewal_screen.dart';
@@ -15,11 +17,13 @@ class RenewalReminders extends StatefulWidget {
     this.api,
     this.agencyId,
     this.personal = false,
+    this.refreshTrigger,
   });
   final String? agencyId;
   final bool personal;
   final Api? api;
   final Future<void> Function()? onRenewed;
+  final ValueListenable<int>? refreshTrigger;
 
   @override
   State<RenewalReminders> createState() => _RenewalRemindersState();
@@ -27,11 +31,46 @@ class RenewalReminders extends StatefulWidget {
 
 class _RenewalRemindersState extends State<RenewalReminders> {
   late final _api = widget.api ?? Api();
-  late final _future = widget.agencyId == null && !widget.personal
-      ? _api.renewals()
-      : _api.renewalWork(agencyId: widget.agencyId, personal: widget.personal);
+  late Future<List<RenewalReminder>> _future = _fetch();
   final _hidden = <String>{};
   String? _busy;
+
+  Future<List<RenewalReminder>> _fetch() =>
+      widget.agencyId == null && !widget.personal
+      ? _api.renewals()
+      : _api.renewalWork(agencyId: widget.agencyId, personal: widget.personal);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.refreshTrigger?.addListener(_reload);
+  }
+
+  @override
+  void didUpdateWidget(covariant RenewalReminders oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshTrigger != widget.refreshTrigger) {
+      oldWidget.refreshTrigger?.removeListener(_reload);
+      widget.refreshTrigger?.addListener(_reload);
+    }
+    if (oldWidget.agencyId != widget.agencyId ||
+        oldWidget.personal != widget.personal) {
+      _reload();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.refreshTrigger?.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() {
+    if (!mounted) return;
+    setState(() {
+      _future = _fetch();
+    });
+  }
 
   Future<void> _respond(String id, String choice) async {
     setState(() => _busy = id);
@@ -51,8 +90,8 @@ class _RenewalRemindersState extends State<RenewalReminders> {
 
   Future<void> _start(String id) async {
     final inspectionId = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => RenewalScreen(tenancyId: id, api: _api),
+      kiviloModalRoute(
+        (_) => RenewalScreen(tenancyId: id, api: _api),
       ),
     );
     if (!mounted || inspectionId == null) return;
@@ -66,7 +105,13 @@ class _RenewalRemindersState extends State<RenewalReminders> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<RenewalReminder>>(
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 200),
+    curve: Curves.easeOutCubic,
+    alignment: Alignment.topCenter,
+    child: FutureBuilder<List<RenewalReminder>>(
     future: _future,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
@@ -86,7 +131,7 @@ class _RenewalRemindersState extends State<RenewalReminders> {
           ))
             Card(
               margin: const EdgeInsets.only(top: 12),
-              color: KiviloColors.amberSoft,
+              color: context.kivilo.amberSoft,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -147,5 +192,6 @@ class _RenewalRemindersState extends State<RenewalReminders> {
         ],
       );
     },
-  );
+  ),
+);
 }

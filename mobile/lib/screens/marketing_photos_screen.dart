@@ -20,6 +20,8 @@ import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
 import '../ui/page_context_title.dart';
@@ -341,7 +343,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
               ? ((effectiveRoom.toLowerCase() == 'room' ||
                         effectiveRoom.toLowerCase() == 'auto')
                     ? 'Tap Room above to set the room name'
-                    : 'Detected as $effectiveRoom · Tap name to edit')
+                    : 'Detected as $effectiveRoom, tap name to edit')
               : null;
           await _openEditor(
             updated,
@@ -578,8 +580,8 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     Map<String, RoomDetection> initialDetections = const {},
   }) async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => PhotoStudioEditorScreen(
+      kiviloMediaRoute(
+        (_) => PhotoStudioEditorScreen(
           propertyId: widget.propertyId,
           workspace: workspace,
           groups: groups,
@@ -625,6 +627,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
         centerTitle: false,
         toolbarHeight: 72,
         title: StreamBuilder<MarketingWorkspace>(
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) => PageContextTitle(
             title: t.marketingPhotos,
@@ -635,33 +638,43 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _activeTab == 0
-          ? Material(
-              color: BottomNavigationBarTheme.of(context).backgroundColor,
-              elevation: BottomNavigationBarTheme.of(context).elevation ?? 8,
-              child: KiviloActionFooter(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: (_uploading || _savingAll)
-                            ? null
-                            : _openAddPhotosDrawer,
-                        icon: const Icon(Icons.add_a_photo_outlined, size: 18),
-                        label: Text(_uploadButtonLabel),
+      bottomNavigationBar: AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.bottomCenter,
+        child: _activeTab == 0
+            ? Material(
+                color: BottomNavigationBarTheme.of(context).backgroundColor,
+                elevation: BottomNavigationBarTheme.of(context).elevation ?? 8,
+                child: KiviloActionFooter(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: (_uploading || _savingAll)
+                              ? null
+                              : _openAddPhotosDrawer,
+                          icon: const Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 18,
+                          ),
+                          label: Text(_uploadButtonLabel),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: kiviloButtonGap),
-                    OutlinedButton.icon(
-                      onPressed: () => setState(() => _activeTab = 1),
-                      icon: const Icon(Icons.publish_outlined, size: 18),
-                      label: const Text('Listing'),
-                    ),
-                  ],
+                      const SizedBox(width: kiviloButtonGap),
+                      OutlinedButton.icon(
+                        onPressed: () => setState(() => _activeTab = 1),
+                        icon: const Icon(Icons.publish_outlined, size: 18),
+                        label: const Text('Listing'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            )
-          : null,
+              )
+            : const SizedBox.shrink(),
+      ),
       body: Column(
         children: [
           KiviloViewTabs(
@@ -670,33 +683,33 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
             onChanged: (tab) => setState(() => _activeTab = tab),
           ),
           Expanded(
-            child: _activeTab == 1
-                ? KiviloContent(
-                    maxWidth: 840,
-                    child: ListingBlastSection(
-                      propertyId: widget.propertyId,
-                      api: _api,
-                    ),
-                  )
-                : KiviloContent(
-                    maxWidth: 1000,
-                    child: StreamBuilder<MarketingWorkspace>(
-                      stream: _loading.stream,
-                      builder: (context, snapshot) {
-                        if (!snapshot.hasData && !snapshot.hasError) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
+            child: IndexedStack(
+              index: _activeTab,
+              children: [
+                KiviloContent(
+                  maxWidth: 1000,
+                  child: StreamBuilder<MarketingWorkspace>(
+                    initialData: _loading.latest,
+                    stream: _loading.stream,
+                    builder: (context, snapshot) {
+                      final refusal =
+                          snapshot.hasError &&
+                          snapshot.error is ApiFailure &&
+                          const {401, 403, 404}.contains(
+                            (snapshot.error as ApiFailure).statusCode,
                           );
-                        }
-                        if (snapshot.hasError) {
-                          return KiviloMessage(
-                            icon: Icons.cloud_off_outlined,
-                            title: t.couldNotOpenThisProperty,
-                            body: plainError(snapshot.error!),
-                            actionLabel: t.retry,
-                            onAction: _refresh,
-                          );
-                        }
+                      if (snapshot.hasError && (!snapshot.hasData || refusal)) {
+                        return KiviloMessage(
+                          icon: Icons.cloud_off_outlined,
+                          title: t.couldNotOpenThisProperty,
+                          body: plainError(snapshot.error!),
+                          actionLabel: t.retry,
+                          onAction: _refresh,
+                        );
+                      }
+                      if (!snapshot.hasData) {
+                        return const KiviloListSkeleton(rows: 4);
+                      }
                         final workspace = snapshot.data!;
                         final allGroups = buildStudioPhotoGroups(
                           workspace.assets,
@@ -761,7 +774,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                               if (usage != null)
                                                 _usageSummary(usage),
                                               'HDR free',
-                                            ].join(' · '),
+                                            ].join(', '),
                                             style: Theme.of(
                                               context,
                                             ).textTheme.bodySmall,
@@ -929,6 +942,15 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                       },
                     ),
                   ),
+                KiviloContent(
+                  maxWidth: 840,
+                  child: ListingBlastSection(
+                    propertyId: widget.propertyId,
+                    api: _api,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -971,8 +993,17 @@ class _GalleryTile extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Image(
-                    image: imageProvider,
+                    image: ResizeImage.resizeIfNeeded(
+                      (MediaQuery.sizeOf(context).width *
+                              MediaQuery.devicePixelRatioOf(context) /
+                              2)
+                          .round()
+                          .clamp(180, 720),
+                      null,
+                      imageProvider,
+                    ),
                     fit: BoxFit.cover,
+                    frameBuilder: kiviloImageFadeFrameBuilder,
                     errorBuilder: (_, _, _) => Container(
                       color: kivilo.surfaceRaised,
                       alignment: Alignment.center,
@@ -1060,7 +1091,7 @@ class _GalleryTile extends StatelessWidget {
 }
 
 /// Draggable Before / After image split comparison viewer.
-class BeforeAfterComparisonViewer extends StatelessWidget {
+class BeforeAfterComparisonViewer extends StatefulWidget {
   const BeforeAfterComparisonViewer({
     super.key,
     required this.beforeImage,
@@ -1081,9 +1112,50 @@ class BeforeAfterComparisonViewer extends StatelessWidget {
   final double aspectRatio;
 
   @override
+  State<BeforeAfterComparisonViewer> createState() =>
+      _BeforeAfterComparisonViewerState();
+}
+
+class _BeforeAfterComparisonViewerState
+    extends State<BeforeAfterComparisonViewer> {
+  late final ValueNotifier<double> _split = ValueNotifier<double>(
+    widget.split.clamp(0.05, 0.95).toDouble(),
+  );
+
+  @override
+  void didUpdateWidget(covariant BeforeAfterComparisonViewer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = widget.split.clamp(0.05, 0.95).toDouble();
+    if ((next - _split.value).abs() > 0.001) {
+      _split.value = next;
+    }
+  }
+
+  @override
+  void dispose() {
+    _split.dispose();
+    super.dispose();
+  }
+
+  void _updateFromDx(double dx, double width) {
+    if (width <= 0) return;
+    _split.value = (dx / width).clamp(0.05, 0.95).toDouble();
+  }
+
+  void _commitSplit() => widget.onSplitChanged(_split.value);
+
+  @override
   Widget build(BuildContext context) {
-    final clamped = split.clamp(0.05, 0.95).toDouble();
-    final ratio = aspectRatio.clamp(0.5, 2.0).toDouble();
+    final ratio = widget.aspectRatio.clamp(0.5, 2.0).toDouble();
+    final beforeWidget = Image(
+      image: widget.beforeImage,
+      fit: BoxFit.contain,
+      frameBuilder: (_, child, frame, wasSync) {
+        if (wasSync || frame != null) return child;
+        return const _ComparisonPlaceholder(alignment: Alignment.center);
+      },
+      errorBuilder: (_, _, _) => const _ComparisonError(),
+    );
     return LayoutBuilder(
       builder: (context, outer) {
         final hasWidth = outer.maxWidth.isFinite && outer.maxWidth > 0;
@@ -1093,12 +1165,6 @@ class BeforeAfterComparisonViewer extends StatelessWidget {
         if (hasHeight && height > outer.maxHeight) {
           height = outer.maxHeight;
           width = height * ratio;
-        }
-        final dividerX = width * clamped;
-
-        void updateFromDx(double dx) {
-          if (width <= 0) return;
-          onSplitChanged((dx / width).clamp(0.05, 0.95).toDouble());
         }
 
         return Center(
@@ -1112,80 +1178,91 @@ class BeforeAfterComparisonViewer extends StatelessWidget {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragUpdate: (details) =>
-                    updateFromDx(details.localPosition.dx),
-                onTapUp: (details) => updateFromDx(details.localPosition.dx),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    const ColoredBox(color: Color(0xFF1A1F2B)),
-                    Image(
-                      image: afterImage,
-                      fit: BoxFit.contain,
-                      frameBuilder: (_, child, frame, wasSync) {
-                        if (wasSync || frame != null) return child;
-                        return _ComparisonPlaceholder(
-                          alignment: Alignment(
-                            ((clamped + 1.0) / 2.0) * 2.0 - 1.0,
-                            0,
-                          ),
-                        );
-                      },
-                      errorBuilder: (_, _, _) => const _ComparisonError(),
-                    ),
-                    ClipRect(
-                      clipper: _LeftSplitClipper(clamped),
-                      child: Image(
-                        image: beforeImage,
+                    _updateFromDx(details.localPosition.dx, width),
+                onHorizontalDragEnd: (_) => _commitSplit(),
+                onHorizontalDragCancel: _commitSplit,
+                onTapUp: (details) {
+                  _updateFromDx(details.localPosition.dx, width);
+                  _commitSplit();
+                },
+                child: RepaintBoundary(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const ColoredBox(color: Color(0xFF1A1F2B)),
+                      Image(
+                        image: widget.afterImage,
                         fit: BoxFit.contain,
                         frameBuilder: (_, child, frame, wasSync) {
                           if (wasSync || frame != null) return child;
-                          return const _ComparisonPlaceholder(
-                            alignment: Alignment.center,
+                          return _ComparisonPlaceholder(
+                            alignment: Alignment(
+                              ((_split.value + 1.0) / 2.0) * 2.0 - 1.0,
+                              0,
+                            ),
                           );
                         },
                         errorBuilder: (_, _, _) => const _ComparisonError(),
                       ),
-                    ),
-                    Positioned(
-                      left: dividerX - 1.5,
-                      top: 0,
-                      bottom: 0,
-                      child: Container(width: 3, color: Colors.white),
-                    ),
-                    Positioned(
-                      left: dividerX - 18,
-                      top: (height - 36) / 2,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.28),
-                              blurRadius: 6,
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.compare_arrows_outlined,
-                          size: 20,
-                          color: KiviloColors.ink,
-                        ),
+                      ValueListenableBuilder<double>(
+                        valueListenable: _split,
+                        child: beforeWidget,
+                        builder: (context, clamped, child) {
+                          final dividerX = width * clamped;
+                          return Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ClipRect(
+                                clipper: _LeftSplitClipper(clamped),
+                                child: child,
+                              ),
+                              Positioned(
+                                left: dividerX - 1.5,
+                                top: 0,
+                                bottom: 0,
+                                child: Container(width: 3, color: Colors.white),
+                              ),
+                              Positioned(
+                                left: dividerX - 18,
+                                top: (height - 36) / 2,
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.28,
+                                        ),
+                                        blurRadius: 6,
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.compare_arrows_outlined,
+                                    size: 20,
+                                    color: KiviloColors.ink,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                    ),
-                    Positioned(
-                      top: 10,
-                      left: 10,
-                      child: _DarkPill(label: beforeLabel),
-                    ),
-                    Positioned(
-                      top: 10,
-                      right: 10,
-                      child: _DarkPill(label: afterLabel),
-                    ),
-                  ],
+                      Positioned(
+                        top: 10,
+                        left: 10,
+                        child: _DarkPill(label: widget.beforeLabel),
+                      ),
+                      Positioned(
+                        top: 10,
+                        right: 10,
+                        child: _DarkPill(label: widget.afterLabel),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1455,7 +1532,7 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
         final shareText = [
           if (address.isNotEmpty) address,
           if (room.isNotEmpty) room,
-        ].join(' · ');
+        ].join(', ');
         if (widget.watermarkComposer != null) {
           final composed = await widget.watermarkComposer!(photoBytes, options);
           final name =
@@ -1618,8 +1695,7 @@ class _MarketingWatermarkSheetState extends State<MarketingWatermarkSheet> {
                     ),
                   ),
                   TextButton(
-                    style: kiviloTertiary.copyWith(
-                      foregroundColor: WidgetStatePropertyAll(kivilo.accent),
+                    style: kiviloTertiaryStyle(context).copyWith(
                       minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
                       padding: const WidgetStatePropertyAll(
                         EdgeInsets.symmetric(horizontal: 10),

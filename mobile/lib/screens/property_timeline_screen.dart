@@ -86,6 +86,7 @@ class _PropertyTimelineScreenState extends State<PropertyTimelineScreen> {
       centerTitle: false,
       toolbarHeight: 72,
       title: StreamBuilder<PropertyTimeline>(
+        initialData: _loading.latest,
         stream: _loading.stream,
         builder: (context, snapshot) => PageContextTitle(
           title: t.tenancyTimeline,
@@ -96,21 +97,32 @@ class _PropertyTimelineScreenState extends State<PropertyTimelineScreen> {
     body: KiviloContent(
       maxWidth: 840,
       child: StreamBuilder<PropertyTimeline>(
+        initialData: _loading.latest,
         stream: _loading.stream,
         builder: (context, snapshot) {
+          final refusal =
+              snapshot.hasError &&
+              snapshot.error is ApiFailure &&
+              const {401, 403, 404}.contains(
+                (snapshot.error as ApiFailure).statusCode,
+              );
           if (!snapshot.hasData && !snapshot.hasError) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasError) {
-            return KiviloMessage(
-              icon: Icons.cloud_off_outlined,
-              title: t.couldNotLoadTheTimeline,
-              body: plainError(snapshot.error!),
-              actionLabel: 'Try again',
-              onAction: _refresh,
+          if (snapshot.hasError && (!snapshot.hasData || refusal)) {
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: KiviloMessage(
+                icon: Icons.cloud_off_outlined,
+                title: t.couldNotLoadTheTimeline,
+                body: plainError(snapshot.error!),
+                actionLabel: 'Try again',
+                onAction: _refresh,
+              ),
             );
           }
           final timeline = snapshot.data!;
+          final kivilo = context.kivilo;
           final text = Theme.of(context).textTheme;
           final months = <String, List<TimelineEvent>>{};
           for (final event in timeline.events) {
@@ -119,6 +131,7 @@ class _PropertyTimelineScreenState extends State<PropertyTimelineScreen> {
           return RefreshIndicator(
             onRefresh: _refresh,
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: kiviloScreenPadding,
               children: [
                 KiviloEyebrow(t.timelineEyebrow),
@@ -148,10 +161,36 @@ class _PropertyTimelineScreenState extends State<PropertyTimelineScreen> {
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text(
-                        t.timelineEmpty,
-                        textAlign: TextAlign.center,
-                        style: text.bodyMedium,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: kivilo.surfaceRaised,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              Icons.history,
+                              color: kivilo.inkSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            t.timelineEmpty,
+                            textAlign: TextAlign.center,
+                            style: text.titleMedium,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Reports, addenda, repairs and renewal milestones will appear here in chronological order.',
+                            textAlign: TextAlign.center,
+                            style: text.bodySmall?.copyWith(
+                              color: kivilo.inkSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

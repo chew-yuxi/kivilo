@@ -128,7 +128,7 @@ class _PropertySettingsScreenState extends State<PropertySettingsScreen> {
                           t.photoWord,
                           t.photosLabel,
                         ),
-                      ].join(' · '),
+                      ].join(', '),
                     ),
                   ],
                   if (_error != null || snapshot.hasError) ...[
@@ -228,7 +228,7 @@ class _PropertySettingsScreenState extends State<PropertySettingsScreen> {
                                     : property.canDelete
                                     ? () => _change(property, 'trash')
                                     : null,
-                                style: kiviloDangerOutlined,
+                                style: kiviloDangerOutlinedStyle(context),
                                 child: Text(t.propertyDelete),
                               ),
                             ],
@@ -237,10 +237,13 @@ class _PropertySettingsScreenState extends State<PropertySettingsScreen> {
                       ),
                     ),
                   ],
-                  if (_busy) ...[
-                    const SizedBox(height: 16),
-                    const LinearProgressIndicator(),
-                  ],
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: SizedBox(
+                      height: 4,
+                      child: _busy ? const LinearProgressIndicator() : null,
+                    ),
+                  ),
                 ],
               );
             },

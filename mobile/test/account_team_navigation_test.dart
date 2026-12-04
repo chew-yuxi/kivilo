@@ -95,7 +95,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Green Agency'), findsOneWidget);
-    expect(find.text('Owner · 2 members'), findsOneWidget);
+    expect(find.text('Owner, 2 members'), findsOneWidget);
     expect(find.text('Add another team'), findsOneWidget);
 
     await tester.tap(find.text('Green Agency'));

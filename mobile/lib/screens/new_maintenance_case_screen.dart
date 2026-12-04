@@ -348,7 +348,7 @@ class _NewMaintenanceCaseScreenState extends State<NewMaintenanceCaseScreen> {
               tone: KiviloTone.error,
               child: Text(
                 _error!,
-                style: const TextStyle(color: KiviloColors.red),
+                style: TextStyle(color: context.kivilo.red),
               ),
             ),
           ],

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -301,23 +302,38 @@ class KiviloTapFeedback extends StatelessWidget {
 /// The app has four kinds of button and no others:
 /// - primary: `FilledButton`, stadium pill, the one main action on a screen;
 /// - secondary: `OutlinedButton` or `TextButton`, soft rose stadium pill;
-/// - tertiary: `kiviloTertiary`, pink text with no fill, only for low-stakes actions;
-/// - danger: `kiviloDangerOutlined` on a page, `kiviloDangerFilled` to confirm.
+/// - tertiary: `kiviloTertiaryStyle(context)`, theme accent with no fill, only for low-stakes actions;
+/// - danger: `kiviloDangerOutlinedStyle(context)` on a page, `kiviloDangerFilled` to confirm.
 const _buttonShape = StadiumBorder();
 const _buttonText = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
 
-final kiviloTertiary = TextButton.styleFrom(
-  backgroundColor: Colors.transparent,
-  foregroundColor: KiviloColors.pinkDark,
-);
-final kiviloDangerOutlined = OutlinedButton.styleFrom(
-  backgroundColor: Colors.transparent,
-  foregroundColor: KiviloColors.red,
-  side: const BorderSide(color: KiviloColors.red),
-);
 final kiviloDangerFilled = FilledButton.styleFrom(
   backgroundColor: KiviloColors.red,
   foregroundColor: Colors.white,
+);
+
+/// Theme-adaptive tertiary link button (high-contrast accent in both Light and OLED Dark).
+ButtonStyle kiviloTertiaryStyle(BuildContext context) => TextButton.styleFrom(
+  backgroundColor: Colors.transparent,
+  foregroundColor: context.kivilo.accent,
+);
+
+/// Theme-adaptive danger outlined button (legible rose-red in Dark, crimson in Light).
+ButtonStyle kiviloDangerOutlinedStyle(BuildContext context) {
+  final red = context.kivilo.red;
+  return OutlinedButton.styleFrom(
+    backgroundColor: Colors.transparent,
+    foregroundColor: red,
+    side: BorderSide(color: red),
+  );
+}
+
+const _pageTransitionsTheme = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+    TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+  },
 );
 
 ThemeData buildKiviloTheme() {
@@ -495,6 +511,7 @@ ThemeData buildKiviloTheme() {
       modalBackgroundColor: palette.canvas,
       surfaceTintColor: Colors.transparent,
     ),
+    pageTransitionsTheme: _pageTransitionsTheme,
   );
 }
 
@@ -673,5 +690,6 @@ ThemeData buildKiviloDarkTheme() {
       modalBackgroundColor: palette.surface,
       surfaceTintColor: Colors.transparent,
     ),
+    pageTransitionsTheme: _pageTransitionsTheme,
   );
 }

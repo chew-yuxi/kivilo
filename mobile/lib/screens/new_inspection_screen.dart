@@ -941,7 +941,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                                   ?match.building,
                                   'Singapore ${match.postalCode}',
                                   ?match.suggestionReason,
-                                ].join(' · '),
+                                ].join(', '),
                               ),
                               onTap: _busy ? null : () => _useAddress(match),
                             ),
@@ -1148,7 +1148,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                     value: _sameLandlord,
                     title: Text(t.sameLandlordAsLastTime),
                     subtitle: Text(
-                      [name, ?_existing!.lastLandlordEmail].join(' · '),
+                      [name, ?_existing!.lastLandlordEmail].join(', '),
                     ),
                     contentPadding: EdgeInsets.zero,
                     onChanged: _busy

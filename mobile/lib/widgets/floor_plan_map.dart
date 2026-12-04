@@ -427,10 +427,11 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_busy) ...[
-              const LinearProgressIndicator(),
-              const SizedBox(height: kiviloButtonGap),
-            ],
+            SizedBox(
+              height: 4,
+              child: _busy ? const LinearProgressIndicator() : null,
+            ),
+            const SizedBox(height: kiviloButtonGap),
             if (_error != null) ...[
               KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
               const SizedBox(height: kiviloButtonGap),
@@ -466,10 +467,11 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
                 t.noFloorPlanBody,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              if (_busy) ...[
-                const SizedBox(height: kiviloButtonGap),
-                const LinearProgressIndicator(),
-              ],
+              const SizedBox(height: kiviloButtonGap),
+              SizedBox(
+                height: 4,
+                child: _busy ? const LinearProgressIndicator() : null,
+              ),
               if (_error != null) ...[
                 const SizedBox(height: kiviloButtonGap),
                 KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
@@ -511,7 +513,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
                     children: [
                       Text(
                         plan.areaSqm != null
-                            ? '${plan.label} · ${plan.areaSqm!.round()} sqm'
+                            ? '${plan.label}, ${plan.areaSqm!.round()} sqm'
                             : plan.label,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
@@ -538,10 +540,11 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
-            if (_busy) ...[
-              const SizedBox(height: 8),
-              const LinearProgressIndicator(),
-            ],
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 4,
+              child: _busy ? const LinearProgressIndicator() : null,
+            ),
             if (_plans.length > 1) ...[
               const SizedBox(height: 8),
               KiviloViewTabs(
@@ -584,8 +587,8 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
               borderRadius: BorderRadius.circular(12),
               child: Container(
                 decoration: BoxDecoration(
-                  color: KiviloColors.canvas,
-                  border: Border.all(color: KiviloColors.border),
+                  color: context.kivilo.surfaceRaised,
+                  border: Border.all(color: context.kivilo.hairline),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: AspectRatio(
@@ -655,7 +658,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
               ],
               const SizedBox(height: kiviloButtonGap),
               OutlinedButton.icon(
-                style: kiviloDangerOutlined,
+                style: kiviloDangerOutlinedStyle(context),
                 onPressed: _busy ? null : _deleteActivePlan,
                 icon: const Icon(Icons.delete_outline),
                 label: Text(t.deleteFloorPlan),
@@ -668,16 +671,17 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
   }
 
   Widget _buildPlanSurface(PropertyFloorPlan plan) {
+    final kivilo = context.kivilo;
     Widget brokenPlaceholder() => Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.broken_image_outlined,
               size: 36,
-              color: KiviloColors.muted,
+              color: kivilo.inkSubtle,
             ),
             const SizedBox(height: 8),
             Text(
@@ -703,10 +707,10 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.description_outlined,
                 size: 36,
-                color: KiviloColors.muted,
+                color: kivilo.inkSubtle,
               ),
               const SizedBox(height: 8),
               Text(
@@ -716,7 +720,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
               ),
               const SizedBox(height: 8),
               TextButton.icon(
-                style: kiviloTertiary,
+                style: kiviloTertiaryStyle(context),
                 onPressed: () => _openPdf(plan),
                 icon: const Icon(Icons.open_in_new, size: 18),
                 label: Text(t.openFloorPlanPdf),
@@ -734,34 +738,35 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
   }
 
   Widget _buildPin(FloorPlanPin pin, Size boxSize) {
+    final kivilo = context.kivilo;
     final room = _matchRoom(pin);
     final state = _pinState(pin, room);
     final (bg, border, fg, icon, trailingText) = switch (state) {
       FloorPlanPinState.changesFlagged => (
-        KiviloColors.redSoft,
-        KiviloColors.red,
-        KiviloColors.red,
+        Color.alphaBlend(kivilo.redSoft, kivilo.surfaceRaised),
+        kivilo.red,
+        kivilo.red,
         Icons.flag_outlined,
         null,
       ),
       FloorPlanPinState.reviewed => (
-        KiviloColors.greenSoft,
-        KiviloColors.green,
-        KiviloColors.green,
+        Color.alphaBlend(kivilo.greenSoft, kivilo.surfaceRaised),
+        kivilo.green,
+        kivilo.green,
         Icons.check_rounded,
         null,
       ),
       FloorPlanPinState.inProgress => (
-        KiviloColors.pinkSoft,
-        KiviloColors.actionPink,
-        KiviloColors.pinkDark,
+        Color.alphaBlend(kivilo.roseBlush, kivilo.surfaceRaised),
+        kivilo.accent,
+        kivilo.accent,
         Icons.camera_alt_outlined,
         room != null && room.photos > 0 ? '${room.photos}' : null,
       ),
       FloorPlanPinState.notStarted => (
-        Colors.white,
-        KiviloColors.muted,
-        KiviloColors.ink,
+        kivilo.surfaceRaised,
+        kivilo.hairline,
+        kivilo.ink,
         Icons.circle_outlined,
         null,
       ),

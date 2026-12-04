@@ -5,6 +5,8 @@ import '../services/api.dart';
 import '../services/workspace.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import 'maintenance_case_screen.dart';
 import 'new_maintenance_case_screen.dart';
@@ -18,11 +20,15 @@ class MaintenanceHubScreen extends StatefulWidget {
     this.api,
     this.workspace,
     this.startNewRepair = false,
+    this.embedded = false,
+    this.onBackToProperties,
   });
 
   final Api? api;
   final Workspace? workspace;
   final bool startNewRepair;
+  final bool embedded;
+  final VoidCallback? onBackToProperties;
 
   @override
   State<MaintenanceHubScreen> createState() => _MaintenanceHubScreenState();
@@ -37,13 +43,43 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
   );
   bool _autoOpened = false;
   bool _busy = false;
+  int _scope = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _workspace.addListener(_workspaceChanged);
+  }
+
+  @override
+  void dispose() {
+    _workspace.removeListener(_workspaceChanged);
+    super.dispose();
+  }
+
+  void _workspaceChanged() {
+    if (!mounted) return;
+    _refresh(newScope: true);
+  }
 
   Future<List<TenancySummary>> _load() async {
-    await _workspace.refresh();
-    final rows = await _api.tenancyWork(
-      agencyId: _workspace.agency?.id,
-      personal: _workspace.personal,
-    );
+    late final List<TenancySummary> rows;
+    if (_workspace.profile == null) {
+      await _workspace.refresh();
+      rows = await _api.tenancyWork(
+        agencyId: _workspace.agency?.id,
+        personal: _workspace.personal,
+      );
+    } else {
+      final (_, work) = await (
+        _workspace.refresh(),
+        _api.tenancyWork(
+          agencyId: _workspace.agency?.id,
+          personal: _workspace.personal,
+        ),
+      ).wait;
+      rows = work;
+    }
     final sorted = [...rows]
       ..sort((a, b) {
         final caseCmp = b.maintenanceCases.compareTo(a.maintenanceCases);
@@ -59,13 +95,16 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
     return sorted;
   }
 
-  Future<void> _refresh() async {
+  Future<void> _refresh({bool newScope = false}) async {
     final next = _api.load(
       _load,
-      savedFirst: false,
+      savedFirst: newScope,
       retainKey: 'maintenance-hub:${_workspace.value}',
     );
-    setState(() => _loading = next);
+    setState(() {
+      if (newScope) _scope++;
+      _loading = next;
+    });
     try {
       await next.fresh;
     } catch (_) {
@@ -120,7 +159,7 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
                         color: kivilo.surfaceRaised,
                         child: ListTile(
                           title: Text(item.property),
-                          subtitle: Text('${item.tenant} · ${item.landlord}'),
+                          subtitle: Text('${item.tenant}, ${item.landlord}'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => Navigator.of(drawerContext).pop(item),
                         ),
@@ -149,8 +188,8 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
       final assets = results[0] as List<PropertyAssetSummary>;
       final terms = results[1] as TenancyDetail;
       final id = await Navigator.of(context).push<String>(
-        MaterialPageRoute(
-          builder: (_) => NewMaintenanceCaseScreen(
+        kiviloModalRoute(
+          (_) => NewMaintenanceCaseScreen(
             tenancyId: summary.id,
             assets: assets,
             api: _api,
@@ -179,83 +218,136 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      backgroundColor: kivilo.canvas,
-      appBar: AppBar(title: const Text('Maintenance log')),
-      body: KiviloContent(
-        maxWidth: 840,
-        child: StreamBuilder<List<TenancySummary>>(
-          stream: _loading.stream,
-          builder: (context, snapshot) {
-            if (!snapshot.hasData && !snapshot.hasError) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return KiviloMessage(
+    final bodyContent = KiviloContent(
+      maxWidth: 840,
+      child: StreamBuilder<List<TenancySummary>>(
+        key: ValueKey(_scope),
+        initialData: _loading.latest,
+        stream: _loading.stream,
+        builder: (context, snapshot) {
+          final refusal =
+              snapshot.hasError &&
+              snapshot.error is ApiFailure &&
+              const {401, 403, 404}.contains(
+                (snapshot.error as ApiFailure).statusCode,
+              );
+          if (snapshot.hasError && (!snapshot.hasData || refusal)) {
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: KiviloMessage(
                 icon: Icons.cloud_off_outlined,
                 title: 'Could not load maintenance log',
                 body: plainError(snapshot.error!),
                 actionLabel: 'Try again',
                 onAction: _refresh,
-              );
-            }
-            final tenancies = snapshot.data!;
-            if (tenancies.isEmpty) {
-              return KiviloMessage(
+              ),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const KiviloListSkeleton(rows: 4);
+          }
+          final tenancies = snapshot.data!;
+          if (tenancies.isEmpty) {
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: KiviloMessage(
                 icon: Icons.build_outlined,
                 title: 'No active tenancies yet',
                 body:
                     'Maintenance logs open once a check-in is active for a tenancy.',
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _refresh,
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: kiviloScreenPadding,
-                      children: [
-                        Text(
-                          'Select a property to view repairs or log a new one.',
-                          style: text.bodyMedium?.copyWith(
-                            color: kivilo.inkSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: kiviloHeadingGap),
-                        for (var i = 0; i < tenancies.length; i++) ...[
-                          if (i > 0) const SizedBox(height: 10),
-                          _TenancyRepairCard(
-                            tenancy: tenancies[i],
-                            onTap: _busy
-                                ? null
-                                : () => _openTenancy(tenancies[i]),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                Material(
-                  color: BottomNavigationBarTheme.of(context).backgroundColor,
-                  elevation:
-                      BottomNavigationBarTheme.of(context).elevation ?? 8,
-                  child: KiviloActionFooter(
-                    child: FilledButton.icon(
-                      onPressed:
-                          _busy ? null : () => _startNewRepairFlow(tenancies),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(_busy ? 'Opening...' : 'Log a repair'),
-                    ),
-                  ),
-                ),
-              ],
+                actionLabel: 'Back to properties',
+                onAction: () => widget.embedded
+                    ? widget.onBackToProperties?.call()
+                    : Navigator.of(context).maybePop(),
+              ),
             );
-          },
-        ),
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: kiviloScreenPadding,
+                    children: [
+                      if (widget.embedded) ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: kivilo.roseBlush,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  Icons.build_outlined,
+                                  size: 20,
+                                  color: kivilo.accent,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Maintenance log',
+                                style: text.headlineMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      Text(
+                        'Select a property to view repairs or log a new one.',
+                        style: text.bodyMedium?.copyWith(
+                          color: kivilo.inkSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: kiviloHeadingGap),
+                      for (var i = 0; i < tenancies.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 10),
+                        _TenancyRepairCard(
+                          tenancy: tenancies[i],
+                          onTap: _busy
+                              ? null
+                              : () => _openTenancy(tenancies[i]),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              Material(
+                color: BottomNavigationBarTheme.of(context).backgroundColor,
+                elevation:
+                    BottomNavigationBarTheme.of(context).elevation ?? 8,
+                child: KiviloActionFooter(
+                  child: FilledButton.icon(
+                    onPressed:
+                        _busy ? null : () => _startNewRepairFlow(tenancies),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(_busy ? 'Opening...' : 'Log a repair'),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
+    );
+    return Scaffold(
+      backgroundColor: kivilo.canvas,
+      appBar: widget.embedded
+          ? null
+          : AppBar(title: const Text('Maintenance log')),
+      body: widget.embedded
+          ? SafeArea(bottom: false, child: bodyContent)
+          : bodyContent,
     );
   }
 }
@@ -307,7 +399,7 @@ class _TenancyRepairCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${tenancy.tenant} · ${tenancy.landlord}',
+                      '${tenancy.tenant}, ${tenancy.landlord}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(

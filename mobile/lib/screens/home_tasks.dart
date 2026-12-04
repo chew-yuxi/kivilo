@@ -24,7 +24,7 @@ String? homeTaskDate(HomeTask task, {DateTime? now}) {
   return switch (task.dateKind) {
     'DEADLINE' =>
       task.overdue
-          ? 'Overdue · was due by ${calendarDate(date)}'
+          ? 'Overdue, due ${calendarDate(date)}'
           : 'Due by ${calendarDate(date)}',
     'ENDS' =>
       date.compareTo(today) < 0
@@ -203,6 +203,7 @@ class HomeTaskSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
     final count = '${tasks.length}${truncated ? '+' : ''}';
     final shown = tasks
         .where((task) => task.id != excludedTaskId)
@@ -213,9 +214,24 @@ class HomeTaskSection extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
-            '${homeTaskGroups[group]} · $count',
-            style: Theme.of(context).textTheme.titleLarge,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  homeTaskGroups[group]!,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                count,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: kivilo.inkSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: kiviloHeadingGap),
@@ -266,11 +282,18 @@ class HomeTaskListScreen extends StatefulWidget {
 }
 
 class _HomeTaskListScreenState extends State<HomeTaskListScreen> {
-  late Loading<HomeTasks> _loading = widget.api.load(widget.fetch);
+  late Loading<HomeTasks> _loading = widget.api.load(
+    widget.fetch,
+    retainKey: 'tasks:${widget.group}:${widget.includeInspectionReminders}',
+  );
 
   /// The list renders a failure itself, in place of the rows.
   Future<void> _refresh() async {
-    final next = widget.api.load(widget.fetch, savedFirst: false);
+    final next = widget.api.load(
+      widget.fetch,
+      savedFirst: false,
+      retainKey: 'tasks:${widget.group}:${widget.includeInspectionReminders}',
+    );
     setState(() => _loading = next);
     await next.fresh.then((_) {}, onError: (Object _) {});
   }
@@ -287,9 +310,10 @@ class _HomeTaskListScreenState extends State<HomeTaskListScreen> {
       child: RefreshIndicator(
         onRefresh: _refresh,
         child: StreamBuilder<HomeTasks>(
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) {
-            if (snapshot.hasError) {
+            if (snapshot.hasError && !snapshot.hasData) {
               return KiviloMessage(
                 icon: Icons.cloud_off_outlined,
                 title: t.couldNotLoadYourTasks,
@@ -323,6 +347,8 @@ class _HomeTaskListScreenState extends State<HomeTaskListScreen> {
                             .isEmpty
                         ? 'Everything in this list has been dealt with.'
                         : t.homeDismissedRemindersHint,
+                    actionLabel: 'Back to properties',
+                    onAction: () => Navigator.of(context).maybePop(),
                   );
                 }
                 return ListView(

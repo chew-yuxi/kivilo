@@ -296,7 +296,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Signed by both parties · 1 Oct 2026'), findsOneWidget);
+    expect(find.text('Signed by both parties, 1 Oct 2026'), findsOneWidget);
     expect(find.textContaining('Sign as'), findsNothing);
   });
 

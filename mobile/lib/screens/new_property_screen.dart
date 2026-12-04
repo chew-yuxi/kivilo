@@ -387,7 +387,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                                   [
                                     _matches[i].postalCode,
                                     ?_matches[i].suggestedSubType,
-                                  ].join(' · '),
+                                  ].join(', '),
                                 ),
                                 onTap: () => _selectAddress(_matches[i]),
                               ),

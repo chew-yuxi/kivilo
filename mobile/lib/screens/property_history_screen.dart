@@ -77,6 +77,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
       centerTitle: false,
       toolbarHeight: 72,
       title: StreamBuilder<PropertyHistory>(
+        initialData: _loading.latest,
         stream: _loading.stream,
         builder: (context, snapshot) => PageContextTitle(
           title: t.changeLog,
@@ -90,6 +91,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
         onRefresh: _refresh,
         child: StreamBuilder<PropertyHistory>(
           key: ValueKey(_scope),
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) {
             final text = Theme.of(context).textTheme;
@@ -118,7 +120,10 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
                 ),
                 if (_api.offlineCopy) ...[
                   const SizedBox(height: 12),
-                  Text(t.offlineShowingPreviouslyLoadedHistory),
+                  KiviloNotice(
+                    tone: KiviloTone.warning,
+                    child: Text(t.offlineShowingPreviouslyLoadedHistory),
+                  ),
                 ],
                 ..._body(context, snapshot),
                 const SizedBox(height: 24),
@@ -165,15 +170,48 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
     }
     final events = snapshot.data!.events;
     if (events.isEmpty) {
+      final kivilo = context.kivilo;
       return [
         const SizedBox(height: 24),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(
-              _deletions ? t.nothingHasBeenDeleted : t.noChangesRecordedYet,
-              textAlign: TextAlign.center,
-              style: text.bodyMedium,
+            child: Column(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: kivilo.surfaceRaised,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    _deletions ? Icons.delete_outline : Icons.history,
+                    color: kivilo.inkSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  _deletions ? t.nothingHasBeenDeleted : t.noChangesRecordedYet,
+                  textAlign: TextAlign.center,
+                  style: text.titleMedium,
+                ),
+                if (_deletions) ...[
+                  const SizedBox(height: 8),
+                  TextButton(
+                    style: kiviloTertiaryStyle(context),
+                    onPressed: () {
+                      setState(() {
+                        _deletions = false;
+                        _scope++;
+                        _loading = _api.load(_load, retainKey: _retainKey);
+                      });
+                    },
+                    child: Text(t.allChanges),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
@@ -235,7 +273,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
                       ),
                       TextSpan(text: ' ${event.summary}'),
                       TextSpan(
-                        text: ' · $time',
+                        text: ', $time',
                         style: TextStyle(color: kivilo.inkSecondary),
                       ),
                     ],

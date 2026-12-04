@@ -11,7 +11,7 @@
       }
     }
   },
-  "settingsVersionPatch": "{version} · Patch {patch}",
+  "settingsVersionPatch": "{version}, Patch {patch}",
   "@settingsVersionPatch": {
     "placeholders": {
       "version": {
@@ -99,7 +99,7 @@
   "settingsYourDataDetail": "Manage your account and deletion request.",
   "settingsAccountDeletion": "Account deletion",
   "settingsDeletionAim": "We aim to complete eligible deletion within 30 days of your request.",
-  "settingsDeletionDates": "Requested {requested} · Due {due}",
+  "settingsDeletionDates": "Requested {requested}, due {due}",
   "@settingsDeletionDates": {
     "placeholders": {
       "requested": {
@@ -110,7 +110,7 @@
       }
     }
   },
-  "settingsDeletionDatesCompleted": "Requested {requested} · Due {due} · Completed {completed}",
+  "settingsDeletionDatesCompleted": "Requested {requested}, due {due}, completed {completed}",
   "@settingsDeletionDatesCompleted": {
     "placeholders": {
       "requested": {
@@ -175,7 +175,7 @@
   "@listSeparator": {
     "description": "Joins a short list, such as 2 videos, 5 photos."
   },
-  "roomSummaryWithItems": "{summary} · {count, plural, =1{1 item} other{{count} items}}",
+  "roomSummaryWithItems": "{summary}, {count, plural, =1{1 item} other{{count} items}}",
   "@roomSummaryWithItems": {
     "placeholders": {
       "summary": {
@@ -387,7 +387,7 @@
   "homeGoodMorning": "Good morning",
   "homeGoodAfternoon": "Good afternoon",
   "homeGoodEvening": "Good evening",
-  "homeCounts": "{inProgress} in progress · {awaiting} awaiting signatures",
+  "homeCounts": "{inProgress} in progress, {awaiting} awaiting signatures",
   "@homeCounts": {
     "placeholders": {
       "inProgress": {
@@ -652,10 +652,10 @@
   "tenancyCare": "Property care",
   "tenancyCareDetail": "Report a problem and follow each repair through",
   "tenancyDanger": "Immediate danger?",
-  "tenancyDangerNumbers": "Police 999 · Fire or ambulance 995",
+  "tenancyDangerNumbers": "Police 999, Fire or ambulance 995",
   "reportProblem": "Report a problem",
   "defectPeriodDisabled": "Disabled. Repairs can still be reported.",
-  "defectPeriodSummary": "{days, plural, =1{1 day} other{{days} days}} · Report by {date} (Singapore time)",
+  "defectPeriodSummary": "{days, plural, =1{1 day} other{{days} days}}: report by {date} (Singapore time)",
   "@defectPeriodSummary": {
     "placeholders": {
       "days": {
@@ -718,7 +718,7 @@
   "propertyArchived": "Archived",
   "propertyInTrash": "In trash",
   "propertyActive": "Active property",
-  "propertyCounts": "{tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}} · {inspections, plural, =1{1 inspection} other{{inspections} inspections}} · {photos, plural, =1{1 photo} other{{photos} photos}}",
+  "propertyCounts": "{tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}}, {inspections, plural, =1{1 inspection} other{{inspections} inspections}}, {photos, plural, =1{1 photo} other{{photos} photos}}",
   "@propertyCounts": {
     "placeholders": {
       "tenancies": {
@@ -802,7 +802,7 @@
   "propertiesNoActive": "No active properties.",
   "propertiesNoArchived": "No archived properties.",
   "propertiesTrashEmpty": "Trash is empty.",
-  "propertyListCounts": "{tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}} · {inspections, plural, =1{1 inspection} other{{inspections} inspections}}",
+  "propertyListCounts": "{tenancies, plural, =1{1 tenancy} other{{tenancies} tenancies}}, {inspections, plural, =1{1 inspection} other{{inspections} inspections}}",
   "@propertyListCounts": {
     "placeholders": {
       "tenancies": {
@@ -832,7 +832,7 @@
       }
     }
   },
-  "teamInvitationRole": "{role} · Expires {date}",
+  "teamInvitationRole": "{role}, expires {date}",
   "@teamInvitationRole": {
     "placeholders": {
       "role": {
@@ -846,7 +846,7 @@
   "teamJoinDetail": "Joining gives you a place in this team. Agents work on assigned tenancies; managers oversee team work.",
   "teamJoin": "Join team",
   "teamDecline": "Decline invitation",
-  "teamRoleMembers": "{role} · {count, plural, =1{1 member} other{{count} members}}",
+  "teamRoleMembers": "{role}, {count, plural, =1{1 member} other{{count} members}}",
   "@teamRoleMembers": {
     "placeholders": {
       "role": {
@@ -867,7 +867,7 @@
   },
   "teamCreate": "Create team",
   "teamMembers": "Team members",
-  "teamRoleSummary": "{role} · Agents see assigned tenancies. Owners and managers oversee the team portfolio.",
+  "teamRoleSummary": "{role}: Agents see assigned tenancies. Owners and managers oversee the team portfolio.",
   "@teamRoleSummary": {
     "placeholders": {
       "role": {
@@ -1006,7 +1006,7 @@
   "accessMoveBody": "This tenancy becomes team work. Owners and managers gain access and can reassign it. Existing collaborators, signed reports and authorship are preserved. Other personal tenancies stay personal.",
   "accessCreateTeamFirst": "Create or join a team first in Account → Team.",
   "accessChooseTeam": "Choose a team",
-  "accessTeamTenancy": "Team tenancy · {team}",
+  "accessTeamTenancy": "Team tenancy: {team}",
   "@accessTeamTenancy": {
     "placeholders": {
       "team": {
@@ -1259,7 +1259,7 @@
     }
   },
   "findingUnconfirmed": "Unconfirmed",
-  "findingEstimatedCost": "Estimated cost · SGD {amount}",
+  "findingEstimatedCost": "Estimated cost: SGD {amount}",
   "@findingEstimatedCost": {
     "placeholders": {
       "amount": {
@@ -1375,7 +1375,7 @@
   "nothingToRecord": "Nothing to record",
   "roomOffline": "Offline copy. Keep capturing; review edits need a connection.",
   "roomRecordEyebrow": "ROOM RECORD",
-  "roomCounts": "{items, plural, =1{1 item} other{{items} items}} · {photos, plural, =1{1 photo} other{{photos} photos}} · {videos, plural, =1{1 video} other{{videos} videos}}",
+  "roomCounts": "{items, plural, =1{1 item} other{{items} items}}, {photos, plural, =1{1 photo} other{{photos} photos}}, {videos, plural, =1{1 video} other{{videos} videos}}",
   "@roomCounts": {
     "placeholders": {
       "items": {
@@ -1571,7 +1571,7 @@
     }
   },
   "roomMedia": "Room media",
-  "atCheckInDate": "At check-in · {date}",
+  "atCheckInDate": "At check-in: {date}",
   "@atCheckInDate": {
     "placeholders": {
       "date": {
@@ -1580,7 +1580,7 @@
     }
   },
   "retryUploads": "Retry uploads",
-  "atCheckInLine": "At check-in: {name} · {condition} · Qty {count}",
+  "atCheckInLine": "At check-in: {name}, {condition}, Qty {count}",
   "@atCheckInLine": {
     "placeholders": {
       "name": {
@@ -1669,7 +1669,7 @@
   "photoOnPhone": "Photo on this phone",
   "videoOnPhone": "Video on this phone",
   "inTheReport": "In the report",
-  "uploadedUpdating": "Uploaded · updating report",
+  "uploadedUpdating": "Uploaded, updating report",
   "readyToMark": "Ready to mark",
   "marksNeedAttention": "Marks need attention",
   "uploadPaused": "Upload paused",
@@ -1678,7 +1678,7 @@
   "addingToRoom": "Adding to room",
   "addingToItem": "Adding to item",
   "uploadingNotes": "Uploading notes and marks",
-  "savedWaiting": "Saved safely · waiting to upload",
+  "savedWaiting": "Saved safely, waiting to upload",
   "photoNote": "Photo note",
   "photoNoteDetail": "Describe what the viewer should notice in this photo.",
   "photoNoteHint": "For example: chip beside the sink",
@@ -1783,7 +1783,7 @@
   "propertyReport": "Property report",
   "signAsLandlord": "Sign as landlord",
   "signAsTenant": "Sign as tenant",
-  "signedByBoth": "Signed by both parties · {date}",
+  "signedByBoth": "Signed by both parties, {date}",
   "@signedByBoth": {
     "placeholders": {
       "date": {
@@ -1858,7 +1858,7 @@
       }
     }
   },
-  "updatedOn": "Updated {date} · Update {number}",
+  "updatedOn": "Updated {date}, Update {number}",
   "@updatedOn": {
     "placeholders": {
       "date": {
@@ -1870,7 +1870,7 @@
     }
   },
   "pendingAcknowledgement": "Pending acknowledgement",
-  "moveInConditionLine": "Tenant move-in condition · Reported {reported} · Deadline {deadline}",
+  "moveInConditionLine": "Tenant move-in condition: Reported {reported}, Deadline {deadline}",
   "@moveInConditionLine": {
     "placeholders": {
       "reported": {
@@ -2013,8 +2013,8 @@
   "addFromGallery": "Add from gallery",
   "photoUploadPending": "Photo upload pending",
   "removingPhoto": "Removing photo…",
-  "savedFinishMarking": "Saved on this phone · Finish marking",
-  "savedUploadFailed": "Saved on this phone · Upload failed. Retry when connected.",
+  "savedFinishMarking": "Saved on this phone: Finish marking",
+  "savedUploadFailed": "Saved on this phone. Upload failed. Retry when connected.",
   "uploadingPercent": "Uploading {percent}%…",
   "@uploadingPercent": {
     "placeholders": {
@@ -2202,7 +2202,7 @@
       }
     }
   },
-  "reportedOnDeadline": "Reported {date} · Defect deadline {deadline}",
+  "reportedOnDeadline": "Reported {date}, Defect deadline {deadline}",
   "@reportedOnDeadline": {
     "placeholders": {
       "date": {
@@ -2261,7 +2261,7 @@
       }
     }
   },
-  "repairedOnCost": "Repaired {date} · S${cost}",
+  "repairedOnCost": "Repaired {date}, S${cost}",
   "@repairedOnCost": {
     "placeholders": {
       "date": {
@@ -2570,7 +2570,7 @@
   "timelineEmpty": "Nothing has been settled here yet. Signed reports and repairs will appear as they happen.",
   "amountInvalid": "Enter a valid SGD amount",
   "renewTenancy": "Renew tenancy",
-  "sameParties": "Same landlord and tenant · {tenant}",
+  "sameParties": "Same landlord and tenant: {tenant}",
   "@sameParties": {
     "placeholders": {
       "tenant": {
@@ -2680,7 +2680,7 @@
   "renewalRemindersFailed": "Renewal reminders could not be loaded. Pull down to try again.",
   "renewalDue": "Renewal due",
   "dismissRenewal": "Dismiss renewal reminder",
-  "tenancyEnds": "{tenant} · Tenancy ends {date}",
+  "tenancyEnds": "{tenant}, Tenancy ends {date}",
   "@tenancyEnds": {
     "placeholders": {
       "tenant": {
@@ -3124,8 +3124,8 @@
   "checkOutUpdateDetail": "Add notes or photos to the report. Each update shows who added it and when. Signatures are optional.",
   "propertyTypeGcb": "Good Class Bungalow (GCB)",
   "propertyTypeGcbDetail": "Large detached bungalow with grounds",
-  "guessedFromAddress": "Guessed from address · tap to change",
-  "guessedFromAddressReason": "Guessed from address ({reason}) · tap to change",
+  "guessedFromAddress": "Guessed from address, tap to change",
+  "guessedFromAddressReason": "Guessed from address ({reason}), tap to change",
   "@guessedFromAddressReason": {
     "placeholders": {
       "reason": {
@@ -3376,8 +3376,8 @@
   "marketingStyleDeclutterOnly": "Declutter only",
   "markMeasure": "Measure",
   "markQuickSize": "Quick size",
-  "markCaliperCard": "Card · 8.56 cm",
-  "markCaliperCoin": "SG $1 coin · 2.47 cm",
+  "markCaliperCard": "Card, 8.56 cm",
+  "markCaliperCoin": "SG $1 coin, 2.47 cm",
   "markCaliperResetRef": "Reset ref",
   "markCaliperHintCard": "Step 1: Drag across the credit or CEA card (8.56 cm)",
   "markCaliperHintCoin": "Step 1: Drag across the SG $1 coin (2.47 cm)",
@@ -3423,7 +3423,7 @@
   "billingPlanPro": "Pro",
   "billingPlanFree": "Free",
   "billingChooseSeats": "Choose team size",
-  "billingProExtraBenefits": "60/mo virtual staging credits · unlimited client checks",
+  "billingProExtraBenefits": "60/mo virtual staging credits, unlimited client checks",
   "partyWaitingForSignatures": "Waiting for signatures",
   "partyDocumentsDetail": "Tenancy agreement and other files",
   "partyRepairsAndHome": "Repairs and the home",
@@ -3526,7 +3526,7 @@
       }
     }
   },
-  "billingSeatOptionDescription": "{properties} active properties · {price}/month",
+  "billingSeatOptionDescription": "{properties} active properties, {price}/month",
   "@billingSeatOptionDescription": {
     "placeholders": {
       "properties": {

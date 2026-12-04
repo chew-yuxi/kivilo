@@ -193,7 +193,7 @@ class _AddendumEntryScreenState extends State<AddendumEntryScreen> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: KiviloColors.red)),
+              Text(_error!, style: TextStyle(color: context.kivilo.red)),
             ],
             const SizedBox(height: 20),
             FilledButton(

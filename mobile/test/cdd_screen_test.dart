@@ -203,7 +203,7 @@ void main() {
     final api = _Api(_case(status: 'NEEDS_REVIEW', submitted: true));
     await _show(tester, CddCaseScreen(id: 'case-1', api: api));
     expect(find.text('1 possible match to decide'), findsOneWidget);
-    expect(find.text('Born 1961 · Indonesia'), findsOneWidget);
+    expect(find.text('Born 1961, Indonesia'), findsOneWidget);
 
     await _tap(tester, find.widgetWithText(FilledButton, 'Decide'));
     final record = find.widgetWithText(FilledButton, 'Record');
@@ -276,14 +276,14 @@ void main() {
       'pepDetails': null,
     });
     expect(find.byType(CddCaseScreen), findsOneWidget);
-    expect(find.text('Sent by the client · 30 Oct 2026, 2:14 pm'), findsOneWidget);
+    expect(find.text('Sent by the client, 30 Oct 2026, 2:14 pm'), findsOneWidget);
   });
 
   testWidgets('the agent checks the ID, assesses the risk and completes a locked record', (tester) async {
     final api = _Api(_case(status: 'NEEDS_REVIEW', submitted: true, decision: 'NOT_A_MATCH'));
     await _show(tester, CddCaseScreen(id: 'case-1', api: api));
     expect(find.text('2 of 5 steps done'), findsOneWidget);
-    expect(find.text('1 possible match ruled out · UN 2026-10-28, SG 2026-08-26'), findsOneWidget);
+    expect(find.text('1 possible match ruled out, UN 2026-10-28, SG 2026-08-26'), findsOneWidget);
     expect(find.text('Assess risk'), findsNothing, reason: 'the ID check comes first');
 
     await _tap(tester, find.text('I’ve seen the original ID'));
@@ -364,7 +364,7 @@ void main() {
     final api = _Api(json);
     await _show(tester, CddCaseScreen(id: 'case-1', api: api));
     expect(find.text('Sanctions and PEP screening'), findsOneWidget);
-    expect(find.text('POSSIBLE PEP · 98%'), findsOneWidget);
+    expect(find.text('POSSIBLE PEP, 98%'), findsOneWidget);
     expect(find.text('Member of Parliament'), findsOneWidget);
     await _tap(tester, find.widgetWithText(FilledButton, 'Decide'));
     expect(find.text('PEP record'), findsOneWidget);

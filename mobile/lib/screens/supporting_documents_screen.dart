@@ -508,7 +508,10 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_busy) const LinearProgressIndicator(),
+                  SizedBox(
+                    height: 4,
+                    child: _busy ? const LinearProgressIndicator() : null,
+                  ),
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: _load,
@@ -540,7 +543,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                                   ],
                                   if (_data case final data?) ...[
                                     Text(
-                                      '${data.tenantName} · ${shortDate(data.startDate)} to ${shortDate(data.endDate)}',
+                                      '${data.tenantName}, ${shortDate(data.startDate)} to ${shortDate(data.endDate)}',
                                     ),
                                     const SizedBox(height: kiviloHeadingGap),
                                     _agreementCard(data),
@@ -573,7 +576,17 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                                       for (final request in data.requests)
                                         _requestCard(request),
                                       if (data.requests.isEmpty)
-                                        Text(t.noOtherDocumentsRequested),
+                                        Card(
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(16),
+                                            child: Text(
+                                              t.noOtherDocumentsRequested,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodyMedium,
+                                            ),
+                                          ),
+                                        ),
                                     ],
                                     const SizedBox(height: 24),
                                     Text(
@@ -658,7 +671,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
               _photoButtons(agreementQueueTarget),
               const SizedBox(height: 4),
               TextButton(
-                style: kiviloTertiary,
+                style: kiviloTertiaryStyle(context),
                 onPressed: _busy ? null : () => _openBrowser(agreement: true),
                 child: Text(t.uploadPdfInBrowser),
               ),
@@ -780,7 +793,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
         contentPadding: EdgeInsets.zero,
         title: Text(file.fileName),
         subtitle: Text(
-          '${file.submittedBy} · ${_submittedAt(file.submittedAt)}',
+          '${file.submittedBy}, ${_submittedAt(file.submittedAt)}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: _busy ? null : () => _openDocument(requestId, file),
@@ -837,7 +850,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
           Text(request.title, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 6),
           Text(
-            'Requested by ${request.requestedBy} · ${shortDate(request.requestedAt)}',
+            'Requested by ${request.requestedBy}, ${shortDate(request.requestedAt)}',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -860,7 +873,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
             _photoButtons(request.id),
             const SizedBox(height: 4),
             TextButton(
-              style: kiviloTertiary,
+              style: kiviloTertiaryStyle(context),
               onPressed: _busy
                   ? null
                   : () => _openBrowser(requestId: request.id),

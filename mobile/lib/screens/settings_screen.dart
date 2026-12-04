@@ -334,7 +334,19 @@ class _SettingsScreenState extends State<SettingsScreen>
     widget.onCountryChanged?.call(saved);
   }
 
+  void _retryBranding() {
+    if (!mounted) return;
+    setState(
+      () => _branding = _api.load(
+        _api.branding,
+        savedFirst: false,
+        retainKey: 'branding',
+      ),
+    );
+  }
+
   Widget _countryCard() => StreamBuilder<UserProfile>(
+    initialData: _profile.latest,
     stream: _profile.stream,
     builder: (context, snapshot) {
       final country = snapshot.data?.country;
@@ -405,25 +417,21 @@ class _SettingsScreenState extends State<SettingsScreen>
   );
 
   Widget _brandingCard() => StreamBuilder<AgentBranding?>(
+    initialData: _branding.latest,
     stream: _branding.stream,
     builder: (context, snapshot) {
       final kivilo = context.kivilo;
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Card(
-          child: SizedBox(
-            height: 72,
-            child: Center(child: CircularProgressIndicator()),
-          ),
-        );
-      }
       final branding = snapshot.data;
+      final waiting =
+          !snapshot.hasData && !snapshot.hasError &&
+          snapshot.connectionState == ConnectionState.waiting;
       // The register is named for where the agent works.
       String details(String? country) => [
         if (branding?.agencyLicence != null)
           t.settingsLicence(branding!.agencyLicence!),
         if (branding?.ceaRegistration != null)
           '${registrationName(country)} ${branding!.ceaRegistration}',
-      ].join(' · ');
+      ].join(', ');
       return Card(
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(
@@ -449,12 +457,18 @@ class _SettingsScreenState extends State<SettingsScreen>
                   )
                 : Icon(Icons.store_rounded, color: kivilo.accent),
           ),
-          title: Text(branding?.agencyName ?? 'Set up report branding'),
+          title: Text(
+            branding?.agencyName ??
+                (waiting ? t.settingsBrandingEmpty : 'Set up report branding'),
+          ),
           subtitle: StreamBuilder<UserProfile>(
+            initialData: _profile.latest,
             stream: _profile.stream,
             builder: (context, profile) => Text(
               snapshot.hasError
-                  ? t.couldNotLoad(plainError(snapshot.error!))
+                  ? '${t.couldNotLoad(plainError(snapshot.error!))}. Tap to try again'
+                  : waiting
+                  ? t.loading
                   : branding == null
                   ? t.settingsBrandingEmpty
                   : details(profile.data?.country).isEmpty
@@ -462,14 +476,22 @@ class _SettingsScreenState extends State<SettingsScreen>
                   : details(profile.data?.country),
             ),
           ),
-          trailing: Icon(Icons.chevron_right, color: kivilo.inkSubtle),
-          onTap: snapshot.hasError ? null : () => _editBranding(branding),
+          trailing: Icon(
+            snapshot.hasError ? Icons.refresh : Icons.chevron_right,
+            color: kivilo.inkSubtle,
+          ),
+          onTap: snapshot.hasError
+              ? _retryBranding
+              : waiting
+              ? null
+              : () => _editBranding(branding),
         ),
       );
     },
   );
 
   Widget _teamsCard() => StreamBuilder<AgencyIndex>(
+    initialData: _teams.latest,
     stream: _teams.stream,
     builder: (context, snapshot) {
       final kivilo = context.kivilo;
@@ -477,55 +499,58 @@ class _SettingsScreenState extends State<SettingsScreen>
       final teams = index?.agencies ?? const <AgencySummary>[];
       return Card(
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            for (var i = 0; i < teams.length; i++) ...[
+        child: AnimatedSize(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: Column(
+            children: [
+              for (var i = 0; i < teams.length; i++) ...[
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  leading: const Icon(Icons.person_outline),
+                  title: Text(teams[i].name),
+                  subtitle: Text(
+                    '${agencyRoleLabel(teams[i].role)}, ${teams[i].memberCount} ${teams[i].memberCount == 1 ? t.member : t.members}',
+                  ),
+                  trailing: Icon(Icons.chevron_right, color: kivilo.inkSubtle),
+                  onTap: () => _openTeam(teams[i].id),
+                ),
+                const Divider(height: 1),
+              ],
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 6,
                 ),
-                leading: const Icon(Icons.person_outline),
-                title: Text(teams[i].name),
+                leading: const Icon(Icons.add),
+                title: Text(
+                  teams.isEmpty ? t.createOrJoinTeam : t.addAnotherTeam,
+                ),
                 subtitle: Text(
-                  '${agencyRoleLabel(teams[i].role)} · ${teams[i].memberCount} ${teams[i].memberCount == 1 ? t.member : t.members}',
+                  snapshot.hasError
+                      ? t.couldNotLoadTeamsTapToTry
+                      : index != null && index.invitations.isNotEmpty
+                      ? '${index.invitations.length} pending ${index.invitations.length == 1 ? t.invitation : t.invitations}'
+                      : t.createATeamOrAcceptAnInvitation,
                 ),
                 trailing: Icon(Icons.chevron_right, color: kivilo.inkSubtle),
-                onTap: () => _openTeam(teams[i].id),
+                onTap: _openTeamDirectory,
               ),
-              const Divider(height: 1),
             ],
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 6,
-              ),
-              leading: const Icon(Icons.add),
-              title: Text(
-                teams.isEmpty ? t.createOrJoinTeam : t.addAnotherTeam,
-              ),
-              subtitle: Text(
-                snapshot.hasError
-                    ? t.couldNotLoadTeamsTapToTry
-                    : index != null && index.invitations.isNotEmpty
-                    ? '${index.invitations.length} pending ${index.invitations.length == 1 ? t.invitation : t.invitations}'
-                    : t.createATeamOrAcceptAnInvitation,
-              ),
-              trailing: snapshot.connectionState == ConnectionState.waiting
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(Icons.chevron_right, color: kivilo.inkSubtle),
-              onTap: _openTeamDirectory,
-            ),
-          ],
+          ),
         ),
       );
     },
   );
 
   Widget _planCard() => StreamBuilder<WorkspacePlan>(
+    initialData: _plan.latest,
     stream: _plan.stream,
     builder: (context, snapshot) {
       final kivilo = context.kivilo;
@@ -554,7 +579,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       plan.team!
                     else if (_billing != null)
                       t.workspacePersonal,
-                  ].join(' · '),
+                  ].join(', '),
           ),
           subtitle: Text(
             snapshot.hasError
@@ -596,6 +621,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             child: KiviloContent(
               maxWidth: 720,
               child: StreamBuilder<Map<String, dynamic>>(
+                initialData: _request.latest,
                 stream: _request.stream,
                 builder: (context, snapshot) {
                   // The page shows at once; only the deletion section waits for its status.
@@ -817,71 +843,100 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   ),
                                   const SizedBox(height: kiviloButtonGap),
                                   TextButton(
-                                    style: kiviloTertiary,
+                                    style: kiviloTertiaryStyle(context),
                                     onPressed: () => _openPage(
                                       'https://apps.apple.com/account/subscriptions',
                                     ),
                                     child: Text(t.manageAppStoreSubscriptions),
                                   ),
                                 ],
-                                if (deletion != null) ...[
-                                  const SizedBox(height: 14),
-                                  Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: kivilo.surface,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          _statusLabel(deletion['status']),
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.titleMedium,
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          deletion['completedAt'] == null
-                                              ? t.settingsDeletionDates(
-                                                  _shortDate(
-                                                    deletion['requestedAt'],
-                                                  ),
-                                                  _shortDate(deletion['dueAt']),
-                                                )
-                                              : t.settingsDeletionDatesCompleted(
-                                                  _shortDate(
-                                                    deletion['requestedAt'],
-                                                  ),
-                                                  _shortDate(deletion['dueAt']),
-                                                  _shortDate(
-                                                    deletion['completedAt'],
-                                                  ),
+                                AnimatedSize(
+                                  duration:
+                                      MediaQuery.disableAnimationsOf(context)
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 200),
+                                  curve: Curves.easeOutCubic,
+                                  alignment: Alignment.topCenter,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (deletion != null) ...[
+                                        const SizedBox(height: 14),
+                                        Container(
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(
+                                            color: kivilo.surfaceRaised,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                _statusLabel(
+                                                  deletion['status'],
                                                 ),
-                                          style: Theme.of(
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.titleMedium,
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                deletion['completedAt'] == null
+                                                    ? t.settingsDeletionDates(
+                                                        _shortDate(
+                                                          deletion['requestedAt'],
+                                                        ),
+                                                        _shortDate(
+                                                          deletion['dueAt'],
+                                                        ),
+                                                      )
+                                                    : t.settingsDeletionDatesCompleted(
+                                                        _shortDate(
+                                                          deletion['requestedAt'],
+                                                        ),
+                                                        _shortDate(
+                                                          deletion['dueAt'],
+                                                        ),
+                                                        _shortDate(
+                                                          deletion['completedAt'],
+                                                        ),
+                                                      ),
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.bodySmall,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ] else if (checkingDeletion) ...[
+                                        const SizedBox(height: 16),
+                                        const SizedBox(
+                                          height: 4,
+                                          child: LinearProgressIndicator(),
+                                        ),
+                                      ] else ...[
+                                        const SizedBox(height: 16),
+                                        OutlinedButton(
+                                          style: kiviloDangerOutlinedStyle(
                                             context,
-                                          ).textTheme.bodySmall,
+                                          ),
+                                          onPressed: _busy
+                                              ? null
+                                              : _requestDeletion,
+                                          child: Text(
+                                            _busy
+                                                ? t.sending
+                                                : t.settingsRequestAccountDeletion,
+                                          ),
                                         ),
                                       ],
-                                    ),
+                                    ],
                                   ),
-                                ] else if (checkingDeletion) ...[
-                                  const SizedBox(height: 16),
-                                  const LinearProgressIndicator(),
-                                ] else ...[
-                                  const SizedBox(height: 16),
-                                  OutlinedButton(
-                                    style: kiviloDangerOutlined,
-                                    onPressed: _busy ? null : _requestDeletion,
-                                    child: Text(
-                                      _busy
-                                          ? t.sending
-                                          : t.settingsRequestAccountDeletion,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ],
                             ),
                           ),

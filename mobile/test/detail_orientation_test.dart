@@ -139,11 +139,11 @@ void main() {
     expect(find.byType(RoomScreen), findsOneWidget);
     var title = tester.widget<PageContextTitle>(find.byType(PageContextTitle));
     expect(title.title, 'Kitchen');
-    expect(title.contextLabel, 'Check-out · $_address');
+    expect(title.contextLabel, 'Check-out, $_address');
     await tester.drag(find.byType(ListView).last, const Offset(0, -450));
     await tester.pumpAndSettle();
     title = tester.widget<PageContextTitle>(find.byType(PageContextTitle));
-    expect(title.contextLabel, 'Check-out · $_address');
+    expect(title.contextLabel, 'Check-out, $_address');
     expect(tester.takeException(), isNull);
   });
 

@@ -374,12 +374,12 @@ class _SignInScreenState extends State<SignInScreen> {
                     spacing: 8,
                     children: [
                       TextButton(
-                        style: kiviloTertiary,
+                        style: kiviloTertiaryStyle(context),
                         onPressed: () => _openLegal('/terms'),
                         child: Text(t.termsOfService),
                       ),
                       TextButton(
-                        style: kiviloTertiary,
+                        style: kiviloTertiaryStyle(context),
                         onPressed: () => _openLegal('/privacy'),
                         child: Text(t.settingsPrivacyPolicy),
                       ),

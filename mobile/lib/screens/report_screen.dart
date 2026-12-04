@@ -13,6 +13,7 @@ import '../services/saved_signature.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_format.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marked_network_photo.dart';
 import '../ui/photo_gallery_viewer.dart';
@@ -452,6 +453,7 @@ class _ReportScreenState extends State<ReportScreen> {
   Widget build(BuildContext context) => ProductScreen(
     screen: ProductScreenName.report,
     child: StreamBuilder<SignedReport>(
+      initialData: _loading.latest,
       stream: _loading.stream,
       builder: (context, snapshot) {
         final report = snapshot.data;
@@ -479,7 +481,7 @@ class _ReportScreenState extends State<ReportScreen> {
                     onAction: _refresh,
                   )
                 : report == null
-                ? const Center(child: CircularProgressIndicator())
+                ? const KiviloListSkeleton(rows: 5)
                 : RefreshIndicator(onRefresh: _refresh, child: _body(report)),
           ),
           bottomNavigationBar: report != null && report.signAs != null
@@ -504,6 +506,7 @@ class _ReportScreenState extends State<ReportScreen> {
     final text = Theme.of(context).textTheme;
     final agreedAt = report.agreedAt;
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: kiviloScreenPadding,
       children: [
         Text(report.property, style: text.headlineMedium),
@@ -797,7 +800,15 @@ class _ReportScreenState extends State<ReportScreen> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: Image(
-                      image: StoredNetworkImage(photo.posterUrl ?? photo.url),
+                      image: ResizeImage.resizeIfNeeded(
+                        (MediaQuery.sizeOf(context).width /
+                                3 *
+                                MediaQuery.devicePixelRatioOf(context))
+                            .round()
+                            .clamp(240, 720),
+                        null,
+                        StoredNetworkImage(photo.posterUrl ?? photo.url),
+                      ),
                       fit: BoxFit.contain,
                       semanticLabel: photo.note ?? t.roomPhoto(room.name),
                       errorBuilder: (_, _, _) =>
@@ -813,7 +824,7 @@ class _ReportScreenState extends State<ReportScreen> {
 
   Widget _caption(ReportPhoto photo) {
     final lines = [
-      [?photo.note, t.areasMarked(photo.marks.length)].join(' · '),
+      [?photo.note, t.areasMarked(photo.marks.length)].join(', '),
       for (var index = 0; index < photo.marks.length; index++)
         if (photo.marks[index]['note'] is String)
           '${index + 1}. ${photo.marks[index]['note']}',
@@ -917,7 +928,7 @@ class _ReportScreenState extends State<ReportScreen> {
                     t.verdictDisputed
                   else if (pending)
                     t.pendingAcknowledgement,
-                ].join(' · '),
+                ].join(', '),
                 style: TextStyle(
                   color: kivilo.amber,
                   fontSize: 12,

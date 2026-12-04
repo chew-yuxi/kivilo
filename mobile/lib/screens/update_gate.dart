@@ -307,6 +307,7 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
     final buttonLabel = isRestart ? t.updateCloseAndUpdate : t.update;
     final action = isRestart ? _closeAndRestart : _downloadAndRestart;
 
+    final kivilo = context.kivilo;
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -334,7 +335,7 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
                         tone: KiviloTone.error,
                         child: Text(
                           _error!,
-                          style: const TextStyle(color: KiviloColors.red),
+                          style: TextStyle(color: kivilo.red),
                         ),
                       ),
                     ],
@@ -343,7 +344,7 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
                       FilledButton(
                         onPressed: _busy ? null : action,
                         child: _busy
-                            ? const Row(
+                            ? Row(
                                 mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -351,14 +352,22 @@ class _PatchUpdateGateState extends State<_PatchUpdateGate> {
                                     dimension: 18,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: KiviloColors.pinkDark,
+                                      color:
+                                          Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? kivilo.accent
+                                          : KiviloColors.pinkDark,
                                     ),
                                   ),
-                                  SizedBox(width: 10),
+                                  const SizedBox(width: 10),
                                   Text(
                                     'Updating...',
                                     style: TextStyle(
-                                      color: KiviloColors.pinkDark,
+                                      color:
+                                          Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? kivilo.accent
+                                          : KiviloColors.pinkDark,
                                     ),
                                   ),
                                 ],
@@ -450,7 +459,7 @@ class _UpdateRequiredState extends State<_UpdateRequired> {
                         tone: KiviloTone.error,
                         child: Text(
                           _error!,
-                          style: const TextStyle(color: KiviloColors.red),
+                          style: TextStyle(color: context.kivilo.red),
                         ),
                       ),
                     ],

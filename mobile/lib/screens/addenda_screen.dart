@@ -10,6 +10,7 @@ import '../services/api.dart';
 import '../services/product_events.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import 'addendum_entry_screen.dart';
 import 'report_screen.dart';
@@ -268,6 +269,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
       body: KiviloContent(
         maxWidth: 840,
         child: StreamBuilder<AddendaWorkspace>(
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
@@ -284,7 +286,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
             }
             final workspace = snapshot.data;
             if (workspace == null) {
-              return const Center(child: CircularProgressIndicator());
+              return const KiviloListSkeleton(rows: 4);
             }
             // Retained workspaces can render before _load runs. Bind the form to the
             // draft being displayed, without replacing edits on a same-draft refresh.
@@ -309,6 +311,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
     final text = Theme.of(context).textTheme;
     final draft = workspace.draft;
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: kiviloScreenPadding,
       children: [
         Text(widget.checkOut ? t.checkOutUpdateDetail : t.updatesIntro, style: text.bodyMedium),
@@ -446,7 +449,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
       const SizedBox(height: kiviloButtonGap),
       OutlinedButton(
         onPressed: _busy ? null : () => _discard(draft),
-        style: kiviloDangerOutlined,
+        style: kiviloDangerOutlinedStyle(context),
         child: Text(t.discardDraft),
       ),
       const SizedBox(height: kiviloHeadingGap),
@@ -594,7 +597,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
                     onPressed: _busy
                         ? null
                         : () => _deleteEntry(draft, entry),
-                    style: kiviloDangerOutlined,
+                    style: kiviloDangerOutlinedStyle(context),
                     icon: const Icon(Icons.delete_outline),
                     label: Text(t.deleteChange),
                   ),

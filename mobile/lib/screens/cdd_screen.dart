@@ -15,6 +15,7 @@ import '../services/report_pdf_file.dart';
 import '../services/store_billing.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import 'billing_screen.dart';
 
@@ -128,11 +129,18 @@ class _CddListScreenState extends State<CddListScreen> {
       child: RefreshIndicator(
         onRefresh: _refresh,
         child: StreamBuilder<CddCaseList>(
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) {
             final text = Theme.of(context).textTheme;
             final cases = snapshot.data?.cases;
             final freeLeft = snapshot.data?.freeChecksLeft;
+            final refusal =
+                snapshot.hasError &&
+                snapshot.error is ApiFailure &&
+                const {401, 403, 404}.contains(
+                  (snapshot.error as ApiFailure).statusCode,
+                );
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: kiviloScreenPadding,
@@ -142,36 +150,47 @@ class _CddListScreenState extends State<CddListScreen> {
                   'sends their own details, Kivilo screens them, and you keep the record.',
                   style: text.bodyMedium,
                 ),
-                if (freeLeft != null) ...[
-                  const SizedBox(height: 12),
-                  KiviloNotice(
-                    tone: freeLeft > 0 ? KiviloTone.info : KiviloTone.warning,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          freeLeft > 0
-                              ? 'Free plan: $freeLeft of 3 client checks left.'
-                              : 'The Free plan includes 3 client checks per agent, and all 3 are used.',
-                        ),
-                        if (freeLeft == 0) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            'Upgrade to Kivilo Pro for unlimited client checks, 25 active properties, and 60 staging credits/month.',
-                            style: text.bodySmall,
-                          ),
-                          if (_billing != null) ...[
-                            const SizedBox(height: 12),
-                            OutlinedButton(
-                              onPressed: _openBilling,
-                              child: const Text('Upgrade to Pro'),
+                AnimatedSize(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: freeLeft != null
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: KiviloNotice(
+                            tone: freeLeft > 0
+                                ? KiviloTone.info
+                                : KiviloTone.warning,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  freeLeft > 0
+                                      ? 'Free plan: $freeLeft of 3 client checks left.'
+                                      : 'The Free plan includes 3 client checks per agent, and all 3 are used.',
+                                ),
+                                if (freeLeft == 0) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Upgrade to Kivilo Pro for unlimited client checks, 25 active properties, and 60 staging credits/month.',
+                                    style: text.bodySmall,
+                                  ),
+                                  if (_billing != null) ...[
+                                    const SizedBox(height: 12),
+                                    OutlinedButton(
+                                      onPressed: _openBilling,
+                                      child: const Text('Upgrade to Pro'),
+                                    ),
+                                  ],
+                                ],
+                              ],
                             ),
-                          ],
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: freeLeft == 0 ? null : _start,
@@ -179,7 +198,7 @@ class _CddListScreenState extends State<CddListScreen> {
                   label: const Text('Start a deal'),
                 ),
                 const SizedBox(height: kiviloSectionGap),
-                if (cases == null && snapshot.hasError)
+                if ((cases == null || refusal) && snapshot.hasError)
                   _InlineMessage(
                     icon: Icons.error_outline,
                     title: 'Could not load your cases',
@@ -188,7 +207,7 @@ class _CddListScreenState extends State<CddListScreen> {
                     onAction: _refresh,
                   )
                 else if (cases == null)
-                  const Center(child: CircularProgressIndicator())
+                  const KiviloListSkeleton(rows: 3)
                 else if (cases.isEmpty)
                   const _InlineMessage(
                     icon: Icons.fact_check_outlined,
@@ -228,7 +247,7 @@ class _CaseRow extends StatelessWidget {
       'NEEDS_REVIEW' => (kivilo.roseBlush, kivilo.accent),
       _ => (kivilo.surfaceRaised, kivilo.inkSecondary),
     };
-    final detail = [_role(item.clientRole), ?item.property].join(' · ');
+    final detail = [_role(item.clientRole), ?item.property].join(', ');
     return Card(
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -476,10 +495,17 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
       child: RefreshIndicator(
         onRefresh: _refresh,
         child: StreamBuilder<CddCase>(
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) {
             final item = snapshot.data;
-            if (item == null && snapshot.hasError) {
+            final refusal =
+                snapshot.hasError &&
+                snapshot.error is ApiFailure &&
+                const {401, 403, 404}.contains(
+                  (snapshot.error as ApiFailure).statusCode,
+                );
+            if ((item == null || refusal) && snapshot.hasError) {
               return KiviloMessage(
                 icon: Icons.error_outline,
                 title: 'Could not load this case',
@@ -489,11 +515,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
               );
             }
             if (item == null) {
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: kiviloScreenPadding,
-                children: const [Center(child: CircularProgressIndicator())],
-              );
+              return const Center(child: CircularProgressIndicator());
             }
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -557,7 +579,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
             ]),
             const SizedBox(height: 8),
             TextButton(
-              style: kiviloTertiary,
+              style: kiviloTertiaryStyle(context),
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('It doesn’t match the ID'),
             ),
@@ -631,17 +653,26 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
     final ruledOut = run?.matches.length ?? 0;
     return [
       _Summary(item: item, done: done),
-      if (escalated) ...[
-        const SizedBox(height: 16),
-        const KiviloNotice(
-          tone: KiviloTone.error,
-          child: Text(
-            'You confirmed a match. Stop dealing with this client, do not tell them, and file a '
-            'suspicious transaction report with the Suspicious Transaction Reporting Office. Tell '
-            'your agency’s key executive officer.',
-          ),
-        ),
-      ],
+      AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: escalated
+            ? const Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: KiviloNotice(
+                  tone: KiviloTone.error,
+                  child: Text(
+                    'You confirmed a match. Stop dealing with this client, do not tell them, and file a '
+                    'suspicious transaction report with the Suspicious Transaction Reporting Office. Tell '
+                    'your agency’s key executive officer.',
+                  ),
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
       const SizedBox(height: 16),
       Card(
         margin: EdgeInsets.zero,
@@ -663,11 +694,11 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                     ? [
                         p.submittedInPerson ? 'Taken in person' : 'Sent by the client',
                         if (p.submittedAt case final at?) _dateTime(at),
-                      ].join(' · ')
+                      ].join(', ')
                     : [
                         'Waiting for ${item.clientName}',
                         if (item.requestedAt case final at?) 'form emailed ${_dateTime(at)}',
-                      ].join(' · '),
+                      ].join(', '),
                 children: problem != null
                     ? [
                         FilledButton(
@@ -708,7 +739,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                     ? _StepState.current
                     : _StepState.pending,
                 status: idSeen
-                    ? ['Original ID seen', if (p.idSightedAt case final at?) _dateTime(at)].join(' · ')
+                    ? ['Original ID seen', if (p.idSightedAt case final at?) _dateTime(at)].join(', ')
                     : escalated
                     ? 'Stopped by the confirmed match'
                     : received
@@ -737,7 +768,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                 status: escalated
                     ? 'Confirmed match'
                     : screened
-                    ? '${ruledOut == 0 ? 'No match' : '$ruledOut possible ${ruledOut == 1 ? 'match' : 'matches'} ruled out'} · ${run.lists.join(', ')}'
+                    ? '${ruledOut == 0 ? 'No match' : '$ruledOut possible ${ruledOut == 1 ? 'match' : 'matches'} ruled out'}, ${run.lists.join(', ')}'
                     : problem != null
                     ? 'Runs again on the corrected particulars'
                     : !received
@@ -769,7 +800,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                     : _StepState.pending,
                 status: assessed
                     ? item.riskLevel == 'HIGHER'
-                          ? 'Higher risk · source of funds recorded'
+                          ? 'Higher risk, source of funds recorded'
                           : 'Standard risk'
                     : escalated
                     ? 'Stopped by the confirmed match'
@@ -784,7 +815,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                     ),
                   if (assessed && !complete)
                     TextButton(
-                      style: kiviloTertiary,
+                      style: kiviloTertiaryStyle(context),
                       onPressed: _busy ? null : () => _assess(item),
                       child: const Text('Change answers'),
                     ),
@@ -803,7 +834,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                     ? [
                         'Locked',
                         if (item.completedAt case final at?) _dateTime(at),
-                      ].join(' · ')
+                      ].join(', ')
                     : escalated
                     ? 'Stopped by the confirmed match'
                     : idSeen && screened && assessed
@@ -909,7 +940,7 @@ class _MatchCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final list = switch (match.source) {
       'SG' => 'Singapore designations',
-      'PEP' => 'Politically exposed person · Dilisense',
+      'PEP' => 'Politically exposed person, Dilisense',
       _ => 'UN sanctions list',
     };
     return Card(
@@ -922,12 +953,12 @@ class _MatchCard extends StatelessWidget {
             KiviloEyebrow(switch (match.decision) {
               'CONFIRMED_MATCH' => match.pep ? 'Confirmed PEP' : 'Confirmed match',
               'NOT_A_MATCH' => 'Not the same person',
-              _ => '${match.pep ? 'Possible PEP' : 'Possible match'} · ${(match.score * 100).round()}%',
+              _ => '${match.pep ? 'Possible PEP' : 'Possible match'}, ${(match.score * 100).round()}%',
             }),
             const SizedBox(height: 8),
             Text(match.matchedName, style: text.titleMedium),
             const SizedBox(height: 4),
-            Text(match.pep ? list : '$list · ${match.reference}', style: text.bodySmall),
+            Text(match.pep ? list : '$list, ${match.reference}', style: text.bodySmall),
             if (match.positions.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(match.positions.join('\n'), style: text.bodySmall),
@@ -957,7 +988,7 @@ String? _listedFacts(CddMatch match) {
     if (match.birthYears.isNotEmpty) 'Born ${match.birthYears.join(' or ')}',
     ...match.nationalities,
   ];
-  return facts.isEmpty ? null : facts.join(' · ');
+  return facts.isEmpty ? null : facts.join(', ');
 }
 
 class _DecisionDrawer extends StatefulWidget {
@@ -1484,7 +1515,7 @@ class _Summary extends StatelessWidget {
                     children: [
                       Text(item.clientName, style: text.titleLarge),
                       const SizedBox(height: 2),
-                      Text('${_role(item.clientRole)} · ${_statusLabels[item.status] ?? item.status}', style: text.bodySmall),
+                      Text('${_role(item.clientRole)}, ${_statusLabels[item.status] ?? item.status}', style: text.bodySmall),
                     ],
                   ),
                 ),
@@ -1547,73 +1578,69 @@ class _Step extends StatelessWidget {
       _StepState.failed => (kivilo.redSoft, kivilo.red, kivilo.red),
       _StepState.pending => (kivilo.surfaceRaised, kivilo.inkSubtle, kivilo.inkSecondary),
     };
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Column(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: fill,
-                  shape: BoxShape.circle,
-                  border: state == _StepState.current
-                      ? Border.all(
-                          color: dark
-                              ? kivilo.accent.withValues(alpha: 0.55)
-                              : KiviloColors.pinkBorder,
-                          width: 2,
-                        )
-                      : null,
-                ),
-                child: Icon(
-                  switch (state) {
-                    _StepState.done => Icons.check_rounded,
-                    _StepState.failed => Icons.error_outline,
-                    _ => icon,
-                  },
-                  size: 20,
-                  color: ink,
-                ),
-              ),
-              if (!last)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    color: state == _StepState.done
-                        ? (dark
-                              ? kivilo.green.withValues(alpha: 0.45)
-                              : KiviloColors.greenBorder)
-                        : kivilo.hairline,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(top: 9, bottom: last ? 12 : 22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    title,
-                    style: text.titleMedium?.copyWith(
-                      color: state == _StepState.pending ? kivilo.inkSecondary : kivilo.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(status, style: text.bodySmall?.copyWith(color: statusInk)),
-                  if (children.isNotEmpty) ...[const SizedBox(height: 12), ...children],
-                ],
-              ),
+    return Stack(
+      children: [
+        if (!last)
+          Positioned(
+            left: 19,
+            top: 44,
+            bottom: 0,
+            width: 2,
+            child: ColoredBox(
+              color: state == _StepState.done
+                  ? (dark
+                        ? kivilo.green.withValues(alpha: 0.45)
+                        : KiviloColors.greenBorder)
+                  : kivilo.hairline,
             ),
           ),
-        ],
-      ),
+        Padding(
+          padding: EdgeInsets.only(left: 54, top: 9, bottom: last ? 12 : 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                title,
+                style: text.titleMedium?.copyWith(
+                  color: state == _StepState.pending ? kivilo.inkSecondary : kivilo.ink,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(status, style: text.bodySmall?.copyWith(color: statusInk)),
+              if (children.isNotEmpty) ...[const SizedBox(height: 12), ...children],
+            ],
+          ),
+        ),
+        Positioned(
+          left: 0,
+          top: 0,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: fill,
+              shape: BoxShape.circle,
+              border: state == _StepState.current
+                  ? Border.all(
+                      color: dark
+                          ? kivilo.accent.withValues(alpha: 0.55)
+                          : KiviloColors.pinkBorder,
+                      width: 2,
+                    )
+                  : null,
+            ),
+            child: Icon(
+              switch (state) {
+                _StepState.done => Icons.check_rounded,
+                _StepState.failed => Icons.error_outline,
+                _ => icon,
+              },
+              size: 20,
+              color: ink,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1871,7 +1898,7 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
             const SizedBox(height: 20),
             Text('Client verified', textAlign: TextAlign.center, style: text.headlineMedium),
             const SizedBox(height: 6),
-            Text('${item.clientName} · due diligence complete', textAlign: TextAlign.center, style: text.bodyLarge),
+            Text('${item.clientName}: due diligence complete', textAlign: TextAlign.center, style: text.bodyLarge),
             const SizedBox(height: 24),
             _Facts(rows: [
               ('Client', '${item.clientName}, ${_role(item.clientRole).toLowerCase()}'),

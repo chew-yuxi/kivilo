@@ -57,8 +57,8 @@ class WatermarkOptions {
       if (phone != null && phone.isNotEmpty) phone,
     ];
     return [
-      if (firstParts.isNotEmpty) firstParts.join(' · '),
-      if (secondParts.isNotEmpty) secondParts.join(' · '),
+      if (firstParts.isNotEmpty) firstParts.join(', '),
+      if (secondParts.isNotEmpty) secondParts.join(', '),
     ];
   }
 }

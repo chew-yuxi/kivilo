@@ -22,6 +22,8 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_drawer.dart';
 import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_speed_dial.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marketing_icon.dart';
@@ -93,6 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _dialOpen = false;
   bool _hasActiveWork = false;
   bool _welcomeShown = false;
+  int _scope = 0;
   List<PropertyWorkItem> _latestProperties = const [];
   late final _reminderOwner = _api.currentOwnerId;
   late final _remindersReady = _api
@@ -101,25 +104,47 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted) _dismissed.value = ids;
       });
   Future<void> _reminderWrites = Future.value();
-  late Loading<_HomeSnapshot> _loading = _api.load(_load);
+  String get _homeRetainKey =>
+      'home:${_workspace.value}:${_filter.state}:${_assigneeId ?? ''}';
+  late Loading<_HomeSnapshot> _loading = _api.load(
+    _load,
+    retainKey: _homeRetainKey,
+  );
 
-  /// Bumped when the context changes, so one context's work never shows while
-  /// another's loads.
-  int _scope = 0;
   int _tab = 0;
   late final PageController _pageController = PageController(initialPage: _tab);
   final Set<String> _visitedTabs = {'home'};
 
+  @override
+  void initState() {
+    super.initState();
+    final cached = _loading.latest;
+    _hasActiveWork =
+        _workspace.contexts.work ||
+        (cached != null &&
+            (cached.properties.isNotEmpty || cached.tasks.tasks.isNotEmpty));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_workspace.refresh());
+    });
+  }
+
   List<String> get _tabs => _workspace.party != null
       ? const ['home', 'account']
-      : const ['home', 'studio'];
+      : const ['home', 'repairs', 'studio'];
 
   int get _activeTabIndex => _tab.clamp(0, _tabs.length - 1);
 
   String _tabLabel(String tab) => switch (tab) {
+    'repairs' => 'Repairs',
     'studio' => 'Marketing',
     'account' => t.settingsAccount,
     _ => _workspace.party != null ? t.homeTitle : t.settingsProperties,
+  };
+
+  String? _tabCount(String tab) => switch (tab) {
+    'repairs' when _maintenanceOpen > 0 => '$_maintenanceOpen',
+    _ => null,
   };
 
   @override
@@ -340,6 +365,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openMaintenance({bool logNew = false}) async {
+    if (!logNew) {
+      final repairsIndex = _tabs.indexOf('repairs');
+      if (repairsIndex >= 0) {
+        _selectTab(repairsIndex);
+        return;
+      }
+    }
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => MaintenanceHubScreen(
@@ -443,18 +475,23 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// The same context keeps showing while it refreshes; another starts blank and
-  /// shows its own saved copy, if there is one.
   Future<void> _refresh({bool newScope = false}) async {
-    final next = _api.load(_load, savedFirst: newScope);
+    final next = _api.load(
+      _load,
+      savedFirst: newScope,
+      retainKey: _homeRetainKey,
+    );
     setState(() {
-      _loading = next;
       if (newScope) _scope++;
+      _loading = next;
     });
     try {
       await next.fresh;
     } catch (error) {
-      if (mounted) {
+      final refusal =
+          error is ApiFailure &&
+          const {401, 403, 404}.contains(error.statusCode);
+      if (mounted && next.latest != null && !refusal) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(plainError(error))));
@@ -553,8 +590,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _createProperty() async {
     final result = await Navigator.of(context).push<NewPropertyResult>(
-      MaterialPageRoute(
-        builder: (_) => NewPropertyScreen(
+      kiviloModalRoute(
+        (_) => NewPropertyScreen(
           api: _api,
           initialAgency: _workspace.all
               ? _workspace.index.agencies.firstOrNull
@@ -579,8 +616,8 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       case NewPropertyGoal.checkIn:
         final id = await Navigator.of(context).push<String>(
-          MaterialPageRoute(
-            builder: (_) => NewInspectionScreen(
+          kiviloModalRoute(
+            (_) => NewInspectionScreen(
               api: _api,
               initialProperty: result.toStartableProperty(),
               initialBedrooms: result.bedrooms,
@@ -612,8 +649,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   .where((a) => a.id == result.agencyId)
                   .firstOrNull;
         final id = await Navigator.of(context).push<String>(
-          MaterialPageRoute(
-            builder: (_) => MoveOutScreen(
+          kiviloModalRoute(
+            (_) => MoveOutScreen(
               api: _api,
               agency: selectedAgency,
               country: result.country,
@@ -648,8 +685,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _create({bool moveOut = false}) async {
     final id = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => moveOut
+      kiviloModalRoute(
+        (_) => moveOut
             ? MoveOutScreen(
                 api: _api,
                 agency: (_workspace.all
@@ -858,8 +895,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTeams: _teams,
                 onClientChecks: _clientChecks,
                 onNotifications: _openNotifications,
-                onMaintenance: () => _openMaintenance(),
-                maintenanceOpen: _maintenanceOpen,
                 onServices: _openServices,
                 onHelp: _openHelp,
               ),
@@ -872,8 +907,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         _TopPillBar(
                           avatarName: _workspace.profile?.name ?? '',
                           labels: [for (final tab in _tabs) _tabLabel(tab)],
+                          counts: [for (final tab in _tabs) _tabCount(tab)],
                           selected: _activeTabIndex,
                           onAvatarTap: () {
+                            HapticFeedback.selectionClick();
                             setState(() => _dialOpen = false);
                             _scaffoldKey.currentState?.openDrawer();
                           },
@@ -898,13 +935,23 @@ class _HomeScreenState extends State<HomeScreen> {
                                       name: _workspace.profile?.name ?? '',
                                       size: 38,
                                       tooltip: 'Account menu',
-                                      onTap: () =>
-                                          _scaffoldKey.currentState?.openDrawer(),
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        _scaffoldKey.currentState?.openDrawer();
+                                      },
                                     ),
                                   ),
                                   destinations: [
                                     for (final tab in _tabs)
                                       switch (tab) {
+                                        'repairs' =>
+                                          const NavigationRailDestination(
+                                            icon: Icon(Icons.build_outlined),
+                                            selectedIcon: Icon(
+                                              Icons.build_outlined,
+                                            ),
+                                            label: Text('Repairs'),
+                                          ),
                                         'studio' =>
                                           const NavigationRailDestination(
                                             icon: MarketingIcon(),
@@ -952,56 +999,69 @@ class _HomeScreenState extends State<HomeScreen> {
                                     }
                                     return false;
                                   },
-                                  child: PageView(
-                                    controller: _pageController,
-                                    physics: const PageScrollPhysics(),
-                                    onPageChanged: (index) {
-                                      if (_tab == index) return;
-                                      HapticFeedback.selectionClick();
-                                      setState(() {
-                                        _dialOpen = false;
-                                        _tab = index;
-                                        _visitedTabs.add(_tabs[index]);
-                                      });
-                                      if (_tabs[index] == 'studio') {
-                                        ProductEvents.current?.record(
-                                          ProductScreenName.studio,
-                                        );
-                                      }
-                                    },
-                                    children: [
-                                      for (final tab in _tabs)
-                                        _KeepAliveTab(
-                                          key: ValueKey('main-tab-$tab'),
-                                          child: !_visitedTabs.contains(tab)
-                                              ? const SizedBox.shrink()
-                                              : switch (tab) {
-                                                  'studio' => StudioScreen(
-                                                    api: _api,
-                                                    workspace: _workspace,
-                                                    billing:
-                                                        AppleBilling.current ??
-                                                        PlayBilling.current,
-                                                  ),
-                                                  'account' => SettingsScreen(
-                                                    api: _api,
-                                                    trackView: false,
-                                                    onCountryChanged: (profile) =>
-                                                        setState(
-                                                          () =>
-                                                              _workspace
-                                                                      .profile =
-                                                                  profile,
+                                  child: RepaintBoundary(
+                                    child: PageView(
+                                      controller: _pageController,
+                                      physics: const PageScrollPhysics(),
+                                      onPageChanged: (index) {
+                                        if (_tab == index) return;
+                                        HapticFeedback.selectionClick();
+                                        setState(() {
+                                          _dialOpen = false;
+                                          _tab = index;
+                                          _visitedTabs.add(_tabs[index]);
+                                        });
+                                        if (_tabs[index] == 'studio') {
+                                          ProductEvents.current?.record(
+                                            ProductScreenName.studio,
+                                          );
+                                        }
+                                      },
+                                      children: [
+                                        for (final tab in _tabs)
+                                          _KeepAliveTab(
+                                            key: ValueKey('main-tab-$tab'),
+                                            child: !_visitedTabs.contains(tab)
+                                                ? const SizedBox.shrink()
+                                                : RepaintBoundary(
+                                                    child: switch (tab) {
+                                                      'repairs' =>
+                                                        MaintenanceHubScreen(
+                                                          api: _api,
+                                                          workspace: _workspace,
+                                                          embedded: true,
+                                                          onBackToProperties:
+                                                              () =>
+                                                                  _selectTab(0),
                                                         ),
-                                                    onStartCheckIn:
-                                                        _workspace.hasWork
-                                                        ? null
-                                                        : _create,
+                                                      'studio' => StudioScreen(
+                                                        api: _api,
+                                                        workspace: _workspace,
+                                                        billing:
+                                                            AppleBilling.current ??
+                                                            PlayBilling.current,
+                                                      ),
+                                                      'account' => SettingsScreen(
+                                                        api: _api,
+                                                        trackView: false,
+                                                        onCountryChanged: (profile) =>
+                                                            setState(
+                                                              () =>
+                                                                  _workspace
+                                                                          .profile =
+                                                                      profile,
+                                                            ),
+                                                        onStartCheckIn:
+                                                            _workspace.hasWork
+                                                            ? null
+                                                            : _create,
+                                                      ),
+                                                      _ => _overview(),
+                                                    },
                                                   ),
-                                                  _ => _overview(),
-                                                },
-                                        ),
-                                    ],
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1067,28 +1127,43 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (showSearchBar)
-            _HomeSearchBar(
-              controller: _search,
-              focusNode: _searchFocus,
-              onChanged: () => setState(() {}),
-              onClear: () {
-                setState(() {
-                  _search.clear();
-                  _searchOpen = false;
-                });
-                _searchFocus.unfocus();
-              },
-            ),
+          AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: showSearchBar
+                ? _HomeSearchBar(
+                    controller: _search,
+                    focusNode: _searchFocus,
+                    onChanged: () => setState(() {}),
+                    onClear: () {
+                      setState(() {
+                        _search.clear();
+                        _searchOpen = false;
+                      });
+                      _searchFocus.unfocus();
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refresh,
               child: StreamBuilder<_HomeSnapshot>(
                 key: ValueKey(_scope),
+                initialData: _loading.latest,
                 stream: _loading.stream,
                 builder: (context, snapshot) {
+                  final refusal =
+                      snapshot.hasError &&
+                      snapshot.error is ApiFailure &&
+                      const {401, 403, 404}.contains(
+                        (snapshot.error as ApiFailure).statusCode,
+                      );
                   // A failure is never shown as an empty list: there is no all-clear here.
-                  if (snapshot.hasError) {
+                  if (snapshot.hasError && (!snapshot.hasData || refusal)) {
                     return KiviloMessage(
                       icon: Icons.cloud_off_outlined,
                       title: t.couldNotLoadYourTasks,
@@ -1107,9 +1182,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   }
 
-                  // A spinner only when there is nothing to show yet.
                   if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const KiviloHomeSkeleton();
                   }
                   _maybeShowWelcome();
                   final home = snapshot.data!;
@@ -1390,7 +1464,7 @@ class _HomeScreenState extends State<HomeScreen> {
           footer: isDraft
               ? (isCheckOut ? 'Check-out draft' : 'Check-in draft')
               : urgent && date != null
-              ? 'Overdue ($date)'
+              ? date
               : 'Needs your action',
           onTap: () => _open(task),
         ),
@@ -1605,7 +1679,21 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 16),
         KiviloNotice(
           tone: KiviloTone.error,
-          child: Text(propertiesError),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(propertiesError),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  style: kiviloTertiaryStyle(context),
+                  onPressed: _refresh,
+                  child: Text(t.tryAgain),
+                ),
+              ),
+            ],
+          ),
         ),
       ];
     }
@@ -1693,70 +1781,90 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
       ),
       const SizedBox(height: 8),
-      if (visible.isEmpty)
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.inventory_2_outlined,
-                  size: 32,
-                  color: context.kivilo.inkSecondary,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _filter == PropertyFilter.trash
-                      ? t.nothingInRecentlyDeleted
-                      : _filter == PropertyFilter.archived
-                      ? t.noArchivedProperties
-                      : t.noMatchingProperties,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  t.tryAnotherAddressOrTenantOrChange,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: () {
-                      final refetch =
-                          _assigneeId != null || _filter.state != 'active';
-                      setState(() {
-                        _search.clear();
-                        _searchOpen = false;
-                        _assigneeId = null;
-                        _filter = PropertyFilter.all;
-                      });
-                      if (refetch) _refresh(newScope: true);
-                    },
-                    child: Text(t.homeShowAllProperties),
+      AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: KeyedSubtree(
+          key: ValueKey<bool>(visible.isEmpty),
+          child: visible.isEmpty
+              ? Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        Icon(
+                          _filter == PropertyFilter.trash
+                              ? Icons.delete_outline
+                              : Icons.inventory_2_outlined,
+                          size: 32,
+                          color: context.kivilo.inkSecondary,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _filter == PropertyFilter.trash
+                              ? t.nothingInRecentlyDeleted
+                              : _filter == PropertyFilter.archived
+                              ? t.noArchivedProperties
+                              : t.noMatchingProperties,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _filter == PropertyFilter.trash
+                              ? 'Deleted drafts stay here for 30 days before permanent removal.'
+                              : _filter == PropertyFilter.archived
+                              ? 'Archived properties stay out of active work while keeping all reports available.'
+                              : t.tryAnotherAddressOrTenantOrChange,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: TextButton(
+                            style: kiviloTertiaryStyle(context),
+                            onPressed: () {
+                              final refetch =
+                                  _assigneeId != null ||
+                                  _filter.state != 'active';
+                              setState(() {
+                                _search.clear();
+                                _searchOpen = false;
+                                _assigneeId = null;
+                                _filter = PropertyFilter.all;
+                              });
+                              if (refetch) _refresh(newScope: true);
+                            },
+                            child: Text(t.homeShowAllProperties),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                )
+              : Wrap(
+                  spacing: 12,
+                  runSpacing: 2,
+                  children: [
+                    for (final property in visible)
+                      SizedBox(
+                        width: cardWidth,
+                        child: PropertyCard(
+                          property: property,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            _openProperty(property.id);
+                          },
+                        ),
+                      ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        )
-      else
-        Wrap(
-          spacing: 12,
-          runSpacing: 2,
-          children: [
-            for (final property in visible)
-              SizedBox(
-                width: cardWidth,
-                child: PropertyCard(
-                  property: property,
-                  onTap: () => _openProperty(property.id),
-                ),
-              ),
-          ],
         ),
+      ),
     ];
   }
 
@@ -1847,6 +1955,7 @@ class _TopPillBar extends StatelessWidget {
   const _TopPillBar({
     required this.avatarName,
     required this.labels,
+    this.counts,
     required this.selected,
     required this.onAvatarTap,
     required this.onTabChanged,
@@ -1854,6 +1963,7 @@ class _TopPillBar extends StatelessWidget {
 
   final String avatarName;
   final List<String> labels;
+  final List<String?>? counts;
   final int selected;
   final VoidCallback onAvatarTap;
   final ValueChanged<int> onTabChanged;
@@ -1863,10 +1973,12 @@ class _TopPillBar extends StatelessWidget {
     final kivilo = context.kivilo;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final narrow = MediaQuery.sizeOf(context).width < 360;
-    final horizontalPadding = narrow ? 14.0 : 18.0;
+    final horizontalPadding = narrow ? 11.0 : 13.0;
+    final idleBg = dark ? kivilo.surfaceRaised : kivilo.pillIdleBg;
     final idleBorder = dark
-        ? Colors.white.withValues(alpha: 0.10)
-        : Colors.black.withValues(alpha: 0.06);
+        ? Border.all(color: Colors.white.withValues(alpha: 0.03), width: 1)
+        : null;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return ColoredBox(
       color: kivilo.canvas,
       child: SafeArea(
@@ -1884,72 +1996,127 @@ class _TopPillBar extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    for (var i = 0; i < labels.length; i++)
-                      Semantics(
-                        button: true,
-                        selected: i == selected,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => onTabChanged(i),
-                            borderRadius: BorderRadius.circular(999),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 44),
-                              child: Center(
-                                widthFactor: 1,
-                                child: AnimatedContainer(
-                                  duration:
-                                      MediaQuery.disableAnimationsOf(context)
-                                      ? Duration.zero
-                                      : const Duration(milliseconds: 180),
-                                  curve: Curves.easeOutCubic,
-                                  height: 40,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: horizontalPadding,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: i == selected
-                                        ? kivilo.pillActiveBg
-                                        : kivilo.pillIdleBg,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: i == selected
-                                        ? null
-                                        : Border.all(
-                                            color: idleBorder,
-                                            width: 1,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < labels.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          () {
+                            final count = (counts != null && i < counts!.length)
+                                ? counts![i]
+                                : null;
+                            final hasCount = count != null && count.isNotEmpty;
+                            final isSelected = i == selected;
+                            final labelStyle = TextStyle(
+                              color: isSelected
+                                  ? kivilo.pillActiveFg
+                                  : kivilo.pillIdleFg,
+                              fontSize: narrow ? 14.0 : 14.5,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              letterSpacing: -0.2,
+                            );
+                            return Semantics(
+                              button: true,
+                              selected: isSelected,
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => onTabChanged(i),
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 44,
+                                    ),
+                                    child: Center(
+                                      widthFactor: 1,
+                                      child: AnimatedContainer(
+                                        duration: reduceMotion
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 180),
+                                        curve: Curves.easeOutCubic,
+                                        height: 40,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: horizontalPadding,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isSelected
+                                              ? kivilo.pillActiveBg
+                                              : idleBg,
+                                          borderRadius: BorderRadius.circular(
+                                            999,
                                           ),
-                                  ),
-                                  child: Center(
-                                    widthFactor: 1,
-                                    heightFactor: 1,
-                                    child: Text(
-                                      labels[i],
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: i == selected
-                                            ? kivilo.pillActiveFg
-                                            : kivilo.pillIdleFg,
-                                        fontSize: narrow ? 15 : 16,
-                                        fontWeight: i == selected
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                        letterSpacing: -0.2,
+                                          border: isSelected
+                                              ? null
+                                              : idleBorder,
+                                        ),
+                                        child: Center(
+                                          widthFactor: 1,
+                                          heightFactor: 1,
+                                          child: hasCount
+                                              ? Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Text(
+                                                      labels[i],
+                                                      maxLines: 1,
+                                                      softWrap: false,
+                                                      style: labelStyle,
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Text(
+                                                      count,
+                                                      maxLines: 1,
+                                                      softWrap: false,
+                                                      style: TextStyle(
+                                                        color: isSelected
+                                                            ? kivilo
+                                                                  .pillActiveFg
+                                                                  .withValues(
+                                                                    alpha: 0.72,
+                                                                  )
+                                                            : kivilo.pillIdleFg
+                                                                  .withValues(
+                                                                    alpha: 0.64,
+                                                                  ),
+                                                        fontSize: narrow
+                                                            ? 13.0
+                                                            : 13.5,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        fontFeatures: const [
+                                                          FontFeature.tabularFigures(),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                              : Text(
+                                                  labels[i],
+                                                  maxLines: 1,
+                                                  softWrap: false,
+                                                  style: labelStyle,
+                                                ),
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                            );
+                          }(),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -2084,9 +2251,16 @@ class _UpNextHeader extends StatelessWidget {
             InkWell(
               onTap: onTap,
               borderRadius: BorderRadius.circular(10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: headingRow,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: headingRow,
+                  ),
+                ),
               ),
             )
           else
@@ -2327,26 +2501,32 @@ class _SupportFooter extends StatelessWidget {
           InkWell(
             onTap: onLegal,
             borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.info_outline, size: 16, color: kivilo.inkSubtle),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      'Privacy & terms',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: kivilo.inkSecondary,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w500,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 2,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.info_outline, size: 16, color: kivilo.inkSubtle),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Privacy & terms',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: kivilo.inkSecondary,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -2368,9 +2548,11 @@ class _SupportActionRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
-        child: Row(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+          child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
@@ -2389,6 +2571,7 @@ class _SupportActionRow extends StatelessWidget {
             const SizedBox(width: 4),
             Icon(Icons.chevron_right, size: 20, color: kivilo.inkSecondary),
           ],
+        ),
         ),
       ),
     );
@@ -2440,7 +2623,7 @@ class _AgentFilterPill extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(99),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40, maxWidth: 152),
+            constraints: const BoxConstraints(minHeight: 44, maxWidth: 152),
             child: Center(
               widthFactor: 1,
               child: Ink(

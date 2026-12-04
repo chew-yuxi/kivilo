@@ -7,6 +7,7 @@ import '../services/api.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import 'tenancy_access_screen.dart';
 import 'branding_drawer.dart';
@@ -98,6 +99,7 @@ class _TeamScreenState extends State<TeamScreen> {
       child: RefreshIndicator(
         onRefresh: _refresh,
         child: StreamBuilder<AgencyIndex>(
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) {
             if (!snapshot.hasData && !snapshot.hasError) {
@@ -177,7 +179,7 @@ class _TeamScreenState extends State<TeamScreen> {
                       leading: const Icon(Icons.person_outline),
                       title: Text(agency.name),
                       subtitle: Text(
-                        '${agencyRoleLabel(agency.role)} · ${agency.memberCount} ${agency.memberCount == 1 ? t.member : t.members}',
+                        '${agencyRoleLabel(agency.role)}, ${agency.memberCount} ${agency.memberCount == 1 ? t.member : t.members}',
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _busy
@@ -194,10 +196,11 @@ class _TeamScreenState extends State<TeamScreen> {
                   icon: const Icon(Icons.add),
                   label: Text(t.teamCreate),
                 ),
-                if (_busy) ...[
-                  const SizedBox(height: 16),
-                  const LinearProgressIndicator(),
-                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 4,
+                  child: _busy ? const LinearProgressIndicator() : null,
+                ),
               ],
             );
           },
@@ -350,11 +353,12 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         child: RefreshIndicator(
           onRefresh: _refresh,
           child: StreamBuilder<AgencyDetail>(
+            initialData: _loading.latest,
             stream: _loading.stream,
             builder: (context, snapshot) {
               final agency = snapshot.data;
               if (agency == null && !snapshot.hasError) {
-                return const Center(child: CircularProgressIndicator());
+                return const KiviloListSkeleton(rows: 4);
               }
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -457,7 +461,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                           subtitle: Text(
                             [
                               if (member.email != null) member.email!,
-                              '${agencyRoleLabel(member.role)} · ${member.active
+                              '${agencyRoleLabel(member.role)}, ${member.active
                                   ? t.teamMemberActive
                                   : member.status == 'INVITED'
                                   ? t.teamInvitationPending
@@ -487,13 +491,21 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                     const SizedBox(height: kiviloSectionGap),
                     KiviloSectionHeading(title: t.propertyAssignments),
                     const SizedBox(height: kiviloHeadingGap),
-                    if (agency.tenancies.isEmpty) Text(t.teamNoProperties),
+                    if (agency.tenancies.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          t.teamNoProperties,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: context.kivilo.inkSecondary),
+                        ),
+                      ),
                     for (final tenancy in agency.tenancies) ...[
                       Card(
                         child: ListTile(
                           title: Text(tenancy['property'] as String),
                           subtitle: Text(
-                            'Manage assignment · ${tenancy['leadAgentName']}',
+                            'Manage assignment, ${tenancy['leadAgentName']}',
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: _busy
@@ -522,22 +534,25 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            '${event['actorName']} · ${_activityLabel(event['action'] as String)}',
+                            '${event['actorName']}: ${_activityLabel(event['action'] as String)}',
                           ),
                           subtitle: Text(
                             [
                               if (event['subjectName'] != null)
                                 event['subjectName'] as String,
                               shortDate(event['createdAt'] as String),
-                            ].join(' · '),
+                            ].join(', '),
                           ),
                         ),
                     ],
                   ],
-                  if (_busy) ...[
-                    const SizedBox(height: 12),
-                    const LinearProgressIndicator(),
-                  ],
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: SizedBox(
+                      height: 4,
+                      child: _busy ? const LinearProgressIndicator() : null,
+                    ),
+                  ),
                 ],
               );
             },
@@ -733,7 +748,7 @@ class _MemberDrawerState extends State<_MemberDrawer> {
               onPressed: canChange
                   ? () => setState(() => _revoking = true)
                   : null,
-              style: kiviloDangerOutlined,
+              style: kiviloDangerOutlinedStyle(context),
               child: Text(t.teamRevokeInvitation),
             ),
           ] else if (_removing) ...[
@@ -789,7 +804,7 @@ class _MemberDrawerState extends State<_MemberDrawer> {
               onPressed: canChange
                   ? () => setState(() => _removing = true)
                   : null,
-              style: kiviloDangerOutlined,
+              style: kiviloDangerOutlinedStyle(context),
               child: Text(t.teamRemoveMember),
             ),
           ],

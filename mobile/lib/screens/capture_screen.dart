@@ -1077,7 +1077,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 4),
               child: TextButton(
-                style: kiviloTertiary,
+                style: kiviloTertiaryStyle(context),
                 onPressed: _busy || _leaving ? null : _leaveAfterSaving,
                 child: Text(t.done),
               ),
@@ -1088,13 +1088,14 @@ class _CaptureScreenState extends State<CaptureScreen> {
         maxWidth: 1200,
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final kivilo = context.kivilo;
             final wide = constraints.maxWidth >= 840;
             final controls = <Widget>[
               if (narrowItemScreen && checkIn != null) ...[
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
-                    style: kiviloTertiary,
+                    style: kiviloTertiaryStyle(context),
                     onPressed: openCheckInDrawer,
                     icon: const Icon(Icons.description_outlined, size: 18),
                     label: Text(t.checkIn),
@@ -1115,7 +1116,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${itemCategoryLabels[item.category] ?? item.category} · ${itemConditionLabels[item.condition] ?? item.condition} · ${t.quantityShort(item.quantity)}',
+                          '${itemCategoryLabels[item.category] ?? item.category}, ${itemConditionLabels[item.condition] ?? item.condition}, ${t.quantityShort(item.quantity)}',
                         ),
                         if (baseline != null) ...[
                           const SizedBox(height: 8),
@@ -1197,15 +1198,15 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 _notice(
                   Icons.cloud_off_outlined,
                   'Offline. Photos stay on this phone and upload when you have signal.',
-                  KiviloColors.amberSoft,
-                  KiviloColors.amber,
+                  kivilo.amberSoft,
+                  kivilo.amber,
                 ),
               if (_error != null)
                 _notice(
                   Icons.error_outline,
                   _error!,
-                  KiviloColors.redSoft,
-                  KiviloColors.red,
+                  kivilo.redSoft,
+                  kivilo.red,
                   onTap: _room == null
                       ? () => unawaited(_loadRoom())
                       : () => setState(() => _error = null),
@@ -1215,15 +1216,15 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 _notice(
                   Icons.warning_amber_outlined,
                   '${_unresolved.length == 1 ? 'A photo was' : '${_unresolved.length} photos were'} interrupted while saving. Do not uninstall Kivilo or clear its data, so nothing is lost.',
-                  KiviloColors.amberSoft,
-                  KiviloColors.amber,
+                  kivilo.amberSoft,
+                  kivilo.amber,
                 ),
               if (roomEdits.isNotEmpty)
                 _notice(
                   Icons.sync,
                   t.editsWaiting(roomEdits.length),
-                  KiviloColors.amberSoft,
-                  KiviloColors.amber,
+                  kivilo.amberSoft,
+                  kivilo.amber,
                   onTap: () => unawaited(_drain()),
                   trailingIcon: Icons.refresh,
                 ),
@@ -1234,8 +1235,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   _annotationError(paused)
                       ? 'A photo uploaded, but its marks did not. Tap to try again, or edit its marks.'
                       : 'Upload paused. ${paused.lastError} Tap to try again.',
-                  KiviloColors.redSoft,
-                  KiviloColors.red,
+                  kivilo.redSoft,
+                  kivilo.red,
                   onTap: () => unawaited(_drain()),
                   trailingIcon: Icons.refresh,
                 ),
@@ -1437,7 +1438,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                     ),
                   ),
                   TextButton.icon(
-                    style: kiviloTertiary,
+                    style: kiviloTertiaryStyle(context),
                     onPressed:
                         _busy ||
                             _leaving ||
@@ -1559,7 +1560,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
         status?.text ?? 'In the report',
       ].join(', '),
       child: Material(
-        color: KiviloColors.canvas,
+        color: context.kivilo.surface,
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -1752,7 +1753,7 @@ class _PhotoNoteDrawerState extends State<_PhotoNoteDrawer> {
               onPressed: () =>
                   Navigator.pop(context, const _PhotoNoteResult.back()),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               tooltip: t.backToMediaActions,
               icon: const Icon(Icons.arrow_back),
             ),

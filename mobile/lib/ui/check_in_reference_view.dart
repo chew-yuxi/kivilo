@@ -31,7 +31,7 @@ class CheckInReferenceView extends StatelessWidget {
 
   Widget _photo(BuildContext context, int index, CheckInPhoto photo) {
     final caption = [
-      [if (photo.update) t.updateTag, ?photo.caption].join(' · '),
+      [if (photo.update) t.updateTag, ?photo.caption].join(': '),
       // Numbered as the report numbers them, so a ring says what it points at.
       for (final (number, mark)
           in ((photo.annotations?['marks'] as List<dynamic>?) ?? const [])
@@ -114,7 +114,7 @@ class CheckInReferenceView extends StatelessWidget {
                         ? '${line.name} ×${line.quantity}'
                         : line.name,
                     if (line.update) t.updateTag,
-                  ].join(' · '),
+                  ].join(', '),
                   style: text.titleSmall,
                 ),
                 // Empty fields are left out, as the web leaves them out.
@@ -126,7 +126,7 @@ class CheckInReferenceView extends StatelessWidget {
                     itemConditionLabels[line.condition] ?? line.condition,
                     ?line.meterReading,
                     ?line.notes,
-                  ].where((part) => part.trim().isNotEmpty).join(' · '),
+                  ].where((part) => part.trim().isNotEmpty).join(', '),
                   style: text.bodyMedium,
                 ),
               ],

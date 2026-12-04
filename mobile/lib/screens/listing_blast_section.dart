@@ -7,6 +7,7 @@ import '../services/api.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 
 /// Embedded "Listing & Blast" tab inside MarketingPhotosScreen.
@@ -410,9 +411,16 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final text = Theme.of(context).textTheme;
     return StreamBuilder<PropertyListingWorkspace>(
+      initialData: _loading.latest,
       stream: _loading.stream,
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
+        final refusal =
+            snapshot.hasError &&
+            snapshot.error is ApiFailure &&
+            const {401, 403, 404}.contains(
+              (snapshot.error as ApiFailure).statusCode,
+            );
+        if (snapshot.hasError && (!snapshot.hasData || refusal)) {
           return KiviloMessage(
             icon: Icons.cloud_off_outlined,
             title: 'Could not load listing settings',
@@ -422,7 +430,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
           );
         }
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const KiviloListSkeleton(rows: 4);
         }
         final data = snapshot.data!;
         _hydrate(data);
@@ -510,7 +518,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                             dense: true,
                             title: Text(stats.bySource[i].label),
                             subtitle: Text(
-                              '${stats.bySource[i].views} views · ${stats.bySource[i].uniqueVisitors} unique · ${stats.bySource[i].whatsappClicks + stats.bySource[i].callClicks} taps',
+                              '${stats.bySource[i].views} views, ${stats.bySource[i].uniqueVisitors} unique, ${stats.bySource[i].whatsappClicks + stats.bySource[i].callClicks} taps',
                             ),
                             trailing: Text(
                               '${stats.bySource[i].enquiries} leads',
@@ -536,7 +544,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                           if (i > 0) const Divider(height: 1),
                           ListTile(
                             title: Text(
-                              '${data.enquiries[i].name} · ${data.enquiries[i].contact}',
+                              '${data.enquiries[i].name}, ${data.enquiries[i].contact}',
                             ),
                             subtitle: Text(
                               [
@@ -830,7 +838,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                                     _agentCea.text.trim(),
                                   if (_agencyName.text.trim().isNotEmpty)
                                     _agencyName.text.trim(),
-                                ].join(' · '),
+                                ].join(', '),
                                 style: text.bodySmall,
                               ),
                           ],
@@ -838,7 +846,9 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       ),
                       AnimatedRotation(
                         turns: _showAgentDetails ? 0.25 : 0,
-                        duration: const Duration(milliseconds: 150),
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 150),
                         child: Icon(
                           Icons.chevron_right,
                           color: kivilo.inkSubtle,
@@ -848,35 +858,49 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                   ),
                 ),
               ),
-              if (_showAgentDetails) ...[
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _agentName,
-                        decoration: const InputDecoration(
-                          labelText: 'Agent name',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: _agentCea,
-                        decoration: const InputDecoration(
-                          labelText: 'CEA / REN',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _agencyName,
-                  decoration: const InputDecoration(labelText: 'Agency name'),
-                ),
-              ],
+              AnimatedSize(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: _showAgentDetails
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _agentName,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Agent name',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: TextField(
+                                  controller: _agentCea,
+                                  decoration: const InputDecoration(
+                                    labelText: 'CEA / REN',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: _agencyName,
+                            decoration: const InputDecoration(
+                              labelText: 'Agency name',
+                            ),
+                          ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
               if (_message != null) ...[
                 const SizedBox(height: 12),
                 KiviloNotice(

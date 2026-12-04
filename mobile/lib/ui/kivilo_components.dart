@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'kivilo_icons.dart';
 import 'kivilo_layout.dart';
 import '../l10n/l10n.dart';
 import 'kivilo_theme.dart';
+
+/// Fades in freshly fetched images cleanly while keeping cached frames instantaneous.
+Widget kiviloImageFadeFrameBuilder(
+  BuildContext context,
+  Widget child,
+  int? frame,
+  bool wasSynchronouslyLoaded,
+) {
+  if (wasSynchronouslyLoaded) return child;
+  final reduceMotion = MediaQuery.disableAnimationsOf(context);
+  if (reduceMotion) return frame == null ? const SizedBox.shrink() : child;
+  return AnimatedOpacity(
+    opacity: frame == null ? 0 : 1,
+    duration: const Duration(milliseconds: 160),
+    curve: Curves.easeOut,
+    child: child,
+  );
+}
 
 class KiviloSegmentOption<T> {
   const KiviloSegmentOption({
@@ -89,11 +108,14 @@ class KiviloSegmentedControl<T> extends StatelessWidget {
                         selected: option.value == value,
                         onTap: onChanged == null
                             ? null
-                            : () => onChanged!(
-                                allowEmptySelection && option.value == value
-                                    ? null
-                                    : option.value,
-                              ),
+                            : () {
+                                HapticFeedback.selectionClick();
+                                onChanged!(
+                                  allowEmptySelection && option.value == value
+                                      ? null
+                                      : option.value,
+                                );
+                              },
                       ),
                     ),
                 ],
@@ -247,7 +269,18 @@ class KiviloDrawer extends StatelessWidget {
             child: title,
           ),
           const SizedBox(height: 12),
-          Flexible(child: SingleChildScrollView(child: content)),
+          Flexible(
+            child: SingleChildScrollView(
+              child: AnimatedSize(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: content,
+              ),
+            ),
+          ),
           if (actions.isNotEmpty) ...[
             const SizedBox(height: 20),
             if (actions.length <= 2)
@@ -399,12 +432,9 @@ class KiviloMonogramAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: dark ? const Color(0xFF222226) : kivilo.surface,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: dark
-              ? Colors.white.withValues(alpha: 0.10)
-              : Colors.black.withValues(alpha: 0.06),
-          width: 1,
-        ),
+        border: dark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.04), width: 1)
+            : null,
       ),
       alignment: Alignment.center,
       child: Text(
@@ -446,8 +476,8 @@ class KiviloMonogramAvatar extends StatelessWidget {
   }
 }
 
-/// Horizontal row of compact stadium filter pills (`36px` tall, `40px` touch target).
-class KiviloFilterPills extends StatelessWidget {
+/// Horizontal row of compact stadium filter pills (`38px` tall, `44px` touch target).
+class KiviloFilterPills extends StatefulWidget {
   const KiviloFilterPills({
     super.key,
     required this.labels,
@@ -462,39 +492,107 @@ class KiviloFilterPills extends StatelessWidget {
   final List<String?>? counts;
 
   @override
+  State<KiviloFilterPills> createState() => _KiviloFilterPillsState();
+}
+
+class _KiviloFilterPillsState extends State<KiviloFilterPills> {
+  final List<GlobalKey> _keys = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _syncKeys();
+  }
+
+  @override
+  void didUpdateWidget(KiviloFilterPills oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncKeys();
+    if (widget.selected != oldWidget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            widget.selected < 0 ||
+            widget.selected >= _keys.length) {
+          return;
+        }
+        final pillContext = _keys[widget.selected].currentContext;
+        if (pillContext == null) return;
+        final scrollable = Scrollable.maybeOf(pillContext);
+        final pillBox = pillContext.findRenderObject() as RenderBox?;
+        final viewportBox =
+            scrollable?.context.findRenderObject() as RenderBox?;
+        if (pillBox != null &&
+            viewportBox != null &&
+            pillBox.hasSize &&
+            viewportBox.hasSize) {
+          final pillLeft = pillBox.localToGlobal(Offset.zero).dx;
+          final pillRight = pillLeft + pillBox.size.width;
+          final viewLeft = viewportBox.localToGlobal(Offset.zero).dx;
+          final viewRight = viewLeft + viewportBox.size.width;
+          if (pillLeft >= viewLeft && pillRight <= viewRight) {
+            return;
+          }
+        }
+        final reduceMotion = MediaQuery.disableAnimationsOf(context);
+        Scrollable.ensureVisible(
+          pillContext,
+          alignment: 0.35,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        );
+      });
+    }
+  }
+
+  void _syncKeys() {
+    while (_keys.length < widget.labels.length) {
+      _keys.add(GlobalKey());
+    }
+    if (_keys.length > widget.labels.length) {
+      _keys.length = widget.labels.length;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final activeBg = dark ? Colors.white : kivilo.ink;
     final activeFg = dark ? Colors.black : Colors.white;
-    final idleBorder = dark
-        ? Colors.white.withValues(alpha: 0.09)
-        : Colors.black.withValues(alpha: 0.06);
+    final idleBorder = Colors.white.withValues(alpha: 0.03);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (var i = 0; i < labels.length; i++) ...[
+          for (var i = 0; i < widget.labels.length; i++) ...[
             if (i > 0) const SizedBox(width: 8),
             () {
-              final count = (counts != null && i < counts!.length)
-                  ? counts![i]
+              final count = (widget.counts != null && i < widget.counts!.length)
+                  ? widget.counts![i]
                   : null;
               final hasCount = count != null && count.isNotEmpty;
+              final isSelected = i == widget.selected;
               final labelStyle = TextStyle(
-                color: i == selected ? activeFg : kivilo.pillIdleFg,
+                color: isSelected ? activeFg : kivilo.pillIdleFg,
                 fontSize: 14.5,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.1,
               );
               return Semantics(
+                key: _keys[i],
                 button: true,
-                selected: i == selected,
+                selected: isSelected,
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: () {
-                      if (i != selected) onChanged(i);
+                      if (!isSelected) {
+                        HapticFeedback.selectionClick();
+                        widget.onChanged(i);
+                      }
                     },
                     borderRadius: BorderRadius.circular(999),
                     child: ConstrainedBox(
@@ -502,15 +600,15 @@ class KiviloFilterPills extends StatelessWidget {
                       child: Center(
                         widthFactor: 1,
                         child: AnimatedContainer(
-                          duration: MediaQuery.disableAnimationsOf(context)
+                          duration: reduceMotion
                               ? Duration.zero
                               : const Duration(milliseconds: 160),
                           height: 38,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: i == selected ? activeBg : kivilo.pillIdleBg,
+                            color: isSelected ? activeBg : kivilo.pillIdleBg,
                             borderRadius: BorderRadius.circular(999),
-                            border: i == selected
+                            border: isSelected || !dark
                                 ? null
                                 : Border.all(color: idleBorder, width: 1),
                           ),
@@ -520,7 +618,7 @@ class KiviloFilterPills extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      labels[i],
+                                      widget.labels[i],
                                       maxLines: 1,
                                       softWrap: false,
                                       overflow: TextOverflow.ellipsis,
@@ -532,7 +630,7 @@ class KiviloFilterPills extends StatelessWidget {
                                       maxLines: 1,
                                       softWrap: false,
                                       style: TextStyle(
-                                        color: i == selected
+                                        color: isSelected
                                             ? activeFg.withValues(
                                                 alpha: dark ? 0.58 : 0.72,
                                               )
@@ -549,7 +647,7 @@ class KiviloFilterPills extends StatelessWidget {
                                   ],
                                 )
                               : Text(
-                                  labels[i],
+                                  widget.labels[i],
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: labelStyle,
@@ -637,6 +735,7 @@ class KiviloMessage extends StatelessWidget {
     required this.body,
     this.actionLabel,
     this.onAction,
+    this.primaryAction = false,
     this.extra,
     this.scrollable = true,
   });
@@ -645,24 +744,51 @@ class KiviloMessage extends StatelessWidget {
   final String body;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool primaryAction;
   final Widget? extra;
   final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     final children = <Widget>[
-      Center(child: Icon(icon, size: 36, color: context.kivilo.inkSubtle)),
-      const SizedBox(height: 14),
+      Center(
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: primaryAction ? kivilo.roseBlush : kivilo.surface,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            size: 26,
+            color: primaryAction ? kivilo.accent : kivilo.inkSecondary,
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
       Text(
         title,
         textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.titleMedium,
+        style: text.titleLarge,
       ),
-      const SizedBox(height: 6),
-      Text(body, textAlign: TextAlign.center),
+      if (body.trim().isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Text(
+          body,
+          textAlign: TextAlign.center,
+          style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+        ),
+      ],
       if (actionLabel != null) ...[
-        const SizedBox(height: 16),
-        OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+        const SizedBox(height: 18),
+        if (primaryAction)
+          FilledButton(onPressed: onAction, child: Text(actionLabel!))
+        else
+          OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
       ],
       ?extra,
     ];
@@ -942,11 +1068,7 @@ class _KiviloSelectSheet<T> extends StatelessWidget {
                     ? option.group
                     : null;
                 final tile = Material(
-                  color: isSelected
-                      ? kivilo.roseBlush
-                      : dark
-                      ? kivilo.surface
-                      : kivilo.surface,
+                  color: isSelected ? kivilo.roseBlush : kivilo.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: !dark && isSelected
@@ -978,7 +1100,9 @@ class _KiviloSelectSheet<T> extends StatelessWidget {
                     trailing: option.action
                         ? Icon(Icons.chevron_right, color: kivilo.inkSubtle)
                         : AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 160),
                             width: 24,
                             height: 24,
                             decoration: BoxDecoration(
@@ -1000,10 +1124,10 @@ class _KiviloSelectSheet<T> extends StatelessWidget {
                                   )
                                 : null,
                           ),
-                    onTap: () => Navigator.pop(
-                      context,
-                      _KiviloSelection<T>(option.value),
-                    ),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      Navigator.pop(context, _KiviloSelection<T>(option.value));
+                    },
                   ),
                 );
                 if (heading == null) return tile;

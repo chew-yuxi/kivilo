@@ -6,6 +6,7 @@ import '../services/api.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 
 /// Chooses a property for a new tenancy: those whose tenancies this account manages.
@@ -21,6 +22,7 @@ class PropertyPickerScreen extends StatefulWidget {
 class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
   late Loading<List<StartableProperty>> _loading = widget.api.load(
     widget.api.startableProperties,
+    retainKey: 'startable-properties',
   );
   final _search = TextEditingController();
 
@@ -34,6 +36,7 @@ class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
     () => _loading = widget.api.load(
       widget.api.startableProperties,
       savedFirst: false,
+      retainKey: 'startable-properties',
     ),
   );
 
@@ -43,9 +46,16 @@ class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
     body: KiviloContent(
       maxWidth: 720,
       child: StreamBuilder<List<StartableProperty>>(
+        initialData: _loading.latest,
         stream: _loading.stream,
         builder: (context, snapshot) {
-          if (snapshot.hasError) {
+          final refusal =
+              snapshot.hasError &&
+              snapshot.error is ApiFailure &&
+              const {401, 403, 404}.contains(
+                (snapshot.error as ApiFailure).statusCode,
+              );
+          if (snapshot.hasError && (!snapshot.hasData || refusal)) {
             return KiviloMessage(
               icon: Icons.cloud_off_outlined,
               title: t.couldNotLoadYourProperties,
@@ -55,15 +65,17 @@ class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
             );
           }
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const KiviloListSkeleton(rows: 4);
           }
           final all = snapshot.data!;
           if (all.isEmpty) {
             return KiviloMessage(
-              icon: Icons.apartment_rounded,
+              icon: Icons.home_outlined,
               title: t.homeNoProperties,
               body:
                   'Properties you manage appear here once they have a tenancy.',
+              actionLabel: 'Back to form',
+              onAction: () => Navigator.maybePop(context),
             );
           }
           final query = _search.text.trim().toLowerCase();
@@ -84,12 +96,30 @@ class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
                 decoration: InputDecoration(
                   labelText: t.search,
                   hintText: t.addressPostalCodeOrLastTenant,
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          onPressed: () => setState(_search.clear),
+                          icon: const Icon(Icons.close),
+                        ),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 16),
               if (shown.isEmpty)
-                Text(t.noPropertyMatches, style: text.bodyMedium)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.noPropertyMatches, style: text.bodyMedium),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      style: kiviloTertiaryStyle(context),
+                      onPressed: () => setState(_search.clear),
+                      child: const Text('Clear search'),
+                    ),
+                  ],
+                )
               else
                 Card(
                   clipBehavior: Clip.antiAlias,
@@ -108,7 +138,7 @@ class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
                               t.previousTenantName(property.lastTenant),
                               'until ${calendarDate(property.lastEndDate)}',
                               property.agencyName ?? t.workNoTeam,
-                            ].join(' · '),
+                            ].join(', '),
                           ),
                           trailing: Icon(
                             Icons.chevron_right,

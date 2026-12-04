@@ -84,6 +84,10 @@ String applyQuickSizeToNote(String existingNote, String sizeChip) {
       body = '';
       break;
     }
+    if (body.startsWith('$chip: ')) {
+      body = body.substring(chip.length + 2).trim();
+      break;
+    }
     if (body.startsWith('$chip · ')) {
       body = body.substring(chip.length + 3).trim();
       break;
@@ -93,7 +97,7 @@ String applyQuickSizeToNote(String existingNote, String sizeChip) {
       break;
     }
   }
-  return body.isEmpty ? sizeChip : '$sizeChip · $body';
+  return body.isEmpty ? sizeChip : '$sizeChip: $body';
 }
 
 enum _MarkEditAction { done, redraw, delete }
@@ -1313,7 +1317,7 @@ class _MarkEditorDrawerState extends State<_MarkEditorDrawer> {
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
-                  style: kiviloDangerOutlined,
+                  style: kiviloDangerOutlinedStyle(context),
                   onPressed: () => _close(_MarkEditAction.delete),
                   icon: const Icon(Icons.delete_outline),
                   label: Text(t.delete),

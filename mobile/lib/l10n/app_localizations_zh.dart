@@ -15,7 +15,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settingsVersionPatch(String version, int patch) {
-    return '$version · 补丁 $patch';
+    return '$version，补丁 $patch';
   }
 
   @override
@@ -148,7 +148,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settingsDeletionDates(String requested, String due) {
-    return '申请于 $requested · 截止 $due';
+    return '申请于 $requested，截止 $due';
   }
 
   @override
@@ -157,7 +157,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String due,
     String completed,
   ) {
-    return '申请于 $requested · 截止 $due · 完成于 $completed';
+    return '申请于 $requested，截止 $due，完成于 $completed';
   }
 
   @override
@@ -231,7 +231,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String roomSummaryWithItems(String summary, int count) {
-    return '$summary · $count 件物品';
+    return '$summary，$count 件物品';
   }
 
   @override
@@ -573,7 +573,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String homeCounts(int inProgress, int awaiting) {
-    return '$inProgress 项进行中 · $awaiting 项等待签署';
+    return '$inProgress 项进行中，$awaiting 项等待签署';
   }
 
   @override
@@ -1085,7 +1085,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tenancyDanger => '有紧急危险？';
 
   @override
-  String get tenancyDangerNumbers => '警察 999 · 消防或救护车 995';
+  String get tenancyDangerNumbers => '警察 999，消防或救护车 995';
 
   @override
   String get reportProblem => '报告问题';
@@ -1095,7 +1095,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String defectPeriodSummary(int days, String date) {
-    return '$days 天 · 请在 $date（新加坡时间）前申报';
+    return '$days 天：请在 $date（新加坡时间）前申报';
   }
 
   @override
@@ -1180,7 +1180,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String propertyCounts(int tenancies, int inspections, int photos) {
-    return '$tenancies 个租约 · $inspections 次检查 · $photos 张照片';
+    return '$tenancies 个租约，$inspections 次检查，$photos 张照片';
   }
 
   @override
@@ -1281,7 +1281,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String propertyListCounts(int tenancies, int inspections) {
-    return '$tenancies 个租约 · $inspections 次检查';
+    return '$tenancies 个租约，$inspections 次检查';
   }
 
   @override
@@ -1306,7 +1306,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String teamInvitationRole(String role, String date) {
-    return '$role · $date 到期';
+    return '$role，$date 到期';
   }
 
   @override
@@ -1320,7 +1320,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String teamRoleMembers(String role, int count) {
-    return '$role · $count 名成员';
+    return '$role，$count 名成员';
   }
 
   @override
@@ -1336,7 +1336,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String teamRoleSummary(String role) {
-    return '$role · 中介可以查看被分配的租约。所有者和经理管理团队的所有房产。';
+    return '$role：中介可以查看被分配的租约。所有者和经理管理团队的所有房产。';
   }
 
   @override
@@ -1597,7 +1597,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String accessTeamTenancy(String team) {
-    return '团队租约 · $team';
+    return '团队租约：$team';
   }
 
   @override
@@ -1966,7 +1966,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String findingEstimatedCost(String amount) {
-    return '预计费用 · SGD $amount';
+    return '预计费用：SGD $amount';
   }
 
   @override
@@ -2182,7 +2182,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String roomCounts(int items, int photos, int videos) {
-    return '$items 件物品 · $photos 张照片 · $videos 段视频';
+    return '$items 件物品，$photos 张照片，$videos 段视频';
   }
 
   @override
@@ -2406,7 +2406,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String atCheckInDate(String date) {
-    return '入住时 · $date';
+    return '入住时：$date';
   }
 
   @override
@@ -2414,7 +2414,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String atCheckInLine(String name, String condition, int count) {
-    return '入住时：$name · $condition · 数量 $count';
+    return '入住时：$name，$condition，数量 $count';
   }
 
   @override
@@ -2523,7 +2523,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get inTheReport => '已在报告中';
 
   @override
-  String get uploadedUpdating => '已上传 · 正在更新报告';
+  String get uploadedUpdating => '已上传，正在更新报告';
 
   @override
   String get readyToMark => '可以标记';
@@ -2550,7 +2550,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uploadingNotes => '正在上传说明和标记';
 
   @override
-  String get savedWaiting => '已安全保存 · 等待上传';
+  String get savedWaiting => '已安全保存，等待上传';
 
   @override
   String get photoNote => '照片说明';
@@ -2684,7 +2684,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String signedByBoth(String date) {
-    return '双方已签署 · $date';
+    return '双方已签署，$date';
   }
 
   @override
@@ -2750,7 +2750,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String updatedOn(String date, int number) {
-    return '$date 更新 · 更新记录 $number';
+    return '$date 更新，更新记录 $number';
   }
 
   @override
@@ -2758,7 +2758,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String moveInConditionLine(String reported, String deadline) {
-    return '租客入住状况 · $reported 报告 · 截止 $deadline';
+    return '租客入住状况：$reported 报告，截止 $deadline';
   }
 
   @override
@@ -2896,10 +2896,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get removingPhoto => '正在移除照片…';
 
   @override
-  String get savedFinishMarking => '已保存在手机上 · 请完成标记';
+  String get savedFinishMarking => '已保存在手机上：请完成标记';
 
   @override
-  String get savedUploadFailed => '已保存在手机上 · 上传失败，连接网络后请重试。';
+  String get savedUploadFailed => '已保存在手机上，上传失败，连接网络后请重试。';
 
   @override
   String uploadingPercent(int percent) {
@@ -3190,7 +3190,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String reportedOnDeadline(String date, String deadline) {
-    return '于 $date 报告 · 缺陷申报截止 $deadline';
+    return '于 $date 报告，缺陷申报截止 $deadline';
   }
 
   @override
@@ -3293,7 +3293,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String repairedOnCost(String date, String cost) {
-    return '于 $date 维修 · S\$$cost';
+    return '于 $date 维修，S\$$cost';
   }
 
   @override
@@ -3786,7 +3786,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String sameParties(String tenant) {
-    return '同一房东和租客 · $tenant';
+    return '同一房东和租客：$tenant';
   }
 
   @override
@@ -3977,7 +3977,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String tenancyEnds(String tenant, String date) {
-    return '$tenant · 租约于 $date 结束';
+    return '$tenant，租约于 $date 结束';
   }
 
   @override
@@ -5227,11 +5227,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get propertyTypeGcbDetail => '带庭院的大型独立洋房';
 
   @override
-  String get guessedFromAddress => '根据地址推测 · 点此更改';
+  String get guessedFromAddress => '根据地址推测，点此更改';
 
   @override
   String guessedFromAddressReason(String reason) {
-    return '根据地址推测 ($reason) · 点此更改';
+    return '根据地址推测 ($reason)，点此更改';
   }
 
   @override
@@ -5652,10 +5652,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get markQuickSize => '快速尺寸';
 
   @override
-  String get markCaliperCard => '银行卡 · 8.56 cm';
+  String get markCaliperCard => '银行卡，8.56 cm';
 
   @override
-  String get markCaliperCoin => '新币 1 元 · 2.47 cm';
+  String get markCaliperCoin => '新币 1 元，2.47 cm';
 
   @override
   String get markCaliperResetRef => '重设参照';
@@ -5755,7 +5755,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get billingChooseSeats => '选择团队人数';
 
   @override
-  String get billingProExtraBenefits => '每月 60 次虚拟软装额度 · 无限次客户核查';
+  String get billingProExtraBenefits => '每月 60 次虚拟软装额度，无限次客户核查';
 
   @override
   String get partyWaitingForSignatures => '等待签署';
@@ -5867,7 +5867,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String billingSeatOptionDescription(int properties, String price) {
-    return '$properties 个活跃房源 · $price/月';
+    return '$properties 个活跃房源，$price/月';
   }
 
   @override

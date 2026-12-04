@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsVersionPatch(String version, int patch) {
-    return '$version · Patch $patch';
+    return '$version, Patch $patch';
   }
 
   @override
@@ -160,7 +160,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsDeletionDates(String requested, String due) {
-    return 'Requested $requested · Due $due';
+    return 'Requested $requested, due $due';
   }
 
   @override
@@ -169,7 +169,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String due,
     String completed,
   ) {
-    return 'Requested $requested · Due $due · Completed $completed';
+    return 'Requested $requested, due $due, completed $completed';
   }
 
   @override
@@ -262,7 +262,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count items',
       one: '1 item',
     );
-    return '$summary · $_temp0';
+    return '$summary, $_temp0';
   }
 
   @override
@@ -631,7 +631,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeCounts(int inProgress, int awaiting) {
-    return '$inProgress in progress · $awaiting awaiting signatures';
+    return '$inProgress in progress, $awaiting awaiting signatures';
   }
 
   @override
@@ -1188,7 +1188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tenancyDanger => 'Immediate danger?';
 
   @override
-  String get tenancyDangerNumbers => 'Police 999 · Fire or ambulance 995';
+  String get tenancyDangerNumbers => 'Police 999, Fire or ambulance 995';
 
   @override
   String get reportProblem => 'Report a problem';
@@ -1204,7 +1204,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$days days',
       one: '1 day',
     );
-    return '$_temp0 · Report by $date (Singapore time)';
+    return '$_temp0: report by $date (Singapore time)';
   }
 
   @override
@@ -1329,7 +1329,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$photos photos',
       one: '1 photo',
     );
-    return '$_temp0 · $_temp1 · $_temp2';
+    return '$_temp0, $_temp1, $_temp2';
   }
 
   @override
@@ -1465,7 +1465,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$inspections inspections',
       one: '1 inspection',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -1490,7 +1490,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String teamInvitationRole(String role, String date) {
-    return '$role · Expires $date';
+    return '$role, expires $date';
   }
 
   @override
@@ -1511,7 +1511,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count members',
       one: '1 member',
     );
-    return '$role · $_temp0';
+    return '$role, $_temp0';
   }
 
   @override
@@ -1527,7 +1527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String teamRoleSummary(String role) {
-    return '$role · Agents see assigned tenancies. Owners and managers oversee the team portfolio.';
+    return '$role: Agents see assigned tenancies. Owners and managers oversee the team portfolio.';
   }
 
   @override
@@ -1819,7 +1819,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accessTeamTenancy(String team) {
-    return 'Team tenancy · $team';
+    return 'Team tenancy: $team';
   }
 
   @override
@@ -2227,7 +2227,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String findingEstimatedCost(String amount) {
-    return 'Estimated cost · SGD $amount';
+    return 'Estimated cost: SGD $amount';
   }
 
   @override
@@ -2476,7 +2476,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$videos videos',
       one: '1 video',
     );
-    return '$_temp0 · $_temp1 · $_temp2';
+    return '$_temp0, $_temp1, $_temp2';
   }
 
   @override
@@ -2717,7 +2717,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String atCheckInDate(String date) {
-    return 'At check-in · $date';
+    return 'At check-in: $date';
   }
 
   @override
@@ -2725,7 +2725,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String atCheckInLine(String name, String condition, int count) {
-    return 'At check-in: $name · $condition · Qty $count';
+    return 'At check-in: $name, $condition, Qty $count';
   }
 
   @override
@@ -2838,7 +2838,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inTheReport => 'In the report';
 
   @override
-  String get uploadedUpdating => 'Uploaded · updating report';
+  String get uploadedUpdating => 'Uploaded, updating report';
 
   @override
   String get readyToMark => 'Ready to mark';
@@ -2865,7 +2865,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadingNotes => 'Uploading notes and marks';
 
   @override
-  String get savedWaiting => 'Saved safely · waiting to upload';
+  String get savedWaiting => 'Saved safely, waiting to upload';
 
   @override
   String get photoNote => 'Photo note';
@@ -3008,7 +3008,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String signedByBoth(String date) {
-    return 'Signed by both parties · $date';
+    return 'Signed by both parties, $date';
   }
 
   @override
@@ -3080,7 +3080,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String updatedOn(String date, int number) {
-    return 'Updated $date · Update $number';
+    return 'Updated $date, Update $number';
   }
 
   @override
@@ -3088,7 +3088,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String moveInConditionLine(String reported, String deadline) {
-    return 'Tenant move-in condition · Reported $reported · Deadline $deadline';
+    return 'Tenant move-in condition: Reported $reported, Deadline $deadline';
   }
 
   @override
@@ -3244,11 +3244,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removingPhoto => 'Removing photo…';
 
   @override
-  String get savedFinishMarking => 'Saved on this phone · Finish marking';
+  String get savedFinishMarking => 'Saved on this phone: Finish marking';
 
   @override
   String get savedUploadFailed =>
-      'Saved on this phone · Upload failed. Retry when connected.';
+      'Saved on this phone. Upload failed. Retry when connected.';
 
   @override
   String uploadingPercent(int percent) {
@@ -3547,7 +3547,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportedOnDeadline(String date, String deadline) {
-    return 'Reported $date · Defect deadline $deadline';
+    return 'Reported $date, Defect deadline $deadline';
   }
 
   @override
@@ -3658,7 +3658,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String repairedOnCost(String date, String cost) {
-    return 'Repaired $date · S\$$cost';
+    return 'Repaired $date, S\$$cost';
   }
 
   @override
@@ -4178,7 +4178,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sameParties(String tenant) {
-    return 'Same landlord and tenant · $tenant';
+    return 'Same landlord and tenant: $tenant';
   }
 
   @override
@@ -4376,7 +4376,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tenancyEnds(String tenant, String date) {
-    return '$tenant · Tenancy ends $date';
+    return '$tenant, Tenancy ends $date';
   }
 
   @override
@@ -5728,11 +5728,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get propertyTypeGcbDetail => 'Large detached bungalow with grounds';
 
   @override
-  String get guessedFromAddress => 'Guessed from address · tap to change';
+  String get guessedFromAddress => 'Guessed from address, tap to change';
 
   @override
   String guessedFromAddressReason(String reason) {
-    return 'Guessed from address ($reason) · tap to change';
+    return 'Guessed from address ($reason), tap to change';
   }
 
   @override
@@ -6175,10 +6175,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markQuickSize => 'Quick size';
 
   @override
-  String get markCaliperCard => 'Card · 8.56 cm';
+  String get markCaliperCard => 'Card, 8.56 cm';
 
   @override
-  String get markCaliperCoin => 'SG \$1 coin · 2.47 cm';
+  String get markCaliperCoin => 'SG \$1 coin, 2.47 cm';
 
   @override
   String get markCaliperResetRef => 'Reset ref';
@@ -6290,7 +6290,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billingProExtraBenefits =>
-      '60/mo virtual staging credits · unlimited client checks';
+      '60/mo virtual staging credits, unlimited client checks';
 
   @override
   String get partyWaitingForSignatures => 'Waiting for signatures';
@@ -6419,7 +6419,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String billingSeatOptionDescription(int properties, String price) {
-    return '$properties active properties · $price/month';
+    return '$properties active properties, $price/month';
   }
 
   @override

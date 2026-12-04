@@ -449,7 +449,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final propertiesCenter = tester.getCenter(find.text('Properties'));
+    final repairsCenter = tester.getCenter(find.text('Repairs'));
     final marketingCenter = tester.getCenter(find.text('Marketing'));
+    expect((propertiesCenter.dy - repairsCenter.dy).abs(), lessThan(1.0));
     expect((propertiesCenter.dy - marketingCenter.dy).abs(), lessThan(1.0));
     expect(find.text('Home'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -592,14 +594,18 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
     expect(find.text('Add property'), findsNothing);
 
-    // Tapping Marketing slides PageView horizontally to page 1.
+    // Tapping Marketing slides PageView horizontally to page 2.
+    await tester.ensureVisible(find.text('Marketing'));
     await tester.tap(find.text('Marketing'));
     await tester.pumpAndSettle();
     final pageView = tester.widget<PageView>(find.byType(PageView));
-    expect(pageView.controller?.page?.round(), 1);
+    expect(pageView.controller?.page?.round(), 2);
 
-    // Swiping left-to-right returns to Properties page 0.
+    // Swiping left-to-right moves from Marketing -> Repairs -> Properties (page 0).
     // Start above the showcase Before/After drag slider so PageView owns the fling.
+    await tester.flingFrom(const Offset(40, 180), const Offset(300, 0), 800);
+    await tester.pumpAndSettle();
+    expect(pageView.controller?.page?.round(), 1);
     await tester.flingFrom(const Offset(40, 180), const Offset(300, 0), 800);
     await tester.pumpAndSettle();
     expect(pageView.controller?.page?.round(), 0);
@@ -906,7 +912,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Maintenance log is reachable via Home Up next, Drawer, Speed Dial, and PropertyScreen top shortcut', (
+  testWidgets('Maintenance log is reachable via top Repairs pill, Home Up next, Speed Dial, and PropertyScreen top shortcut', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -955,7 +961,7 @@ void main() {
     // 1. Up next carousel surfaces Maintenance log + inline count directly on Home with no middle dots.
     expect(find.textContaining('·'), findsNothing);
     expect(find.text('Maintenance log'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('2'), findsNWidgets(2));
     expect(find.text('Open repairs'), findsOneWidget);
 
     // 2. Speed dial exposes Log repair alongside main actions.
@@ -965,27 +971,39 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Close quick actions'));
     await tester.pumpAndSettle();
 
-    // 3. Left account drawer exposes Maintenance log with open badge 2 and opens MaintenanceHubScreen -> TenancyScreen.
+    // 3. Maintenance does not belong inside the left account drawer.
     await tester.tap(find.bySemanticsLabel('Account menu'));
     await tester.pumpAndSettle();
-    final drawerMaintenance = find.descendant(
-      of: find.byType(KiviloAccountDrawer),
-      matching: find.text('Maintenance log'),
-    );
-    expect(drawerMaintenance, findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(KiviloAccountDrawer),
-        matching: find.text('2'),
+        matching: find.text('Maintenance log'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
-    await tester.tap(drawerMaintenance);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(KiviloAccountDrawer),
+        matching: find.byIcon(Icons.close),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 4. Top navigation exposes Repairs pill with count 2 and switches straight to embedded MaintenanceHubScreen -> TenancyScreen.
+    expect(find.text('Repairs'), findsOneWidget);
+    await tester.ensureVisible(find.text('Repairs'));
+    await tester.tap(find.text('Repairs'));
     await tester.pumpAndSettle();
     expect(find.byType(MaintenanceHubScreen), findsOneWidget);
-    expect(find.text('38 Cairnhill #12-04'), findsOneWidget);
+    expect(find.text('Maintenance log'), findsAtLeastNWidgets(1));
+    expect(find.text('38 Cairnhill #12-04'), findsWidgets);
     expect(find.text('2 repairs'), findsOneWidget);
-    await tester.tap(find.text('38 Cairnhill #12-04'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MaintenanceHubScreen),
+        matching: find.text('38 Cairnhill #12-04'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(TenancyScreen), findsOneWidget);
     await tester.scrollUntilVisible(

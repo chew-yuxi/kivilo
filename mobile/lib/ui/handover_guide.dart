@@ -88,7 +88,9 @@ class _HandoverGuideState extends State<HandoverGuide> {
                 ),
                 trailing: AnimatedRotation(
                   turns: _expanded.contains(step.$1) ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 200),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
                   child: const Icon(Icons.arrow_drop_down),
                 ),
                 title: Column(
@@ -109,7 +111,9 @@ class _HandoverGuideState extends State<HandoverGuide> {
               ),
             ),
             AnimatedSize(
-              duration: const Duration(milliseconds: 200),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
               alignment: Alignment.topCenter,
               child: _expanded.contains(step.$1)
                   ? Padding(

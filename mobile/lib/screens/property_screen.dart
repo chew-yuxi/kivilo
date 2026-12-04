@@ -9,6 +9,8 @@ import '../services/lidar_scanner.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marketing_icon.dart';
 import '../ui/page_context_title.dart';
@@ -102,7 +104,10 @@ class _PropertyScreenState extends State<PropertyScreen> {
   final GlobalKey _maintenanceKey = GlobalKey();
   final GlobalKey _assetsKey = GlobalKey();
   final GlobalKey _moreKey = GlobalKey();
-  String _activeSection = 'overview';
+  final ValueNotifier<String> _activeSection = ValueNotifier<String>(
+    'overview',
+  );
+  final ValueNotifier<int> _refreshTick = ValueNotifier<int>(0);
   DateTime? _jumpingUntil;
   List<({String id, String label, String? count, GlobalKey key})> _currentSections =
       const [];
@@ -117,6 +122,8 @@ class _PropertyScreenState extends State<PropertyScreen> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _activeSection.dispose();
+    _refreshTick.dispose();
     super.dispose();
   }
 
@@ -167,18 +174,16 @@ class _PropertyScreenState extends State<PropertyScreen> {
         active = section.id;
       }
     }
-    if (active != _activeSection && mounted) {
-      setState(() => _activeSection = active);
+    if (active != _activeSection.value && mounted) {
+      _activeSection.value = active;
     }
   }
 
   Future<void> _jumpToSection(
     ({String id, String label, String? count, GlobalKey key}) section,
   ) async {
-    setState(() {
-      _activeSection = section.id;
-      _jumpingUntil = DateTime.now().add(const Duration(milliseconds: 350));
-    });
+    _activeSection.value = section.id;
+    _jumpingUntil = DateTime.now().add(const Duration(milliseconds: 350));
     if (section.id == 'overview') {
       if (_scrollController.hasClients) {
         await _scrollController.animateTo(
@@ -207,10 +212,22 @@ class _PropertyScreenState extends State<PropertyScreen> {
       savedFirst: false,
       retainKey: 'property:${widget.propertyId}',
     );
+    _refreshTick.value += 1;
     setState(() {
       _loading = next;
     });
-    await next.fresh;
+    try {
+      await next.fresh;
+    } catch (error) {
+      final refusal =
+          error is ApiFailure &&
+          const {401, 403, 404}.contains(error.statusCode);
+      if (mounted && next.latest != null && !refusal) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
   }
 
   Future<void> _open(Widget screen) async {
@@ -223,8 +240,8 @@ class _PropertyScreenState extends State<PropertyScreen> {
   Future<void> _startNewCheckIn(PropertyOverview property) async {
     final current = property.terms.firstOrNull;
     final id = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => NewInspectionScreen(
+      kiviloModalRoute(
+        (_) => NewInspectionScreen(
           api: _api,
           country: property.country,
           initialBedrooms: property.bedrooms,
@@ -255,6 +272,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
       centerTitle: false,
       toolbarHeight: 72,
       title: StreamBuilder<PropertyOverview>(
+        initialData: _loading.latest,
         stream: _loading.stream,
         builder: (context, snapshot) => PageContextTitle(
           title: t.newProperty,
@@ -265,12 +283,16 @@ class _PropertyScreenState extends State<PropertyScreen> {
     body: KiviloContent(
       maxWidth: 840,
       child: StreamBuilder<PropertyOverview>(
+        initialData: _loading.latest,
         stream: _loading.stream,
         builder: (context, snapshot) {
-          if (!snapshot.hasData && !snapshot.hasError) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
+          final refusal =
+              snapshot.hasError &&
+              snapshot.error is ApiFailure &&
+              const {401, 403, 404}.contains(
+                (snapshot.error as ApiFailure).statusCode,
+              );
+          if (snapshot.hasError && (!snapshot.hasData || refusal)) {
             return KiviloMessage(
               icon: Icons.cloud_off_outlined,
               title: t.couldNotOpenThisProperty,
@@ -278,6 +300,9 @@ class _PropertyScreenState extends State<PropertyScreen> {
               actionLabel: 'Try again',
               onAction: _refresh,
             );
+          }
+          if (!snapshot.hasData) {
+            return const KiviloPropertySkeleton();
           }
           final property = snapshot.data!;
           final kivilo = context.kivilo;
@@ -292,25 +317,30 @@ class _PropertyScreenState extends State<PropertyScreen> {
               .toList();
           final sections = _buildSections(property, current);
           _currentSections = sections;
-          final activeIdx = sections.indexWhere((s) => s.id == _activeSection);
-          final selectedIdx = activeIdx < 0 ? 0 : activeIdx;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: kivilo.canvas,
-                  border: Border(
-                    bottom: BorderSide(color: kivilo.hairline, width: 1),
-                  ),
-                ),
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: KiviloFilterPills(
-                  labels: [for (final s in sections) s.label],
-                  counts: [for (final s in sections) s.count],
-                  selected: selectedIdx,
-                  onChanged: (idx) => _jumpToSection(sections[idx]),
-                ),
+              ValueListenableBuilder<String>(
+                valueListenable: _activeSection,
+                builder: (context, activeId, _) {
+                  final activeIdx = sections.indexWhere((s) => s.id == activeId);
+                  final selectedIdx = activeIdx < 0 ? 0 : activeIdx;
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: kivilo.canvas,
+                      border: Border(
+                        bottom: BorderSide(color: kivilo.hairline, width: 1),
+                      ),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: KiviloFilterPills(
+                      labels: [for (final s in sections) s.label],
+                      counts: [for (final s in sections) s.count],
+                      selected: selectedIdx,
+                      onChanged: (idx) => _jumpToSection(sections[idx]),
+                    ),
+                  );
+                },
               ),
               Expanded(
                 key: _viewportKey,
@@ -338,7 +368,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                   [
                                     '${shortDate(current.startDate)} to ${shortDate(current.endDate)}',
                                     ?current.agencyName,
-                                  ].join(' · '),
+                                  ].join(', '),
                                   style: text.bodySmall,
                                 ),
                               ] else ...[
@@ -350,7 +380,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                       '${property.bathrooms} bath',
                                     if (property.areaSqft != null)
                                       '${property.areaSqft} sqft',
-                                  ].join(' · '),
+                                  ].join(', '),
                                   style: text.bodyMedium,
                                 ),
                               ],
@@ -359,7 +389,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                 stage: property.state == 'TRASHED' ? 'ENDED' : property.stage,
                                 label: switch (property.state) {
                                   'TRASHED' => t.recentlyDeleted,
-                                  'ARCHIVED' => 'Archived · ${property.stageLabel}',
+                                  'ARCHIVED' => 'Archived, ${property.stageLabel}',
                                   _ => property.nextStep ?? property.stageLabel,
                                 },
                                 attention: property.attention,
@@ -418,8 +448,8 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                   const SizedBox(height: 6),
                                   Text(
                                     property.listing?.published == true
-                                        ? '${property.marketingPhotoCount} photos · ${property.listing!.views} views · ${property.listing!.enquiries} enquiries'
-                                        : '${property.marketingPhotoCount} marketing ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} · enhance lighting, stage rooms or share a tracked listing',
+                                        ? '${property.marketingPhotoCount} photos, ${property.listing!.views} views, ${property.listing!.enquiries} enquiries'
+                                        : '${property.marketingPhotoCount} marketing ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'}, enhance lighting, stage rooms or share a tracked listing',
                                     style: text.bodySmall,
                                   ),
                                   const SizedBox(height: 12),
@@ -486,7 +516,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                   : t.earlierTenancy,
                               subtitle: property.terms[termIdx] == current
                                   ? t.thisTenancysReportsDetailsAndPaperwork
-                                  : '${property.terms[termIdx].tenant} · ${shortDate(property.terms[termIdx].startDate)} to ${shortDate(property.terms[termIdx].endDate)}',
+                                  : '${property.terms[termIdx].tenant}, ${shortDate(property.terms[termIdx].startDate)} to ${shortDate(property.terms[termIdx].endDate)}',
                             ),
                             const SizedBox(height: kiviloHeadingGap),
                             card,
@@ -514,6 +544,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                             api: _api,
                             embedded: true,
                             assetsSectionKey: _assetsKey,
+                            refreshTrigger: _refreshTick,
                           ),
                         ],
                         SizedBox(key: _moreKey, height: kiviloSectionGap),
@@ -637,7 +668,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
       null => (
         Icons.add,
         kivilo.accent,
-        'Not verified yet · CEA requires it before signing',
+        'Not verified yet, CEA requires it before signing',
       ),
       PartyCheck(verified: true) => (
         Icons.check_circle,
@@ -665,13 +696,13 @@ class _PropertyScreenState extends State<PropertyScreen> {
         kivilo.inkSecondary,
         requestedAt == null
             ? 'Waiting for $name'
-            : 'Waiting for $name · ${_waited(requestedAt)}',
+            : 'Waiting for $name, ${_waited(requestedAt)}',
       ),
     };
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Icon(icon, color: color),
-      title: Text('$who identity · $name'),
+      title: Text('$who identity: $name'),
       subtitle: Text(
         status,
         style: TextStyle(color: color == kivilo.inkSecondary ? null : color),
@@ -743,15 +774,30 @@ class _PropertyScreenState extends State<PropertyScreen> {
     }
 
     if (term.startCheckOutFrom case final baseline?) {
-      addRow(ListTile(title: Text(t.startCheckOut), subtitle: const Text('Use the signed check-in for this tenancy'),
-        onTap: () async {
-          try {
-            final id = await _api.startCheckOut(baseline);
-            if (mounted) await _open(InspectionScreen(id: id, api: _api));
-          } catch (error) {
-            if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(plainError(error))));
-          }
-        }));
+      addRow(
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 4,
+          ),
+          leading: const Icon(Icons.logout_outlined),
+          title: Text(t.startCheckOut),
+          subtitle: const Text('Use the signed check-in for this tenancy'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            try {
+              final id = await _api.startCheckOut(baseline);
+              if (mounted) await _open(InspectionScreen(id: id, api: _api));
+            } catch (error) {
+              if (mounted) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(plainError(error))));
+              }
+            }
+          },
+        ),
+      );
     }
     for (final report in reports) {
       addRow(
@@ -820,7 +866,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
               if (!term.canEditDetails ||
                   (term.landlordEmail != null && term.tenantEmail != null))
                 t.peopleDatesRentAndDeposit,
-            ].join(' · '),
+            ].join(', '),
           ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => _open(
@@ -840,7 +886,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
           title: Text(t.documents),
           subtitle: Text(
             term.priorConditionReportCount > 0
-                ? '${t.tenancyAgreementAndSupportingFiles} · ${t.priorConditionReportAttachedCount(term.priorConditionReportCount)}'
+                ? '${t.tenancyAgreementAndSupportingFiles}, ${t.priorConditionReportAttachedCount(term.priorConditionReportCount)}'
                 : t.tenancyAgreementAndSupportingFiles,
           ),
           trailing: const Icon(Icons.chevron_right),

@@ -6,6 +6,7 @@ import '../models/agency.dart';
 import '../services/api.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 
 class TenancyAccessScreen extends StatefulWidget {
@@ -29,12 +30,17 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
   final _email = TextEditingController();
   TenancyAccess? _access;
   bool _loading = true;
+  bool _refreshing = false;
   bool _busy = false;
   String? _error;
+
+  String get _retainKey => 'tenancy-access:${widget.tenancyId}';
 
   @override
   void initState() {
     super.initState();
+    _access = _api.retainedView<TenancyAccess>(_retainKey);
+    _loading = _access == null;
     _load();
   }
 
@@ -46,10 +52,15 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
 
   void _showError(Object error) {
     if (!mounted) return;
+    final refusal =
+        error is ApiFailure &&
+        const [401, 403, 404].contains(error.statusCode);
+    if (refusal) {
+      _api.forgetRetainedView(_retainKey);
+    }
     setState(() {
       _error = plainError(error);
-      if (error is ApiFailure &&
-          const [401, 403, 404].contains(error.statusCode)) {
+      if (refusal) {
         // A fresh refusal supersedes the roster and controls previously loaded.
         _access = null;
       }
@@ -59,16 +70,26 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
   Future<void> _load() async {
     if (_busy) return;
     setState(() {
-      _loading = true;
+      _loading = _access == null;
+      _refreshing = _access != null;
       _error = null;
     });
     try {
       final access = await _api.tenancyAccess(widget.tenancyId);
-      if (mounted) setState(() => _access = access);
+      _api.retainView(_retainKey, access);
+      if (!mounted) return;
+      setState(() {
+        _access = access;
+      });
     } catch (error) {
       _showError(error);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _refreshing = false;
+        });
+      }
     }
   }
 
@@ -84,6 +105,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
     try {
       await operation();
       final access = await _api.tenancyAccess(widget.tenancyId);
+      _api.retainView(_retainKey, access);
       if (!mounted) return;
       setState(() {
         _access = access;
@@ -152,6 +174,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
         return;
       }
       final access = await _api.tenancyAccess(widget.tenancyId);
+      _api.retainView(_retainKey, access);
       if (mounted) setState(() => _access = access);
     } catch (error) {
       _showError(error);
@@ -218,7 +241,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
         ),
         body: KiviloContent(
           child: _loading && access == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const KiviloListSkeleton(rows: 4)
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView(
@@ -241,7 +264,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
                           tone: KiviloTone.error,
                           child: Text(
                             _error!,
-                            style: const TextStyle(color: KiviloColors.red),
+                            style: TextStyle(color: context.kivilo.red),
                           ),
                         ),
                         if (access == null) ...[
@@ -326,7 +349,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
                                       ? t.accessLeadAgent
                                       : t.inspectionsResponsibleAgent,
                                   if (lead.email != null) lead.email!,
-                                ].join(' · '),
+                                ].join(', '),
                               ),
                             ),
                           ),
@@ -367,7 +390,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
                                                 person.stakeholderId,
                                                 person.name,
                                               ),
-                                        style: kiviloDangerOutlined,
+                                        style: kiviloDangerOutlinedStyle(context),
                                         child: Text(t.accessRemove),
                                       ),
                                     ),
@@ -425,7 +448,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
                                                   person.name,
                                                   reportsOnly: true,
                                                 ),
-                                          style: kiviloDangerOutlined,
+                                          style: kiviloDangerOutlinedStyle(context),
                                           child: Text(t.accessRemove),
                                         ),
                                       ),
@@ -481,10 +504,15 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
                                   ),
                             child: Text(t.accessAddCollaboratorTitle),
                           ),
-                        if (_loading || _busy) ...[
-                          const SizedBox(height: 16),
-                          const LinearProgressIndicator(),
-                        ],
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: SizedBox(
+                            height: 4,
+                            child: (_busy || _refreshing)
+                                ? const LinearProgressIndicator()
+                                : null,
+                          ),
+                        ),
                       ],
                     ],
                   ),

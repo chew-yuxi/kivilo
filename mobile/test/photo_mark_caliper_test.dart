@@ -61,11 +61,16 @@ void main() {
     expect(applyQuickSizeToNote('', '1-5 cm'), '1-5 cm');
     expect(
       applyQuickSizeToNote('Scratch on door', '1-5 cm'),
-      '1-5 cm · Scratch on door',
+      '1-5 cm: Scratch on door',
     );
     expect(
+      applyQuickSizeToNote('1-5 cm: Scratch on door', '5-15 cm'),
+      '5-15 cm: Scratch on door',
+    );
+    // Legacy middle-dot notes are still recognized when replacing a size prefix.
+    expect(
       applyQuickSizeToNote('1-5 cm · Scratch on door', '5-15 cm'),
-      '5-15 cm · Scratch on door',
+      '5-15 cm: Scratch on door',
     );
   });
 
@@ -106,8 +111,8 @@ void main() {
       // Switch to Measure tool
       await tester.tap(find.text('Measure'));
       await tester.pumpAndSettle();
-      expect(find.text('Card · 8.56 cm'), findsOneWidget);
-      expect(find.text('SG \$1 coin · 2.47 cm'), findsOneWidget);
+      expect(find.text('Card, 8.56 cm'), findsOneWidget);
+      expect(find.text('SG \$1 coin, 2.47 cm'), findsOneWidget);
       expect(find.text('< 1 cm'), findsOneWidget);
       expect(find.text('1-5 cm'), findsOneWidget);
 

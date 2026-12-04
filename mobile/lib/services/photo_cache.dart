@@ -33,6 +33,8 @@ class PhotoCache {
   static final _http = HttpClient();
   static final _inFlight = <(int, String), Future<Uint8List>>{};
   static int _generation = 0;
+  static int? _cachedBytes;
+  static int _lastMaxBytes = maxBytes;
   static Future<void> _diskIdle = Future.value();
 
   static String key(String url) => url.split('?').first;
@@ -71,7 +73,15 @@ class PhotoCache {
       final partial = File('${file.path}.part');
       await partial.writeAsBytes(bytes, flush: true);
       await partial.rename(file.path);
-      await _prune(folder);
+      if (_cachedBytes == null || _lastMaxBytes != maxBytes) {
+        _lastMaxBytes = maxBytes;
+        await _prune(folder);
+      } else {
+        _cachedBytes = _cachedBytes! + bytes.length;
+        if (_cachedBytes! > maxBytes) {
+          await _prune(folder);
+        }
+      }
     });
     _checkGeneration(generation);
     return bytes;
@@ -120,11 +130,13 @@ class PhotoCache {
       await each.file.delete();
       total -= each.stat.size;
     }
+    _cachedBytes = total;
   }
 
   /// On sign-out, so the next account on this phone starts with none of them.
   static Future<void> clear() {
     _generation++;
+    _cachedBytes = null;
     PaintingBinding.instance.imageCache.clear();
     PaintingBinding.instance.imageCache.clearLiveImages();
     return _onDisk(() async {

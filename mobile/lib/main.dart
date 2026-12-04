@@ -142,7 +142,9 @@ class _KiviloAppState extends State<KiviloApp> with WidgetsBindingObserver {
       theme: buildKiviloTheme(),
       darkTheme: buildKiviloDarkTheme(),
       themeMode: AppAppearance.choice.value,
-      themeAnimationDuration: const Duration(milliseconds: 220),
+      themeAnimationDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
       themeAnimationCurve: Curves.easeOutCubic,
       locale: AppLanguage.locale,
       supportedLocales: AppLocalizations.supportedLocales,

@@ -216,7 +216,7 @@ class HttpCaptureBackend implements CaptureBackend {
       notificationConfig: TaskNotificationConfig(
         running: TaskNotification(
           t.uploadingMedia,
-          '{displayName} · {progress}',
+          '{displayName}: {progress}',
         ),
         progressBar: true,
       ),

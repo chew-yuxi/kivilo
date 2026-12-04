@@ -48,17 +48,12 @@ class _AppearanceOnboardingScreenState
     return Scaffold(
       backgroundColor: kivilo.canvas,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: (constraints.maxHeight - 44).clamp(
-                  0,
-                  double.infinity,
-                ),
-              ),
-              child: IntrinsicHeight(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+              sliver: SliverFillRemaining(
+                hasScrollBody: false,
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 460),
@@ -133,7 +128,7 @@ class _AppearanceOnboardingScreenState
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

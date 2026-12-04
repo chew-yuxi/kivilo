@@ -579,7 +579,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
               field.didChange(value);
               _change(() => details[name] = value);
             },
-            child: Text('$label · ${field.value ?? 'Choose date'}'),
+            child: Text('$label: ${field.value ?? 'Choose date'}'),
           ),
           if (field.hasError)
             Semantics(
@@ -613,7 +613,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                '${widget.agency?.name ?? t.workNoTeam} · Check-out',
+                '${widget.agency?.name ?? t.workNoTeam}, Check-out',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
@@ -622,7 +622,12 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                   error!,
                   style: TextStyle(color: kivilo.red),
                 ),
-              if (!loaded && error == null) const LinearProgressIndicator(),
+              SizedBox(
+                height: 4,
+                child: !loaded && error == null
+                    ? const LinearProgressIndicator()
+                    : null,
+              ),
               if (loaded)
                 AbsorbPointer(
                   absorbing: busy,
@@ -655,7 +660,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                 KiviloSelectOption(
                                   value: t['id'] as String,
                                   label:
-                                      "${t['address']} · ${t['tenant']} · ${t['end']}",
+                                      "${t['address']}, ${t['tenant']}, ${t['end']}",
                                 ),
                             ],
                             onChanged: (v) => _change(() => term = v),
@@ -860,7 +865,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                           ),
                           if (issues.any((i) => i['id'] == issue['id']))
                             OutlinedButton(
-                              style: kiviloDangerOutlined,
+                              style: kiviloDangerOutlinedStyle(context),
                               onPressed: () => _deleteIssue(issue),
                               child: const Text('Delete issue'),
                             ),
@@ -882,7 +887,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                   },
                                   if ((i['note'] as String).isNotEmpty)
                                     i['note'],
-                                ].join(' · '),
+                                ].join(', '),
                               ),
                               trailing: step == 'walk'
                                   ? Row(
@@ -929,7 +934,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                               ),
                             ),
                             TextButton(
-                              style: kiviloTertiary,
+                              style: kiviloTertiaryStyle(context),
                               onPressed: _discardDraft,
                               child: const Text('Discard draft / Change address'),
                             ),

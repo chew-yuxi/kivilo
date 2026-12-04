@@ -75,15 +75,15 @@ void main() {
         spaces: defaults.spaces,
         custom: const ['Wine cellar'],
       );
-      expect(rooms.first, 'Outside · Gate & car porch');
-      expect(rooms, contains('Outside · Garden / patio'));
-      expect(rooms, contains('Outside · Pool'));
-      expect(rooms, contains('L1 · Living room'));
-      expect(rooms, contains('L1 · Dry kitchen'));
-      expect(rooms, contains('L1 · Wet kitchen'));
-      expect(rooms, contains('L1 · Powder room'));
-      expect(rooms, contains('L2 · Master bedroom'));
-      expect(rooms, contains('Attic · Roof terrace'));
+      expect(rooms.first, 'Outside: Gate & car porch');
+      expect(rooms, contains('Outside: Garden / patio'));
+      expect(rooms, contains('Outside: Pool'));
+      expect(rooms, contains('L1: Living room'));
+      expect(rooms, contains('L1: Dry kitchen'));
+      expect(rooms, contains('L1: Wet kitchen'));
+      expect(rooms, contains('L1: Powder room'));
+      expect(rooms, contains('L2: Master bedroom'));
+      expect(rooms, contains('Attic: Roof terrace'));
       expect(rooms, contains('Keys, remotes & meters'));
       expect(rooms.last, 'Wine cellar');
     });
@@ -181,7 +181,7 @@ void main() {
         expect(find.text('Good Class Bungalow (GCB)'), findsOneWidget);
         expect(
           find.text(
-            'Guessed from address (Good Class Bungalow area (Nassim Road)) · tap to change',
+            'Guessed from address (Good Class Bungalow area (Nassim Road)), tap to change',
           ),
           findsOneWidget,
         );
@@ -201,11 +201,11 @@ void main() {
         expect(find.text('Attic'), findsOneWidget);
 
         await tester.scrollUntilVisible(
-          find.text('Outside · Gate & car porch'),
+          find.text('Outside: Gate & car porch'),
           250,
           scrollable: find.byType(Scrollable).first,
         );
-        expect(find.text('Outside · Gate & car porch'), findsOneWidget);
+        expect(find.text('Outside: Gate & car porch'), findsOneWidget);
 
         // 1-tap override back to Landed house clears the guessed hint.
         await tester.scrollUntilVisible(
@@ -265,7 +265,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Guessed from address (HDB block (4-room)) · tap to change'),
+        find.text('Guessed from address (HDB block (4-room)), tap to change'),
         findsOneWidget,
       );
       await tester.scrollUntilVisible(

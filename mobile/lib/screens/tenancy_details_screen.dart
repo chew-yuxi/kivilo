@@ -377,10 +377,11 @@ class _TenancyDetailsScreenState extends State<TenancyDetailsScreen> {
                   onPressed: _busy ? null : _save,
                   child: Text(_busy ? t.saving : t.saveDetails),
                 ),
-              ],
-              if (_busy) ...[
                 const SizedBox(height: 12),
-                const LinearProgressIndicator(),
+                SizedBox(
+                  height: 4,
+                  child: _busy ? const LinearProgressIndicator() : null,
+                ),
               ],
             ],
           ),

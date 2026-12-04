@@ -856,7 +856,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Credit badge + Campaign Hub shown without walkthrough overlay or bare units.
-      expect(find.text('1 free staging credit left · HDR free'), findsOneWidget);
+      expect(find.text('1 free staging credit left, HDR free'), findsOneWidget);
       expect(find.text('See demo'), findsNothing);
       expect(find.text('Preview 4-room walkthrough'), findsNothing);
       expect(find.text('12 Marina Way #18-04'), findsOneWidget);
@@ -1345,7 +1345,7 @@ void main() {
         'up-0',
       );
       expect(
-        find.text('Detected as Living room · Tap name to edit'),
+        find.text('Detected as Living room, tap name to edit'),
         findsOneWidget,
       );
 
@@ -1353,7 +1353,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
       expect(
-        find.text('Detected as Living room · Tap name to edit'),
+        find.text('Detected as Living room, tap name to edit'),
         findsNothing,
       );
     },
@@ -1601,7 +1601,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Share'));
       await tester.pumpAndSettle();
       expect(sharedSheetBytes, isNotNull);
-      expect(sharedSheetText, '12 Marina Way #18-04 · Living room');
+      expect(sharedSheetText, '12 Marina Way #18-04, Living room');
       expect(sharedOptions?.includeBranding, isFalse);
       expect(sharedOptions?.isVirtuallyStaged, isTrue);
     },
@@ -1818,11 +1818,13 @@ void main() {
 
       // Tapping trial-used banner without StoreBilling shows Account tab guidance.
       await tester.tap(
-        find.text('Free staging trial used · Upgrade to Pro (60/mo)'),
+        find.text('Free staging trial used, upgrade to Pro (60/mo)'),
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('Open Plans & billing in the Account tab to upgrade to Pro.'),
+        find.text(
+          'Open Profile & branding from your avatar, then Plans & billing to upgrade to Pro.',
+        ),
         findsOneWidget,
       );
 
@@ -1888,7 +1890,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text('Free staging trial used · Upgrade to Pro (60/mo)'),
+        find.text('Free staging trial used, upgrade to Pro (60/mo)'),
       );
       await tester.pumpAndSettle();
       expect(find.byType(BillingScreen), findsOneWidget);
@@ -2496,7 +2498,7 @@ void main() {
       // Stage room when trial exhausted disables Standard & HD (2K) and shows Upgrade to Pro CTA.
       await tester.tap(find.text('Stage room'));
       await tester.pumpAndSettle();
-      expect(find.text('2 credits · Pro plan'), findsOneWidget);
+      expect(find.text('2 credits, Pro plan'), findsOneWidget);
       expect(find.text('Not enough credits'), findsOneWidget);
       await tester.ensureVisible(find.text('Upgrade to Pro'));
       await tester.pumpAndSettle();

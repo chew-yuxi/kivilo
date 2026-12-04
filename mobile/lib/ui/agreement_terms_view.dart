@@ -41,11 +41,11 @@ class _AgreementTermsViewState extends State<AgreementTermsView> {
         ],
         const SizedBox(height: 6),
         Text(
-          '${terms.sourceFileName ?? 'Tenancy agreement'} · Page ${terms.page}',
+          '${terms.sourceFileName ?? 'Tenancy agreement'}, Page ${terms.page}',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         Text(
-          'Confirmed by ${terms.confirmedBy} · ${shortDate(terms.confirmedAt)}',
+          'Confirmed by ${terms.confirmedBy}, ${shortDate(terms.confirmedAt)}',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         if (!(widget.matchesCurrentAgreement ??

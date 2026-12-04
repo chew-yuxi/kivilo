@@ -193,7 +193,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(
-        find.text('Updated 10 Oct 2026 · Update 1 · Pending acknowledgement'),
+        find.text('Updated 10 Oct 2026, Update 1, Pending acknowledgement'),
         findsOneWidget,
       );
       expect(find.text('New dishwasher'), findsOneWidget);
@@ -211,7 +211,7 @@ void main() {
 
       expect(api.acknowledged, ['addendum-1']);
       expect(find.text('I acknowledge this update'), findsNothing);
-      expect(find.text('Updated 10 Oct 2026 · Update 1'), findsOneWidget);
+      expect(find.text('Updated 10 Oct 2026, Update 1'), findsOneWidget);
       expect(
         find.text('Tenant Priya Raman: acknowledged 12 Oct 2026'),
         findsOneWidget,

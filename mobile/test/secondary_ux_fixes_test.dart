@@ -1181,7 +1181,9 @@ void main() {
       expect(find.byType(KiviloNotice), findsOneWidget);
       expect(
         tester.widget<TextButton>(find.widgetWithText(TextButton, 'Clear signature')).style,
-        kiviloTertiary,
+        kiviloTertiaryStyle(
+          tester.element(find.widgetWithText(TextButton, 'Clear signature')),
+        ),
       );
     });
 
@@ -1352,7 +1354,9 @@ void main() {
       expect(find.text(t.settingsPrivacyPolicy), findsOneWidget);
       expect(
         tester.widget<TextButton>(find.widgetWithText(TextButton, t.termsOfService)).style,
-        kiviloTertiary,
+        kiviloTertiaryStyle(
+          tester.element(find.widgetWithText(TextButton, t.termsOfService)),
+        ),
       );
     });
 
@@ -1498,7 +1502,9 @@ void main() {
       );
       expect(
         tester.widget<TextButton>(find.widgetWithText(TextButton, 'Terms of Use')).style,
-        kiviloTertiary,
+        kiviloTertiaryStyle(
+          tester.element(find.widgetWithText(TextButton, 'Terms of Use')),
+        ),
       );
 
       final emptyBilling = _TestBilling(

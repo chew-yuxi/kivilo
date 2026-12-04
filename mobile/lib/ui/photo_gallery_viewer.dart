@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
 import '../services/photo_cache.dart';
+import 'kivilo_routes.dart';
 import 'kivilo_theme.dart';
 import 'marked_network_photo.dart';
 import 'save_photo_copy.dart';
@@ -90,7 +91,10 @@ class _PhotoGalleryViewerState extends State<PhotoGalleryViewer> {
       body: PageView.builder(
         controller: _controller,
         itemCount: widget.photos.length,
-        onPageChanged: (next) => setState(() => _index = next),
+        onPageChanged: (next) {
+          HapticFeedback.selectionClick();
+          setState(() => _index = next);
+        },
         itemBuilder: (context, index) {
           final photo = widget.photos[index];
           return Center(
@@ -127,7 +131,10 @@ class _PhotoGalleryViewerState extends State<PhotoGalleryViewer> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     for (var i = 0; i < widget.photos.length; i++)
-                      Container(
+                      AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 180),
                         width: i == _index ? 18 : 6,
                         height: 6,
                         margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -161,8 +168,8 @@ Future<void> openPhotoGallery(
 }) {
   if (photos.isEmpty) return Future.value();
   return Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (_) => PhotoGalleryViewer(
+    kiviloMediaRoute(
+      (_) => PhotoGalleryViewer(
         photos: photos,
         initialIndex: initialIndex,
         allowSaveCopy: allowSaveCopy,

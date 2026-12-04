@@ -5,6 +5,7 @@ import '../models/property_work.dart';
 import '../services/api.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 
 /// Chooses a landlord or tenant this account already works with, to fill New
@@ -21,7 +22,10 @@ class ContactPickerScreen extends StatefulWidget {
 }
 
 class _ContactPickerScreenState extends State<ContactPickerScreen> {
-  late Loading<List<Contact>> _loading = widget.api.load(widget.api.contacts);
+  late Loading<List<Contact>> _loading = widget.api.load(
+    widget.api.contacts,
+    retainKey: 'contacts',
+  );
   final _search = TextEditingController();
 
   @override
@@ -42,9 +46,16 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
     body: KiviloContent(
       maxWidth: 720,
       child: StreamBuilder<List<Contact>>(
+        initialData: _loading.latest,
         stream: _loading.stream,
         builder: (context, snapshot) {
-          if (snapshot.hasError) {
+          final refusal =
+              snapshot.hasError &&
+              snapshot.error is ApiFailure &&
+              const {401, 403, 404}.contains(
+                (snapshot.error as ApiFailure).statusCode,
+              );
+          if (snapshot.hasError && (!snapshot.hasData || refusal)) {
             return KiviloMessage(
               icon: Icons.cloud_off_outlined,
               title: t.couldNotLoadYourContacts,
@@ -54,18 +65,21 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
                 () => _loading = widget.api.load(
                   widget.api.contacts,
                   savedFirst: false,
+                  retainKey: 'contacts',
                 ),
               ),
             );
           }
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const KiviloListSkeleton(rows: 4);
           }
           if (snapshot.data!.isEmpty) {
             return KiviloMessage(
               icon: Icons.person_outline,
               title: t.noContactsYet,
               body: 'Landlords and tenants on your tenancies appear here.',
+              actionLabel: 'Back to form',
+              onAction: () => Navigator.maybePop(context),
             );
           }
           final query = _search.text.trim().toLowerCase();
@@ -93,14 +107,32 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
                 decoration: InputDecoration(
                   labelText: t.search,
                   hintText: t.nameOrEmail,
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          onPressed: () => setState(_search.clear),
+                          icon: const Icon(Icons.close),
+                        ),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 16),
               if (shown.isEmpty)
-                Text(
-                  t.noContactMatches,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.noContactMatches,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      style: kiviloTertiaryStyle(context),
+                      onPressed: () => setState(_search.clear),
+                      child: const Text('Clear search'),
+                    ),
+                  ],
                 )
               else
                 Card(
@@ -121,11 +153,11 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
                               contact.roles
                                   .map((role) => _roleNames[role] ?? role)
                                   .join(t.and),
-                            ].join(' · '),
+                            ].join(', '),
                           ),
-                          trailing: const Icon(
+                          trailing: Icon(
                             Icons.chevron_right,
-                            color: KiviloColors.subtle,
+                            color: context.kivilo.inkSubtle,
                           ),
                           onTap: () => Navigator.pop(context, contact),
                         ),

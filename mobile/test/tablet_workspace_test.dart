@@ -254,6 +254,7 @@ void main() {
       expect(find.byType(BottomNavigationBar), findsNothing);
       expect(find.text('Home'), findsNothing);
       expect(find.text('Properties'), findsOneWidget);
+      expect(find.text('Repairs'), findsOneWidget);
       expect(find.text('Marketing'), findsOneWidget);
 
       final scrollable = tester.state<ScrollableState>(
@@ -280,7 +281,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BottomNavigationBar), findsNothing);
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.destinations, hasLength(2));
+      expect(rail.destinations, hasLength(3));
       expect(rail.selectedIndex, 0);
       expect(scrollable.position.pixels, scrollOffset);
       expect(api.homeReads, 1);

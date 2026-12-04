@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../screens/marketing_photos_screen.dart';
 import '../services/photo_cache.dart';
@@ -109,6 +110,7 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                 child: PageView(
                   controller: _controller,
                   onPageChanged: (idx) {
+                    HapticFeedback.selectionClick();
                     setState(() {
                       _page = idx;
                       _seen.add(idx);
@@ -167,7 +169,9 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                   for (var i = 0; i < 3; i++) ...[
                     if (i > 0) const SizedBox(width: 6),
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 180),
                       width: i == _page ? 20 : 7,
                       height: 7,
                       decoration: BoxDecoration(
@@ -181,11 +185,16 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () {
+                  HapticFeedback.selectionClick();
                   if (_page < 2) {
-                    _controller.nextPage(
-                      duration: const Duration(milliseconds: 240),
-                      curve: Curves.easeOutCubic,
-                    );
+                    if (MediaQuery.disableAnimationsOf(context)) {
+                      _controller.jumpToPage(_page + 1);
+                    } else {
+                      _controller.nextPage(
+                        duration: const Duration(milliseconds: 240),
+                        curve: Curves.easeOutCubic,
+                      );
+                    }
                   } else {
                     _done('start_campaign');
                   }
@@ -317,8 +326,21 @@ class _IllustratedHeroFrame extends StatelessWidget {
         width: double.infinity,
         height: double.infinity,
         frameBuilder: (context, child, frame, wasSync) {
-          if (wasSync || frame != null) return child;
-          return fallback;
+          if (wasSync) return child;
+          final reduceMotion = MediaQuery.disableAnimationsOf(context);
+          if (reduceMotion) return frame == null ? fallback : child;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              fallback,
+              AnimatedOpacity(
+                opacity: frame == null ? 0 : 1,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                child: child,
+              ),
+            ],
+          );
         },
         errorBuilder: (_, _, _) => fallback,
       ),

@@ -8,6 +8,7 @@ import '../services/capture_queue.dart' show newCaptureId;
 import '../services/product_events.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_icons.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import 'guides_screen.dart';
 
@@ -38,6 +39,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   final _composer = TextEditingController();
   final _scroll = ScrollController();
 
+  Loading<SupportOverview>? _loadReq;
+  StreamSubscription<SupportOverview>? _loadSub;
   SupportOverview? _overview;
   String? _loadError;
   bool _loading = true;
@@ -53,33 +56,68 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     ProductEvents.current?.recordAction('support_opened', {
       'source': widget.source,
     });
-    _load();
+    _load(savedFirst: true);
   }
 
   @override
   void dispose() {
+    _loadSub?.cancel();
     _pollTimer?.cancel();
     _composer.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool savedFirst = false}) async {
+    await _loadSub?.cancel();
+    final req = _api.load(
+      _api.supportOverview,
+      savedFirst: savedFirst,
+      retainKey: 'support',
+    );
+    _loadReq = req;
+    final cached = req.latest;
+    setState(() {
+      if (cached != null) _overview = cached;
+      _loading = _overview == null;
+      _loadError = null;
+    });
+    if (cached != null) _scrollToBottom();
+    _loadSub = req.stream.listen(
+      (data) {
+        if (!mounted || !identical(_loadReq, req)) return;
+        final hadData = _overview != null;
+        setState(() {
+          _overview = data;
+          _loadError = null;
+          _loading = false;
+        });
+        if (!hadData) _scrollToBottom();
+      },
+      onError: (Object error) {
+        if (!mounted || !identical(_loadReq, req)) return;
+        final msg = plainError(error);
+        if (_overview == null) {
+          setState(() {
+            _loadError = msg;
+            _loading = false;
+          });
+        } else {
+          setState(() => _loading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(msg)),
+          );
+        }
+      },
+    );
     try {
-      final data = await _api.supportOverview();
-      if (!mounted) return;
-      setState(() {
-        _overview = data;
-        _loadError = null;
-        _loading = false;
-      });
-      _scrollToBottom();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _loadError = plainError(error);
-        _loading = false;
-      });
+      await req.fresh;
+    } catch (_) {
+      // Handled by _loadSub.onError while keeping RefreshIndicator safe.
+    } finally {
+      if (mounted && identical(_loadReq, req) && _loading) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -116,8 +154,13 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
+      final maxExtent = _scroll.position.maxScrollExtent;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(maxExtent);
+        return;
+      }
       _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
+        maxExtent,
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
       );
@@ -197,6 +240,13 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     );
   }
 
+  static String _supportStatusLabel(String raw) => switch (raw.toUpperCase()) {
+    'OPEN' => 'Open',
+    'HANDED_OFF' => 'With Kivilo team',
+    'CLOSED' || 'RESOLVED' => 'Closed',
+    _ => raw.toLowerCase().replaceAll('_', ' '),
+  };
+
   void _showEarlierChats() {
     final cases = _overview?.cases ?? const <SupportCaseSummary>[];
     showKiviloDrawer<void>(
@@ -224,7 +274,9 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text('${item.status} · ${item.messageCount} messages'),
+                  subtitle: Text(
+                    '${_supportStatusLabel(item.status)}, ${item.messageCount} ${item.messageCount == 1 ? 'message' : 'messages'}',
+                  ),
                 ),
               ],
             ],
@@ -292,19 +344,22 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       body: Column(
         children: [
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
+            child: _loading && _overview == null
+                ? const KiviloListSkeleton(rows: 4)
                 : _loadError != null && _overview == null
                 ? KiviloMessage(
                     icon: Icons.cloud_off_outlined,
                     title: 'Could not load Support',
                     body: _loadError!,
                     actionLabel: 'Try again',
-                    onAction: _load,
+                    onAction: () => _load(savedFirst: false),
                   )
-                : ListView(
-                    controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                : RefreshIndicator(
+                    onRefresh: () => _load(savedFirst: false),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      controller: _scroll,
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                     children: [
                       if (messages.isEmpty) ...[
                         _AgentBubble(
@@ -362,6 +417,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                         ),
                     ],
                   ),
+                ),
           ),
           SafeArea(
             top: false,

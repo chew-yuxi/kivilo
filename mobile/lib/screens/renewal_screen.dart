@@ -279,7 +279,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
                       tone: KiviloTone.error,
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: KiviloColors.red),
+                        style: TextStyle(color: context.kivilo.red),
                       ),
                     ),
                   ],

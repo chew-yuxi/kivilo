@@ -2111,6 +2111,8 @@ class Loading<T> {
   (Object, StackTrace)? _error;
   bool _done = false;
 
+  T? get latest => _latest?.value;
+
   Future<T> get fresh => _fresh.future;
 
   late final Stream<T> stream = Stream<T>.multi((listener) {

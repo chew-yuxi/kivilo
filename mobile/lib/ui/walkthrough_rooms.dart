@@ -257,7 +257,7 @@ List<String> _buildLandedRooms({
   final hasAttic = levels.contains('Attic');
 
   String withLevel(String level, String room) =>
-      hasLevels ? '$level · $room' : room;
+      hasLevels ? '$level: $room' : room;
 
   final mainFloor = hasL1
       ? 'L1'
@@ -289,15 +289,15 @@ List<String> _buildLandedRooms({
 
   // Outside spaces first, matching how an agent walks in from the gate.
   for (final name in ['Gate & car porch', 'Garden / patio', 'Pool']) {
-    if (on(name)) rooms.add('Outside · $name');
+    if (on(name)) rooms.add('Outside: $name');
   }
 
   // Basement spaces if selected.
   if (hasBasement) {
     if (on("Helper's room")) {
-      rooms.add('Basement · Helper\'s room');
+      rooms.add('Basement: Helper\'s room');
     } else {
-      rooms.add('Basement · Common area');
+      rooms.add('Basement: Common area');
     }
   }
 
@@ -348,7 +348,7 @@ List<String> _buildLandedRooms({
 
   // Attic / roof terrace.
   if (on('Roof terrace')) {
-    rooms.add(hasAttic ? 'Attic · Roof terrace' : 'Roof terrace');
+    rooms.add(hasAttic ? 'Attic: Roof terrace' : 'Roof terrace');
   }
 
   // Handover closeout.

@@ -10,6 +10,8 @@ import '../services/product_events.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_illustration.dart';
+import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
 import '../models/property_work.dart';
@@ -95,18 +97,16 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   late final _workspace = widget.workspace ?? Workspace(_api);
   late Loading<List<PropertyWorkItem>> _loading;
 
-  /// Bumped whenever a different list is asked for (workspace, agent, archived or
-  /// deleted), so the previous list's rows never show while the new one loads.
-  int _scope = 0;
   final _search = TextEditingController();
   late PropertyFilter _filter =
       widget.filterController?.value ?? PropertyFilter.all;
-  int _renewalsVersion = 0;
+  final ValueNotifier<int> _renewalsTick = ValueNotifier<int>(0);
   bool _creating = false;
   AgencySummary? get _agency => _workspace.agency;
   AgencyDetail? _teamDetail;
   String? _assigneeId;
   String? _workError;
+  int _scope = 0;
 
   String get _retainKey =>
       'properties:${_workspace.value}:${_assigneeId ?? 'all'}:${_filter.state}';
@@ -124,6 +124,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     _workspace.removeListener(_workspaceChanged);
     widget.filterController?.removeListener(_externalFilterChanged);
     _search.dispose();
+    _renewalsTick.dispose();
     super.dispose();
   }
 
@@ -168,11 +169,11 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   /// and shows its own saved copy, if there is one.
   Future<void> _refresh({bool newScope = false}) async {
     final next = _api.load(_load, savedFirst: newScope, retainKey: _retainKey);
+    _renewalsTick.value += 1;
     setState(() {
-      _loading = next;
       if (newScope) _scope++;
+      _loading = next;
       _workError = null;
-      _renewalsVersion += 1;
     });
     try {
       await next.fresh;
@@ -220,8 +221,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
           ? _workspace.index.agencies.firstOrNull
           : _agency;
       final result = await Navigator.of(context).push<NewPropertyResult>(
-        MaterialPageRoute(
-          builder: (_) => NewPropertyScreen(
+        kiviloModalRoute(
+          (_) => NewPropertyScreen(
             api: _api,
             initialAgency: agency,
             agencies: _workspace.index.agencies,
@@ -243,8 +244,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
           );
         case NewPropertyGoal.checkIn:
           final id = await Navigator.of(context).push<String>(
-            MaterialPageRoute(
-              builder: (_) => NewInspectionScreen(
+            kiviloModalRoute(
+              (_) => NewInspectionScreen(
                 api: _api,
                 initialProperty: result.toStartableProperty(),
                 initialBedrooms: result.bedrooms,
@@ -270,8 +271,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                     .where((a) => a.id == result.agencyId)
                     .firstOrNull;
           final id = await Navigator.of(context).push<String>(
-            MaterialPageRoute(
-              builder: (_) => MoveOutScreen(
+            kiviloModalRoute(
+              (_) => MoveOutScreen(
                 api: _api,
                 agency: selectedAgency,
                 country: result.country,
@@ -460,9 +461,16 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             onRefresh: _refresh,
             child: StreamBuilder<List<PropertyWorkItem>>(
               key: ValueKey(_scope),
+              initialData: _loading.latest,
               stream: _loading.stream,
               builder: (context, snapshot) {
-                if (snapshot.hasError) {
+                final refusal =
+                    snapshot.hasError &&
+                    snapshot.error is ApiFailure &&
+                    const {401, 403, 404}.contains(
+                      (snapshot.error as ApiFailure).statusCode,
+                    );
+                if (snapshot.hasError && (!snapshot.hasData || refusal)) {
                   return KiviloMessage(
                     icon: Icons.cloud_off_outlined,
                     title: t.couldNotLoadProperties,
@@ -483,9 +491,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                   );
                 }
 
-                // A spinner only when there is nothing to show yet.
                 if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const KiviloListSkeleton(rows: 4);
                 }
                 final kivilo = context.kivilo;
                 final properties = snapshot.data!;
@@ -565,7 +572,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                           ),
                         ],
                         RenewalReminders(
-                          key: ValueKey(_renewalsVersion),
+                          refreshTrigger: _renewalsTick,
                           api: _api,
                           onRenewed: _refresh,
                           agencyId: _agency?.id,
@@ -652,7 +659,9 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                                 child: Column(
                                   children: [
                                     Icon(
-                                      Icons.inventory_2_outlined,
+                                      _filter == PropertyFilter.trash
+                                          ? Icons.delete_outline
+                                          : Icons.inventory_2_outlined,
                                       size: 32,
                                       color: kivilo.inkSecondary,
                                     ),
@@ -670,13 +679,18 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      t.tryAnotherAddressOrTenantOrChange,
+                                      _filter == PropertyFilter.trash
+                                          ? 'Deleted drafts stay here for 30 days before permanent removal.'
+                                          : _filter == PropertyFilter.archived
+                                          ? 'Archived properties stay out of active work while keeping all reports available.'
+                                          : t.tryAnotherAddressOrTenantOrChange,
                                       textAlign: TextAlign.center,
                                     ),
                                     const SizedBox(height: 12),
                                     SizedBox(
                                       width: double.infinity,
                                       child: TextButton(
+                                        style: kiviloTertiaryStyle(context),
                                         onPressed: () {
                                           _search.clear();
                                           _selectFilter(PropertyFilter.all);

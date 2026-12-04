@@ -331,7 +331,7 @@ void main() {
       await tester.tap(find.text('Other documents (1)'));
       await tester.pumpAndSettle();
       expect(find.text('Payment proof'), findsOneWidget);
-      expect(find.textContaining('Priya · 23 Oct 2026'), findsOneWidget);
+      expect(find.textContaining('Priya, 23 Oct 2026'), findsOneWidget);
       await tester.ensureVisible(find.text('Receipt.pdf'));
       await tester.tap(find.text('Receipt.pdf'));
       await tester.pumpAndSettle();
@@ -529,7 +529,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Rent receipt').hitTestable(), findsOneWidget);
       expect(
-        find.textContaining('Priya · 1 Oct 2026 to 30 Sep 2027'),
+        find.textContaining('Priya, 1 Oct 2026 to 30 Sep 2027'),
         findsOneWidget,
       );
       expect(find.text('Waiting for the tenant to upload'), findsNothing);

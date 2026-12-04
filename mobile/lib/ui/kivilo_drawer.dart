@@ -22,8 +22,6 @@ class KiviloAccountDrawer extends StatelessWidget {
     required this.onTeams,
     required this.onClientChecks,
     required this.onNotifications,
-    this.onMaintenance,
-    this.maintenanceOpen = 0,
     required this.onServices,
     required this.onHelp,
   });
@@ -37,8 +35,6 @@ class KiviloAccountDrawer extends StatelessWidget {
   final VoidCallback onTeams;
   final VoidCallback onClientChecks;
   final VoidCallback onNotifications;
-  final VoidCallback? onMaintenance;
-  final int maintenanceOpen;
   final VoidCallback onServices;
   final VoidCallback onHelp;
 
@@ -62,14 +58,12 @@ class KiviloAccountDrawer extends StatelessWidget {
       elevation: 0,
       shape: const RoundedRectangleBorder(),
       child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: (constraints.maxHeight - 34).clamp(0, double.infinity),
-              ),
-              child: IntrinsicHeight(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              sliver: SliverFillRemaining(
+                hasScrollBody: false,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -88,8 +82,8 @@ class KiviloAccountDrawer extends StatelessWidget {
                                 onTap: closeDrawer,
                                 borderRadius: BorderRadius.circular(99),
                                 child: Container(
-                                  width: 40,
-                                  height: 40,
+                                  width: 44,
+                                  height: 44,
                                   decoration: BoxDecoration(
                                     color: kivilo.surface,
                                     shape: BoxShape.circle,
@@ -124,14 +118,18 @@ class KiviloAccountDrawer extends StatelessWidget {
                         child: InkWell(
                           onTap: () => navigate(onSettings),
                           borderRadius: BorderRadius.circular(8),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text(
-                              'Edit profile & branding',
-                              style: TextStyle(
-                                color: kivilo.accent,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 44),
+                            child: Align(
+                              widthFactor: 1,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Edit profile & branding',
+                                style: TextStyle(
+                                  color: kivilo.accent,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
@@ -139,7 +137,7 @@ class KiviloAccountDrawer extends StatelessWidget {
                       ),
                     ),
                     if (workspace.showPicker) ...[
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: WorkspacePill(
@@ -152,16 +150,7 @@ class KiviloAccountDrawer extends StatelessWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 22),
-                    _DrawerNavItem(
-                      icon: Icon(
-                        Icons.person_outline,
-                        size: 20,
-                        color: kivilo.ink,
-                      ),
-                      label: 'Profile & branding',
-                      onTap: () => navigate(onSettings),
-                    ),
+                    const SizedBox(height: 20),
                     if (dueDiligence && work)
                       _DrawerNavItem(
                         icon: Icon(
@@ -189,17 +178,6 @@ class KiviloAccountDrawer extends StatelessWidget {
                       label: t.notifications,
                       onTap: () => navigate(onNotifications),
                     ),
-                    if (work && onMaintenance != null)
-                      _DrawerNavItem(
-                        icon: Icon(
-                          Icons.build_outlined,
-                          size: 20,
-                          color: kivilo.ink,
-                        ),
-                        label: 'Maintenance log',
-                        badgeCount: maintenanceOpen,
-                        onTap: () => navigate(onMaintenance!),
-                      ),
                     if (work)
                       _DrawerNavItem(
                         icon: Icon(
@@ -235,7 +213,7 @@ class KiviloAccountDrawer extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

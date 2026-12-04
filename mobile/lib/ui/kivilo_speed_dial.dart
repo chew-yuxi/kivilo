@@ -140,8 +140,8 @@ class _KiviloFloatingSpeedDialState extends State<KiviloFloatingSpeedDial>
     ];
 
     final pillBorderColor = dark
-        ? Colors.white.withValues(alpha: 0.09)
-        : Colors.black.withValues(alpha: 0.06);
+        ? Colors.white.withValues(alpha: 0.04)
+        : Colors.black.withValues(alpha: 0.04);
     final pillShadow = [
       BoxShadow(
         color: Colors.black.withValues(alpha: dark ? 0.45 : 0.08),
@@ -156,7 +156,9 @@ class _KiviloFloatingSpeedDialState extends State<KiviloFloatingSpeedDial>
         final progress = _controller.value;
         final isClosing = _controller.status == AnimationStatus.reverse;
         final overlayVisible = progress > 0.001;
-        final sigma = 10.0 * Curves.easeOutCubic.transform(progress);
+        final rawSigma = 10.0 * Curves.easeOutCubic.transform(progress);
+        // Step-quantized blur cuts shader churn while preserving live backdrop refraction.
+        final sigma = (rawSigma / 2.5).round() * 2.5;
         final scrimColor = kivilo.scrim.withValues(
           alpha: (kivilo.scrim.a * Curves.easeOut.transform(progress))
               .clamp(0.0, 1.0),
@@ -408,8 +410,11 @@ class _KiviloFloatingSpeedDialState extends State<KiviloFloatingSpeedDial>
                                                         IconButton(
                                                           tooltip: t
                                                               .inspectionsClearSearch,
-                                                          onPressed: widget
-                                                              .onClearSearch,
+                                                          onPressed: () {
+                                                            HapticFeedback.selectionClick();
+                                                            widget
+                                                                .onClearSearch();
+                                                          },
                                                           icon: Icon(
                                                             Icons.close,
                                                             size: 20,

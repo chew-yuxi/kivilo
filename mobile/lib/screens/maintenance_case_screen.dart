@@ -10,6 +10,7 @@ import '../services/capture_queue.dart';
 import '../services/document_file.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/photo_gallery_viewer.dart';
 import 'addenda_screen.dart';
@@ -71,7 +72,7 @@ class _MoveInDefectComposerState extends State<_MoveInDefectComposer> {
                 for (final target in widget.item.moveInDefect!.targets)
                   KiviloSelectOption<String?>(
                     value: target.key,
-                    label: '${target.roomName} · ${target.name}',
+                    label: '${target.roomName}: ${target.name}',
                   ),
               ],
               onChanged: (key) => setState(() {
@@ -555,7 +556,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
             }),
             if (claim.dispute case final dispute?) ...[
               const SizedBox(height: 8),
-              Text('${dispute.disputedBy} · ${shortDate(dispute.disputedAt)}'),
+              Text('${dispute.disputedBy}, ${shortDate(dispute.disputedAt)}'),
               Text(dispute.reason),
             ],
             if (claim.inspectionId != null)
@@ -599,19 +600,29 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
     body: KiviloContent(
       maxWidth: 840,
       child: StreamBuilder<MaintenanceCaseDetail>(
+        initialData: _loading.latest,
         stream: _loading.stream,
         builder: (context, snapshot) {
-          if (!snapshot.hasData && !snapshot.hasError) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return KiviloMessage(
-              icon: Icons.cloud_off_outlined,
-              title: t.couldNotOpenThisRepair,
-              body: plainError(snapshot.error!),
-              actionLabel: 'Try again',
-              onAction: _refresh,
+          final refusal =
+              snapshot.hasError &&
+              snapshot.error is ApiFailure &&
+              const {401, 403, 404}.contains(
+                (snapshot.error as ApiFailure).statusCode,
+              );
+          if (snapshot.hasError && (!snapshot.hasData || refusal)) {
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: KiviloMessage(
+                icon: Icons.cloud_off_outlined,
+                title: t.couldNotOpenThisRepair,
+                body: plainError(snapshot.error!),
+                actionLabel: 'Try again',
+                onAction: _refresh,
+              ),
             );
+          }
+          if (!snapshot.hasData) {
+            return const KiviloListSkeleton(rows: 4);
           }
           final item = snapshot.data!;
           final kivilo = context.kivilo;
@@ -623,6 +634,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
           return RefreshIndicator(
             onRefresh: _refresh,
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: kiviloScreenPadding,
               children: [
                 _CaseHeader(item: item),
@@ -752,7 +764,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                 if (item.canDelete) ...[
                   const SizedBox(height: kiviloSectionGap),
                   OutlinedButton(
-                    style: kiviloDangerOutlined,
+                    style: kiviloDangerOutlinedStyle(context),
                     onPressed: _busy ? null : () => _deleteCase(item),
                     child: Text(t.deleteMaintenanceReport),
                   ),
@@ -943,7 +955,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                 width: double.infinity,
                 child: TextButton(
                   onPressed: _busy ? null : () => _close(item.id),
-                  style: kiviloTertiary,
+                  style: kiviloTertiaryStyle(context),
                   child: Text(t.closeWithoutAction),
                 ),
               ),
@@ -973,8 +985,8 @@ class _CaseHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final urgency = switch (item.priority) {
-      'URGENT' => ' · ${t.priorityUrgent.toUpperCase()}',
-      'SAFETY_EMERGENCY' => ' · ${t.priorityDanger.toUpperCase()}',
+      'URGENT' => ', ${t.priorityUrgent.toUpperCase()}',
+      'SAFETY_EMERGENCY' => ', ${t.priorityDanger.toUpperCase()}',
       _ => '',
     };
     return Column(
@@ -1096,7 +1108,7 @@ class _VisitRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Repaired ${shortDate(visit.completedAt!)}'
-                  '${visit.cost == null ? '' : ' · ${currencySymbol(currency)}${visit.cost}'}',
+                  '${visit.cost == null ? '' : ', ${currencySymbol(currency)}${visit.cost}'}',
                   style: text.titleMedium,
                 ),
               ),
@@ -1285,7 +1297,7 @@ class _HistoryRow extends StatelessWidget {
                 ],
                 const SizedBox(height: 2),
                 Text(
-                  [?actor, shortDate(event['createdAt'] as String)].join(' · '),
+                  [?actor, shortDate(event['createdAt'] as String)].join(', '),
                   style: text.bodySmall,
                 ),
               ],

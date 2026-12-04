@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'kivilo_theme.dart';
 
@@ -81,7 +82,10 @@ class _KiviloViewTabsState extends State<KiviloViewTabs>
         overlayColor: const WidgetStatePropertyAll<Color?>(null),
         controller: _controller,
         onTap: (index) {
-          if (index != widget.selected) widget.onChanged(index);
+          if (index != widget.selected) {
+            HapticFeedback.selectionClick();
+            widget.onChanged(index);
+          }
         },
         isScrollable: true,
         tabAlignment: TabAlignment.start,

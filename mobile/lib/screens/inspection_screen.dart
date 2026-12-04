@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:number_flow_flutter/number_flow_flutter.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:share_plus/share_plus.dart';
@@ -19,6 +20,8 @@ import '../services/report_pdf_file.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
 import '../ui/marked_network_photo.dart';
@@ -232,6 +235,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
         ),
       );
       if (agreed == true) {
+        HapticFeedback.mediumImpact();
         if (finish || (inspection.signingRound ?? 0) > 0) {
           await _api.changeCheckOutSigning(
             widget.id,
@@ -275,6 +279,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
       ),
     );
     if (confirmed == true && mounted) {
+      HapticFeedback.mediumImpact();
       await _run(
         () => inspection.kind == 'CHECK_OUT' &&
                 inspection.status == 'AWAITING_SIGNATURE'
@@ -298,8 +303,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
     int round,
   ) async {
     final signed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => SignatureScreen(
+      kiviloModalRoute(
+        (_) => SignatureScreen(
           signingRound: round,
           inspectionId: widget.id,
           stakeholderId: stakeholderId,
@@ -344,7 +349,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'application/pdf')],
-          subject: 'Kivilo report · ${inspection.property}',
+          subject: 'Kivilo report, ${inspection.property}',
           sharePositionOrigin: shareOrigin,
         ),
       );
@@ -372,7 +377,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
         await SharePlus.instance.share(
           ShareParams(
             text: url,
-            subject: 'Kivilo report · ${inspection.property}',
+            subject: 'Kivilo report, ${inspection.property}',
             sharePositionOrigin: origin,
           ),
         );
@@ -561,6 +566,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
         centerTitle: false,
         toolbarHeight: 72,
         title: StreamBuilder<InspectionDetail>(
+          initialData: _loading.latest,
           stream: _loading.stream,
           builder: (context, snapshot) => PageContextTitle(
             title: snapshot.data == null
@@ -577,12 +583,16 @@ class _InspectionScreenState extends State<InspectionScreen> {
         child: RefreshIndicator(
           onRefresh: _refresh,
           child: StreamBuilder<InspectionDetail>(
+            initialData: _loading.latest,
             stream: _loading.stream,
             builder: (context, snapshot) {
-              if (!snapshot.hasData && !snapshot.hasError) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
+              final refusal =
+                  snapshot.hasError &&
+                  snapshot.error is ApiFailure &&
+                  const {401, 403, 404}.contains(
+                    (snapshot.error as ApiFailure).statusCode,
+                  );
+              if (snapshot.hasError && (!snapshot.hasData || refusal)) {
                 return KiviloMessage(
                   icon: Icons.cloud_off_outlined,
                   title: t.couldNotOpenThisInspection,
@@ -590,6 +600,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   actionLabel: 'Try again',
                   onAction: _refresh,
                 );
+              }
+              if (!snapshot.hasData) {
+                return const KiviloListSkeleton(rows: 4);
               }
               final kivilo = context.kivilo;
               final inspection = snapshot.data!;
@@ -628,6 +641,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                     : t.stepSign,
               ];
               return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: kiviloScreenPadding,
                 children: [
                   if (_api.offlineCopy) ...[
@@ -1380,8 +1394,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
                           ),
                           title: Text(record['title'] as String),
                           subtitle: Text(
-                            '${maintenanceStatusLabels[record['status']]} · '
-                            '${t.repairCount(record['repairAttempts'] as int)} · '
+                            '${maintenanceStatusLabels[record['status']]}, '
+                            '${t.repairCount(record['repairAttempts'] as int)}, '
                             '${t.mediaFileCount(record['evidence'] as int)}'
                             '${_costLine(record, inspection.currency)}',
                           ),
@@ -1417,7 +1431,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
     for (final finding in inspection.findings) {
       for (final label in [finding.itemLabel, finding.baselineLabel]) {
         if (label == null || label.isEmpty) continue;
-        final roomPart = label.split(' · ').first.trim();
+        final roomPart = label.split(RegExp(r'\s*(?:·|:|,)\s*')).first.trim();
         if (roomPart.isNotEmpty) keys.add(normalizeRoomKey(roomPart));
       }
     }
@@ -1628,6 +1642,10 @@ class _InspectionScreenState extends State<InspectionScreen> {
                         url: room.previews[index].url,
                         annotations: room.previews[index].annotations,
                         semanticLabel: t.roomPreview(room.name, index + 1),
+                        cacheWidth:
+                            (92 * MediaQuery.devicePixelRatioOf(context))
+                                .round()
+                                .clamp(140, 320),
                       ),
                     ),
                   ),
@@ -1677,7 +1695,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
               ),
               title: Text(name, style: Theme.of(context).textTheme.titleMedium),
               subtitle: Text(
-                '${t.partyRole(role)} · ${signed
+                '${t.partyRole(role)}: ${signed
                     ? t.signed
                     : awaiting
                     ? t.filterAwaitingSignature
@@ -1860,7 +1878,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   if (finding.estimatedCost != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Estimated cost · ${inspection.currency} ${finding.estimatedCost}',
+                      'Estimated cost: ${inspection.currency} ${finding.estimatedCost}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -1984,7 +2002,7 @@ class _UnverifiedPartiesDrawer extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      '$who · ${state(check)}',
+                      '$who: ${state(check)}',
                       style: text.bodyMedium,
                     ),
                   ),
@@ -1993,7 +2011,7 @@ class _UnverifiedPartiesDrawer extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           TextButton(
-            style: kiviloTertiary,
+            style: kiviloTertiaryStyle(context),
             onPressed: () => Navigator.of(context).pop('send'),
             child: Text(t.sendForSignatureAnyway),
           ),
