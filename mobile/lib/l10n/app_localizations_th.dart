@@ -1150,7 +1150,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get edit => 'แก้ไข';
 
   @override
-  String get maintenance => 'งานซ่อมบำรุง';
+  String get maintenance => 'บันทึกการซ่อมบำรุง';
 
   @override
   String get tenancyMaintenanceEmpty => 'คำขอสำหรับที่พักนี้จะแสดงที่นี่';
@@ -5713,7 +5713,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get homeSummaryRenewals => 'การต่อสัญญา';
 
   @override
-  String get homeSummaryMaintenance => 'การซ่อมบำรุง';
+  String get homeSummaryMaintenance => 'บันทึกการซ่อมบำรุง';
 
   @override
   String get homeSummaryClientChecks => 'ตรวจข้อมูลลูกค้า';

@@ -1449,10 +1449,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (summary.maintenanceOpen > 0) {
       cards.add(
         _UpNextCardData(
-          title: 'Repairs · ${summary.maintenanceOpen}',
+          title: 'Maintenance log · ${summary.maintenanceOpen}',
           subtitle: summary.maintenanceNeedsAction > 0
               ? '${summary.maintenanceNeedsAction} urgent'
-              : 'Open maintenance log',
+              : 'Tap to review & log',
           badge: 'Open',
           badgeBg: summary.maintenanceNeedsAction > 0
               ? kivilo.redSoft
@@ -1461,7 +1461,7 @@ class _HomeScreenState extends State<HomeScreen> {
           dotColor: summary.maintenanceNeedsAction > 0
               ? kivilo.red
               : kivilo.amber,
-          footer: 'Maintenance log',
+          footer: 'Open repairs',
           onTap: () => _openMaintenance(),
         ),
       );

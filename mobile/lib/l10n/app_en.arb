@@ -667,7 +667,7 @@
     }
   },
   "edit": "Edit",
-  "maintenance": "Maintenance",
+  "maintenance": "Maintenance log",
   "tenancyMaintenanceEmpty": "Requests for this property will appear here",
   "requestCount": "{count, plural, =1{1 request} other{{count} requests}}",
   "@requestCount": {
@@ -3257,7 +3257,7 @@
   },
   "homeSummaryReports": "Condition reports",
   "homeSummaryRenewals": "Renewals",
-  "homeSummaryMaintenance": "Maintenance",
+  "homeSummaryMaintenance": "Maintenance log",
   "homeSummaryClientChecks": "Client checks",
   "homeSummaryInProgress": "{count} in progress",
   "@homeSummaryInProgress": {

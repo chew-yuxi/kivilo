@@ -498,7 +498,7 @@ void main() {
       expect(find.text('Reports and documents'), findsOneWidget);
       expect(find.text('Repairs and assets'), findsNothing);
       expect(find.text('Property care'), findsOneWidget);
-      expect(find.text('Maintenance'), findsOneWidget);
+      expect(find.text('Maintenance log'), findsWidgets);
       expect(find.text('Property assets'), findsOneWidget);
       expect(find.text('Tenancy access'), findsOneWidget);
       expect(find.text('Continue check-in'), findsOneWidget);

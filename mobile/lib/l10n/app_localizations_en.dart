@@ -1211,7 +1211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get edit => 'Edit';
 
   @override
-  String get maintenance => 'Maintenance';
+  String get maintenance => 'Maintenance log';
 
   @override
   String get tenancyMaintenanceEmpty =>
@@ -5971,7 +5971,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSummaryRenewals => 'Renewals';
 
   @override
-  String get homeSummaryMaintenance => 'Maintenance';
+  String get homeSummaryMaintenance => 'Maintenance log';
 
   @override
   String get homeSummaryClientChecks => 'Client checks';

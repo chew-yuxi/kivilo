@@ -952,9 +952,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 1. Up next carousel surfaces Repairs · 2 card directly on Home.
-    expect(find.text('Repairs · 2'), findsOneWidget);
-    expect(find.text('Maintenance log'), findsOneWidget);
+    // 1. Up next carousel surfaces Maintenance log · 2 card directly on Home.
+    expect(find.text('Maintenance log · 2'), findsOneWidget);
+    expect(find.text('Open repairs'), findsOneWidget);
 
     // 2. Speed dial exposes Log repair alongside main actions.
     await tester.tap(find.bySemanticsLabel('Quick actions'));
@@ -996,7 +996,7 @@ void main() {
     );
     expect(find.text('Master bedroom AC leaking'), findsOneWidget);
 
-    // 4. PropertyScreen renders top-of-page Maintenance log shortcut right under stage pill.
+    // 4. PropertyScreen renders pinned section navigation pills and jumps cleanly to Maintenance log.
     await tester.pumpWidget(
       MaterialApp(
         key: const ValueKey('property-root'),
@@ -1007,10 +1007,40 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Maintenance log · 2 open'), findsOneWidget);
-    await tester.tap(find.text('Maintenance log · 2 open'));
+    expect(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.text('Overview'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.text('Reports'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Maintenance log · 2'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.text('Assets'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.text('More'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Maintenance log · 2'));
     await tester.pumpAndSettle();
-    expect(find.byType(TenancyScreen), findsOneWidget);
+    final repairTop = tester.getTopLeft(find.text('Master bedroom AC leaking')).dy;
+    expect(repairTop, lessThan(844));
     expect(tester.takeException(), isNull);
   });
 }

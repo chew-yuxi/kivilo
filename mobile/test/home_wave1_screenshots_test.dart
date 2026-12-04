@@ -382,6 +382,11 @@ class _ScreenshotApi extends Api {
       state: 'ACTIVE',
       stage: 'CHECK_IN_IN_PROGRESS',
       stageLabel: 'Check-in in progress',
+      attention: const PropertyAttention(
+        openRepairs: 2,
+        pendingUpdates: 0,
+        depositAnswersMissing: 0,
+      ),
       canOpenTimeline: true,
       canOpenMarketing: true,
       marketingPhotoCount: 8,
@@ -397,6 +402,17 @@ class _ScreenshotApi extends Api {
           agencyName: 'PropNex Team',
           leadAgentName: 'Yuxi Lin',
           canOpenDocuments: true,
+          tenancy: TenancySummary(
+            id: 't2',
+            role: 'AGENT',
+            propertyId: 'p2',
+            property: '38 Cairnhill #12-04',
+            postalCode: '229659',
+            landlord: 'Kelvin Lim',
+            tenant: 'Tan Wei Ming',
+            maintenanceCases: 2,
+            inspections: 1,
+          ),
           reports: [
             PropertyReport(
               id: 'insp-draft',
@@ -409,6 +425,35 @@ class _ScreenshotApi extends Api {
       ],
     );
   }
+
+  @override
+  Future<List<MaintenanceCaseSummary>> maintenanceCases(String tenancyId) async =>
+      const [
+        MaintenanceCaseSummary(
+          id: 'case-1',
+          title: 'Living room AC servicing',
+          description: 'Filter cleaning and drainage flush.',
+          category: 'AIRCON',
+          priority: 'ROUTINE',
+          status: 'ACKNOWLEDGED',
+          repairAttempts: 1,
+          asset: 'Mitsubishi inverter',
+        ),
+      ];
+
+  @override
+  Future<List<PropertyAssetSummary>> propertyAssets(String propertyId) async =>
+      const [];
+
+  @override
+  Future<TenancyDetail> tenancy(String tenancyId) async => const TenancyDetail(
+    id: 't2',
+    role: 'AGENT',
+    agentMayAgreeCosts: false,
+    canEditMinorRepairCap: true,
+    canEditAgentAuthority: true,
+    minorRepairCap: '150',
+  );
 
   @override
   Future<List<TenancySummary>> tenancyWork({
@@ -1060,27 +1105,27 @@ void main() {
       dir: 'build/kivilo-wave4',
     );
 
-    // 3. Dark Home with Account Drawer open showing Maintenance log + badge
-    final drawerKey = GlobalKey();
+    // 3. Dark PropertyScreen with pinned navigation pills jumped to Maintenance log
+    final propKey = GlobalKey();
     await tester.pumpWidget(
       RepaintBoundary(
-        key: drawerKey,
+        key: propKey,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: _withRoboto(buildKiviloTheme()),
           darkTheme: _withRoboto(buildKiviloDarkTheme()),
           themeMode: ThemeMode.dark,
-          home: HomeScreen(api: _ScreenshotApi()),
+          home: PropertyScreen(propertyId: 'p2', api: _ScreenshotApi()),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Account menu'));
+    await tester.tap(find.text('Maintenance log · 2'));
     await tester.pumpAndSettle();
     await _capture(
       tester,
-      drawerKey,
-      '03-dark-drawer-maintenance.png',
+      propKey,
+      '03-dark-property-pills.png',
       dir: 'build/kivilo-wave4',
     );
 

@@ -1,5 +1,6 @@
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../models/cdd.dart';
 import '../models/property_work.dart';
@@ -93,6 +94,105 @@ class _PropertyScreenState extends State<PropertyScreen> {
     () => _api.propertyOverview(widget.propertyId),
     retainKey: 'property:${widget.propertyId}',
   );
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _viewportKey = GlobalKey();
+  final GlobalKey _overviewKey = GlobalKey();
+  final GlobalKey _reportsKey = GlobalKey();
+  final GlobalKey _floorPlansKey = GlobalKey();
+  final GlobalKey _maintenanceKey = GlobalKey();
+  final GlobalKey _assetsKey = GlobalKey();
+  final GlobalKey _moreKey = GlobalKey();
+  String _activeSection = 'overview';
+  DateTime? _jumpingUntil;
+  List<({String id, String label, GlobalKey key})> _currentSections = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  List<({String id, String label, GlobalKey key})> _buildSections(
+    PropertyOverview property,
+    PropertyTerm? current,
+  ) => [
+    (id: 'overview', label: 'Overview', key: _overviewKey),
+    if (property.terms.isNotEmpty)
+      (id: 'reports', label: 'Reports', key: _reportsKey),
+    if (property.state != 'TRASHED' &&
+        (property.floorPlans.isNotEmpty || property.canEditFloorPlans))
+      (id: 'floorPlans', label: 'Floor plans', key: _floorPlansKey),
+    if (current?.tenancy != null) ...[
+      (
+        id: 'maintenance',
+        label: property.attention.openRepairs > 0
+            ? 'Maintenance log · ${property.attention.openRepairs}'
+            : 'Maintenance log',
+        key: _maintenanceKey,
+      ),
+      (id: 'assets', label: 'Assets', key: _assetsKey),
+    ],
+    (id: 'more', label: 'More', key: _moreKey),
+  ];
+
+  void _onScroll() {
+    if (_jumpingUntil != null && DateTime.now().isBefore(_jumpingUntil!)) {
+      return;
+    }
+    if (_currentSections.isEmpty) return;
+    final viewportBox =
+        _viewportKey.currentContext?.findRenderObject() as RenderBox?;
+    if (viewportBox == null || !viewportBox.hasSize) return;
+    final viewportTop = viewportBox.localToGlobal(Offset.zero).dy;
+    var active = _currentSections.first.id;
+    for (final section in _currentSections) {
+      final box = section.key.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) continue;
+      final dy = box.localToGlobal(Offset.zero).dy;
+      if (dy <= viewportTop + 120) {
+        active = section.id;
+      }
+    }
+    if (active != _activeSection && mounted) {
+      setState(() => _activeSection = active);
+    }
+  }
+
+  Future<void> _jumpToSection(
+    ({String id, String label, GlobalKey key}) section,
+  ) async {
+    setState(() {
+      _activeSection = section.id;
+      _jumpingUntil = DateTime.now().add(const Duration(milliseconds: 350));
+    });
+    if (section.id == 'overview') {
+      if (_scrollController.hasClients) {
+        await _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        );
+      }
+      return;
+    }
+    final targetContext =
+        section.key.currentContext ??
+        (section.id == 'assets' ? _maintenanceKey.currentContext : null);
+    if (targetContext == null) return;
+    await Scrollable.ensureVisible(
+      targetContext,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      alignment: 0.02,
+    );
+  }
 
   Future<void> _refresh() async {
     final next = _api.load(
@@ -183,209 +283,233 @@ class _PropertyScreenState extends State<PropertyScreen> {
           final accessTerms = property.terms
               .where((term) => term.tenancy?.role == 'AGENT')
               .toList();
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              padding: kiviloScreenPadding,
-              children: [
-                Text(property.address, style: text.headlineMedium),
-                const SizedBox(height: 8),
-                if (current != null) ...[
-                  // The current tenancy, its people and what is next, before anything else.
-                  Text('Landlord: ${current.landlord}', style: text.bodyMedium),
-                  Text('Tenant: ${current.tenant}', style: text.bodyMedium),
-                  const SizedBox(height: 3),
-                  Text(
-                    [
-                      '${shortDate(current.startDate)} to ${shortDate(current.endDate)}',
-                      ?current.agencyName,
-                    ].join(' · '),
-                    style: text.bodySmall,
+          final sections = _buildSections(property, current);
+          _currentSections = sections;
+          final activeIdx = sections.indexWhere((s) => s.id == _activeSection);
+          final selectedIdx = activeIdx < 0 ? 0 : activeIdx;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: kivilo.canvas,
+                  border: Border(
+                    bottom: BorderSide(color: kivilo.hairline, width: 1),
                   ),
-                ] else ...[
-                  Text(
-                    [
-                      property.agencyName ?? t.workNoTeam,
-                      if (property.bedrooms != null) '${property.bedrooms} bed',
-                      if (property.bathrooms != null)
-                        '${property.bathrooms} bath',
-                      if (property.areaSqft != null)
-                        '${property.areaSqft} sqft',
-                    ].join(' · '),
-                    style: text.bodyMedium,
-                  ),
-                ],
-                const SizedBox(height: 12),
-                PropertyNextStep(
-                  stage: property.state == 'TRASHED' ? 'ENDED' : property.stage,
-                  label: switch (property.state) {
-                    'TRASHED' => t.recentlyDeleted,
-                    'ARCHIVED' => 'Archived · ${property.stageLabel}',
-                    _ => property.nextStep ?? property.stageLabel,
-                  },
-                  attention: property.attention,
                 ),
-                if (property.state != 'TRASHED' &&
-                    current?.tenancy != null) ...[
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: () => _open(
-                        TenancyScreen(tenancy: current!.tenancy!, api: _api),
-                      ),
-                      icon: const Icon(Icons.build_outlined, size: 17),
-                      label: Text(
-                        property.attention.openRepairs > 0
-                            ? 'Maintenance log · ${property.attention.openRepairs} open'
-                            : 'Maintenance log',
-                      ),
-                    ),
-                  ),
-                ],
-                if (_api.offlineCopy) ...[
-                  const SizedBox(height: 12),
-                  KiviloNotice(
-                    tone: KiviloTone.warning,
-                    child: Text(t.offlineShowingWhatWasLastLoaded),
-                  ),
-                ],
-                if (showMarketingHero) ...[
-                  const SizedBox(height: kiviloSectionGap),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: KiviloFilterPills(
+                  labels: [for (final s in sections) s.label],
+                  selected: selectedIdx,
+                  onChanged: (idx) => _jumpToSection(sections[idx]),
+                ),
+              ),
+              Expanded(
+                key: _viewportKey,
+                child: RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: ListView(
+                    controller: _scrollController,
+                    scrollCacheExtent: const ScrollCacheExtent.pixels(10000),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: kiviloScreenPadding,
+                    children: [
+                        KeyedSubtree(
+                          key: _overviewKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              MarketingIcon(
-                                size: 22,
-                                color: kivilo.accent,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Marketing & listing',
-                                  style: text.titleMedium,
+                              Text(property.address, style: text.headlineMedium),
+                              const SizedBox(height: 8),
+                              if (current != null) ...[
+                                // The current tenancy, its people and what is next, before anything else.
+                                Text('Landlord: ${current.landlord}', style: text.bodyMedium),
+                                Text('Tenant: ${current.tenant}', style: text.bodyMedium),
+                                const SizedBox(height: 3),
+                                Text(
+                                  [
+                                    '${shortDate(current.startDate)} to ${shortDate(current.endDate)}',
+                                    ?current.agencyName,
+                                  ].join(' · '),
+                                  style: text.bodySmall,
                                 ),
-                              ),
-                              if (property.listing?.published == true)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: kivilo.greenSoft,
-                                    borderRadius: BorderRadius.circular(99),
-                                  ),
-                                  child: Text(
-                                    'Live',
-                                    style: text.labelSmall?.copyWith(
-                                      color: kivilo.green,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
+                              ] else ...[
+                                Text(
+                                  [
+                                    property.agencyName ?? t.workNoTeam,
+                                    if (property.bedrooms != null) '${property.bedrooms} bed',
+                                    if (property.bathrooms != null)
+                                      '${property.bathrooms} bath',
+                                    if (property.areaSqft != null)
+                                      '${property.areaSqft} sqft',
+                                  ].join(' · '),
+                                  style: text.bodyMedium,
                                 ),
+                              ],
+                              const SizedBox(height: 12),
+                              PropertyNextStep(
+                                stage: property.state == 'TRASHED' ? 'ENDED' : property.stage,
+                                label: switch (property.state) {
+                                  'TRASHED' => t.recentlyDeleted,
+                                  'ARCHIVED' => 'Archived · ${property.stageLabel}',
+                                  _ => property.nextStep ?? property.stageLabel,
+                                },
+                                attention: property.attention,
+                              ),
                             ],
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            property.listing?.published == true
-                                ? '${property.marketingPhotoCount} photos · ${property.listing!.views} views · ${property.listing!.enquiries} enquiries'
-                                : '${property.marketingPhotoCount} marketing ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} · enhance lighting, stage rooms or share a tracked listing',
-                            style: text.bodySmall,
-                          ),
+                        ),
+                        if (_api.offlineCopy) ...[
                           const SizedBox(height: 12),
-                          if (current == null) ...[
-                            FilledButton.icon(
-                              onPressed: () => _open(
-                                MarketingPhotosScreen(
-                                  propertyId: property.id,
-                                  propertyAddress: property.address,
-                                  api: _api,
-                                ),
-                              ),
-                              icon: const Icon(
-                                Icons.photo_camera_outlined,
-                                size: 18,
-                              ),
-                              label: const Text('Open Marketing'),
-                            ),
-                            if (property.state == 'ACTIVE') ...[
-                              const SizedBox(height: kiviloButtonGap),
-                              OutlinedButton(
-                                onPressed: () => _startNewCheckIn(property),
-                                child: Text(t.newCheckIn),
-                              ),
-                            ],
-                          ] else
-                            OutlinedButton.icon(
-                              onPressed: () => _open(
-                                MarketingPhotosScreen(
-                                  propertyId: property.id,
-                                  propertyAddress: property.address,
-                                  api: _api,
-                                ),
-                              ),
-                              icon: const Icon(
-                                Icons.photo_camera_outlined,
-                                size: 18,
-                              ),
-                              label: const Text('Open Marketing'),
-                            ),
+                          KiviloNotice(
+                            tone: KiviloTone.warning,
+                            child: Text(t.offlineShowingWhatWasLastLoaded),
+                          ),
                         ],
-                      ),
-                    ),
-                  ),
-                ],
-                if (property.state == 'ACTIVE' &&
-                    (current == null || property.stage == 'ENDED') &&
-                    !(showMarketingHero && current == null)) ...[
-                  const SizedBox(height: kiviloHeadingGap),
-                  FilledButton(
-                    onPressed: () => _startNewCheckIn(property),
-                    child: Text(t.newCheckIn),
-                  ),
-                ],
-                for (final term in property.terms) ...[
-                  if (_termCard(kivilo, term, property) case final card?) ...[
-                    const SizedBox(height: kiviloSectionGap),
-                    KiviloSectionHeading(
-                      title: term == current
-                          ? t.reportsAndDocuments
-                          : t.earlierTenancy,
-                      subtitle: term == current
-                          ? t.thisTenancysReportsDetailsAndPaperwork
-                          : '${term.tenant} · ${shortDate(term.startDate)} to ${shortDate(term.endDate)}',
-                    ),
-                    const SizedBox(height: kiviloHeadingGap),
-                    card,
-                  ],
-                ],
-                if (property.state != 'TRASHED' &&
-                    (property.floorPlans.isNotEmpty ||
-                        property.canEditFloorPlans)) ...[
-                  const SizedBox(height: kiviloSectionGap),
-                  KiviloSectionHeading(title: t.floorPlansTitle),
-                  const SizedBox(height: kiviloHeadingGap),
-                  FloorPlanMapWidget(
-                    propertyId: property.id,
-                    floorPlans: property.floorPlans,
-                    canEdit: property.canEditFloorPlans,
-                    api: _api,
-                    lidarScanner: widget.lidarScanner,
-                    onFloorPlansChanged: (_) => _refresh(),
-                  ),
-                ],
-                if (current?.tenancy case final tenancy?) ...[
-                  const SizedBox(height: kiviloSectionGap),
-                  TenancyScreen(tenancy: tenancy, api: _api, embedded: true),
-                ],
-                const SizedBox(height: kiviloSectionGap),
-                KiviloSectionHeading(title: t.more),
+                        if (showMarketingHero) ...[
+                          const SizedBox(height: kiviloSectionGap),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      MarketingIcon(
+                                        size: 22,
+                                        color: kivilo.accent,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          'Marketing & listing',
+                                          style: text.titleMedium,
+                                        ),
+                                      ),
+                                      if (property.listing?.published == true)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: kivilo.greenSoft,
+                                            borderRadius: BorderRadius.circular(99),
+                                          ),
+                                          child: Text(
+                                            'Live',
+                                            style: text.labelSmall?.copyWith(
+                                              color: kivilo.green,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    property.listing?.published == true
+                                        ? '${property.marketingPhotoCount} photos · ${property.listing!.views} views · ${property.listing!.enquiries} enquiries'
+                                        : '${property.marketingPhotoCount} marketing ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} · enhance lighting, stage rooms or share a tracked listing',
+                                    style: text.bodySmall,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  if (current == null) ...[
+                                    FilledButton.icon(
+                                      onPressed: () => _open(
+                                        MarketingPhotosScreen(
+                                          propertyId: property.id,
+                                          propertyAddress: property.address,
+                                          api: _api,
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.photo_camera_outlined,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Open Marketing'),
+                                    ),
+                                    if (property.state == 'ACTIVE') ...[
+                                      const SizedBox(height: kiviloButtonGap),
+                                      OutlinedButton(
+                                        onPressed: () => _startNewCheckIn(property),
+                                        child: Text(t.newCheckIn),
+                                      ),
+                                    ],
+                                  ] else
+                                    OutlinedButton.icon(
+                                      onPressed: () => _open(
+                                        MarketingPhotosScreen(
+                                          propertyId: property.id,
+                                          propertyAddress: property.address,
+                                          api: _api,
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.photo_camera_outlined,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Open Marketing'),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (property.state == 'ACTIVE' &&
+                            (current == null || property.stage == 'ENDED') &&
+                            !(showMarketingHero && current == null)) ...[
+                          const SizedBox(height: kiviloHeadingGap),
+                          FilledButton(
+                            onPressed: () => _startNewCheckIn(property),
+                            child: Text(t.newCheckIn),
+                          ),
+                        ],
+                        for (var termIdx = 0; termIdx < property.terms.length; termIdx++) ...[
+                          if (_termCard(kivilo, property.terms[termIdx], property) case final card?) ...[
+                            SizedBox(
+                              key: termIdx == 0 ? _reportsKey : null,
+                              height: kiviloSectionGap,
+                            ),
+                            KiviloSectionHeading(
+                              title: property.terms[termIdx] == current
+                                  ? t.reportsAndDocuments
+                                  : t.earlierTenancy,
+                              subtitle: property.terms[termIdx] == current
+                                  ? t.thisTenancysReportsDetailsAndPaperwork
+                                  : '${property.terms[termIdx].tenant} · ${shortDate(property.terms[termIdx].startDate)} to ${shortDate(property.terms[termIdx].endDate)}',
+                            ),
+                            const SizedBox(height: kiviloHeadingGap),
+                            card,
+                          ],
+                        ],
+                        if (property.state != 'TRASHED' &&
+                            (property.floorPlans.isNotEmpty ||
+                                property.canEditFloorPlans)) ...[
+                          SizedBox(key: _floorPlansKey, height: kiviloSectionGap),
+                          KiviloSectionHeading(title: t.floorPlansTitle),
+                          const SizedBox(height: kiviloHeadingGap),
+                          FloorPlanMapWidget(
+                            propertyId: property.id,
+                            floorPlans: property.floorPlans,
+                            canEdit: property.canEditFloorPlans,
+                            api: _api,
+                            lidarScanner: widget.lidarScanner,
+                            onFloorPlansChanged: (_) => _refresh(),
+                          ),
+                        ],
+                        if (current?.tenancy case final tenancy?) ...[
+                          SizedBox(key: _maintenanceKey, height: kiviloSectionGap),
+                          TenancyScreen(
+                            tenancy: tenancy,
+                            api: _api,
+                            embedded: true,
+                            assetsSectionKey: _assetsKey,
+                          ),
+                        ],
+                        SizedBox(key: _moreKey, height: kiviloSectionGap),
+                        KiviloSectionHeading(title: t.more),
                 const SizedBox(height: kiviloHeadingGap),
                 Card(
                   clipBehavior: Clip.antiAlias,
@@ -484,7 +608,10 @@ class _PropertyScreenState extends State<PropertyScreen> {
                 ),
               ],
             ),
-          );
+          ),
+        ),
+      ],
+    );
         },
       ),
     ),

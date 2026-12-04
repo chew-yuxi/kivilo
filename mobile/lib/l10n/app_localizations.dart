@@ -2105,7 +2105,7 @@ abstract class AppLocalizations {
   /// No description provided for @maintenance.
   ///
   /// In en, this message translates to:
-  /// **'Maintenance'**
+  /// **'Maintenance log'**
   String get maintenance;
 
   /// No description provided for @tenancyMaintenanceEmpty.
@@ -10012,7 +10012,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSummaryMaintenance.
   ///
   /// In en, this message translates to:
-  /// **'Maintenance'**
+  /// **'Maintenance log'**
   String get homeSummaryMaintenance;
 
   /// No description provided for @homeSummaryClientChecks.

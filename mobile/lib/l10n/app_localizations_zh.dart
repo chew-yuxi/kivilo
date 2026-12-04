@@ -1102,7 +1102,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edit => '编辑';
 
   @override
-  String get maintenance => '维修';
+  String get maintenance => '维修记录';
 
   @override
   String get tenancyMaintenanceEmpty => '此房产的维修请求会显示在这里';
@@ -5455,7 +5455,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSummaryRenewals => '续约提醒';
 
   @override
-  String get homeSummaryMaintenance => '维修事项';
+  String get homeSummaryMaintenance => '维修记录';
 
   @override
   String get homeSummaryClientChecks => '客户审查';

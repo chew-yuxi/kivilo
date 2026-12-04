@@ -28,11 +28,13 @@ class TenancyScreen extends StatefulWidget {
     this.currentInspection,
     this.api,
     this.embedded = false,
+    this.assetsSectionKey,
   });
   final TenancySummary tenancy;
   final InspectionSummary? currentInspection;
   final Api? api;
   final bool embedded;
+  final Key? assetsSectionKey;
 
   @override
   State<TenancyScreen> createState() => _TenancyScreenState();
@@ -719,16 +721,19 @@ class _TenancyScreenState extends State<TenancyScreen> {
           ],
           if (assets.isNotEmpty || widget.tenancy.role != 'TENANT') ...[
             const SizedBox(height: kiviloSectionGap),
-            KiviloSectionHeading(
-              title: t.assets,
-              subtitle: t.assetsDetail,
-              action: widget.tenancy.role == 'TENANT'
-                  ? null
-                  : TextButton.icon(
-                      onPressed: _busy ? null : _editAsset,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(t.assetAdd),
-                    ),
+            KeyedSubtree(
+              key: widget.assetsSectionKey,
+              child: KiviloSectionHeading(
+                title: t.assets,
+                subtitle: t.assetsDetail,
+                action: widget.tenancy.role == 'TENANT'
+                    ? null
+                    : TextButton.icon(
+                        onPressed: _busy ? null : _editAsset,
+                        icon: const Icon(Icons.add, size: 18),
+                        label: Text(t.assetAdd),
+                      ),
+              ),
             ),
             const SizedBox(height: kiviloHeadingGap),
             if (assets.isEmpty) _emptyAssets(),
