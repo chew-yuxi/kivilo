@@ -2,8 +2,17 @@
 
 The first listing is the complete inspector app, for Singapore, in English. Its bundle
 and application ID is `one.kivilo.kivilo`. The web inspector remains available while
-the native app is piloted. Build only against the production API and Supabase project;
+the native app is piloted. Build only against the production API (`kivilo.nottoosweetlabs.com`);
 `KIVILO_FAKE_EXTRACTION` must never be set there.
+
+## PlanetScale, Cloudflare R2 & Self-Hosted Auth Cutover, 5 December 2026
+Cut over Kivilo production from Supabase to PlanetScale Postgres (`kivilo`, PS-5 `ap-southeast-1`, Postgres 18.7), Cloudflare R2 (`kivilo-captures`, APAC private bucket with 5-origin CORS), and self-hosted email OTP / JWT session auth (`AUTH_SECRET`), with zero Supabase client dependencies remaining in `src/` or `mobile/lib/`.
+- Backend deployment: `main` commit `b4fff43` deployed to Vercel Production (`dpl_6Gqr8qaHTSJqHbn8SFQQQRmP4UDX`, `chewyuxis-projects/kivilo`), verified across `my.kivilo.app` and `kivilo.nottoosweetlabs.com` (`/login`, `/privacy`, `/terms`, `/api/v1/app-config` returning `200`, authenticated APIs returning `401` unauthenticated, `/api/auth/otp/verify` validating input).
+- Live data & storage parity: copied `1,710` / `1,710` objects (`480,449,949` bytes / `458.19 MiB`) from Supabase `captures` to Cloudflare R2 `kivilo-captures`, atomically migrated `5,643` rows across `72` tables (`24` `AuthUser` rows, `20` / `20` linked to `Stakeholder.authUserId`, `19` self-FK links, plus `8` `StagingCreditLedger` and `16` `MarketingAsset.sizeBytes` backfills), verified `72` / `72` canonical SHA-256 table digests and `1,661` / `1,661` active DB storage refs in R2.
+- Android `1.0.1+31` (`release/kivilo-next-android31` `2902da0`): Shorebird patch `#53` (id `877983`, `arm` `2.80 MB`, `aarch64` `2.69 MB`, `x86_64` `2.69 MB`), `stable` at `100.0%` rollout, `is_rolled_back: false`, verified `libapp.so` embeds `kivilo.nottoosweetlabs.com`, `MaterialIcons-Regular.otf` SFNT `cmap` `ADDED: []` (`120` vs `121` in `4585109`).
+- iOS `1.0.1+31` (`release/kivilo-next-ios31` `3d06dcc`): Shorebird patch `#54` (id `878007`, `aarch64` `2.62 MB`), `stable` at `100.0%` rollout, `is_rolled_back: false`, `48.6%` Dart link share across auth/SSE swap, verified `App.framework` embeds `kivilo.nottoosweetlabs.com`, `MaterialIcons-Regular.otf` SFNT `cmap` `ADDED: []` (`120` vs `121` in `4585118`), confirmed `FirebaseCoreInternal.HeartbeatController` CocoaPods diff only (`0` native source changes).
+- iOS `1.0.0+26` (`release/kivilo-next-ios26` `13a723b`): Shorebird patch `#40` (id `878036`, `aarch64` `3.18 MB`), `stable` at `100.0%` rollout, `is_rolled_back: false`, `37.5%` Dart link share, verified `App.framework` embeds `kivilo.nottoosweetlabs.com`, `MaterialIcons-Regular.otf` SFNT `cmap` `ADDED: []` (`116` vs `119` in `4183824`), confirmed `FirebaseCoreInternal.HeartbeatController` CocoaPods diff only (`0` native source changes).
+- Pending cleanups (kept active for rollback until phone check): legacy `SUPABASE_*` Vercel vars and Supabase Pro subscription; also run `scripts/provision-store-reviewer.ts` against production and ship fresh native store builds (to remove `supabase_flutter` / `app_links` native frameworks) on next release.
 
 ## Visual Guides, 3:4 Portrait Thumbnails, FAQs & Unified Typography, 4 December 2026
 
