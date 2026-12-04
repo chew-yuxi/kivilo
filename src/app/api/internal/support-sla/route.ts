@@ -1,4 +1,5 @@
 import { checkSupportSlaAndAlert } from '@/lib/support-sla'
+import { ensureTelegramSupportWebhook } from '@/lib/telegram-bot-admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -7,6 +8,9 @@ export async function GET(request: Request) {
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
     return Response.json({ error: 'unauthorized' }, { status: 401 })
   }
-  const result = await checkSupportSlaAndAlert()
-  return Response.json(result)
+  const [sla, webhook] = await Promise.all([
+    checkSupportSlaAndAlert(),
+    ensureTelegramSupportWebhook(),
+  ])
+  return Response.json({ sla, webhook })
 }

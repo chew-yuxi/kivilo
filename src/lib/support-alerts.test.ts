@@ -1,8 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  clipText,
+  editTelegramMessage,
+  escapeTelegramHtml,
   formatSupportAiLogText,
   formatSupportTelegramText,
   isSupportAiLogEnabled,
+  sendTelegramMessage,
   supportCaseButtons,
   supportTelegramTarget,
 } from '@/lib/support-alerts'
@@ -12,6 +16,7 @@ const ORIG = { ...process.env }
 describe('support owner alerts', () => {
   afterEach(() => {
     process.env = { ...ORIG }
+    vi.restoreAllMocks()
   })
 
   it('prefers dedicated support Telegram bot when configured', () => {
@@ -30,26 +35,30 @@ describe('support owner alerts', () => {
     expect(supportTelegramTarget()).toEqual({ token: 'ops-token', chatId: '-1001' })
   })
 
-  it('formats escalation excerpt with Case ID, direct Admin link, and no em dashes', () => {
+  it('formats HTML escalation excerpt with escaped tags, Case ID, and zero forbidden punctuation', () => {
     process.env.KIVILO_APP_URL = 'https://my.kivilo.app'
     const formatted = formatSupportTelegramText({
       heading: 'Support: needs you (billing)',
       caseId: 'case_abc123',
-      agentName: 'Yuxi',
+      agentName: 'Yuxi <Admin>',
       agentEmail: 'yuxi@example.com',
-      excerpt: 'x'.repeat(900),
+      excerpt: '<script>alert(1)</script> & ' + 'x'.repeat(900),
       reason: 'billing',
       urgent: true,
     })
     expect(formatted.url).toBe('https://my.kivilo.app/admin/support?case=case_abc123')
-    expect(formatted.text).toContain('URGENT Support: needs you (billing)')
-    expect(formatted.text).toContain('Case: case_abc123')
-    expect(formatted.text).toContain('From: Yuxi (yuxi@example.com)')
+    expect(formatted.text).toContain('<b>URGENT Support: needs you (billing)</b>')
+    expect(formatted.text).toContain('Case: <code>case_abc123</code>')
+    expect(formatted.text).toContain('Yuxi &lt;Admin&gt; (yuxi@example.com)')
+    expect(formatted.text).toContain('&lt;script&gt;alert(1)&lt;/script&gt; &amp;')
+    expect(formatted.text).toContain('<blockquote>')
     expect(formatted.text).not.toContain('\u2014')
+    expect(formatted.text).not.toContain('\u2013')
+    expect(formatted.text).not.toContain('\u00B7')
     expect(formatted.text.length).toBeLessThanOrEqual(4000)
   })
 
-  it('formats AI-handled quiet log cleanly and honors TELEGRAM_SUPPORT_LOG_AI', () => {
+  it('formats AI-handled HTML log cleanly and honors TELEGRAM_SUPPORT_LOG_AI', () => {
     process.env.KIVILO_APP_URL = 'https://my.kivilo.app'
     delete process.env.TELEGRAM_SUPPORT_LOG_AI
     expect(isSupportAiLogEnabled()).toBe(true)
@@ -71,11 +80,12 @@ describe('support owner alerts', () => {
       assistantReply: 'Open the property, tap Reports, then Export PDF.',
       model: 'gpt-5.4-mini',
     })
-    expect(formatted.text).toContain('Support: AI handled')
-    expect(formatted.text).toContain('Case: case_ai_001')
-    expect(formatted.text).toContain('From: Nimin (nimin@example.com)')
-    expect(formatted.text).toContain('Kivilo AI (gpt-5.4-mini):')
+    expect(formatted.text).toContain('<b>Support: AI handled</b>')
+    expect(formatted.text).toContain('Case: <code>case_ai_001</code>')
+    expect(formatted.text).toContain('Nimin (nimin@example.com)')
+    expect(formatted.text).toContain('<b>Kivilo AI (gpt-5.4-mini)</b>')
     expect(formatted.text).not.toContain('\u2014')
+    expect(formatted.text).not.toContain('\u00B7')
 
     const buttons = supportCaseButtons('case_ai_001')
     expect(buttons[0]).toEqual([
@@ -85,5 +95,40 @@ describe('support owner alerts', () => {
     expect(buttons[1]).toEqual([
       { text: 'Open in Admin', url: 'https://my.kivilo.app/admin/support?case=case_ai_001' },
     ])
+  })
+
+  it('falls back to plain text on HTML entity parse errors and treats unchanged edits as ok', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json(
+          { ok: false, description: "Bad Request: can't parse entities: Unclosed start tag" },
+          { status: 400 },
+        ),
+      )
+      .mockResolvedValueOnce(Response.json({ ok: true, result: { message_id: 77 } }))
+      .mockResolvedValueOnce(
+        Response.json(
+          { ok: false, description: 'Bad Request: message is not modified' },
+          { status: 400 },
+        ),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const target = { token: 't', chatId: '1' }
+    const sent = await sendTelegramMessage(target, '<b>Hello &amp; world</b>', {
+      parseMode: 'HTML',
+    })
+    expect(sent).toEqual({ ok: true, status: 200, messageId: 77 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const fallbackBody = JSON.parse(fetchMock.mock.calls[1][1].body as string)
+    expect(fallbackBody.parse_mode).toBeUndefined()
+    expect(fallbackBody.text).toBe('Hello & world')
+
+    const edited = await editTelegramMessage(target, 77, '<b>Same</b>', { parseMode: 'HTML' })
+    expect(edited).toEqual({ ok: true, status: 400, unchanged: true })
+
+    expect(escapeTelegramHtml('a < b & c > d')).toBe('a &lt; b &amp; c &gt; d')
+    expect(clipText('  hello world  ', 8)).toBe('hello...')
   })
 })

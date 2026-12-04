@@ -6,6 +6,7 @@ import { adminExpandedAnalytics } from '@/lib/admin-analytics'
 import { listAdminAiDigests } from '@/lib/admin-ai-review'
 import { isSupportAiConfigured } from '@/lib/ai-provider'
 import { AdminAiReviewPanel } from '@/components/admin-ai-review-panel'
+import { ViewTabs } from '@/components/view-tabs'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Usage and errors', robots: { index: false, follow: false } }
@@ -24,21 +25,24 @@ export default async function AdminPage() {
   ] as const
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
+      <div className="space-y-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Usage and errors</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Last 30 days · {data.active} accounts active ({expanded.usage.activeUsers7d} in last 7 days)
+            Last 30 days: {data.active} accounts active ({expanded.usage.activeUsers7d} in last 7 days)
           </p>
         </div>
-        <nav className="flex gap-2 text-xs font-semibold">
-          <Link href="/admin" className="rounded-full bg-ink px-3.5 py-1.5 text-white">
-            Overview &amp; AI Review
+        <ViewTabs label="Admin sections">
+          <Link href="/admin" aria-current="page">
+            Overview
           </Link>
-          <Link href="/admin/support" className="rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-gray-700 hover:bg-gray-200">
-            Support Inbox ({expanded.support.needsStaffReply})
+          <Link href="/admin/support">
+            Inbox ({expanded.support.needsStaffReply})
           </Link>
-        </nav>
+          <Link href="/admin/support?tab=bot">
+            Telegram Bot
+          </Link>
+        </ViewTabs>
       </div>
 
       <AdminAiReviewPanel initialDigests={digests} aiConfigured={isSupportAiConfigured()} />
@@ -48,20 +52,20 @@ export default async function AdminPage() {
           <h2 className="text-base font-semibold text-gray-900">Marketing &amp; Staging Funnel</h2>
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-[#f5f5f7] p-3">
-              <p className="text-xl font-semibold">{expanded.marketing.propertiesWithPhotos}</p>
+              <p className="text-xl font-semibold tabular-nums">{expanded.marketing.propertiesWithPhotos}</p>
               <p className="text-[11px] text-gray-500">Properties</p>
             </div>
             <div className="rounded-xl bg-[#f5f5f7] p-3">
-              <p className="text-xl font-semibold">{expanded.marketing.stagedTotal}</p>
+              <p className="text-xl font-semibold tabular-nums">{expanded.marketing.stagedTotal}</p>
               <p className="text-[11px] text-gray-500">AI staged</p>
             </div>
             <div className="rounded-xl bg-[#f5f5f7] p-3">
-              <p className="text-xl font-semibold">{expanded.marketing.publishedListings}</p>
+              <p className="text-xl font-semibold tabular-nums">{expanded.marketing.publishedListings}</p>
               <p className="text-[11px] text-gray-500">Live listings</p>
             </div>
           </div>
-          <p className="text-xs text-gray-500">
-            30d listing views: {expanded.marketing.listingViews30d} · 30d enquiries: {expanded.marketing.listingEnquiries30d} · Free HDR: {expanded.marketing.enhancedTotal}
+          <p className="text-xs text-gray-500 tabular-nums">
+            30d listing views: {expanded.marketing.listingViews30d}, enquiries: {expanded.marketing.listingEnquiries30d}, free HDR: {expanded.marketing.enhancedTotal}
           </p>
         </div>
 
@@ -69,20 +73,20 @@ export default async function AdminPage() {
           <h2 className="text-base font-semibold text-gray-900">Support Health</h2>
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-[#f5f5f7] p-3">
-              <p className="text-xl font-semibold">{expanded.support.needsStaffReply}</p>
+              <p className="text-xl font-semibold tabular-nums">{expanded.support.needsStaffReply}</p>
               <p className="text-[11px] text-gray-500">Needs staff</p>
             </div>
             <div className="rounded-xl bg-[#f5f5f7] p-3">
-              <p className="text-xl font-semibold">{expanded.support.aiSelfServeRatePct}%</p>
+              <p className="text-xl font-semibold tabular-nums">{expanded.support.aiSelfServeRatePct}%</p>
               <p className="text-[11px] text-gray-500">AI resolved</p>
             </div>
             <div className="rounded-xl bg-[#f5f5f7] p-3">
-              <p className="text-xl font-semibold">{expanded.support.resolved30d}</p>
+              <p className="text-xl font-semibold tabular-nums">{expanded.support.resolved30d}</p>
               <p className="text-[11px] text-gray-500">Resolved 30d</p>
             </div>
           </div>
-          <p className="text-xs text-gray-500">
-            Open: {expanded.support.openCases} · Pending: {expanded.support.pendingCases} · Walkthroughs/Guides 7d: {expanded.usage.actionEvents7d.marketing_walkthrough_viewed ?? 0} / {expanded.usage.actionEvents7d.guide_viewed ?? 0}
+          <p className="text-xs text-gray-500 tabular-nums">
+            Open: {expanded.support.openCases}, pending: {expanded.support.pendingCases}, walkthroughs and guides 7d: {expanded.usage.actionEvents7d.marketing_walkthrough_viewed ?? 0} / {expanded.usage.actionEvents7d.guide_viewed ?? 0}
           </p>
         </div>
       </section>
@@ -174,17 +178,17 @@ export default async function AdminPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">
                 {incident.type === 'charge.refunded' ? 'Refund' : incident.type === 'charge.dispute.created' ? 'Dispute' : 'Early fraud warning'}
-                {!incident.livemode && ' · Sandbox'}
+                {!incident.livemode && ' (Sandbox)'}
               </h3>
               <a className="text-indigo-700 underline" href={incident.dashboardUrl} target="_blank" rel="noreferrer">Review in Stripe</a>
             </div>
             <p className="mt-2">
               {incident.status.replaceAll('_', ' ')}
-              {amount && ` · ${incident.type === 'charge.refunded' ? 'Total refunded' : 'Amount disputed'}: ${amount}`}
+              {amount && `, ${incident.type === 'charge.refunded' ? 'Total refunded' : 'Amount disputed'}: ${amount}`}
             </p>
             {incident.evidenceDueAt !== null && <p className="mt-1 font-medium">Evidence due: {new Date(incident.evidenceDueAt * 1000).toUTCString()}</p>}
             <p className="mt-1 text-gray-500"><time dateTime={incident.occurredAt.toISOString()}>{incident.occurredAt.toUTCString()}</time></p>
-            <p className="mt-2 break-all font-mono text-xs text-gray-600">{incident.subscriptionId} · {incident.invoiceId} · {incident.eventId}</p>
+            <p className="mt-2 break-all font-mono text-xs text-gray-600">{incident.subscriptionId} | {incident.invoiceId} | {incident.eventId}</p>
           </article>
           )
         })}</div>

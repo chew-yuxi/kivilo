@@ -24,6 +24,19 @@ export type SupportSlaMatch = {
   dedupeClientId: string
 }
 
+export type SupportSlaWatchItem = {
+  caseId: string
+  subject: string
+  agentName: string
+  agentEmail: string | null
+  handoffReason: string | null
+  urgent: boolean
+  waitMinutes: number
+  waitHours: number
+  tier: 'ok' | '4h' | '24h'
+  alertDue: '4h' | '24h' | null
+}
+
 /**
  * Determines whether an escalated OPEN support case is due for a 4h or 24h SLA reminder.
  */
@@ -64,10 +77,68 @@ export function evaluateSupportSla(input: SupportSlaInput, now = new Date()): Su
 }
 
 /**
+ * Lists all escalated OPEN support cases still awaiting a staff reply, longest-waiting first.
+ */
+export async function listSlaWatchlist(now = new Date()): Promise<SupportSlaWatchItem[]> {
+  const cases = await db.supportCase.findMany({
+    where: { status: 'OPEN', assistantHandedOffAt: { not: null } },
+    orderBy: [{ urgent: 'desc' }, { lastCustomerAt: 'asc' }],
+    take: 50,
+    include: {
+      stakeholder: { select: { name: true, email: true } },
+      messages: {
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+        select: { author: true, createdAt: true, clientId: true },
+      },
+    },
+  })
+
+  const items: SupportSlaWatchItem[] = []
+  for (const c of cases) {
+    if (!c.assistantHandedOffAt) continue
+    const handedOffMs = c.assistantHandedOffAt.getTime()
+    const lastCustomerMs = c.lastCustomerAt.getTime()
+    const hasStaffReplySince = c.messages.some(
+      (m) =>
+        m.author === 'STAFF' &&
+        m.createdAt.getTime() >= lastCustomerMs &&
+        m.createdAt.getTime() >= handedOffMs,
+    )
+    if (hasStaffReplySince) continue
+
+    const waitAnchorMs = Math.max(lastCustomerMs, handedOffMs)
+    const ageMs = Math.max(0, now.getTime() - waitAnchorMs)
+    const tier: 'ok' | '4h' | '24h' =
+      ageMs >= TWENTY_FOUR_HOURS_MS ? '24h' : ageMs >= FOUR_HOURS_MS ? '4h' : 'ok'
+    const dueMatch = evaluateSupportSla(c, now)
+
+    items.push({
+      caseId: c.id,
+      subject: c.subject,
+      agentName: c.stakeholder.name,
+      agentEmail: c.stakeholder.email,
+      handoffReason: c.handoffReason,
+      urgent: c.urgent,
+      waitMinutes: Math.floor(ageMs / 60_000),
+      waitHours: Math.floor(ageMs / 3_600_000),
+      tier,
+      alertDue: dueMatch?.tier ?? null,
+    })
+  }
+
+  items.sort((a, b) => b.waitMinutes - a.waitMinutes)
+  return items
+}
+
+/**
  * Checks escalated OPEN support cases and fires deduped 4h / 24h Telegram SLA pings.
  */
-export async function checkSupportSlaAndAlert(now = new Date()) {
-  if (!isProdAlertsEnabled()) {
+export async function checkSupportSlaAndAlert(
+  now = new Date(),
+  options?: { force?: boolean },
+) {
+  if (!options?.force && !isProdAlertsEnabled()) {
     return { checked: 0, alerted4h: 0, alerted24h: 0, skipped: 'alerts_disabled' as const }
   }
 

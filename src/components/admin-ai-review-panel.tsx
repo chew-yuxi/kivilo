@@ -97,8 +97,8 @@ export function AdminAiReviewPanel({
         <div className="space-y-4">
           <div className="rounded-xl bg-[#f5f5f7] p-4">
             <p className="text-sm font-medium text-gray-900">{latest.summary}</p>
-            <p className="mt-1.5 text-[11px] text-gray-500">
-              Model: {latest.model} · Generated {new Date(latest.createdAt).toUTCString()}
+            <p className="mt-1.5 text-[11px] text-gray-500 tabular-nums">
+              Model: {latest.model}, generated {new Date(latest.createdAt).toUTCString()}
             </p>
           </div>
           <div className="grid gap-3 md:grid-cols-2">

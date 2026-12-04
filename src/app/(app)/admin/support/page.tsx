@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { listAdminSupportCases } from '@/lib/support'
+import { getTelegramBotHealth, TELEGRAM_BOT_COMMANDS } from '@/lib/telegram-bot-admin'
 import { AdminSupportDesk } from '@/components/admin-support-desk'
+import { AdminTelegramPanel } from '@/components/admin-telegram-panel'
+import { ViewTabs } from '@/components/view-tabs'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Support Inbox | Admin', robots: { index: false, follow: false } }
@@ -8,34 +11,85 @@ export const metadata = { title: 'Support Inbox | Admin', robots: { index: false
 export default async function AdminSupportPage({
   searchParams,
 }: {
-  searchParams: Promise<{ case?: string }>
+  searchParams: Promise<{ case?: string; tab?: string }>
 }) {
-  const [inbox, query] = await Promise.all([listAdminSupportCases(), searchParams])
+  const [inbox, botHealth, query] = await Promise.all([
+    listAdminSupportCases(),
+    getTelegramBotHealth(),
+    searchParams,
+  ])
+
+  const activeTab = query.tab === 'bot' ? 'bot' : 'inbox'
+  const botBadge =
+    botHealth.status === 'healthy'
+      ? 'Connected'
+      : botHealth.status === 'degraded'
+        ? 'Needs sync'
+        : 'Setup'
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Support Inbox</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            {inbox.waitingCount} escalated {inbox.waitingCount === 1 ? 'case' : 'cases'} awaiting staff reply
-          </p>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {activeTab === 'bot' ? 'Telegram Support Bot' : 'Support Inbox'}
+            </h1>
+            <p className="mt-1 text-sm text-gray-500">
+              {activeTab === 'bot'
+                ? 'Live webhook health, hourly keep-alive watchdog, and operator actions'
+                : `${inbox.waitingCount} escalated ${inbox.waitingCount === 1 ? 'case' : 'cases'} awaiting staff reply`}
+            </p>
+          </div>
+          <Link
+            href="/admin/support?tab=bot"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 bg-[#f5f5f7] px-3.5 text-xs font-semibold text-ink hover:bg-gray-200"
+          >
+            <span className="font-mono">@{botHealth.botUsername ?? 'kivilo_bot'}</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                botHealth.status === 'healthy'
+                  ? 'bg-emerald-50 text-emerald-800'
+                  : botHealth.status === 'degraded'
+                    ? 'bg-amber-50 text-amber-800'
+                    : 'bg-gray-200 text-gray-700'
+              }`}
+            >
+              {botBadge}
+            </span>
+          </Link>
         </div>
-        <nav className="flex gap-2 text-xs font-semibold">
-          <Link href="/admin" className="rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-gray-700 hover:bg-gray-200">
-            Overview &amp; AI Review
+
+        <ViewTabs label="Admin sections">
+          <Link href="/admin">Overview</Link>
+          <Link
+            href="/admin/support"
+            aria-current={activeTab === 'inbox' ? 'page' : undefined}
+          >
+            Inbox ({inbox.waitingCount})
           </Link>
-          <Link href="/admin/support" className="rounded-full bg-ink px-3.5 py-1.5 text-white">
-            Support Inbox ({inbox.waitingCount})
+          <Link
+            href="/admin/support?tab=bot"
+            aria-current={activeTab === 'bot' ? 'page' : undefined}
+          >
+            Telegram Bot
           </Link>
-        </nav>
+        </ViewTabs>
       </div>
 
-      <AdminSupportDesk
-        initialCases={inbox.cases}
-        initialWaitingCount={inbox.waitingCount}
-        initialSelectedId={query.case}
-      />
+      {activeTab === 'bot' ? (
+        <AdminTelegramPanel
+          initialHealth={botHealth}
+          commands={TELEGRAM_BOT_COMMANDS}
+        />
+      ) : (
+        <AdminSupportDesk
+          initialCases={inbox.cases}
+          initialWaitingCount={inbox.waitingCount}
+          initialSelectedId={query.case}
+          initialNowIso={new Date().toISOString()}
+        />
+      )}
     </div>
   )
 }

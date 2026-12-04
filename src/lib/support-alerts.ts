@@ -30,6 +30,36 @@ export type TelegramInlineButton = {
   callback_data?: string
 }
 
+export type TelegramSendResult = {
+  ok: boolean
+  messageId?: number
+  status?: number
+  description?: string
+  unchanged?: boolean
+}
+
+export function escapeTelegramHtml(input: string): string {
+  return input
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+}
+
+export function clipText(input: string, maxLen: number): string {
+  const trimmed = input.trim()
+  if (trimmed.length <= maxLen) return trimmed
+  if (maxLen <= 3) return trimmed.slice(0, maxLen)
+  return `${trimmed.slice(0, maxLen - 3).trimEnd()}...`
+}
+
+function stripTelegramHtmlTags(html: string): string {
+  return html
+    .replace(/<\/?(?:b|strong|i|em|u|s|code|pre|blockquote|a)[^>]*>/gi, '')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
+}
+
 export function isProdAlertsEnabled(): boolean {
   if (process.env.VITEST) return false
   if (process.env.KIVILO_ENABLE_ALERTS === 'false') return false
@@ -81,18 +111,18 @@ export function formatSupportTelegramText(payload: SupportAlertPayload): { text:
   const sender = payload.agentEmail
     ? `${payload.agentName} (${payload.agentEmail})`
     : payload.agentName
-  const snippet = payload.excerpt.trim().slice(0, 600)
+  const title = payload.urgent ? `URGENT ${payload.heading}` : payload.heading
+  const snippet = escapeTelegramHtml(clipText(payload.excerpt, 600))
   const text = [
-    payload.urgent ? `URGENT ${payload.heading}` : payload.heading,
-    `Case: ${payload.caseId}`,
-    `From: ${sender}`,
-    payload.reason ? `Reason: ${payload.reason}` : '',
-    snippet,
-    url,
-    'Reply to this message to answer the agent, or start with /note for an internal note.',
+    `<b>${escapeTelegramHtml(title)}</b>`,
+    `Case: <code>${escapeTelegramHtml(payload.caseId)}</code>`,
+    `From: <b>${escapeTelegramHtml(sender)}</b>`,
+    payload.reason ? `Reason: <code>${escapeTelegramHtml(payload.reason)}</code>` : '',
+    snippet ? `<blockquote>${snippet}</blockquote>` : '',
+    '<i>Swipe-reply to answer the agent, or start with /note for an internal note.</i>',
   ]
     .filter(Boolean)
-    .join('\n\n')
+    .join('\n')
     .slice(0, 4000)
   return { text, url }
 }
@@ -102,22 +132,127 @@ export function formatSupportAiLogText(payload: SupportAiLogPayload): { text: st
   const sender = payload.agentEmail
     ? `${payload.agentName} (${payload.agentEmail})`
     : payload.agentName
-  const customerSnippet = payload.customerExcerpt.trim().slice(0, 400)
+  const customerSnippet = escapeTelegramHtml(clipText(payload.customerExcerpt, 400))
   const aiLabel = payload.model ? `Kivilo AI (${payload.model})` : 'Kivilo AI'
-  const aiSnippet = payload.assistantReply.trim().slice(0, 600)
+  const aiSnippet = escapeTelegramHtml(clipText(payload.assistantReply, 600))
   const text = [
-    'Support: AI handled',
-    `Case: ${payload.caseId}`,
-    `From: ${sender}`,
-    `Agent: ${customerSnippet}`,
-    `${aiLabel}: ${aiSnippet}`,
-    url,
-    'Reply to this message to take over and message the agent directly.',
+    '<b>Support: AI handled</b>',
+    `Case: <code>${escapeTelegramHtml(payload.caseId)}</code>`,
+    `From: <b>${escapeTelegramHtml(sender)}</b>`,
+    '',
+    `<b>Agent</b>\n<blockquote>${customerSnippet}</blockquote>`,
+    `<b>${escapeTelegramHtml(aiLabel)}</b>\n<blockquote>${aiSnippet}</blockquote>`,
+    '<i>Swipe-reply to take over and message the agent directly.</i>',
   ]
-    .filter(Boolean)
-    .join('\n\n')
+    .join('\n')
     .slice(0, 4000)
   return { text, url }
+}
+
+async function callTelegramApi(
+  target: TelegramTarget,
+  method: string,
+  body: Record<string, unknown>,
+): Promise<TelegramSendResult> {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${target.token}/${method}`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(6000),
+    })
+    const parsed = (await response.json().catch(() => null)) as {
+      ok?: boolean
+      description?: string
+      result?: { message_id?: number } | boolean
+    } | null
+
+    if (!response.ok || parsed?.ok === false) {
+      const description = parsed?.description ?? `HTTP ${response.status}`
+      if (
+        method === 'editMessageText' &&
+        response.status === 400 &&
+        description.toLowerCase().includes('message is not modified')
+      ) {
+        return { ok: true, status: response.status, unchanged: true }
+      }
+      return { ok: false, status: response.status, description }
+    }
+
+    const messageId =
+      parsed?.result && typeof parsed.result === 'object' && 'message_id' in parsed.result
+        ? parsed.result.message_id
+        : undefined
+    return { ok: true, status: response.status, messageId }
+  } catch (error) {
+    return {
+      ok: false,
+      description: error instanceof Error ? error.name : 'network_error',
+    }
+  }
+}
+
+async function callTelegramWithHtmlFallback(
+  target: TelegramTarget,
+  method: 'sendMessage' | 'editMessageText',
+  basePayload: Record<string, unknown>,
+  rawText: string,
+  parseMode?: 'HTML',
+): Promise<TelegramSendResult> {
+  const payload: Record<string, unknown> = {
+    ...basePayload,
+    text: rawText.slice(0, 4000),
+    disable_web_page_preview: true,
+    ...(parseMode ? { parse_mode: parseMode } : {}),
+  }
+
+  let result = await callTelegramApi(target, method, payload)
+  if (
+    !result.ok &&
+    parseMode === 'HTML' &&
+    result.status === 400 &&
+    result.description?.toLowerCase().includes('parse')
+  ) {
+    console.error(`Telegram HTML parse fallback on ${method}:`, result.description)
+    const fallbackPayload: Record<string, unknown> = {
+      ...basePayload,
+      text: stripTelegramHtmlTags(rawText).slice(0, 4000),
+      disable_web_page_preview: true,
+    }
+    result = await callTelegramApi(target, method, fallbackPayload)
+  }
+
+  if (!result.ok) {
+    console.error(`Telegram ${method} failed:`, result.status ?? '', result.description ?? '')
+  }
+  return result
+}
+
+export async function sendTelegramMessage(
+  target: TelegramTarget,
+  text: string,
+  options?: {
+    buttons?: TelegramInlineButton[][]
+    disableNotification?: boolean
+    parseMode?: 'HTML'
+  },
+): Promise<TelegramSendResult> {
+  return callTelegramWithHtmlFallback(
+    target,
+    'sendMessage',
+    {
+      chat_id: target.chatId,
+      ...(options?.disableNotification !== undefined
+        ? { disable_notification: options.disableNotification }
+        : {}),
+      ...(options?.buttons?.length
+        ? { reply_markup: { inline_keyboard: options.buttons } }
+        : {}),
+    },
+    text,
+    options?.parseMode,
+  )
 }
 
 export async function postTelegramMessage(
@@ -126,35 +261,35 @@ export async function postTelegramMessage(
   options?: {
     buttons?: TelegramInlineButton[][]
     disableNotification?: boolean
+    parseMode?: 'HTML'
   },
 ): Promise<boolean> {
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${target.token}/sendMessage`, {
-      method: 'POST',
-      redirect: 'manual',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: target.chatId,
-        text: text.slice(0, 4000),
-        disable_web_page_preview: true,
-        ...(options?.disableNotification !== undefined
-          ? { disable_notification: options.disableNotification }
-          : {}),
-        ...(options?.buttons?.length
-          ? { reply_markup: { inline_keyboard: options.buttons } }
-          : {}),
-      }),
-      signal: AbortSignal.timeout(6000),
-    })
-    if (!response.ok) {
-      console.error(`Telegram sendMessage HTTP ${response.status}`)
-      return false
-    }
-    return true
-  } catch (error) {
-    console.error('Telegram sendMessage failed:', error instanceof Error ? error.name : 'error')
-    return false
-  }
+  const res = await sendTelegramMessage(target, text, options)
+  return res.ok
+}
+
+export async function editTelegramMessage(
+  target: TelegramTarget,
+  messageId: number,
+  text: string,
+  options?: {
+    buttons?: TelegramInlineButton[][]
+    parseMode?: 'HTML'
+  },
+): Promise<TelegramSendResult> {
+  return callTelegramWithHtmlFallback(
+    target,
+    'editMessageText',
+    {
+      chat_id: target.chatId,
+      message_id: messageId,
+      ...(options?.buttons?.length
+        ? { reply_markup: { inline_keyboard: options.buttons } }
+        : {}),
+    },
+    text,
+    options?.parseMode,
+  )
 }
 
 export async function answerTelegramCallback(
@@ -162,26 +297,14 @@ export async function answerTelegramCallback(
   callbackQueryId: string,
   text?: string,
 ): Promise<boolean> {
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${target.token}/answerCallbackQuery`, {
-      method: 'POST',
-      redirect: 'manual',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        callback_query_id: callbackQueryId,
-        ...(text ? { text: text.slice(0, 180) } : {}),
-      }),
-      signal: AbortSignal.timeout(6000),
-    })
-    if (!response.ok) {
-      console.error(`Telegram answerCallbackQuery HTTP ${response.status}`)
-      return false
-    }
-    return true
-  } catch (error) {
-    console.error('Telegram answerCallbackQuery failed:', error instanceof Error ? error.name : 'error')
-    return false
+  const res = await callTelegramApi(target, 'answerCallbackQuery', {
+    callback_query_id: callbackQueryId,
+    ...(text ? { text: text.slice(0, 180) } : {}),
+  })
+  if (!res.ok) {
+    console.error('Telegram answerCallbackQuery failed:', res.status ?? '', res.description ?? '')
   }
+  return res.ok
 }
 
 async function sendOwnerAlertEmail(subject: string, text: string): Promise<boolean> {
@@ -201,16 +324,20 @@ async function sendOwnerAlertEmail(subject: string, text: string): Promise<boole
  */
 export async function sendSupportOwnerPing(payload: SupportAlertPayload): Promise<void> {
   if (!isProdAlertsEnabled()) return
-  const { text } = formatSupportTelegramText(payload)
+  const { text, url } = formatSupportTelegramText(payload)
   const target = supportTelegramTarget()
   if (target) {
     const ok = await postTelegramMessage(target, text, {
+      parseMode: 'HTML',
       buttons: supportCaseButtons(payload.caseId),
     })
     if (ok) return
   }
   try {
-    await sendOwnerAlertEmail(payload.urgent ? `URGENT ${payload.heading}` : payload.heading, text)
+    await sendOwnerAlertEmail(
+      payload.urgent ? `URGENT ${payload.heading}` : payload.heading,
+      `${stripTelegramHtmlTags(text)}\n\n${url}`,
+    )
   } catch (error) {
     console.error('Support email ping failed:', error instanceof Error ? error.message : 'unknown')
   }
@@ -226,6 +353,7 @@ export async function sendSupportAiHandledLog(payload: SupportAiLogPayload): Pro
   if (!target) return
   const { text } = formatSupportAiLogText(payload)
   await postTelegramMessage(target, text, {
+    parseMode: 'HTML',
     disableNotification: true,
     buttons: supportCaseButtons(payload.caseId),
   })
@@ -237,10 +365,14 @@ export async function sendOpsDigestAlert(summaryText: string): Promise<void> {
   const opsChat = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim() || process.env.TELEGRAM_SUPPORT_CHAT_ID?.trim()
   const url = `${appOrigin()}/admin`
   if (opsToken && opsChat) {
+    const safeHtml = `<b>Kivilo Daily AI Product &amp; Support Brief</b>\n\n${escapeTelegramHtml(clipText(summaryText, 3600))}`
     const ok = await postTelegramMessage(
       { token: opsToken, chatId: opsChat },
-      `${summaryText.slice(0, 3800)}\n\n${url}`,
-      { buttons: [[{ text: 'Open Admin Insights', url }]] },
+      safeHtml,
+      {
+        parseMode: 'HTML',
+        buttons: [[{ text: 'Open Admin Insights', url }]],
+      },
     )
     if (ok) return
   }
