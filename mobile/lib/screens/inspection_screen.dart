@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:number_flow_flutter/number_flow_flutter.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/cdd.dart';
 import '../l10n/l10n.dart';
@@ -12,6 +11,7 @@ import '../models/inspection.dart';
 import '../models/maintenance.dart' show describeProposal;
 import '../services/api.dart';
 import '../services/document_file.dart';
+import '../services/kivilo_auth.dart';
 import '../services/lidar_scanner.dart';
 import '../services/product_events.dart';
 import '../services/capture_queue.dart';
@@ -151,7 +151,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
       _error = null;
     });
     try {
-      final ownerId = Supabase.instance.client.auth.currentUser?.id;
+      final ownerId = KiviloAuth.instance.currentUser?.id;
       if (ownerId == null) throw StateError('Sign in again before sending.');
       final queue = CaptureQueue();
       late final ({int captures, int edits}) pending;
@@ -415,7 +415,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
   }
 
   Future<void> _addFinding(InspectionDetail inspection) async {
-    final owner = Supabase.instance.client.auth.currentUser?.id;
+    final owner = KiviloAuth.instance.currentUser?.id;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => FindingEditorScreen(
@@ -444,7 +444,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
     Finding finding,
     InspectionDetail inspection,
   ) async {
-    final owner = Supabase.instance.client.auth.currentUser?.id;
+    final owner = KiviloAuth.instance.currentUser?.id;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => FindingEditorScreen(
@@ -477,7 +477,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
   /// exactly that and the request carries the confirmation the server requires.
   Future<void> _publishFindings(InspectionDetail inspection) async {
     final noFindings = inspection.findings.isEmpty;
-    final owner = Supabase.instance.client.auth.currentUser?.id;
+    final owner = KiviloAuth.instance.currentUser?.id;
     if (owner != null) {
       try {
         if (await FindingPhotos.hasUnfinishedPhotos(widget.id, owner)) {

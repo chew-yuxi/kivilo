@@ -6,23 +6,8 @@ import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/screens/settings_screen.dart';
 import 'package:kivilo/screens/team_screen.dart';
 import 'package:kivilo/services/api.dart';
-import 'package:kivilo/services/secure_session_store.dart';
+import 'package:kivilo/services/kivilo_auth.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-class _MemoryStorage extends GotrueAsyncStorage {
-  final _items = <String, String>{};
-
-  @override
-  Future<String?> getItem({required String key}) async => _items[key];
-
-  @override
-  Future<void> setItem({required String key, required String value}) async =>
-      _items[key] = value;
-
-  @override
-  Future<void> removeItem({required String key}) async => _items.remove(key);
-}
 
 class _AccountApi extends Api {
   _AccountApi() : super(attachAuth: false);
@@ -74,16 +59,7 @@ void main() {
       buildNumber: '24',
       buildSignature: '',
     );
-    await Supabase.initialize(
-      url: 'https://kivilo.test',
-      publishableKey: 'publishable',
-      authOptions: FlutterAuthClientOptions(
-        localStorage: const SecureSessionStore(),
-        pkceAsyncStorage: _MemoryStorage(),
-        detectSessionInUri: false,
-        autoRefreshToken: false,
-      ),
-    );
+    await KiviloAuth.instance.initialize();
   });
 
   testWidgets('Account opens a specific team without the team directory hop', (

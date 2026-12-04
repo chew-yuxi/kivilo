@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../models/report.dart';
@@ -14,6 +13,7 @@ import 'api.dart';
 import 'capture_backend.dart';
 import 'capture_queue.dart';
 import 'capture_store.dart';
+import 'kivilo_auth.dart';
 import 'uploader.dart';
 
 class FindingEvidence {
@@ -73,7 +73,7 @@ class FindingPhotos extends ChangeNotifier {
        _currentOwner =
            currentOwner ??
            (ownerId == null
-               ? () => Supabase.instance.client.auth.currentUser?.id
+               ? () => KiviloAuth.instance.currentUser?.id
                : () => ownerId);
 
   final Api api;
@@ -148,7 +148,7 @@ class FindingPhotos extends ChangeNotifier {
 
   Future<void> _initialize() async {
     _root ??= await getApplicationSupportDirectory();
-    _owner ??= Supabase.instance.client.auth.currentUser?.id;
+    _owner ??= KiviloAuth.instance.currentUser?.id;
     if (_owner == null) {
       throw ApiFailure(
         t.signInBeforeFindingPhotos,

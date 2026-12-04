@@ -2,20 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../l10n/l10n.dart';
 import '../services/api_failure.dart';
+import '../services/kivilo_auth.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_layout.dart';
 
 /// The emailed six digit code, not a magic link. A link opens the phone's default
 /// browser, which for an installed app means the agent ends up signed in somewhere that
-/// is not the app. The web client does exactly this, and the same Send Email Hook
-/// delivers for both, so there is nothing server-side to add for this screen.
+/// is not the app. The web client and native app hit the same `/api/auth/otp/*` endpoints.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
 
@@ -62,29 +61,34 @@ class _SignInScreenState extends State<SignInScreen> {
     });
   }
 
-  String _authMessage(AuthException error) {
+  String _authMessage(KiviloAuthException error) {
     final lower = error.message.toLowerCase();
     final code = (error.code ?? '').toLowerCase();
-    if (code.contains('rate_limit') ||
+    if (error.statusCode == 429 ||
+        code.contains('rate_limit') ||
         lower.contains('rate limit') ||
-        lower.contains('only request this after') ||
-        lower.contains('too many requests')) {
+        lower.contains('wait a moment') ||
+        lower.contains('too many')) {
       return t.signInRateLimited;
     }
-    if (code.contains('otp_expired') ||
+    if (code.contains('invalid_code') ||
+        code.contains('otp_expired') ||
         lower.contains('expired') ||
-        lower.contains('otp') ||
-        lower.contains('token')) {
+        lower.contains('invalid or expired')) {
       return t.signInCodeInvalid;
     }
     if (code.contains('invalid_credentials') ||
+        lower.contains('invalid email or password') ||
         lower.contains('invalid login credentials')) {
       return t.signInInvalidCredentials;
     }
-    if (lower.contains('unable to validate email') ||
+    if (code.contains('invalid_email') ||
         lower.contains('invalid email') ||
         lower.contains('valid email')) {
       return t.signInInvalidEmail;
+    }
+    if (code == 'network') {
+      return t.signInConnectFailed;
     }
     return plainError(error);
   }
@@ -107,10 +111,7 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     try {
       await action();
-    } on AuthRetryableFetchException {
-      if (!mounted) return;
-      setState(() => _error = t.signInConnectFailed);
-    } on AuthException catch (error) {
+    } on KiviloAuthException catch (error) {
       if (!mounted) return;
       setState(() => _error = _authMessage(error));
     } catch (error) {
@@ -129,7 +130,7 @@ class _SignInScreenState extends State<SignInScreen> {
     }
     final wasSent = _sent;
     return _run(() async {
-      await Supabase.instance.client.auth.signInWithOtp(email: email);
+      await KiviloAuth.instance.requestOtp(email);
       if (!mounted) return;
       setState(() {
         _sent = true;
@@ -140,15 +141,14 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _verify() => _run(() async {
-    await Supabase.instance.client.auth.verifyOTP(
+    await KiviloAuth.instance.verifyOtp(
       email: _email.text.trim(),
-      token: _code.text.trim(),
-      type: OtpType.email,
+      code: _code.text.trim(),
     );
   });
 
   Future<void> _signInWithPassword() => _run(() async {
-    await Supabase.instance.client.auth.signInWithPassword(
+    await KiviloAuth.instance.signInWithPassword(
       email: _email.text.trim(),
       password: _password.text,
     );

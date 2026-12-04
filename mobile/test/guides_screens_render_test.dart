@@ -44,27 +44,15 @@ import 'package:kivilo/screens/tenancy_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/capture_queue.dart';
 import 'package:kivilo/services/lidar_scanner.dart';
+import 'package:kivilo/services/kivilo_auth.dart';
 import 'package:kivilo/services/photo_cache.dart';
 import 'package:kivilo/services/read_cache.dart';
-import 'package:kivilo/services/secure_session_store.dart';
 import 'package:kivilo/services/supporting_document_photos.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _proofStage = String.fromEnvironment('RENDER_PROOF');
 const _renderGuides = String.fromEnvironment('RENDER_GUIDES');
-
-class _MemoryStorage extends GotrueAsyncStorage {
-  final _items = <String, String>{};
-  @override
-  Future<String?> getItem({required String key}) async => _items[key];
-  @override
-  Future<void> setItem({required String key, required String value}) async =>
-      _items[key] = value;
-  @override
-  Future<void> removeItem({required String key}) async => _items.remove(key);
-}
 
 ThemeData _withRoboto(ThemeData base) => base.copyWith(
   textTheme: base.textTheme.apply(fontFamily: 'Roboto'),
@@ -893,20 +881,7 @@ void main() {
       buildNumber: '31',
       buildSignature: '',
     );
-    try {
-      Supabase.instance.client;
-    } catch (_) {
-      await Supabase.initialize(
-        url: 'https://kivilo.test',
-        publishableKey: 'publishable',
-        authOptions: FlutterAuthClientOptions(
-          localStorage: const SecureSessionStore(),
-          pkceAsyncStorage: _MemoryStorage(),
-          detectSessionInUri: false,
-          autoRefreshToken: false,
-        ),
-      );
-    }
+    await KiviloAuth.instance.initialize();
   });
 
   tearDownAll(() async {

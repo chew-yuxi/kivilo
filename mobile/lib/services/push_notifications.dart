@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../screens/notifications_screen.dart';
 import 'api.dart';
+import 'kivilo_auth.dart';
 import 'notification_route.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -149,7 +149,7 @@ class PushNotifications {
   void _openMessage(RemoteMessage message) {
     // A notification can arrive after this account has signed out. The next
     // account must never be taken into the previous account's private case.
-    if (Supabase.instance.client.auth.currentSession == null) return;
+    if (KiviloAuth.instance.currentSession == null) return;
     final notificationId = message.data['notificationId'];
     if (notificationId is String && notificationId.isNotEmpty) {
       unawaited(
@@ -172,7 +172,7 @@ class PushNotifications {
       debugPrint('notification route error: $error');
     }
     // The lookup took a round trip; the account may have signed out meanwhile.
-    if (Supabase.instance.client.auth.currentSession == null) return;
+    if (KiviloAuth.instance.currentSession == null) return;
     final destination = screen ?? const NotificationsScreen();
     navigatorKey.currentState?.push(
       MaterialPageRoute<void>(builder: (_) => destination),

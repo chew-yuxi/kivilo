@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'l10n/l10n.dart';
@@ -11,7 +10,7 @@ import 'screens/update_gate.dart';
 import 'services/api.dart';
 import 'services/app_update.dart';
 import 'services/error_reporter.dart';
-import 'services/secure_session_store.dart';
+import 'services/kivilo_auth.dart';
 import 'services/capture_sync.dart';
 import 'services/foreground_capture_retry.dart';
 import 'services/push_notifications.dart';
@@ -43,23 +42,12 @@ Future<void> main() async {
   }
 
   if (Config.isComplete) {
-    await Supabase.initialize(
-      url: Config.supabaseUrl,
-      publishableKey: Config.supabaseAnonKey,
-      // Keychain and EncryptedSharedPreferences rather than the default plaintext store.
-      // The refresh token here opens an account holding photographs of people's homes.
-      authOptions: const FlutterAuthClientOptions(
-        localStorage: SecureSessionStore(),
-      ),
-    );
+    await KiviloAuth.instance.initialize();
     PlayBilling.install(Api());
     AppleBilling.install(Api());
-    // Without this, a token refresh that fails while the phone has no signal is an
-    // unhandled zone error and takes the app down. An inspector is offline by default,
-    // so this is the ordinary case, not the exceptional one.
-    Supabase.instance.client.auth.onAuthStateChange.listen(
+    KiviloAuth.instance.onAuthStateChange.listen(
       (state) {
-        if (state.event == AuthChangeEvent.signedOut) {
+        if (state.event == KiviloAuthEvent.signedOut) {
           unawaited(PhotoCache.clear());
         }
         _resumeUserServices();
@@ -163,7 +151,7 @@ class _KiviloAppState extends State<KiviloApp> with WidgetsBindingObserver {
 }
 
 Future<void> _resumeCaptures() async {
-  if (Supabase.instance.client.auth.currentSession == null) return;
+  if (KiviloAuth.instance.currentSession == null) return;
   try {
     await resumePendingCaptures();
   } catch (error) {
@@ -172,7 +160,7 @@ Future<void> _resumeCaptures() async {
 }
 
 void _reportLanguage() {
-  final user = Supabase.instance.client.auth.currentUser;
+  final user = KiviloAuth.instance.currentUser;
   if (user == null) return;
   unawaited(
     AppLanguage.report(Api().saveLanguage, user.id).catchError(
@@ -200,8 +188,7 @@ void _resumeUserServices() {
       ),
     );
   }
-  if (!Config.isPushComplete ||
-      Supabase.instance.client.auth.currentSession == null) {
+  if (!Config.isPushComplete || KiviloAuth.instance.currentSession == null) {
     return;
   }
   unawaited(
@@ -259,12 +246,11 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
       valueListenable: AppAppearance.needsOnboarding,
       builder: (context, needsChoice, _) => needsChoice
           ? const AppearanceOnboardingScreen()
-          : StreamBuilder<AuthState>(
-              stream: Supabase.instance.client.auth.onAuthStateChange,
+          : StreamBuilder<KiviloAuthState>(
+              stream: KiviloAuth.instance.onAuthStateChange,
               builder: (context, snapshot) {
                 final session =
-                    snapshot.data?.session ??
-                    Supabase.instance.client.auth.currentSession;
+                    snapshot.data?.session ?? KiviloAuth.instance.currentSession;
                 return session == null
                     ? const SignInScreen()
                     : HomeScreen(key: ValueKey(session.user.id));
@@ -286,7 +272,7 @@ class _Misconfigured extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Text(
-            'Built without SUPABASE_URL, SUPABASE_ANON_KEY and API_BASE.\n\n'
+            'Built without API_BASE.\n\n'
             'Run with --dart-define-from-file=env.json',
             textAlign: TextAlign.center,
           ),

@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'kivilo_auth.dart';
 
 import '../l10n/l10n.dart';
 import '../config.dart';
@@ -37,13 +38,13 @@ class Api {
       _cache = cache ?? ReadCache() {
     if (!attachAuth) return;
     _dio.options.extra['currentOwnerId'] = () =>
-        Supabase.instance.client.auth.currentUser?.id;
+        KiviloAuth.instance.currentUser?.id;
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
           final expected = options.extra['expectedOwnerId'] as String?;
           if (expected != null &&
-              Supabase.instance.client.auth.currentUser?.id != expected) {
+              KiviloAuth.instance.currentUser?.id != expected) {
             return handler.reject(
               DioException(
                 requestOptions: options,
@@ -55,8 +56,7 @@ class Api {
               ),
             );
           }
-          final token =
-              Supabase.instance.client.auth.currentSession?.accessToken;
+          final token = KiviloAuth.instance.currentSession?.accessToken;
           if (token != null) options.headers['Authorization'] = 'Bearer $token';
           handler.next(options);
         },
@@ -64,7 +64,7 @@ class Api {
           final expected =
               response.requestOptions.extra['expectedOwnerId'] as String?;
           if (expected != null &&
-              Supabase.instance.client.auth.currentUser?.id != expected) {
+              KiviloAuth.instance.currentUser?.id != expected) {
             return handler.reject(
               DioException(
                 requestOptions: response.requestOptions,
@@ -85,15 +85,15 @@ class Api {
           final expected =
               error.requestOptions.extra['expectedOwnerId'] as String?;
           if (expected != null &&
-              Supabase.instance.client.auth.currentUser?.id != expected) {
+              KiviloAuth.instance.currentUser?.id != expected) {
             return handler.next(error);
           }
           if (error.response?.statusCode == 401 &&
               error.requestOptions.extra['retried'] != true) {
             try {
-              await Supabase.instance.client.auth.refreshSession();
+              await KiviloAuth.instance.refreshSession();
               if (expected != null &&
-                  Supabase.instance.client.auth.currentUser?.id != expected) {
+                  KiviloAuth.instance.currentUser?.id != expected) {
                 return handler.next(error);
               }
               final options = error.requestOptions..extra['retried'] = true;

@@ -1,5 +1,11 @@
-import type { User } from '@supabase/supabase-js'
 import { parseAcquisitionCookie } from '@/lib/acquisition-keys'
+
+export type VerifiedAuthUser = {
+  id: string
+  email?: string | null
+  email_confirmed_at?: string | null
+  app_metadata?: Record<string, unknown>
+}
 
 /// Exact operator lists and reserved fixture domains are the only email-based
 /// exclusions. A comped plan is not evidence that an account is a test account.
@@ -21,7 +27,7 @@ export function acquisitionExcluded(email: string | null, appMetadata?: Record<s
 /// Auth account keeps its actual verification date, and later marketing visits
 /// cannot become the purported cause of that historical signup.
 export function acquisitionForVerifiedUser(
-  user: Pick<User, 'email' | 'email_confirmed_at' | 'app_metadata'>,
+  user: Pick<VerifiedAuthUser, 'email' | 'email_confirmed_at' | 'app_metadata'>,
   entryPoint: 'WEB' | 'NATIVE',
   rawCookie?: string,
   now = new Date(),

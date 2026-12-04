@@ -1,37 +1,50 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { User } from '@supabase/supabase-js'
+import type { VerifiedAuthUser } from '@/lib/acquisition'
 
-const request = vi.hoisted(() => ({ getUser: vi.fn(), cookie: undefined as string | undefined }))
+const request = vi.hoisted(() => ({
+  user: null as VerifiedAuthUser | null,
+  cookie: undefined as string | undefined,
+}))
 vi.mock('next/headers', () => ({
   headers: async () => new Headers(),
-  cookies: async () => ({ get: () => request.cookie ? { value: request.cookie } : undefined }),
+  cookies: async () => ({
+    get: (name: string) => {
+      if (name === 'kivilo_access' && request.user) return { value: 'mock-access-token' }
+      if (name === 'kivilo_acquisition' && request.cookie) return { value: request.cookie }
+      return request.cookie ? { value: request.cookie } : undefined
+    },
+  }),
 }))
-vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth: { getUser: request.getUser } }) }))
-vi.mock('@/lib/supabase/server', () => ({ supabaseServer: async () => ({ auth: { getUser: request.getUser } }) }))
+vi.mock('@/lib/auth-sessions', () => ({
+  verifyActiveSession: vi.fn(async () => request.user),
+  verifyRefreshSessionReadOnly: vi.fn(async () => null),
+}))
 
 import { db } from '@/lib/db'
 import { agentFromBearer, currentStakeholder } from '@/lib/auth'
 
 const emails: string[] = []
 
-function verifiedUser(overrides: Partial<User> = {}): User {
+function verifiedUser(overrides: Partial<VerifiedAuthUser> = {}): VerifiedAuthUser {
   const email = `acquisition-${randomUUID()}@kivilo.test`
   emails.push(email)
   return {
-    id: randomUUID(), email, app_metadata: {}, user_metadata: {}, aud: 'authenticated',
-    created_at: new Date().toISOString(), email_confirmed_at: new Date().toISOString(),
+    id: randomUUID(),
+    email,
+    app_metadata: {},
+    email_confirmed_at: new Date().toISOString(),
     ...overrides,
   }
 }
 
-function authenticated(user: User | null) {
-  request.getUser.mockResolvedValue({ data: { user }, error: null })
+function authenticated(user: VerifiedAuthUser | null) {
+  request.user = user
 }
 
 beforeEach(() => {
   request.cookie = undefined
-  request.getUser.mockReset()
+  request.user = null
 })
 
 afterAll(async () => {

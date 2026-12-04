@@ -4,12 +4,8 @@ import { formatDate, type Messages } from '@/lib/i18n'
 import { en } from '@/lib/i18n/en'
 import { countryName } from '@/lib/country'
 
-/// Sign-in email, sent by us rather than by Supabase's dashboard templates.
-///
-/// Supabase still mints and validates the code; it just hands it to
-/// `src/app/api/auth/send-email/route.ts` instead of mailing it. That keeps the wording
-/// an agent reads in the repo, where it changes through review like anything else, and
-/// off the built-in mailer, which is capped at two messages an hour project wide.
+/// Sign-in email delivered directly through Resend by `src/lib/auth-sessions.ts`
+/// (`sendSignInCode`). Wording stays in the repo so copy changes go through review.
 
 /// Server-only. Constructed per call rather than at module load so importing this file
 /// does not throw in an environment that never sends.

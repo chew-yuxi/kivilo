@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { supabaseBrowser } from '@/lib/supabase/client'
 import { messages, type Locale } from '@/lib/i18n'
 import { useLocale } from '@/components/locale'
 
@@ -58,12 +57,18 @@ export function LoginForm({ locale }: { locale?: Locale }) {
     setError(null)
     setNotice(null)
     try {
-      const { error } = await supabaseBrowser().auth.signInWithOtp({
-        email: email.trim(),
-        options: { shouldCreateUser: true },
+      const response = await fetch('/api/auth/otp/request', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
       })
-      if (error) {
-        setError(mapAuthError(error.message))
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string; code?: string } | null
+        if (response.status === 429 || body?.code === 'rate_limited') {
+          setError('Too many code requests. Wait a minute before trying again.')
+        } else {
+          setError(mapAuthError(body?.error ?? ''))
+        }
         return
       }
       setStage('code')
@@ -88,12 +93,12 @@ export function LoginForm({ locale }: { locale?: Locale }) {
     setNotice(null)
     let redirected = false
     try {
-      const { error } = await supabaseBrowser().auth.verifyOtp({
-        email: email.trim(),
-        token: code.trim(),
-        type: 'email',
+      const response = await fetch('/api/auth/otp/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), code: code.trim(), entryPoint: 'WEB' }),
       })
-      if (error) {
+      if (!response.ok) {
         setError(words.wrongCode)
         return
       }

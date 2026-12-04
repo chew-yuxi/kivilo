@@ -23,12 +23,11 @@ import 'package:kivilo/screens/sign_in_screen.dart';
 import 'package:kivilo/screens/studio_screen.dart';
 import 'package:kivilo/screens/support_chat_screen.dart';
 import 'package:kivilo/services/api.dart';
-import 'package:kivilo/services/secure_session_store.dart';
+import 'package:kivilo/services/kivilo_auth.dart';
 import 'package:kivilo/ui/app_welcome_drawer.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _stage = String.fromEnvironment('RENDER_STAGE');
 
@@ -40,17 +39,6 @@ final _tinyPng = Uint8List.fromList([
   0x00, 0x00, 0x05, 0x00, 0x01, 0x87, 0xA4, 0x2F, 0xB4, 0x00, 0x00, 0x00,
   0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
 ]);
-
-class _MemoryStorage extends GotrueAsyncStorage {
-  final _items = <String, String>{};
-  @override
-  Future<String?> getItem({required String key}) async => _items[key];
-  @override
-  Future<void> setItem({required String key, required String value}) async =>
-      _items[key] = value;
-  @override
-  Future<void> removeItem({required String key}) async => _items.remove(key);
-}
 
 ThemeData _withRoboto(ThemeData base) => base.copyWith(
   textTheme: base.textTheme.apply(fontFamily: 'Roboto'),
@@ -598,20 +586,7 @@ void main() {
       buildNumber: '31',
       buildSignature: '',
     );
-    try {
-      Supabase.instance.client;
-    } catch (_) {
-      await Supabase.initialize(
-        url: 'https://kivilo.test',
-        publishableKey: 'publishable',
-        authOptions: FlutterAuthClientOptions(
-          localStorage: const SecureSessionStore(),
-          pkceAsyncStorage: _MemoryStorage(),
-          detectSessionInUri: false,
-          autoRefreshToken: false,
-        ),
-      );
-    }
+    await KiviloAuth.instance.initialize();
   });
 
   testWidgets('render real Flutter redesign screenshots', (tester) async {

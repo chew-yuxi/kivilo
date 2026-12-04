@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../models/inspection.dart';
 import '../services/api.dart';
+import '../services/kivilo_auth.dart';
 import '../services/product_events.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
@@ -62,7 +62,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
   late final _picker = widget.picker ?? ImagePicker();
   late final _backend = RoutingEvidenceBackend(_api.dio);
   late final String _ownerId =
-      widget.ownerId ?? Supabase.instance.client.auth.currentUser!.id;
+      widget.ownerId ?? KiviloAuth.instance.currentUser!.id;
   Directory? _root;
   RoomDetail? _room;
   Future<void>? _uploading;
@@ -239,12 +239,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
   Future<void> _readRoom() async {
     try {
-      if ((widget.ownerId ?? Supabase.instance.client.auth.currentUser?.id) !=
+      if ((widget.ownerId ?? KiviloAuth.instance.currentUser?.id) !=
           _ownerId) {
         throw ApiFailure(t.captureAccountChanged, 401);
       }
       final detail = await _api.room(widget.inspectionId, widget.roomId);
-      if ((widget.ownerId ?? Supabase.instance.client.auth.currentUser?.id) !=
+      if ((widget.ownerId ?? KiviloAuth.instance.currentUser?.id) !=
           _ownerId) {
         throw ApiFailure(t.captureAccountChanged, 401);
       }

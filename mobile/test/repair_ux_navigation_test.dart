@@ -14,10 +14,10 @@ import 'package:kivilo/screens/report_screen.dart';
 import 'package:kivilo/screens/supporting_documents_screen.dart';
 import 'package:kivilo/screens/tenancy_screen.dart';
 import 'package:kivilo/services/api.dart';
+import 'package:kivilo/services/kivilo_auth.dart';
 import 'package:kivilo/services/workspace.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:kivilo/ui/tenant_handover.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'report_test.dart' show reportJson;
 
@@ -166,15 +166,6 @@ class _Api extends Api {
   }
 }
 
-class _AuthStorage extends GotrueAsyncStorage {
-  @override
-  Future<String?> getItem({required String key}) async => null;
-  @override
-  Future<void> setItem({required String key, required String value}) async {}
-  @override
-  Future<void> removeItem({required String key}) async {}
-}
-
 Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(MaterialApp(theme: buildKiviloTheme(), home: child));
   await tester.pumpAndSettle();
@@ -196,38 +187,21 @@ Future<void> _openRepairTerms(WidgetTester tester, _Api api) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() async {
-    await Supabase.initialize(
-      url: 'https://kivilo.test',
-      publishableKey: 'publishable',
-      authOptions: FlutterAuthClientOptions(
-        localStorage: const EmptyLocalStorage(),
-        pkceAsyncStorage: _AuthStorage(),
-        detectSessionInUri: false,
-        autoRefreshToken: false,
-      ),
-    );
+  setUpAll(() {
     final expiresAt = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600;
     final payload = base64Url.encode(
       utf8.encode(jsonEncode({'exp': expiresAt})),
     );
-    await Supabase.instance.client.auth.recoverSession(
-      jsonEncode({
-        'access_token': 'e30.$payload.signature',
-        'token_type': 'bearer',
-        'expires_at': expiresAt,
-        'refresh_token': 'fake-refresh',
-        'user': {
-          'id': 'owner-1',
-          'aud': 'authenticated',
-          'app_metadata': <String, dynamic>{},
-          'user_metadata': <String, dynamic>{},
-          'created_at': '2026-10-01T00:00:00Z',
-        },
-      }),
+    KiviloAuth.instance.seedSessionForTest(
+      KiviloAuthSession(
+        accessToken: 'e30.$payload.signature',
+        refreshToken: 'fake-refresh',
+        expiresAt: expiresAt,
+        user: const KiviloAuthUser(id: 'owner-1', email: 'tenant@kivilo.test'),
+      ),
     );
   });
-  tearDownAll(() => Supabase.instance.dispose());
+  tearDownAll(() => KiviloAuth.instance.resetForTest());
 
   for (final awaiting in [false, true]) {
     testWidgets(

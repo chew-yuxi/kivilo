@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { supabaseBrowser } from '@/lib/supabase/client'
 import { messages, type Locale } from '@/lib/i18n'
 import { useLocale } from '@/components/locale'
 
@@ -19,7 +18,7 @@ export function SignOut({ email, then = '/login', locale }: { email: string | nu
         disabled={busy}
         onClick={async () => {
           setBusy(true)
-          await supabaseBrowser().auth.signOut()
+          await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
           // A full load, as sign-in does: the client router still holds signed-in pages,
           // and Back would show them from that cache.
           window.location.replace(then)

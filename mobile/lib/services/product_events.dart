@@ -8,9 +8,9 @@ import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'capture_queue.dart' show newCaptureId;
+import 'kivilo_auth.dart';
 
 /// Matches the server allowlist in src/lib/product-event-keys.ts. Routes, tenancy
 /// ids and anything a person typed cannot become an event property.
@@ -125,7 +125,7 @@ class ProductEvents {
       source: Platform.isIOS ? 'IOS' : 'ANDROID',
       release: patch == null ? build : '$build patch ${patch.number}',
       session: () {
-        final session = Supabase.instance.client.auth.currentSession;
+        final session = KiviloAuth.instance.currentSession;
         return session == null
             ? null
             : ProductEventSession(

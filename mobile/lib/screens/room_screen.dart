@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../models/inspection.dart';
 import '../services/api.dart';
+import '../services/kivilo_auth.dart';
 import '../services/product_events.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
@@ -896,8 +896,7 @@ class _RoomScreenState extends State<RoomScreen> {
     Iterable<String> serverCaptureIds, {
     String? itemId,
   }) async {
-    final ownerId =
-        widget.ownerId ?? Supabase.instance.client.auth.currentUser?.id;
+    final ownerId = widget.ownerId ?? KiviloAuth.instance.currentUser?.id;
     if (ownerId == null) {
       throw ApiFailure(t.signInAgain, 401);
     }

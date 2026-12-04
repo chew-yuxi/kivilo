@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../models/inspection.dart' show itemConditionLabels;
 import '../models/report.dart';
 import '../services/api.dart';
 import '../services/document_file.dart';
+import '../services/kivilo_auth.dart';
 import '../services/product_events.dart';
 import '../services/saved_signature.dart';
 import '../ui/kivilo_components.dart';
@@ -438,7 +438,7 @@ class _ReportScreenState extends State<ReportScreen> {
           name: landlord ? report.landlord : report.tenant,
           role: landlord ? 'Landlord' : 'Tenant',
           savedSignature: SavedSignature(
-            Supabase.instance.client.auth.currentUser!.id,
+            KiviloAuth.instance.currentUser!.id,
           ),
           api: _api,
         ),

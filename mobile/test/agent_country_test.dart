@@ -10,26 +10,14 @@ import 'package:kivilo/screens/country_screen.dart';
 import 'package:kivilo/screens/home_screen.dart';
 import 'package:kivilo/screens/settings_screen.dart';
 import 'package:kivilo/services/api.dart';
-import 'package:kivilo/services/secure_session_store.dart';
+import 'package:kivilo/services/kivilo_auth.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Where an agent works is asked once, before Home, and kept from then on. Their new
 /// properties are made there, and Singapore's agent tools are shown only to agents who
 /// work in Singapore.
-
-class _MemoryStorage extends GotrueAsyncStorage {
-  final _items = <String, String>{};
-  @override
-  Future<String?> getItem({required String key}) async => _items[key];
-  @override
-  Future<void> setItem({required String key, required String value}) async =>
-      _items[key] = value;
-  @override
-  Future<void> removeItem({required String key}) async => _items.remove(key);
-}
 
 class _Api extends Api {
   _Api({
@@ -149,16 +137,7 @@ void main() {
       buildNumber: '24',
       buildSignature: '',
     );
-    await Supabase.initialize(
-      url: 'https://kivilo.test',
-      publishableKey: 'publishable',
-      authOptions: FlutterAuthClientOptions(
-        localStorage: const SecureSessionStore(),
-        pkceAsyncStorage: _MemoryStorage(),
-        detectSessionInUri: false,
-        autoRefreshToken: false,
-      ),
-    );
+    await KiviloAuth.instance.initialize();
   });
 
   testWidgets('the question starts on the phone’s region', (tester) async {

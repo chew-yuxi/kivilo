@@ -11,7 +11,6 @@ import { syncSubscription } from '@/lib/billing'
 import { isLive } from '@/lib/plan'
 import { stripe } from '@/lib/stripe'
 import { listPrefix, removeCaptures } from '@/lib/storage'
-import { supabaseAdminClient } from '@/lib/supabase/admin'
 import type { InspectionStatus } from '@/generated/prisma'
 import { lockAgencyTenancy } from '@/lib/agency'
 
@@ -19,18 +18,12 @@ import { lockAgencyTenancy } from '@/lib/agency'
 // come from the company's approved policy. The request remains PROCESSING until every
 // deleted room's Storage prefix is empty after outstanding signed URLs have expired.
 const draftStatuses: InspectionStatus[] = ['DRAFT', 'CAPTURING', 'PROCESSING', 'REVIEW', 'FAILED']
-// Supabase signed upload URLs last two hours. A further hour covers a request that
+// Presigned upload URLs last up to two hours. A further hour covers a request that
 // started before the database row was deleted but reached Storage later.
 const uploadWindow = 3 * 60 * 60 * 1000
 
 async function removeAuthUser(authUserId: string) {
-  const admin = supabaseAdminClient().auth.admin
-  const { data, error } = await admin.getUserById(authUserId)
-  if (error && error.status !== 404) throw error
-  if (data?.user) {
-    const deleted = await admin.deleteUser(authUserId)
-    if (deleted.error && deleted.error.status !== 404) throw deleted.error
-  }
+  await db.authUser.deleteMany({ where: { id: authUserId } })
 }
 
 async function deleteOwnedDraft(inspectionId: string, stakeholderId: string, requestId: string) {

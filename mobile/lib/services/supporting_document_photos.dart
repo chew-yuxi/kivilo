@@ -3,13 +3,13 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'addendum_photos.dart' show photoMimeType;
 import 'api.dart';
 import 'capture_backend.dart';
 import 'capture_queue.dart';
 import 'capture_store.dart';
+import 'kivilo_auth.dart';
 import 'uploader.dart';
 
 /// Receipt photos use the same durable, account-owned queue as inspection evidence.
@@ -34,8 +34,7 @@ class SupportingDocumentPhotos {
        _backend = backend,
        _supportsLostData = supportsLostData ?? Platform.isAndroid,
        _currentOwner =
-           currentOwner ??
-           (() => Supabase.instance.client.auth.currentUser?.id);
+           currentOwner ?? (() => KiviloAuth.instance.currentUser?.id);
 
   final Api api;
   final String tenancyId;

@@ -3,20 +3,13 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'kivilo_auth.dart';
 
 /// Keeps previously viewed inspection metadata available on the same account's phone.
 /// Captured media uses the separate durable capture journal.
 class ReadCache {
-  String? get ownerId {
-    // Widget tests and pre-auth screens may create an Api before Supabase starts.
-    // There is no account-scoped copy to read in that state.
-    try {
-      return Supabase.instance.client.auth.currentUser?.id;
-    } on AssertionError {
-      return null;
-    }
-  }
+  String? get ownerId => KiviloAuth.instance.currentUser?.id;
 
   Future<File> _file(String owner, String key) async {
     final root = await getApplicationSupportDirectory();

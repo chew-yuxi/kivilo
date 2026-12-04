@@ -8,7 +8,7 @@ import 'dotenv/config'
 const PORT = 3111
 const origin = `http://localhost:${PORT}`
 
-for (const key of ['DATABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'] as const) {
+for (const key of ['DATABASE_URL'] as const) {
   const url = new URL(process.env[key] ?? '')
   if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
     throw new Error(`Browser tests require a local ${key}`)
@@ -18,6 +18,7 @@ for (const key of ['DATABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'] as const) {
 const testEmail = {
   KIVILO_APP_URL: origin,
   KIVILO_CLIENT_CHECKS_ENABLED: 'true', // Exercise the optional CDD workflow with local fixtures.
+  AUTH_OTP_COOLDOWN_MS: '1000',
   RESEND_API_KEY: 're_kivilo_e2e',
   RESEND_BASE_URL: 'http://127.0.0.1:3112',
   RESEND_FROM_EMAIL: 'Kivilo <noreply@kivilo.test>',

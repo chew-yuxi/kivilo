@@ -1,6 +1,7 @@
 import 'dotenv/config'
+import { randomUUID } from 'node:crypto'
+import { hashPassword } from '@/lib/auth-password'
 import { db } from '@/lib/db'
-import { supabaseAdminClient } from '@/lib/supabase/admin'
 
 /// Provision one dedicated App Review login and two isolated demo inspections. The
 /// password comes only from the operator's environment, never from the repository.
@@ -30,33 +31,38 @@ const readyItemId = `${key}_ready_item`
 const agentName = `Kivilo ${track === 'apple' ? 'Apple' : 'Google'} App Review`
 
 async function reviewerAuthUser() {
-  const admin = supabaseAdminClient().auth.admin
-  let page = 1
-  while (true) {
-    const { data, error } = await admin.listUsers({ page, perPage: 200 })
-    if (error) throw error
-    const found = data.users.find((user) => user.email?.toLowerCase() === email)
-    if (found) {
-      if (found.app_metadata?.kiviloReviewerTrack !== track) {
-        throw new Error('The reviewer email already belongs to a different account')
-      }
-      const updated = await admin.updateUserById(found.id, { password, email_confirm: true })
-      if (updated.error) throw updated.error
-      return found.id
+  const now = new Date()
+  const passwordHash = hashPassword(password!)
+  const found = await db.authUser.findUnique({ where: { email: email! } })
+  if (found) {
+    if (found.reviewerTrack !== track) {
+      throw new Error('The reviewer email already belongs to a different account')
     }
-    if (data.users.length < 200) break
-    page += 1
+    await db.authUser.update({
+      where: { id: found.id },
+      data: { passwordHash, emailConfirmedAt: found.emailConfirmedAt ?? now },
+    })
+    return found.id
   }
 
-  const created = await admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    app_metadata: { kiviloReviewerTrack: track },
+  const existingStakeholder = await db.stakeholder.findUnique({
+    where: { email: email! },
+    select: { id: true, authUserId: true },
   })
-  if (created.error) throw created.error
-  if (!created.data.user) throw new Error('Supabase did not return the reviewer user')
-  return created.data.user.id
+  if (existingStakeholder && existingStakeholder.id !== agentId) {
+    throw new Error('The reviewer email is already attached to another stakeholder')
+  }
+
+  const created = await db.authUser.create({
+    data: {
+      id: existingStakeholder?.authUserId ?? randomUUID(),
+      email: email!,
+      passwordHash,
+      emailConfirmedAt: now,
+      reviewerTrack: track!,
+    },
+  })
+  return created.id
 }
 
 async function main() {

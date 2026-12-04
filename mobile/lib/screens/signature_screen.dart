@@ -5,11 +5,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/capture_queue.dart';
+import '../services/kivilo_auth.dart';
 import '../services/saved_signature.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
@@ -102,7 +102,7 @@ class _SignatureScreenState extends State<SignatureScreen> {
       final stakeholderId = widget.stakeholderId;
       // Only the agent's phone holds captures for this report.
       if (stakeholderId != null) {
-        final ownerId = Supabase.instance.client.auth.currentUser?.id;
+        final ownerId = KiviloAuth.instance.currentUser?.id;
         if (ownerId == null) throw StateError('Sign in again before signing.');
         final queue = CaptureQueue();
         late final ({int captures, int edits}) pending;

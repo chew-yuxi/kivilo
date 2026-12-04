@@ -47,8 +47,8 @@ import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/capture_queue.dart';
 import 'package:kivilo/services/document_file.dart';
 import 'package:kivilo/services/lidar_scanner.dart';
+import 'package:kivilo/services/kivilo_auth.dart';
 import 'package:kivilo/services/read_cache.dart';
-import 'package:kivilo/services/secure_session_store.dart';
 import 'package:kivilo/services/store_billing.dart';
 import 'package:kivilo/services/supporting_document_photos.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
@@ -58,21 +58,6 @@ import 'package:kivilo/ui/marked_network_photo.dart';
 import 'package:kivilo/ui/photo_gallery_viewer.dart';
 import 'package:kivilo/widgets/floor_plan_map.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide Headers;
-
-class _MemoryStorage extends GotrueAsyncStorage {
-  final _items = <String, String>{};
-
-  @override
-  Future<String?> getItem({required String key}) async => _items[key];
-
-  @override
-  Future<void> setItem({required String key, required String value}) async =>
-      _items[key] = value;
-
-  @override
-  Future<void> removeItem({required String key}) async => _items.remove(key);
-}
 
 class _EmptyCache extends ReadCache {
   @override
@@ -458,16 +443,7 @@ void main() {
       buildNumber: '22',
       buildSignature: '',
     );
-    await Supabase.initialize(
-      url: 'https://kivilo.test',
-      publishableKey: 'publishable',
-      authOptions: FlutterAuthClientOptions(
-        localStorage: const SecureSessionStore(),
-        pkceAsyncStorage: _MemoryStorage(),
-        detectSessionInUri: false,
-        autoRefreshToken: false,
-      ),
-    );
+    await KiviloAuth.instance.initialize();
   });
 
   Widget app(Widget home) => MaterialApp(

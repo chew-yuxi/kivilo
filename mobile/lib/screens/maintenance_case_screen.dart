@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../l10n/l10n.dart';
 import '../models/maintenance.dart';
 import '../models/handover.dart';
 import '../services/api.dart';
 import '../services/capture_queue.dart';
 import '../services/document_file.dart';
+import '../services/kivilo_auth.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_skeleton.dart';
@@ -473,7 +472,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
     );
     if (body == null) return;
     await _run(() async {
-      final ownerId = Supabase.instance.client.auth.currentUser?.id;
+      final ownerId = KiviloAuth.instance.currentUser?.id;
       if (ownerId == null) {
         throw ApiFailure(t.signInBeforeRecording, 401);
       }

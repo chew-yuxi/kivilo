@@ -1,23 +1,23 @@
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
-import { createClient, type User } from '@supabase/supabase-js'
 import { db } from '@/lib/db'
-import { supabaseServer } from '@/lib/supabase/server'
 import { Prisma, type Stakeholder } from '@/generated/prisma'
-import { acquisitionForVerifiedUser } from '@/lib/acquisition'
+import { acquisitionForVerifiedUser, type VerifiedAuthUser } from '@/lib/acquisition'
 import { ACQUISITION_COOKIE } from '@/lib/acquisition-keys'
+import { verifyActiveSession, verifyRefreshSessionReadOnly } from '@/lib/auth-sessions'
+import { ACCESS_COOKIE, REFRESH_COOKIE } from '@/lib/auth-token'
 import { acceptedLocale } from '@/lib/i18n'
 
 /// This module is the authorization boundary. The proxy does an optimistic redirect so
 /// signed-out visitors are not shown a loading shell, but it is not a security control:
 /// every read and write goes through `requireStakeholder` and a scope filter here.
 
-/// The signed-in agent, or null. Uses `getUser`, which verifies the JWT with the auth
-/// server, rather than `getSession`, which trusts whatever is in the cookie.
+/// The signed-in agent, or null. Verifies the signed session token against active
+/// database session state rather than trusting raw client cookies or JWTs blindly.
 /// The one place the signed-in agent is resolved, whatever the client. A browser sends
 /// a session cookie; a native client sends its access token in an Authorization header.
-/// Both are verified against the auth server and both land on the same Stakeholder, so
+/// Both are verified through `verifyActiveSession` and both land on the same Stakeholder, so
 /// every server action works unchanged from either, and there is one boundary rather
 /// than a second one bolted on for the app.
 ///
@@ -25,18 +25,21 @@ import { acceptedLocale } from '@/lib/i18n'
 /// being that user means, and an invalid one resolves to nobody.
 ///
 /// Memoized per request, because a page render resolves the agent in the layout and
-/// again in the page, and each resolution is a round trip to the auth server.
+/// again in the page.
 export const currentStakeholder = cache(async (): Promise<Stakeholder | null> => {
   const bearer = (await headers()).get('authorization')
   if (bearer) return agentFromBearer(bearer)
 
-  const supabase = await supabaseServer()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const cookieStore = await cookies()
+  const accessToken = cookieStore.get(ACCESS_COOKIE)?.value
+  let user = accessToken ? await verifyActiveSession(accessToken) : null
+  if (!user) {
+    const refreshToken = cookieStore.get(REFRESH_COOKIE)?.value
+    if (refreshToken) user = await verifyRefreshSessionReadOnly(refreshToken)
+  }
   if (!user) return null
   const person = await resolveAgent(user, 'WEB')
-// Someone who has only used the web never chose a language; their browser's stands in
+  // Someone who has only used the web never chose a language; their browser's stands in
   // until they do, so the emails that follow are in it too. The app reports its own.
   if (person.locale) return person
   const locale = acceptedLocale((await headers()).get('accept-language'))
@@ -44,31 +47,23 @@ export const currentStakeholder = cache(async (): Promise<Stakeholder | null> =>
 })
 
 /// The same boundary reached by a different transport. A native client holds an access
-/// token rather than a cookie, and `getUser(jwt)` verifies it with a request to the auth
-/// server exactly as the cookie path does, so this is not a weaker check. Everything
+/// token rather than a cookie, and `verifyActiveSession` verifies the JWT signature and
+/// active session state against Postgres exactly as the cookie path does. Everything
 /// below it, `inspectionScope` and the `authorize*` helpers, is shared, which is what
 /// stops a second client becoming a second authorization boundary.
 export async function agentFromBearer(authorization: string | null): Promise<Stakeholder | null> {
   const token = authorization?.match(/^Bearer (.+)$/i)?.[1]
   if (!token) return null
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  )
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser(token)
-  if (error || !user) return null
+  const user = await verifyActiveSession(token)
+  if (!user) return null
   return resolveAgent(user, 'NATIVE')
 }
 
-/// Turns a verified Supabase user into the Stakeholder row the rest of the app scopes
+/// Turns a verified Auth user into the Stakeholder row the rest of the app scopes
 /// by. Shared by both transports so a Flutter sign-in and a browser sign-in land on the
 /// same person rather than creating two.
-async function resolveAgent(user: User, entryPoint: 'WEB' | 'NATIVE'): Promise<Stakeholder> {
+async function resolveAgent(user: VerifiedAuthUser, entryPoint: 'WEB' | 'NATIVE'): Promise<Stakeholder> {
   const linked = await db.stakeholder.findUnique({ where: { authUserId: user.id } })
   if (linked) return linked
 

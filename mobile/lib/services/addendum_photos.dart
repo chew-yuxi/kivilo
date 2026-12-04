@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/l10n.dart';
 import 'api.dart';
 import 'capture_backend.dart';
 import 'capture_queue.dart';
 import 'capture_store.dart';
+import 'kivilo_auth.dart';
 import 'uploader.dart';
 
 /// The storage type of a photo from its first bytes, or null for anything storage will
@@ -80,7 +80,7 @@ class AddendumPhotos {
         null,
       );
     }
-    final ownerId = Supabase.instance.client.auth.currentUser!.id;
+    final ownerId = KiviloAuth.instance.currentUser!.id;
     final queue = CaptureQueue();
     try {
       await CaptureStore(queue: queue, root: root).save(
@@ -112,7 +112,7 @@ class AddendumPhotos {
     String addendumId,
     Iterable<String> entryIds,
   ) async {
-    final ownerId = Supabase.instance.client.auth.currentUser?.id;
+    final ownerId = KiviloAuth.instance.currentUser?.id;
     if (ownerId == null) return const {};
     final queue = CaptureQueue();
     try {

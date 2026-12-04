@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../services/kivilo_auth.dart';
 
 import '../config.dart';
 import '../models/agency.dart';
@@ -263,16 +263,14 @@ class _SettingsScreenState extends State<SettingsScreen>
         }
       }
       // While there is still a user to find it by.
-      final userId = Supabase.instance.client.auth.currentUser?.id;
+      final userId = KiviloAuth.instance.currentUser?.id;
       if (userId != null) await SavedSignature(userId).forget();
       try {
-        await Supabase.instance.client.auth.signOut().timeout(
+        await KiviloAuth.instance.signOut().timeout(
           const Duration(seconds: 5),
         );
       } catch (error) {
-        // Supabase clears the local session before attempting server revocation.
-        // A failed remote request must not leave the person trapped in the app.
-        if (Supabase.instance.client.auth.currentSession != null) rethrow;
+        if (KiviloAuth.instance.currentSession != null) rethrow;
         debugPrint('Remote sign-out could not be confirmed: $error');
       }
     } catch (error) {
@@ -661,12 +659,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                       (profile?.email != null &&
                                           profile!.email!.isNotEmpty)
                                       ? profile.email!
-                                      : (Supabase
-                                                .instance
-                                                .client
-                                                .auth
-                                                .currentUser
-                                                ?.email ??
+                                      : (KiviloAuth.instance.currentUser?.email ??
                                             '');
                                   return InkWell(
                                     onTap: _busy ? null : _openProfileBranding,

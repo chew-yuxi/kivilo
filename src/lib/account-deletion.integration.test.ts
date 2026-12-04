@@ -6,17 +6,14 @@ vi.mock('@/lib/email', () => ({ sendAccountDeletionComplete: sendComplete }))
 
 import { db } from '@/lib/db'
 import { captureExists, listPrefix, removeCaptures, uploadBytes } from '@/lib/storage'
-import { supabaseAdminClient } from '@/lib/supabase/admin'
 import { fulfillAccountDeletion } from '../../scripts/fulfill-account-deletion'
 
 const policyVersion = 'local-integration-test'
 
-function assertLocalSupabase() {
+function assertLocalPostgres() {
   const database = new URL(process.env.DATABASE_URL ?? '')
-  const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '')
-  if (database.hostname !== '127.0.0.1' || database.port !== '56322' ||
-      supabase.hostname !== '127.0.0.1' || supabase.port !== '56321') {
-    throw new Error('Account deletion integration test may run only against local Supabase')
+  if (database.hostname !== '127.0.0.1' && database.hostname !== 'localhost') {
+    throw new Error('Account deletion integration test may run only against local Postgres')
   }
 }
 
@@ -24,7 +21,7 @@ afterAll(async () => db.$disconnect())
 
 describe('operator account deletion fulfillment', () => {
   it('removes acquisition records immediately while media cleanup keeps the account PROCESSING', async () => {
-    assertLocalSupabase()
+    assertLocalPostgres()
     vi.stubEnv('KIVILO_RETAIN_SIGNED_RECORDS', '1')
     vi.stubEnv('KIVILO_DELETE_SOLE_UNSIGNED_RECORDS', '1')
     vi.stubEnv('KIVILO_RETAIN_SHARED_UNSIGNED_RECORDS', '1')
@@ -49,7 +46,7 @@ describe('operator account deletion fulfillment', () => {
   })
 
   it.each(['tenancy', 'inspection'] as const)('retains drafts shared through %s access and removes only the deleted account\'s grants', async (access) => {
-    assertLocalSupabase()
+    assertLocalPostgres()
     vi.stubEnv('KIVILO_RETAIN_SIGNED_RECORDS', '1')
     vi.stubEnv('KIVILO_DELETE_SOLE_UNSIGNED_RECORDS', '1')
     vi.stubEnv('KIVILO_RETAIN_SHARED_UNSIGNED_RECORDS', '1')
@@ -120,7 +117,7 @@ describe('operator account deletion fulfillment', () => {
   })
 
   it('anonymizes an account without retained records and sends one mocked completion notice', async () => {
-    assertLocalSupabase()
+    assertLocalPostgres()
     vi.stubEnv('KIVILO_RETAIN_SIGNED_RECORDS', '1')
     vi.stubEnv('KIVILO_DELETE_SOLE_UNSIGNED_RECORDS', '1')
     vi.stubEnv('KIVILO_RETAIN_SHARED_UNSIGNED_RECORDS', '1')
@@ -129,18 +126,14 @@ describe('operator account deletion fulfillment', () => {
 
     const tag = randomUUID()
     const email = `deletion-empty-${tag}@example.test`
-    const admin = supabaseAdminClient().auth.admin
     let authUserId: string | undefined
     let stakeholderId: string | undefined
     let requestId: string | undefined
     try {
-      const createdUser = await admin.createUser({
-        email, password: `${randomUUID()}Qa1!`, email_confirm: true,
+      const createdUser = await db.authUser.create({
+        data: { email, emailConfirmedAt: new Date() },
       })
-      if (createdUser.error || !createdUser.data.user) {
-        throw createdUser.error ?? new Error('Local Auth user was not created')
-      }
-      authUserId = createdUser.data.user.id
+      authUserId = createdUser.id
       const person = await db.stakeholder.create({ data: {
         name: `Deletion QA empty ${tag}`, email, phone: '00000000',
         idNumber: `QA-${tag}`, authUserId,
@@ -161,7 +154,7 @@ describe('operator account deletion fulfillment', () => {
       sendComplete.mockRejectedValueOnce(new Error('Local synthetic mail outage'))
       await expect(fulfillAccountDeletion(request.id, policyVersion))
         .rejects.toThrow('Local synthetic mail outage')
-      expect((await admin.getUserById(authUserId)).data.user).toBeNull()
+      expect(await db.authUser.findUnique({ where: { id: authUserId } })).toBeNull()
       expect(await db.errorEvent.count({ where: { stakeholderId: person.id } })).toBe(0)
       expect(await db.accountAcquisition.count({ where: { stakeholderId: person.id } })).toBe(0)
       expect(await db.stakeholder.findUniqueOrThrow({ where: { id: person.id } })).toMatchObject({
@@ -184,15 +177,12 @@ describe('operator account deletion fulfillment', () => {
       vi.unstubAllEnvs()
       if (requestId) await db.accountDeletionRequest.deleteMany({ where: { id: requestId } })
       if (stakeholderId) await db.stakeholder.deleteMany({ where: { id: stakeholderId } })
-      if (authUserId) {
-        const remaining = await admin.getUserById(authUserId)
-        if (remaining.data.user) await admin.deleteUser(authUserId)
-      }
+      if (authUserId) await db.authUser.deleteMany({ where: { id: authUserId } })
     }
   }, 30_000)
 
   it('removes sole drafts and account access, retains shared records, and waits for media purge before completion', async () => {
-    assertLocalSupabase()
+    assertLocalPostgres()
     vi.stubEnv('KIVILO_RETAIN_SIGNED_RECORDS', '1')
     vi.stubEnv('KIVILO_DELETE_SOLE_UNSIGNED_RECORDS', '1')
     vi.stubEnv('KIVILO_RETAIN_SHARED_UNSIGNED_RECORDS', '1')
@@ -201,7 +191,6 @@ describe('operator account deletion fulfillment', () => {
 
     const tag = randomUUID()
     const email = `deletion-qa-${tag}@example.test`
-    const admin = supabaseAdminClient().auth.admin
     let authUserId: string | undefined
     let personId: string | undefined
     let partnerId: string | undefined
@@ -210,15 +199,10 @@ describe('operator account deletion fulfillment', () => {
     const storagePaths: string[] = []
 
     try {
-      const createdUser = await admin.createUser({
-        email,
-        password: `${randomUUID()}Qa1!`,
-        email_confirm: true,
+      const createdUser = await db.authUser.create({
+        data: { email, emailConfirmedAt: new Date() },
       })
-      if (createdUser.error || !createdUser.data.user) {
-        throw createdUser.error ?? new Error('Local Auth user was not created')
-      }
-      authUserId = createdUser.data.user.id
+      authUserId = createdUser.id
 
       const person = await db.stakeholder.create({ data: {
         name: `Deletion QA ${tag}`,
@@ -295,8 +279,7 @@ describe('operator account deletion fulfillment', () => {
 
       await expect(fulfillAccountDeletion(request.id, policyVersion))
         .rejects.toThrow('Deletion remains PROCESSING')
-      const authAfterFirstRun = await admin.getUserById(authUserId)
-      expect(authAfterFirstRun.data.user).toBeNull()
+      expect(await db.authUser.findUnique({ where: { id: authUserId } })).toBeNull()
       expect(await db.inspection.findUnique({ where: { id: soleDraft.id } })).toBeNull()
       expect(await db.inspection.findUnique({ where: { id: sharedDraft.id } })).not.toBeNull()
       expect(await db.inspection.findUnique({ where: { id: signed.id } })).not.toBeNull()
@@ -351,10 +334,7 @@ describe('operator account deletion fulfillment', () => {
       if (personId) await db.stakeholder.deleteMany({ where: { id: personId } })
       if (partnerId) await db.stakeholder.deleteMany({ where: { id: partnerId } })
       if (storagePaths.length) await removeCaptures(storagePaths)
-      if (authUserId) {
-        const remaining = await admin.getUserById(authUserId)
-        if (remaining.data.user) await admin.deleteUser(authUserId)
-      }
+      if (authUserId) await db.authUser.deleteMany({ where: { id: authUserId } })
     }
   }, 60_000)
 })

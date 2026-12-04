@@ -21,7 +21,7 @@ import 'package:kivilo/screens/studio_screen.dart';
 import 'package:kivilo/screens/support_chat_screen.dart';
 import 'package:kivilo/screens/tenancy_screen.dart';
 import 'package:kivilo/services/api.dart';
-import 'package:kivilo/services/secure_session_store.dart';
+import 'package:kivilo/services/kivilo_auth.dart';
 import 'package:kivilo/ui/app_welcome_drawer.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_drawer.dart';
@@ -30,18 +30,6 @@ import 'package:kivilo/ui/kivilo_icons.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:kivilo/ui/marketing_walkthrough_drawer.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-class _MemoryStorage extends GotrueAsyncStorage {
-  final _items = <String, String>{};
-  @override
-  Future<String?> getItem({required String key}) async => _items[key];
-  @override
-  Future<void> setItem({required String key, required String value}) async =>
-      _items[key] = value;
-  @override
-  Future<void> removeItem({required String key}) async => _items.remove(key);
-}
 
 class _RedesignApi extends Api {
   _RedesignApi({this.tasksOverride, this.propertiesOverride})
@@ -263,20 +251,7 @@ void main() {
       buildNumber: '31',
       buildSignature: '',
     );
-    try {
-      Supabase.instance.client;
-    } catch (_) {
-      await Supabase.initialize(
-        url: 'https://kivilo.test',
-        publishableKey: 'publishable',
-        authOptions: FlutterAuthClientOptions(
-          localStorage: const SecureSessionStore(),
-          pkceAsyncStorage: _MemoryStorage(),
-          detectSessionInUri: false,
-          autoRefreshToken: false,
-        ),
-      );
-    }
+    await KiviloAuth.instance.initialize();
   });
 
   test('KiviloMonogramAvatar computes initials cleanly', () {

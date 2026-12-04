@@ -1,66 +1,64 @@
-import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { clearAuthCookies, refreshAuthSession, setAuthCookies } from '@/lib/auth-sessions'
+import { ACCESS_COOKIE, REFRESH_COOKIE, verifyAccessToken } from '@/lib/auth-token'
 
-/// Refreshes the Supabase session cookie and bounces signed-out visitors to /login.
+/// Verifies the signed session cookie, rotates expiring access tokens using the refresh
+/// cookie, and bounces signed-out visitors to /login.
 ///
 /// This is an optimistic check, not the security boundary. Next's own guidance is that
 /// proxy should not be used as an authorization solution, so the real enforcement is in
-/// `src/lib/auth.ts`, which every read and write goes through. Deleting this file would
-/// cost session refresh and a redirect, not access control.
+/// `src/lib/auth.ts`, which every read and write goes through.
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request })
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (toSet) => {
-          for (const { name, value } of toSet) request.cookies.set(name, value)
-          response = NextResponse.next({ request })
-          for (const { name, value, options } of toSet) {
-            response.cookies.set(name, value, options)
-          }
-        },
-      },
-    },
-  )
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    const login = request.nextUrl.clone()
-    login.pathname = '/login'
-    // Keep workspace links intact without retaining sign-in-only email hints on
-    // the destination report page.
-    const destination = request.nextUrl.clone()
-    destination.search = ''
-    const workspace = request.nextUrl.searchParams.get('workspace')
-    if (workspace && ['/inspections', '/inspections/new'].includes(destination.pathname)) {
-      destination.searchParams.set('workspace', workspace)
+  const accessCookie = request.cookies.get(ACCESS_COOKIE)?.value
+  if (accessCookie) {
+    const payload = await verifyAccessToken(accessCookie)
+    if (payload) {
+      return NextResponse.next({ request })
     }
-    const documentRequest = request.nextUrl.searchParams.get('requestId')
-    if (documentRequest && /^\/tenancies\/[^/]+\/documents$/.test(destination.pathname)) {
-      destination.searchParams.set('requestId', documentRequest)
-    }
-    const supportCase = request.nextUrl.searchParams.get('case')
-    if (supportCase && destination.pathname === '/admin/support') {
-      destination.searchParams.set('case', supportCase)
-    }
-    if (destination.pathname.startsWith('/sign/') && (request.nextUrl.searchParams.has('round') || request.nextUrl.searchParams.has('email'))) {
-      destination.searchParams.set('round', request.nextUrl.searchParams.get('round') ?? '0')
-    }
-    login.searchParams.set('next', destination.pathname + destination.search)
-    // A signing link names the address it was sent to; carry it so the form is filled.
-    const email = request.nextUrl.searchParams.get('email')
-    if (email) login.searchParams.set('email', email)
-    return NextResponse.redirect(login)
   }
 
-  return response
+  const refreshCookie = request.cookies.get(REFRESH_COOKIE)?.value
+  if (refreshCookie) {
+    try {
+      const refreshed = await refreshAuthSession(refreshCookie)
+      request.cookies.set(ACCESS_COOKIE, refreshed.accessToken)
+      request.cookies.set(REFRESH_COOKIE, refreshed.refreshToken)
+      const response = NextResponse.next({ request })
+      setAuthCookies(response, refreshed)
+      return response
+    } catch {
+      // Fall through to login redirect and clear stale cookies.
+    }
+  }
+
+  const login = request.nextUrl.clone()
+  login.pathname = '/login'
+  // Keep workspace links intact without retaining sign-in-only email hints on
+  // the destination report page.
+  const destination = request.nextUrl.clone()
+  destination.search = ''
+  const workspace = request.nextUrl.searchParams.get('workspace')
+  if (workspace && ['/inspections', '/inspections/new'].includes(destination.pathname)) {
+    destination.searchParams.set('workspace', workspace)
+  }
+  const documentRequest = request.nextUrl.searchParams.get('requestId')
+  if (documentRequest && /^\/tenancies\/[^/]+\/documents$/.test(destination.pathname)) {
+    destination.searchParams.set('requestId', documentRequest)
+  }
+  const supportCase = request.nextUrl.searchParams.get('case')
+  if (supportCase && destination.pathname === '/admin/support') {
+    destination.searchParams.set('case', supportCase)
+  }
+  if (destination.pathname.startsWith('/sign/') && (request.nextUrl.searchParams.has('round') || request.nextUrl.searchParams.has('email'))) {
+    destination.searchParams.set('round', request.nextUrl.searchParams.get('round') ?? '0')
+  }
+  login.searchParams.set('next', destination.pathname + destination.search)
+  // A signing link names the address it was sent to; carry it so the form is filled.
+  const email = request.nextUrl.searchParams.get('email')
+  if (email) login.searchParams.set('email', email)
+  const redirectResponse = NextResponse.redirect(login)
+  if (accessCookie || refreshCookie) clearAuthCookies(redirectResponse)
+  return redirectResponse
 }
 
 export const config = {

@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test'
-import { createClient } from '@supabase/supabase-js'
 import { setTimeout as delay } from 'node:timers/promises'
 
-/// Local Supabase delivers auth email to mailpit; the six digit code is read back
-/// out of its API, so sign-in in the suite is the same flow an agent uses.
+/// E2E auth delivers codes through the local Resend stub into mailpit; the six digit code
+/// is read back out of its API, so sign-in in the suite is the same flow an agent uses.
 const MAILPIT = 'http://127.0.0.1:56324'
+const ORIGIN = 'http://localhost:3111'
 
 export function freshEmail(label: string) {
   return `e2e-${label}-${Date.now().toString(36)}@kivilo.test`
@@ -20,8 +20,7 @@ async function latestMessageFor(email: string) {
 async function prepareCodeRequest(email: string) {
   const previous = await latestMessageFor(email)
   if (previous) {
-    // Match auth.email.max_frequency = "1s" in supabase/config.toml. Delivery is
-    // after Supabase issued the code, so its timestamp safely bounds the cooldown.
+    // Match AUTH_OTP_COOLDOWN_MS = 1000 in playwright.config.ts.
     const remaining = Date.parse(previous.Created) + 1000 - Date.now()
     if (remaining > 0) await delay(remaining)
   }
@@ -58,22 +57,27 @@ export async function signIn(page: Page, email: string) {
 /// and the access token that comes back. The token is what the Flutter app puts in an
 /// Authorization header, so this is the API suite's front door.
 export async function accessTokenFor(email: string): Promise<string> {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false } },
-  )
   const previousMessageId = await prepareCodeRequest(email)
-  const { error: sendError } = await supabase.auth.signInWithOtp({ email })
-  if (sendError) throw sendError
-  await expect.poll(() => latestCodeFor(email, previousMessageId), { timeout: 20_000 }).not.toBeNull()
-  const { data, error } = await supabase.auth.verifyOtp({
-    email,
-    token: (await latestCodeFor(email, previousMessageId))!,
-    type: 'email',
+  const requestRes = await fetch(`${ORIGIN}/api/auth/otp/request`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email }),
   })
-  if (error) throw error
-  return data.session!.access_token
+  if (!requestRes.ok) {
+    throw new Error(`OTP request failed (${requestRes.status}): ${await requestRes.text()}`)
+  }
+  await expect.poll(() => latestCodeFor(email, previousMessageId), { timeout: 20_000 }).not.toBeNull()
+  const code = (await latestCodeFor(email, previousMessageId))!
+  const verifyRes = await fetch(`${ORIGIN}/api/auth/otp/verify`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-kivilo-client': 'native' },
+    body: JSON.stringify({ email, code, entryPoint: 'NATIVE' }),
+  })
+  if (!verifyRes.ok) {
+    throw new Error(`OTP verify failed (${verifyRes.status}): ${await verifyRes.text()}`)
+  }
+  const data = (await verifyRes.json()) as { accessToken: string }
+  return data.accessToken
 }
 
 /// The smallest files the upload path accepts. The photo is a real 640x480

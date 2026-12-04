@@ -5,13 +5,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
 import '../services/capture_store.dart';
+import '../services/kivilo_auth.dart';
 import '../services/uploader.dart';
 import '../ui/kivilo_layout.dart';
 import 'photo_mark_screen.dart';
@@ -39,7 +39,7 @@ class MaintenanceEvidenceScreen extends StatefulWidget {
   final Future<Directory> Function()? supportDirectory;
   final bool? canRecoverLostData;
 
-  /// The signed-in Supabase user, injected by tests.
+  /// The signed-in user id, injected by tests.
   final String? ownerId;
 
   @override
@@ -57,7 +57,7 @@ class _MaintenanceEvidenceScreenState extends State<MaintenanceEvidenceScreen> {
 
   String get _queueOwner => 'maintenance:${widget.caseId}';
   String get _authOwner =>
-      widget.ownerId ?? Supabase.instance.client.auth.currentUser!.id;
+      widget.ownerId ?? KiviloAuth.instance.currentUser!.id;
   String get _target =>
       '${widget.purpose}${widget.visitId == null ? '' : '|${widget.visitId}'}';
 
