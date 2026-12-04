@@ -5,6 +5,19 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Illustrated welcome slides, Maintenance log hub & Property section pills · 4 December 2026
+
+Source commits on `main`: `951fdb0` and `f1045cb` (deployed to Vercel Production `https://kivilo-f21zk7kse-chewyuxis-projects.vercel.app`, alias `https://my.kivilo.app`, serving `public/onboarding/welcome-handover.jpg` and `public/onboarding/welcome-tenancy.jpg`). Visual proof board: [kivilo-welcome-maintenance-20261204.png](../docs/ux/kivilo-welcome-maintenance-20261204.png).
+
+- **Illustrated Welcome Slides 1 & 3 + tighter copy (`mobile/lib/ui/app_welcome_drawer.dart`, `public/onboarding/welcome-handover.jpg`, `public/onboarding/welcome-tenancy.jpg`):** Replaced text-heavy icon-square cards with bespoke charcoal/rose editorial 3D illustrations hosted on `my.kivilo.app` (verified HTTP `200`, zero new Material icons, graceful gradient/icon offline fallback) and trimmed every slide to a short 2-line subtitle.
+- **Maintenance log hub & rename (`mobile/lib/screens/maintenance_hub_screen.dart`, `mobile/lib/screens/home_screen.dart`, `mobile/lib/ui/kivilo_drawer.dart`, `mobile/lib/ui/kivilo_speed_dial.dart`, `mobile/lib/l10n/app_{en,zh,th}.arb`):** Renamed `Maintenance` to `Maintenance log` (`维修记录`, `บันทึกการซ่อมบำรุง`), surfaced `Maintenance log` with open-repair counts on Home (`Up next`), in the account drawer, and via `Log repair` in the `+` speed dial, backed by `MaintenanceHubScreen` (`tenancyWork`) to jump into any property's log or open `+ Log a repair`.
+- **Property section-jump pills (`mobile/lib/screens/property_screen.dart`, `mobile/lib/screens/tenancy_screen.dart`):** Added a pinned top pill bar (`Overview`, `Reports`, `Floor plans`, `Maintenance log`, `Assets`, `More`) with scroll-spy highlighting and smooth `Scrollable.ensureVisible` section jumps.
+- **Checks & verification:** `flutter analyze` (`0` issues), `flutter test` (`737` passed, `0` failed, `0` skipped), OpenType `cmap` audit (`ADDED_IN_PATCH: []` on all 3 releases), AOT host verification (`kivilo.nottoosweetlabs.com` & `ezisetpbwmentmdqvdjz.supabase.co`).
+- **Live Shorebird `stable` patches (`100.0%` rollout, `is_rolled_back: false`):**
+  - Android `1.0.1+31`: Patch `#44` (`id: 874305`, `link_key: 4114fa170786119340870e078f01afaa071fc4f2`, `arm`/`aarch64`/`x86_64`)
+  - iOS `1.0.1+31`: Patch `#45` (`id: 874314`, `link_key: d2789338cff3e4baff4c8ff55b16ff3ac90f4eee`, `aarch64`)
+  - iOS `1.0.0+26`: Patch `#36` (`id: 874403`, `link_key: 086472a6bc54d64386d26d246ba3bd9e1dc792ed`, `aarch64`)
+
 ## AI support desk, 10 agent guides, calm refresh & 4-room walkthrough · 4 December 2026
 
 Source commit on `main`: `8154d47` (deployed to Vercel Production `https://kivilo-18dbfzovo-chewyuxis-projects.vercel.app`, alias `my.kivilo.app`, with migration `20261204000000_support_and_ai_insights` RLS-verified and `BASED_AI_API_KEY` set). Visual comparison: [kivilo-walkthrough-support-guides-20261204.png](../docs/ux/kivilo-walkthrough-support-guides-20261204.png).
