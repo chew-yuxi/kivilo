@@ -64,4 +64,49 @@ void main() {
       expect(thumb, findsNothing);
     },
   );
+
+  testWidgets(
+    'uses flat shadowless Phantom surfaces and crisp ink in dark and light themes',
+    (tester) async {
+      for (final dark in [true, false]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(dark),
+            theme: dark ? buildKiviloDarkTheme() : buildKiviloTheme(),
+            home: Scaffold(
+              body: KiviloSegmentedControl<int>(
+                value: 0,
+                options: const [
+                  KiviloSegmentOption(value: 0, label: 'Guides'),
+                  KiviloSegmentOption(value: 1, label: 'FAQs'),
+                ],
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+
+        final control = find.byType(KiviloSegmentedControl<int>);
+        final thumb = find.descendant(
+          of: control,
+          matching: find.byType(FractionallySizedBox),
+        );
+        final thumbBox = tester.widget<DecoratedBox>(
+          find.descendant(of: thumb, matching: find.byType(DecoratedBox)),
+        );
+        final decoration = thumbBox.decoration as BoxDecoration;
+        expect(decoration.boxShadow, isNull);
+        expect(
+          decoration.color,
+          dark ? const Color(0xFF2A2A30) : KiviloPalette.light.surfaceRaised,
+        );
+
+        final selectedText = tester.widget<Text>(find.text('Guides'));
+        expect(
+          selectedText.style?.color,
+          dark ? KiviloPalette.dark.ink : KiviloPalette.light.ink,
+        );
+      }
+    },
+  );
 }

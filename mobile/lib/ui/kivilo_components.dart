@@ -58,11 +58,17 @@ class KiviloSegmentedControl<T> extends StatelessWidget {
     return KiviloTapFeedback(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: kivilo.surface,
+          color: dark ? kivilo.surface : const Color(0xFFEEEEF1),
           borderRadius: BorderRadius.circular(14),
+          border: dark
+              ? Border.all(
+                  color: Colors.white.withValues(alpha: 0.04),
+                  width: 1,
+                )
+              : null,
         ),
         child: Padding(
-          padding: const EdgeInsets.all(3),
+          padding: const EdgeInsets.all(4),
           child: Stack(
             children: [
               if (selectedIndex >= 0)
@@ -83,17 +89,10 @@ class KiviloSegmentedControl<T> extends StatelessWidget {
                       heightFactor: 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: kivilo.surfaceRaised,
-                          borderRadius: BorderRadius.circular(11),
-                          boxShadow: [
-                            BoxShadow(
-                              color: kivilo.ink.withValues(
-                                alpha: dark ? 0.35 : 0.10,
-                              ),
-                              blurRadius: 3,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
+                          color: dark
+                              ? const Color(0xFF2A2A30)
+                              : kivilo.surfaceRaised,
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                     ),
@@ -145,7 +144,7 @@ class _KiviloSegment<T> extends StatelessWidget {
     final foreground = onTap == null
         ? kivilo.inkSubtle
         : selected
-        ? kivilo.accent
+        ? kivilo.ink
         : kivilo.inkSecondary;
     return Semantics(
       button: true,
@@ -156,7 +155,7 @@ class _KiviloSegment<T> extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(10),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Padding(

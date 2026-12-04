@@ -1269,6 +1269,173 @@ void main() {
   );
 
   testWidgets(
+    'PhotoStudioEditorScreen renders wide flat Split/Full toggle and aspect-matched filmstrip outlines',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final pOrig = (await tester.runAsync(
+        () => _solidPng(90, 120, const Color(0xFF475569)),
+      ))!;
+      final pStg = (await tester.runAsync(
+        () => _solidPng(90, 120, const Color(0xFFF8FAFC)),
+      ))!;
+      final lOrig = (await tester.runAsync(
+        () => _solidPng(160, 90, const Color(0xFF334155)),
+      ))!;
+      final lStg = (await tester.runAsync(
+        () => _solidPng(160, 90, const Color(0xFFE2E8F0)),
+      ))!;
+      final memMap = <String, Uint8List>{
+        'mem://po': pOrig,
+        'mem://ps': pStg,
+        'mem://lo': lOrig,
+        'mem://ls': lStg,
+      };
+      final assets = [
+        const MarketingAsset(
+          id: 'orig-p',
+          propertyId: 'prop-1',
+          roomLabel: 'Living room',
+          variant: 'ORIGINAL',
+          mimeType: 'image/jpeg',
+          width: 900,
+          height: 1200,
+          sortOrder: 0,
+          createdAt: '2026-12-04T00:00:00Z',
+          url: 'mem://po',
+        ),
+        const MarketingAsset(
+          id: 'stg-p',
+          propertyId: 'prop-1',
+          roomLabel: 'Living room',
+          variant: 'STAGED',
+          stagingStyle: 'MODERN_CONDO',
+          sourceAssetId: 'orig-p',
+          mimeType: 'image/jpeg',
+          width: 900,
+          height: 1200,
+          sortOrder: 0,
+          createdAt: '2026-12-04T00:01:00Z',
+          url: 'mem://ps',
+        ),
+        const MarketingAsset(
+          id: 'orig-l',
+          propertyId: 'prop-1',
+          roomLabel: 'Kitchen',
+          variant: 'ORIGINAL',
+          mimeType: 'image/jpeg',
+          width: 1280,
+          height: 720,
+          sortOrder: 1,
+          createdAt: '2026-12-04T00:02:00Z',
+          url: 'mem://lo',
+        ),
+        const MarketingAsset(
+          id: 'stg-l',
+          propertyId: 'prop-1',
+          roomLabel: 'Kitchen',
+          variant: 'STAGED',
+          stagingStyle: 'JAPANDI',
+          sourceAssetId: 'orig-l',
+          mimeType: 'image/jpeg',
+          width: 1280,
+          height: 720,
+          sortOrder: 1,
+          createdAt: '2026-12-04T00:03:00Z',
+          url: 'mem://ls',
+        ),
+      ];
+      final api = _FakeMarketingApi(initial: assets);
+      final workspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '38 Cairnhill Rise #12-04',
+        country: 'SG',
+        stagingEnabled: true,
+        assets: assets,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloDarkTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: workspace,
+            groups: buildStudioPhotoGroups(assets),
+            initialIndex: 0,
+            api: api,
+            imageFor: (url) => MemoryImage(memMap[url]!),
+            bytesFor: (url) async => memMap[url]!,
+            onWorkspaceChanged: () async => workspace,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final splitHit = find.ancestor(
+        of: find.text('Split'),
+        matching: find.byType(InkWell),
+      );
+      final fullHit = find.ancestor(
+        of: find.text('Full'),
+        matching: find.byType(InkWell),
+      );
+      expect(tester.getSize(splitHit).width, greaterThanOrEqualTo(95));
+      expect(tester.getSize(fullHit).width, greaterThanOrEqualTo(95));
+
+      final trackFinder = find.ancestor(
+        of: splitHit,
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).color == const Color(0xFF1A1B20),
+        ),
+      );
+      expect(trackFinder, findsOneWidget);
+      expect(tester.getSize(trackFinder).width, greaterThanOrEqualTo(200));
+
+      final filmstrip = find.byType(ListView);
+      final portraitFrames = find.descendant(
+        of: filmstrip,
+        matching: find.byType(ClipRRect),
+      );
+      final portraitOuters = find.descendant(
+        of: filmstrip,
+        matching: find.byType(AnimatedContainer),
+      );
+      expect(portraitFrames, findsNWidgets(2));
+      expect(portraitOuters, findsNWidgets(2));
+
+      final pInnerSize = tester.getSize(portraitFrames.first);
+      final pOuterSize = tester.getSize(portraitOuters.first);
+      expect(pInnerSize.height, greaterThan(pInnerSize.width));
+      expect(pOuterSize.width, greaterThan(pInnerSize.width));
+      expect(pOuterSize.height, greaterThan(pInnerSize.height));
+
+      await tester.tap(find.byTooltip('Next shot'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final landscapeFrames = find.descendant(
+        of: filmstrip,
+        matching: find.byType(ClipRRect),
+      );
+      final landscapeOuters = find.descendant(
+        of: filmstrip,
+        matching: find.byType(AnimatedContainer),
+      );
+      final lInnerSize = tester.getSize(landscapeFrames.first);
+      final lOuterSize = tester.getSize(landscapeOuters.first);
+      expect(lInnerSize.width, greaterThan(lInnerSize.height));
+      expect(lOuterSize.width, greaterThan(lInnerSize.width));
+      expect(lOuterSize.height, greaterThan(lInnerSize.height));
+    },
+  );
+
+  testWidgets(
     'Multi-photo upload runs in chunks of 2, shows live progress, preserves order, and displays auto-detect hint',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);

@@ -1615,15 +1615,27 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
 
             // Looks filmstrip
             SizedBox(
-              height: 82,
+              height: 104,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 8, 20, 8),
+                padding: const EdgeInsets.fromLTRB(16, 6, 20, 6),
                 itemCount: group.allLooks.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 10),
                 itemBuilder: (context, idx) {
                   final look = group.allLooks[idx];
                   final active = look.id == selected.id;
+                  final lookRatio = aspectRatioForAsset(
+                    look,
+                    fallback: group.original,
+                  );
+                  const thumbHeight = 54.0;
+                  final thumbWidth = (thumbHeight * lookRatio).clamp(
+                    36.0,
+                    96.0,
+                  );
+                  final labelWidth = thumbWidth + 10 > 64.0
+                      ? thumbWidth + 10
+                      : 64.0;
                   return GestureDetector(
                     onTap: busy
                         ? null
@@ -1640,75 +1652,91 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                             });
                           },
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         AnimatedContainer(
                           duration: MediaQuery.disableAnimationsOf(context)
                               ? Duration.zero
                               : const Duration(milliseconds: 160),
-                          width: 66,
-                          height: 46,
+                          padding: EdgeInsets.all(active ? 2.0 : 3.0),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1A1F2B),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(11.5),
                             border: Border.all(
-                              color: active ? KiviloColors.pink : _darkBorder,
-                              width: active ? 2.2 : 1,
+                              color: active
+                                  ? KiviloColors.darkRose
+                                  : Colors.white.withValues(alpha: 0.14),
+                              width: active ? 2.0 : 1.0,
                             ),
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Image(
-                                image: ResizeImage.resizeIfNeeded(
-                                  (66 * MediaQuery.devicePixelRatioOf(context))
-                                      .ceil(),
-                                  null,
-                                  widget.imageFor(look.posterUrl ?? look.url),
-                                ),
-                                fit: BoxFit.cover,
-                                frameBuilder: (_, child, frame, wasSync) {
-                                  if (wasSync || frame != null) return child;
-                                  return const Center(
-                                    child: Icon(
-                                      Icons.photo_camera_outlined,
-                                      size: 16,
-                                      color: Colors.white38,
+                          child: SizedBox(
+                            width: thumbWidth,
+                            height: thumbHeight,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(7.5),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  const ColoredBox(color: Color(0xFF1A1F2B)),
+                                  Image(
+                                    image: ResizeImage.resizeIfNeeded(
+                                      (thumbWidth *
+                                              MediaQuery.devicePixelRatioOf(
+                                                context,
+                                              ))
+                                          .ceil(),
+                                      null,
+                                      widget.imageFor(look.posterUrl ?? look.url),
                                     ),
-                                  );
-                                },
-                              ),
-                              if (look.qualityTier == 'STUDIO_HD')
-                                Positioned(
-                                  top: 3,
-                                  right: 3,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                      vertical: 1,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: KiviloColors.ink.withValues(
-                                        alpha: 0.85,
-                                      ),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: const Text(
-                                      'HD',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 8,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
+                                    fit: BoxFit.cover,
+                                    frameBuilder: (_, child, frame, wasSync) {
+                                      if (wasSync || frame != null) {
+                                        return child;
+                                      }
+                                      return const Center(
+                                        child: Icon(
+                                          Icons.photo_camera_outlined,
+                                          size: 16,
+                                          color: Colors.white38,
+                                        ),
+                                      );
+                                    },
                                   ),
-                                ),
-                            ],
+                                  if (look.qualityTier == 'STUDIO_HD')
+                                    Positioned(
+                                      top: 3,
+                                      right: 3,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                          vertical: 1,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: KiviloColors.ink.withValues(
+                                            alpha: 0.85,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'HD',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 8,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 5),
                         SizedBox(
-                          width: 72,
+                          width: labelWidth,
                           child: Text(
                             _lookName(look),
                             textAlign: TextAlign.center,
@@ -1931,55 +1959,93 @@ class _DarkCompareToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1D24),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: const Color(0xFF2B303B)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _segment(context, 'Split', active: compareMode, onTap: () => onChanged(true)),
-          _segment(context, 'Full', active: !compareMode, onTap: () => onChanged(false)),
-        ],
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 260),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A1B20),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedAlign(
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  alignment: compareMode
+                      ? AlignmentDirectional.centerStart
+                      : AlignmentDirectional.centerEnd,
+                  child: FractionallySizedBox(
+                    widthFactor: 0.5,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _segment(
+                      'Split',
+                      active: compareMode,
+                      onTap: () => onChanged(true),
+                    ),
+                  ),
+                  Expanded(
+                    child: _segment(
+                      'Full',
+                      active: !compareMode,
+                      onTap: () => onChanged(false),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _segment(
-    BuildContext context,
     String label, {
     required bool active,
     required VoidCallback onTap,
   }) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return AnimatedContainer(
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 160),
-      decoration: BoxDecoration(
-        color: active ? KiviloColors.actionPink : Colors.transparent,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return Semantics(
+      button: true,
+      selected: active,
+      inMutuallyExclusiveGroup: true,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minHeight: 40),
             child: Center(
-              widthFactor: 1,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Text(
                   label,
+                  maxLines: 1,
+                  softWrap: false,
                   style: TextStyle(
-                    color: active ? Colors.white : Colors.white70,
-                    fontSize: 12,
-                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    color: active
+                        ? Colors.black
+                        : Colors.white.withValues(alpha: 0.68),
+                    fontSize: 14,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ),
