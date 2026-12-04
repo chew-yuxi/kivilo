@@ -4,12 +4,15 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { actsAsAgent, managedTenancies, standalonePropertyScope } from '@/lib/auth'
 import {
+  FREE_MARKETING_ORIGINALS_PER_PROPERTY,
   FREE_MONTHLY_STAGINGS,
+  PRO_MARKETING_ORIGINALS_PER_PROPERTY,
   PRO_MONTHLY_STAGINGS,
   STAGING_CREDIT_COST,
   type StagingQualityTier,
 } from '@/lib/plan-limits'
 import { workspacePlan } from '@/lib/plan'
+import { assertWithinStorageQuota, StorageQuotaError } from '@/lib/storage-quota'
 import { propertyLabel } from '@/lib/format'
 import type { getBranding } from '@/lib/branding'
 import { recordEvent } from '@/lib/property-history'
@@ -19,6 +22,7 @@ import {
   createDownloadUrls,
   createUploadUrl,
   downloadCapture,
+  removeCaptures,
   uploadBytes,
 } from '@/lib/storage'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
@@ -149,9 +153,11 @@ export type StagingUsageView = {
   used: number
   limit: number
   remaining: number
+  topupRemaining: number
   plan: 'FREE' | 'PRO'
   isTrial: boolean
   unlimited: boolean
+  needsMoreSeats: boolean
 }
 
 export type MarketingWorkspaceView = {
@@ -230,29 +236,55 @@ export async function stagingUsageForActor(
   })
   const unlimited = isUnlimitedStagingEmail(actor?.email)
   const planInfo = unlimited
-    ? { plan: 'PRO' as const }
+    ? { plan: 'PRO' as const, needsMoreSeats: false }
     : actor
-      ? await workspacePlan(actor, agencyId, client).catch(() => ({ plan: 'FREE' as const }))
-      : { plan: 'FREE' as const }
+      ? await workspacePlan(actor, agencyId, client).catch(() => ({
+          plan: 'FREE' as const,
+          needsMoreSeats: false,
+        }))
+      : { plan: 'FREE' as const, needsMoreSeats: false }
   const plan = planInfo.plan
-  const limit = unlimited ? 999 : plan === 'PRO' ? PRO_MONTHLY_STAGINGS : FREE_MONTHLY_STAGINGS
-  const agg = await client.marketingAsset.aggregate({
-    _sum: { creditsCost: true },
-    where: {
-      uploadedById: actorId,
-      variant: 'STAGED',
-      // Free plan gets 1 one-time trial credit; Pro resets monthly in Singapore time.
-      ...(plan === 'PRO' ? { createdAt: { gte: singaporeMonthStart(now) } } : {}),
-    },
-  })
-  const used = agg._sum.creditsCost ?? 0
+  const needsMoreSeats = !unlimited && planInfo.needsMoreSeats
+  const limit = unlimited
+    ? 999
+    : needsMoreSeats
+      ? 0
+      : plan === 'PRO'
+        ? PRO_MONTHLY_STAGINGS
+        : FREE_MONTHLY_STAGINGS
+  const [allowanceAgg, topupAgg] = await Promise.all([
+    client.stagingCreditLedger.aggregate({
+      _sum: { delta: true },
+      where: {
+        stakeholderId: actorId,
+        bucket: 'ALLOWANCE',
+        status: { in: ['RESERVED', 'COMMITTED'] },
+        delta: { lt: 0 },
+        // Free plan gets 1 one-time trial credit; Pro resets monthly in Singapore time.
+        ...(plan === 'PRO' ? { createdAt: { gte: singaporeMonthStart(now) } } : {}),
+      },
+    }),
+    client.stagingCreditLedger.aggregate({
+      _sum: { delta: true },
+      where: {
+        stakeholderId: actorId,
+        bucket: 'TOPUP',
+        status: { in: ['RESERVED', 'COMMITTED'] },
+      },
+    }),
+  ])
+  const used = Math.abs(allowanceAgg._sum.delta ?? 0)
+  const topupRemaining = Math.max(0, topupAgg._sum.delta ?? 0)
+  const allowanceRemaining = Math.max(0, limit - used)
   return {
     used,
     limit,
-    remaining: unlimited ? 999 : Math.max(0, limit - used),
+    remaining: unlimited ? 999 : needsMoreSeats ? 0 : allowanceRemaining + topupRemaining,
+    topupRemaining,
     plan,
     isTrial: !unlimited && plan === 'FREE',
     unlimited,
+    needsMoreSeats,
   }
 }
 
@@ -975,7 +1007,39 @@ export async function requestMarketingUpload(
   raw: unknown,
 ) {
   const input = marketingUploadRequestSchema.parse(raw)
-  await authorizeMarketingProperty(propertyId, actorId)
+  const property = await authorizeMarketingProperty(propertyId, actorId)
+  const actor = await db.stakeholder.findUnique({
+    where: { id: actorId },
+    select: { id: true, teamId: true },
+  })
+  const planInfo = actor
+    ? await workspacePlan(actor, property.effectiveAgencyId).catch(() => ({ plan: 'FREE' as const }))
+    : { plan: 'FREE' as const }
+  const maxOriginals =
+    planInfo.plan === 'PRO'
+      ? PRO_MARKETING_ORIGINALS_PER_PROPERTY
+      : FREE_MARKETING_ORIGINALS_PER_PROPERTY
+  const existingOriginals = await db.marketingAsset.count({
+    where: { propertyId, variant: 'ORIGINAL' },
+  })
+  if (existingOriginals >= maxOriginals) {
+    throw new MarketingMediaError(
+      'marketing_photo_limit',
+      planInfo.plan === 'PRO'
+        ? `This property has reached the ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} original marketing photo limit.`
+        : `Free workspaces support up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} original marketing photos per property. Upgrade to Pro for ${PRO_MARKETING_ORIGINALS_PER_PROPERTY}.`,
+    )
+  }
+  if (actor) {
+    try {
+      await assertWithinStorageQuota(actor, property.effectiveAgencyId)
+    } catch (error) {
+      if (error instanceof StorageQuotaError) {
+        throw new MarketingMediaError('storage_quota_exceeded', error.message)
+      }
+      throw error
+    }
+  }
   const assetId = randomUUID().replaceAll('-', '')
   const storagePath = expectedMarketingPath(propertyId, assetId, input.mimeType)
   const { signedUrl, token } = await createUploadUrl(storagePath)
@@ -1061,6 +1125,7 @@ export async function registerMarketingAsset(
         storagePath: input.storagePath,
         posterPath,
         mimeType: input.mimeType,
+        sizeBytes: bytes.length + posterBytes.length,
         width,
         height,
         sortOrder,
@@ -1269,6 +1334,7 @@ export async function enhanceMarketingAsset(
         storagePath,
         posterPath,
         mimeType: enhanced.mimeType,
+        sizeBytes: enhanced.bytes.length + posterBytes.length,
         width: enhanced.width,
         height: enhanced.height,
         sortOrder: stillThere.sortOrder,
@@ -1298,7 +1364,7 @@ export async function stageMarketingAsset(
 ): Promise<MarketingAssetView> {
   const { style, quality } = marketingStageSchema.parse(raw)
   const creditCost = STAGING_CREDIT_COST[quality]
-  const authorizedProperty = await authorizeMarketingProperty(propertyId, actorId)
+  await authorizeMarketingProperty(propertyId, actorId)
 
   const transport = options.transport ?? geminiStagingTransport
   if (!options.transport && !process.env.GEMINI_API_KEY?.trim()) {
@@ -1308,138 +1374,212 @@ export async function stageMarketingAsset(
     )
   }
 
-  const usage = await stagingUsageForActor(actorId, authorizedProperty.effectiveAgencyId)
-  const effectiveMonthlyLimit = options.monthlyLimit ?? usage.limit
-  if (!usage.unlimited && usage.used + creditCost > effectiveMonthlyLimit) {
-    const remaining = Math.max(0, effectiveMonthlyLimit - usage.used)
-    throw new MarketingMediaError(
-      'staging_limit_reached',
-      usage.plan === 'PRO'
-        ? remaining > 0
-          ? `HD (2K) needs ${creditCost} credits, and you have ${remaining} left this month. Choose Standard (1 credit) or wait for next month.`
-          : `You have used all ${effectiveMonthlyLimit} staging credits for this month.`
-        : remaining > 0
-          ? `Your free plan includes ${effectiveMonthlyLimit} Standard credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month and HD (2K).`
-          : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
-    )
-  }
-
-  const limit = options.hourlyLimit ?? (usage.unlimited ? 100 : STAGING_HOURLY_LIMIT)
-  const recentCount = await db.marketingAsset.count({
-    where: {
-      uploadedById: actorId,
-      variant: 'STAGED',
-      createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
-    },
-  })
-  if (recentCount >= limit) {
-    throw new MarketingMediaError(
-      'staging_rate_limited',
-      'You have reached the hourly virtual staging limit. Try again later.',
-    )
-  }
-
   const original = await resolveOriginalAsset(propertyId, assetId)
-  const rawSourceBytes = await downloadCapture(original.storagePath)
-  // Normalize EXIF orientation before sending to Gemini so walls/aspect match exactly.
-  const uprightSource = await sharp(rawSourceBytes)
-    .rotate()
-    .resize(2048, 2048, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 92, mozjpeg: true })
-    .toBuffer({ resolveWithObject: true })
-  const aspectRatio = pickGeminiAspectRatio(uprightSource.info.width, uprightSource.info.height)
-  const prompt = buildVirtualStagingPrompt(style, original.roomLabel)
 
-  const stagedRaw = await transport({
-    imageBytes: new Uint8Array(uprightSource.data),
-    mimeType: 'image/jpeg',
-    prompt,
-    style,
-    quality,
-    aspectRatio,
-    roomLabel: original.roomLabel,
-  })
-
-  // Validate and normalize returned image bytes via sharp, preserving the exact
-  // aspect ratio of the upright original so before/after overlays align cleanly.
-  const targetWidth = uprightSource.info.width
-  const targetHeight = uprightSource.info.height
-  const normalized = await sharp(stagedRaw.bytes)
-    .rotate()
-    .resize(targetWidth, targetHeight, {
-      fit: 'cover',
-      position: 'centre',
-      withoutEnlargement: false,
-    })
-    .jpeg({ quality: 90, mozjpeg: true })
-    .toBuffer({ resolveWithObject: true })
-    .catch(() => {
-      throw new MarketingMediaError(
-        'staging_failed',
-        'Virtual staging returned an unreadable image. Try again.',
-      )
-    })
-
-  const newId = randomUUID().replaceAll('-', '')
-  const storagePath = expectedMarketingPath(propertyId, newId, 'image/jpeg')
-  const posterPath = marketingPosterPath(propertyId, newId)
-  const normalizedBytes = new Uint8Array(normalized.data)
-  const posterBytes = await makeMarketingPoster(normalizedBytes)
-
-  await uploadBytes(storagePath, normalizedBytes, 'image/jpeg')
-  await uploadBytes(posterPath, posterBytes, 'image/webp')
-
-  const created = await withMarketingProperty(propertyId, actorId, async (tx, lockedProperty) => {
+  const reservationIds = await db.$transaction(async (tx) => {
+    if (
+      await tx.accountDeletionRequest.findFirst({
+        where: { stakeholderId: actorId, status: { in: ['PROCESSING', 'COMPLETED'] } },
+        select: { id: true },
+      })
+    ) {
+      throw new Error('Property not found')
+    }
+    const lockedProperty = await lockMarketingProperty(tx, propertyId, actorId)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`staging-quota:${actorId}`}))`
-    const lockedUsage = await stagingUsageForActor(actorId, lockedProperty.effectiveAgencyId, tx)
-    const lockedLimit = options.monthlyLimit ?? lockedUsage.limit
-    if (!lockedUsage.unlimited && lockedUsage.used + creditCost > lockedLimit) {
-      const remaining = Math.max(0, lockedLimit - lockedUsage.used)
+    const usage = await stagingUsageForActor(actorId, lockedProperty.effectiveAgencyId, tx)
+    if (!usage.unlimited && usage.needsMoreSeats) {
       throw new MarketingMediaError(
         'staging_limit_reached',
-        lockedUsage.plan === 'PRO'
-          ? remaining > 0
-            ? `HD (2K) needs ${creditCost} credits, and you have ${remaining} left this month.`
-            : `You have used all ${lockedLimit} staging credits for this month.`
-          : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
+        'Add seats for all active team members to keep using Pro staging credits.',
       )
     }
-    const stillThere = await tx.marketingAsset.findFirst({
-      where: { id: original.id, propertyId },
-      select: { id: true, roomLabel: true, sortOrder: true },
-    })
-    if (!stillThere) throw new Error('Marketing photo not found')
 
-    const asset = await tx.marketingAsset.create({
-      data: {
-        id: newId,
-        propertyId,
-        uploadedById: actorId,
-        roomLabel: stillThere.roomLabel,
-        variant: 'STAGED',
-        stagingStyle: style,
-        qualityTier: quality,
-        creditsCost: creditCost,
-        sourceAssetId: stillThere.id,
-        storagePath,
-        posterPath,
-        mimeType: 'image/jpeg',
-        width: normalized.info.width,
-        height: normalized.info.height,
-        sortOrder: stillThere.sortOrder,
+    const effectiveMonthlyLimit = options.monthlyLimit ?? usage.limit
+    const allowanceLeft = Math.max(0, effectiveMonthlyLimit - usage.used)
+    const totalLeft = allowanceLeft + usage.topupRemaining
+    if (!usage.unlimited && totalLeft < creditCost) {
+      throw new MarketingMediaError(
+        'staging_limit_reached',
+        usage.plan === 'PRO'
+          ? totalLeft > 0
+            ? `HD (2K) needs ${creditCost} credits, and you have ${totalLeft} left this month. Choose Standard (1 credit) or wait for next month.`
+            : `You have used all ${effectiveMonthlyLimit} staging credits for this month.`
+          : totalLeft > 0
+            ? `Your free plan includes ${effectiveMonthlyLimit} Standard credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month and HD (2K).`
+            : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
+      )
+    }
+
+    const limit = options.hourlyLimit ?? (usage.unlimited ? 100 : STAGING_HOURLY_LIMIT)
+    const recentDebits = await tx.stagingCreditLedger.count({
+      where: {
+        stakeholderId: actorId,
+        status: { in: ['RESERVED', 'COMMITTED'] },
+        delta: { lt: 0 },
+        createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
       },
     })
-    await recordEvent(tx, {
-      propertyId,
-      tenancyId: null,
-      inspectionId: null,
-      actorId,
-      kind: 'MARKETING_PHOTO_STAGED',
-      summary: `virtually staged marketing photo (${stillThere.roomLabel}, ${quality === 'STUDIO_HD' ? 'HD (2K)' : 'Standard'})`,
-    })
-    return asset
+    if (recentDebits >= limit) {
+      throw new MarketingMediaError(
+        'staging_rate_limited',
+        'You have reached the hourly virtual staging limit. Try again later.',
+      )
+    }
+
+    const ids: string[] = []
+    const allowanceToBurn = usage.unlimited ? creditCost : Math.min(creditCost, allowanceLeft)
+    const topupToBurn = usage.unlimited ? 0 : creditCost - allowanceToBurn
+    if (allowanceToBurn > 0) {
+      const row = await tx.stagingCreditLedger.create({
+        data: {
+          stakeholderId: actorId,
+          agencyId: lockedProperty.effectiveAgencyId,
+          delta: -allowanceToBurn,
+          bucket: 'ALLOWANCE',
+          status: 'RESERVED',
+          reason: 'STAGE_RESERVE',
+          qualityTier: quality,
+        },
+        select: { id: true },
+      })
+      ids.push(row.id)
+    }
+    if (topupToBurn > 0) {
+      const row = await tx.stagingCreditLedger.create({
+        data: {
+          stakeholderId: actorId,
+          agencyId: lockedProperty.effectiveAgencyId,
+          delta: -topupToBurn,
+          bucket: 'TOPUP',
+          status: 'RESERVED',
+          reason: 'STAGE_RESERVE',
+          qualityTier: quality,
+        },
+        select: { id: true },
+      })
+      ids.push(row.id)
+    }
+    return ids
   })
 
-  const [view] = await signAssets([created])
-  return view
+  const uploadedPaths: string[] = []
+  try {
+    const rawSourceBytes = await downloadCapture(original.storagePath)
+    // Normalize EXIF orientation before sending to Gemini so walls/aspect match exactly.
+    const uprightSource = await sharp(rawSourceBytes)
+      .rotate()
+      .resize(2048, 2048, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 92, mozjpeg: true })
+      .toBuffer({ resolveWithObject: true })
+    const aspectRatio = pickGeminiAspectRatio(uprightSource.info.width, uprightSource.info.height)
+    const prompt = buildVirtualStagingPrompt(style, original.roomLabel)
+
+    const stagedRaw = await transport({
+      imageBytes: new Uint8Array(uprightSource.data),
+      mimeType: 'image/jpeg',
+      prompt,
+      style,
+      quality,
+      aspectRatio,
+      roomLabel: original.roomLabel,
+    })
+
+    // Validate and normalize returned image bytes via sharp, preserving the exact
+    // aspect ratio of the upright original so before/after overlays align cleanly.
+    const targetWidth = uprightSource.info.width
+    const targetHeight = uprightSource.info.height
+    const normalized = await sharp(stagedRaw.bytes)
+      .rotate()
+      .resize(targetWidth, targetHeight, {
+        fit: 'cover',
+        position: 'centre',
+        withoutEnlargement: false,
+      })
+      .jpeg({ quality: 90, mozjpeg: true })
+      .toBuffer({ resolveWithObject: true })
+      .catch(() => {
+        throw new MarketingMediaError(
+          'staging_failed',
+          'Virtual staging returned an unreadable image. Try again.',
+        )
+      })
+
+    const newId = randomUUID().replaceAll('-', '')
+    const storagePath = expectedMarketingPath(propertyId, newId, 'image/jpeg')
+    const posterPath = marketingPosterPath(propertyId, newId)
+    const normalizedBytes = new Uint8Array(normalized.data)
+    const posterBytes = await makeMarketingPoster(normalizedBytes)
+
+    await uploadBytes(storagePath, normalizedBytes, 'image/jpeg')
+    uploadedPaths.push(storagePath)
+    await uploadBytes(posterPath, posterBytes, 'image/webp')
+    uploadedPaths.push(posterPath)
+
+    const created = await withMarketingProperty(propertyId, actorId, async (tx) => {
+      const stillThere = await tx.marketingAsset.findFirst({
+        where: { id: original.id, propertyId },
+        select: { id: true, roomLabel: true, sortOrder: true },
+      })
+      if (!stillThere) throw new Error('Marketing photo not found')
+
+      const asset = await tx.marketingAsset.create({
+        data: {
+          id: newId,
+          propertyId,
+          uploadedById: actorId,
+          roomLabel: stillThere.roomLabel,
+          variant: 'STAGED',
+          stagingStyle: style,
+          qualityTier: quality,
+          creditsCost: creditCost,
+          sourceAssetId: stillThere.id,
+          storagePath,
+          posterPath,
+          mimeType: 'image/jpeg',
+          sizeBytes: normalizedBytes.length + posterBytes.length,
+          width: normalized.info.width,
+          height: normalized.info.height,
+          sortOrder: stillThere.sortOrder,
+        },
+      })
+      if (reservationIds[0]) {
+        await tx.stagingCreditLedger.update({
+          where: { id: reservationIds[0] },
+          data: { status: 'COMMITTED', assetId: newId, reason: 'STAGE_COMMIT' },
+        })
+      }
+      if (reservationIds.length > 1) {
+        await tx.stagingCreditLedger.updateMany({
+          where: { id: { in: reservationIds.slice(1) } },
+          data: { status: 'COMMITTED', reason: 'STAGE_COMMIT' },
+        })
+      }
+      await recordEvent(tx, {
+        propertyId,
+        tenancyId: null,
+        inspectionId: null,
+        actorId,
+        kind: 'MARKETING_PHOTO_STAGED',
+        summary: `virtually staged marketing photo (${stillThere.roomLabel}, ${quality === 'STUDIO_HD' ? 'HD (2K)' : 'Standard'})`,
+      })
+      return asset
+    })
+
+    const [view] = await signAssets([created])
+    return view
+  } catch (error) {
+    if (reservationIds.length) {
+      await db.stagingCreditLedger
+        .updateMany({
+          where: { id: { in: reservationIds }, status: 'RESERVED' },
+          data: { status: 'REFUNDED', reason: 'STAGE_FAILED' },
+        })
+        .catch(() => {})
+    }
+    if (uploadedPaths.length) {
+      await removeCaptures(uploadedPaths).catch(() => {})
+    }
+    throw error
+  }
 }

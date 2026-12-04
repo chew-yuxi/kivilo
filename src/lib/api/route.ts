@@ -12,6 +12,7 @@ import { SupportingDocumentError } from '@/lib/supporting-documents-errors'
 import { FloorPlanError } from '@/lib/floor-plan-errors'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
 import { CddInputError, CddStateError } from '@/lib/cdd/errors'
+import { StorageQuotaError } from '@/lib/storage-quota'
 
 /// Transport for the native client. These handlers are deliberately thin: they resolve
 /// the agent, call the same function the web app calls, and serialise the result. No
@@ -52,10 +53,13 @@ export function authed<P>(
       if (error instanceof FloorPlanError) {
         return Response.json({ error: error.code, message: error.message }, { status: error.code === 'invalid_floor_plan' ? 400 : 409 })
       }
+      if (error instanceof StorageQuotaError) {
+        return Response.json({ error: error.code, message: error.message }, { status: 403 })
+      }
       if (error instanceof MarketingMediaError) {
         const status =
           error.code === 'invalid_marketing_media' ? 400
-          : error.code === 'staging_limit_reached' ? 403
+          : error.code === 'staging_limit_reached' || error.code === 'marketing_photo_limit' || error.code === 'storage_quota_exceeded' ? 403
           : error.code === 'staging_unavailable' ? 503
           : error.code === 'staging_rate_limited' ? 429
           : error.code === 'staging_failed' ? 502
@@ -78,11 +82,11 @@ export function authed<P>(
         return Response.json({ error: 'agency_conflict', message: error.message }, { status: 409 })
       }
       if (error instanceof ZodError || error instanceof SyntaxError ||
-          /^(Invalid signature image|Invalid capture client id|Unsupported capture file type|Capture path|Capture type does not match|Photo path|Maintenance evidence path|Unsupported logo|The landlord and tenant need different email addresses|The landlord and tenant must be different people|A landlord or tenant cannot also be an agent|This party name belongs to an existing account|That email belongs to a person with a different name|That property type is not offered|A Malaysian postcode has 5 digits|Enter a 5-digit postcode|Enter a 6-digit postal code|As-is check-in|Select the tenancy for this check-out|Same landlord needs an existing property|Address, postal code, landlord, and tenant are all required|Tenancy dates are not valid|The tenancy must end after it starts|A new tenancy keeps the same team|No previous landlord on file|Room name is required|Only photos can be marked up|Only a photo can be marked|Identity number is too short|Choose enough seats for every active team member)/.test(message)) {
+          /^(Invalid signature image|Invalid capture client id|Unsupported capture file type|Capture path|Capture type does not match|Walkthrough video must be|Photo must be under 15 MB|Photo path|Maintenance evidence path|Unsupported logo|The landlord and tenant need different email addresses|The landlord and tenant must be different people|A landlord or tenant cannot also be an agent|This party name belongs to an existing account|That email belongs to a person with a different name|That property type is not offered|A Malaysian postcode has 5 digits|Enter a 5-digit postcode|Enter a 6-digit postal code|As-is check-in|Select the tenancy for this check-out|Same landlord needs an existing property|Address, postal code, landlord, and tenant are all required|Tenancy dates are not valid|The tenancy must end after it starts|A new tenancy keeps the same team|No previous landlord on file|Room name is required|Only photos can be marked up|Only a photo can be marked|Identity number is too short|Choose enough seats for every active team member)/.test(message)) {
         return Response.json({ error: 'invalid_request', ...(message && !(error instanceof ZodError) && !(error instanceof SyntaxError) ? { message } : {}) }, { status: 400 })
       }
-      if (/^A Pro plan is needed to add room videos/.test(message)) {
-        return Response.json({ error: 'pro_required', message }, { status: 403 })
+      if (/^(A Pro plan is needed to add room videos|Each room can hold up to 2 walkthrough videos)/.test(message)) {
+        return Response.json({ error: message.startsWith('A Pro plan') ? 'pro_required' : 'video_limit', message }, { status: 403 })
       }
       if (/^Listing copy generation is not configured yet/.test(message)) {
         return Response.json({ error: 'listing_copy_unavailable', message }, { status: 503 })

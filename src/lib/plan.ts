@@ -15,6 +15,7 @@ export { FREE_ACTIVE_PROPERTIES, FREE_CLIENT_CHECKS, PRO_ACTIVE_PROPERTIES_PER_S
 /// Stripe keeps a subscription `past_due` while it retries the card, and the agent keeps
 /// Pro through those retries. `comped` is ours, for a plan set by `pnpm plan:set`.
 const LIVE_STATUSES = ['active', 'trialing', 'past_due', 'comped']
+export const STRIPE_RENEWAL_GRACE_MS = 24 * 3_600_000
 
 export function isLive(status: string) {
   return LIVE_STATUSES.includes(status)
@@ -23,13 +24,18 @@ export function isLive(status: string) {
 type SubscriptionState = Pick<Subscription, 'status' | 'googlePlayPurchaseId' | 'currentPeriodEnd'> & Partial<Pick<Subscription, 'applePurchaseId'>>
 
 /// Google cancellation preserves the paid period; expiry is enforced locally even if
-/// a notification is delayed. Grace gives access, account hold and pause do not.
+/// a notification is delayed. Stripe renewals get a 24h webhook grace after currentPeriodEnd.
 export function subscriptionIsLive(subscription: SubscriptionState, now = new Date()) {
   if (subscription.applePurchaseId) return ['APPLE_ACTIVE', 'APPLE_CANCELED', 'APPLE_GRACE_PERIOD', 'APPLE_RETIRED'].includes(subscription.status) &&
     !!subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
-  if (!subscription.googlePlayPurchaseId) return isLive(subscription.status)
-  return ['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD', 'SUBSCRIPTION_STATE_CANCELED']
-    .includes(subscription.status) && !!subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
+  if (subscription.googlePlayPurchaseId) {
+    return ['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD', 'SUBSCRIPTION_STATE_CANCELED']
+      .includes(subscription.status) && !!subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
+  }
+  if (subscription.status === 'comped') return true
+  if (!isLive(subscription.status)) return false
+  if (!subscription.currentPeriodEnd) return true
+  return subscription.currentPeriodEnd.getTime() + STRIPE_RENEWAL_GRACE_MS > now.getTime()
 }
 
 /// A suspended/paused Play subscription can resume billing without another purchase.
@@ -127,9 +133,10 @@ export async function workspacePlan(
     agencyId: agencyId ?? null,
     seatsNeeded: target.seatsNeeded,
     needsMoreSeats: pro && target.kind === 'agency' && target.seatsNeeded > subscription.seats,
-    // Retain an ended subscription so its payer can still manage invoices or renew.
+    // Retain an ended subscription so its payer can still manage invoices or renew, while
+    // allowing active owners/managers to take over billing once an old subscription has ended.
     subscription,
-    isManager: target.canManage && (!subscription?.managedById || subscription.managedById === agent.id),
+    isManager: target.canManage && (!subscription || !subscriptionCanResume(subscription) || !subscription.managedById || subscription.managedById === agent.id),
   }
 }
 
@@ -161,17 +168,41 @@ export async function assertCanAddProperty(
   if (active >= limit || needsMoreSeats) throw new Error('Plan limit reached')
 }
 
-/// Client checks this agent may still start in this workspace: null on Pro, which has no
-/// limit; on Free, what is left of the agent's own allowance, counted across workspaces.
+/// Client checks this agent may still start in this workspace: null on Pro with enough seats,
+/// or on Free, what is left of the agent's own allowance, counted across workspaces.
 export async function clientChecksLeft(
   agent: Pick<Stakeholder, 'id' | 'teamId'>,
   agencyId: string | null = null,
   client: Prisma.TransactionClient = db,
 ) {
-  const { plan } = await workspacePlan(agent, agencyId, client)
-  if (plan === 'PRO') return null
+  const { plan, needsMoreSeats } = await workspacePlan(agent, agencyId, client)
+  if (plan === 'PRO' && !needsMoreSeats) return null
   const used = await client.cddCase.count({ where: { agentId: agent.id } })
   return Math.max(0, FREE_CLIENT_CHECKS - used)
+}
+
+/// True when the agent is an active member of any Pro team whose purchased seats cover
+/// its active member count (used for standalone client checks before a tenancy exists).
+export async function hasActiveProTeam(
+  agentId: string,
+  client: Prisma.TransactionClient = db,
+  now = new Date(),
+): Promise<boolean> {
+  const memberships = await client.agencyMembership.findMany({
+    where: { stakeholderId: agentId, status: 'ACTIVE' },
+    select: {
+      agency: {
+        select: {
+          subscription: true,
+          _count: { select: { members: { where: { status: 'ACTIVE' } } } },
+        },
+      },
+    },
+  })
+  return memberships.some(({ agency }) => {
+    const sub = agency.subscription
+    return sub !== null && subscriptionIsLive(sub, now) && sub.seats >= agency._count.members
+  })
 }
 
 export async function assertCanStartClientChecks(

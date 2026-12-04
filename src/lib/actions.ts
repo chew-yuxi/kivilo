@@ -9,7 +9,7 @@ import { headers } from 'next/headers'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { requireAgent, requireStakeholder, authorizeInspection, authorizeOwnSignature, authorizeRoom, inspectionScope, managedTenancies, standalonePropertyScope, tenancyScope } from '@/lib/auth'
-import { captureExists, createUploadUrl, removeCaptures, removePrefix } from '@/lib/storage'
+import { captureExists, captureInfo, createUploadUrl, removeCaptures, removePrefix } from '@/lib/storage'
 import { buildAsIsCopyPlan, copyAsIsMedia, findAsIsSource, insertAsIsRooms, type AsIsCopyPlan } from '@/lib/as-is-check-in'
 import { makePhotoCapturePoster } from '@/lib/capture-poster'
 import { reportPrefix } from '@/lib/report-pdf/model'
@@ -17,6 +17,13 @@ import { annotationInputSchema } from '@/lib/annotations'
 import { templateRows } from '@/lib/room-templates'
 import { createStarterRooms } from '@/lib/starter-rooms'
 import { canRecordTenancyVideo, assertCanAddProperty } from '@/lib/plan'
+import {
+  CAPTURE_MAX_VIDEOS_PER_ROOM,
+  CAPTURE_PHOTO_MAX_BYTES,
+  CAPTURE_VIDEO_MAX_BYTES,
+  CAPTURE_VIDEO_MAX_DURATION_SEC,
+} from '@/lib/plan-limits'
+import { assertWithinStorageQuota } from '@/lib/storage-quota'
 import { reportFingerprint } from '@/lib/report-fingerprint'
 import { queueSignatureRequests, queueSignedCopies, queueTenantHandover, signingParties } from '@/lib/report-email'
 import { currentState } from '@/lib/addenda'
@@ -624,7 +631,23 @@ export async function requestUploadUrl(
     if (clientId && await captureExists(storagePath)) {
       return { storagePath, signedUrl: null, token: null, alreadyUploaded: true }
     }
-    if (['mov', 'mp4', 'webm'].includes(extension)) await checkVideoIntake(currentRoom, room.inspection.tenancyId, tx)
+    const isVideo = ['mov', 'mp4', 'webm'].includes(extension)
+    if (isVideo) {
+      await checkVideoIntake(currentRoom, room.inspection.tenancyId, tx)
+      const videoCount = await tx.capture.count({ where: { roomId, kind: 'VIDEO' } })
+      if (videoCount >= CAPTURE_MAX_VIDEOS_PER_ROOM) {
+        throw new Error('Each room can hold up to 2 walkthrough videos')
+      }
+    }
+    // Check workspace storage quota for videos and new web uploads, while never blocking
+    // already-queued offline native photos (`clientId` present on a photo extension).
+    if (isVideo || !clientId) {
+      const tenancy = await tx.tenancy.findUniqueOrThrow({
+        where: { id: room.inspection.tenancyId },
+        select: { agencyId: true, agent: { select: { id: true, teamId: true } } },
+      })
+      await assertWithinStorageQuota(tenancy.agent ?? agent, tenancy.agencyId, 0, tx)
+    }
     const { signedUrl, token } = await createUploadUrl(storagePath)
     return { storagePath, signedUrl, token, alreadyUploaded: false }
   })
@@ -683,6 +706,20 @@ export async function registerCapture(input: {
   if (!await captureExists(input.storagePath)) {
     throw new Error('Capture has not reached storage')
   }
+  const info = typeof captureInfo === 'function' ? await captureInfo(input.storagePath) : null
+  const verifiedBytes = info && info.size > 0 ? info.size : input.sizeBytes
+  if (input.kind === 'VIDEO') {
+    if (
+      verifiedBytes > CAPTURE_VIDEO_MAX_BYTES ||
+      (input.durationSec !== null && input.durationSec > CAPTURE_VIDEO_MAX_DURATION_SEC + 5)
+    ) {
+      await removeCaptures([input.storagePath]).catch(() => {})
+      throw new Error('Walkthrough video must be 60 seconds or shorter and under 100 MB')
+    }
+  } else if (verifiedBytes > CAPTURE_PHOTO_MAX_BYTES) {
+    await removeCaptures([input.storagePath]).catch(() => {})
+    throw new Error('Photo must be under 15 MB')
+  }
 
   let created: { id: string; roomId: string; kind: CaptureKind; storagePath: string }
   try {
@@ -730,7 +767,7 @@ export async function registerCapture(input: {
           kind: input.kind,
           storagePath: input.storagePath,
           mimeType: input.mimeType,
-          sizeBytes: input.sizeBytes,
+          sizeBytes: verifiedBytes,
           durationSec: input.durationSec,
           note: input.note,
           annotations,

@@ -11,3 +11,13 @@ export const STAGING_CREDIT_COST = {
   STUDIO_HD: 2,
 } as const
 export type StagingQualityTier = keyof typeof STAGING_CREDIT_COST
+
+/// Per-file and per-workspace media caps enforced at upload preparation and registration.
+export const CAPTURE_PHOTO_MAX_BYTES = 15 * 1024 * 1024
+export const CAPTURE_VIDEO_MAX_BYTES = 100 * 1024 * 1024
+export const CAPTURE_VIDEO_MAX_DURATION_SEC = 60
+export const CAPTURE_MAX_VIDEOS_PER_ROOM = 2
+export const FREE_MARKETING_ORIGINALS_PER_PROPERTY = 30
+export const PRO_MARKETING_ORIGINALS_PER_PROPERTY = 50
+export const FREE_STORAGE_BYTES = 1 * 1024 * 1024 * 1024
+export const PRO_STORAGE_BYTES_PER_SEAT = 15 * 1024 * 1024 * 1024

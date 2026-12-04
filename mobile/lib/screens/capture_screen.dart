@@ -26,6 +26,11 @@ import 'multi_shot_camera_screen.dart';
 import 'video_screen.dart';
 import '../services/photo_cache.dart';
 
+const int maxWalkthroughVideoBytes = 100 * 1024 * 1024;
+const Duration maxWalkthroughVideoDuration = Duration(seconds: 60);
+
+bool isWalkthroughVideoTooLarge(int bytes) => bytes > maxWalkthroughVideoBytes;
+
 class CaptureScreen extends StatefulWidget {
   const CaptureScreen({
     super.key,
@@ -324,7 +329,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
     try {
       await _beginPicker();
       final picked = video
-          ? await _picker.pickVideo(source: videoSource)
+          ? await _picker.pickVideo(
+              source: videoSource,
+              maxDuration: maxWalkthroughVideoDuration,
+            )
           : await _picker.pickImage(
               source: ImageSource.camera,
               maxWidth: evidencePhotoEdge,
@@ -332,6 +340,22 @@ class _CaptureScreenState extends State<CaptureScreen> {
               imageQuality: evidencePhotoQuality,
               requestFullMetadata: false,
             );
+      if (video && picked != null) {
+        final sizeBytes = await File(picked.path).length();
+        if (isWalkthroughVideoTooLarge(sizeBytes)) {
+          await _pickerJournal.delete().catchError((_) => _pickerJournal);
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Video is over 100 MB. Record a shorter clip (up to 60 seconds).',
+                ),
+              ),
+            );
+          }
+          return;
+        }
+      }
       await _saveSelection(picked == null ? [] : [picked], video: video);
     } catch (error) {
       if (mounted) {

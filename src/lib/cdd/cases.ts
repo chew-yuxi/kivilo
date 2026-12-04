@@ -10,7 +10,7 @@ import { pepEntries, type PepEntry } from '@/lib/screening/dilisense'
 import { recordServerError } from '@/lib/errors'
 import { reportBranding } from '@/lib/report-agent'
 import { dueDiligenceApplies } from '@/lib/country'
-import { assertCanStartClientChecks } from '@/lib/plan'
+import { assertCanStartClientChecks, hasActiveProTeam } from '@/lib/plan'
 import { decryptIdNumber, encryptIdNumber, maskIdNumber } from './crypto'
 import { CddInputError, CddStateError } from './errors'
 import { particularsProblem } from './particulars-rules'
@@ -73,7 +73,9 @@ export async function startDeal(actorId: string, input: StartDeal) {
     }
     const agencyId = tenancy?.agencyId ?? input.agencyId ?? null
     if (agencyId && !tenancy) await requireAgencyMembership(agencyId, actorId, tx)
-    await assertCanStartClientChecks(await tx.stakeholder.findUniqueOrThrow({ where: { id: actorId } }), agencyId, 1, tx)
+    if (agencyId || !(await hasActiveProTeam(actorId, tx))) {
+      await assertCanStartClientChecks(await tx.stakeholder.findUniqueOrThrow({ where: { id: actorId } }), agencyId, 1, tx)
+    }
     const client = email
       ? await tx.stakeholder.upsert({ where: { email }, update: {}, create: { name, email } })
       : await tx.stakeholder.create({ data: { name } })

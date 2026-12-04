@@ -20,9 +20,10 @@ export const GET = authed(async (stakeholder, _params, request) => {
     isManager: workspace.isManager,
     canManageBilling: workspace.isManager,
     seatsNeeded: workspace.seatsNeeded,
-    provider: workspace.subscription?.googlePlayPurchaseId ? 'google_play'
-      : workspace.subscription?.stripeSubscriptionId ? 'stripe'
-        : workspace.subscription?.status === 'comped' ? 'comped' : null,
+    provider: workspace.subscription?.applePurchaseId ? 'apple'
+      : workspace.subscription?.googlePlayPurchaseId ? 'google_play'
+        : workspace.subscription?.stripeSubscriptionId ? 'stripe'
+          : workspace.subscription?.status === 'comped' ? 'comped' : null,
     subscriptionStatus: workspace.subscription?.status ?? null,
     currentPeriodEnd: workspace.subscription?.currentPeriodEnd ?? null,
     cancelAtPeriodEnd: workspace.subscription?.cancelAtPeriodEnd ?? false,
