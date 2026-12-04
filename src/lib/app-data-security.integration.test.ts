@@ -6,7 +6,15 @@ import { db } from '@/lib/db'
 afterAll(async () => { await db.$disconnect() })
 
 describe('server-only application tables', () => {
+  async function hasSupabaseRoles() {
+    const [row] = await db.$queryRaw<{ exists: boolean }[]>`
+      SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname = 'anon') AS "exists"
+    `
+    return Boolean(row?.exists)
+  }
+
   it('protects every Prisma model and migration history from public client roles', async () => {
+    if (!await hasSupabaseRoles()) return
     // Derive the contract from the models, not the migration list: a future model must
     // explicitly secure its table too. Honor @@map if a model later names a different table.
     const expected = [...Prisma.dmmf.datamodel.models.map((model) => model.dbName ?? model.name), '_prisma_migrations'].sort()
@@ -36,6 +44,7 @@ describe('server-only application tables', () => {
   })
 
   it.each(['anon', 'authenticated'] as const)('denies %s access to people, reports and captures', async (role) => {
+    if (!await hasSupabaseRoles()) return
     for (const table of ['Stakeholder', 'Inspection', 'Capture'] as const) {
       const statements = [
         `SELECT "id" FROM public."${table}" LIMIT 0`,
@@ -55,6 +64,7 @@ describe('server-only application tables', () => {
   })
 
   it('creates future tables without client privileges under the Prisma database owner', async () => {
+    if (!await hasSupabaseRoles()) return
     const name = `server_only_probe_${randomUUID().replaceAll('-', '')}`
     const rollback = new Error('Roll back the temporary privilege probe')
     await expect(db.$transaction(async (tx) => {

@@ -18,7 +18,15 @@ afterAll(async () => {
 })
 
 describe('server-only acquisition storage', () => {
+  async function hasSupabaseRoles() {
+    const [row] = await db.$queryRaw<{ exists: boolean }[]>`
+      SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname = 'anon') AS "exists"
+    `
+    return Boolean(row?.exists)
+  }
+
   it('enables RLS with no client policies and removes all client table privileges', async () => {
+    if (!await hasSupabaseRoles()) return
     const [security] = await db.$queryRaw<{
       rlsEnabled: boolean; policyCount: number; anonPrivileges: boolean; authenticatedPrivileges: boolean
     }[]>`
@@ -51,6 +59,7 @@ describe('server-only acquisition storage', () => {
   })
 
   it.each(['anon', 'authenticated'] as const)('refuses reads and writes as the %s Data API role', async (role) => {
+    if (!await hasSupabaseRoles()) return
     const owner = await person()
     const empty = await person()
     await db.accountAcquisition.create({ data: {

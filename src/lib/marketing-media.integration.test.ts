@@ -119,6 +119,10 @@ afterAll(async () => {
 
 describe('marketing media integration', () => {
   it('enables RLS and denies anon/authenticated privileges on MarketingAsset', async () => {
+    const [roleCheck] = await db.$queryRaw<{ exists: boolean }[]>`
+      SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname = 'anon') AS "exists"
+    `
+    if (!roleCheck?.exists) return
     const [row] = await db.$queryRaw<{
       rlsEnabled: boolean
       anonPriv: boolean

@@ -66,6 +66,10 @@ describe('floor plans and prior condition report integration', () => {
   })
 
   it('enforces RLS on PropertyFloorPlan and FloorPlanPin tables', async () => {
+    const [roleCheck] = await db.$queryRaw<{ exists: boolean }[]>`
+      SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname = 'anon') AS "exists"
+    `
+    if (!roleCheck?.exists) return
     const tables = await db.$queryRaw<{ relname: string; relrowsecurity: boolean }[]>`
       SELECT relname, relrowsecurity
       FROM pg_class

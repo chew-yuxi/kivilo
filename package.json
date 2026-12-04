@@ -15,6 +15,7 @@
     "lint": "eslint",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "db:migrate": "prisma migrate dev",
+    "db:bootstrap:planetscale": "tsx scripts/bootstrap-fresh-postgres.ts",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "setup:storage": "tsx scripts/setup-storage.ts",
