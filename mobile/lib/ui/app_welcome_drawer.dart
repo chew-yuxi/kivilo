@@ -231,9 +231,8 @@ class _WelcomeHeroSlide extends StatelessWidget {
       children: [
         Text(
           eyebrow,
-          style: TextStyle(
+          style: text.labelSmall?.copyWith(
             color: kivilo.accent,
-            fontSize: 11,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.7,
           ),
@@ -253,9 +252,8 @@ class _WelcomeHeroSlide extends StatelessWidget {
           subtitle,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
+          style: text.bodyMedium?.copyWith(
             color: kivilo.inkSecondary,
-            fontSize: 13,
             height: 1.35,
           ),
         ),

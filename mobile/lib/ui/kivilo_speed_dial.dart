@@ -546,11 +546,11 @@ class _SpeedDialRow extends StatelessWidget {
                             ),
                             child: Text(
                               '$badgeCount',
-                              style: TextStyle(
-                                color: kivilo.ctaFg,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: kivilo.ctaFg,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                             ),
                           ),
                         ],

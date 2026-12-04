@@ -79,7 +79,6 @@ class _AppearanceOnboardingScreenState
                           textAlign: TextAlign.center,
                           style: text.bodyMedium?.copyWith(
                             color: kivilo.inkSecondary,
-                            fontSize: 15.5,
                           ),
                         ),
                         const SizedBox(height: 28),
@@ -115,7 +114,7 @@ class _AppearanceOnboardingScreenState
                             minimumSize: const Size.fromHeight(56),
                             textStyle: (text.labelLarge ?? const TextStyle())
                                 .copyWith(
-                                  fontSize: 16.5,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: -0.1,
                                 ),

@@ -1,8 +1,25 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import type { ResourceArticle } from '../content/types'
+import type { ArticleFigure, ResourceArticle } from '../content/types'
 import { FREE_ACTIVE_PROPERTIES } from '../../src/lib/plan-limits'
 import styles from '../app/(resources)/resources.module.css'
+
+function FigureBlock({ figure }: { figure: ArticleFigure }) {
+  return (
+    <figure className={styles.figure}>
+      <Image
+        src={figure.src}
+        alt={figure.alt}
+        width={figure.width ?? 1200}
+        height={figure.height ?? 760}
+        sizes="(max-width: 700px) 92vw, 900px"
+        unoptimized
+      />
+      <figcaption>{figure.caption}</figcaption>
+    </figure>
+  )
+}
 
 export function articleMetadata(article: ResourceArticle, path: string): Metadata {
   const title = `${article.title} | Kivilo`
@@ -54,11 +71,12 @@ export function ResourcePage({ article, path, collection }: {
         </nav>
         <header className={styles.articleHeader}>
           <h1>{article.title}</h1>
-          <p className={styles.byline}>By <Link href="/product">Kivilo</Link> · Updated <time dateTime={article.updated}>{formattedDate}</time></p>
+          <p className={styles.byline}>By <Link href="/product">Kivilo</Link>, updated <time dateTime={article.updated}>{formattedDate}</time></p>
           <div className={styles.answer}>
             <p>{article.summary}</p>
-            {article.summarySources && <p className={styles.sources}>Sources: {article.summarySources.map((source, index) => <span key={source.url}>{index > 0 && ' · '}<a href={source.url}>{source.label}</a></span>)}</p>}
+            {article.summarySources && <p className={styles.sources}>Sources: {article.summarySources.map((source, index) => <span key={source.url}>{index > 0 && ', '}<a href={source.url}>{source.label}</a></span>)}</p>}
           </div>
+          {article.heroFigure && <FigureBlock figure={article.heroFigure} />}
           {article.comparison && <p className={styles.disclosure}>Published by Kivilo. Competitor information checked against the linked vendor documentation on {formattedDate}. This is a comparison of documented workflows, not an independent hands-on review. Features and plans can change.</p>}
           {article.introduction.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         </header>
@@ -88,11 +106,12 @@ export function ResourcePage({ article, path, collection }: {
           <h2>{section.title}</h2>
           {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           {section.bullets && <ul>{section.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>}
-          {section.sources && <p className={styles.sources}>Sources: {section.sources.map((source, index) => <span key={source.url}>{index > 0 && ' · '}<a href={source.url}>{source.label}</a></span>)}</p>}
+          {section.figure && <FigureBlock figure={section.figure} />}
+          {section.sources && <p className={styles.sources}>Sources: {section.sources.map((source, index) => <span key={source.url}>{index > 0 && ', '}<a href={source.url}>{source.label}</a></span>)}</p>}
         </section>)}
         {article.questions.length > 0 && <section id="questions" className={styles.section}>
           <h2>Questions and answers</h2>
-          {article.questions.map(question => <div key={question.question} className={styles.question}><h3>{question.question}</h3><p>{question.answer}</p></div>)}
+          {article.questions.map(question => <div key={question.question} className={styles.question}><h3>{question.question}</h3><p>{question.answer}</p>{question.figure && <FigureBlock figure={question.figure} />}</div>)}
         </section>}
         <aside className={styles.related} aria-label="Related reading">
           <h2>Keep exploring</h2>

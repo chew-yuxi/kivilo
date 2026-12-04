@@ -392,10 +392,7 @@ class _TenancyRepairCard extends StatelessWidget {
                   children: [
                     Text(
                       tenancy.property,
-                      style: text.titleSmall?.copyWith(
-                        color: kivilo.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: text.titleMedium?.copyWith(color: kivilo.ink),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -423,9 +420,8 @@ class _TenancyRepairCard extends StatelessWidget {
                   count == 0
                       ? 'No repairs'
                       : '$count ${count == 1 ? 'repair' : 'repairs'}',
-                  style: TextStyle(
+                  style: text.labelMedium?.copyWith(
                     color: count > 0 ? kivilo.amber : kivilo.inkSecondary,
-                    fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

@@ -1,4 +1,4 @@
-import { copyFile, mkdir } from 'node:fs/promises'
+import { copyFile, mkdir, readdir } from 'node:fs/promises'
 
 // Copy only public brand assets. The static site never receives app data or secrets.
 const illustrations = [
@@ -10,6 +10,12 @@ const illustrations = [
 await mkdir('marketing/public/illustrations', { recursive: true })
 for (const file of illustrations) {
   await copyFile(`public/illustrations/${file}`, `marketing/public/illustrations/${file}`)
+}
+await mkdir('marketing/public/guides', { recursive: true })
+for (const file of await readdir('public/guides')) {
+  if (file.endsWith('.jpg')) {
+    await copyFile(`public/guides/${file}`, `marketing/public/guides/${file}`)
+  }
 }
 await copyFile('public/icon-512.png', 'marketing/public/icon-512.png')
 await copyFile('src/app/favicon.ico', 'marketing/app/favicon.ico')

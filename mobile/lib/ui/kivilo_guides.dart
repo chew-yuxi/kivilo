@@ -10,6 +10,9 @@ class KiviloGuide {
     required this.summary,
     required this.readTime,
     required this.icon,
+    required this.thumbPath,
+    required this.imagePath,
+    required this.imageCaption,
     required this.steps,
     required this.tips,
   });
@@ -20,8 +23,31 @@ class KiviloGuide {
   final String summary;
   final String readTime;
   final IconData icon;
+  final String thumbPath;
+  final String imagePath;
+  final String imageCaption;
   final List<String> steps;
   final List<String> tips;
+}
+
+class KiviloFaq {
+  const KiviloFaq({
+    required this.slug,
+    required this.question,
+    required this.answer,
+    required this.guideSlug,
+    required this.imagePath,
+    required this.imageCaption,
+    required this.icon,
+  });
+
+  final String slug;
+  final String question;
+  final String answer;
+  final String guideSlug;
+  final String imagePath;
+  final String imageCaption;
+  final IconData icon;
 }
 
 /// Complete 10-guide reference aligned with server playbook retrieval.
@@ -35,6 +61,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Walk each room, pair close-ups to inventory rows, freeze the signed baseline, and compare changes fairly at check-out.',
     readTime: '3 min',
     icon: Icons.key_outlined,
+    thumbPath: '/guides/handover-check-in-out-thumb.jpg',
+    imagePath: '/guides/handover-check-in-out.jpg',
+    imageCaption:
+        'Check-in room inventory with attached photo evidence alongside check-out baseline comparison.',
     steps: [
       'Create the property under Personal or your Team, then start a check-in with Fully furnished, Partially furnished, or Unfurnished.',
       'Edit or remove starter rows in each room so the written inventory matches what you see, and link item photos directly to that line.',
@@ -55,6 +85,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Turn cluttered or empty Singapore rooms into true-scale staged photos, generate MRT and 1 km school copy, and track enquiries.',
     readTime: '3 min',
     icon: Icons.photo_outlined,
+    thumbPath: '/guides/marketing-virtual-staging-thumb.jpg',
+    imagePath: '/guides/marketing-virtual-staging.jpg',
+    imageCaption:
+        'True-scale before and staged bedroom comparison paired with live listing metrics in Studio.',
     steps: [
       'Open the Marketing tab and pick an existing unit or create a marketing-only property before a lease is even signed.',
       'Upload room photos with Room set to Auto so Kivilo tags Master bedroom, Living room, Kitchen, or Balcony for you.',
@@ -74,6 +108,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Upload the floor plan and pin each room directly to its location so owners and tenants never mix up bedrooms.',
     readTime: '2 min',
     icon: Icons.compare_arrows_outlined,
+    thumbPath: '/guides/floor-plans-thumb.jpg',
+    imagePath: '/guides/floor-plans.jpg',
+    imageCaption:
+        'Interactive floor plan mapping showing inspected rooms pinned across the unit layout.',
     steps: [
       'Open your property or inspection overview and tap Floor plans.',
       'Upload the floor plan image or PDF page from your device.',
@@ -91,6 +129,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Photograph and record Pro walkthrough videos in basements without reception; media stays safely on-device until uploaded.',
     readTime: '2 min',
     icon: Icons.photo_camera_outlined,
+    thumbPath: '/guides/offline-uploads-thumb.jpg',
+    imagePath: '/guides/offline-uploads.jpg',
+    imageCaption:
+        'Photos captured without reception stay safely queued on your phone until signal returns.',
     steps: [
       'Take photos normally even when mobile bars drop to zero; captures write immediately to Kivilo local storage.',
       'As reception returns, queued captures retry and drain automatically without blocking your inspection flow.',
@@ -109,14 +151,18 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Log mid-tenancy repairs, record appliance replacements, and publish itemised deposit settlement proposals.',
     readTime: '2 min',
     icon: Icons.home_repair_service_outlined,
+    thumbPath: '/guides/repairs-deposits-thumb.jpg',
+    imagePath: '/guides/repairs-deposits.jpg',
+    imageCaption:
+        'Maintenance hub and tenancy repair log keeping contractor visits, caps, and assets in one place.',
     steps: [
       'Open an active tenancy to log a repair issue with photos, urgency level, and contractor schedule.',
       'Share updates on the tenancy timeline so landlord, tenant, and agents stay aligned.',
       'Record mid-tenancy replacements through a handover addendum so the next check-out uses the updated fixture as baseline.',
-      'After check-out, publish a Deposit Agreement to capture proposed deductions and both parties responses.',
+      'After check-out, prepare the Deposit Agreement with itemised amounts, let both parties respond, and export the final record.',
     ],
     tips: [
-      'Kivilo tracks agreed numbers and signatures cleanly while fund transfers remain direct between landlord and tenant.',
+      'Kivilo records agreed numbers and signatures cleanly while fund transfers remain direct between landlord and tenant.',
     ],
   ),
   KiviloGuide(
@@ -127,6 +173,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Start renewal terms seamlessly from Home reminders or run quick as-is handovers while keeping full property history.',
     readTime: '2 min',
     icon: Icons.calendar_today_outlined,
+    thumbPath: '/guides/renewals-relet-thumb.jpg',
+    imagePath: '/guides/renewals-relet.jpg',
+    imageCaption:
+        'Home renewal reminders leading straight into a pre-filled lease renewal setup.',
     steps: [
       'Tap a Renewal reminder in Up next on Home or open an expiring tenancy to start a new term.',
       'Choose whether to copy existing full tenancy collaborators (off by default to protect private deals).',
@@ -144,6 +194,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Store signed Tenancy Agreements and requested tenant certificates privately apart from condition report links.',
     readTime: '2 min',
     icon: Icons.description_outlined,
+    thumbPath: '/guides/supporting-documents-thumb.jpg',
+    imagePath: '/guides/supporting-documents.jpg',
+    imageCaption:
+        'Tenancy documents vault keeping signed leases and repair caps separate from report PDFs.',
     steps: [
       'Open a tenancy and tap Supporting documents.',
       'Upload the signed Tenancy Agreement directly for landlord, tenant, and full tenancy agents to access.',
@@ -161,6 +215,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Switch between Personal and Team workspaces, share individual deals by email, and recover deleted draft items within 30 days.',
     readTime: '3 min',
     icon: Icons.history,
+    thumbPath: '/guides/teams-sharing-bin-thumb.jpg',
+    imagePath: '/guides/teams-sharing-bin.jpg',
+    imageCaption:
+        'Account workspace switcher alongside the property change log and 30-day restore bin.',
     steps: [
       'Tap your top-left initials avatar to switch between Personal and active Teams, or invite colleagues.',
       'Use Tenancy access inside a deal to collaborate with another agent without opening your entire portfolio.',
@@ -179,6 +237,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Collect verified client particulars via email or WhatsApp, run screening checks, and record risk sign-off.',
     readTime: '2 min',
     icon: Icons.verified_outlined,
+    thumbPath: '/guides/client-checks-cdd-thumb.jpg',
+    imagePath: '/guides/client-checks-cdd.jpg',
+    imageCaption:
+        'Client Checks tracker showing completion steps across landlord and tenant onboarding.',
     steps: [
       'Open Client Checks from the account drawer or tenancy view when onboarding a client.',
       'Send the secure particulars request link so the client submits details cleanly once.',
@@ -196,6 +258,10 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Toggle OLED Dark or Light appearance anytime, manage Pro billing, and update your agent CEA profile and logo.',
     readTime: '2 min',
     icon: Icons.person_outline,
+    thumbPath: '/guides/billing-account-thumb.jpg',
+    imagePath: '/guides/billing-account.jpg',
+    imageCaption:
+        'Account settings for appearance and teams alongside CEA agency branding.',
     steps: [
       'Open the top-left account drawer and tap Edit profile & branding to update CEA number, agency branding, and Dark/Light appearance.',
       'Open Plans & billing to upgrade to Pro for walkthrough video recording and 60 monthly staging credits.',
@@ -204,5 +270,74 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
     tips: [
       'Signed condition reports remain verifiable for landlords and tenants even if you switch workspaces later.',
     ],
+  ),
+];
+
+const List<KiviloFaq> kiviloFaqsCatalog = [
+  KiviloFaq(
+    slug: 'otp-sign-in-help',
+    question: 'I did not receive my 6-digit sign-in code or cannot sign in',
+    answer:
+        'Check spam/junk folders for noreply emails from Kivilo, confirm the exact lowercase email spelling, and request a fresh 6-digit code in the app (codes expire after 1 hour and are single-use). Do not click old login links if any.',
+    guideSlug: 'billing-account',
+    imagePath: '/guides/sign-in-otp.jpg',
+    imageCaption:
+        'Enter your exact lowercase email in Kivilo to receive a fresh 6-digit sign-in code.',
+    icon: Icons.person_outline,
+  ),
+  KiviloFaq(
+    slug: 'stuck-photo-upload',
+    question: 'My inspection photos are stuck uploading or say queued',
+    answer:
+        'Keep Kivilo installed and do not clear app data. Queued photos are stored safely on your phone and upload automatically whenever signal improves. Wait for every room photo to finish uploading before tapping Send for signature.',
+    guideSlug: 'offline-uploads',
+    imagePath: '/guides/offline-uploads.jpg',
+    imageCaption:
+        'Queued photos stay stored safely on your phone until signal returns.',
+    icon: Icons.photo_camera_outlined,
+  ),
+  KiviloFaq(
+    slug: 'edit-after-send',
+    question: 'Can I edit an inspection after sending it for signature?',
+    answer:
+        'Report content freezes when sent so landlord and tenant sign the exact same document. While unsigned, a check-out can be recalled with Recall request to continue editing. If both parties already signed, publish a dated Update / Addendum instead.',
+    guideSlug: 'handover-check-in-out',
+    imagePath: '/guides/handover-check-in-out.jpg',
+    imageCaption:
+        'Inventory edits freeze on Send so both parties sign the exact same record.',
+    icon: Icons.key_outlined,
+  ),
+  KiviloFaq(
+    slug: 'staging-credits-billing',
+    question: 'How do virtual staging credits and refunds work?',
+    answer:
+        'HDR lighting polish is unlimited and free. Free accounts include 1 staging credit; Pro includes 60 credits per month (Standard uses 1 credit, Studio HD 2K uses 2 credits). Any billing, subscription, or credit refund question goes directly to a person on our team.',
+    guideSlug: 'marketing-virtual-staging',
+    imagePath: '/guides/marketing-virtual-staging.jpg',
+    imageCaption:
+        'Standard uses 1 credit and Studio HD 2K uses 2 credits; HDR enhancement stays free.',
+    icon: Icons.photo_outlined,
+  ),
+  KiviloFaq(
+    slug: 'team-locked-action',
+    question: 'Why is Archive, Delete, or a Team control locked for me?',
+    answer:
+        'Agency-owned properties let Team Owners and Managers archive, delete eligible draft properties, and manage membership, while ordinary agents only edit their assigned deals. Tapping the locked row shows the exact owner or manager names you can ask.',
+    guideSlug: 'teams-sharing-bin',
+    imagePath: '/guides/teams-sharing-bin.jpg',
+    imageCaption:
+        'Team permissions, audit log, and 30-day restore keep agency records protected.',
+    icon: Icons.history,
+  ),
+  KiviloFaq(
+    slug: 'account-deletion-privacy',
+    question: 'How do I delete my Kivilo account or change privacy settings?',
+    answer:
+        'Open the top-left account drawer, tap Edit profile & branding (Settings), and scroll to Privacy & support or Delete account. You can also submit a deletion request on my.kivilo.app/delete-account.',
+    guideSlug: 'billing-account',
+    imagePath: '/guides/billing-account.jpg',
+    imageCaption:
+        'Privacy, appearance, and account controls inside Your account settings.',
+    icon: Icons.help_outline,
   ),
 ];

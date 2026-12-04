@@ -577,6 +577,7 @@ void main() {
     );
     expect(find.text('Support'), findsOneWidget);
     expect(find.text('View guides'), findsOneWidget);
+    expect(find.text('FAQs'), findsOneWidget);
     expect(find.text('Chat with us'), findsOneWidget);
 
     // Triggering + starts animation rather than snapping instantly.

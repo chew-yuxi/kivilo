@@ -107,10 +107,7 @@ class KiviloAccountDrawer extends StatelessWidget {
                       displayName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontSize: 24,
-                        letterSpacing: -0.5,
-                      ),
+                      style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 4),
                     Align(
@@ -127,10 +124,10 @@ class KiviloAccountDrawer extends StatelessWidget {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 'Edit profile & branding',
-                                style: TextStyle(
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.labelLarge?.copyWith(
                                   color: kivilo.accent,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -258,11 +255,8 @@ class _DrawerNavItem extends StatelessWidget {
                   Expanded(
                     child: Text(
                       label,
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: textColor ?? kivilo.ink,
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.15,
                       ),
                     ),
                   ),
@@ -278,9 +272,8 @@ class _DrawerNavItem extends StatelessWidget {
                       ),
                       child: Text(
                         '$badgeCount',
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: kivilo.ctaFg,
-                          fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

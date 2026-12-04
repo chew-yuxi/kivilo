@@ -366,9 +366,8 @@ class _KiviloSearchSheetState extends State<KiviloSearchSheet> {
                             filled: false,
                             isDense: true,
                             hintText: 'Search properties, people',
-                            hintStyle: TextStyle(
+                            hintStyle: text.bodyLarge?.copyWith(
                               color: kivilo.inkSecondary,
-                              fontSize: 15,
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -512,10 +511,7 @@ class _SearchPropertyRow extends StatelessWidget {
                       property.address,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall?.copyWith(
-                        color: kivilo.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: text.titleMedium?.copyWith(color: kivilo.ink),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -535,7 +531,6 @@ class _SearchPropertyRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: text.bodySmall?.copyWith(
                           color: kivilo.inkSecondary,
-                          fontSize: 12,
                         ),
                       ),
                     ],
@@ -620,10 +615,7 @@ class _SearchCampaignRow extends StatelessWidget {
                       campaign.address,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall?.copyWith(
-                        color: kivilo.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: text.titleMedium?.copyWith(color: kivilo.ink),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -645,7 +637,6 @@ class _SearchCampaignRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: text.bodySmall?.copyWith(
                           color: kivilo.inkSecondary,
-                          fontSize: 12,
                         ),
                       ),
                     ],

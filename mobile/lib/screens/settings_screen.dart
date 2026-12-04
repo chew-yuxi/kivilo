@@ -718,10 +718,10 @@ class _SettingsScreenState extends State<SettingsScreen>
                                                 const SizedBox(height: 4),
                                                 Text(
                                                   'Edit profile & branding',
-                                                  style: TextStyle(
+                                                  style: Theme.of(
+                                                    context,
+                                                  ).textTheme.labelLarge?.copyWith(
                                                     color: kivilo.accent,
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
                                               ],
@@ -810,7 +810,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         _linkCard(
                           icon: Icons.info_outline,
                           title: 'Kivilo feature guides',
-                          subtitle: 'All 10 step-by-step guides & walkthroughs',
+                          subtitle: '10 visual guides, FAQs and walkthroughs',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => GuidesScreen(

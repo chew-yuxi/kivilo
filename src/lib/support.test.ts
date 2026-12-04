@@ -1,16 +1,49 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { relevantSupportEntries, KIVILO_GUIDES } from '@/lib/guides-catalog'
+import {
+  relevantSupportEntries,
+  KIVILO_GUIDES,
+  KIVILO_SUPPORT_PLAYBOOK,
+} from '@/lib/guides-catalog'
 import { deriveSupportSubject } from '@/lib/support'
 import { endsLikeASentence, repeatsEarlierReply } from '@/lib/support-ai'
 import { stripEmDashes } from '@/lib/ai-provider'
 
 describe('guides catalog and Teasa-ported support engine', () => {
-  it('provides 10 non-empty guides with zero em dashes', () => {
+  it('provides 10 non-empty guides and 6 FAQs with real disk images and zero forbidden punctuation', () => {
     expect(KIVILO_GUIDES).toHaveLength(10)
+    const guideSlugs = new Set(KIVILO_GUIDES.map((g) => g.slug))
+
     for (const guide of KIVILO_GUIDES) {
       expect(guide.steps.length).toBeGreaterThanOrEqual(3)
-      const combined = [guide.title, guide.summary, ...guide.steps, ...guide.tips].join(' ')
+      expect(guide.thumb).toMatch(/^\/guides\/.+-thumb\.jpg$/)
+      expect(existsSync(path.join(process.cwd(), 'public', guide.thumb.slice(1)))).toBe(true)
+      expect(guide.image).toMatch(/^\/guides\/.+\.jpg$/)
+      expect(existsSync(path.join(process.cwd(), 'public', guide.image.slice(1)))).toBe(true)
+      expect(guide.imageCaption.trim().length).toBeGreaterThan(10)
+      const combined = [
+        guide.title,
+        guide.summary,
+        guide.imageCaption,
+        ...guide.steps,
+        ...guide.tips,
+      ].join(' ')
       expect(combined).not.toContain('\u2014')
+      expect(combined).not.toContain('\u2013')
+      expect(combined).not.toContain('\u00b7')
+    }
+
+    expect(KIVILO_SUPPORT_PLAYBOOK).toHaveLength(6)
+    for (const faq of KIVILO_SUPPORT_PLAYBOOK) {
+      expect(guideSlugs.has(faq.guideSlug)).toBe(true)
+      expect(faq.image).toMatch(/^\/guides\/.+\.jpg$/)
+      expect(existsSync(path.join(process.cwd(), 'public', faq.image.slice(1)))).toBe(true)
+      expect(faq.imageCaption.trim().length).toBeGreaterThan(10)
+      const combined = [faq.question, faq.answer, faq.imageCaption].join(' ')
+      expect(combined).not.toContain('\u2014')
+      expect(combined).not.toContain('\u2013')
+      expect(combined).not.toContain('\u00b7')
     }
   })
 

@@ -3,6 +3,14 @@ export type ArticleSource = {
   url: string
 }
 
+export type ArticleFigure = {
+  src: string
+  alt: string
+  caption: string
+  width?: number
+  height?: number
+}
+
 export type ResourceArticle = {
   slug: string
   title: string
@@ -11,6 +19,8 @@ export type ResourceArticle = {
   updated: string
   summary: string
   summarySources?: ArticleSource[]
+  heroFigure?: ArticleFigure
+  cardThumb?: ArticleFigure
   introduction: string[]
   comparison?: {
     competitor: string
@@ -26,8 +36,9 @@ export type ResourceArticle = {
     title: string
     paragraphs: string[]
     bullets?: string[]
+    figure?: ArticleFigure
     sources?: ArticleSource[]
   }[]
-  questions: { question: string; answer: string }[]
+  questions: { question: string; answer: string; figure?: ArticleFigure }[]
   related: { label: string; href: string }[]
 }

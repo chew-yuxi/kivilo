@@ -384,12 +384,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) await _refresh();
   }
 
-  void _openHelp() {
+  void _openHelp({int initialSection = 0}) {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => GuidesScreen(
           api: _api,
           source: 'home',
+          initialSection: initialSection,
           demoImageBuilder: widget.demoImageProviderBuilder,
         ),
       ),
@@ -1316,7 +1317,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             if (work) ...[
                               const SizedBox(height: 28),
                               _SupportFooter(
-                                onGuides: _openHelp,
+                                onGuides: () => _openHelp(),
+                                onFaqs: () => _openHelp(initialSection: 1),
                                 onChat: _openSupportChat,
                                 onLegal: () => _openSupportPath('/privacy'),
                               ),
@@ -1717,7 +1719,6 @@ class _HomeScreenState extends State<HomeScreen> {
           )
         : null;
     final largeHeader = MediaQuery.textScalerOf(context).scale(14) >= 22;
-    final kivilo = context.kivilo;
     final filterPills = KiviloFilterPills(
       labels: [for (final filter in visibleFilters) filter.label],
       selected: selectedFilterIndex < 0 ? 0 : selectedFilterIndex,
@@ -1728,12 +1729,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const SizedBox(height: 22),
       Text(
         'Portfolio',
-        style: TextStyle(
-          color: kivilo.ink,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.45,
-        ),
+        style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 12),
       KeyedSubtree(
@@ -1860,22 +1856,13 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(
               'Your portfolio starts here',
               textAlign: TextAlign.center,
-              style: text.headlineSmall?.copyWith(
-                color: kivilo.ink,
-                fontSize: 23,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.45,
-              ),
+              style: text.headlineSmall,
             ),
             const SizedBox(height: 8),
             Text(
               'Add an address to shoot listing photos, run check-ins, and track renewals.',
               textAlign: TextAlign.center,
-              style: text.bodyMedium?.copyWith(
-                color: kivilo.inkSecondary,
-                fontSize: 15,
-                height: 1.45,
-              ),
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
             ),
             const SizedBox(height: 22),
             FilledButton.icon(
@@ -1883,7 +1870,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
                 textStyle: (text.labelLarge ?? const TextStyle()).copyWith(
-                  fontSize: 16.5,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.1,
                 ),
@@ -1948,7 +1935,7 @@ class _TopPillBar extends StatelessWidget {
     final kivilo = context.kivilo;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final narrow = MediaQuery.sizeOf(context).width < 360;
-    final horizontalPadding = narrow ? 11.0 : 13.0;
+    final horizontalPadding = narrow ? 10.0 : 12.0;
     final idleBg = dark ? kivilo.surfaceRaised : kivilo.pillIdleBg;
     final idleBorder = dark
         ? Border.all(color: Colors.white.withValues(alpha: 0.03), width: 1)
@@ -1992,7 +1979,7 @@ class _TopPillBar extends StatelessWidget {
                               color: isSelected
                                   ? kivilo.pillActiveFg
                                   : kivilo.pillIdleFg,
-                              fontSize: narrow ? 14.0 : 14.5,
+                              fontSize: narrow ? 13 : 14,
                               fontWeight: isSelected
                                   ? FontWeight.w600
                                   : FontWeight.w500,
@@ -2062,9 +2049,7 @@ class _TopPillBar extends StatelessWidget {
                                                                   .withValues(
                                                                     alpha: 0.64,
                                                                   ),
-                                                        fontSize: narrow
-                                                            ? 13.0
-                                                            : 13.5,
+                                                        fontSize: 12,
                                                         fontWeight:
                                                             FontWeight.w500,
                                                         fontFeatures: const [
@@ -2142,6 +2127,7 @@ class _UpNextHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     final headingRow = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -2150,13 +2136,7 @@ class _UpNextHeader extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: kivilo.ink,
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.6,
-              height: 1.15,
-            ),
+            style: text.headlineMedium,
           ),
         ),
         if (onTap != null) ...[
@@ -2193,11 +2173,9 @@ class _UpNextHeader extends StatelessWidget {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: text.bodyMedium?.copyWith(
               color: subtitleColor,
-              fontSize: 14.5,
               fontWeight: FontWeight.w500,
-              height: 1.35,
             ),
           ),
         ],
@@ -2238,6 +2216,7 @@ class _UpNextCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final borderColor = dark
         ? Colors.white.withValues(alpha: 0.08)
@@ -2279,22 +2258,15 @@ class _UpNextCard extends StatelessWidget {
                                     data.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: kivilo.ink,
-                                      fontSize: 15.5,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: -0.2,
-                                    ),
+                                    style: text.titleMedium,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   data.count!,
                                   maxLines: 1,
-                                  style: TextStyle(
+                                  style: text.labelLarge?.copyWith(
                                     color: kivilo.inkSecondary,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
@@ -2307,12 +2279,7 @@ class _UpNextCard extends StatelessWidget {
                               data.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: kivilo.ink,
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
-                              ),
+                              style: text.titleMedium,
                             ),
                           if (data.subtitle.isNotEmpty) ...[
                             const SizedBox(height: 3),
@@ -2320,10 +2287,8 @@ class _UpNextCard extends StatelessWidget {
                               data.subtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: text.bodyMedium?.copyWith(
                                 color: kivilo.inkSecondary,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w400,
                               ),
                             ),
                           ],
@@ -2342,10 +2307,8 @@ class _UpNextCard extends StatelessWidget {
                       ),
                       child: Text(
                         data.badge,
-                        style: TextStyle(
+                        style: text.labelMedium?.copyWith(
                           color: data.badgeFg,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -2371,9 +2334,7 @@ class _UpNextCard extends StatelessWidget {
                         data.footer,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: kivilo.inkSecondary,
-                          fontSize: 13,
+                        style: text.bodySmall?.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -2392,17 +2353,20 @@ class _UpNextCard extends StatelessWidget {
 class _SupportFooter extends StatelessWidget {
   const _SupportFooter({
     required this.onGuides,
+    required this.onFaqs,
     required this.onChat,
     required this.onLegal,
   });
 
   final VoidCallback onGuides;
+  final VoidCallback onFaqs;
   final VoidCallback onChat;
   final VoidCallback onLegal;
 
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Column(
@@ -2410,15 +2374,11 @@ class _SupportFooter extends StatelessWidget {
         children: [
           Text(
             'Support',
-            style: TextStyle(
-              color: kivilo.ink,
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-            ),
+            style: text.headlineMedium,
           ),
           const SizedBox(height: 10),
           _SupportActionRow(label: 'View guides', onTap: onGuides),
+          _SupportActionRow(label: 'FAQs', onTap: onFaqs),
           _SupportActionRow(label: 'Chat with us', onTap: onChat),
           const SizedBox(height: 6),
           InkWell(
@@ -2441,9 +2401,8 @@ class _SupportFooter extends StatelessWidget {
                         'Privacy & terms',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: text.bodyMedium?.copyWith(
                           color: kivilo.inkSecondary,
-                          fontSize: 14.5,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -2468,6 +2427,7 @@ class _SupportActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -2476,25 +2436,20 @@ class _SupportActionRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
           child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: kivilo.ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.25,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium?.copyWith(color: kivilo.ink),
                 ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Icon(Icons.chevron_right, size: 20, color: kivilo.inkSecondary),
-          ],
-        ),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right, size: 20, color: kivilo.inkSecondary),
+            ],
+          ),
         ),
       ),
     );

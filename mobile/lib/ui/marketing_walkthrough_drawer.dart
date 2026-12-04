@@ -163,9 +163,8 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                       children: [
                         Text(
                           'MARKETING WALKTHROUGH',
-                          style: TextStyle(
+                          style: text.labelSmall?.copyWith(
                             color: kivilo.accent,
-                            fontSize: 11,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.7,
                           ),
@@ -232,9 +231,8 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                 child: Text(
                   '${spec.propertyType}: ${spec.caption}',
                   key: ValueKey(spec.slug),
-                  style: TextStyle(
+                  style: text.bodySmall?.copyWith(
                     color: kivilo.inkSecondary,
-                    fontSize: 12.5,
                     height: 1.35,
                   ),
                 ),
@@ -327,9 +325,8 @@ class _WalkthroughRoomPill extends StatelessWidget {
               ),
               child: Text(
                 label,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: selected ? kivilo.pillActiveFg : kivilo.pillIdleFg,
-                  fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -374,18 +371,16 @@ class _MiniBenefitRow extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: kivilo.ink,
-                  fontSize: 13.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 1),
               Text(
                 body,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: kivilo.inkSecondary,
-                  fontSize: 12,
                   height: 1.35,
                 ),
               ),

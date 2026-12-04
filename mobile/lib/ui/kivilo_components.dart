@@ -577,7 +577,7 @@ class _KiviloFilterPillsState extends State<KiviloFilterPills> {
               final isSelected = i == widget.selected;
               final labelStyle = TextStyle(
                 color: isSelected ? activeFg : kivilo.pillIdleFg,
-                fontSize: 14.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.1,
               );
@@ -637,7 +637,7 @@ class _KiviloFilterPillsState extends State<KiviloFilterPills> {
                                             : kivilo.pillIdleFg.withValues(
                                                 alpha: 0.56,
                                               ),
-                                        fontSize: 13.5,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w500,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),

@@ -9,6 +9,13 @@ export const guides: ResourceArticle[] = [
     updated: '2026-11-26',
     summary: 'At handover, photograph each room, note the condition of its contents, count each set of keys and record the meter readings. Review the inventory with the landlord and tenant and keep a signed copy for check-out. The example below shows how a room photo and its inventory entry fit together in the finished report.',
     summarySources: [{ label: 'View a completed property condition report (PDF)', url: 'https://kivilo.app/reports/property-condition-report.pdf' }],
+    heroFigure: {
+      src: '/reports/report-inventory.webp',
+      alt: 'Kivilo condition report page showing Living room inventory entries paired with a marked close-up photo of the sideboard.',
+      caption: 'Completed Kivilo condition report pairing written room inventory with marked photo evidence.',
+      width: 1191,
+      height: 1684,
+    },
     introduction: [
       'Use this checklist for the physical handover of a Singapore rental home. Adapt it to the actual unit, furnishing level and agreed arrangements. A studio, an HDB flat and a furnished condominium will need different room and item lists.',
       'Walk through in the same order every time: prepare the record, inspect each room, reconcile keys and readings, then review together. A generic “good condition” tick is less useful than a description another person can locate months later.',
@@ -39,6 +46,11 @@ export const guides: ResourceArticle[] = [
           'Furniture, curtains and fittings: quantity, identifying details, condition and missing parts.',
           'Balcony, utility area and storage: include them explicitly when part of the handover.',
         ],
+        figure: {
+          src: '/guides/floor-plans.jpg',
+          alt: 'Kivilo Check-in floor plan screen with Living room, Master bedroom, and Kitchen pinned on the layout.',
+          caption: 'Mapping rooms onto the unit floor plan keeps bedrooms, baths, and helper quarters unambiguous at check-out.',
+        },
       },
       {
         id: 'keys-meters-appliances',
@@ -60,6 +72,11 @@ export const guides: ResourceArticle[] = [
           'Take a wider photo to locate the item, then a close photo of the relevant detail. “Living room sideboard, lower-right door: short pale scuff near handle” tells the next inspector where to look. Link the close photo to that item instead of leaving it in an unlabelled camera roll.',
           'A walkthrough video supplies context; take deliberate stills for serial plates and meter digits. Check sharpness before leaving. In Kivilo, photos can carry circles, arrows or freehand marks while the original remains separate. You write the inventory and review its evidence yourself.',
         ],
+        figure: {
+          src: '/guides/handover-check-in-out.jpg',
+          alt: 'Kivilo Living room check-in inventory alongside Kitchen check-out room comparison screen.',
+          caption: 'Item-linked photos in Kivilo stay beside each inventory row from check-in through check-out.',
+        },
         sources: [{ label: 'Kivilo: inventory, photo markup and report workflow', url: 'https://kivilo.app/#how-it-works' }],
       },
       {
@@ -108,6 +125,18 @@ export const guides: ResourceArticle[] = [
     published: '2026-10-25',
     updated: '2026-10-25',
     summary: 'Choose a rental inspection app by completing a small tenancy workflow on the devices your agency actually uses. Test whether you can identify an item, attach readable evidence, obtain both parties’ signatures and explain the same item’s condition at check-out.',
+    heroFigure: {
+      src: '/guides/handover-check-in-out.jpg',
+      alt: 'Kivilo check-in and check-out room screens side by side.',
+      caption: 'Check-in inventory and check-out comparison screens with frozen baseline reference.',
+    },
+    cardThumb: {
+      src: '/guides/handover-check-in-out-thumb.jpg',
+      alt: 'Kivilo check-in and check-out room walkthrough and baseline reference screen.',
+      caption: 'Check-in room walkthrough and baseline reference inside Kivilo.',
+      width: 600,
+      height: 800,
+    },
     introduction: [
       'For a Singapore rental agent, the useful test is what happens after the photographs are taken. Can the landlord understand the inventory? Can the tenant review it? Can a colleague reconstruct a replacement or repair next year?',
       'Use the same fictional property and observations in every trial. This makes differences visible without uploading customer records. Record any step that requires another subscription, a desktop computer, manual file sorting or help from the vendor.',
@@ -154,6 +183,11 @@ export const guides: ResourceArticle[] = [
           'Use the signed baseline to inspect the sideboard again. Can you see its previous wording and relevant photo while writing the current condition? Record the unchanged scuff separately from the missing key. Then check how a colleague would find the washing-machine replacement and its supporting record.',
           'Kivilo keeps repairs and replacements with the property and starts check-out from the signed check-in and agreed updates. The agent records changes and their damage or fair-wear assessment. A published deposit statement records proposed deductions and the parties’ responses; Kivilo does not hold or move the deposit.',
         ],
+        figure: {
+          src: '/guides/repairs-deposits.jpg',
+          alt: 'Kivilo maintenance hub and tenancy repair log showing open requests, minor repair caps, and linked appliances.',
+          caption: 'Ongoing repairs, repair caps, and appliance replacements stay linked to the tenancy.',
+        },
         sources: [{ label: 'Kivilo: tenancy history and check-out', url: 'https://kivilo.app/#whole-tenancy' }],
       },
       {
@@ -163,6 +197,11 @@ export const guides: ResourceArticle[] = [
           'Prepare a room online, temporarily disable the connection and capture test media. Reconnect and inspect the upload status, the room and the exported result. Try leaving and reopening the app with test data. Ask which actions need a connection instead of treating “offline” as a promise about the whole workflow.',
           'Kivilo saves captured photos to the device first and retries uploads when connected. Keep the app and its saved data until uploads finish. Sending and signing require a connection. Kivilo runs in a browser, on Android through Google Play and on iPhone through the App Store.',
         ],
+        figure: {
+          src: '/guides/offline-uploads.jpg',
+          alt: 'Kivilo capture screen showing offline banner and queued photo saved safely on the device.',
+          caption: 'Captures queued offline stay on the phone and retry automatically once connection returns.',
+        },
         sources: [
           { label: 'Kivilo: poor-signal capture', url: 'https://kivilo.app/#questions' },
           { label: 'Kivilo: browser and app availability', url: 'https://kivilo.app/#get-started' },
@@ -176,6 +215,11 @@ export const guides: ResourceArticle[] = [
           'Download the finished report and assess whether it remains useful outside the app. Kivilo’s verification page checks whether a PDF matches a file Kivilo issued, using its fingerprint without uploading the file. This checks the issued document; it does not independently inspect the property or decide whether a description is correct.',
           'Finally, ask for the current cost at your expected property count and confirm storage, exports and collaborator access. Choose after the complete trial, with any missing capability recorded against your agency’s actual work.',
         ],
+        figure: {
+          src: '/guides/teams-sharing-bin.jpg',
+          alt: 'Kivilo team workspace drawer alongside append-only property change log and 30-day restore bin.',
+          caption: 'Team workspace permissions, change history, and 30-day draft recovery keep shared work traceable.',
+        },
         sources: [{ label: 'Kivilo: verify an issued report PDF', url: 'https://my.kivilo.app/verify' }],
       },
     ],

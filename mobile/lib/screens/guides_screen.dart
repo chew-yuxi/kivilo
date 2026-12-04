@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../config.dart';
 import '../models/listing.dart';
 import '../services/api.dart';
+import '../services/photo_cache.dart';
 import '../services/product_events.dart';
 import '../ui/app_welcome_drawer.dart';
 import '../ui/kivilo_components.dart';
@@ -18,11 +19,13 @@ class GuidesScreen extends StatefulWidget {
     super.key,
     this.api,
     this.source = 'home',
+    this.initialSection = 0,
     this.demoImageBuilder,
   });
 
   final Api? api;
   final String source;
+  final int initialSection;
   final ImageProvider Function(String url)? demoImageBuilder;
 
   @override
@@ -31,7 +34,9 @@ class GuidesScreen extends StatefulWidget {
 
 class _GuidesScreenState extends State<GuidesScreen> {
   final _search = TextEditingController();
+  late int _section = widget.initialSection.clamp(0, 1);
   KiviloGuideCategory _category = KiviloGuideCategory.all;
+  String? _expandedFaqSlug;
 
   @override
   void initState() {
@@ -53,7 +58,7 @@ class _GuidesScreenState extends State<GuidesScreen> {
     KiviloGuideCategory.teamsBilling => 'Teams & Billing',
   };
 
-  List<KiviloGuide> get _filtered {
+  List<KiviloGuide> get _filteredGuides {
     final q = _search.text.trim().toLowerCase();
     return kiviloGuidesCatalog.where((g) {
       if (_category != KiviloGuideCategory.all && g.category != _category) {
@@ -66,6 +71,17 @@ class _GuidesScreenState extends State<GuidesScreen> {
         ...g.steps,
         ...g.tips,
       ].join(' ').toLowerCase();
+      return hay.contains(q);
+    }).toList();
+  }
+
+  List<KiviloFaq> get _filteredFaqs {
+    final q = _search.text.trim().toLowerCase();
+    if (q.isEmpty) return kiviloFaqsCatalog;
+    return kiviloFaqsCatalog.where((faq) {
+      final hay = [faq.question, faq.answer, faq.imageCaption]
+          .join(' ')
+          .toLowerCase();
       return hay.contains(q);
     }).toList();
   }
@@ -109,12 +125,13 @@ class _GuidesScreenState extends State<GuidesScreen> {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
-    final visible = _filtered;
+    final visibleGuides = _filteredGuides;
+    final visibleFaqs = _filteredFaqs;
 
     return Scaffold(
       backgroundColor: kivilo.canvas,
       appBar: AppBar(
-        title: const Text('Kivilo Guides'),
+        title: const Text('Guides & FAQs'),
         actions: [
           TextButton(
             style: kiviloTertiaryStyle(context).copyWith(
@@ -134,15 +151,30 @@ class _GuidesScreenState extends State<GuidesScreen> {
           padding: kiviloScreenPadding,
           children: [
             Text(
-              'Step-by-step help for handovers, staging, tenancies and compliance.',
+              'Step-by-step screens and answers for handovers, staging, tenancies and teams.',
               style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
+            const SizedBox(height: 14),
+            KiviloSegmentedControl<int>(
+              value: _section,
+              options: const [
+                KiviloSegmentOption(value: 0, label: 'Guides'),
+                KiviloSegmentOption(value: 1, label: 'FAQs'),
+              ],
+              onChanged: (next) {
+                if (next != null && next != _section) {
+                  setState(() => _section = next);
+                }
+              },
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Search all 10 guides...',
+                hintText: _section == 0
+                    ? 'Search all 10 guides...'
+                    : 'Search FAQs...',
                 prefixIcon: Padding(
                   padding: const EdgeInsets.all(12),
                   child: SearchIcon(size: 18, color: kivilo.inkSecondary),
@@ -162,115 +194,125 @@ class _GuidesScreenState extends State<GuidesScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            KiviloFilterPills(
-              labels: [
-                for (final c in KiviloGuideCategory.values) _categoryLabel(c),
-              ],
-              selected: KiviloGuideCategory.values.indexOf(_category),
-              onChanged: (idx) => setState(
-                () => _category = KiviloGuideCategory.values[idx],
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (visible.isEmpty) ...[
-              Card(
-                color: kivilo.surface,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      Text(
-                        _search.text.trim().isNotEmpty
-                            ? 'No guides match "${_search.text.trim()}"'
-                            : 'No guides in this category yet',
-                        textAlign: TextAlign.center,
-                        style: text.titleMedium,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Try a broader word or clear your filters to browse all 10 guides.',
-                        textAlign: TextAlign.center,
-                        style: text.bodySmall?.copyWith(
-                          color: kivilo.inkSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      OutlinedButton(
-                        onPressed: () => setState(() {
-                          _search.clear();
-                          _category = KiviloGuideCategory.all;
-                        }),
-                        child: Text(
-                          _search.text.trim().isNotEmpty
-                              ? 'Clear search'
-                              : 'Show all guides',
-                        ),
-                      ),
-                    ],
-                  ),
+            if (_section == 0) ...[
+              const SizedBox(height: 12),
+              KiviloFilterPills(
+                labels: [
+                  for (final c in KiviloGuideCategory.values) _categoryLabel(c),
+                ],
+                selected: KiviloGuideCategory.values.indexOf(_category),
+                onChanged: (idx) => setState(
+                  () => _category = KiviloGuideCategory.values[idx],
                 ),
               ),
-              const SizedBox(height: 10),
-            ],
-            for (final guide in visible) ...[
-              Card(
-                color: kivilo.surface,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => _openGuide(guide),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: kivilo.roseBlush,
-                            borderRadius: BorderRadius.circular(11),
+              const SizedBox(height: 16),
+              if (visibleGuides.isEmpty) ...[
+                _EmptyHelpCard(
+                  title: _search.text.trim().isNotEmpty
+                      ? 'No guides match "${_search.text.trim()}"'
+                      : 'No guides in this category yet',
+                  subtitle:
+                      'Try a broader word or clear your filters to browse all 10 guides.',
+                  actionLabel: _search.text.trim().isNotEmpty
+                      ? 'Clear search'
+                      : 'Show all guides',
+                  onPressed: () => setState(() {
+                    _search.clear();
+                    _category = KiviloGuideCategory.all;
+                  }),
+                ),
+                const SizedBox(height: 10),
+              ],
+              for (final guide in visibleGuides) ...[
+                Card(
+                  color: kivilo.surface,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _openGuide(guide),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _GuideScreenPreview(
+                            imagePath: guide.thumbPath,
+                            caption: guide.imageCaption,
+                            fallbackIcon: guide.icon,
+                            demoImageBuilder: widget.demoImageBuilder,
+                            compact: true,
                           ),
-                          child: Icon(guide.icon, size: 20, color: kivilo.accent),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                guide.title,
-                                style: text.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(guide.title, style: text.titleMedium),
+                                const SizedBox(height: 4),
+                                Text(
+                                  guide.summary,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodySmall?.copyWith(
+                                    color: kivilo.inkSecondary,
+                                    height: 1.4,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                guide.summary,
-                                style: text.bodySmall?.copyWith(
-                                  color: kivilo.inkSecondary,
-                                  height: 1.35,
+                                const SizedBox(height: 6),
+                                Text(
+                                  '${guide.readTime} read, ${guide.steps.length} steps',
+                                  style: text.labelMedium?.copyWith(
+                                    color: kivilo.inkSubtle,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                '${guide.readTime} read, ${guide.steps.length} steps',
-                                style: TextStyle(
-                                  color: kivilo.inkSubtle,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Icon(Icons.chevron_right, color: kivilo.inkSubtle),
-                      ],
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Icon(
+                              Icons.chevron_right,
+                              color: kivilo.inkSubtle,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
+                const SizedBox(height: 10),
+              ],
+            ] else ...[
+              const SizedBox(height: 16),
+              if (visibleFaqs.isEmpty) ...[
+                _EmptyHelpCard(
+                  title: 'No FAQs match "${_search.text.trim()}"',
+                  subtitle:
+                      'Try a broader word or clear your search to view all FAQs.',
+                  actionLabel: 'Clear search',
+                  onPressed: () => setState(_search.clear),
+                ),
+                const SizedBox(height: 10),
+              ],
+              for (final faq in visibleFaqs) ...[
+                _FaqCard(
+                  faq: faq,
+                  expanded: _expandedFaqSlug == faq.slug,
+                  demoImageBuilder: widget.demoImageBuilder,
+                  onToggle: () => setState(() {
+                    _expandedFaqSlug = _expandedFaqSlug == faq.slug
+                        ? null
+                        : faq.slug;
+                  }),
+                  onOpenGuide: () {
+                    final target = kiviloGuidesCatalog.firstWhere(
+                      (g) => g.slug == faq.guideSlug,
+                      orElse: () => kiviloGuidesCatalog.first,
+                    );
+                    _openGuide(target);
+                  },
+                ),
+                const SizedBox(height: 10),
+              ],
             ],
             const SizedBox(height: 14),
             Card(
@@ -280,12 +322,7 @@ class _GuidesScreenState extends State<GuidesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'Still need help?',
-                      style: text.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text('Still need help?', style: text.titleMedium),
                     const SizedBox(height: 4),
                     Text(
                       'Chat directly with Kivilo AI and our Singapore support team.',
@@ -304,6 +341,304 @@ class _GuidesScreenState extends State<GuidesScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _EmptyHelpCard extends StatelessWidget {
+  const _EmptyHelpCard({
+    required this.title,
+    required this.subtitle,
+    required this.actionLabel,
+    required this.onPressed,
+  });
+
+  final String title;
+  final String subtitle;
+  final String actionLabel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Card(
+      color: kivilo.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Text(title, textAlign: TextAlign.center, style: text.titleMedium),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+            ),
+            const SizedBox(height: 14),
+            OutlinedButton(onPressed: onPressed, child: Text(actionLabel)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FaqCard extends StatelessWidget {
+  const _FaqCard({
+    required this.faq,
+    required this.expanded,
+    required this.onToggle,
+    required this.onOpenGuide,
+    this.demoImageBuilder,
+  });
+
+  final KiviloFaq faq;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final VoidCallback onOpenGuide;
+  final ImageProvider Function(String url)? demoImageBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Card(
+      color: kivilo.surface,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onToggle,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Text(faq.question, style: text.titleMedium)),
+                  const SizedBox(width: 10),
+                  AnimatedRotation(
+                    turns: expanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: kivilo.inkSubtle,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: expanded
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Divider(height: 1, color: kivilo.hairline),
+                        const SizedBox(height: 12),
+                        Text(
+                          faq.answer,
+                          style: text.bodyMedium?.copyWith(
+                            color: kivilo.inkSecondary,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _GuideScreenPreview(
+                          imagePath: faq.imagePath,
+                          caption: faq.imageCaption,
+                          fallbackIcon: faq.icon,
+                          demoImageBuilder: demoImageBuilder,
+                        ),
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            style: kiviloTertiaryStyle(context),
+                            onPressed: onOpenGuide,
+                            child: const Text('Read full guide'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GuideScreenPreview extends StatelessWidget {
+  const _GuideScreenPreview({
+    required this.imagePath,
+    required this.caption,
+    required this.fallbackIcon,
+    this.demoImageBuilder,
+    this.compact = false,
+  });
+
+  final String imagePath;
+  final String caption;
+  final IconData fallbackIcon;
+  final ImageProvider Function(String url)? demoImageBuilder;
+  final bool compact;
+
+  String get _url {
+    final base = Config.apiBase.trim().isEmpty
+        ? 'https://my.kivilo.app'
+        : Config.apiBase.trim();
+    final origin = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+    return '$origin$imagePath';
+  }
+
+  ImageProvider _provider() =>
+      demoImageBuilder?.call(_url) ?? StoredNetworkImage(_url);
+
+  void _openZoom(BuildContext context, ImageProvider provider) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog.fullscreen(
+        backgroundColor: Colors.black.withValues(alpha: 0.92),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: IconButton(
+                    tooltip: 'Close preview',
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: const Icon(Icons.close, color: Colors.white),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 3.5,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image(
+                          image: provider,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => Container(
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: kivilo.surfaceRaised,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              fallbackIcon,
+                              size: 40,
+                              color: kivilo.accent,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Text(
+                  caption,
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall?.copyWith(color: Colors.white70),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    final provider = _provider();
+
+    if (compact) {
+      return Container(
+        width: 66,
+        height: 88,
+        decoration: BoxDecoration(
+          color: kivilo.roseBlush,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: kivilo.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Image(
+          image: provider,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => Center(
+            child: Icon(fallbackIcon, size: 22, color: kivilo.accent),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: kivilo.surfaceRaised,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: kivilo.hairline),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _openZoom(context, provider),
+            child: AspectRatio(
+              aspectRatio: 16 / 10,
+              child: Image(
+                image: provider,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(fallbackIcon, size: 32, color: kivilo.accent),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Screen preview available online',
+                        style: text.bodySmall?.copyWith(
+                          color: kivilo.inkSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          caption,
+          style: text.bodySmall?.copyWith(
+            color: kivilo.inkSecondary,
+            height: 1.4,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -331,11 +666,23 @@ class _GuideDetailScreen extends StatelessWidget {
         child: ListView(
           padding: kiviloScreenPadding,
           children: [
+            _GuideScreenPreview(
+              imagePath: guide.imagePath,
+              caption: guide.imageCaption,
+              fallbackIcon: guide.icon,
+              demoImageBuilder: demoImageBuilder,
+            ),
+            const SizedBox(height: 16),
             Text(
               guide.summary,
-              style: text.bodyLarge?.copyWith(color: kivilo.inkSecondary),
+              style: text.bodyMedium?.copyWith(
+                color: kivilo.inkSecondary,
+                height: 1.5,
+              ),
             ),
             const SizedBox(height: 18),
+            Text('Step by step', style: text.titleMedium),
+            const SizedBox(height: 12),
             for (var i = 0; i < guide.steps.length; i++) ...[
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -352,9 +699,8 @@ class _GuideDetailScreen extends StatelessWidget {
                       alignment: Alignment.center,
                       child: Text(
                         '${i + 1}',
-                        style: TextStyle(
+                        style: text.labelMedium?.copyWith(
                           color: kivilo.accent,
-                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -381,17 +727,14 @@ class _GuideDetailScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Tips',
-                      style: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-                    ),
+                    Text('Tips', style: text.titleSmall),
                     const SizedBox(height: 6),
                     for (final tip in guide.tips) ...[
                       Text(
-                        '• $tip',
-                        style: text.bodySmall?.copyWith(
+                        'Tip: $tip',
+                        style: text.bodyMedium?.copyWith(
                           color: kivilo.inkSecondary,
-                          height: 1.4,
+                          height: 1.45,
                         ),
                       ),
                       const SizedBox(height: 4),

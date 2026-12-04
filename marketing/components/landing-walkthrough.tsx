@@ -151,7 +151,7 @@ export function LandingWalkthrough() {
           <div className={styles.agreementVisual}>
             <Image src="/illustrations/sign-768-8d977bcfeef9.webp" width={768} height={512} sizes="(max-width: 760px) 90vw, 550px" unoptimized alt="The landlord and tenant reviewing and signing their handover record together." className={styles.signingIllustration} />
             <div className={styles.signedRecord}>
-              <div className={styles.reportEvidence}><MarkedPhoto mark={mark} detail /><div><strong>Living room · Sideboard</strong><p>{itemNotes}</p></div></div>
+              <div className={styles.reportEvidence}><MarkedPhoto mark={mark} detail /><div><strong>Living room / Sideboard</strong><p>{itemNotes}</p></div></div>
               {/* Fictional ink signatures drawn only for this marketing example. */}
               <div className={styles.signatures} role="group" aria-label="Signatures">
                 <div>

@@ -108,17 +108,17 @@ export function SupportChatClient({
       <div className="flex items-center justify-between gap-3 border-b border-gray-100 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold text-gray-900">Chat with Kivilo Support</h2>
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
+            <h2 className="text-lg font-semibold text-gray-900">Chat with Kivilo Support</h2>
+            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600">
               {initialAssistantEnabled ? 'Kivilo AI + Team' : 'Kivilo Team'}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-gray-500">
+          <p className="mt-0.5 text-sm text-gray-600">
             Instant answers from Kivilo guides, and our team jumps in directly whenever needed.
           </p>
         </div>
         {activeCase && (
-          <span className="rounded-full bg-[#fde8f1] px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">
+          <span className="rounded-full bg-[#fde8f1] px-2.5 py-0.5 text-xs font-semibold text-brand-700">
             {activeCase.handedOff ? 'With Kivilo team' : activeCase.status}
           </span>
         )}
@@ -128,7 +128,7 @@ export function SupportChatClient({
         {messages.length === 0 ? (
           <div className="space-y-3">
             <div className="max-w-[85%] rounded-2xl bg-[#f5f5f7] px-4 py-3 text-sm text-gray-800">
-              <p className="mb-1 text-[11px] font-semibold text-gray-500">
+              <p className="mb-1 text-xs font-semibold text-gray-500">
                 Kivilo AI
               </p>
               Hi! Ask anything about check-ins, virtual staging, team access, or report a bug and I will get the team if needed.
@@ -157,7 +157,7 @@ export function SupportChatClient({
                   }`}
                 >
                   {!mine && (
-                    <p className="mb-1 text-[11px] font-semibold text-gray-500">
+                    <p className="mb-1 text-xs font-semibold text-gray-500">
                       {msg.author === 'STAFF' ? 'Kivilo Team (Staff)' : 'Kivilo AI'}
                     </p>
                   )}

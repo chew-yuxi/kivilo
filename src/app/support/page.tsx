@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { currentStakeholder } from '@/lib/auth'
-import { KIVILO_GUIDES } from '@/lib/guides-catalog'
+import { KIVILO_GUIDES, KIVILO_SUPPORT_PLAYBOOK } from '@/lib/guides-catalog'
 import { getCustomerSupportOverview } from '@/lib/support'
 import { SupportChatClient } from '@/components/support-chat-client'
+import { SupportGuidesClient } from '@/components/support-guides-client'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,7 +23,7 @@ export default async function SupportPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-6 py-12 text-gray-800">
       <div>
-        <Link href="/" className="text-sm text-brand-600 hover:underline">
+        <Link href="/" className="text-sm font-medium text-brand-600 hover:underline">
           ← Kivilo
         </Link>
         <h1 className="mt-6 text-3xl font-semibold tracking-tight text-gray-900">
@@ -44,54 +45,19 @@ export default async function SupportPage() {
         />
       ) : (
         <div className="rounded-2xl border border-gray-200 bg-[#f5f5f7] p-5">
-          <h2 className="text-sm font-semibold text-gray-900">Need live help with a deal or account?</h2>
-          <p className="mt-1 text-xs text-gray-600">
+          <h2 className="text-lg font-semibold text-gray-900">Need live help with a deal or account?</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
             Sign in to chat directly with Kivilo AI and our Singapore support team, or open Support inside the Kivilo mobile app.
           </p>
-          <div className="mt-3">
-            <Link href="/login" className="action-primary inline-flex text-xs">
+          <div className="mt-4">
+            <Link href="/login" className="action-primary sm:w-auto">
               Sign in to chat with support
             </Link>
           </div>
         </div>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-gray-900">Kivilo Feature Guides</h2>
-        <div className="space-y-2.5">
-          {KIVILO_GUIDES.map((guide) => (
-            <details
-              key={guide.slug}
-              className="group rounded-2xl border border-gray-200 bg-white px-5 py-4"
-            >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">{guide.title}</p>
-                  <p className="mt-0.5 text-xs text-gray-500">{guide.summary}</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-[#f5f5f7] px-2.5 py-0.5 text-[11px] font-medium text-gray-600">
-                  {guide.readTime}
-                </span>
-              </summary>
-              <ol className="mt-4 space-y-2 border-t border-gray-100 pt-3 text-sm text-gray-700">
-                {guide.steps.map((step, idx) => (
-                  <li key={idx} className="flex gap-2.5">
-                    <span className="font-semibold text-brand-700">{idx + 1}.</span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-              {guide.tips.length > 0 && (
-                <div className="mt-3 rounded-xl bg-[#f5f5f7] p-3 text-xs text-gray-600">
-                  {guide.tips.map((tip, idx) => (
-                    <p key={idx}>Tip: {tip}</p>
-                  ))}
-                </div>
-              )}
-            </details>
-          ))}
-        </div>
-      </section>
+      <SupportGuidesClient guides={KIVILO_GUIDES} faqs={KIVILO_SUPPORT_PLAYBOOK} />
 
       <div className="border-t border-gray-100 pt-4 text-sm text-gray-600">
         <p className="leading-relaxed">

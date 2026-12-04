@@ -135,12 +135,7 @@ class PropertyCard extends StatelessWidget {
                             property.address,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: text.titleMedium?.copyWith(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w600,
-                              color: kivilo.ink,
-                              letterSpacing: -0.25,
-                            ),
+                            style: text.titleMedium?.copyWith(color: kivilo.ink),
                           ),
                         ),
                         if (lease != null && !largeText) ...[
@@ -148,7 +143,6 @@ class PropertyCard extends StatelessWidget {
                           Text(
                             lease.label,
                             style: text.bodySmall?.copyWith(
-                              fontSize: 13.5,
                               color: lease.urgent
                                   ? kivilo.amber
                                   : kivilo.inkSecondary,
@@ -164,7 +158,6 @@ class PropertyCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodyMedium?.copyWith(
-                        fontSize: 14,
                         color: stageColor,
                         fontWeight: FontWeight.w500,
                       ),

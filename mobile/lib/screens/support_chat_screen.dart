@@ -306,7 +306,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
               child: Text(
                 'Kivilo Support',
                 overflow: TextOverflow.ellipsis,
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).appBarTheme.titleTextStyle,
               ),
             ),
             const SizedBox(width: 6),
@@ -318,9 +318,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
               ),
               child: Text(
                 'AI',
-                style: TextStyle(
+                style: text.labelSmall?.copyWith(
                   color: kivilo.inkSecondary,
-                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -400,9 +399,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                             child: Center(
                               child: Text(
                                 'A person from the Kivilo team will reply here.',
-                                style: TextStyle(
+                                style: text.bodySmall?.copyWith(
                                   color: kivilo.inkSubtle,
-                                  fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -507,7 +505,9 @@ class _UserBubble extends StatelessWidget {
           ),
           child: Text(
             body,
-            style: TextStyle(color: kivilo.ctaFg, fontSize: 14.5, height: 1.38),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: kivilo.ctaFg, height: 1.4),
           ),
         ),
       ),
@@ -529,6 +529,7 @@ class _AgentBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
@@ -547,9 +548,8 @@ class _AgentBubble extends StatelessWidget {
                 children: [
                   Text(
                     sender,
-                    style: TextStyle(
+                    style: text.labelMedium?.copyWith(
                       color: kivilo.inkSecondary,
-                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -565,9 +565,8 @@ class _AgentBubble extends StatelessWidget {
                     ),
                     child: Text(
                       chip,
-                      style: TextStyle(
+                      style: text.labelSmall?.copyWith(
                         color: kivilo.inkSecondary,
-                        fontSize: 10,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -577,9 +576,8 @@ class _AgentBubble extends StatelessWidget {
               const SizedBox(height: 5),
               Text(
                 body,
-                style: TextStyle(
+                style: text.bodyMedium?.copyWith(
                   color: kivilo.ink,
-                  fontSize: 14.5,
                   height: 1.4,
                 ),
               ),

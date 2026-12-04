@@ -22,14 +22,77 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', title: socialTitle, description, images: [socialImage] },
 }
-const faqs = [
-  { question: 'What is Kivilo?', answer: 'Kivilo is a property handover and tenancy record app for agents, landlords and tenants. It brings room-by-room inventories, condition photos, signatures, repairs and check-out assessments into one property record. Built in Singapore, for the people on both sides of the keys.' },
+type LandingFaq = {
+  question: string
+  answer: string
+  figure?: {
+    src: string
+    alt: string
+    caption: string
+    width?: number
+    height?: number
+  }
+}
+
+const faqs: LandingFaq[] = [
+  {
+    question: 'What is Kivilo?',
+    answer: 'Kivilo is a property handover and tenancy record app for agents, landlords and tenants. It brings room-by-room inventories, condition photos, signatures, repairs and check-out assessments into one property record. Built in Singapore, for the people on both sides of the keys.',
+    figure: {
+      src: '/guides/handover-check-in-out.jpg',
+      alt: 'Kivilo check-in room inventory screen and check-out baseline comparison screen side by side.',
+      caption: 'Room-by-room check-in inventory and check-out comparison inside the Kivilo app.',
+    },
+  },
   { question: 'Can I try it for free?', answer: `Yes. The free plan includes ${FREE_ACTIVE_PROPERTIES} active properties, with no credit card required. Sign in with your email and start your first check-in. If you manage more properties, get in touch through our support page.` },
-  { question: 'Can I mark a photo as soon as I take it?', answer: 'Yes. Take a photo, then circle the damage, draw freehand around a detail or point to it with an arrow. Save it with the room or inventory item so everyone knows exactly what you mean. Marks stay separate from the original photo and you can edit them until you send the report for signature.' },
+  {
+    question: 'Can I mark a photo as soon as I take it?',
+    answer: 'Yes. Take a photo, then circle the damage, draw freehand around a detail or point to it with an arrow. Save it with the room or inventory item so everyone knows exactly what you mean. Marks stay separate from the original photo and you can edit them until you send the report for signature.',
+    figure: {
+      src: '/reports/report-inventory.webp',
+      alt: 'Kivilo condition report page pairing written Living room notes with a marked close-up photo.',
+      caption: 'Circles, arrows, and close-up notes sit right beside the matching line in the finished report.',
+      width: 1191,
+      height: 1684,
+    },
+  },
   { question: 'How do the landlord and tenant sign?', answer: 'Both parties can review and sign on the agent’s device at the handover, or sign in to their own account using an emailed code. Once both have signed, a PDF copy is delivered by email. Larger reports are available through a signed-in download link.' },
-  { question: 'What happens if the property has poor signal?', answer: 'Photos save to your device first and retry uploading when a connection is available. Keep the app and its saved data on your phone until uploads finish. Sending the report and collecting signatures need a connection.' },
-  { question: 'What happens at check-out?', answer: 'Start from the signed check-in and any agreed updates. Review the original condition and linked photos alongside the new visit, record each change and explain your assessment of damage or fair wear and tear. Publish a dated deposit statement that the landlord and tenant can agree to or dispute. Kivilo records the assessment; it does not hold or move the deposit.' },
-  { question: 'Who can see the property record?', answer: 'Working records are available to the responsible agent and the people explicitly given access. Landlords and tenants have their own view of their tenancy. You can also create a private report link and revoke it later. Property reports are not public search results.' },
+  {
+    question: 'What happens if the property has poor signal?',
+    answer: 'Photos save to your device first and retry uploading when a connection is available. Keep the app and its saved data on your phone until uploads finish. Sending the report and collecting signatures need a connection.',
+    figure: {
+      src: '/guides/offline-uploads.jpg',
+      alt: 'Kivilo room capture screen showing queued offline photo and signal retry status.',
+      caption: 'Captures saved offline remain queued on your phone until reception returns.',
+    },
+  },
+  {
+    question: 'What happens at check-out?',
+    answer: 'Start from the signed check-in and any agreed updates. Review the original condition and linked photos alongside the new visit, record each change and explain your assessment of damage or fair wear and tear. Publish a dated deposit statement that the landlord and tenant can agree to or dispute. Kivilo records the assessment; it does not hold or move the deposit.',
+    figure: {
+      src: '/guides/repairs-deposits.jpg',
+      alt: 'Kivilo maintenance hub and tenancy repair log.',
+      caption: 'Repairs, replacements, and end-of-tenancy changes trace cleanly back to the check-in baseline.',
+    },
+  },
+  {
+    question: 'Who can see the property record?',
+    answer: 'Working records are available to the responsible agent and the people explicitly given access. Landlords and tenants have their own view of their tenancy. You can also create a private report link and revoke it later. Property reports are not public search results.',
+    figure: {
+      src: '/guides/teams-sharing-bin.jpg',
+      alt: 'Kivilo account team switcher and property change log.',
+      caption: 'Workspace sharing, property audit history, and 30-day draft restore keep records controlled.',
+    },
+  },
+  {
+    question: 'Does Kivilo include virtual staging for listings?',
+    answer: 'Yes. HDR lighting polish is unlimited and free, while Free accounts include 1 staging credit and Pro includes 60 credits monthly. Walls, windows, aircon units, and room scale stay locked while generating staged listing photos and Singapore MRT or 1 km school copy.',
+    figure: {
+      src: '/guides/marketing-virtual-staging.jpg',
+      alt: 'Before and staged bedroom comparison beside Kivilo Marketing campaign metrics.',
+      caption: 'True-scale virtual staging and listing campaign tracking inside the Marketing tab.',
+    },
+  },
 ]
 const homeHistory = [
   { date: '2025-03', month: 'Mar 2025', title: 'Check-in signed', detail: 'Landlord and tenant agree the inventory.' },
@@ -156,7 +219,7 @@ export default function LandingPage() {
         </section>
         <section id="questions" className={styles.faq} aria-labelledby="faq-title">
           <div><h2 id="faq-title">Good questions.</h2><p>Still have one? <Link href="https://my.kivilo.app/support">Let’s talk</Link></p></div>
-          <div className={styles.faqList}>{faqs.map(({ question, answer }) => <details key={question} name="landing-faq"><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
+          <div className={styles.faqList}>{faqs.map(({ question, answer, figure }) => <details key={question} name="landing-faq"><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p>{figure && <figure className={styles.faqFigure}><Image src={figure.src} alt={figure.alt} width={figure.width ?? 1200} height={figure.height ?? 760} sizes="(max-width: 700px) 92vw, 620px" unoptimized /><figcaption>{figure.caption}</figcaption></figure>}</details>)}</div>
         </section>
         <section className={styles.resources} aria-labelledby="resources-title">
           <div><h2 id="resources-title">Make your next handover clearer.</h2><p>Practical guides and app comparisons for Singapore rental agents.</p></div>
@@ -178,7 +241,7 @@ export default function LandingPage() {
       </main>
       <footer className={styles.footer}>
         <div className={styles.footerTop}><div><Link className={styles.wordmark} href="/" aria-label="Kivilo home"><KiviloMark size={34} />kivilo</Link><p>A little more clarity.<br />A lot more peace of mind.</p></div><nav aria-label="Footer navigation"><Link href="/compare">Compare</Link><Link href="/guides">Guides</Link><Link href="/product">Product facts</Link><a href="#get-started">Get the app</a><Link href="https://my.kivilo.app/support">Support</Link><Link href="https://my.kivilo.app/verify">Verify a report</Link><Link href="https://my.kivilo.app/privacy">Privacy</Link><Link href="https://my.kivilo.app/terms">Terms</Link><Link href="https://my.kivilo.app/delete-account">Delete account</Link></nav></div>
-        <div className={styles.footerBottom}><span>© {new Date().getFullYear()} Kivilo · NotTooSweetLabs Pte. Ltd.</span><span>Made in Singapore. For a better handover.</span></div>
+        <div className={styles.footerBottom}><span>© {new Date().getFullYear()} Kivilo, NotTooSweetLabs Pte. Ltd.</span><span>Made in Singapore. For a better handover.</span></div>
       </footer>
     </div>
   )

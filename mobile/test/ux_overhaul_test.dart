@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,7 @@ import 'package:kivilo/screens/tenancy_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/read_cache.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
+import 'package:kivilo/ui/kivilo_guides.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 
 class _MemoryReadCache extends ReadCache {
@@ -341,6 +344,86 @@ void main() {
       final filterIdleBorder =
           (openFilterPill.decoration! as BoxDecoration).border! as Border;
       expect(filterIdleBorder.top.color.a, closeTo(0.03, 0.01));
+    },
+  );
+
+  test('Light and Dark themes expose identical integer typography scales and listTileTheme', () {
+    for (final theme in [buildKiviloTheme(), buildKiviloDarkTheme()]) {
+      final text = theme.textTheme;
+      expect(text.headlineLarge?.fontSize, 30);
+      expect(text.headlineMedium?.fontSize, 24);
+      expect(text.headlineSmall?.fontSize, 22);
+      expect(text.titleLarge?.fontSize, 20);
+      expect(text.titleMedium?.fontSize, 16);
+      expect(text.titleSmall?.fontSize, 15);
+      expect(text.bodyLarge?.fontSize, 16);
+      expect(text.bodyMedium?.fontSize, 14);
+      expect(text.bodySmall?.fontSize, 12);
+      expect(text.labelLarge?.fontSize, 14);
+      expect(text.labelMedium?.fontSize, 12);
+      expect(text.labelSmall?.fontSize, 11);
+      expect(theme.listTileTheme.titleTextStyle?.fontSize, 16);
+      expect(theme.listTileTheme.subtitleTextStyle?.fontSize, 12);
+    }
+  });
+
+  testWidgets(
+    'GuidesScreen switches between Guides and FAQs, shows visual previews, zoom dialog, and navigates to guide detail',
+    (tester) async {
+      final tinyPng = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      );
+      ImageProvider memImage(String _) => MemoryImage(Uint8List.fromList(tinyPng));
+
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: GuidesScreen(demoImageBuilder: memImage),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Switch between Guides and FAQs.
+      expect(find.text('Guides'), findsOneWidget);
+      expect(find.text('FAQs'), findsOneWidget);
+      expect(kiviloFaqsCatalog.length, 6);
+
+      await tester.tap(find.text('FAQs'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('I did not receive my 6-digit sign-in code or cannot sign in'),
+        findsOneWidget,
+      );
+
+      // Search filters FAQs and expands inline preview + Read full guide button.
+      await tester.enterText(find.byType(TextField), 'signature');
+      await tester.pumpAndSettle();
+      const faqTitle = 'Can I edit an inspection after sending it for signature?';
+      expect(find.text(faqTitle), findsOneWidget);
+
+      await tester.tap(find.text(faqTitle));
+      await tester.pumpAndSettle();
+      expect(find.text('Read full guide'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Read full guide'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Read full guide'));
+      await tester.pumpAndSettle();
+
+      // Now on _GuideDetailScreen with Step by step and tappable zoomed preview.
+      expect(find.text('Step by step'), findsOneWidget);
+      final previewFinder = find.byType(AspectRatio).first;
+      await tester.tap(previewFinder);
+      await tester.pumpAndSettle();
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      await tester.tap(find.byTooltip('Close preview'));
+      await tester.pumpAndSettle();
+      expect(find.byType(InteractiveViewer), findsNothing);
     },
   );
 }
