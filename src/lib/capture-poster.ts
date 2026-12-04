@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { db } from '@/lib/db'
-import { CAPTURE_BUCKET, downloadCapture, serviceClient, uploadBytes } from '@/lib/storage'
+import { downloadCapture, removeCaptures, uploadBytes } from '@/lib/storage'
 
 type Capture = { id: string; roomId: string; storagePath: string }
 
@@ -30,8 +30,7 @@ export async function saveCapturePoster(capture: Capture, bytes: Uint8Array, ext
   // have recorded a path it never saw, so remove the object here. If it still exists,
   // an overlapping run saved this same path first and the object is the one it points to.
   if (saved.count === 0 && !(await db.capture.findUnique({ where: { id: capture.id }, select: { id: true } }))) {
-    const removed = await serviceClient().storage.from(CAPTURE_BUCKET).remove([posterPath])
-    if (removed.error) throw removed.error
+    await removeCaptures([posterPath])
   }
 }
 

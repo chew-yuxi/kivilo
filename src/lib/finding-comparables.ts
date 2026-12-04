@@ -1,4 +1,4 @@
-import { CAPTURE_BUCKET, serviceClient } from '@/lib/storage'
+import { createDownloadUrls } from '@/lib/storage'
 import { posterUrls } from '@/lib/poster-urls'
 import { roomBaselineSchema, type CheckInLine } from '@/lib/check-in-reference'
 import { toAnnotations } from '@/lib/annotations'
@@ -129,16 +129,7 @@ export async function findingComparables(inspection: Source) {
     ...checkout.flatMap((entry) => [...entry.photos, ...(entry.checkIn?.photos ?? [])]),
     ...checkin.flatMap((entry) => entry.photos),
   ].map((photo) => photo.storagePath))]
-  const signed = new Map<string, string>()
-  if (paths.length) {
-    const { data, error } = await serviceClient().storage.from(CAPTURE_BUCKET).createSignedUrls(paths, 3600)
-    if (error) throw error
-    for (const photo of data) {
-      if (photo.error || !photo.path || !photo.signedUrl) throw new Error('Could not sign a finding photo')
-      signed.set(photo.path, photo.signedUrl)
-    }
-    if (paths.some((path) => !signed.has(path))) throw new Error('Could not sign a finding photo')
-  }
+  const signed = await createDownloadUrls(paths, 3600)
   const posters = await posterUrls(paths)
   const photoView = (photo: Photo) => ({
     id: photo.id,

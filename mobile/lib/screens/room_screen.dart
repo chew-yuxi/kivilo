@@ -84,10 +84,28 @@ class _RoomScreenState extends State<RoomScreen> {
     return fresh;
   }
 
-  /// The `exp` claim of a storage signed URL's token, or null when there is none to
-  /// read, in which case the URL is never kept.
+  /// Reads expiry from S3/R2 SigV4 query parameters (`X-Amz-Date` + `X-Amz-Expires`)
+  /// or a legacy JWT `token` query parameter; returns null if unreadable.
   static DateTime? _signedUntil(String url) {
-    final parts = Uri.tryParse(url)?.queryParameters['token']?.split('.');
+    final uri = Uri.tryParse(url);
+    if (uri == null) return null;
+    final amzDate = uri.queryParameters['X-Amz-Date'];
+    final amzExpires = int.tryParse(uri.queryParameters['X-Amz-Expires'] ?? '');
+    if (amzDate != null && amzExpires != null) {
+      final match = RegExp(r'^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$').firstMatch(amzDate);
+      if (match != null) {
+        final issued = DateTime.utc(
+          int.parse(match.group(1)!),
+          int.parse(match.group(2)!),
+          int.parse(match.group(3)!),
+          int.parse(match.group(4)!),
+          int.parse(match.group(5)!),
+          int.parse(match.group(6)!),
+        );
+        return issued.add(Duration(seconds: amzExpires));
+      }
+    }
+    final parts = uri.queryParameters['token']?.split('.');
     if (parts == null || parts.length != 3) return null;
     final Object? claims;
     try {

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { createClient } from '@supabase/supabase-js'
 import { CATEGORIES, CONDITIONS } from '@/lib/inspection/schema'
 import {
   addAddendumEntry,
@@ -361,13 +360,6 @@ function EntryForm({
   )
 }
 
-const storage = () =>
-  createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false } },
-  ).storage.from('captures')
-
 /// Photos for one change, from whoever supplied them. Each goes straight from this
 /// browser to storage on a one-shot signed URL, then is registered once it is there.
 function Photos({ addendumId, entry }: { addendumId: string; entry: EntryRow }) {
@@ -386,10 +378,14 @@ function Photos({ addendumId, entry }: { addendumId: string; entry: EntryRow }) 
         if (!shrunk && !stored) throw new Error(w.notAPhoto(file.name))
         const photo = shrunk ?? file
         const input = { clientId: crypto.randomUUID(), mimeType: photo.type }
-        const { storagePath, signedUrl, token } = await requestAddendumPhotoUpload(entry.id, addendumId, input)
-        if (signedUrl && token) {
-          const { error: uploadError } = await storage().uploadToSignedUrl(storagePath, token, photo, { contentType: photo.type })
-          if (uploadError) throw uploadError
+        const { storagePath, signedUrl } = await requestAddendumPhotoUpload(entry.id, addendumId, input)
+        if (signedUrl) {
+          const uploadResponse = await fetch(signedUrl, {
+            method: 'PUT',
+            headers: { 'content-type': photo.type },
+            body: photo,
+          })
+          if (!uploadResponse.ok) throw new Error(`Upload failed (${uploadResponse.status})`)
         }
         await registerAddendumPhoto(entry.id, addendumId, { ...input, storagePath, sizeBytes: photo.size, note: null })
       }

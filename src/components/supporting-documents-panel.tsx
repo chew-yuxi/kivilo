@@ -4,7 +4,6 @@ import { useLocale, usePwa } from '@/components/locale'
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@supabase/supabase-js'
 import { documentRequest } from '@/lib/supporting-documents-client'
 import { AgreementTermsPanel } from '@/components/supporting-documents-terms'
 import { zoneLabel } from '@/lib/country'
@@ -30,7 +29,7 @@ import {
 
 type UploadPermission = {
   storagePath: string
-  token?: string
+  signedUrl?: string
   alreadyUploaded?: boolean
   alreadyRegistered?: boolean
 }
@@ -115,23 +114,17 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
             const permission = await documentRequest<UploadPermission>(`${path}/upload-url`, viewerId, metadata)
             if (!permission.alreadyRegistered) {
               if (!permission.alreadyUploaded) {
-                if (!permission.token) throw new Error(w.couldNotStartTheUploadPleaseTry)
+                if (!permission.signedUrl) throw new Error(w.couldNotStartTheUploadPleaseTry)
                 const controller = new AbortController()
                 const timeout = window.setTimeout(() => controller.abort(), 120_000)
                 try {
-                  const storage = createClient(
-                    process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-                    {
-                      auth: { persistSession: false, autoRefreshToken: false },
-                      // uploadToSignedUrl has no signal option; the SDK forwards
-                      // its request through this supported custom fetch instead.
-                      global: { fetch: (input, init) => fetch(input, { ...init, signal: controller.signal }) },
-                    },
-                  ).storage.from('captures')
-                  const result = await storage.uploadToSignedUrl(permission.storagePath, permission.token, file.blob, {
-                    contentType: file.mimeType,
+                  const uploadResponse = await fetch(permission.signedUrl, {
+                    method: 'PUT',
+                    headers: { 'content-type': file.mimeType },
+                    body: file.blob,
+                    signal: controller.signal,
                   })
-                  if (result.error) throw new Error(w.theUploadWasInterruptedYourFileIs)
+                  if (!uploadResponse.ok) throw new Error(w.theUploadWasInterruptedYourFileIs)
                 } finally {
                   window.clearTimeout(timeout)
                 }

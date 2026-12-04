@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { CAPTURE_BUCKET, captureExists, serviceClient } from '@/lib/storage'
+import { captureExists, listPrefix, removeCaptures } from '@/lib/storage'
 import type { StoragePurge } from '@/generated/prisma'
 
 // Run this operator command again after failures and whenever pending tombstones
@@ -8,10 +8,8 @@ import type { StoragePurge } from '@/generated/prisma'
 const uploadWindow = 3 * 60 * 60 * 1000
 
 async function purgeObject(path: string) {
-  const storage = serviceClient().storage.from(CAPTURE_BUCKET)
   if (await captureExists(path)) {
-    const removed = await storage.remove([path])
-    if (removed.error) throw removed.error
+    await removeCaptures([path])
   }
   if (await captureExists(path)) {
     throw new Error(`Storage object ${path} is still present after removal`)
@@ -19,24 +17,18 @@ async function purgeObject(path: string) {
 }
 
 async function purgePrefix(prefix: string) {
-  const storage = serviceClient().storage.from(CAPTURE_BUCKET)
-  // Room and addendum uploads are direct children of their prefix. Restart at offset
-  // zero as the folder shrinks, then verify an empty listing before completion.
-  for (let pass = 0; pass < 100; pass++) {
-    const { data, error } = await storage.list(prefix, { limit: 1000, offset: 0 })
-    if (error) throw error
-    const objects = data ?? []
-    if (objects.length === 0) return
-    if (objects.some((object) => object.id === null)) {
-      throw new Error(`Prefix ${prefix} has a nested Storage folder; inspect it before deleting`)
-    }
-    const paths = objects.map((object) => `${prefix}/${object.name}`)
-    for (let start = 0; start < paths.length; start += 100) {
-      const removed = await storage.remove(paths.slice(start, start + 100))
-      if (removed.error) throw removed.error
-    }
+  // Room and addendum uploads are direct children of their prefix. Verify there are
+  // no nested sub-prefixes, delete all objects under the prefix, and confirm empty.
+  const { keys, commonPrefixes } = await listPrefix(prefix, { delimiter: '/' })
+  if (commonPrefixes.length > 0) {
+    throw new Error(`Prefix ${prefix} has a nested Storage folder; inspect it before deleting`)
   }
-  throw new Error(`Prefix ${prefix} still has Storage objects after 100 cleanup passes`)
+  if (keys.length === 0) return
+  await removeCaptures(keys)
+  const remaining = await listPrefix(prefix, { maxKeys: 1, delimiter: '/' })
+  if (remaining.keys.length > 0 || remaining.commonPrefixes.length > 0) {
+    throw new Error(`Prefix ${prefix} still has Storage objects after cleanup`)
+  }
 }
 
 export async function purgeStorageEntry(purge: StoragePurge) {

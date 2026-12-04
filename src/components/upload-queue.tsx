@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@supabase/supabase-js'
 import { usePwa } from '@/components/locale'
 import {
   enqueue,
@@ -21,15 +20,6 @@ import {
   annotateCapture,
   deleteCapture,
 } from '@/lib/actions'
-
-const CAPTURE_BUCKET = 'captures'
-
-const browserClient = () =>
-  createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false } },
-  )
 
 type QueueState = {
   pending: PendingCapture[]
@@ -113,14 +103,19 @@ export function UploadQueueProvider({ children }: { children: React.ReactNode })
             const resumed = captureId !== null
 
             if (!captureId) {
-              const { storagePath, token, alreadyUploaded } = await requestUploadUrl(
+              const { storagePath, signedUrl, alreadyUploaded } = await requestUploadUrl(
                 capture.roomId, capture.inspectionId, capture.filename, capture.clientId,
               )
               if (!alreadyUploaded) {
-                if (!token) throw new Error('Could not prepare photo upload')
-                const { error } = await browserClient().storage.from(CAPTURE_BUCKET)
-                  .uploadToSignedUrl(storagePath, token, capture.blob)
-                if (error) throw error
+                if (!signedUrl) throw new Error('Could not prepare photo upload')
+                const uploadResponse = await fetch(signedUrl, {
+                  method: 'PUT',
+                  headers: { 'content-type': capture.mimeType || 'application/octet-stream' },
+                  body: capture.blob,
+                })
+                if (!uploadResponse.ok) {
+                  throw new Error(`Upload failed (${uploadResponse.status})`)
+                }
               }
 
               captureId = await registerCapture({

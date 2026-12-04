@@ -1,7 +1,7 @@
 import sharp from 'sharp'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { CAPTURE_BUCKET, createDownloadUrl, serviceClient, uploadBytes } from '@/lib/storage'
+import { createDownloadUrl, removeCaptures, uploadBytes } from '@/lib/storage'
 import { requireAgencyMembership } from '@/lib/agency'
 
 const optional = (max: number) => z.string().trim().max(max).transform((value) => value || null).nullable().default(null)
@@ -103,8 +103,7 @@ export async function saveBrandingLogo(stakeholderId: string, bytes: Uint8Array)
 export async function removeBrandingLogo(stakeholderId: string) {
   const branding = await db.agentBranding.findUnique({ where: { stakeholderId } })
   if (!branding?.logoPath) return getBranding(stakeholderId)
-  const { error } = await serviceClient().storage.from(CAPTURE_BUCKET).remove([branding.logoPath])
-  if (error) throw error
+  await removeCaptures([branding.logoPath])
   await db.agentBranding.update({ where: { stakeholderId }, data: { logoPath: null } })
   return getBranding(stakeholderId)
 }
@@ -176,8 +175,7 @@ export async function removeAgencyBrandingLogo(agencyId: string, stakeholderId: 
   await agencyBrandingManager(agencyId, stakeholderId)
   const branding = await db.agencyBranding.findUnique({ where: { agencyId } })
   if (!branding?.logoPath) return getAgencyBranding(agencyId, stakeholderId)
-  const { error } = await serviceClient().storage.from(CAPTURE_BUCKET).remove([branding.logoPath])
-  if (error) throw error
+  await removeCaptures([branding.logoPath])
   await db.$transaction(async (tx) => {
     const membership = await requireAgencyMembership(agencyId, stakeholderId, tx)
     if (membership.role === 'AGENT') throw new Error('Team not found')

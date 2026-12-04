@@ -9,7 +9,7 @@ vi.mock('@/lib/auth', async (importActual) => {
 
 import { db } from '@/lib/db'
 import { requireAgent } from '@/lib/auth'
-import { CAPTURE_BUCKET, captureExists, serviceClient, uploadBytes } from '@/lib/storage'
+import { captureExists, removeCaptures, uploadBytes } from '@/lib/storage'
 import {
   addAddendumEntry, deleteAddendumEntry, discardAddendum, registerAddendumPhoto,
   requestAddendumPhotoUpload, startAddendum,
@@ -24,10 +24,8 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 
 async function draft() {
   const database = new URL(process.env.DATABASE_URL ?? '')
-  const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '')
-  if (database.hostname !== '127.0.0.1' || database.port !== '56322' ||
-      supabase.hostname !== '127.0.0.1' || supabase.port !== '56321') {
-    throw new Error('Addendum Storage tests may run only against local Supabase')
+  if (!['127.0.0.1', 'localhost'].includes(database.hostname)) {
+    throw new Error('Addendum Storage tests may run only against local database')
   }
   const parties = await Promise.all(['Agent', 'Landlord', 'Tenant'].map((role) =>
     db.stakeholder.create({ data: { name: `Addendum Storage ${role} ${randomUUID()}` } })))
@@ -58,9 +56,12 @@ async function requestPhoto(entryId: string, id: string) {
 }
 
 async function lateUpload(upload: Awaited<ReturnType<typeof requestPhoto>>) {
-  const result = await serviceClient().storage.from(CAPTURE_BUCKET)
-    .uploadToSignedUrl(upload.storagePath, upload.token!, png, { contentType: 'image/png' })
-  if (result.error) throw result.error
+  const response = await fetch(upload.signedUrl!, {
+    method: 'PUT',
+    headers: { 'content-type': 'image/png' },
+    body: png,
+  })
+  if (!response.ok) throw new Error(`Signed upload failed: HTTP ${response.status}`)
   expect(await captureExists(upload.storagePath)).toBe(true)
 }
 
@@ -73,8 +74,7 @@ async function expireWindow(path: string) {
 
 afterAll(async () => {
   if (paths.length) {
-    const removed = await serviceClient().storage.from(CAPTURE_BUCKET).remove(paths)
-    if (removed.error) throw removed.error
+    await removeCaptures(paths)
   }
   await db.storagePurge.deleteMany({ where: { path: { in: tombstones } } })
   await db.property.deleteMany({ where: { id: { in: properties } } })

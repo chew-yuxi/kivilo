@@ -2,18 +2,14 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { signPhotos } = vi.hoisted(() => ({
-  signPhotos: vi.fn(async (paths: string[]) => ({
-    data: paths.map((path) => ({ path, signedUrl: `https://storage.test/signed/${path}?token=test`, error: null })),
-    error: null,
-  })),
+  signPhotos: vi.fn(async (paths: string[]) => new Map(paths.map((path) => [path, `https://storage.test/signed/${path}?token=test`]))),
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('@/lib/storage', () => ({
   CAPTURE_BUCKET: 'captures',
   createDownloadUrl: vi.fn(async (path: string) => `https://storage.test/signed/${path}?token=test`),
-  createDownloadUrls: vi.fn(async (paths: string[]) => new Map(paths.map((path) => [path, `https://storage.test/signed/${path}?token=test`]))),
-  serviceClient: () => ({ storage: { from: () => ({ createSignedUrls: signPhotos }) } }),
+  createDownloadUrls: signPhotos,
 }))
 vi.mock('@/lib/auth', async (importActual) => {
   const actual = await importActual<typeof import('@/lib/auth')>()

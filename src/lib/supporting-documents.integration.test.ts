@@ -21,16 +21,14 @@ vi.mock('@/lib/storage', () => ({
   captureExists: vi.fn(async (path: string) => stored.has(path)),
   createUploadUrl: vi.fn(async (path: string) => ({ signedUrl: `https://storage.test/upload/${path}`, token: 'example' })),
   createDownloadUrl: vi.fn(async (path: string) => `https://storage.test/download/${path}`),
-  serviceClient: () => ({ storage: { from: () => ({
-    info: async (path: string) => {
-      const object = stored.get(path)!
-      return { data: { size: object.size ?? object.bytes.length, contentType: object.mimeType }, error: null }
-    },
-    download: vi.fn(async (path: string) => {
-      const object = stored.get(path)!
-      return { data: new Blob([Uint8Array.from(object.bytes)], { type: object.mimeType }), error: null }
-    }),
-  }) } }),
+  captureInfo: vi.fn(async (path: string) => {
+    const object = stored.get(path)
+    return object ? { size: object.size ?? object.bytes.length, contentType: object.mimeType } : null
+  }),
+  downloadCapture: vi.fn(async (path: string) => {
+    const object = stored.get(path)!
+    return Uint8Array.from(object.bytes)
+  }),
 }))
 
 import { db } from '@/lib/db'

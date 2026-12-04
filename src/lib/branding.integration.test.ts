@@ -12,7 +12,7 @@ import {
   saveBranding,
   saveBrandingLogo,
 } from '@/lib/branding'
-import { CAPTURE_BUCKET, serviceClient } from '@/lib/storage'
+import { downloadCapture } from '@/lib/storage'
 
 afterAll(async () => {
   await db.agency.deleteMany({ where: { name: { startsWith: 'Branding ' } } })
@@ -85,8 +85,8 @@ describe('agent branding', () => {
 
     const webp = await sharp({ create: { width: 200, height: 60, channels: 4, background: '#16a34a' } }).webp().toBuffer()
     await saveBrandingLogo(agent.id, webp)
-    const { data } = await serviceClient().storage.from(CAPTURE_BUCKET).download(`branding/${agent.id}/logo`)
-    expect(Array.from(new Uint8Array(await data!.arrayBuffer()).slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
+    const bytes = await downloadCapture(`branding/${agent.id}/logo`)
+    expect(Array.from(bytes.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
 
     // The right signature with nothing readable behind it: a truncated upload.
     const truncated = (await sharp({ create: { width: 50, height: 50, channels: 3, background: '#000' } }).png().toBuffer()).subarray(0, 40)

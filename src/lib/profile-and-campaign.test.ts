@@ -151,7 +151,8 @@ vi.mock('@/lib/storage', () => ({
   createDownloadUrls: vi.fn(async () => new Map()),
   createUploadUrl: vi.fn(async () => 'https://upload.test'),
   downloadCapture: vi.fn(),
-  serviceClient: vi.fn(),
+  captureInfo: vi.fn(),
+  removeCaptures: vi.fn(),
   uploadBytes: vi.fn(),
 }))
 

@@ -7,7 +7,7 @@ import { lockAgencyTenancy } from '@/lib/agency'
 import { propertyLabel } from '@/lib/format'
 import { currency } from '@/lib/country'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
-import { CAPTURE_BUCKET, captureExists, createDownloadUrl, createUploadUrl, serviceClient } from '@/lib/storage'
+import { captureExists, captureInfo, createDownloadUrl, createUploadUrl, downloadCapture } from '@/lib/storage'
 import { SupportingDocumentError } from '@/lib/supporting-documents-errors'
 import { fieldChanges, recordEvent } from '@/lib/property-history'
 import {
@@ -187,16 +187,12 @@ export function supportingDocumentMagicMatches(bytes: Uint8Array, mimeType: stri
 
 async function verifyStoredFile(file: SupportingDocumentFile) {
   if (!await captureExists(file.storagePath)) throw new SupportingDocumentError('document_missing', 'The document has not reached storage. Retry the upload.')
-  const storage = serviceClient().storage.from(CAPTURE_BUCKET)
-  const info = await storage.info(file.storagePath)
-  if (info.error) throw info.error
+  const info = await captureInfo(file.storagePath)
   // Reject an oversized object before downloading it into the serverless process.
-  if (info.data.size !== file.byteSize || info.data.size > SUPPORTING_DOCUMENT_MAX_BYTES || info.data.contentType !== file.mimeType) {
+  if (!info || info.size !== file.byteSize || info.size > SUPPORTING_DOCUMENT_MAX_BYTES || info.contentType !== file.mimeType) {
     throw new SupportingDocumentError('invalid_document', 'The stored file does not match its size or file type. Choose the file again.')
   }
-  const download = await storage.download(file.storagePath)
-  if (download.error) throw download.error
-  const bytes = new Uint8Array(await download.data.arrayBuffer())
+  const bytes = await downloadCapture(file.storagePath)
   if (bytes.length !== file.byteSize || !supportingDocumentMagicMatches(bytes, file.mimeType)) {
     throw new SupportingDocumentError('invalid_document', 'Choose a PDF, JPEG, PNG or WebP file with matching file contents.')
   }
@@ -333,15 +329,11 @@ export async function analyzeTenancyAgreement(tenancyId: string, fileId: string,
     } })
     if (!file) throw new Error('Agreement file not found')
     if (file.mimeType !== 'application/pdf') return { bytes: null, country }
-    const storage = serviceClient().storage.from(CAPTURE_BUCKET)
-    const info = await storage.info(file.storagePath)
-    if (info.error) throw info.error
-    if (info.data.size !== file.byteSize || info.data.size > SUPPORTING_DOCUMENT_MAX_BYTES || info.data.contentType !== file.mimeType) {
+    const info = await captureInfo(file.storagePath)
+    if (!info || info.size !== file.byteSize || info.size > SUPPORTING_DOCUMENT_MAX_BYTES || info.contentType !== file.mimeType) {
       throw new SupportingDocumentError('invalid_document', 'The agreement file does not match its saved size or file type.')
     }
-    const download = await storage.download(file.storagePath)
-    if (download.error) throw download.error
-    const downloaded = new Uint8Array(await download.data.arrayBuffer())
+    const downloaded = await downloadCapture(file.storagePath)
     if (downloaded.byteLength !== file.byteSize || downloaded.byteLength > SUPPORTING_DOCUMENT_MAX_BYTES) {
       throw new SupportingDocumentError('invalid_document', 'The agreement file does not match its saved size.')
     }

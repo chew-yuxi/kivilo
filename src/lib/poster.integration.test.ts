@@ -14,7 +14,7 @@ vi.mock('@/lib/auth', async (importActual) => {
 
 import { db } from '@/lib/db'
 import { requireAgent, currentStakeholder } from '@/lib/auth'
-import { CAPTURE_BUCKET, captureExists, downloadCapture, serviceClient, uploadBytes } from '@/lib/storage'
+import { captureExists, downloadCapture, listPrefix, removeCaptures, uploadBytes } from '@/lib/storage'
 import * as storage from '@/lib/storage'
 import { makePosters } from '@/lib/poster'
 import { posterUrls } from '@/lib/poster-urls'
@@ -72,13 +72,12 @@ async function video(roomId: string, bytes: Uint8Array) {
 afterAll(async () => {
   const rooms = [...new Set(written.filter((path) => path.endsWith('/')))]
   for (const room of rooms) {
-    const { data } = await serviceClient().storage.from(CAPTURE_BUCKET).list(room)
-    const paths = (data ?? []).map((object) => `${room}${object.name}`)
-    if (paths.length) await serviceClient().storage.from(CAPTURE_BUCKET).remove(paths)
+    const { keys } = await listPrefix(room)
+    if (keys.length) await removeCaptures(keys)
     await db.storagePurge.deleteMany({ where: { path: { startsWith: room } } })
   }
   const objects = written.filter((path) => !path.endsWith('/'))
-  await serviceClient().storage.from(CAPTURE_BUCKET).remove(objects)
+  await removeCaptures(objects)
   await db.storagePurge.deleteMany({ where: { path: { in: objects } } })
   await db.photoPoster.deleteMany({ where: { sourcePath: { in: objects } } })
   await db.property.deleteMany({ where: { postalCode: '992345' } })

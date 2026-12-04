@@ -1,38 +1,48 @@
 import 'dotenv/config'
-import { serviceClient, CAPTURE_BUCKET } from '../src/lib/storage'
+import {
+  CreateBucketCommand,
+  HeadBucketCommand,
+  PutBucketCorsCommand,
+} from '@aws-sdk/client-s3'
+import { CAPTURE_BUCKET, s3Client } from '../src/lib/storage'
 
-/// Captures, maintenance evidence (which also accepts WebP and PDF receipts), agency
-/// logos, and the generated report PDFs.
-const ALLOWED_TYPES = [
-  'video/mp4',
-  'video/quicktime',
-  'video/webm',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'application/pdf',
-]
-
-/// Idempotent: creates the bucket, or brings an existing one's settings up to date. Run
-/// after `supabase start` on a fresh machine, and once per hosted environment whenever
-/// this file changes.
+/// Idempotent bucket and CORS initializer for Cloudflare R2 / S3 storage. Run once
+/// after creating the bucket, or when allowed browser origins change.
 async function main() {
-  const storage = serviceClient().storage
-  const settings = { public: false, fileSizeLimit: '2GB', allowedMimeTypes: ALLOWED_TYPES }
-
-  const { data: existing, error: listError } = await storage.listBuckets()
-  if (listError) throw listError
-  if (existing.some((b) => b.name === CAPTURE_BUCKET)) {
-    const { error } = await storage.updateBucket(CAPTURE_BUCKET, settings)
-    if (error) throw error
-    console.log(`Updated private bucket "${CAPTURE_BUCKET}"`)
-    return
+  const client = s3Client()
+  try {
+    await client.send(new HeadBucketCommand({ Bucket: CAPTURE_BUCKET }))
+    console.log(`Found private bucket "${CAPTURE_BUCKET}"`)
+  } catch {
+    await client.send(new CreateBucketCommand({ Bucket: CAPTURE_BUCKET }))
+    console.log(`Created private bucket "${CAPTURE_BUCKET}"`)
   }
 
-  const { error } = await storage.createBucket(CAPTURE_BUCKET, settings)
-  if (error) throw error
+  const origins = [...new Set([
+    process.env.KIVILO_APP_URL?.trim(),
+    'https://my.kivilo.app',
+    'https://kivilo.app',
+    'http://localhost:3000',
+    'http://localhost:3111',
+  ].filter((origin): origin is string => Boolean(origin)))]
 
-  console.log(`Created private bucket "${CAPTURE_BUCKET}"`)
+  await client.send(
+    new PutBucketCorsCommand({
+      Bucket: CAPTURE_BUCKET,
+      CORSConfiguration: {
+        CORSRules: [
+          {
+            AllowedOrigins: origins,
+            AllowedMethods: ['GET', 'PUT', 'HEAD'],
+            AllowedHeaders: ['*'],
+            ExposeHeaders: ['ETag', 'Content-Length', 'Content-Type'],
+            MaxAgeSeconds: 3600,
+          },
+        ],
+      },
+    }),
+  )
+  console.log(`Applied CORS rules on "${CAPTURE_BUCKET}" for ${origins.length} origins`)
 }
 
 main().catch((e) => {

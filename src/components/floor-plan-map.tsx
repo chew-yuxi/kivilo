@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useRef, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
 import { usePwa } from '@/components/locale'
 import { ViewTabs } from '@/components/view-tabs'
 import {
@@ -144,7 +143,7 @@ export function FloorPlanMap({
       })
       const permission = await uploadResponse.json() as {
         storagePath?: string
-        token?: string
+        signedUrl?: string
         alreadyUploaded?: boolean
         alreadyRegistered?: boolean
         message?: string
@@ -154,16 +153,13 @@ export function FloorPlanMap({
       }
       if (!permission.alreadyRegistered) {
         if (!permission.alreadyUploaded) {
-          if (!permission.token) throw new Error('Could not start floor plan upload.')
-          const storage = createClient(
-            process.env.NEXT_PUBLIC_SUPABASE_URL!,
-            process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-            { auth: { persistSession: false, autoRefreshToken: false } },
-          ).storage.from('captures')
-          const uploaded = await storage.uploadToSignedUrl(permission.storagePath, permission.token, file, {
-            contentType: file.type,
+          if (!permission.signedUrl) throw new Error('Could not start floor plan upload.')
+          const putResponse = await fetch(permission.signedUrl, {
+            method: 'PUT',
+            headers: { 'content-type': file.type },
+            body: file,
           })
-          if (uploaded.error) throw new Error('The floor plan upload was interrupted. Try again.')
+          if (!putResponse.ok) throw new Error('The floor plan upload was interrupted. Try again.')
         }
         const registerResponse = await fetch(`/api/v1/properties/${propertyId}/floor-plans`, {
           method: 'POST',

@@ -440,6 +440,27 @@ export type SupportMessage = $Result.DefaultSelection<Prisma.$SupportMessagePayl
  * 
  */
 export type AdminAiDigest = $Result.DefaultSelection<Prisma.$AdminAiDigestPayload>
+/**
+ * Model AuthUser
+ * 
+ */
+export type AuthUser = $Result.DefaultSelection<Prisma.$AuthUserPayload>
+/**
+ * Model AuthOtpCode
+ * 
+ */
+export type AuthOtpCode = $Result.DefaultSelection<Prisma.$AuthOtpCodePayload>
+/**
+ * Model AuthSession
+ * 
+ */
+export type AuthSession = $Result.DefaultSelection<Prisma.$AuthSessionPayload>
+/**
+ * Model StagingCreditLedger
+ * Append-only staging credit reservations, finalized charges, refunds, and top-ups.
+ * Deleting a MarketingAsset never refunds committed staging credits.
+ */
+export type StagingCreditLedger = $Result.DefaultSelection<Prisma.$StagingCreditLedgerPayload>
 
 /**
  * Enums
@@ -1966,6 +1987,46 @@ export class PrismaClient<
     * ```
     */
   get adminAiDigest(): Prisma.AdminAiDigestDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.authUser`: Exposes CRUD operations for the **AuthUser** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AuthUsers
+    * const authUsers = await prisma.authUser.findMany()
+    * ```
+    */
+  get authUser(): Prisma.AuthUserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.authOtpCode`: Exposes CRUD operations for the **AuthOtpCode** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AuthOtpCodes
+    * const authOtpCodes = await prisma.authOtpCode.findMany()
+    * ```
+    */
+  get authOtpCode(): Prisma.AuthOtpCodeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.authSession`: Exposes CRUD operations for the **AuthSession** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AuthSessions
+    * const authSessions = await prisma.authSession.findMany()
+    * ```
+    */
+  get authSession(): Prisma.AuthSessionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.stagingCreditLedger`: Exposes CRUD operations for the **StagingCreditLedger** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StagingCreditLedgers
+    * const stagingCreditLedgers = await prisma.stagingCreditLedger.findMany()
+    * ```
+    */
+  get stagingCreditLedger(): Prisma.StagingCreditLedgerDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2484,7 +2545,11 @@ export namespace Prisma {
     ListingEnquiry: 'ListingEnquiry',
     SupportCase: 'SupportCase',
     SupportMessage: 'SupportMessage',
-    AdminAiDigest: 'AdminAiDigest'
+    AdminAiDigest: 'AdminAiDigest',
+    AuthUser: 'AuthUser',
+    AuthOtpCode: 'AuthOtpCode',
+    AuthSession: 'AuthSession',
+    StagingCreditLedger: 'StagingCreditLedger'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2500,7 +2565,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "stagingCreditLedger"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7832,6 +7897,302 @@ export namespace Prisma {
           }
         }
       }
+      AuthUser: {
+        payload: Prisma.$AuthUserPayload<ExtArgs>
+        fields: Prisma.AuthUserFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AuthUserFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AuthUserFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>
+          }
+          findFirst: {
+            args: Prisma.AuthUserFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AuthUserFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>
+          }
+          findMany: {
+            args: Prisma.AuthUserFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>[]
+          }
+          create: {
+            args: Prisma.AuthUserCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>
+          }
+          createMany: {
+            args: Prisma.AuthUserCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AuthUserCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>[]
+          }
+          delete: {
+            args: Prisma.AuthUserDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>
+          }
+          update: {
+            args: Prisma.AuthUserUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>
+          }
+          deleteMany: {
+            args: Prisma.AuthUserDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AuthUserUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AuthUserUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>[]
+          }
+          upsert: {
+            args: Prisma.AuthUserUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthUserPayload>
+          }
+          aggregate: {
+            args: Prisma.AuthUserAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAuthUser>
+          }
+          groupBy: {
+            args: Prisma.AuthUserGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AuthUserGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AuthUserCountArgs<ExtArgs>
+            result: $Utils.Optional<AuthUserCountAggregateOutputType> | number
+          }
+        }
+      }
+      AuthOtpCode: {
+        payload: Prisma.$AuthOtpCodePayload<ExtArgs>
+        fields: Prisma.AuthOtpCodeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AuthOtpCodeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AuthOtpCodeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>
+          }
+          findFirst: {
+            args: Prisma.AuthOtpCodeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AuthOtpCodeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>
+          }
+          findMany: {
+            args: Prisma.AuthOtpCodeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>[]
+          }
+          create: {
+            args: Prisma.AuthOtpCodeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>
+          }
+          createMany: {
+            args: Prisma.AuthOtpCodeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AuthOtpCodeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>[]
+          }
+          delete: {
+            args: Prisma.AuthOtpCodeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>
+          }
+          update: {
+            args: Prisma.AuthOtpCodeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>
+          }
+          deleteMany: {
+            args: Prisma.AuthOtpCodeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AuthOtpCodeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AuthOtpCodeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>[]
+          }
+          upsert: {
+            args: Prisma.AuthOtpCodeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthOtpCodePayload>
+          }
+          aggregate: {
+            args: Prisma.AuthOtpCodeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAuthOtpCode>
+          }
+          groupBy: {
+            args: Prisma.AuthOtpCodeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AuthOtpCodeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AuthOtpCodeCountArgs<ExtArgs>
+            result: $Utils.Optional<AuthOtpCodeCountAggregateOutputType> | number
+          }
+        }
+      }
+      AuthSession: {
+        payload: Prisma.$AuthSessionPayload<ExtArgs>
+        fields: Prisma.AuthSessionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AuthSessionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AuthSessionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+          }
+          findFirst: {
+            args: Prisma.AuthSessionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AuthSessionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+          }
+          findMany: {
+            args: Prisma.AuthSessionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+          }
+          create: {
+            args: Prisma.AuthSessionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+          }
+          createMany: {
+            args: Prisma.AuthSessionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AuthSessionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+          }
+          delete: {
+            args: Prisma.AuthSessionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+          }
+          update: {
+            args: Prisma.AuthSessionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+          }
+          deleteMany: {
+            args: Prisma.AuthSessionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AuthSessionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AuthSessionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+          }
+          upsert: {
+            args: Prisma.AuthSessionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+          }
+          aggregate: {
+            args: Prisma.AuthSessionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAuthSession>
+          }
+          groupBy: {
+            args: Prisma.AuthSessionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AuthSessionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AuthSessionCountArgs<ExtArgs>
+            result: $Utils.Optional<AuthSessionCountAggregateOutputType> | number
+          }
+        }
+      }
+      StagingCreditLedger: {
+        payload: Prisma.$StagingCreditLedgerPayload<ExtArgs>
+        fields: Prisma.StagingCreditLedgerFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StagingCreditLedgerFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StagingCreditLedgerFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>
+          }
+          findFirst: {
+            args: Prisma.StagingCreditLedgerFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StagingCreditLedgerFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>
+          }
+          findMany: {
+            args: Prisma.StagingCreditLedgerFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>[]
+          }
+          create: {
+            args: Prisma.StagingCreditLedgerCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>
+          }
+          createMany: {
+            args: Prisma.StagingCreditLedgerCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StagingCreditLedgerCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>[]
+          }
+          delete: {
+            args: Prisma.StagingCreditLedgerDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>
+          }
+          update: {
+            args: Prisma.StagingCreditLedgerUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>
+          }
+          deleteMany: {
+            args: Prisma.StagingCreditLedgerDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StagingCreditLedgerUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StagingCreditLedgerUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>[]
+          }
+          upsert: {
+            args: Prisma.StagingCreditLedgerUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StagingCreditLedgerPayload>
+          }
+          aggregate: {
+            args: Prisma.StagingCreditLedgerAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStagingCreditLedger>
+          }
+          groupBy: {
+            args: Prisma.StagingCreditLedgerGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StagingCreditLedgerGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StagingCreditLedgerCountArgs<ExtArgs>
+            result: $Utils.Optional<StagingCreditLedgerCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8027,6 +8388,10 @@ export namespace Prisma {
     supportCase?: SupportCaseOmit
     supportMessage?: SupportMessageOmit
     adminAiDigest?: AdminAiDigestOmit
+    authUser?: AuthUserOmit
+    authOtpCode?: AuthOtpCodeOmit
+    authSession?: AuthSessionOmit
+    stagingCreditLedger?: StagingCreditLedgerOmit
   }
 
   /* Types for Logging */
@@ -8144,6 +8509,7 @@ export namespace Prisma {
     cddCasesAsAgent: number
     cddCasesAsClient: number
     marketingAssets: number
+    stagingCreditLedger: number
     propertiesCreated: number
     listingsCreated: number
     supportCases: number
@@ -8188,6 +8554,7 @@ export namespace Prisma {
     cddCasesAsAgent?: boolean | StakeholderCountOutputTypeCountCddCasesAsAgentArgs
     cddCasesAsClient?: boolean | StakeholderCountOutputTypeCountCddCasesAsClientArgs
     marketingAssets?: boolean | StakeholderCountOutputTypeCountMarketingAssetsArgs
+    stagingCreditLedger?: boolean | StakeholderCountOutputTypeCountStagingCreditLedgerArgs
     propertiesCreated?: boolean | StakeholderCountOutputTypeCountPropertiesCreatedArgs
     listingsCreated?: boolean | StakeholderCountOutputTypeCountListingsCreatedArgs
     supportCases?: boolean | StakeholderCountOutputTypeCountSupportCasesArgs
@@ -8462,6 +8829,13 @@ export namespace Prisma {
    */
   export type StakeholderCountOutputTypeCountMarketingAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: MarketingAssetWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountStagingCreditLedgerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StagingCreditLedgerWhereInput
   }
 
   /**
@@ -9864,6 +10238,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type AuthUserCountOutputType
+   */
+
+  export type AuthUserCountOutputType = {
+    sessions: number
+  }
+
+  export type AuthUserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sessions?: boolean | AuthUserCountOutputTypeCountSessionsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * AuthUserCountOutputType without action
+   */
+  export type AuthUserCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUserCountOutputType
+     */
+    select?: AuthUserCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AuthUserCountOutputType without action
+   */
+  export type AuthUserCountOutputTypeCountSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AuthSessionWhereInput
+  }
+
+
+  /**
    * Models
    */
 
@@ -10128,6 +10533,7 @@ export namespace Prisma {
     cddCasesAsAgent?: boolean | Stakeholder$cddCasesAsAgentArgs<ExtArgs>
     cddCasesAsClient?: boolean | Stakeholder$cddCasesAsClientArgs<ExtArgs>
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
+    stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
     supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
@@ -10225,6 +10631,7 @@ export namespace Prisma {
     cddCasesAsAgent?: boolean | Stakeholder$cddCasesAsAgentArgs<ExtArgs>
     cddCasesAsClient?: boolean | Stakeholder$cddCasesAsClientArgs<ExtArgs>
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
+    stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
     supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
@@ -10285,6 +10692,7 @@ export namespace Prisma {
       cddCasesAsAgent: Prisma.$CddCasePayload<ExtArgs>[]
       cddCasesAsClient: Prisma.$CddCasePayload<ExtArgs>[]
       marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
+      stagingCreditLedger: Prisma.$StagingCreditLedgerPayload<ExtArgs>[]
       propertiesCreated: Prisma.$PropertyPayload<ExtArgs>[]
       listingsCreated: Prisma.$PropertyListingPayload<ExtArgs>[]
       supportCases: Prisma.$SupportCasePayload<ExtArgs>[]
@@ -10302,7 +10710,7 @@ export namespace Prisma {
       email: string | null
       phone: string | null
       /**
-       * Supabase auth user id, set when someone signs in and claims this stakeholder.
+       * Verified auth user id, set when someone signs in and claims this stakeholder.
        * Most stakeholders (landlords, tenants) never sign in and leave this null; it is
        * what separates "a person on a deal" from "a person with a login".
        */
@@ -10759,6 +11167,7 @@ export namespace Prisma {
     cddCasesAsAgent<T extends Stakeholder$cddCasesAsAgentArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cddCasesAsAgentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCasesAsClient<T extends Stakeholder$cddCasesAsClientArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cddCasesAsClientArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     marketingAssets<T extends Stakeholder$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stagingCreditLedger<T extends Stakeholder$stagingCreditLedgerArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingCreditLedgerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     propertiesCreated<T extends Stakeholder$propertiesCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$propertiesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingsCreated<T extends Stakeholder$listingsCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$listingsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportCases<T extends Stakeholder$supportCasesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -12166,6 +12575,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.stagingCreditLedger
+   */
+  export type Stakeholder$stagingCreditLedgerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    where?: StagingCreditLedgerWhereInput
+    orderBy?: StagingCreditLedgerOrderByWithRelationInput | StagingCreditLedgerOrderByWithRelationInput[]
+    cursor?: StagingCreditLedgerWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: StagingCreditLedgerScalarFieldEnum | StagingCreditLedgerScalarFieldEnum[]
   }
 
   /**
@@ -89524,6 +89957,7 @@ export namespace Prisma {
 
   export type MarketingAssetAvgAggregateOutputType = {
     creditsCost: number | null
+    sizeBytes: number | null
     width: number | null
     height: number | null
     sortOrder: number | null
@@ -89531,6 +89965,7 @@ export namespace Prisma {
 
   export type MarketingAssetSumAggregateOutputType = {
     creditsCost: number | null
+    sizeBytes: number | null
     width: number | null
     height: number | null
     sortOrder: number | null
@@ -89549,6 +89984,7 @@ export namespace Prisma {
     storagePath: string | null
     posterPath: string | null
     mimeType: string | null
+    sizeBytes: number | null
     width: number | null
     height: number | null
     sortOrder: number | null
@@ -89568,6 +90004,7 @@ export namespace Prisma {
     storagePath: string | null
     posterPath: string | null
     mimeType: string | null
+    sizeBytes: number | null
     width: number | null
     height: number | null
     sortOrder: number | null
@@ -89587,6 +90024,7 @@ export namespace Prisma {
     storagePath: number
     posterPath: number
     mimeType: number
+    sizeBytes: number
     width: number
     height: number
     sortOrder: number
@@ -89597,6 +90035,7 @@ export namespace Prisma {
 
   export type MarketingAssetAvgAggregateInputType = {
     creditsCost?: true
+    sizeBytes?: true
     width?: true
     height?: true
     sortOrder?: true
@@ -89604,6 +90043,7 @@ export namespace Prisma {
 
   export type MarketingAssetSumAggregateInputType = {
     creditsCost?: true
+    sizeBytes?: true
     width?: true
     height?: true
     sortOrder?: true
@@ -89622,6 +90062,7 @@ export namespace Prisma {
     storagePath?: true
     posterPath?: true
     mimeType?: true
+    sizeBytes?: true
     width?: true
     height?: true
     sortOrder?: true
@@ -89641,6 +90082,7 @@ export namespace Prisma {
     storagePath?: true
     posterPath?: true
     mimeType?: true
+    sizeBytes?: true
     width?: true
     height?: true
     sortOrder?: true
@@ -89660,6 +90102,7 @@ export namespace Prisma {
     storagePath?: true
     posterPath?: true
     mimeType?: true
+    sizeBytes?: true
     width?: true
     height?: true
     sortOrder?: true
@@ -89766,6 +90209,7 @@ export namespace Prisma {
     storagePath: string
     posterPath: string | null
     mimeType: string
+    sizeBytes: number | null
     width: number | null
     height: number | null
     sortOrder: number
@@ -89804,6 +90248,7 @@ export namespace Prisma {
     storagePath?: boolean
     posterPath?: boolean
     mimeType?: boolean
+    sizeBytes?: boolean
     width?: boolean
     height?: boolean
     sortOrder?: boolean
@@ -89828,6 +90273,7 @@ export namespace Prisma {
     storagePath?: boolean
     posterPath?: boolean
     mimeType?: boolean
+    sizeBytes?: boolean
     width?: boolean
     height?: boolean
     sortOrder?: boolean
@@ -89850,6 +90296,7 @@ export namespace Prisma {
     storagePath?: boolean
     posterPath?: boolean
     mimeType?: boolean
+    sizeBytes?: boolean
     width?: boolean
     height?: boolean
     sortOrder?: boolean
@@ -89872,13 +90319,14 @@ export namespace Prisma {
     storagePath?: boolean
     posterPath?: boolean
     mimeType?: boolean
+    sizeBytes?: boolean
     width?: boolean
     height?: boolean
     sortOrder?: boolean
     createdAt?: boolean
   }
 
-  export type MarketingAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "uploadedById" | "roomLabel" | "variant" | "stagingStyle" | "qualityTier" | "creditsCost" | "sourceAssetId" | "storagePath" | "posterPath" | "mimeType" | "width" | "height" | "sortOrder" | "createdAt", ExtArgs["result"]["marketingAsset"]>
+  export type MarketingAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "uploadedById" | "roomLabel" | "variant" | "stagingStyle" | "qualityTier" | "creditsCost" | "sourceAssetId" | "storagePath" | "posterPath" | "mimeType" | "sizeBytes" | "width" | "height" | "sortOrder" | "createdAt", ExtArgs["result"]["marketingAsset"]>
   export type MarketingAssetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     property?: boolean | PropertyDefaultArgs<ExtArgs>
     uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
@@ -89918,6 +90366,7 @@ export namespace Prisma {
       storagePath: string
       posterPath: string | null
       mimeType: string
+      sizeBytes: number | null
       width: number | null
       height: number | null
       sortOrder: number
@@ -90361,6 +90810,7 @@ export namespace Prisma {
     readonly storagePath: FieldRef<"MarketingAsset", 'String'>
     readonly posterPath: FieldRef<"MarketingAsset", 'String'>
     readonly mimeType: FieldRef<"MarketingAsset", 'String'>
+    readonly sizeBytes: FieldRef<"MarketingAsset", 'Int'>
     readonly width: FieldRef<"MarketingAsset", 'Int'>
     readonly height: FieldRef<"MarketingAsset", 'Int'>
     readonly sortOrder: FieldRef<"MarketingAsset", 'Int'>
@@ -97849,6 +98299,4431 @@ export namespace Prisma {
 
 
   /**
+   * Model AuthUser
+   */
+
+  export type AggregateAuthUser = {
+    _count: AuthUserCountAggregateOutputType | null
+    _min: AuthUserMinAggregateOutputType | null
+    _max: AuthUserMaxAggregateOutputType | null
+  }
+
+  export type AuthUserMinAggregateOutputType = {
+    id: string | null
+    email: string | null
+    emailConfirmedAt: Date | null
+    passwordHash: string | null
+    reviewerTrack: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AuthUserMaxAggregateOutputType = {
+    id: string | null
+    email: string | null
+    emailConfirmedAt: Date | null
+    passwordHash: string | null
+    reviewerTrack: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AuthUserCountAggregateOutputType = {
+    id: number
+    email: number
+    emailConfirmedAt: number
+    passwordHash: number
+    reviewerTrack: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AuthUserMinAggregateInputType = {
+    id?: true
+    email?: true
+    emailConfirmedAt?: true
+    passwordHash?: true
+    reviewerTrack?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AuthUserMaxAggregateInputType = {
+    id?: true
+    email?: true
+    emailConfirmedAt?: true
+    passwordHash?: true
+    reviewerTrack?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AuthUserCountAggregateInputType = {
+    id?: true
+    email?: true
+    emailConfirmedAt?: true
+    passwordHash?: true
+    reviewerTrack?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AuthUserAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AuthUser to aggregate.
+     */
+    where?: AuthUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthUsers to fetch.
+     */
+    orderBy?: AuthUserOrderByWithRelationInput | AuthUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AuthUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AuthUsers
+    **/
+    _count?: true | AuthUserCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AuthUserMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AuthUserMaxAggregateInputType
+  }
+
+  export type GetAuthUserAggregateType<T extends AuthUserAggregateArgs> = {
+        [P in keyof T & keyof AggregateAuthUser]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAuthUser[P]>
+      : GetScalarType<T[P], AggregateAuthUser[P]>
+  }
+
+
+
+
+  export type AuthUserGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AuthUserWhereInput
+    orderBy?: AuthUserOrderByWithAggregationInput | AuthUserOrderByWithAggregationInput[]
+    by: AuthUserScalarFieldEnum[] | AuthUserScalarFieldEnum
+    having?: AuthUserScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AuthUserCountAggregateInputType | true
+    _min?: AuthUserMinAggregateInputType
+    _max?: AuthUserMaxAggregateInputType
+  }
+
+  export type AuthUserGroupByOutputType = {
+    id: string
+    email: string
+    emailConfirmedAt: Date | null
+    passwordHash: string | null
+    reviewerTrack: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: AuthUserCountAggregateOutputType | null
+    _min: AuthUserMinAggregateOutputType | null
+    _max: AuthUserMaxAggregateOutputType | null
+  }
+
+  type GetAuthUserGroupByPayload<T extends AuthUserGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AuthUserGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AuthUserGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AuthUserGroupByOutputType[P]>
+            : GetScalarType<T[P], AuthUserGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AuthUserSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    email?: boolean
+    emailConfirmedAt?: boolean
+    passwordHash?: boolean
+    reviewerTrack?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    sessions?: boolean | AuthUser$sessionsArgs<ExtArgs>
+    _count?: boolean | AuthUserCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["authUser"]>
+
+  export type AuthUserSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    email?: boolean
+    emailConfirmedAt?: boolean
+    passwordHash?: boolean
+    reviewerTrack?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["authUser"]>
+
+  export type AuthUserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    email?: boolean
+    emailConfirmedAt?: boolean
+    passwordHash?: boolean
+    reviewerTrack?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["authUser"]>
+
+  export type AuthUserSelectScalar = {
+    id?: boolean
+    email?: boolean
+    emailConfirmedAt?: boolean
+    passwordHash?: boolean
+    reviewerTrack?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AuthUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "emailConfirmedAt" | "passwordHash" | "reviewerTrack" | "createdAt" | "updatedAt", ExtArgs["result"]["authUser"]>
+  export type AuthUserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sessions?: boolean | AuthUser$sessionsArgs<ExtArgs>
+    _count?: boolean | AuthUserCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type AuthUserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type AuthUserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $AuthUserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AuthUser"
+    objects: {
+      sessions: Prisma.$AuthSessionPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      email: string
+      emailConfirmedAt: Date | null
+      passwordHash: string | null
+      reviewerTrack: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["authUser"]>
+    composites: {}
+  }
+
+  type AuthUserGetPayload<S extends boolean | null | undefined | AuthUserDefaultArgs> = $Result.GetResult<Prisma.$AuthUserPayload, S>
+
+  type AuthUserCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AuthUserFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AuthUserCountAggregateInputType | true
+    }
+
+  export interface AuthUserDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AuthUser'], meta: { name: 'AuthUser' } }
+    /**
+     * Find zero or one AuthUser that matches the filter.
+     * @param {AuthUserFindUniqueArgs} args - Arguments to find a AuthUser
+     * @example
+     * // Get one AuthUser
+     * const authUser = await prisma.authUser.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AuthUserFindUniqueArgs>(args: SelectSubset<T, AuthUserFindUniqueArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AuthUser that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AuthUserFindUniqueOrThrowArgs} args - Arguments to find a AuthUser
+     * @example
+     * // Get one AuthUser
+     * const authUser = await prisma.authUser.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AuthUserFindUniqueOrThrowArgs>(args: SelectSubset<T, AuthUserFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AuthUser that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthUserFindFirstArgs} args - Arguments to find a AuthUser
+     * @example
+     * // Get one AuthUser
+     * const authUser = await prisma.authUser.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AuthUserFindFirstArgs>(args?: SelectSubset<T, AuthUserFindFirstArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AuthUser that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthUserFindFirstOrThrowArgs} args - Arguments to find a AuthUser
+     * @example
+     * // Get one AuthUser
+     * const authUser = await prisma.authUser.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AuthUserFindFirstOrThrowArgs>(args?: SelectSubset<T, AuthUserFindFirstOrThrowArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AuthUsers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthUserFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AuthUsers
+     * const authUsers = await prisma.authUser.findMany()
+     * 
+     * // Get first 10 AuthUsers
+     * const authUsers = await prisma.authUser.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const authUserWithIdOnly = await prisma.authUser.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AuthUserFindManyArgs>(args?: SelectSubset<T, AuthUserFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AuthUser.
+     * @param {AuthUserCreateArgs} args - Arguments to create a AuthUser.
+     * @example
+     * // Create one AuthUser
+     * const AuthUser = await prisma.authUser.create({
+     *   data: {
+     *     // ... data to create a AuthUser
+     *   }
+     * })
+     * 
+     */
+    create<T extends AuthUserCreateArgs>(args: SelectSubset<T, AuthUserCreateArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AuthUsers.
+     * @param {AuthUserCreateManyArgs} args - Arguments to create many AuthUsers.
+     * @example
+     * // Create many AuthUsers
+     * const authUser = await prisma.authUser.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AuthUserCreateManyArgs>(args?: SelectSubset<T, AuthUserCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AuthUsers and returns the data saved in the database.
+     * @param {AuthUserCreateManyAndReturnArgs} args - Arguments to create many AuthUsers.
+     * @example
+     * // Create many AuthUsers
+     * const authUser = await prisma.authUser.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AuthUsers and only return the `id`
+     * const authUserWithIdOnly = await prisma.authUser.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AuthUserCreateManyAndReturnArgs>(args?: SelectSubset<T, AuthUserCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AuthUser.
+     * @param {AuthUserDeleteArgs} args - Arguments to delete one AuthUser.
+     * @example
+     * // Delete one AuthUser
+     * const AuthUser = await prisma.authUser.delete({
+     *   where: {
+     *     // ... filter to delete one AuthUser
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AuthUserDeleteArgs>(args: SelectSubset<T, AuthUserDeleteArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AuthUser.
+     * @param {AuthUserUpdateArgs} args - Arguments to update one AuthUser.
+     * @example
+     * // Update one AuthUser
+     * const authUser = await prisma.authUser.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AuthUserUpdateArgs>(args: SelectSubset<T, AuthUserUpdateArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AuthUsers.
+     * @param {AuthUserDeleteManyArgs} args - Arguments to filter AuthUsers to delete.
+     * @example
+     * // Delete a few AuthUsers
+     * const { count } = await prisma.authUser.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AuthUserDeleteManyArgs>(args?: SelectSubset<T, AuthUserDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AuthUsers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthUserUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AuthUsers
+     * const authUser = await prisma.authUser.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AuthUserUpdateManyArgs>(args: SelectSubset<T, AuthUserUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AuthUsers and returns the data updated in the database.
+     * @param {AuthUserUpdateManyAndReturnArgs} args - Arguments to update many AuthUsers.
+     * @example
+     * // Update many AuthUsers
+     * const authUser = await prisma.authUser.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AuthUsers and only return the `id`
+     * const authUserWithIdOnly = await prisma.authUser.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AuthUserUpdateManyAndReturnArgs>(args: SelectSubset<T, AuthUserUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AuthUser.
+     * @param {AuthUserUpsertArgs} args - Arguments to update or create a AuthUser.
+     * @example
+     * // Update or create a AuthUser
+     * const authUser = await prisma.authUser.upsert({
+     *   create: {
+     *     // ... data to create a AuthUser
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AuthUser we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AuthUserUpsertArgs>(args: SelectSubset<T, AuthUserUpsertArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AuthUsers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthUserCountArgs} args - Arguments to filter AuthUsers to count.
+     * @example
+     * // Count the number of AuthUsers
+     * const count = await prisma.authUser.count({
+     *   where: {
+     *     // ... the filter for the AuthUsers we want to count
+     *   }
+     * })
+    **/
+    count<T extends AuthUserCountArgs>(
+      args?: Subset<T, AuthUserCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AuthUserCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AuthUser.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthUserAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AuthUserAggregateArgs>(args: Subset<T, AuthUserAggregateArgs>): Prisma.PrismaPromise<GetAuthUserAggregateType<T>>
+
+    /**
+     * Group by AuthUser.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthUserGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AuthUserGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AuthUserGroupByArgs['orderBy'] }
+        : { orderBy?: AuthUserGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AuthUserGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAuthUserGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AuthUser model
+   */
+  readonly fields: AuthUserFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AuthUser.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AuthUserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    sessions<T extends AuthUser$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, AuthUser$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AuthUser model
+   */
+  interface AuthUserFieldRefs {
+    readonly id: FieldRef<"AuthUser", 'String'>
+    readonly email: FieldRef<"AuthUser", 'String'>
+    readonly emailConfirmedAt: FieldRef<"AuthUser", 'DateTime'>
+    readonly passwordHash: FieldRef<"AuthUser", 'String'>
+    readonly reviewerTrack: FieldRef<"AuthUser", 'String'>
+    readonly createdAt: FieldRef<"AuthUser", 'DateTime'>
+    readonly updatedAt: FieldRef<"AuthUser", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AuthUser findUnique
+   */
+  export type AuthUserFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthUser to fetch.
+     */
+    where: AuthUserWhereUniqueInput
+  }
+
+  /**
+   * AuthUser findUniqueOrThrow
+   */
+  export type AuthUserFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthUser to fetch.
+     */
+    where: AuthUserWhereUniqueInput
+  }
+
+  /**
+   * AuthUser findFirst
+   */
+  export type AuthUserFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthUser to fetch.
+     */
+    where?: AuthUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthUsers to fetch.
+     */
+    orderBy?: AuthUserOrderByWithRelationInput | AuthUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AuthUsers.
+     */
+    cursor?: AuthUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthUsers.
+     */
+    distinct?: AuthUserScalarFieldEnum | AuthUserScalarFieldEnum[]
+  }
+
+  /**
+   * AuthUser findFirstOrThrow
+   */
+  export type AuthUserFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthUser to fetch.
+     */
+    where?: AuthUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthUsers to fetch.
+     */
+    orderBy?: AuthUserOrderByWithRelationInput | AuthUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AuthUsers.
+     */
+    cursor?: AuthUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthUsers.
+     */
+    distinct?: AuthUserScalarFieldEnum | AuthUserScalarFieldEnum[]
+  }
+
+  /**
+   * AuthUser findMany
+   */
+  export type AuthUserFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthUsers to fetch.
+     */
+    where?: AuthUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthUsers to fetch.
+     */
+    orderBy?: AuthUserOrderByWithRelationInput | AuthUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AuthUsers.
+     */
+    cursor?: AuthUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthUsers.
+     */
+    distinct?: AuthUserScalarFieldEnum | AuthUserScalarFieldEnum[]
+  }
+
+  /**
+   * AuthUser create
+   */
+  export type AuthUserCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AuthUser.
+     */
+    data: XOR<AuthUserCreateInput, AuthUserUncheckedCreateInput>
+  }
+
+  /**
+   * AuthUser createMany
+   */
+  export type AuthUserCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AuthUsers.
+     */
+    data: AuthUserCreateManyInput | AuthUserCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AuthUser createManyAndReturn
+   */
+  export type AuthUserCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * The data used to create many AuthUsers.
+     */
+    data: AuthUserCreateManyInput | AuthUserCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AuthUser update
+   */
+  export type AuthUserUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AuthUser.
+     */
+    data: XOR<AuthUserUpdateInput, AuthUserUncheckedUpdateInput>
+    /**
+     * Choose, which AuthUser to update.
+     */
+    where: AuthUserWhereUniqueInput
+  }
+
+  /**
+   * AuthUser updateMany
+   */
+  export type AuthUserUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AuthUsers.
+     */
+    data: XOR<AuthUserUpdateManyMutationInput, AuthUserUncheckedUpdateManyInput>
+    /**
+     * Filter which AuthUsers to update
+     */
+    where?: AuthUserWhereInput
+    /**
+     * Limit how many AuthUsers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuthUser updateManyAndReturn
+   */
+  export type AuthUserUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * The data used to update AuthUsers.
+     */
+    data: XOR<AuthUserUpdateManyMutationInput, AuthUserUncheckedUpdateManyInput>
+    /**
+     * Filter which AuthUsers to update
+     */
+    where?: AuthUserWhereInput
+    /**
+     * Limit how many AuthUsers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuthUser upsert
+   */
+  export type AuthUserUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AuthUser to update in case it exists.
+     */
+    where: AuthUserWhereUniqueInput
+    /**
+     * In case the AuthUser found by the `where` argument doesn't exist, create a new AuthUser with this data.
+     */
+    create: XOR<AuthUserCreateInput, AuthUserUncheckedCreateInput>
+    /**
+     * In case the AuthUser was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AuthUserUpdateInput, AuthUserUncheckedUpdateInput>
+  }
+
+  /**
+   * AuthUser delete
+   */
+  export type AuthUserDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+    /**
+     * Filter which AuthUser to delete.
+     */
+    where: AuthUserWhereUniqueInput
+  }
+
+  /**
+   * AuthUser deleteMany
+   */
+  export type AuthUserDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AuthUsers to delete
+     */
+    where?: AuthUserWhereInput
+    /**
+     * Limit how many AuthUsers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuthUser.sessions
+   */
+  export type AuthUser$sessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    where?: AuthSessionWhereInput
+    orderBy?: AuthSessionOrderByWithRelationInput | AuthSessionOrderByWithRelationInput[]
+    cursor?: AuthSessionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AuthSessionScalarFieldEnum | AuthSessionScalarFieldEnum[]
+  }
+
+  /**
+   * AuthUser without action
+   */
+  export type AuthUserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthUser
+     */
+    select?: AuthUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthUser
+     */
+    omit?: AuthUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthUserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AuthOtpCode
+   */
+
+  export type AggregateAuthOtpCode = {
+    _count: AuthOtpCodeCountAggregateOutputType | null
+    _avg: AuthOtpCodeAvgAggregateOutputType | null
+    _sum: AuthOtpCodeSumAggregateOutputType | null
+    _min: AuthOtpCodeMinAggregateOutputType | null
+    _max: AuthOtpCodeMaxAggregateOutputType | null
+  }
+
+  export type AuthOtpCodeAvgAggregateOutputType = {
+    attempts: number | null
+  }
+
+  export type AuthOtpCodeSumAggregateOutputType = {
+    attempts: number | null
+  }
+
+  export type AuthOtpCodeMinAggregateOutputType = {
+    id: string | null
+    email: string | null
+    codeHash: string | null
+    attempts: number | null
+    expiresAt: Date | null
+    consumedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AuthOtpCodeMaxAggregateOutputType = {
+    id: string | null
+    email: string | null
+    codeHash: string | null
+    attempts: number | null
+    expiresAt: Date | null
+    consumedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AuthOtpCodeCountAggregateOutputType = {
+    id: number
+    email: number
+    codeHash: number
+    attempts: number
+    expiresAt: number
+    consumedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AuthOtpCodeAvgAggregateInputType = {
+    attempts?: true
+  }
+
+  export type AuthOtpCodeSumAggregateInputType = {
+    attempts?: true
+  }
+
+  export type AuthOtpCodeMinAggregateInputType = {
+    id?: true
+    email?: true
+    codeHash?: true
+    attempts?: true
+    expiresAt?: true
+    consumedAt?: true
+    createdAt?: true
+  }
+
+  export type AuthOtpCodeMaxAggregateInputType = {
+    id?: true
+    email?: true
+    codeHash?: true
+    attempts?: true
+    expiresAt?: true
+    consumedAt?: true
+    createdAt?: true
+  }
+
+  export type AuthOtpCodeCountAggregateInputType = {
+    id?: true
+    email?: true
+    codeHash?: true
+    attempts?: true
+    expiresAt?: true
+    consumedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AuthOtpCodeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AuthOtpCode to aggregate.
+     */
+    where?: AuthOtpCodeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthOtpCodes to fetch.
+     */
+    orderBy?: AuthOtpCodeOrderByWithRelationInput | AuthOtpCodeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AuthOtpCodeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthOtpCodes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthOtpCodes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AuthOtpCodes
+    **/
+    _count?: true | AuthOtpCodeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AuthOtpCodeAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AuthOtpCodeSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AuthOtpCodeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AuthOtpCodeMaxAggregateInputType
+  }
+
+  export type GetAuthOtpCodeAggregateType<T extends AuthOtpCodeAggregateArgs> = {
+        [P in keyof T & keyof AggregateAuthOtpCode]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAuthOtpCode[P]>
+      : GetScalarType<T[P], AggregateAuthOtpCode[P]>
+  }
+
+
+
+
+  export type AuthOtpCodeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AuthOtpCodeWhereInput
+    orderBy?: AuthOtpCodeOrderByWithAggregationInput | AuthOtpCodeOrderByWithAggregationInput[]
+    by: AuthOtpCodeScalarFieldEnum[] | AuthOtpCodeScalarFieldEnum
+    having?: AuthOtpCodeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AuthOtpCodeCountAggregateInputType | true
+    _avg?: AuthOtpCodeAvgAggregateInputType
+    _sum?: AuthOtpCodeSumAggregateInputType
+    _min?: AuthOtpCodeMinAggregateInputType
+    _max?: AuthOtpCodeMaxAggregateInputType
+  }
+
+  export type AuthOtpCodeGroupByOutputType = {
+    id: string
+    email: string
+    codeHash: string
+    attempts: number
+    expiresAt: Date
+    consumedAt: Date | null
+    createdAt: Date
+    _count: AuthOtpCodeCountAggregateOutputType | null
+    _avg: AuthOtpCodeAvgAggregateOutputType | null
+    _sum: AuthOtpCodeSumAggregateOutputType | null
+    _min: AuthOtpCodeMinAggregateOutputType | null
+    _max: AuthOtpCodeMaxAggregateOutputType | null
+  }
+
+  type GetAuthOtpCodeGroupByPayload<T extends AuthOtpCodeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AuthOtpCodeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AuthOtpCodeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AuthOtpCodeGroupByOutputType[P]>
+            : GetScalarType<T[P], AuthOtpCodeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AuthOtpCodeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    email?: boolean
+    codeHash?: boolean
+    attempts?: boolean
+    expiresAt?: boolean
+    consumedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["authOtpCode"]>
+
+  export type AuthOtpCodeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    email?: boolean
+    codeHash?: boolean
+    attempts?: boolean
+    expiresAt?: boolean
+    consumedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["authOtpCode"]>
+
+  export type AuthOtpCodeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    email?: boolean
+    codeHash?: boolean
+    attempts?: boolean
+    expiresAt?: boolean
+    consumedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["authOtpCode"]>
+
+  export type AuthOtpCodeSelectScalar = {
+    id?: boolean
+    email?: boolean
+    codeHash?: boolean
+    attempts?: boolean
+    expiresAt?: boolean
+    consumedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type AuthOtpCodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "codeHash" | "attempts" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["authOtpCode"]>
+
+  export type $AuthOtpCodePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AuthOtpCode"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      email: string
+      codeHash: string
+      attempts: number
+      expiresAt: Date
+      consumedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["authOtpCode"]>
+    composites: {}
+  }
+
+  type AuthOtpCodeGetPayload<S extends boolean | null | undefined | AuthOtpCodeDefaultArgs> = $Result.GetResult<Prisma.$AuthOtpCodePayload, S>
+
+  type AuthOtpCodeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AuthOtpCodeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AuthOtpCodeCountAggregateInputType | true
+    }
+
+  export interface AuthOtpCodeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AuthOtpCode'], meta: { name: 'AuthOtpCode' } }
+    /**
+     * Find zero or one AuthOtpCode that matches the filter.
+     * @param {AuthOtpCodeFindUniqueArgs} args - Arguments to find a AuthOtpCode
+     * @example
+     * // Get one AuthOtpCode
+     * const authOtpCode = await prisma.authOtpCode.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AuthOtpCodeFindUniqueArgs>(args: SelectSubset<T, AuthOtpCodeFindUniqueArgs<ExtArgs>>): Prisma__AuthOtpCodeClient<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AuthOtpCode that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AuthOtpCodeFindUniqueOrThrowArgs} args - Arguments to find a AuthOtpCode
+     * @example
+     * // Get one AuthOtpCode
+     * const authOtpCode = await prisma.authOtpCode.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AuthOtpCodeFindUniqueOrThrowArgs>(args: SelectSubset<T, AuthOtpCodeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AuthOtpCodeClient<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AuthOtpCode that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthOtpCodeFindFirstArgs} args - Arguments to find a AuthOtpCode
+     * @example
+     * // Get one AuthOtpCode
+     * const authOtpCode = await prisma.authOtpCode.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AuthOtpCodeFindFirstArgs>(args?: SelectSubset<T, AuthOtpCodeFindFirstArgs<ExtArgs>>): Prisma__AuthOtpCodeClient<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AuthOtpCode that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthOtpCodeFindFirstOrThrowArgs} args - Arguments to find a AuthOtpCode
+     * @example
+     * // Get one AuthOtpCode
+     * const authOtpCode = await prisma.authOtpCode.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AuthOtpCodeFindFirstOrThrowArgs>(args?: SelectSubset<T, AuthOtpCodeFindFirstOrThrowArgs<ExtArgs>>): Prisma__AuthOtpCodeClient<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AuthOtpCodes that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthOtpCodeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AuthOtpCodes
+     * const authOtpCodes = await prisma.authOtpCode.findMany()
+     * 
+     * // Get first 10 AuthOtpCodes
+     * const authOtpCodes = await prisma.authOtpCode.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const authOtpCodeWithIdOnly = await prisma.authOtpCode.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AuthOtpCodeFindManyArgs>(args?: SelectSubset<T, AuthOtpCodeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AuthOtpCode.
+     * @param {AuthOtpCodeCreateArgs} args - Arguments to create a AuthOtpCode.
+     * @example
+     * // Create one AuthOtpCode
+     * const AuthOtpCode = await prisma.authOtpCode.create({
+     *   data: {
+     *     // ... data to create a AuthOtpCode
+     *   }
+     * })
+     * 
+     */
+    create<T extends AuthOtpCodeCreateArgs>(args: SelectSubset<T, AuthOtpCodeCreateArgs<ExtArgs>>): Prisma__AuthOtpCodeClient<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AuthOtpCodes.
+     * @param {AuthOtpCodeCreateManyArgs} args - Arguments to create many AuthOtpCodes.
+     * @example
+     * // Create many AuthOtpCodes
+     * const authOtpCode = await prisma.authOtpCode.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AuthOtpCodeCreateManyArgs>(args?: SelectSubset<T, AuthOtpCodeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AuthOtpCodes and returns the data saved in the database.
+     * @param {AuthOtpCodeCreateManyAndReturnArgs} args - Arguments to create many AuthOtpCodes.
+     * @example
+     * // Create many AuthOtpCodes
+     * const authOtpCode = await prisma.authOtpCode.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AuthOtpCodes and only return the `id`
+     * const authOtpCodeWithIdOnly = await prisma.authOtpCode.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AuthOtpCodeCreateManyAndReturnArgs>(args?: SelectSubset<T, AuthOtpCodeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AuthOtpCode.
+     * @param {AuthOtpCodeDeleteArgs} args - Arguments to delete one AuthOtpCode.
+     * @example
+     * // Delete one AuthOtpCode
+     * const AuthOtpCode = await prisma.authOtpCode.delete({
+     *   where: {
+     *     // ... filter to delete one AuthOtpCode
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AuthOtpCodeDeleteArgs>(args: SelectSubset<T, AuthOtpCodeDeleteArgs<ExtArgs>>): Prisma__AuthOtpCodeClient<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AuthOtpCode.
+     * @param {AuthOtpCodeUpdateArgs} args - Arguments to update one AuthOtpCode.
+     * @example
+     * // Update one AuthOtpCode
+     * const authOtpCode = await prisma.authOtpCode.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AuthOtpCodeUpdateArgs>(args: SelectSubset<T, AuthOtpCodeUpdateArgs<ExtArgs>>): Prisma__AuthOtpCodeClient<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AuthOtpCodes.
+     * @param {AuthOtpCodeDeleteManyArgs} args - Arguments to filter AuthOtpCodes to delete.
+     * @example
+     * // Delete a few AuthOtpCodes
+     * const { count } = await prisma.authOtpCode.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AuthOtpCodeDeleteManyArgs>(args?: SelectSubset<T, AuthOtpCodeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AuthOtpCodes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthOtpCodeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AuthOtpCodes
+     * const authOtpCode = await prisma.authOtpCode.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AuthOtpCodeUpdateManyArgs>(args: SelectSubset<T, AuthOtpCodeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AuthOtpCodes and returns the data updated in the database.
+     * @param {AuthOtpCodeUpdateManyAndReturnArgs} args - Arguments to update many AuthOtpCodes.
+     * @example
+     * // Update many AuthOtpCodes
+     * const authOtpCode = await prisma.authOtpCode.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AuthOtpCodes and only return the `id`
+     * const authOtpCodeWithIdOnly = await prisma.authOtpCode.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AuthOtpCodeUpdateManyAndReturnArgs>(args: SelectSubset<T, AuthOtpCodeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AuthOtpCode.
+     * @param {AuthOtpCodeUpsertArgs} args - Arguments to update or create a AuthOtpCode.
+     * @example
+     * // Update or create a AuthOtpCode
+     * const authOtpCode = await prisma.authOtpCode.upsert({
+     *   create: {
+     *     // ... data to create a AuthOtpCode
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AuthOtpCode we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AuthOtpCodeUpsertArgs>(args: SelectSubset<T, AuthOtpCodeUpsertArgs<ExtArgs>>): Prisma__AuthOtpCodeClient<$Result.GetResult<Prisma.$AuthOtpCodePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AuthOtpCodes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthOtpCodeCountArgs} args - Arguments to filter AuthOtpCodes to count.
+     * @example
+     * // Count the number of AuthOtpCodes
+     * const count = await prisma.authOtpCode.count({
+     *   where: {
+     *     // ... the filter for the AuthOtpCodes we want to count
+     *   }
+     * })
+    **/
+    count<T extends AuthOtpCodeCountArgs>(
+      args?: Subset<T, AuthOtpCodeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AuthOtpCodeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AuthOtpCode.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthOtpCodeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AuthOtpCodeAggregateArgs>(args: Subset<T, AuthOtpCodeAggregateArgs>): Prisma.PrismaPromise<GetAuthOtpCodeAggregateType<T>>
+
+    /**
+     * Group by AuthOtpCode.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthOtpCodeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AuthOtpCodeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AuthOtpCodeGroupByArgs['orderBy'] }
+        : { orderBy?: AuthOtpCodeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AuthOtpCodeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAuthOtpCodeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AuthOtpCode model
+   */
+  readonly fields: AuthOtpCodeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AuthOtpCode.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AuthOtpCodeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AuthOtpCode model
+   */
+  interface AuthOtpCodeFieldRefs {
+    readonly id: FieldRef<"AuthOtpCode", 'String'>
+    readonly email: FieldRef<"AuthOtpCode", 'String'>
+    readonly codeHash: FieldRef<"AuthOtpCode", 'String'>
+    readonly attempts: FieldRef<"AuthOtpCode", 'Int'>
+    readonly expiresAt: FieldRef<"AuthOtpCode", 'DateTime'>
+    readonly consumedAt: FieldRef<"AuthOtpCode", 'DateTime'>
+    readonly createdAt: FieldRef<"AuthOtpCode", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AuthOtpCode findUnique
+   */
+  export type AuthOtpCodeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * Filter, which AuthOtpCode to fetch.
+     */
+    where: AuthOtpCodeWhereUniqueInput
+  }
+
+  /**
+   * AuthOtpCode findUniqueOrThrow
+   */
+  export type AuthOtpCodeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * Filter, which AuthOtpCode to fetch.
+     */
+    where: AuthOtpCodeWhereUniqueInput
+  }
+
+  /**
+   * AuthOtpCode findFirst
+   */
+  export type AuthOtpCodeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * Filter, which AuthOtpCode to fetch.
+     */
+    where?: AuthOtpCodeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthOtpCodes to fetch.
+     */
+    orderBy?: AuthOtpCodeOrderByWithRelationInput | AuthOtpCodeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AuthOtpCodes.
+     */
+    cursor?: AuthOtpCodeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthOtpCodes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthOtpCodes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthOtpCodes.
+     */
+    distinct?: AuthOtpCodeScalarFieldEnum | AuthOtpCodeScalarFieldEnum[]
+  }
+
+  /**
+   * AuthOtpCode findFirstOrThrow
+   */
+  export type AuthOtpCodeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * Filter, which AuthOtpCode to fetch.
+     */
+    where?: AuthOtpCodeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthOtpCodes to fetch.
+     */
+    orderBy?: AuthOtpCodeOrderByWithRelationInput | AuthOtpCodeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AuthOtpCodes.
+     */
+    cursor?: AuthOtpCodeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthOtpCodes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthOtpCodes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthOtpCodes.
+     */
+    distinct?: AuthOtpCodeScalarFieldEnum | AuthOtpCodeScalarFieldEnum[]
+  }
+
+  /**
+   * AuthOtpCode findMany
+   */
+  export type AuthOtpCodeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * Filter, which AuthOtpCodes to fetch.
+     */
+    where?: AuthOtpCodeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthOtpCodes to fetch.
+     */
+    orderBy?: AuthOtpCodeOrderByWithRelationInput | AuthOtpCodeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AuthOtpCodes.
+     */
+    cursor?: AuthOtpCodeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthOtpCodes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthOtpCodes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthOtpCodes.
+     */
+    distinct?: AuthOtpCodeScalarFieldEnum | AuthOtpCodeScalarFieldEnum[]
+  }
+
+  /**
+   * AuthOtpCode create
+   */
+  export type AuthOtpCodeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AuthOtpCode.
+     */
+    data: XOR<AuthOtpCodeCreateInput, AuthOtpCodeUncheckedCreateInput>
+  }
+
+  /**
+   * AuthOtpCode createMany
+   */
+  export type AuthOtpCodeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AuthOtpCodes.
+     */
+    data: AuthOtpCodeCreateManyInput | AuthOtpCodeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AuthOtpCode createManyAndReturn
+   */
+  export type AuthOtpCodeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * The data used to create many AuthOtpCodes.
+     */
+    data: AuthOtpCodeCreateManyInput | AuthOtpCodeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AuthOtpCode update
+   */
+  export type AuthOtpCodeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AuthOtpCode.
+     */
+    data: XOR<AuthOtpCodeUpdateInput, AuthOtpCodeUncheckedUpdateInput>
+    /**
+     * Choose, which AuthOtpCode to update.
+     */
+    where: AuthOtpCodeWhereUniqueInput
+  }
+
+  /**
+   * AuthOtpCode updateMany
+   */
+  export type AuthOtpCodeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AuthOtpCodes.
+     */
+    data: XOR<AuthOtpCodeUpdateManyMutationInput, AuthOtpCodeUncheckedUpdateManyInput>
+    /**
+     * Filter which AuthOtpCodes to update
+     */
+    where?: AuthOtpCodeWhereInput
+    /**
+     * Limit how many AuthOtpCodes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuthOtpCode updateManyAndReturn
+   */
+  export type AuthOtpCodeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * The data used to update AuthOtpCodes.
+     */
+    data: XOR<AuthOtpCodeUpdateManyMutationInput, AuthOtpCodeUncheckedUpdateManyInput>
+    /**
+     * Filter which AuthOtpCodes to update
+     */
+    where?: AuthOtpCodeWhereInput
+    /**
+     * Limit how many AuthOtpCodes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuthOtpCode upsert
+   */
+  export type AuthOtpCodeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AuthOtpCode to update in case it exists.
+     */
+    where: AuthOtpCodeWhereUniqueInput
+    /**
+     * In case the AuthOtpCode found by the `where` argument doesn't exist, create a new AuthOtpCode with this data.
+     */
+    create: XOR<AuthOtpCodeCreateInput, AuthOtpCodeUncheckedCreateInput>
+    /**
+     * In case the AuthOtpCode was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AuthOtpCodeUpdateInput, AuthOtpCodeUncheckedUpdateInput>
+  }
+
+  /**
+   * AuthOtpCode delete
+   */
+  export type AuthOtpCodeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+    /**
+     * Filter which AuthOtpCode to delete.
+     */
+    where: AuthOtpCodeWhereUniqueInput
+  }
+
+  /**
+   * AuthOtpCode deleteMany
+   */
+  export type AuthOtpCodeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AuthOtpCodes to delete
+     */
+    where?: AuthOtpCodeWhereInput
+    /**
+     * Limit how many AuthOtpCodes to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuthOtpCode without action
+   */
+  export type AuthOtpCodeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthOtpCode
+     */
+    select?: AuthOtpCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthOtpCode
+     */
+    omit?: AuthOtpCodeOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AuthSession
+   */
+
+  export type AggregateAuthSession = {
+    _count: AuthSessionCountAggregateOutputType | null
+    _min: AuthSessionMinAggregateOutputType | null
+    _max: AuthSessionMaxAggregateOutputType | null
+  }
+
+  export type AuthSessionMinAggregateOutputType = {
+    id: string | null
+    authUserId: string | null
+    refreshTokenHash: string | null
+    entryPoint: string | null
+    expiresAt: Date | null
+    revokedAt: Date | null
+    lastUsedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AuthSessionMaxAggregateOutputType = {
+    id: string | null
+    authUserId: string | null
+    refreshTokenHash: string | null
+    entryPoint: string | null
+    expiresAt: Date | null
+    revokedAt: Date | null
+    lastUsedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AuthSessionCountAggregateOutputType = {
+    id: number
+    authUserId: number
+    refreshTokenHash: number
+    entryPoint: number
+    expiresAt: number
+    revokedAt: number
+    lastUsedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AuthSessionMinAggregateInputType = {
+    id?: true
+    authUserId?: true
+    refreshTokenHash?: true
+    entryPoint?: true
+    expiresAt?: true
+    revokedAt?: true
+    lastUsedAt?: true
+    createdAt?: true
+  }
+
+  export type AuthSessionMaxAggregateInputType = {
+    id?: true
+    authUserId?: true
+    refreshTokenHash?: true
+    entryPoint?: true
+    expiresAt?: true
+    revokedAt?: true
+    lastUsedAt?: true
+    createdAt?: true
+  }
+
+  export type AuthSessionCountAggregateInputType = {
+    id?: true
+    authUserId?: true
+    refreshTokenHash?: true
+    entryPoint?: true
+    expiresAt?: true
+    revokedAt?: true
+    lastUsedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AuthSessionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AuthSession to aggregate.
+     */
+    where?: AuthSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthSessions to fetch.
+     */
+    orderBy?: AuthSessionOrderByWithRelationInput | AuthSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AuthSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AuthSessions
+    **/
+    _count?: true | AuthSessionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AuthSessionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AuthSessionMaxAggregateInputType
+  }
+
+  export type GetAuthSessionAggregateType<T extends AuthSessionAggregateArgs> = {
+        [P in keyof T & keyof AggregateAuthSession]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAuthSession[P]>
+      : GetScalarType<T[P], AggregateAuthSession[P]>
+  }
+
+
+
+
+  export type AuthSessionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AuthSessionWhereInput
+    orderBy?: AuthSessionOrderByWithAggregationInput | AuthSessionOrderByWithAggregationInput[]
+    by: AuthSessionScalarFieldEnum[] | AuthSessionScalarFieldEnum
+    having?: AuthSessionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AuthSessionCountAggregateInputType | true
+    _min?: AuthSessionMinAggregateInputType
+    _max?: AuthSessionMaxAggregateInputType
+  }
+
+  export type AuthSessionGroupByOutputType = {
+    id: string
+    authUserId: string
+    refreshTokenHash: string
+    entryPoint: string
+    expiresAt: Date
+    revokedAt: Date | null
+    lastUsedAt: Date
+    createdAt: Date
+    _count: AuthSessionCountAggregateOutputType | null
+    _min: AuthSessionMinAggregateOutputType | null
+    _max: AuthSessionMaxAggregateOutputType | null
+  }
+
+  type GetAuthSessionGroupByPayload<T extends AuthSessionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AuthSessionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AuthSessionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AuthSessionGroupByOutputType[P]>
+            : GetScalarType<T[P], AuthSessionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AuthSessionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    authUserId?: boolean
+    refreshTokenHash?: boolean
+    entryPoint?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    lastUsedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | AuthUserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["authSession"]>
+
+  export type AuthSessionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    authUserId?: boolean
+    refreshTokenHash?: boolean
+    entryPoint?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    lastUsedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | AuthUserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["authSession"]>
+
+  export type AuthSessionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    authUserId?: boolean
+    refreshTokenHash?: boolean
+    entryPoint?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    lastUsedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | AuthUserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["authSession"]>
+
+  export type AuthSessionSelectScalar = {
+    id?: boolean
+    authUserId?: boolean
+    refreshTokenHash?: boolean
+    entryPoint?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    lastUsedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type AuthSessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "authUserId" | "refreshTokenHash" | "entryPoint" | "expiresAt" | "revokedAt" | "lastUsedAt" | "createdAt", ExtArgs["result"]["authSession"]>
+  export type AuthSessionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | AuthUserDefaultArgs<ExtArgs>
+  }
+  export type AuthSessionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | AuthUserDefaultArgs<ExtArgs>
+  }
+  export type AuthSessionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | AuthUserDefaultArgs<ExtArgs>
+  }
+
+  export type $AuthSessionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AuthSession"
+    objects: {
+      user: Prisma.$AuthUserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      authUserId: string
+      refreshTokenHash: string
+      entryPoint: string
+      expiresAt: Date
+      revokedAt: Date | null
+      lastUsedAt: Date
+      createdAt: Date
+    }, ExtArgs["result"]["authSession"]>
+    composites: {}
+  }
+
+  type AuthSessionGetPayload<S extends boolean | null | undefined | AuthSessionDefaultArgs> = $Result.GetResult<Prisma.$AuthSessionPayload, S>
+
+  type AuthSessionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AuthSessionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AuthSessionCountAggregateInputType | true
+    }
+
+  export interface AuthSessionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AuthSession'], meta: { name: 'AuthSession' } }
+    /**
+     * Find zero or one AuthSession that matches the filter.
+     * @param {AuthSessionFindUniqueArgs} args - Arguments to find a AuthSession
+     * @example
+     * // Get one AuthSession
+     * const authSession = await prisma.authSession.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AuthSessionFindUniqueArgs>(args: SelectSubset<T, AuthSessionFindUniqueArgs<ExtArgs>>): Prisma__AuthSessionClient<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AuthSession that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AuthSessionFindUniqueOrThrowArgs} args - Arguments to find a AuthSession
+     * @example
+     * // Get one AuthSession
+     * const authSession = await prisma.authSession.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AuthSessionFindUniqueOrThrowArgs>(args: SelectSubset<T, AuthSessionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AuthSessionClient<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AuthSession that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthSessionFindFirstArgs} args - Arguments to find a AuthSession
+     * @example
+     * // Get one AuthSession
+     * const authSession = await prisma.authSession.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AuthSessionFindFirstArgs>(args?: SelectSubset<T, AuthSessionFindFirstArgs<ExtArgs>>): Prisma__AuthSessionClient<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AuthSession that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthSessionFindFirstOrThrowArgs} args - Arguments to find a AuthSession
+     * @example
+     * // Get one AuthSession
+     * const authSession = await prisma.authSession.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AuthSessionFindFirstOrThrowArgs>(args?: SelectSubset<T, AuthSessionFindFirstOrThrowArgs<ExtArgs>>): Prisma__AuthSessionClient<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AuthSessions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthSessionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AuthSessions
+     * const authSessions = await prisma.authSession.findMany()
+     * 
+     * // Get first 10 AuthSessions
+     * const authSessions = await prisma.authSession.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const authSessionWithIdOnly = await prisma.authSession.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AuthSessionFindManyArgs>(args?: SelectSubset<T, AuthSessionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AuthSession.
+     * @param {AuthSessionCreateArgs} args - Arguments to create a AuthSession.
+     * @example
+     * // Create one AuthSession
+     * const AuthSession = await prisma.authSession.create({
+     *   data: {
+     *     // ... data to create a AuthSession
+     *   }
+     * })
+     * 
+     */
+    create<T extends AuthSessionCreateArgs>(args: SelectSubset<T, AuthSessionCreateArgs<ExtArgs>>): Prisma__AuthSessionClient<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AuthSessions.
+     * @param {AuthSessionCreateManyArgs} args - Arguments to create many AuthSessions.
+     * @example
+     * // Create many AuthSessions
+     * const authSession = await prisma.authSession.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AuthSessionCreateManyArgs>(args?: SelectSubset<T, AuthSessionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AuthSessions and returns the data saved in the database.
+     * @param {AuthSessionCreateManyAndReturnArgs} args - Arguments to create many AuthSessions.
+     * @example
+     * // Create many AuthSessions
+     * const authSession = await prisma.authSession.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AuthSessions and only return the `id`
+     * const authSessionWithIdOnly = await prisma.authSession.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AuthSessionCreateManyAndReturnArgs>(args?: SelectSubset<T, AuthSessionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AuthSession.
+     * @param {AuthSessionDeleteArgs} args - Arguments to delete one AuthSession.
+     * @example
+     * // Delete one AuthSession
+     * const AuthSession = await prisma.authSession.delete({
+     *   where: {
+     *     // ... filter to delete one AuthSession
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AuthSessionDeleteArgs>(args: SelectSubset<T, AuthSessionDeleteArgs<ExtArgs>>): Prisma__AuthSessionClient<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AuthSession.
+     * @param {AuthSessionUpdateArgs} args - Arguments to update one AuthSession.
+     * @example
+     * // Update one AuthSession
+     * const authSession = await prisma.authSession.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AuthSessionUpdateArgs>(args: SelectSubset<T, AuthSessionUpdateArgs<ExtArgs>>): Prisma__AuthSessionClient<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AuthSessions.
+     * @param {AuthSessionDeleteManyArgs} args - Arguments to filter AuthSessions to delete.
+     * @example
+     * // Delete a few AuthSessions
+     * const { count } = await prisma.authSession.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AuthSessionDeleteManyArgs>(args?: SelectSubset<T, AuthSessionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AuthSessions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthSessionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AuthSessions
+     * const authSession = await prisma.authSession.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AuthSessionUpdateManyArgs>(args: SelectSubset<T, AuthSessionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AuthSessions and returns the data updated in the database.
+     * @param {AuthSessionUpdateManyAndReturnArgs} args - Arguments to update many AuthSessions.
+     * @example
+     * // Update many AuthSessions
+     * const authSession = await prisma.authSession.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AuthSessions and only return the `id`
+     * const authSessionWithIdOnly = await prisma.authSession.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AuthSessionUpdateManyAndReturnArgs>(args: SelectSubset<T, AuthSessionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AuthSession.
+     * @param {AuthSessionUpsertArgs} args - Arguments to update or create a AuthSession.
+     * @example
+     * // Update or create a AuthSession
+     * const authSession = await prisma.authSession.upsert({
+     *   create: {
+     *     // ... data to create a AuthSession
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AuthSession we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AuthSessionUpsertArgs>(args: SelectSubset<T, AuthSessionUpsertArgs<ExtArgs>>): Prisma__AuthSessionClient<$Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AuthSessions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthSessionCountArgs} args - Arguments to filter AuthSessions to count.
+     * @example
+     * // Count the number of AuthSessions
+     * const count = await prisma.authSession.count({
+     *   where: {
+     *     // ... the filter for the AuthSessions we want to count
+     *   }
+     * })
+    **/
+    count<T extends AuthSessionCountArgs>(
+      args?: Subset<T, AuthSessionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AuthSessionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AuthSession.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthSessionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AuthSessionAggregateArgs>(args: Subset<T, AuthSessionAggregateArgs>): Prisma.PrismaPromise<GetAuthSessionAggregateType<T>>
+
+    /**
+     * Group by AuthSession.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuthSessionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AuthSessionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AuthSessionGroupByArgs['orderBy'] }
+        : { orderBy?: AuthSessionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AuthSessionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAuthSessionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AuthSession model
+   */
+  readonly fields: AuthSessionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AuthSession.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AuthSessionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends AuthUserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AuthUserDefaultArgs<ExtArgs>>): Prisma__AuthUserClient<$Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AuthSession model
+   */
+  interface AuthSessionFieldRefs {
+    readonly id: FieldRef<"AuthSession", 'String'>
+    readonly authUserId: FieldRef<"AuthSession", 'String'>
+    readonly refreshTokenHash: FieldRef<"AuthSession", 'String'>
+    readonly entryPoint: FieldRef<"AuthSession", 'String'>
+    readonly expiresAt: FieldRef<"AuthSession", 'DateTime'>
+    readonly revokedAt: FieldRef<"AuthSession", 'DateTime'>
+    readonly lastUsedAt: FieldRef<"AuthSession", 'DateTime'>
+    readonly createdAt: FieldRef<"AuthSession", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AuthSession findUnique
+   */
+  export type AuthSessionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthSession to fetch.
+     */
+    where: AuthSessionWhereUniqueInput
+  }
+
+  /**
+   * AuthSession findUniqueOrThrow
+   */
+  export type AuthSessionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthSession to fetch.
+     */
+    where: AuthSessionWhereUniqueInput
+  }
+
+  /**
+   * AuthSession findFirst
+   */
+  export type AuthSessionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthSession to fetch.
+     */
+    where?: AuthSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthSessions to fetch.
+     */
+    orderBy?: AuthSessionOrderByWithRelationInput | AuthSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AuthSessions.
+     */
+    cursor?: AuthSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthSessions.
+     */
+    distinct?: AuthSessionScalarFieldEnum | AuthSessionScalarFieldEnum[]
+  }
+
+  /**
+   * AuthSession findFirstOrThrow
+   */
+  export type AuthSessionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthSession to fetch.
+     */
+    where?: AuthSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthSessions to fetch.
+     */
+    orderBy?: AuthSessionOrderByWithRelationInput | AuthSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AuthSessions.
+     */
+    cursor?: AuthSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthSessions.
+     */
+    distinct?: AuthSessionScalarFieldEnum | AuthSessionScalarFieldEnum[]
+  }
+
+  /**
+   * AuthSession findMany
+   */
+  export type AuthSessionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which AuthSessions to fetch.
+     */
+    where?: AuthSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuthSessions to fetch.
+     */
+    orderBy?: AuthSessionOrderByWithRelationInput | AuthSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AuthSessions.
+     */
+    cursor?: AuthSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuthSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuthSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuthSessions.
+     */
+    distinct?: AuthSessionScalarFieldEnum | AuthSessionScalarFieldEnum[]
+  }
+
+  /**
+   * AuthSession create
+   */
+  export type AuthSessionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AuthSession.
+     */
+    data: XOR<AuthSessionCreateInput, AuthSessionUncheckedCreateInput>
+  }
+
+  /**
+   * AuthSession createMany
+   */
+  export type AuthSessionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AuthSessions.
+     */
+    data: AuthSessionCreateManyInput | AuthSessionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AuthSession createManyAndReturn
+   */
+  export type AuthSessionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * The data used to create many AuthSessions.
+     */
+    data: AuthSessionCreateManyInput | AuthSessionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AuthSession update
+   */
+  export type AuthSessionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AuthSession.
+     */
+    data: XOR<AuthSessionUpdateInput, AuthSessionUncheckedUpdateInput>
+    /**
+     * Choose, which AuthSession to update.
+     */
+    where: AuthSessionWhereUniqueInput
+  }
+
+  /**
+   * AuthSession updateMany
+   */
+  export type AuthSessionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AuthSessions.
+     */
+    data: XOR<AuthSessionUpdateManyMutationInput, AuthSessionUncheckedUpdateManyInput>
+    /**
+     * Filter which AuthSessions to update
+     */
+    where?: AuthSessionWhereInput
+    /**
+     * Limit how many AuthSessions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuthSession updateManyAndReturn
+   */
+  export type AuthSessionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * The data used to update AuthSessions.
+     */
+    data: XOR<AuthSessionUpdateManyMutationInput, AuthSessionUncheckedUpdateManyInput>
+    /**
+     * Filter which AuthSessions to update
+     */
+    where?: AuthSessionWhereInput
+    /**
+     * Limit how many AuthSessions to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AuthSession upsert
+   */
+  export type AuthSessionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AuthSession to update in case it exists.
+     */
+    where: AuthSessionWhereUniqueInput
+    /**
+     * In case the AuthSession found by the `where` argument doesn't exist, create a new AuthSession with this data.
+     */
+    create: XOR<AuthSessionCreateInput, AuthSessionUncheckedCreateInput>
+    /**
+     * In case the AuthSession was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AuthSessionUpdateInput, AuthSessionUncheckedUpdateInput>
+  }
+
+  /**
+   * AuthSession delete
+   */
+  export type AuthSessionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+    /**
+     * Filter which AuthSession to delete.
+     */
+    where: AuthSessionWhereUniqueInput
+  }
+
+  /**
+   * AuthSession deleteMany
+   */
+  export type AuthSessionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AuthSessions to delete
+     */
+    where?: AuthSessionWhereInput
+    /**
+     * Limit how many AuthSessions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuthSession without action
+   */
+  export type AuthSessionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuthSession
+     */
+    select?: AuthSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuthSession
+     */
+    omit?: AuthSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AuthSessionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model StagingCreditLedger
+   */
+
+  export type AggregateStagingCreditLedger = {
+    _count: StagingCreditLedgerCountAggregateOutputType | null
+    _avg: StagingCreditLedgerAvgAggregateOutputType | null
+    _sum: StagingCreditLedgerSumAggregateOutputType | null
+    _min: StagingCreditLedgerMinAggregateOutputType | null
+    _max: StagingCreditLedgerMaxAggregateOutputType | null
+  }
+
+  export type StagingCreditLedgerAvgAggregateOutputType = {
+    delta: number | null
+  }
+
+  export type StagingCreditLedgerSumAggregateOutputType = {
+    delta: number | null
+  }
+
+  export type StagingCreditLedgerMinAggregateOutputType = {
+    id: string | null
+    stakeholderId: string | null
+    agencyId: string | null
+    assetId: string | null
+    delta: number | null
+    bucket: string | null
+    status: string | null
+    reason: string | null
+    qualityTier: string | null
+    createdAt: Date | null
+  }
+
+  export type StagingCreditLedgerMaxAggregateOutputType = {
+    id: string | null
+    stakeholderId: string | null
+    agencyId: string | null
+    assetId: string | null
+    delta: number | null
+    bucket: string | null
+    status: string | null
+    reason: string | null
+    qualityTier: string | null
+    createdAt: Date | null
+  }
+
+  export type StagingCreditLedgerCountAggregateOutputType = {
+    id: number
+    stakeholderId: number
+    agencyId: number
+    assetId: number
+    delta: number
+    bucket: number
+    status: number
+    reason: number
+    qualityTier: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type StagingCreditLedgerAvgAggregateInputType = {
+    delta?: true
+  }
+
+  export type StagingCreditLedgerSumAggregateInputType = {
+    delta?: true
+  }
+
+  export type StagingCreditLedgerMinAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    agencyId?: true
+    assetId?: true
+    delta?: true
+    bucket?: true
+    status?: true
+    reason?: true
+    qualityTier?: true
+    createdAt?: true
+  }
+
+  export type StagingCreditLedgerMaxAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    agencyId?: true
+    assetId?: true
+    delta?: true
+    bucket?: true
+    status?: true
+    reason?: true
+    qualityTier?: true
+    createdAt?: true
+  }
+
+  export type StagingCreditLedgerCountAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    agencyId?: true
+    assetId?: true
+    delta?: true
+    bucket?: true
+    status?: true
+    reason?: true
+    qualityTier?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type StagingCreditLedgerAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StagingCreditLedger to aggregate.
+     */
+    where?: StagingCreditLedgerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StagingCreditLedgers to fetch.
+     */
+    orderBy?: StagingCreditLedgerOrderByWithRelationInput | StagingCreditLedgerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StagingCreditLedgerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StagingCreditLedgers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StagingCreditLedgers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StagingCreditLedgers
+    **/
+    _count?: true | StagingCreditLedgerCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StagingCreditLedgerAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StagingCreditLedgerSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StagingCreditLedgerMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StagingCreditLedgerMaxAggregateInputType
+  }
+
+  export type GetStagingCreditLedgerAggregateType<T extends StagingCreditLedgerAggregateArgs> = {
+        [P in keyof T & keyof AggregateStagingCreditLedger]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStagingCreditLedger[P]>
+      : GetScalarType<T[P], AggregateStagingCreditLedger[P]>
+  }
+
+
+
+
+  export type StagingCreditLedgerGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StagingCreditLedgerWhereInput
+    orderBy?: StagingCreditLedgerOrderByWithAggregationInput | StagingCreditLedgerOrderByWithAggregationInput[]
+    by: StagingCreditLedgerScalarFieldEnum[] | StagingCreditLedgerScalarFieldEnum
+    having?: StagingCreditLedgerScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StagingCreditLedgerCountAggregateInputType | true
+    _avg?: StagingCreditLedgerAvgAggregateInputType
+    _sum?: StagingCreditLedgerSumAggregateInputType
+    _min?: StagingCreditLedgerMinAggregateInputType
+    _max?: StagingCreditLedgerMaxAggregateInputType
+  }
+
+  export type StagingCreditLedgerGroupByOutputType = {
+    id: string
+    stakeholderId: string
+    agencyId: string | null
+    assetId: string | null
+    delta: number
+    bucket: string
+    status: string
+    reason: string
+    qualityTier: string | null
+    createdAt: Date
+    _count: StagingCreditLedgerCountAggregateOutputType | null
+    _avg: StagingCreditLedgerAvgAggregateOutputType | null
+    _sum: StagingCreditLedgerSumAggregateOutputType | null
+    _min: StagingCreditLedgerMinAggregateOutputType | null
+    _max: StagingCreditLedgerMaxAggregateOutputType | null
+  }
+
+  type GetStagingCreditLedgerGroupByPayload<T extends StagingCreditLedgerGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StagingCreditLedgerGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StagingCreditLedgerGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StagingCreditLedgerGroupByOutputType[P]>
+            : GetScalarType<T[P], StagingCreditLedgerGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StagingCreditLedgerSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    agencyId?: boolean
+    assetId?: boolean
+    delta?: boolean
+    bucket?: boolean
+    status?: boolean
+    reason?: boolean
+    qualityTier?: boolean
+    createdAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["stagingCreditLedger"]>
+
+  export type StagingCreditLedgerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    agencyId?: boolean
+    assetId?: boolean
+    delta?: boolean
+    bucket?: boolean
+    status?: boolean
+    reason?: boolean
+    qualityTier?: boolean
+    createdAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["stagingCreditLedger"]>
+
+  export type StagingCreditLedgerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    agencyId?: boolean
+    assetId?: boolean
+    delta?: boolean
+    bucket?: boolean
+    status?: boolean
+    reason?: boolean
+    qualityTier?: boolean
+    createdAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["stagingCreditLedger"]>
+
+  export type StagingCreditLedgerSelectScalar = {
+    id?: boolean
+    stakeholderId?: boolean
+    agencyId?: boolean
+    assetId?: boolean
+    delta?: boolean
+    bucket?: boolean
+    status?: boolean
+    reason?: boolean
+    qualityTier?: boolean
+    createdAt?: boolean
+  }
+
+  export type StagingCreditLedgerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "stakeholderId" | "agencyId" | "assetId" | "delta" | "bucket" | "status" | "reason" | "qualityTier" | "createdAt", ExtArgs["result"]["stagingCreditLedger"]>
+  export type StagingCreditLedgerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type StagingCreditLedgerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type StagingCreditLedgerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+
+  export type $StagingCreditLedgerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StagingCreditLedger"
+    objects: {
+      stakeholder: Prisma.$StakeholderPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      stakeholderId: string
+      agencyId: string | null
+      assetId: string | null
+      delta: number
+      bucket: string
+      status: string
+      reason: string
+      qualityTier: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["stagingCreditLedger"]>
+    composites: {}
+  }
+
+  type StagingCreditLedgerGetPayload<S extends boolean | null | undefined | StagingCreditLedgerDefaultArgs> = $Result.GetResult<Prisma.$StagingCreditLedgerPayload, S>
+
+  type StagingCreditLedgerCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StagingCreditLedgerFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StagingCreditLedgerCountAggregateInputType | true
+    }
+
+  export interface StagingCreditLedgerDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StagingCreditLedger'], meta: { name: 'StagingCreditLedger' } }
+    /**
+     * Find zero or one StagingCreditLedger that matches the filter.
+     * @param {StagingCreditLedgerFindUniqueArgs} args - Arguments to find a StagingCreditLedger
+     * @example
+     * // Get one StagingCreditLedger
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StagingCreditLedgerFindUniqueArgs>(args: SelectSubset<T, StagingCreditLedgerFindUniqueArgs<ExtArgs>>): Prisma__StagingCreditLedgerClient<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StagingCreditLedger that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StagingCreditLedgerFindUniqueOrThrowArgs} args - Arguments to find a StagingCreditLedger
+     * @example
+     * // Get one StagingCreditLedger
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StagingCreditLedgerFindUniqueOrThrowArgs>(args: SelectSubset<T, StagingCreditLedgerFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StagingCreditLedgerClient<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StagingCreditLedger that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StagingCreditLedgerFindFirstArgs} args - Arguments to find a StagingCreditLedger
+     * @example
+     * // Get one StagingCreditLedger
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StagingCreditLedgerFindFirstArgs>(args?: SelectSubset<T, StagingCreditLedgerFindFirstArgs<ExtArgs>>): Prisma__StagingCreditLedgerClient<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StagingCreditLedger that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StagingCreditLedgerFindFirstOrThrowArgs} args - Arguments to find a StagingCreditLedger
+     * @example
+     * // Get one StagingCreditLedger
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StagingCreditLedgerFindFirstOrThrowArgs>(args?: SelectSubset<T, StagingCreditLedgerFindFirstOrThrowArgs<ExtArgs>>): Prisma__StagingCreditLedgerClient<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StagingCreditLedgers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StagingCreditLedgerFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StagingCreditLedgers
+     * const stagingCreditLedgers = await prisma.stagingCreditLedger.findMany()
+     * 
+     * // Get first 10 StagingCreditLedgers
+     * const stagingCreditLedgers = await prisma.stagingCreditLedger.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const stagingCreditLedgerWithIdOnly = await prisma.stagingCreditLedger.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StagingCreditLedgerFindManyArgs>(args?: SelectSubset<T, StagingCreditLedgerFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StagingCreditLedger.
+     * @param {StagingCreditLedgerCreateArgs} args - Arguments to create a StagingCreditLedger.
+     * @example
+     * // Create one StagingCreditLedger
+     * const StagingCreditLedger = await prisma.stagingCreditLedger.create({
+     *   data: {
+     *     // ... data to create a StagingCreditLedger
+     *   }
+     * })
+     * 
+     */
+    create<T extends StagingCreditLedgerCreateArgs>(args: SelectSubset<T, StagingCreditLedgerCreateArgs<ExtArgs>>): Prisma__StagingCreditLedgerClient<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StagingCreditLedgers.
+     * @param {StagingCreditLedgerCreateManyArgs} args - Arguments to create many StagingCreditLedgers.
+     * @example
+     * // Create many StagingCreditLedgers
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StagingCreditLedgerCreateManyArgs>(args?: SelectSubset<T, StagingCreditLedgerCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StagingCreditLedgers and returns the data saved in the database.
+     * @param {StagingCreditLedgerCreateManyAndReturnArgs} args - Arguments to create many StagingCreditLedgers.
+     * @example
+     * // Create many StagingCreditLedgers
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StagingCreditLedgers and only return the `id`
+     * const stagingCreditLedgerWithIdOnly = await prisma.stagingCreditLedger.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StagingCreditLedgerCreateManyAndReturnArgs>(args?: SelectSubset<T, StagingCreditLedgerCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StagingCreditLedger.
+     * @param {StagingCreditLedgerDeleteArgs} args - Arguments to delete one StagingCreditLedger.
+     * @example
+     * // Delete one StagingCreditLedger
+     * const StagingCreditLedger = await prisma.stagingCreditLedger.delete({
+     *   where: {
+     *     // ... filter to delete one StagingCreditLedger
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StagingCreditLedgerDeleteArgs>(args: SelectSubset<T, StagingCreditLedgerDeleteArgs<ExtArgs>>): Prisma__StagingCreditLedgerClient<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StagingCreditLedger.
+     * @param {StagingCreditLedgerUpdateArgs} args - Arguments to update one StagingCreditLedger.
+     * @example
+     * // Update one StagingCreditLedger
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StagingCreditLedgerUpdateArgs>(args: SelectSubset<T, StagingCreditLedgerUpdateArgs<ExtArgs>>): Prisma__StagingCreditLedgerClient<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StagingCreditLedgers.
+     * @param {StagingCreditLedgerDeleteManyArgs} args - Arguments to filter StagingCreditLedgers to delete.
+     * @example
+     * // Delete a few StagingCreditLedgers
+     * const { count } = await prisma.stagingCreditLedger.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StagingCreditLedgerDeleteManyArgs>(args?: SelectSubset<T, StagingCreditLedgerDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StagingCreditLedgers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StagingCreditLedgerUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StagingCreditLedgers
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StagingCreditLedgerUpdateManyArgs>(args: SelectSubset<T, StagingCreditLedgerUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StagingCreditLedgers and returns the data updated in the database.
+     * @param {StagingCreditLedgerUpdateManyAndReturnArgs} args - Arguments to update many StagingCreditLedgers.
+     * @example
+     * // Update many StagingCreditLedgers
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StagingCreditLedgers and only return the `id`
+     * const stagingCreditLedgerWithIdOnly = await prisma.stagingCreditLedger.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StagingCreditLedgerUpdateManyAndReturnArgs>(args: SelectSubset<T, StagingCreditLedgerUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StagingCreditLedger.
+     * @param {StagingCreditLedgerUpsertArgs} args - Arguments to update or create a StagingCreditLedger.
+     * @example
+     * // Update or create a StagingCreditLedger
+     * const stagingCreditLedger = await prisma.stagingCreditLedger.upsert({
+     *   create: {
+     *     // ... data to create a StagingCreditLedger
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StagingCreditLedger we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StagingCreditLedgerUpsertArgs>(args: SelectSubset<T, StagingCreditLedgerUpsertArgs<ExtArgs>>): Prisma__StagingCreditLedgerClient<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StagingCreditLedgers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StagingCreditLedgerCountArgs} args - Arguments to filter StagingCreditLedgers to count.
+     * @example
+     * // Count the number of StagingCreditLedgers
+     * const count = await prisma.stagingCreditLedger.count({
+     *   where: {
+     *     // ... the filter for the StagingCreditLedgers we want to count
+     *   }
+     * })
+    **/
+    count<T extends StagingCreditLedgerCountArgs>(
+      args?: Subset<T, StagingCreditLedgerCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StagingCreditLedgerCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StagingCreditLedger.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StagingCreditLedgerAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StagingCreditLedgerAggregateArgs>(args: Subset<T, StagingCreditLedgerAggregateArgs>): Prisma.PrismaPromise<GetStagingCreditLedgerAggregateType<T>>
+
+    /**
+     * Group by StagingCreditLedger.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StagingCreditLedgerGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StagingCreditLedgerGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StagingCreditLedgerGroupByArgs['orderBy'] }
+        : { orderBy?: StagingCreditLedgerGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StagingCreditLedgerGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStagingCreditLedgerGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StagingCreditLedger model
+   */
+  readonly fields: StagingCreditLedgerFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StagingCreditLedger.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StagingCreditLedgerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    stakeholder<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StagingCreditLedger model
+   */
+  interface StagingCreditLedgerFieldRefs {
+    readonly id: FieldRef<"StagingCreditLedger", 'String'>
+    readonly stakeholderId: FieldRef<"StagingCreditLedger", 'String'>
+    readonly agencyId: FieldRef<"StagingCreditLedger", 'String'>
+    readonly assetId: FieldRef<"StagingCreditLedger", 'String'>
+    readonly delta: FieldRef<"StagingCreditLedger", 'Int'>
+    readonly bucket: FieldRef<"StagingCreditLedger", 'String'>
+    readonly status: FieldRef<"StagingCreditLedger", 'String'>
+    readonly reason: FieldRef<"StagingCreditLedger", 'String'>
+    readonly qualityTier: FieldRef<"StagingCreditLedger", 'String'>
+    readonly createdAt: FieldRef<"StagingCreditLedger", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StagingCreditLedger findUnique
+   */
+  export type StagingCreditLedgerFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * Filter, which StagingCreditLedger to fetch.
+     */
+    where: StagingCreditLedgerWhereUniqueInput
+  }
+
+  /**
+   * StagingCreditLedger findUniqueOrThrow
+   */
+  export type StagingCreditLedgerFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * Filter, which StagingCreditLedger to fetch.
+     */
+    where: StagingCreditLedgerWhereUniqueInput
+  }
+
+  /**
+   * StagingCreditLedger findFirst
+   */
+  export type StagingCreditLedgerFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * Filter, which StagingCreditLedger to fetch.
+     */
+    where?: StagingCreditLedgerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StagingCreditLedgers to fetch.
+     */
+    orderBy?: StagingCreditLedgerOrderByWithRelationInput | StagingCreditLedgerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StagingCreditLedgers.
+     */
+    cursor?: StagingCreditLedgerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StagingCreditLedgers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StagingCreditLedgers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StagingCreditLedgers.
+     */
+    distinct?: StagingCreditLedgerScalarFieldEnum | StagingCreditLedgerScalarFieldEnum[]
+  }
+
+  /**
+   * StagingCreditLedger findFirstOrThrow
+   */
+  export type StagingCreditLedgerFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * Filter, which StagingCreditLedger to fetch.
+     */
+    where?: StagingCreditLedgerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StagingCreditLedgers to fetch.
+     */
+    orderBy?: StagingCreditLedgerOrderByWithRelationInput | StagingCreditLedgerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StagingCreditLedgers.
+     */
+    cursor?: StagingCreditLedgerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StagingCreditLedgers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StagingCreditLedgers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StagingCreditLedgers.
+     */
+    distinct?: StagingCreditLedgerScalarFieldEnum | StagingCreditLedgerScalarFieldEnum[]
+  }
+
+  /**
+   * StagingCreditLedger findMany
+   */
+  export type StagingCreditLedgerFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * Filter, which StagingCreditLedgers to fetch.
+     */
+    where?: StagingCreditLedgerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StagingCreditLedgers to fetch.
+     */
+    orderBy?: StagingCreditLedgerOrderByWithRelationInput | StagingCreditLedgerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StagingCreditLedgers.
+     */
+    cursor?: StagingCreditLedgerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StagingCreditLedgers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StagingCreditLedgers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StagingCreditLedgers.
+     */
+    distinct?: StagingCreditLedgerScalarFieldEnum | StagingCreditLedgerScalarFieldEnum[]
+  }
+
+  /**
+   * StagingCreditLedger create
+   */
+  export type StagingCreditLedgerCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * The data needed to create a StagingCreditLedger.
+     */
+    data: XOR<StagingCreditLedgerCreateInput, StagingCreditLedgerUncheckedCreateInput>
+  }
+
+  /**
+   * StagingCreditLedger createMany
+   */
+  export type StagingCreditLedgerCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StagingCreditLedgers.
+     */
+    data: StagingCreditLedgerCreateManyInput | StagingCreditLedgerCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StagingCreditLedger createManyAndReturn
+   */
+  export type StagingCreditLedgerCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * The data used to create many StagingCreditLedgers.
+     */
+    data: StagingCreditLedgerCreateManyInput | StagingCreditLedgerCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * StagingCreditLedger update
+   */
+  export type StagingCreditLedgerUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * The data needed to update a StagingCreditLedger.
+     */
+    data: XOR<StagingCreditLedgerUpdateInput, StagingCreditLedgerUncheckedUpdateInput>
+    /**
+     * Choose, which StagingCreditLedger to update.
+     */
+    where: StagingCreditLedgerWhereUniqueInput
+  }
+
+  /**
+   * StagingCreditLedger updateMany
+   */
+  export type StagingCreditLedgerUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StagingCreditLedgers.
+     */
+    data: XOR<StagingCreditLedgerUpdateManyMutationInput, StagingCreditLedgerUncheckedUpdateManyInput>
+    /**
+     * Filter which StagingCreditLedgers to update
+     */
+    where?: StagingCreditLedgerWhereInput
+    /**
+     * Limit how many StagingCreditLedgers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StagingCreditLedger updateManyAndReturn
+   */
+  export type StagingCreditLedgerUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * The data used to update StagingCreditLedgers.
+     */
+    data: XOR<StagingCreditLedgerUpdateManyMutationInput, StagingCreditLedgerUncheckedUpdateManyInput>
+    /**
+     * Filter which StagingCreditLedgers to update
+     */
+    where?: StagingCreditLedgerWhereInput
+    /**
+     * Limit how many StagingCreditLedgers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * StagingCreditLedger upsert
+   */
+  export type StagingCreditLedgerUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * The filter to search for the StagingCreditLedger to update in case it exists.
+     */
+    where: StagingCreditLedgerWhereUniqueInput
+    /**
+     * In case the StagingCreditLedger found by the `where` argument doesn't exist, create a new StagingCreditLedger with this data.
+     */
+    create: XOR<StagingCreditLedgerCreateInput, StagingCreditLedgerUncheckedCreateInput>
+    /**
+     * In case the StagingCreditLedger was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StagingCreditLedgerUpdateInput, StagingCreditLedgerUncheckedUpdateInput>
+  }
+
+  /**
+   * StagingCreditLedger delete
+   */
+  export type StagingCreditLedgerDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    /**
+     * Filter which StagingCreditLedger to delete.
+     */
+    where: StagingCreditLedgerWhereUniqueInput
+  }
+
+  /**
+   * StagingCreditLedger deleteMany
+   */
+  export type StagingCreditLedgerDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StagingCreditLedgers to delete
+     */
+    where?: StagingCreditLedgerWhereInput
+    /**
+     * Limit how many StagingCreditLedgers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StagingCreditLedger without action
+   */
+  export type StagingCreditLedgerDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -98947,6 +103822,7 @@ export namespace Prisma {
     storagePath: 'storagePath',
     posterPath: 'posterPath',
     mimeType: 'mimeType',
+    sizeBytes: 'sizeBytes',
     width: 'width',
     height: 'height',
     sortOrder: 'sortOrder',
@@ -99057,6 +103933,62 @@ export namespace Prisma {
   };
 
   export type AdminAiDigestScalarFieldEnum = (typeof AdminAiDigestScalarFieldEnum)[keyof typeof AdminAiDigestScalarFieldEnum]
+
+
+  export const AuthUserScalarFieldEnum: {
+    id: 'id',
+    email: 'email',
+    emailConfirmedAt: 'emailConfirmedAt',
+    passwordHash: 'passwordHash',
+    reviewerTrack: 'reviewerTrack',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AuthUserScalarFieldEnum = (typeof AuthUserScalarFieldEnum)[keyof typeof AuthUserScalarFieldEnum]
+
+
+  export const AuthOtpCodeScalarFieldEnum: {
+    id: 'id',
+    email: 'email',
+    codeHash: 'codeHash',
+    attempts: 'attempts',
+    expiresAt: 'expiresAt',
+    consumedAt: 'consumedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type AuthOtpCodeScalarFieldEnum = (typeof AuthOtpCodeScalarFieldEnum)[keyof typeof AuthOtpCodeScalarFieldEnum]
+
+
+  export const AuthSessionScalarFieldEnum: {
+    id: 'id',
+    authUserId: 'authUserId',
+    refreshTokenHash: 'refreshTokenHash',
+    entryPoint: 'entryPoint',
+    expiresAt: 'expiresAt',
+    revokedAt: 'revokedAt',
+    lastUsedAt: 'lastUsedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+
+
+  export const StagingCreditLedgerScalarFieldEnum: {
+    id: 'id',
+    stakeholderId: 'stakeholderId',
+    agencyId: 'agencyId',
+    assetId: 'assetId',
+    delta: 'delta',
+    bucket: 'bucket',
+    status: 'status',
+    reason: 'reason',
+    qualityTier: 'qualityTier',
+    createdAt: 'createdAt'
+  };
+
+  export type StagingCreditLedgerScalarFieldEnum = (typeof StagingCreditLedgerScalarFieldEnum)[keyof typeof StagingCreditLedgerScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -99949,6 +104881,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseListRelationFilter
     cddCasesAsClient?: CddCaseListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
+    stagingCreditLedger?: StagingCreditLedgerListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
     supportCases?: SupportCaseListRelationFilter
@@ -100009,6 +104942,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseOrderByRelationAggregateInput
     cddCasesAsClient?: CddCaseOrderByRelationAggregateInput
     marketingAssets?: MarketingAssetOrderByRelationAggregateInput
+    stagingCreditLedger?: StagingCreditLedgerOrderByRelationAggregateInput
     propertiesCreated?: PropertyOrderByRelationAggregateInput
     listingsCreated?: PropertyListingOrderByRelationAggregateInput
     supportCases?: SupportCaseOrderByRelationAggregateInput
@@ -100072,6 +105006,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseListRelationFilter
     cddCasesAsClient?: CddCaseListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
+    stagingCreditLedger?: StagingCreditLedgerListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
     supportCases?: SupportCaseListRelationFilter
@@ -105883,6 +110818,7 @@ export namespace Prisma {
     storagePath?: StringFilter<"MarketingAsset"> | string
     posterPath?: StringNullableFilter<"MarketingAsset"> | string | null
     mimeType?: StringFilter<"MarketingAsset"> | string
+    sizeBytes?: IntNullableFilter<"MarketingAsset"> | number | null
     width?: IntNullableFilter<"MarketingAsset"> | number | null
     height?: IntNullableFilter<"MarketingAsset"> | number | null
     sortOrder?: IntFilter<"MarketingAsset"> | number
@@ -105906,6 +110842,7 @@ export namespace Prisma {
     storagePath?: SortOrder
     posterPath?: SortOrderInput | SortOrder
     mimeType?: SortOrder
+    sizeBytes?: SortOrderInput | SortOrder
     width?: SortOrderInput | SortOrder
     height?: SortOrderInput | SortOrder
     sortOrder?: SortOrder
@@ -105932,6 +110869,7 @@ export namespace Prisma {
     creditsCost?: IntFilter<"MarketingAsset"> | number
     sourceAssetId?: StringNullableFilter<"MarketingAsset"> | string | null
     mimeType?: StringFilter<"MarketingAsset"> | string
+    sizeBytes?: IntNullableFilter<"MarketingAsset"> | number | null
     width?: IntNullableFilter<"MarketingAsset"> | number | null
     height?: IntNullableFilter<"MarketingAsset"> | number | null
     sortOrder?: IntFilter<"MarketingAsset"> | number
@@ -105955,6 +110893,7 @@ export namespace Prisma {
     storagePath?: SortOrder
     posterPath?: SortOrderInput | SortOrder
     mimeType?: SortOrder
+    sizeBytes?: SortOrderInput | SortOrder
     width?: SortOrderInput | SortOrder
     height?: SortOrderInput | SortOrder
     sortOrder?: SortOrder
@@ -105982,6 +110921,7 @@ export namespace Prisma {
     storagePath?: StringWithAggregatesFilter<"MarketingAsset"> | string
     posterPath?: StringNullableWithAggregatesFilter<"MarketingAsset"> | string | null
     mimeType?: StringWithAggregatesFilter<"MarketingAsset"> | string
+    sizeBytes?: IntNullableWithAggregatesFilter<"MarketingAsset"> | number | null
     width?: IntNullableWithAggregatesFilter<"MarketingAsset"> | number | null
     height?: IntNullableWithAggregatesFilter<"MarketingAsset"> | number | null
     sortOrder?: IntWithAggregatesFilter<"MarketingAsset"> | number
@@ -106519,6 +111459,287 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"AdminAiDigest"> | Date | string
   }
 
+  export type AuthUserWhereInput = {
+    AND?: AuthUserWhereInput | AuthUserWhereInput[]
+    OR?: AuthUserWhereInput[]
+    NOT?: AuthUserWhereInput | AuthUserWhereInput[]
+    id?: StringFilter<"AuthUser"> | string
+    email?: StringFilter<"AuthUser"> | string
+    emailConfirmedAt?: DateTimeNullableFilter<"AuthUser"> | Date | string | null
+    passwordHash?: StringNullableFilter<"AuthUser"> | string | null
+    reviewerTrack?: StringNullableFilter<"AuthUser"> | string | null
+    createdAt?: DateTimeFilter<"AuthUser"> | Date | string
+    updatedAt?: DateTimeFilter<"AuthUser"> | Date | string
+    sessions?: AuthSessionListRelationFilter
+  }
+
+  export type AuthUserOrderByWithRelationInput = {
+    id?: SortOrder
+    email?: SortOrder
+    emailConfirmedAt?: SortOrderInput | SortOrder
+    passwordHash?: SortOrderInput | SortOrder
+    reviewerTrack?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    sessions?: AuthSessionOrderByRelationAggregateInput
+  }
+
+  export type AuthUserWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    email?: string
+    AND?: AuthUserWhereInput | AuthUserWhereInput[]
+    OR?: AuthUserWhereInput[]
+    NOT?: AuthUserWhereInput | AuthUserWhereInput[]
+    emailConfirmedAt?: DateTimeNullableFilter<"AuthUser"> | Date | string | null
+    passwordHash?: StringNullableFilter<"AuthUser"> | string | null
+    reviewerTrack?: StringNullableFilter<"AuthUser"> | string | null
+    createdAt?: DateTimeFilter<"AuthUser"> | Date | string
+    updatedAt?: DateTimeFilter<"AuthUser"> | Date | string
+    sessions?: AuthSessionListRelationFilter
+  }, "id" | "email">
+
+  export type AuthUserOrderByWithAggregationInput = {
+    id?: SortOrder
+    email?: SortOrder
+    emailConfirmedAt?: SortOrderInput | SortOrder
+    passwordHash?: SortOrderInput | SortOrder
+    reviewerTrack?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AuthUserCountOrderByAggregateInput
+    _max?: AuthUserMaxOrderByAggregateInput
+    _min?: AuthUserMinOrderByAggregateInput
+  }
+
+  export type AuthUserScalarWhereWithAggregatesInput = {
+    AND?: AuthUserScalarWhereWithAggregatesInput | AuthUserScalarWhereWithAggregatesInput[]
+    OR?: AuthUserScalarWhereWithAggregatesInput[]
+    NOT?: AuthUserScalarWhereWithAggregatesInput | AuthUserScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AuthUser"> | string
+    email?: StringWithAggregatesFilter<"AuthUser"> | string
+    emailConfirmedAt?: DateTimeNullableWithAggregatesFilter<"AuthUser"> | Date | string | null
+    passwordHash?: StringNullableWithAggregatesFilter<"AuthUser"> | string | null
+    reviewerTrack?: StringNullableWithAggregatesFilter<"AuthUser"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AuthUser"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"AuthUser"> | Date | string
+  }
+
+  export type AuthOtpCodeWhereInput = {
+    AND?: AuthOtpCodeWhereInput | AuthOtpCodeWhereInput[]
+    OR?: AuthOtpCodeWhereInput[]
+    NOT?: AuthOtpCodeWhereInput | AuthOtpCodeWhereInput[]
+    id?: StringFilter<"AuthOtpCode"> | string
+    email?: StringFilter<"AuthOtpCode"> | string
+    codeHash?: StringFilter<"AuthOtpCode"> | string
+    attempts?: IntFilter<"AuthOtpCode"> | number
+    expiresAt?: DateTimeFilter<"AuthOtpCode"> | Date | string
+    consumedAt?: DateTimeNullableFilter<"AuthOtpCode"> | Date | string | null
+    createdAt?: DateTimeFilter<"AuthOtpCode"> | Date | string
+  }
+
+  export type AuthOtpCodeOrderByWithRelationInput = {
+    id?: SortOrder
+    email?: SortOrder
+    codeHash?: SortOrder
+    attempts?: SortOrder
+    expiresAt?: SortOrder
+    consumedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuthOtpCodeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AuthOtpCodeWhereInput | AuthOtpCodeWhereInput[]
+    OR?: AuthOtpCodeWhereInput[]
+    NOT?: AuthOtpCodeWhereInput | AuthOtpCodeWhereInput[]
+    email?: StringFilter<"AuthOtpCode"> | string
+    codeHash?: StringFilter<"AuthOtpCode"> | string
+    attempts?: IntFilter<"AuthOtpCode"> | number
+    expiresAt?: DateTimeFilter<"AuthOtpCode"> | Date | string
+    consumedAt?: DateTimeNullableFilter<"AuthOtpCode"> | Date | string | null
+    createdAt?: DateTimeFilter<"AuthOtpCode"> | Date | string
+  }, "id">
+
+  export type AuthOtpCodeOrderByWithAggregationInput = {
+    id?: SortOrder
+    email?: SortOrder
+    codeHash?: SortOrder
+    attempts?: SortOrder
+    expiresAt?: SortOrder
+    consumedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AuthOtpCodeCountOrderByAggregateInput
+    _avg?: AuthOtpCodeAvgOrderByAggregateInput
+    _max?: AuthOtpCodeMaxOrderByAggregateInput
+    _min?: AuthOtpCodeMinOrderByAggregateInput
+    _sum?: AuthOtpCodeSumOrderByAggregateInput
+  }
+
+  export type AuthOtpCodeScalarWhereWithAggregatesInput = {
+    AND?: AuthOtpCodeScalarWhereWithAggregatesInput | AuthOtpCodeScalarWhereWithAggregatesInput[]
+    OR?: AuthOtpCodeScalarWhereWithAggregatesInput[]
+    NOT?: AuthOtpCodeScalarWhereWithAggregatesInput | AuthOtpCodeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AuthOtpCode"> | string
+    email?: StringWithAggregatesFilter<"AuthOtpCode"> | string
+    codeHash?: StringWithAggregatesFilter<"AuthOtpCode"> | string
+    attempts?: IntWithAggregatesFilter<"AuthOtpCode"> | number
+    expiresAt?: DateTimeWithAggregatesFilter<"AuthOtpCode"> | Date | string
+    consumedAt?: DateTimeNullableWithAggregatesFilter<"AuthOtpCode"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AuthOtpCode"> | Date | string
+  }
+
+  export type AuthSessionWhereInput = {
+    AND?: AuthSessionWhereInput | AuthSessionWhereInput[]
+    OR?: AuthSessionWhereInput[]
+    NOT?: AuthSessionWhereInput | AuthSessionWhereInput[]
+    id?: StringFilter<"AuthSession"> | string
+    authUserId?: StringFilter<"AuthSession"> | string
+    refreshTokenHash?: StringFilter<"AuthSession"> | string
+    entryPoint?: StringFilter<"AuthSession"> | string
+    expiresAt?: DateTimeFilter<"AuthSession"> | Date | string
+    revokedAt?: DateTimeNullableFilter<"AuthSession"> | Date | string | null
+    lastUsedAt?: DateTimeFilter<"AuthSession"> | Date | string
+    createdAt?: DateTimeFilter<"AuthSession"> | Date | string
+    user?: XOR<AuthUserScalarRelationFilter, AuthUserWhereInput>
+  }
+
+  export type AuthSessionOrderByWithRelationInput = {
+    id?: SortOrder
+    authUserId?: SortOrder
+    refreshTokenHash?: SortOrder
+    entryPoint?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrderInput | SortOrder
+    lastUsedAt?: SortOrder
+    createdAt?: SortOrder
+    user?: AuthUserOrderByWithRelationInput
+  }
+
+  export type AuthSessionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    refreshTokenHash?: string
+    AND?: AuthSessionWhereInput | AuthSessionWhereInput[]
+    OR?: AuthSessionWhereInput[]
+    NOT?: AuthSessionWhereInput | AuthSessionWhereInput[]
+    authUserId?: StringFilter<"AuthSession"> | string
+    entryPoint?: StringFilter<"AuthSession"> | string
+    expiresAt?: DateTimeFilter<"AuthSession"> | Date | string
+    revokedAt?: DateTimeNullableFilter<"AuthSession"> | Date | string | null
+    lastUsedAt?: DateTimeFilter<"AuthSession"> | Date | string
+    createdAt?: DateTimeFilter<"AuthSession"> | Date | string
+    user?: XOR<AuthUserScalarRelationFilter, AuthUserWhereInput>
+  }, "id" | "refreshTokenHash">
+
+  export type AuthSessionOrderByWithAggregationInput = {
+    id?: SortOrder
+    authUserId?: SortOrder
+    refreshTokenHash?: SortOrder
+    entryPoint?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrderInput | SortOrder
+    lastUsedAt?: SortOrder
+    createdAt?: SortOrder
+    _count?: AuthSessionCountOrderByAggregateInput
+    _max?: AuthSessionMaxOrderByAggregateInput
+    _min?: AuthSessionMinOrderByAggregateInput
+  }
+
+  export type AuthSessionScalarWhereWithAggregatesInput = {
+    AND?: AuthSessionScalarWhereWithAggregatesInput | AuthSessionScalarWhereWithAggregatesInput[]
+    OR?: AuthSessionScalarWhereWithAggregatesInput[]
+    NOT?: AuthSessionScalarWhereWithAggregatesInput | AuthSessionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AuthSession"> | string
+    authUserId?: StringWithAggregatesFilter<"AuthSession"> | string
+    refreshTokenHash?: StringWithAggregatesFilter<"AuthSession"> | string
+    entryPoint?: StringWithAggregatesFilter<"AuthSession"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
+    revokedAt?: DateTimeNullableWithAggregatesFilter<"AuthSession"> | Date | string | null
+    lastUsedAt?: DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
+  }
+
+  export type StagingCreditLedgerWhereInput = {
+    AND?: StagingCreditLedgerWhereInput | StagingCreditLedgerWhereInput[]
+    OR?: StagingCreditLedgerWhereInput[]
+    NOT?: StagingCreditLedgerWhereInput | StagingCreditLedgerWhereInput[]
+    id?: StringFilter<"StagingCreditLedger"> | string
+    stakeholderId?: StringFilter<"StagingCreditLedger"> | string
+    agencyId?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    assetId?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    delta?: IntFilter<"StagingCreditLedger"> | number
+    bucket?: StringFilter<"StagingCreditLedger"> | string
+    status?: StringFilter<"StagingCreditLedger"> | string
+    reason?: StringFilter<"StagingCreditLedger"> | string
+    qualityTier?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    createdAt?: DateTimeFilter<"StagingCreditLedger"> | Date | string
+    stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+  }
+
+  export type StagingCreditLedgerOrderByWithRelationInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    assetId?: SortOrderInput | SortOrder
+    delta?: SortOrder
+    bucket?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    qualityTier?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    stakeholder?: StakeholderOrderByWithRelationInput
+  }
+
+  export type StagingCreditLedgerWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    assetId?: string
+    AND?: StagingCreditLedgerWhereInput | StagingCreditLedgerWhereInput[]
+    OR?: StagingCreditLedgerWhereInput[]
+    NOT?: StagingCreditLedgerWhereInput | StagingCreditLedgerWhereInput[]
+    stakeholderId?: StringFilter<"StagingCreditLedger"> | string
+    agencyId?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    delta?: IntFilter<"StagingCreditLedger"> | number
+    bucket?: StringFilter<"StagingCreditLedger"> | string
+    status?: StringFilter<"StagingCreditLedger"> | string
+    reason?: StringFilter<"StagingCreditLedger"> | string
+    qualityTier?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    createdAt?: DateTimeFilter<"StagingCreditLedger"> | Date | string
+    stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+  }, "id" | "assetId">
+
+  export type StagingCreditLedgerOrderByWithAggregationInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    assetId?: SortOrderInput | SortOrder
+    delta?: SortOrder
+    bucket?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    qualityTier?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: StagingCreditLedgerCountOrderByAggregateInput
+    _avg?: StagingCreditLedgerAvgOrderByAggregateInput
+    _max?: StagingCreditLedgerMaxOrderByAggregateInput
+    _min?: StagingCreditLedgerMinOrderByAggregateInput
+    _sum?: StagingCreditLedgerSumOrderByAggregateInput
+  }
+
+  export type StagingCreditLedgerScalarWhereWithAggregatesInput = {
+    AND?: StagingCreditLedgerScalarWhereWithAggregatesInput | StagingCreditLedgerScalarWhereWithAggregatesInput[]
+    OR?: StagingCreditLedgerScalarWhereWithAggregatesInput[]
+    NOT?: StagingCreditLedgerScalarWhereWithAggregatesInput | StagingCreditLedgerScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StagingCreditLedger"> | string
+    stakeholderId?: StringWithAggregatesFilter<"StagingCreditLedger"> | string
+    agencyId?: StringNullableWithAggregatesFilter<"StagingCreditLedger"> | string | null
+    assetId?: StringNullableWithAggregatesFilter<"StagingCreditLedger"> | string | null
+    delta?: IntWithAggregatesFilter<"StagingCreditLedger"> | number
+    bucket?: StringWithAggregatesFilter<"StagingCreditLedger"> | string
+    status?: StringWithAggregatesFilter<"StagingCreditLedger"> | string
+    reason?: StringWithAggregatesFilter<"StagingCreditLedger"> | string
+    qualityTier?: StringNullableWithAggregatesFilter<"StagingCreditLedger"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"StagingCreditLedger"> | Date | string
+  }
+
   export type StakeholderCreateInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -106572,6 +111793,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -106631,6 +111853,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -106690,6 +111913,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -106749,6 +111973,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -113052,6 +118277,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -113075,6 +118301,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -113092,6 +118319,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -113115,6 +118343,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -113135,6 +118364,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -113151,6 +118381,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -113170,6 +118401,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -113776,6 +119008,316 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AuthUserCreateInput = {
+    id?: string
+    email: string
+    emailConfirmedAt?: Date | string | null
+    passwordHash?: string | null
+    reviewerTrack?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: AuthSessionCreateNestedManyWithoutUserInput
+  }
+
+  export type AuthUserUncheckedCreateInput = {
+    id?: string
+    email: string
+    emailConfirmedAt?: Date | string | null
+    passwordHash?: string | null
+    reviewerTrack?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type AuthUserUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerTrack?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: AuthSessionUpdateManyWithoutUserNestedInput
+  }
+
+  export type AuthUserUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerTrack?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type AuthUserCreateManyInput = {
+    id?: string
+    email: string
+    emailConfirmedAt?: Date | string | null
+    passwordHash?: string | null
+    reviewerTrack?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AuthUserUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerTrack?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthUserUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerTrack?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthOtpCodeCreateInput = {
+    id?: string
+    email: string
+    codeHash: string
+    attempts?: number
+    expiresAt: Date | string
+    consumedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AuthOtpCodeUncheckedCreateInput = {
+    id?: string
+    email: string
+    codeHash: string
+    attempts?: number
+    expiresAt: Date | string
+    consumedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AuthOtpCodeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    codeHash?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthOtpCodeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    codeHash?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthOtpCodeCreateManyInput = {
+    id?: string
+    email: string
+    codeHash: string
+    attempts?: number
+    expiresAt: Date | string
+    consumedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AuthOtpCodeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    codeHash?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthOtpCodeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    codeHash?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthSessionCreateInput = {
+    id?: string
+    refreshTokenHash: string
+    entryPoint?: string
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    lastUsedAt?: Date | string
+    createdAt?: Date | string
+    user: AuthUserCreateNestedOneWithoutSessionsInput
+  }
+
+  export type AuthSessionUncheckedCreateInput = {
+    id?: string
+    authUserId: string
+    refreshTokenHash: string
+    entryPoint?: string
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    lastUsedAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AuthSessionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshTokenHash?: StringFieldUpdateOperationsInput | string
+    entryPoint?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: AuthUserUpdateOneRequiredWithoutSessionsNestedInput
+  }
+
+  export type AuthSessionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    authUserId?: StringFieldUpdateOperationsInput | string
+    refreshTokenHash?: StringFieldUpdateOperationsInput | string
+    entryPoint?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthSessionCreateManyInput = {
+    id?: string
+    authUserId: string
+    refreshTokenHash: string
+    entryPoint?: string
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    lastUsedAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AuthSessionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshTokenHash?: StringFieldUpdateOperationsInput | string
+    entryPoint?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthSessionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    authUserId?: StringFieldUpdateOperationsInput | string
+    refreshTokenHash?: StringFieldUpdateOperationsInput | string
+    entryPoint?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StagingCreditLedgerCreateInput = {
+    id?: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
+    createdAt?: Date | string
+    stakeholder: StakeholderCreateNestedOneWithoutStagingCreditLedgerInput
+  }
+
+  export type StagingCreditLedgerUncheckedCreateInput = {
+    id?: string
+    stakeholderId: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StagingCreditLedgerUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stakeholder?: StakeholderUpdateOneRequiredWithoutStagingCreditLedgerNestedInput
+  }
+
+  export type StagingCreditLedgerUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StagingCreditLedgerCreateManyInput = {
+    id?: string
+    stakeholderId: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StagingCreditLedgerUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StagingCreditLedgerUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -114025,6 +119567,12 @@ export namespace Prisma {
     none?: MarketingAssetWhereInput
   }
 
+  export type StagingCreditLedgerListRelationFilter = {
+    every?: StagingCreditLedgerWhereInput
+    some?: StagingCreditLedgerWhereInput
+    none?: StagingCreditLedgerWhereInput
+  }
+
   export type PropertyListRelationFilter = {
     every?: PropertyWhereInput
     some?: PropertyWhereInput
@@ -114167,6 +119715,10 @@ export namespace Prisma {
   }
 
   export type MarketingAssetOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type StagingCreditLedgerOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -118826,6 +124378,7 @@ export namespace Prisma {
     storagePath?: SortOrder
     posterPath?: SortOrder
     mimeType?: SortOrder
+    sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
     sortOrder?: SortOrder
@@ -118834,6 +124387,7 @@ export namespace Prisma {
 
   export type MarketingAssetAvgOrderByAggregateInput = {
     creditsCost?: SortOrder
+    sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
     sortOrder?: SortOrder
@@ -118852,6 +124406,7 @@ export namespace Prisma {
     storagePath?: SortOrder
     posterPath?: SortOrder
     mimeType?: SortOrder
+    sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
     sortOrder?: SortOrder
@@ -118871,6 +124426,7 @@ export namespace Prisma {
     storagePath?: SortOrder
     posterPath?: SortOrder
     mimeType?: SortOrder
+    sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
     sortOrder?: SortOrder
@@ -118879,6 +124435,7 @@ export namespace Prisma {
 
   export type MarketingAssetSumOrderByAggregateInput = {
     creditsCost?: SortOrder
+    sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
     sortOrder?: SortOrder
@@ -119237,6 +124794,169 @@ export namespace Prisma {
     periodDays?: SortOrder
   }
 
+  export type AuthSessionListRelationFilter = {
+    every?: AuthSessionWhereInput
+    some?: AuthSessionWhereInput
+    none?: AuthSessionWhereInput
+  }
+
+  export type AuthSessionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AuthUserCountOrderByAggregateInput = {
+    id?: SortOrder
+    email?: SortOrder
+    emailConfirmedAt?: SortOrder
+    passwordHash?: SortOrder
+    reviewerTrack?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AuthUserMaxOrderByAggregateInput = {
+    id?: SortOrder
+    email?: SortOrder
+    emailConfirmedAt?: SortOrder
+    passwordHash?: SortOrder
+    reviewerTrack?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AuthUserMinOrderByAggregateInput = {
+    id?: SortOrder
+    email?: SortOrder
+    emailConfirmedAt?: SortOrder
+    passwordHash?: SortOrder
+    reviewerTrack?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AuthOtpCodeCountOrderByAggregateInput = {
+    id?: SortOrder
+    email?: SortOrder
+    codeHash?: SortOrder
+    attempts?: SortOrder
+    expiresAt?: SortOrder
+    consumedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuthOtpCodeAvgOrderByAggregateInput = {
+    attempts?: SortOrder
+  }
+
+  export type AuthOtpCodeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    email?: SortOrder
+    codeHash?: SortOrder
+    attempts?: SortOrder
+    expiresAt?: SortOrder
+    consumedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuthOtpCodeMinOrderByAggregateInput = {
+    id?: SortOrder
+    email?: SortOrder
+    codeHash?: SortOrder
+    attempts?: SortOrder
+    expiresAt?: SortOrder
+    consumedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuthOtpCodeSumOrderByAggregateInput = {
+    attempts?: SortOrder
+  }
+
+  export type AuthUserScalarRelationFilter = {
+    is?: AuthUserWhereInput
+    isNot?: AuthUserWhereInput
+  }
+
+  export type AuthSessionCountOrderByAggregateInput = {
+    id?: SortOrder
+    authUserId?: SortOrder
+    refreshTokenHash?: SortOrder
+    entryPoint?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    lastUsedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuthSessionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    authUserId?: SortOrder
+    refreshTokenHash?: SortOrder
+    entryPoint?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    lastUsedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuthSessionMinOrderByAggregateInput = {
+    id?: SortOrder
+    authUserId?: SortOrder
+    refreshTokenHash?: SortOrder
+    entryPoint?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    lastUsedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StagingCreditLedgerCountOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrder
+    assetId?: SortOrder
+    delta?: SortOrder
+    bucket?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    qualityTier?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StagingCreditLedgerAvgOrderByAggregateInput = {
+    delta?: SortOrder
+  }
+
+  export type StagingCreditLedgerMaxOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrder
+    assetId?: SortOrder
+    delta?: SortOrder
+    bucket?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    qualityTier?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StagingCreditLedgerMinOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrder
+    assetId?: SortOrder
+    delta?: SortOrder
+    bucket?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    qualityTier?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StagingCreditLedgerSumOrderByAggregateInput = {
+    delta?: SortOrder
+  }
+
   export type TeamCreateNestedOneWithoutMembersInput = {
     create?: XOR<TeamCreateWithoutMembersInput, TeamUncheckedCreateWithoutMembersInput>
     connectOrCreate?: TeamCreateOrConnectWithoutMembersInput
@@ -119518,6 +125238,13 @@ export namespace Prisma {
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
     createMany?: MarketingAssetCreateManyUploadedByInputEnvelope
     connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
+  export type StagingCreditLedgerCreateNestedManyWithoutStakeholderInput = {
+    create?: XOR<StagingCreditLedgerCreateWithoutStakeholderInput, StagingCreditLedgerUncheckedCreateWithoutStakeholderInput> | StagingCreditLedgerCreateWithoutStakeholderInput[] | StagingCreditLedgerUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStakeholderInput | StagingCreditLedgerCreateOrConnectWithoutStakeholderInput[]
+    createMany?: StagingCreditLedgerCreateManyStakeholderInputEnvelope
+    connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
   }
 
   export type PropertyCreateNestedManyWithoutCreatedByInput = {
@@ -119823,6 +125550,13 @@ export namespace Prisma {
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
     createMany?: MarketingAssetCreateManyUploadedByInputEnvelope
     connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
+  export type StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput = {
+    create?: XOR<StagingCreditLedgerCreateWithoutStakeholderInput, StagingCreditLedgerUncheckedCreateWithoutStakeholderInput> | StagingCreditLedgerCreateWithoutStakeholderInput[] | StagingCreditLedgerUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStakeholderInput | StagingCreditLedgerCreateOrConnectWithoutStakeholderInput[]
+    createMany?: StagingCreditLedgerCreateManyStakeholderInputEnvelope
+    connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
   }
 
   export type PropertyUncheckedCreateNestedManyWithoutCreatedByInput = {
@@ -120431,6 +126165,20 @@ export namespace Prisma {
     deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
   }
 
+  export type StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput = {
+    create?: XOR<StagingCreditLedgerCreateWithoutStakeholderInput, StagingCreditLedgerUncheckedCreateWithoutStakeholderInput> | StagingCreditLedgerCreateWithoutStakeholderInput[] | StagingCreditLedgerUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStakeholderInput | StagingCreditLedgerCreateOrConnectWithoutStakeholderInput[]
+    upsert?: StagingCreditLedgerUpsertWithWhereUniqueWithoutStakeholderInput | StagingCreditLedgerUpsertWithWhereUniqueWithoutStakeholderInput[]
+    createMany?: StagingCreditLedgerCreateManyStakeholderInputEnvelope
+    set?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    disconnect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    delete?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    update?: StagingCreditLedgerUpdateWithWhereUniqueWithoutStakeholderInput | StagingCreditLedgerUpdateWithWhereUniqueWithoutStakeholderInput[]
+    updateMany?: StagingCreditLedgerUpdateManyWithWhereWithoutStakeholderInput | StagingCreditLedgerUpdateManyWithWhereWithoutStakeholderInput[]
+    deleteMany?: StagingCreditLedgerScalarWhereInput | StagingCreditLedgerScalarWhereInput[]
+  }
+
   export type PropertyUpdateManyWithoutCreatedByNestedInput = {
     create?: XOR<PropertyCreateWithoutCreatedByInput, PropertyUncheckedCreateWithoutCreatedByInput> | PropertyCreateWithoutCreatedByInput[] | PropertyUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: PropertyCreateOrConnectWithoutCreatedByInput | PropertyCreateOrConnectWithoutCreatedByInput[]
@@ -121033,6 +126781,20 @@ export namespace Prisma {
     update?: MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput | MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput[]
     updateMany?: MarketingAssetUpdateManyWithWhereWithoutUploadedByInput | MarketingAssetUpdateManyWithWhereWithoutUploadedByInput[]
     deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
+  export type StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput = {
+    create?: XOR<StagingCreditLedgerCreateWithoutStakeholderInput, StagingCreditLedgerUncheckedCreateWithoutStakeholderInput> | StagingCreditLedgerCreateWithoutStakeholderInput[] | StagingCreditLedgerUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStakeholderInput | StagingCreditLedgerCreateOrConnectWithoutStakeholderInput[]
+    upsert?: StagingCreditLedgerUpsertWithWhereUniqueWithoutStakeholderInput | StagingCreditLedgerUpsertWithWhereUniqueWithoutStakeholderInput[]
+    createMany?: StagingCreditLedgerCreateManyStakeholderInputEnvelope
+    set?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    disconnect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    delete?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    update?: StagingCreditLedgerUpdateWithWhereUniqueWithoutStakeholderInput | StagingCreditLedgerUpdateWithWhereUniqueWithoutStakeholderInput[]
+    updateMany?: StagingCreditLedgerUpdateManyWithWhereWithoutStakeholderInput | StagingCreditLedgerUpdateManyWithWhereWithoutStakeholderInput[]
+    deleteMany?: StagingCreditLedgerScalarWhereInput | StagingCreditLedgerScalarWhereInput[]
   }
 
   export type PropertyUncheckedUpdateManyWithoutCreatedByNestedInput = {
@@ -126791,6 +132553,76 @@ export namespace Prisma {
     update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutSupportMessagesInput, StakeholderUpdateWithoutSupportMessagesInput>, StakeholderUncheckedUpdateWithoutSupportMessagesInput>
   }
 
+  export type AuthSessionCreateNestedManyWithoutUserInput = {
+    create?: XOR<AuthSessionCreateWithoutUserInput, AuthSessionUncheckedCreateWithoutUserInput> | AuthSessionCreateWithoutUserInput[] | AuthSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AuthSessionCreateOrConnectWithoutUserInput | AuthSessionCreateOrConnectWithoutUserInput[]
+    createMany?: AuthSessionCreateManyUserInputEnvelope
+    connect?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+  }
+
+  export type AuthSessionUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<AuthSessionCreateWithoutUserInput, AuthSessionUncheckedCreateWithoutUserInput> | AuthSessionCreateWithoutUserInput[] | AuthSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AuthSessionCreateOrConnectWithoutUserInput | AuthSessionCreateOrConnectWithoutUserInput[]
+    createMany?: AuthSessionCreateManyUserInputEnvelope
+    connect?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+  }
+
+  export type AuthSessionUpdateManyWithoutUserNestedInput = {
+    create?: XOR<AuthSessionCreateWithoutUserInput, AuthSessionUncheckedCreateWithoutUserInput> | AuthSessionCreateWithoutUserInput[] | AuthSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AuthSessionCreateOrConnectWithoutUserInput | AuthSessionCreateOrConnectWithoutUserInput[]
+    upsert?: AuthSessionUpsertWithWhereUniqueWithoutUserInput | AuthSessionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: AuthSessionCreateManyUserInputEnvelope
+    set?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+    disconnect?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+    delete?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+    connect?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+    update?: AuthSessionUpdateWithWhereUniqueWithoutUserInput | AuthSessionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: AuthSessionUpdateManyWithWhereWithoutUserInput | AuthSessionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: AuthSessionScalarWhereInput | AuthSessionScalarWhereInput[]
+  }
+
+  export type AuthSessionUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<AuthSessionCreateWithoutUserInput, AuthSessionUncheckedCreateWithoutUserInput> | AuthSessionCreateWithoutUserInput[] | AuthSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AuthSessionCreateOrConnectWithoutUserInput | AuthSessionCreateOrConnectWithoutUserInput[]
+    upsert?: AuthSessionUpsertWithWhereUniqueWithoutUserInput | AuthSessionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: AuthSessionCreateManyUserInputEnvelope
+    set?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+    disconnect?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+    delete?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+    connect?: AuthSessionWhereUniqueInput | AuthSessionWhereUniqueInput[]
+    update?: AuthSessionUpdateWithWhereUniqueWithoutUserInput | AuthSessionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: AuthSessionUpdateManyWithWhereWithoutUserInput | AuthSessionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: AuthSessionScalarWhereInput | AuthSessionScalarWhereInput[]
+  }
+
+  export type AuthUserCreateNestedOneWithoutSessionsInput = {
+    create?: XOR<AuthUserCreateWithoutSessionsInput, AuthUserUncheckedCreateWithoutSessionsInput>
+    connectOrCreate?: AuthUserCreateOrConnectWithoutSessionsInput
+    connect?: AuthUserWhereUniqueInput
+  }
+
+  export type AuthUserUpdateOneRequiredWithoutSessionsNestedInput = {
+    create?: XOR<AuthUserCreateWithoutSessionsInput, AuthUserUncheckedCreateWithoutSessionsInput>
+    connectOrCreate?: AuthUserCreateOrConnectWithoutSessionsInput
+    upsert?: AuthUserUpsertWithoutSessionsInput
+    connect?: AuthUserWhereUniqueInput
+    update?: XOR<XOR<AuthUserUpdateToOneWithWhereWithoutSessionsInput, AuthUserUpdateWithoutSessionsInput>, AuthUserUncheckedUpdateWithoutSessionsInput>
+  }
+
+  export type StakeholderCreateNestedOneWithoutStagingCreditLedgerInput = {
+    create?: XOR<StakeholderCreateWithoutStagingCreditLedgerInput, StakeholderUncheckedCreateWithoutStagingCreditLedgerInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutStagingCreditLedgerInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutStagingCreditLedgerNestedInput = {
+    create?: XOR<StakeholderCreateWithoutStagingCreditLedgerInput, StakeholderUncheckedCreateWithoutStagingCreditLedgerInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutStagingCreditLedgerInput
+    upsert?: StakeholderUpsertWithoutStagingCreditLedgerInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutStagingCreditLedgerInput, StakeholderUpdateWithoutStagingCreditLedgerInput>, StakeholderUncheckedUpdateWithoutStagingCreditLedgerInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -129757,6 +135589,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -129778,6 +135611,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -129792,6 +135626,40 @@ export namespace Prisma {
 
   export type MarketingAssetCreateManyUploadedByInputEnvelope = {
     data: MarketingAssetCreateManyUploadedByInput | MarketingAssetCreateManyUploadedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type StagingCreditLedgerCreateWithoutStakeholderInput = {
+    id?: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StagingCreditLedgerUncheckedCreateWithoutStakeholderInput = {
+    id?: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StagingCreditLedgerCreateOrConnectWithoutStakeholderInput = {
+    where: StagingCreditLedgerWhereUniqueInput
+    create: XOR<StagingCreditLedgerCreateWithoutStakeholderInput, StagingCreditLedgerUncheckedCreateWithoutStakeholderInput>
+  }
+
+  export type StagingCreditLedgerCreateManyStakeholderInputEnvelope = {
+    data: StagingCreditLedgerCreateManyStakeholderInput | StagingCreditLedgerCreateManyStakeholderInput[]
     skipDuplicates?: boolean
   }
 
@@ -131234,10 +137102,43 @@ export namespace Prisma {
     storagePath?: StringFilter<"MarketingAsset"> | string
     posterPath?: StringNullableFilter<"MarketingAsset"> | string | null
     mimeType?: StringFilter<"MarketingAsset"> | string
+    sizeBytes?: IntNullableFilter<"MarketingAsset"> | number | null
     width?: IntNullableFilter<"MarketingAsset"> | number | null
     height?: IntNullableFilter<"MarketingAsset"> | number | null
     sortOrder?: IntFilter<"MarketingAsset"> | number
     createdAt?: DateTimeFilter<"MarketingAsset"> | Date | string
+  }
+
+  export type StagingCreditLedgerUpsertWithWhereUniqueWithoutStakeholderInput = {
+    where: StagingCreditLedgerWhereUniqueInput
+    update: XOR<StagingCreditLedgerUpdateWithoutStakeholderInput, StagingCreditLedgerUncheckedUpdateWithoutStakeholderInput>
+    create: XOR<StagingCreditLedgerCreateWithoutStakeholderInput, StagingCreditLedgerUncheckedCreateWithoutStakeholderInput>
+  }
+
+  export type StagingCreditLedgerUpdateWithWhereUniqueWithoutStakeholderInput = {
+    where: StagingCreditLedgerWhereUniqueInput
+    data: XOR<StagingCreditLedgerUpdateWithoutStakeholderInput, StagingCreditLedgerUncheckedUpdateWithoutStakeholderInput>
+  }
+
+  export type StagingCreditLedgerUpdateManyWithWhereWithoutStakeholderInput = {
+    where: StagingCreditLedgerScalarWhereInput
+    data: XOR<StagingCreditLedgerUpdateManyMutationInput, StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderInput>
+  }
+
+  export type StagingCreditLedgerScalarWhereInput = {
+    AND?: StagingCreditLedgerScalarWhereInput | StagingCreditLedgerScalarWhereInput[]
+    OR?: StagingCreditLedgerScalarWhereInput[]
+    NOT?: StagingCreditLedgerScalarWhereInput | StagingCreditLedgerScalarWhereInput[]
+    id?: StringFilter<"StagingCreditLedger"> | string
+    stakeholderId?: StringFilter<"StagingCreditLedger"> | string
+    agencyId?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    assetId?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    delta?: IntFilter<"StagingCreditLedger"> | number
+    bucket?: StringFilter<"StagingCreditLedger"> | string
+    status?: StringFilter<"StagingCreditLedger"> | string
+    reason?: StringFilter<"StagingCreditLedger"> | string
+    qualityTier?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    createdAt?: DateTimeFilter<"StagingCreditLedger"> | Date | string
   }
 
   export type PropertyUpsertWithWhereUniqueWithoutCreatedByInput = {
@@ -131441,6 +137342,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -131499,6 +137401,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -131573,6 +137476,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -131631,6 +137535,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -131689,6 +137594,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -131747,6 +137653,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -132632,6 +138539,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -132690,6 +138598,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -132851,6 +138760,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -132909,6 +138819,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -133109,6 +139020,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -133167,6 +139079,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -133230,6 +139143,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -133288,6 +139202,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -133510,6 +139425,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -133568,6 +139484,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -133637,6 +139554,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -133695,6 +139613,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -133847,6 +139766,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -133905,6 +139825,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -134021,6 +139942,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -134079,6 +140001,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -134308,6 +140231,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -134366,6 +140290,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -134490,6 +140415,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -134548,6 +140474,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -134781,6 +140708,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -134839,6 +140767,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -134913,6 +140842,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -134971,6 +140901,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -135030,6 +140961,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -135088,6 +141020,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -135433,6 +141366,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -135454,6 +141388,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -135592,6 +141527,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -135650,6 +141586,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -136412,6 +142349,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -136470,6 +142408,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -136533,6 +142472,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -136591,6 +142531,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -136654,6 +142595,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -136712,6 +142654,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -137326,6 +143269,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -137384,6 +143328,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -137453,6 +143398,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -137511,6 +143457,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -137580,6 +143527,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -137638,6 +143586,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -138038,6 +143987,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -138096,6 +144046,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -138159,6 +144110,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -138217,6 +144169,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -138362,6 +144315,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -138420,6 +144374,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -138489,6 +144444,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -138547,6 +144503,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -138670,6 +144627,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -138728,6 +144686,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -138791,6 +144750,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -138849,6 +144809,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -139758,6 +145719,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -139816,6 +145778,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -139885,6 +145848,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -139943,6 +145907,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -140644,6 +146609,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -140702,6 +146668,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -140869,6 +146836,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -140927,6 +146895,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -142601,6 +148570,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -142659,6 +148629,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -143215,6 +149186,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -143273,6 +149245,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -143649,6 +149622,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -143707,6 +149681,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -143846,6 +149821,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -143904,6 +149880,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -144350,6 +150327,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -144408,6 +150386,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -144584,6 +150563,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -144642,6 +150622,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -144731,6 +150712,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -144789,6 +150771,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -144900,6 +150883,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -144958,6 +150942,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -145075,6 +151060,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -145133,6 +151119,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -145196,6 +151183,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -145254,6 +151242,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -145393,6 +151382,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -145451,6 +151441,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -145520,6 +151511,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -145578,6 +151570,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -145747,6 +151740,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -145805,6 +151799,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -145974,6 +151969,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -146032,6 +152028,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -146281,6 +152278,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -146339,6 +152337,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -146518,6 +152517,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -146576,6 +152576,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -146675,6 +152676,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -146733,6 +152735,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -146838,6 +152841,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -146896,6 +152900,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -146954,6 +152959,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -147012,6 +153018,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -147118,6 +153125,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -147176,6 +153184,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -147265,6 +153274,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -147323,6 +153333,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -147527,6 +153538,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -147585,6 +153597,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -148643,6 +154656,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -148701,6 +154715,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -148949,6 +154964,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -149007,6 +155023,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -149363,6 +155380,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -149421,6 +155439,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -149588,6 +155607,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -149646,6 +155666,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -149791,6 +155812,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -149849,6 +155871,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150016,6 +156039,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -150074,6 +156098,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -150447,6 +156472,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -150505,6 +156531,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150568,6 +156595,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -150626,6 +156654,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150822,6 +156851,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -150880,6 +156910,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -151047,6 +157078,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -151105,6 +157137,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -151174,6 +157207,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -151232,6 +157266,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -151398,6 +157433,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -151456,6 +157492,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -152017,6 +158054,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -152075,6 +158113,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152204,6 +158243,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -152262,6 +158302,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -152320,6 +158361,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -152378,6 +158420,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152476,6 +158519,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -152534,6 +158578,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -152687,6 +158732,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -152745,6 +158791,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152819,6 +158866,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -152877,6 +158925,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -152935,6 +158984,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -152993,6 +159043,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -153067,6 +159118,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -153125,6 +159177,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153388,6 +159441,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -153446,6 +159500,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -153551,6 +159606,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -153609,6 +159665,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153667,6 +159724,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -153725,6 +159783,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -153788,6 +159847,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -153846,6 +159906,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -154239,6 +160300,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -154297,6 +160359,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -154366,6 +160429,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -154424,6 +160488,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -155654,6 +161719,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -155712,6 +161778,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -155733,6 +161800,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -155755,6 +161823,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -155776,6 +161845,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -155797,6 +161867,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -155942,6 +162013,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -156000,6 +162072,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -156027,6 +162100,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -156049,6 +162123,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -156183,6 +162258,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -156241,6 +162317,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -156438,6 +162515,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -156496,6 +162574,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -156853,6 +162932,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -156911,6 +162991,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -157015,6 +163096,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -157073,6 +163155,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -157186,6 +163269,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -157244,6 +163328,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -157363,6 +163448,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -157421,9 +163507,378 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+  }
+
+  export type AuthSessionCreateWithoutUserInput = {
+    id?: string
+    refreshTokenHash: string
+    entryPoint?: string
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    lastUsedAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AuthSessionUncheckedCreateWithoutUserInput = {
+    id?: string
+    refreshTokenHash: string
+    entryPoint?: string
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    lastUsedAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AuthSessionCreateOrConnectWithoutUserInput = {
+    where: AuthSessionWhereUniqueInput
+    create: XOR<AuthSessionCreateWithoutUserInput, AuthSessionUncheckedCreateWithoutUserInput>
+  }
+
+  export type AuthSessionCreateManyUserInputEnvelope = {
+    data: AuthSessionCreateManyUserInput | AuthSessionCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AuthSessionUpsertWithWhereUniqueWithoutUserInput = {
+    where: AuthSessionWhereUniqueInput
+    update: XOR<AuthSessionUpdateWithoutUserInput, AuthSessionUncheckedUpdateWithoutUserInput>
+    create: XOR<AuthSessionCreateWithoutUserInput, AuthSessionUncheckedCreateWithoutUserInput>
+  }
+
+  export type AuthSessionUpdateWithWhereUniqueWithoutUserInput = {
+    where: AuthSessionWhereUniqueInput
+    data: XOR<AuthSessionUpdateWithoutUserInput, AuthSessionUncheckedUpdateWithoutUserInput>
+  }
+
+  export type AuthSessionUpdateManyWithWhereWithoutUserInput = {
+    where: AuthSessionScalarWhereInput
+    data: XOR<AuthSessionUpdateManyMutationInput, AuthSessionUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type AuthSessionScalarWhereInput = {
+    AND?: AuthSessionScalarWhereInput | AuthSessionScalarWhereInput[]
+    OR?: AuthSessionScalarWhereInput[]
+    NOT?: AuthSessionScalarWhereInput | AuthSessionScalarWhereInput[]
+    id?: StringFilter<"AuthSession"> | string
+    authUserId?: StringFilter<"AuthSession"> | string
+    refreshTokenHash?: StringFilter<"AuthSession"> | string
+    entryPoint?: StringFilter<"AuthSession"> | string
+    expiresAt?: DateTimeFilter<"AuthSession"> | Date | string
+    revokedAt?: DateTimeNullableFilter<"AuthSession"> | Date | string | null
+    lastUsedAt?: DateTimeFilter<"AuthSession"> | Date | string
+    createdAt?: DateTimeFilter<"AuthSession"> | Date | string
+  }
+
+  export type AuthUserCreateWithoutSessionsInput = {
+    id?: string
+    email: string
+    emailConfirmedAt?: Date | string | null
+    passwordHash?: string | null
+    reviewerTrack?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AuthUserUncheckedCreateWithoutSessionsInput = {
+    id?: string
+    email: string
+    emailConfirmedAt?: Date | string | null
+    passwordHash?: string | null
+    reviewerTrack?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AuthUserCreateOrConnectWithoutSessionsInput = {
+    where: AuthUserWhereUniqueInput
+    create: XOR<AuthUserCreateWithoutSessionsInput, AuthUserUncheckedCreateWithoutSessionsInput>
+  }
+
+  export type AuthUserUpsertWithoutSessionsInput = {
+    update: XOR<AuthUserUpdateWithoutSessionsInput, AuthUserUncheckedUpdateWithoutSessionsInput>
+    create: XOR<AuthUserCreateWithoutSessionsInput, AuthUserUncheckedCreateWithoutSessionsInput>
+    where?: AuthUserWhereInput
+  }
+
+  export type AuthUserUpdateToOneWithWhereWithoutSessionsInput = {
+    where?: AuthUserWhereInput
+    data: XOR<AuthUserUpdateWithoutSessionsInput, AuthUserUncheckedUpdateWithoutSessionsInput>
+  }
+
+  export type AuthUserUpdateWithoutSessionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerTrack?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthUserUncheckedUpdateWithoutSessionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerTrack?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StakeholderCreateWithoutStagingCreditLedgerInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutStagingCreditLedgerInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutStagingCreditLedgerInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutStagingCreditLedgerInput, StakeholderUncheckedCreateWithoutStagingCreditLedgerInput>
+  }
+
+  export type StakeholderUpsertWithoutStagingCreditLedgerInput = {
+    update: XOR<StakeholderUpdateWithoutStagingCreditLedgerInput, StakeholderUncheckedUpdateWithoutStagingCreditLedgerInput>
+    create: XOR<StakeholderCreateWithoutStagingCreditLedgerInput, StakeholderUncheckedCreateWithoutStagingCreditLedgerInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutStagingCreditLedgerInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutStagingCreditLedgerInput, StakeholderUncheckedUpdateWithoutStagingCreditLedgerInput>
+  }
+
+  export type StakeholderUpdateWithoutStagingCreditLedgerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutStagingCreditLedgerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type AgencyMembershipCreateManyStakeholderInput = {
@@ -157966,9 +164421,22 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
+    createdAt?: Date | string
+  }
+
+  export type StagingCreditLedgerCreateManyStakeholderInput = {
+    id?: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
     createdAt?: Date | string
   }
 
@@ -159789,6 +166257,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -159810,6 +166279,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -159829,9 +166299,46 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StagingCreditLedgerUpdateWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StagingCreditLedgerUncheckedUpdateWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -160130,6 +166637,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -160188,6 +166696,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161043,6 +167552,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -161390,6 +167900,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -161411,6 +167922,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -161430,6 +167942,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -164516,6 +171029,7 @@ export namespace Prisma {
     storagePath: string
     posterPath?: string | null
     mimeType: string
+    sizeBytes?: number | null
     width?: number | null
     height?: number | null
     sortOrder?: number
@@ -164532,6 +171046,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -164553,6 +171068,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -164572,6 +171088,7 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     posterPath?: NullableStringFieldUpdateOperationsInput | string | null
     mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -164691,6 +171208,46 @@ export namespace Prisma {
     body?: StringFieldUpdateOperationsInput | string
     model?: NullableStringFieldUpdateOperationsInput | string | null
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthSessionCreateManyUserInput = {
+    id?: string
+    refreshTokenHash: string
+    entryPoint?: string
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    lastUsedAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AuthSessionUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshTokenHash?: StringFieldUpdateOperationsInput | string
+    entryPoint?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthSessionUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshTokenHash?: StringFieldUpdateOperationsInput | string
+    entryPoint?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuthSessionUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshTokenHash?: StringFieldUpdateOperationsInput | string
+    entryPoint?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

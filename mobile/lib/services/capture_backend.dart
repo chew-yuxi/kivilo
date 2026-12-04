@@ -199,13 +199,12 @@ class HttpCaptureBackend implements CaptureBackend {
       directory: directory,
       baseDirectory: baseDirectory,
       httpRequestMethod: 'PUT',
+      post: 'binary',
       mimeType: mimeType,
-      // Supabase's signed upload endpoint expects multipart with an unnamed file
-      // field, just like storage_client.uploadToSignedUrl. The native plugin streams
-      // it from disk, so a ten-minute video is never loaded into Dart memory.
-      fileField: '',
-      fields: {'cacheControl': '3600'},
-      headers: {'x-upsert': 'false'},
+      // Cloudflare R2 / S3 presigned PUT URLs accept raw streamed binary bytes
+      // with Content-Type; background_downloader streams from disk without loading
+      // multi-megabyte walkthrough videos into Dart memory.
+      headers: {'content-type': mimeType},
       transferHints: {
         // Android's plugin UIDT path can miss JobService's 10-second mandatory
         // notification deadline during a queued burst. Foreground WorkManager

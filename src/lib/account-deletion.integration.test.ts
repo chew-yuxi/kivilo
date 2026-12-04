@@ -5,7 +5,8 @@ const { sendComplete } = vi.hoisted(() => ({ sendComplete: vi.fn(async () => {})
 vi.mock('@/lib/email', () => ({ sendAccountDeletionComplete: sendComplete }))
 
 import { db } from '@/lib/db'
-import { CAPTURE_BUCKET, captureExists, serviceClient, uploadBytes } from '@/lib/storage'
+import { captureExists, listPrefix, removeCaptures, uploadBytes } from '@/lib/storage'
+import { supabaseAdminClient } from '@/lib/supabase/admin'
 import { fulfillAccountDeletion } from '../../scripts/fulfill-account-deletion'
 
 const policyVersion = 'local-integration-test'
@@ -128,7 +129,7 @@ describe('operator account deletion fulfillment', () => {
 
     const tag = randomUUID()
     const email = `deletion-empty-${tag}@example.test`
-    const admin = serviceClient().auth.admin
+    const admin = supabaseAdminClient().auth.admin
     let authUserId: string | undefined
     let stakeholderId: string | undefined
     let requestId: string | undefined
@@ -200,8 +201,7 @@ describe('operator account deletion fulfillment', () => {
 
     const tag = randomUUID()
     const email = `deletion-qa-${tag}@example.test`
-    const admin = serviceClient().auth.admin
-    const storage = serviceClient().storage.from(CAPTURE_BUCKET)
+    const admin = supabaseAdminClient().auth.admin
     let authUserId: string | undefined
     let personId: string | undefined
     let partnerId: string | undefined
@@ -330,7 +330,7 @@ describe('operator account deletion fulfillment', () => {
       expect(await captureExists(latePath)).toBe(false)
       expect(await captureExists(sharedPath)).toBe(true)
       expect(await captureExists(signedPath)).toBe(true)
-      expect((await storage.list(soleRoom.id)).data).toEqual([])
+      expect((await listPrefix(soleRoom.id)).keys).toEqual([])
       const completed = await db.accountDeletionRequest.findUniqueOrThrow({ where: { id: request.id } })
       expect(completed.status).toBe('COMPLETED')
       expect(completed.completedAt).not.toBeNull()
@@ -350,7 +350,7 @@ describe('operator account deletion fulfillment', () => {
       for (const propertyId of propertyIds.reverse()) await db.property.deleteMany({ where: { id: propertyId } })
       if (personId) await db.stakeholder.deleteMany({ where: { id: personId } })
       if (partnerId) await db.stakeholder.deleteMany({ where: { id: partnerId } })
-      if (storagePaths.length) await storage.remove(storagePaths)
+      if (storagePaths.length) await removeCaptures(storagePaths)
       if (authUserId) {
         const remaining = await admin.getUserById(authUserId)
         if (remaining.data.user) await admin.deleteUser(authUserId)

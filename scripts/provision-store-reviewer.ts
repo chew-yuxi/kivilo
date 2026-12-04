@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { db } from '@/lib/db'
-import { serviceClient } from '@/lib/storage'
+import { supabaseAdminClient } from '@/lib/supabase/admin'
 
 /// Provision one dedicated App Review login and two isolated demo inspections. The
 /// password comes only from the operator's environment, never from the repository.
@@ -30,7 +30,7 @@ const readyItemId = `${key}_ready_item`
 const agentName = `Kivilo ${track === 'apple' ? 'Apple' : 'Google'} App Review`
 
 async function reviewerAuthUser() {
-  const admin = serviceClient().auth.admin
+  const admin = supabaseAdminClient().auth.admin
   let page = 1
   while (true) {
     const { data, error } = await admin.listUsers({ page, perPage: 200 })

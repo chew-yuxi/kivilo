@@ -1010,6 +1010,7 @@ exports.Prisma.MarketingAssetScalarFieldEnum = {
   storagePath: 'storagePath',
   posterPath: 'posterPath',
   mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
   width: 'width',
   height: 'height',
   sortOrder: 'sortOrder',
@@ -1098,6 +1099,50 @@ exports.Prisma.AdminAiDigestScalarFieldEnum = {
   highlights: 'highlights',
   metrics: 'metrics',
   createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AuthUserScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  emailConfirmedAt: 'emailConfirmedAt',
+  passwordHash: 'passwordHash',
+  reviewerTrack: 'reviewerTrack',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AuthOtpCodeScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  codeHash: 'codeHash',
+  attempts: 'attempts',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AuthSessionScalarFieldEnum = {
+  id: 'id',
+  authUserId: 'authUserId',
+  refreshTokenHash: 'refreshTokenHash',
+  entryPoint: 'entryPoint',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.StagingCreditLedgerScalarFieldEnum = {
+  id: 'id',
+  stakeholderId: 'stakeholderId',
+  agencyId: 'agencyId',
+  assetId: 'assetId',
+  delta: 'delta',
+  bucket: 'bucket',
+  status: 'status',
+  reason: 'reason',
+  qualityTier: 'qualityTier',
   createdAt: 'createdAt'
 };
 
@@ -1539,7 +1584,11 @@ exports.Prisma.ModelName = {
   ListingEnquiry: 'ListingEnquiry',
   SupportCase: 'SupportCase',
   SupportMessage: 'SupportMessage',
-  AdminAiDigest: 'AdminAiDigest'
+  AdminAiDigest: 'AdminAiDigest',
+  AuthUser: 'AuthUser',
+  AuthOtpCode: 'AuthOtpCode',
+  AuthSession: 'AuthSession',
+  StagingCreditLedger: 'StagingCreditLedger'
 };
 
 /**

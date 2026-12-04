@@ -10,7 +10,8 @@ import { retireAppleBilling } from '@/lib/apple-billing'
 import { syncSubscription } from '@/lib/billing'
 import { isLive } from '@/lib/plan'
 import { stripe } from '@/lib/stripe'
-import { CAPTURE_BUCKET, serviceClient } from '@/lib/storage'
+import { listPrefix, removeCaptures } from '@/lib/storage'
+import { supabaseAdminClient } from '@/lib/supabase/admin'
 import type { InspectionStatus } from '@/generated/prisma'
 import { lockAgencyTenancy } from '@/lib/agency'
 
@@ -23,7 +24,7 @@ const draftStatuses: InspectionStatus[] = ['DRAFT', 'CAPTURING', 'PROCESSING', '
 const uploadWindow = 3 * 60 * 60 * 1000
 
 async function removeAuthUser(authUserId: string) {
-  const admin = serviceClient().auth.admin
+  const admin = supabaseAdminClient().auth.admin
   const { data, error } = await admin.getUserById(authUserId)
   if (error && error.status !== 404) throw error
   if (data?.user) {
@@ -81,24 +82,16 @@ async function deleteOwnedDraft(inspectionId: string, stakeholderId: string, req
 }
 
 async function sweepRoom(roomId: string) {
-  const storage = serviceClient().storage.from(CAPTURE_BUCKET)
-  // All Kivilo upload paths are direct children of a room ID. Listing at offset zero
-  // after each removal avoids skipped objects as the prefix shrinks.
-  for (let pass = 0; pass < 100; pass++) {
-    const { data, error } = await storage.list(roomId, { limit: 1000, offset: 0 })
-    if (error) throw error
-    const objects = data ?? []
-    if (objects.length === 0) return
-    if (objects.some((object) => object.id === null)) {
-      throw new Error(`Room ${roomId} has a nested Storage folder; inspect it before deleting`)
-    }
-    const paths = objects.map((object) => `${roomId}/${object.name}`)
-    for (let start = 0; start < paths.length; start += 100) {
-      const removed = await storage.remove(paths.slice(start, start + 100))
-      if (removed.error) throw removed.error
-    }
+  const { keys, commonPrefixes } = await listPrefix(roomId, { delimiter: '/' })
+  if (commonPrefixes.length > 0) {
+    throw new Error(`Room ${roomId} has a nested Storage folder; inspect it before deleting`)
   }
-  throw new Error(`Room ${roomId} still has Storage objects after 100 cleanup passes`)
+  if (keys.length === 0) return
+  await removeCaptures(keys)
+  const remaining = await listPrefix(roomId, { maxKeys: 1, delimiter: '/' })
+  if (remaining.keys.length > 0 || remaining.commonPrefixes.length > 0) {
+    throw new Error(`Room ${roomId} still has Storage objects after cleanup`)
+  }
 }
 
 export async function fulfillAccountDeletion(requestId: string | undefined, policyVersion: string | undefined) {
@@ -216,8 +209,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
     // failure here repeats safely.
     const branding = await db.agentBranding.findUnique({ where: { stakeholderId: person.id } })
     if (branding?.logoPath) {
-      const { error } = await serviceClient().storage.from(CAPTURE_BUCKET).remove([branding.logoPath])
-      if (error) throw error
+      await removeCaptures([branding.logoPath])
     }
 
     await db.$transaction(async (tx) => {

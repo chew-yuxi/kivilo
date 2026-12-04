@@ -1,7 +1,7 @@
 import { test, expect, devices, type APIRequestContext } from '@playwright/test'
 import { accessTokenFor, freshEmail, latestCodeFor, signIn, FIXTURES } from './helpers'
 import { db } from '../src/lib/db'
-import { CAPTURE_BUCKET, serviceClient } from '../src/lib/storage'
+import { listPrefix } from '../src/lib/storage'
 
 const discardedDrafts: string[] = []
 
@@ -9,18 +9,15 @@ test.afterAll(async () => {
   try {
     for (const id of discardedDrafts) {
       const database = new URL(process.env.DATABASE_URL ?? '')
-      const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '')
-      if (database.hostname !== '127.0.0.1' || database.port !== '56322' ||
-          supabase.hostname !== '127.0.0.1' || supabase.port !== '56321') {
-        throw new Error('Addenda fixture cleanup may run only against local Supabase')
+      if (!['127.0.0.1', 'localhost'].includes(database.hostname)) {
+        throw new Error('Addenda fixture cleanup may run only against local database')
       }
       // Only this test's empty discarded draft. It never received an upload URL;
       // verify it is gone and its folder is empty before removing the tombstone.
       if (await db.reportAddendum.findUnique({ where: { id } })) continue
       const path = `addenda/${id}`
-      const listing = await serviceClient().storage.from(CAPTURE_BUCKET).list(path)
-      if (listing.error) throw listing.error
-      expect(listing.data).toHaveLength(0)
+      const listing = await listPrefix(path)
+      expect(listing.keys).toHaveLength(0)
       await db.storagePurge.deleteMany({ where: { path, isPrefix: true } })
     }
   } finally {

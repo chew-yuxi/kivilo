@@ -12,7 +12,7 @@ import { db } from '@/lib/db'
 import { requireAgent } from '@/lib/auth'
 import { revokeReportLink, shareReport } from '@/lib/actions'
 import { saveBranding, saveBrandingLogo } from '@/lib/branding'
-import { CAPTURE_BUCKET, serviceClient, uploadBytes } from '@/lib/storage'
+import { listPrefix, removeCaptures, uploadBytes } from '@/lib/storage'
 import { reportPrefix } from '@/lib/report-pdf/model'
 import { reportPdfUrl } from '@/lib/report-pdf/render'
 import { pdfPageTexts } from '@/lib/report-pdf/pdf-text'
@@ -22,10 +22,9 @@ const POSTAL = '991577'
 const written: string[] = []
 
 afterAll(async () => {
-  const storage = serviceClient().storage.from(CAPTURE_BUCKET)
   for (const prefix of written) {
-    const { data } = await storage.list(prefix)
-    if (data?.length) await storage.remove(data.map((object) => `${prefix}/${object.name}`))
+    const { keys } = await listPrefix(prefix)
+    if (keys.length) await removeCaptures(keys)
   }
   await db.property.deleteMany({ where: { postalCode: POSTAL } })
   await db.stakeholder.deleteMany({ where: { email: { endsWith: '@report-pdf.test' } } })
@@ -70,9 +69,9 @@ async function signedReport(status: 'COMPLETED' | 'AWAITING_SIGNATURE' = 'COMPLE
 }
 
 async function storedReports(inspectionId: string) {
-  const { data, error } = await serviceClient().storage.from(CAPTURE_BUCKET).list(reportPrefix(inspectionId))
-  if (error) throw error
-  return data.map((object) => object.name)
+  const prefix = reportPrefix(inspectionId)
+  const { keys } = await listPrefix(prefix)
+  return keys.map((key) => key.slice(prefix.length + 1))
 }
 
 async function fetchPdf(url: string) {

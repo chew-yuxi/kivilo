@@ -1696,12 +1696,7 @@ class Api {
         await Dio().put<void>(
           signedUrl,
           data: bytes,
-          options: Options(
-            headers: {
-              'Content-Type': mimeType,
-              'x-upsert': 'false',
-            },
-          ),
+          options: Options(headers: {'Content-Type': mimeType}),
         );
       }
       await _dio.post<Map<String, dynamic>>(
@@ -1760,12 +1755,7 @@ class Api {
         await Dio().put<void>(
           signedUrl,
           data: bytes,
-          options: Options(
-            headers: {
-              'Content-Type': mimeType,
-              'x-upsert': 'false',
-            },
-          ),
+          options: Options(headers: {'Content-Type': mimeType}),
         );
       }
       final registerRes = await _dio.post<Map<String, dynamic>>(

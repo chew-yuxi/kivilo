@@ -379,12 +379,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
         await (widget.uploadBytesClient ?? Dio()).put<void>(
           signedUrl,
           data: bytes,
-          options: Options(
-            headers: {
-              'Content-Type': mimeType,
-              'x-upsert': 'false',
-            },
-          ),
+          options: Options(headers: {'Content-Type': mimeType}),
         );
       }
       await _api.dio.post<Map<String, dynamic>>(

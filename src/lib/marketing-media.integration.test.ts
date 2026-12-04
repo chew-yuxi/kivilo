@@ -35,24 +35,13 @@ vi.mock('@/lib/storage', () => ({
     for (const p of paths) map.set(p, `https://storage.local/signed/${p}`)
     return map
   }),
-  serviceClient: vi.fn(() => ({
-    storage: {
-      from: () => ({
-        info: async (path: string) => {
-          const entry = storageObjects.get(path)
-          if (!entry) return { data: null, error: new Error('Not found') }
-          return {
-            data: { size: entry.bytes.length, contentType: entry.contentType },
-            error: null,
-          }
-        },
-        remove: async (paths: string[]) => {
-          for (const p of paths) storageObjects.delete(p)
-          return { data: [], error: null }
-        },
-      }),
-    },
-  })),
+  captureInfo: vi.fn(async (path: string) => {
+    const entry = storageObjects.get(path)
+    return entry ? { size: entry.bytes.length, contentType: entry.contentType } : null
+  }),
+  removeCaptures: vi.fn(async (paths: string[]) => {
+    for (const p of paths) storageObjects.delete(p)
+  }),
 }))
 
 async function sampleJpeg(r = 70, g = 70, b = 70) {

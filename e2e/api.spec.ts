@@ -171,7 +171,7 @@ test('a native client takes a check-in from capture to both signatures, then ope
     note: 'Fridge rating plate',
     annotations: { w: 640, h: 480, marks: [{ shape: 'ring' }] },
   })
-  expect(body.captures[0].url).toContain('token=')
+  expect(body.captures[0].url).toMatch(/X-Amz-Signature=|token=/)
 
   // Installed app builds up to 19 consent before finishing and stop if it fails.
   const consent = await request.post(`/api/v1/inspections/${inspectionId}/ai-consent`, {

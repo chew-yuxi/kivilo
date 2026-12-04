@@ -10,7 +10,7 @@ vi.mock('@/lib/storage', () => ({
   createUploadUrl: vi.fn(async (path: string) => ({ signedUrl: `https://storage.test/upload/${path}`, token: 'test' })),
   createDownloadUrl: vi.fn(async (path: string) => `https://storage.test/download/${path}`),
   createDownloadUrls: vi.fn(async (paths: string[]) => new Map(paths.map((path) => [path, `https://storage.test/download/${path}`]))),
-  serviceClient: () => ({ storage: { from: () => ({ remove: async (paths: string[]) => { paths.forEach((path) => objects.delete(path)); return { error: null } } }) } }),
+  removeCaptures: vi.fn(async (paths: string[]) => { paths.forEach((path) => objects.delete(path)) }),
 }))
 vi.mock('@/lib/auth', async (importActual) => {
   const actual = await importActual<typeof import('@/lib/auth')>()

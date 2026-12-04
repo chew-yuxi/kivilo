@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { actsAsAgent, inspectionScope, managedTenancies, standalonePropertyScope } from '@/lib/auth'
 import { recordEvent } from '@/lib/property-history'
-import { CAPTURE_BUCKET, captureExists, createDownloadUrls, createUploadUrl, serviceClient, uploadBytes } from '@/lib/storage'
+import { captureExists, captureInfo, createDownloadUrls, createUploadUrl, downloadCapture, uploadBytes } from '@/lib/storage'
 import { supportingDocumentMagicMatches } from '@/lib/supporting-documents'
 import { FloorPlanError } from '@/lib/floor-plan-errors'
 import { extractFloorPlanPdf } from '@/lib/floor-plan-pdf'
@@ -234,22 +234,19 @@ async function verifyAndInspectStoredFloorPlan(plan: PropertyFloorPlan) {
       'The floor plan file has not reached storage. Retry the upload.',
     )
   }
-  const storage = serviceClient().storage.from(CAPTURE_BUCKET)
-  const info = await storage.info(plan.storagePath)
-  if (info.error) throw info.error
+  const info = await captureInfo(plan.storagePath)
   if (
-    info.data.size !== plan.byteSize ||
-    info.data.size > FLOOR_PLAN_MAX_BYTES ||
-    info.data.contentType !== plan.mimeType
+    !info ||
+    info.size !== plan.byteSize ||
+    info.size > FLOOR_PLAN_MAX_BYTES ||
+    info.contentType !== plan.mimeType
   ) {
     throw new FloorPlanError(
       'invalid_floor_plan',
       'The stored floor plan does not match its size or file type. Choose the file again.',
     )
   }
-  const download = await storage.download(plan.storagePath)
-  if (download.error) throw download.error
-  const bytes = new Uint8Array(await download.data.arrayBuffer())
+  const bytes = await downloadCapture(plan.storagePath)
   if (bytes.length !== plan.byteSize || !supportingDocumentMagicMatches(bytes, plan.mimeType)) {
     throw new FloorPlanError(
       'invalid_floor_plan',

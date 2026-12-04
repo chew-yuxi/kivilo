@@ -14,12 +14,11 @@ import { propertyLabel } from '@/lib/format'
 import type { getBranding } from '@/lib/branding'
 import { recordEvent } from '@/lib/property-history'
 import {
-  CAPTURE_BUCKET,
   captureExists,
+  captureInfo,
   createDownloadUrls,
   createUploadUrl,
   downloadCapture,
-  serviceClient,
   uploadBytes,
 } from '@/lib/storage'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
@@ -1006,13 +1005,12 @@ export async function registerMarketingAsset(
     )
   }
 
-  const storage = serviceClient().storage.from(CAPTURE_BUCKET)
-  const info = await storage.info(input.storagePath)
-  if (info.error) throw info.error
+  const info = await captureInfo(input.storagePath)
   if (
-    !info.data.size ||
-    info.data.size > MARKETING_MAX_BYTES ||
-    (info.data.contentType && info.data.contentType !== input.mimeType)
+    !info ||
+    !info.size ||
+    info.size > MARKETING_MAX_BYTES ||
+    (info.contentType && info.contentType !== input.mimeType)
   ) {
     throw new MarketingMediaError(
       'invalid_marketing_media',
