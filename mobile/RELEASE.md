@@ -5,6 +5,19 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API and Supabase project;
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Campaign deletion, profile & branding, global search drawer & cleaner Home cards, 4 December 2026
+
+Source commits on `main`: `ca301ac` (Android `1.0.1+31` previously patched at `#48`; now included on iOS `1.0.1+31` and `1.0.0+26` alongside `7b5887c`) and `7b5887c`. Deployed to Vercel Production `https://kivilo-n0iwbgpdj-chewyuxis-projects.vercel.app` (alias `https://my.kivilo.app`; live probes `GET /account/profile` HTTP `307`, `PATCH /api/v1/me` HTTP `401`, `DELETE /api/v1/properties/probe-id/marketing` HTTP `401`). Visual proof board: [kivilo-features-wave-20261204.png](../docs/ux/kivilo-features-wave-20261204.png).
+
+- **Delete marketing campaigns (`src/lib/marketing-media.ts`, `DELETE /api/v1/properties/[id]/marketing`, `/studio`, `/properties/[id]/marketing`, `StudioScreen`, `MarketingPhotosScreen`):** Removes listing and campaign media, queues `StoragePurge`, and records `MARKETING_CAMPAIGN_DELETED` while preserving the property, tenancies, and handover reports.
+- **Profile & branding management (`src/lib/account-profile.ts`, `PATCH /api/v1/me`, `/account/profile`, `ProfileBrandingScreen`, `SettingsScreen`, `KiviloAccountDrawer`):** Full-screen identity and report header management with live watermark/report preview card, allowing independent name, phone, and country edits without requiring an agency name.
+- **Phantom-style global search & decluttered Home cards (`mobile/lib/ui/kivilo_search_sheet.dart`, `mobile/lib/screens/home_screen.dart`, `mobile/lib/screens/property_card.dart`, `src/lib/property-work.ts`):** Replaced the top-jumping inline search bar with a bottom-input search drawer filtering `All`, `Properties`, and `Campaigns` across addresses, landlords, tenants, teams, stages, and campaigns; removed the redundant tenant/team/agent line from Home `PropertyCard` rows.
+- **Checks & verification:** `pnpm typecheck`, `pnpm exec eslint src/` (`0` warnings), `Vitest` (`58` files, `385` tests passed), `next build`, `flutter analyze` (`0` issues on `main` and all 3 release worktrees), `746` Flutter tests on `main` (`34/34` on `android31` & `ios31`, `61/61` on `ios26`), zero native/pubspec diffs, zero added middle dots or dashes, OpenType `cmap` audit (`ADDED_IN_PATCH: []`, font asset shrunk strictly as subset on all 3 binaries), and AOT snapshot verification (`kivilo.nottoosweetlabs.com` & `ezisetpbwmentmdqvdjz.supabase.co`).
+- **Live Shorebird `stable` patches (`100.0%` rollout, `is_rolled_back: false`):**
+  - Android `1.0.1+31` (`release/kivilo-next-android31` at `a48af9e`): Patch `#49` (`id: 875109`, `link_key: a48af9e6745cb2f8c36da296821db190edb18b1b`, `arm`/`aarch64`/`x86_64`)
+  - iOS `1.0.1+31` (`release/kivilo-next-ios31` at `f09eb6d`): Patch `#50` (`id: 875143`, `link_key: f09eb6d52ca1ed13c81e0121b81a25284cc427d8`, `aarch64`, `51.5%` shared Dart)
+  - iOS `1.0.0+26` (`release/kivilo-next-ios26` at `7692496`): Patch `#38` (`id: 875168`, `link_key: 7692496242f5843b1fb897650961906c21dac016`, `aarch64`, `39.3%` shared Dart)
+
 ## Dot-free filter pills, Up next counts & card copy, 4 December 2026
 
 Source commit on `main`: `181426d`. Before and after visual proof board: [kivilo-dotfree-filters-20261204.png](../docs/ux/kivilo-dotfree-filters-20261204.png).
