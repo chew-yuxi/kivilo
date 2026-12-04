@@ -25,7 +25,7 @@ void main() {
   /// What this phone holds in secure storage: user A signed in, and both A and B,
   /// who has used this phone before, with a saved signature.
   final phone = <String, String>{
-    'kivilo.session': jsonEncode({
+    'kivilo.session.v2': jsonEncode({
       'accessToken': 'token-a',
       'refreshToken': 'refresh-a',
       'expiresAt': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,

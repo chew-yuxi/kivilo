@@ -163,6 +163,7 @@ vi.mock('@/lib/db', () => {
 import { hashPassword, verifyPassword } from '@/lib/auth-password'
 import {
   refreshAuthSession,
+  refreshWebAccessToken,
   requestEmailOtp,
   revokeSession,
   signInWithPassword,
@@ -278,8 +279,19 @@ describe('self-hosted auth tokens, passwords and sessions', () => {
     expect(s2.refreshToken).not.toBe(s1.refreshToken)
     await expect(refreshAuthSession(s1.refreshToken)).rejects.toMatchObject({ status: 401 })
 
+    // Concurrent browser proxy refreshes keep the active refresh token valid.
+    const [webA, webB] = await Promise.all([
+      refreshWebAccessToken(s2.refreshToken),
+      refreshWebAccessToken(s2.refreshToken),
+    ])
+    expect(webA.refreshToken).toBe(s2.refreshToken)
+    expect(webB.refreshToken).toBe(s2.refreshToken)
+    expect(await verifyActiveSession(webA.accessToken)).toMatchObject({ id: reviewerId })
+    expect(await verifyActiveSession(webB.accessToken)).toMatchObject({ id: reviewerId })
+
     await revokeSession({ accessToken: s2.accessToken, refreshToken: s2.refreshToken })
     expect(await verifyActiveSession(s2.accessToken)).toBeNull()
     await expect(refreshAuthSession(s2.refreshToken)).rejects.toMatchObject({ status: 401 })
+    await expect(refreshWebAccessToken(s2.refreshToken)).rejects.toMatchObject({ status: 401 })
   })
 })

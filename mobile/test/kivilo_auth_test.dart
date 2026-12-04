@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kivilo/services/kivilo_auth.dart';
 
@@ -103,5 +104,21 @@ void main() {
     await KiviloAuth.instance.signOut();
     expect(logoutCalls, 1);
     expect(KiviloAuth.instance.currentSession, isNull);
+  });
+
+  test('initialize deletes legacy Supabase kivilo.session without signing in', () async {
+    final store = <String, String>{
+      'kivilo.session': jsonEncode({
+        'currentSession': {
+          'access_token': 'old-supabase-jwt',
+          'refresh_token': 'old-supabase-refresh',
+        },
+      }),
+    };
+    FlutterSecureStorage.setMockInitialValues(store);
+
+    await KiviloAuth.instance.initialize(useSecureStorage: true);
+    expect(KiviloAuth.instance.currentSession, isNull);
+    expect(store.containsKey('kivilo.session'), isFalse);
   });
 }

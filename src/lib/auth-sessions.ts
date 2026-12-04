@@ -315,6 +315,58 @@ export async function refreshAuthSession(
   }
 }
 
+/// Refreshes a short-lived browser access cookie from a valid refresh cookie without
+/// rotating `refreshTokenHash`, so parallel page/asset requests after 1h do not race
+/// each other and log the user out.
+export async function refreshWebAccessToken(
+  rawRefreshToken: string,
+  now = new Date(),
+): Promise<SessionResult> {
+  const trimmed = rawRefreshToken.trim()
+  if (!trimmed) {
+    throw new AuthError('invalid_session', 'Session expired. Please sign in again.', 401)
+  }
+
+  const tokenHash = sha256Hex(trimmed)
+  const existing = await db.authSession.findUnique({
+    where: { refreshTokenHash: tokenHash },
+    include: { user: true },
+  })
+  if (!existing || existing.revokedAt !== null || existing.expiresAt <= now) {
+    throw new AuthError('invalid_session', 'Session expired. Please sign in again.', 401)
+  }
+
+  await db.authSession.updateMany({
+    where: { id: existing.id, revokedAt: null },
+    data: {
+      expiresAt: new Date(now.getTime() + REFRESH_TTL_SECONDS * 1000),
+      lastUsedAt: now,
+    },
+  })
+
+  const { token: accessToken, expiresAt } = await signAccessToken(
+    {
+      sub: existing.user.id,
+      sid: existing.id,
+      email: existing.user.email,
+    },
+    ACCESS_TTL_SECONDS,
+    Math.floor(now.getTime() / 1000),
+  )
+
+  return {
+    accessToken,
+    refreshToken: trimmed,
+    expiresAt,
+    user: {
+      id: existing.user.id,
+      email: existing.user.email,
+      emailConfirmedAt: existing.user.emailConfirmedAt?.toISOString() ?? null,
+      reviewerTrack: existing.user.reviewerTrack,
+    },
+  }
+}
+
 export async function verifyActiveSession(
   accessToken: string,
   now = new Date(),

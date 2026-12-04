@@ -84,7 +84,8 @@ class KiviloAuth {
   KiviloAuth._();
 
   static final KiviloAuth instance = KiviloAuth._();
-  static const _storageKey = 'kivilo.session';
+  static const _storageKey = 'kivilo.session.v2';
+  static const _legacyStorageKey = 'kivilo.session';
   static const _storage = FlutterSecureStorage(
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
   );
@@ -164,6 +165,11 @@ class KiviloAuth {
         debugPrint('Ignoring unreadable saved auth session: $error');
         await _clearLocalSession();
       }
+      // Drop pre-cutover Supabase session blobs so upgraded phones never misread
+      // an old token format or trigger unnecessary refresh storms before OTP login.
+      try {
+        await _storage.delete(key: _legacyStorageKey);
+      } catch (_) {}
     }
     _controller.add(
       KiviloAuthState(event: KiviloAuthEvent.initialSession, session: _session),

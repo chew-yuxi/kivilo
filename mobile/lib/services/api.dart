@@ -57,7 +57,11 @@ class Api {
             );
           }
           final token = KiviloAuth.instance.currentSession?.accessToken;
-          if (token != null) options.headers['Authorization'] = 'Bearer $token';
+          if (token != null) {
+            options.headers['Authorization'] = 'Bearer $token';
+          } else {
+            options.headers.remove('Authorization');
+          }
           handler.next(options);
         },
         onResponse: (response, handler) {
@@ -91,9 +95,10 @@ class Api {
           if (error.response?.statusCode == 401 &&
               error.requestOptions.extra['retried'] != true) {
             try {
-              await KiviloAuth.instance.refreshSession();
-              if (expected != null &&
-                  KiviloAuth.instance.currentUser?.id != expected) {
+              final refreshed = await KiviloAuth.instance.refreshSession();
+              if (refreshed == null ||
+                  (expected != null &&
+                      KiviloAuth.instance.currentUser?.id != expected)) {
                 return handler.next(error);
               }
               final options = error.requestOptions..extra['retried'] = true;

@@ -4,7 +4,7 @@ set -euo pipefail
 # Mandatory guardrail wrapper for Kivilo Shorebird OTA patches.
 # Always validates env.json, passes -- --dart-define-from-file=<abs-path>,
 # auto-loads Android Keychain upload signing, and verifies the compiled binary
-# snapshot actually baked SUPABASE_URL and API_BASE (rolling back if missing).
+# snapshot actually baked API_BASE (rolling back if missing).
 
 if [ "$#" -lt 2 ]; then
   echo "Usage: $0 <android|ios> <release-version> [extra shorebird patch flags...]" >&2
@@ -36,27 +36,21 @@ fi
 
 ENV_FILE="$(node -e "console.log(require('path').resolve(process.argv[1]))" "$ENV_FILE")"
 
-# Validate required build-time keys and extract ONLY public hosts for snapshot check (never print secrets).
-HOSTS="$(node -e "
+# Validate required build-time key and extract ONLY public API host for snapshot check (never print secrets).
+API_HOST="$(node -e "
 const fs = require('fs');
 const cfg = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
-for (const key of ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'API_BASE']) {
-  if (typeof cfg[key] !== 'string' || !cfg[key].trim()) {
-    console.error('Error: ' + key + ' missing or empty in ' + process.argv[1]);
-    process.exit(1);
-  }
-}
-const supaHost = new URL(cfg.SUPABASE_URL).hostname;
-const apiHost = new URL(cfg.API_BASE).hostname;
-if (!supaHost || !apiHost) {
-  console.error('Error: invalid SUPABASE_URL or API_BASE host in ' + process.argv[1]);
+if (typeof cfg.API_BASE !== 'string' || !cfg.API_BASE.trim()) {
+  console.error('Error: API_BASE missing or empty in ' + process.argv[1]);
   process.exit(1);
 }
-console.log(supaHost + ' ' + apiHost);
+const apiHost = new URL(cfg.API_BASE).hostname;
+if (!apiHost) {
+  console.error('Error: invalid API_BASE host in ' + process.argv[1]);
+  process.exit(1);
+}
+console.log(apiHost);
 " "$ENV_FILE")"
-
-SUPA_HOST="${HOSTS%% *}"
-API_HOST="${HOSTS#* }"
 
 if [ -f "$HOME/.config/kivilo/shorebird.env" ]; then
   # shellcheck disable=SC1090
@@ -102,7 +96,7 @@ CMD+=(-- "--dart-define-from-file=$ENV_FILE")
 echo "Running: ${CMD[*]}"
 "${CMD[@]}"
 
-# Verify the compiled Dart AOT snapshot baked both Supabase and API hosts before celebrating.
+# Verify the compiled Dart AOT snapshot baked API_BASE host before celebrating.
 if [ "$PLATFORM" = "android" ]; then
   AAB_PATH="$MOBILE_DIR/build/app/outputs/bundle/release/app-release.aab"
   if [ ! -f "$AAB_PATH" ]; then
@@ -112,9 +106,8 @@ if [ "$PLATFORM" = "android" ]; then
   TMP_BIN="$(mktemp)"
   trap 'rm -f "$TMP_BIN"' EXIT
   unzip -p "$AAB_PATH" base/lib/arm64-v8a/libapp.so > "$TMP_BIN"
-  if ! LC_ALL=C grep -Fqa "$API_HOST" "$TMP_BIN" || \
-     ! LC_ALL=C grep -Fqa "$SUPA_HOST" "$TMP_BIN"; then
-    echo "CRITICAL: Compiled Android libapp.so is missing '$API_HOST' or '$SUPA_HOST'! Rolling back latest patch..." >&2
+  if ! LC_ALL=C grep -Fqa "$API_HOST" "$TMP_BIN"; then
+    echo "CRITICAL: Compiled Android libapp.so is missing '$API_HOST'! Rolling back latest patch..." >&2
     LATEST_NUM="$(shorebird patches list --release-version="$RELEASE_VERSION" --json | node -e "const ps=JSON.parse(require('fs').readFileSync(0,'utf8')).data.patches.filter(p=>p.platform==='android'&&!p.is_rolled_back); console.log(ps.length ? ps[ps.length-1].number : '')")"
     if [ -n "$LATEST_NUM" ]; then
       shorebird patches rollback --release-version="$RELEASE_VERSION" --patch-number="$LATEST_NUM" --platforms=android --json || true
@@ -122,21 +115,20 @@ if [ "$PLATFORM" = "android" ]; then
     exit 1
   fi
   rm -f "$TMP_BIN"
-  echo "Verified Android AOT snapshot embeds $API_HOST and $SUPA_HOST."
+  echo "Verified Android AOT snapshot embeds $API_HOST."
 else
   APP_BIN="$MOBILE_DIR/build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Frameworks/App.framework/App"
   if [ ! -f "$APP_BIN" ]; then
     echo "Error: expected iOS App binary not found at $APP_BIN" >&2
     exit 1
   fi
-  if ! LC_ALL=C grep -Fqa "$API_HOST" "$APP_BIN" || \
-     ! LC_ALL=C grep -Fqa "$SUPA_HOST" "$APP_BIN"; then
-    echo "CRITICAL: Compiled iOS App.framework is missing '$API_HOST' or '$SUPA_HOST'! Rolling back latest patch..." >&2
+  if ! LC_ALL=C grep -Fqa "$API_HOST" "$APP_BIN"; then
+    echo "CRITICAL: Compiled iOS App.framework is missing '$API_HOST'! Rolling back latest patch..." >&2
     LATEST_NUM="$(shorebird patches list --release-version="$RELEASE_VERSION" --json | node -e "const ps=JSON.parse(require('fs').readFileSync(0,'utf8')).data.patches.filter(p=>p.platform==='ios'&&!p.is_rolled_back); console.log(ps.length ? ps[ps.length-1].number : '')")"
     if [ -n "$LATEST_NUM" ]; then
       shorebird patches rollback --release-version="$RELEASE_VERSION" --patch-number="$LATEST_NUM" --platforms=ios --json || true
     fi
     exit 1
   fi
-  echo "Verified iOS AOT snapshot embeds $API_HOST and $SUPA_HOST."
+  echo "Verified iOS AOT snapshot embeds $API_HOST."
 fi

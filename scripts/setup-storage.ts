@@ -21,6 +21,7 @@ async function main() {
   const origins = [...new Set([
     process.env.KIVILO_APP_URL?.trim(),
     'https://my.kivilo.app',
+    'https://kivilo.nottoosweetlabs.com',
     'https://kivilo.app',
     'http://localhost:3000',
     'http://localhost:3111',

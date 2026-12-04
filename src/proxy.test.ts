@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server'
 const mockRefresh = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/auth-sessions', () => ({
-  refreshAuthSession: mockRefresh,
+  refreshWebAccessToken: mockRefresh,
   setAuthCookies: (
     response: { cookies: { set: (name: string, val: string) => void } },
     tokens: { accessToken: string; refreshToken: string },

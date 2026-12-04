@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { clearAuthCookies, refreshAuthSession, setAuthCookies } from '@/lib/auth-sessions'
+import { clearAuthCookies, refreshWebAccessToken, setAuthCookies } from '@/lib/auth-sessions'
 import { ACCESS_COOKIE, REFRESH_COOKIE, verifyAccessToken } from '@/lib/auth-token'
 
-/// Verifies the signed session cookie, rotates expiring access tokens using the refresh
+/// Verifies the signed session cookie, refreshes expiring access tokens using the refresh
 /// cookie, and bounces signed-out visitors to /login.
 ///
 /// This is an optimistic check, not the security boundary. Next's own guidance is that
@@ -20,16 +20,20 @@ export async function proxy(request: NextRequest) {
   const refreshCookie = request.cookies.get(REFRESH_COOKIE)?.value
   if (refreshCookie) {
     try {
-      const refreshed = await refreshAuthSession(refreshCookie)
+      const refreshed = await refreshWebAccessToken(refreshCookie)
       request.cookies.set(ACCESS_COOKIE, refreshed.accessToken)
       request.cookies.set(REFRESH_COOKIE, refreshed.refreshToken)
       const response = NextResponse.next({ request })
       setAuthCookies(response, refreshed)
       return response
     } catch {
-      // Fall through to login redirect and clear stale cookies.
+      // Fall through to login redirect and clear stale cookies unless prefetch.
     }
   }
+
+  const isPrefetch =
+    Boolean(request.headers.get('next-router-prefetch')) ||
+    request.headers.get('purpose') === 'prefetch'
 
   const login = request.nextUrl.clone()
   login.pathname = '/login'
@@ -57,7 +61,7 @@ export async function proxy(request: NextRequest) {
   const email = request.nextUrl.searchParams.get('email')
   if (email) login.searchParams.set('email', email)
   const redirectResponse = NextResponse.redirect(login)
-  if (accessCookie || refreshCookie) clearAuthCookies(redirectResponse)
+  if (!isPrefetch && (accessCookie || refreshCookie)) clearAuthCookies(redirectResponse)
   return redirectResponse
 }
 
