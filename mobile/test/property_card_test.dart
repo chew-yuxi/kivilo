@@ -91,7 +91,7 @@ void main() {
       );
       expect(
         top('1 open repair'),
-        greaterThan(top('Tan Wei Ling · No team (Personal)')),
+        greaterThan(top('Tan Wei Ling, No team (Personal)')),
       );
       expect(find.byType(LinearProgressIndicator), findsNothing);
     },
@@ -117,7 +117,7 @@ void main() {
     );
     expect(find.text('Ready to lease'), findsOneWidget);
     expect(find.text('Listing live · 24 views'), findsNothing);
-    expect(find.text('Live · 24 views · 2 enquiries'), findsOneWidget);
+    expect(find.text('Live, 24 views, 2 enquiries'), findsOneWidget);
   });
 
   testWidgets('attention labels wrap cleanly on a narrow phone with large text', (
@@ -151,7 +151,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     final tenantBottom = tester
-        .getBottomLeft(find.text('Tan Wei Ling · No team (Personal)'))
+        .getBottomLeft(find.text('Tan Wei Ling, No team (Personal)'))
         .dy;
     for (final label in [
       '2 open repairs',

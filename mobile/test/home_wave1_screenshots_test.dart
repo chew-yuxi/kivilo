@@ -24,6 +24,7 @@ import 'package:kivilo/screens/support_chat_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/secure_session_store.dart';
 import 'package:kivilo/ui/app_welcome_drawer.dart';
+import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -1120,7 +1121,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Maintenance log · 2'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.text('Maintenance log'),
+      ),
+    );
     await tester.pumpAndSettle();
     await _capture(
       tester,

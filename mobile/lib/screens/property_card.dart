@@ -38,7 +38,7 @@ class PropertyCard extends StatelessWidget {
     final step = trashed
         ? 'Recently deleted'
         : property.state == 'ARCHIVED'
-        ? 'Archived · ${property.stageLabel}'
+        ? 'Archived, ${property.stageLabel}'
         : property.listingPublished && rawStep.startsWith('Listing live')
         ? property.stageLabel
         : rawStep;
@@ -58,7 +58,7 @@ class PropertyCard extends StatelessWidget {
       if (property.tenant.isNotEmpty) property.tenant,
       property.agencyName ?? t.workNoTeam,
       if (property.leadAgentName != null) property.leadAgentName!,
-    ].join(' · ');
+    ].join(', ');
 
     final attention = property.attention;
     final microPills = <Widget>[
@@ -97,7 +97,7 @@ class PropertyCard extends StatelessWidget {
             '${property.listingViews} ${property.listingViews == 1 ? 'view' : 'views'}',
             if (property.listingEnquiries > 0)
               '${property.listingEnquiries} ${property.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}',
-          ].join(' · '),
+          ].join(', '),
           foreground: kivilo.green,
           background: kivilo.greenSoft,
         )

@@ -120,7 +120,7 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                   },
                   children: [
                     _WelcomeHeroSlide(
-                      eyebrow: '1 · HANDOVERS',
+                      eyebrow: '01  HANDOVERS',
                       title: 'Handovers that hold up',
                       subtitle:
                           'Snap offline room photos, lock inventories on send, and compare check-outs fairly.',
@@ -130,7 +130,7 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                       ),
                     ),
                     _WelcomeHeroSlide(
-                      eyebrow: '2 · MARKETING',
+                      eyebrow: '02  MARKETING',
                       title: 'Stage messy rooms fast',
                       subtitle:
                           'Brighten and stage messy rooms to true scale, then share tracked listing links.',
@@ -148,7 +148,7 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                       ),
                     ),
                     _WelcomeHeroSlide(
-                      eyebrow: '3 · REPAIRS & HELP',
+                      eyebrow: '03  REPAIRS & HELP',
                       title: 'Repairs and 24/7 help',
                       subtitle:
                           'Log repairs, track renewals, and chat with Kivilo AI or our Singapore team.',

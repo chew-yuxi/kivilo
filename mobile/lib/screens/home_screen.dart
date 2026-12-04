@@ -494,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> {
             value: property.id,
             label: property.address,
             description: property.marketingPhotoCount > 0
-                ? '${property.marketingPhotoCount} ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} · ${property.listingPublished ? 'Listing live' : property.stageLabel}'
+                ? '${property.marketingPhotoCount} ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'}, ${property.listingPublished ? 'Listing live' : property.stageLabel}'
                 : property.stageLabel,
             icon: Icons.photo_camera_outlined,
             action: true,
@@ -1390,7 +1390,7 @@ class _HomeScreenState extends State<HomeScreen> {
           footer: isDraft
               ? (isCheckOut ? 'Check-out draft' : 'Check-in draft')
               : urgent && date != null
-              ? 'Overdue · $date'
+              ? 'Overdue ($date)'
               : 'Needs your action',
           onTap: () => _open(task),
         ),
@@ -1404,7 +1404,7 @@ class _HomeScreenState extends State<HomeScreen> {
             title:
                 '${item.listingEnquiries} listing ${item.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}',
             subtitle: item.listingViews > 0
-                ? '${item.address} · ${item.listingViews} views'
+                ? '${item.address} (${item.listingViews} views)'
                 : item.address,
             badge: 'View',
             badgeBg: kivilo.greenSoft,
@@ -1435,7 +1435,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (hasExtraActions) {
       cards.add(
         _UpNextCardData(
-          title: 'Needs action · ${actionTasks.length}${truncated ? '+' : ''}',
+          title: 'Needs action',
+          count: '${actionTasks.length}${truncated ? '+' : ''}',
           subtitle: '${actionTasks.length} items to review',
           badge: 'View all',
           badgeBg: neutralBadgeBg,
@@ -1449,7 +1450,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (summary.maintenanceOpen > 0) {
       cards.add(
         _UpNextCardData(
-          title: 'Maintenance log · ${summary.maintenanceOpen}',
+          title: 'Maintenance log',
+          count: '${summary.maintenanceOpen}',
           subtitle: summary.maintenanceNeedsAction > 0
               ? '${summary.maintenanceNeedsAction} urgent'
               : 'Tap to review & log',
@@ -1470,7 +1472,8 @@ class _HomeScreenState extends State<HomeScreen> {
       final firstComingUp = comingUpTasks.first;
       cards.add(
         _UpNextCardData(
-          title: 'Coming up · ${comingUpTasks.length}${truncated ? '+' : ''}',
+          title: 'Coming up',
+          count: '${comingUpTasks.length}${truncated ? '+' : ''}',
           subtitle: firstComingUp.title,
           badge: 'View',
           badgeBg: summary.renewalsOverdue > 0 ? kivilo.redSoft : neutralBadgeBg,
@@ -1487,7 +1490,8 @@ class _HomeScreenState extends State<HomeScreen> {
       final waitingWho = waitingTasks.first.person?.trim() ?? '';
       cards.add(
         _UpNextCardData(
-          title: 'Waiting · ${waitingTasks.length}${truncated ? '+' : ''}',
+          title: 'Waiting',
+          count: '${waitingTasks.length}${truncated ? '+' : ''}',
           subtitle: waitingWho.isNotEmpty ? waitingWho : 'Signatures & replies',
           badge: 'View',
           badgeBg: neutralBadgeBg,
@@ -1501,9 +1505,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (checksNeedsYou > 0 || checksWaiting > 0) {
       cards.add(
         _UpNextCardData(
-          title: checksNeedsYou > 0
-              ? 'Client checks · $checksNeedsYou'
-              : 'Checks waiting · $checksWaiting',
+          title: checksNeedsYou > 0 ? 'Client checks' : 'Checks waiting',
+          count: '${checksNeedsYou > 0 ? checksNeedsYou : checksWaiting}',
           subtitle: checksNeedsYou > 0
               ? 'Verification needs you'
               : 'Waiting on clients',
@@ -1557,7 +1560,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return [
       _UpNextHeader(
         title: 'Up next',
-        subtitle: subtitleParts.join(' · '),
+        subtitle: subtitleParts.join(', '),
         subtitleColor: kivilo.inkSecondary,
         onTap: () => _viewAll('ACTION', includeDrafts: true),
       ),
@@ -2012,6 +2015,7 @@ class _HomeSearchBar extends StatelessWidget {
 class _UpNextCardData {
   const _UpNextCardData({
     required this.title,
+    this.count,
     required this.subtitle,
     required this.badge,
     required this.badgeBg,
@@ -2022,6 +2026,7 @@ class _UpNextCardData {
   });
 
   final String title;
+  final String? count;
   final String subtitle;
   final String badge;
   final Color badgeBg;
@@ -2168,17 +2173,50 @@ class _UpNextCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            data.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: kivilo.ink,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.2,
+                          if (data.count != null && data.count!.isNotEmpty)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    data.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: kivilo.ink,
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  data.count!,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: kivilo.inkSecondary,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            Text(
+                              data.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: kivilo.ink,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                              ),
                             ),
-                          ),
                           if (data.subtitle.isNotEmpty) ...[
                             const SizedBox(height: 3),
                             Text(

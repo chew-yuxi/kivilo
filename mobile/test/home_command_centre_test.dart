@@ -276,15 +276,16 @@ void main() {
       await tester.pumpAndSettle();
 
       // Peeking carousel cards open Coming up and Waiting full lists.
-      await _revealHorizontal(tester, find.text('Coming up · 1'));
-      await tester.tap(find.text('Coming up · 1'));
+      await _revealHorizontal(tester, find.text('Coming up'));
+      expect(find.text('1'), findsWidgets);
+      await tester.tap(find.text('Coming up'));
       await tester.pumpAndSettle();
       expect(find.text('Ends ${calendarDate(_renewalEnds)}'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      await _revealHorizontal(tester, find.text('Waiting · 1'));
-      await tester.tap(find.text('Waiting · 1'));
+      await _revealHorizontal(tester, find.text('Waiting'));
+      await tester.tap(find.text('Waiting'));
       await tester.pumpAndSettle();
       expect(find.byType(HomeTaskListScreen), findsOneWidget);
       expect(find.text('Waiting on Sam Lee (tenant)'), findsOneWidget);
@@ -329,7 +330,7 @@ void main() {
         expect(find.text('12 Cairnhill Rise, Singapore 229700'), findsOneWidget);
         expect(find.text('Resume'), findsOneWidget);
         expect(
-          find.text('Waiting · 1'),
+          find.text('Waiting'),
           waiting ? findsOneWidget : findsNothing,
         );
         expect(find.text('You’re all caught up'), findsNothing);
@@ -353,7 +354,8 @@ void main() {
           },
         ),
       );
-      expect(find.text('Client checks · 2'), findsOneWidget);
+      expect(find.text('Client checks'), findsOneWidget);
+      expect(find.text('2'), findsWidgets);
       await tester.tap(find.bySemanticsLabel('Quick actions'));
       await tester.pumpAndSettle();
       expect(find.text('Client check'), findsOneWidget);
@@ -371,7 +373,8 @@ void main() {
           },
         ),
       );
-      expect(find.text('Checks waiting · 1'), findsOneWidget);
+      expect(find.text('Checks waiting'), findsOneWidget);
+      expect(find.text('1'), findsWidgets);
       await tester.tap(find.bySemanticsLabel('Quick actions'));
       await tester.pumpAndSettle();
       expect(find.text('Client check'), findsOneWidget);
@@ -558,9 +561,10 @@ void main() {
     );
     final api = _HomeApi(byContext: {'work': many});
     await _pump(tester, api);
-    expect(find.text('Waiting · 8+'), findsOneWidget);
+    expect(find.text('Waiting'), findsOneWidget);
+    expect(find.text('8+'), findsOneWidget);
     expect(find.text('Row 5'), findsNothing);
-    await tester.tap(find.text('Waiting · 8+'));
+    await tester.tap(find.text('Waiting'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeTaskListScreen), findsOneWidget);
     await _reveal(tester, find.text('Row 7'));
@@ -589,7 +593,7 @@ void main() {
       expect(find.text('Add property'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Close quick actions'));
       await tester.pumpAndSettle();
-      await _revealHorizontal(tester, find.text('Waiting · 1'));
+      await _revealHorizontal(tester, find.text('Waiting'));
       expect(tester.takeException(), isNull);
     });
   }

@@ -453,11 +453,13 @@ class KiviloFilterPills extends StatelessWidget {
     required this.labels,
     required this.selected,
     required this.onChanged,
+    this.counts,
   });
 
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
+  final List<String?>? counts;
 
   @override
   Widget build(BuildContext context) {
@@ -474,51 +476,91 @@ class KiviloFilterPills extends StatelessWidget {
         children: [
           for (var i = 0; i < labels.length; i++) ...[
             if (i > 0) const SizedBox(width: 8),
-            Semantics(
-              button: true,
-              selected: i == selected,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {
-                    if (i != selected) onChanged(i);
-                  },
-                  borderRadius: BorderRadius.circular(999),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Center(
-                      widthFactor: 1,
-                      child: AnimatedContainer(
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : const Duration(milliseconds: 160),
-                        height: 38,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: i == selected ? activeBg : kivilo.pillIdleBg,
-                          borderRadius: BorderRadius.circular(999),
-                          border: i == selected
-                              ? null
-                              : Border.all(color: idleBorder, width: 1),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          labels[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: i == selected ? activeFg : kivilo.pillIdleFg,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.1,
+            () {
+              final count = (counts != null && i < counts!.length)
+                  ? counts![i]
+                  : null;
+              final hasCount = count != null && count.isNotEmpty;
+              final labelStyle = TextStyle(
+                color: i == selected ? activeFg : kivilo.pillIdleFg,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.1,
+              );
+              return Semantics(
+                button: true,
+                selected: i == selected,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      if (i != selected) onChanged(i);
+                    },
+                    borderRadius: BorderRadius.circular(999),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Center(
+                        widthFactor: 1,
+                        child: AnimatedContainer(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 160),
+                          height: 38,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: i == selected ? activeBg : kivilo.pillIdleBg,
+                            borderRadius: BorderRadius.circular(999),
+                            border: i == selected
+                                ? null
+                                : Border.all(color: idleBorder, width: 1),
                           ),
+                          alignment: Alignment.center,
+                          child: hasCount
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      labels[i],
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: labelStyle,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      count,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                        color: i == selected
+                                            ? activeFg.withValues(
+                                                alpha: dark ? 0.58 : 0.72,
+                                              )
+                                            : kivilo.pillIdleFg.withValues(
+                                                alpha: 0.56,
+                                              ),
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w500,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Text(
+                                  labels[i],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: labelStyle,
+                                ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }(),
           ],
         ],
       ),

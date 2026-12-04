@@ -12,6 +12,7 @@ import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/read_cache.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/ui/kivilo_view_tabs.dart';
 
 PropertyWorkItem _property(
   String id,
@@ -384,20 +385,34 @@ void main() {
     'stage filters separate work, signatures, due check-outs and running terms',
     (tester) async {
       await _open(tester, _LibraryApi());
-      await _chip(tester, 'In progress · 2');
+      expect(
+        find.descendant(
+          of: find.byType(KiviloViewTabs),
+          matching: find.textContaining('·'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(KiviloViewTabs),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+      await _chip(tester, 'In progress');
       expect(find.text('12 Bayview Road'), findsOneWidget);
       expect(find.text('8 Orchard Lane'), findsOneWidget);
       expect(find.text('24 Bayview Road'), findsNothing);
 
-      await _chip(tester, 'Awaiting signatures · 1');
+      await _chip(tester, 'Awaiting signatures');
       expect(find.text('24 Bayview Road'), findsOneWidget);
       expect(find.text('12 Bayview Road'), findsNothing);
 
-      await _chip(tester, 'Check-out due · 1');
+      await _chip(tester, 'Check-out due');
       expect(find.text('3 Emerald Hill'), findsOneWidget);
       expect(find.text('9 Holland Close'), findsNothing);
 
-      await _chip(tester, 'Running · 1');
+      await _chip(tester, 'Running');
       expect(find.text('9 Holland Close'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -411,7 +426,7 @@ void main() {
     await _chip(tester, 'Archived');
     expect(api.states.last, 'archived');
     expect(find.text('1 Archive Walk'), findsOneWidget);
-    expect(find.text('Archived · Ended'), findsOneWidget);
+    expect(find.text('Archived, Ended'), findsOneWidget);
     expect(find.text('12 Bayview Road'), findsNothing);
 
     await _chip(tester, 'Recently deleted');
@@ -433,7 +448,20 @@ void main() {
       addTearDown(() => AppLanguage.resolve(const [Locale('en')]));
       final api = _LibraryApi();
       await _open(tester, api);
-      expect(find.text('$due · 1'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(KiviloViewTabs),
+          matching: find.text(due),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(KiviloViewTabs),
+          matching: find.text('1'),
+        ),
+        findsWidgets,
+      );
       await _chip(tester, archived);
       expect(api.states.last, 'archived');
       expect(find.text('1 Archive Walk'), findsOneWidget);
@@ -445,7 +473,7 @@ void main() {
   ) async {
     await _open(tester, _LibraryApi());
     await tester.enterText(find.byType(TextField), 'bayview');
-    await _chip(tester, 'Running · 1');
+    await _chip(tester, 'Running');
     expect(find.text('No matching properties'), findsOneWidget);
     expect(find.text('0 properties found'), findsOneWidget);
 

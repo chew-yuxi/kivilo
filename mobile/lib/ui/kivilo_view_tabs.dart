@@ -13,11 +13,13 @@ class KiviloViewTabs extends StatefulWidget {
     required this.labels,
     required this.selected,
     required this.onChanged,
+    this.counts,
   });
 
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
+  final List<String?>? counts;
 
   @override
   State<KiviloViewTabs> createState() => _KiviloViewTabsState();
@@ -97,11 +99,43 @@ class _KiviloViewTabsState extends State<KiviloViewTabs>
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorAnimation: TabIndicatorAnimation.linear,
         tabs: [
-          for (final label in widget.labels)
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
-              child: Center(child: Text(label, softWrap: false)),
-            ),
+          for (var i = 0; i < widget.labels.length; i++)
+            () {
+              final count = (widget.counts != null && i < widget.counts!.length)
+                  ? widget.counts![i]
+                  : null;
+              final hasCount = count != null && count.isNotEmpty;
+              return ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+                child: Center(
+                  child: hasCount
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(widget.labels[i], softWrap: false),
+                            const SizedBox(width: 6),
+                            Text(
+                              count,
+                              softWrap: false,
+                              style: TextStyle(
+                                color:
+                                    (i == widget.selected
+                                            ? kivilo.ink
+                                            : kivilo.inkSecondary)
+                                        .withValues(alpha: 0.58),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(widget.labels[i], softWrap: false),
+                ),
+              );
+            }(),
         ],
       ),
     );

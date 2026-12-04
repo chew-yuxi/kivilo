@@ -619,11 +619,14 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                         ],
                         KiviloViewTabs(
                           labels: [
+                            for (final filter in visibleFilters) filter.label,
+                          ],
+                          counts: [
                             for (final filter in visibleFilters)
                               filter.state != 'active' ||
                                       _filter.state != 'active'
-                                  ? filter.label
-                                  : '${filter.label} · ${properties.where(filter.includes).length}',
+                                  ? null
+                                  : '${properties.where(filter.includes).length}',
                           ],
                           selected: selectedFilterIndex < 0
                               ? 0

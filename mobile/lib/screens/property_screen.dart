@@ -104,7 +104,8 @@ class _PropertyScreenState extends State<PropertyScreen> {
   final GlobalKey _moreKey = GlobalKey();
   String _activeSection = 'overview';
   DateTime? _jumpingUntil;
-  List<({String id, String label, GlobalKey key})> _currentSections = const [];
+  List<({String id, String label, String? count, GlobalKey key})> _currentSections =
+      const [];
 
   @override
   void initState() {
@@ -119,27 +120,33 @@ class _PropertyScreenState extends State<PropertyScreen> {
     super.dispose();
   }
 
-  List<({String id, String label, GlobalKey key})> _buildSections(
+  List<({String id, String label, String? count, GlobalKey key})> _buildSections(
     PropertyOverview property,
     PropertyTerm? current,
   ) => [
-    (id: 'overview', label: 'Overview', key: _overviewKey),
+    (id: 'overview', label: 'Overview', count: null, key: _overviewKey),
     if (property.terms.isNotEmpty)
-      (id: 'reports', label: 'Reports', key: _reportsKey),
+      (id: 'reports', label: 'Reports', count: null, key: _reportsKey),
     if (property.state != 'TRASHED' &&
         (property.floorPlans.isNotEmpty || property.canEditFloorPlans))
-      (id: 'floorPlans', label: 'Floor plans', key: _floorPlansKey),
+      (
+        id: 'floorPlans',
+        label: 'Floor plans',
+        count: null,
+        key: _floorPlansKey,
+      ),
     if (current?.tenancy != null) ...[
       (
         id: 'maintenance',
-        label: property.attention.openRepairs > 0
-            ? 'Maintenance log · ${property.attention.openRepairs}'
-            : 'Maintenance log',
+        label: 'Maintenance log',
+        count: property.attention.openRepairs > 0
+            ? '${property.attention.openRepairs}'
+            : null,
         key: _maintenanceKey,
       ),
-      (id: 'assets', label: 'Assets', key: _assetsKey),
+      (id: 'assets', label: 'Assets', count: null, key: _assetsKey),
     ],
-    (id: 'more', label: 'More', key: _moreKey),
+    (id: 'more', label: 'More', count: null, key: _moreKey),
   ];
 
   void _onScroll() {
@@ -166,7 +173,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
   }
 
   Future<void> _jumpToSection(
-    ({String id, String label, GlobalKey key}) section,
+    ({String id, String label, String? count, GlobalKey key}) section,
   ) async {
     setState(() {
       _activeSection = section.id;
@@ -300,6 +307,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: KiviloFilterPills(
                   labels: [for (final s in sections) s.label],
+                  counts: [for (final s in sections) s.count],
                   selected: selectedIdx,
                   onChanged: (idx) => _jumpToSection(sections[idx]),
                 ),

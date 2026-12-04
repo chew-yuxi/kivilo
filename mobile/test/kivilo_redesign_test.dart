@@ -471,7 +471,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Up next'), findsOneWidget);
-    expect(find.text('1 active property · 1 needs attention'), findsOneWidget);
+    expect(find.text('1 active property, 1 needs attention'), findsOneWidget);
     expect(find.text('Continue the check-in'), findsOneWidget);
     expect(find.text('Resume'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Resume'), findsNothing);
@@ -522,11 +522,11 @@ void main() {
 
     expect(find.text('Up next'), findsOneWidget);
     expect(
-      find.text('1 active property · 1 live listing · 3 enquiries'),
+      find.text('1 active property, 1 live listing, 3 enquiries'),
       findsOneWidget,
     );
     expect(find.text('3 listing enquiries'), findsOneWidget);
-    expect(find.text('Martin Modern #09-01 · 24 views'), findsOneWidget);
+    expect(find.text('Martin Modern #09-01 (24 views)'), findsOneWidget);
     expect(find.text('View'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -887,17 +887,17 @@ void main() {
 
     await tester.tap(find.text('Open welcome'));
     await tester.pumpAndSettle();
-    expect(find.text('1 · HANDOVERS'), findsOneWidget);
+    expect(find.text('01  HANDOVERS'), findsOneWidget);
     expect(find.text('Handovers that hold up'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('2 · MARKETING'), findsOneWidget);
+    expect(find.text('02  MARKETING'), findsOneWidget);
     expect(find.text('Stage messy rooms fast'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('3 · REPAIRS & HELP'), findsOneWidget);
+    expect(find.text('03  REPAIRS & HELP'), findsOneWidget);
     expect(find.text('Repairs and 24/7 help'), findsOneWidget);
 
     await tester.tap(find.text('Get started'));
@@ -952,8 +952,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 1. Up next carousel surfaces Maintenance log · 2 card directly on Home.
-    expect(find.text('Maintenance log · 2'), findsOneWidget);
+    // 1. Up next carousel surfaces Maintenance log + inline count directly on Home with no middle dots.
+    expect(find.textContaining('·'), findsNothing);
+    expect(find.text('Maintenance log'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
     expect(find.text('Open repairs'), findsOneWidget);
 
     // 2. Speed dial exposes Log repair alongside main actions.
@@ -1021,7 +1023,27 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Maintenance log · 2'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.textContaining('·'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.text('Maintenance log'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.descendant(
         of: find.byType(KiviloFilterPills),
@@ -1037,7 +1059,12 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Maintenance log · 2'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(KiviloFilterPills),
+        matching: find.text('Maintenance log'),
+      ),
+    );
     await tester.pumpAndSettle();
     final repairTop = tester.getTopLeft(find.text('Master bedroom AC leaking')).dy;
     expect(repairTop, lessThan(844));
