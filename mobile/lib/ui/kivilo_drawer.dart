@@ -22,6 +22,8 @@ class KiviloAccountDrawer extends StatelessWidget {
     required this.onTeams,
     required this.onClientChecks,
     required this.onNotifications,
+    this.onMaintenance,
+    this.maintenanceOpen = 0,
     required this.onServices,
     required this.onHelp,
   });
@@ -35,6 +37,8 @@ class KiviloAccountDrawer extends StatelessWidget {
   final VoidCallback onTeams;
   final VoidCallback onClientChecks;
   final VoidCallback onNotifications;
+  final VoidCallback? onMaintenance;
+  final int maintenanceOpen;
   final VoidCallback onServices;
   final VoidCallback onHelp;
 
@@ -185,6 +189,17 @@ class KiviloAccountDrawer extends StatelessWidget {
                       label: t.notifications,
                       onTap: () => navigate(onNotifications),
                     ),
+                    if (work && onMaintenance != null)
+                      _DrawerNavItem(
+                        icon: Icon(
+                          Icons.build_outlined,
+                          size: 20,
+                          color: kivilo.ink,
+                        ),
+                        label: 'Maintenance log',
+                        badgeCount: maintenanceOpen,
+                        onTap: () => navigate(onMaintenance!),
+                      ),
                     if (work)
                       _DrawerNavItem(
                         icon: Icon(

@@ -105,7 +105,7 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
               ),
               const SizedBox(height: 8),
               SizedBox(
-                height: 356,
+                height: 332,
                 child: PageView(
                   controller: _controller,
                   onPageChanged: (idx) {
@@ -119,71 +119,43 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                     );
                   },
                   children: [
-                    _WelcomeSlideCard(
-                      icon: Icons.key_outlined,
-                      eyebrow: '1 · CHECK-IN & CHECK-OUT',
-                      title: 'Fast handovers that hold up later',
-                      body:
-                          'Snap item-linked photos and walkthrough videos even without signal in basements. Freeze inventories on Send, collect both signatures, and compare against the exact check-in baseline at check-out.',
-                      highlightTitle: 'Every capture stays on device first',
-                      highlightBody:
-                          'Uploads resume cleanly in the background whenever reception returns.',
+                    _WelcomeHeroSlide(
+                      eyebrow: '1 · HANDOVERS',
+                      title: 'Handovers that hold up',
+                      subtitle:
+                          'Snap offline room photos, lock inventories on send, and compare check-outs fairly.',
+                      hero: _IllustratedHeroFrame(
+                        image: _imageFor('$base/onboarding/welcome-handover.jpg'),
+                        fallbackKind: _HeroFallbackKind.handover,
+                      ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          '2 · VIRTUAL STAGING & MARKETING',
-                          style: TextStyle(
-                            color: kivilo.accent,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.7,
-                          ),
+                    _WelcomeHeroSlide(
+                      eyebrow: '2 · MARKETING',
+                      title: 'Stage messy rooms fast',
+                      subtitle:
+                          'Brighten and stage messy rooms to true scale, then share tracked listing links.',
+                      hero: BeforeAfterComparisonViewer(
+                        beforeImage: _imageFor(
+                          '$base/marketing-demo/bedroom-before.jpg',
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Clear messy rooms in seconds',
-                          style: text.titleLarge?.copyWith(
-                            color: kivilo.ink,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        afterImage: _imageFor(
+                          '$base/marketing-demo/bedroom-after.jpg',
                         ),
-                        const SizedBox(height: 10),
-                        Expanded(
-                          child: BeforeAfterComparisonViewer(
-                            beforeImage: _imageFor(
-                              '$base/marketing-demo/bedroom-before.jpg',
-                            ),
-                            afterImage: _imageFor(
-                              '$base/marketing-demo/bedroom-after.jpg',
-                            ),
-                            beforeLabel: 'Messy room',
-                            afterLabel: 'Japandi staged',
-                            split: _split,
-                            onSplitChanged: (v) => setState(() => _split = v),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Free HDR brightening plus 4 SG staging styles, MRT & 1 km school copy, and tracked enquiry links.',
-                          style: TextStyle(
-                            color: kivilo.inkSecondary,
-                            fontSize: 12.5,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
+                        beforeLabel: 'Messy room',
+                        afterLabel: 'Japandi staged',
+                        split: _split,
+                        onSplitChanged: (v) => setState(() => _split = v),
+                      ),
                     ),
-                    _WelcomeSlideCard(
-                      icon: Icons.chat_bubble_outline,
-                      eyebrow: '3 · TENANCY CONTROL & SUPPORT',
-                      title: 'Repairs, renewals and 24/7 help',
-                      body:
-                          'Track mid-tenancy repairs, renewals, CDD client checks, and team permissions cleanly in one workspace. Tap View guides or Chat with us anytime for instant answers or direct human help.',
-                      highlightTitle: 'Always human-backed',
-                      highlightBody:
-                          'Kivilo AI answers guide questions fast and loops in our Singapore team right inside the chat.',
+                    _WelcomeHeroSlide(
+                      eyebrow: '3 · REPAIRS & HELP',
+                      title: 'Repairs and 24/7 help',
+                      subtitle:
+                          'Log repairs, track renewals, and chat with Kivilo AI or our Singapore team.',
+                      hero: _IllustratedHeroFrame(
+                        image: _imageFor('$base/onboarding/welcome-tenancy.jpg'),
+                        fallbackKind: _HeroFallbackKind.tenancy,
+                      ),
                     ),
                   ],
                 ),
@@ -228,22 +200,18 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
   }
 }
 
-class _WelcomeSlideCard extends StatelessWidget {
-  const _WelcomeSlideCard({
-    required this.icon,
+class _WelcomeHeroSlide extends StatelessWidget {
+  const _WelcomeHeroSlide({
     required this.eyebrow,
     required this.title,
-    required this.body,
-    required this.highlightTitle,
-    required this.highlightBody,
+    required this.subtitle,
+    required this.hero,
   });
 
-  final IconData icon;
   final String eyebrow;
   final String title;
-  final String body;
-  final String highlightTitle;
-  final String highlightBody;
+  final String subtitle;
+  final Widget hero;
 
   @override
   Widget build(BuildContext context) {
@@ -269,61 +237,91 @@ class _WelcomeSlideCard extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: 14),
-        Container(
-          width: 52,
-          height: 52,
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: kivilo.roseBlush,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, size: 24, color: kivilo.accent),
-          ),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
+        Expanded(child: hero),
+        const SizedBox(height: 10),
         Text(
-          body,
+          subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: kivilo.inkSecondary,
-            fontSize: 14,
-            height: 1.45,
-          ),
-        ),
-        const Spacer(),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: kivilo.surfaceRaised,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                highlightTitle,
-                style: TextStyle(
-                  color: kivilo.ink,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                highlightBody,
-                style: TextStyle(
-                  color: kivilo.inkSecondary,
-                  fontSize: 12.5,
-                  height: 1.35,
-                ),
-              ),
-            ],
+            fontSize: 13,
+            height: 1.35,
           ),
         ),
       ],
+    );
+  }
+}
+
+enum _HeroFallbackKind { handover, tenancy }
+
+class _IllustratedHeroFrame extends StatelessWidget {
+  const _IllustratedHeroFrame({
+    required this.image,
+    required this.fallbackKind,
+  });
+
+  final ImageProvider image;
+  final _HeroFallbackKind fallbackKind;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final fallback = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            kivilo.surfaceRaised,
+            Color.alphaBlend(
+              kivilo.accent.withValues(alpha: 0.14),
+              kivilo.surface,
+            ),
+          ],
+        ),
+      ),
+      child: Center(
+        child: Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            color: kivilo.roseBlush,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: kivilo.accent.withValues(alpha: 0.35),
+            ),
+          ),
+          child: Icon(
+            fallbackKind == _HeroFallbackKind.handover
+                ? Icons.key_outlined
+                : Icons.chat_bubble_outline,
+            size: 34,
+            color: kivilo.accent,
+          ),
+        ),
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: kivilo.surfaceRaised,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: kivilo.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Image(
+        image: image,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        frameBuilder: (context, child, frame, wasSync) {
+          if (wasSync || frame != null) return child;
+          return fallback;
+        },
+        errorBuilder: (_, _, _) => fallback,
+      ),
     );
   }
 }

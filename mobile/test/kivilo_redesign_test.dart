@@ -14,9 +14,12 @@ import 'package:kivilo/models/support.dart';
 import 'package:kivilo/screens/appearance_onboarding_screen.dart';
 import 'package:kivilo/screens/guides_screen.dart';
 import 'package:kivilo/screens/home_screen.dart';
+import 'package:kivilo/screens/maintenance_hub_screen.dart';
+import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/screens/settings_screen.dart';
 import 'package:kivilo/screens/studio_screen.dart';
 import 'package:kivilo/screens/support_chat_screen.dart';
+import 'package:kivilo/screens/tenancy_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/secure_session_store.dart';
 import 'package:kivilo/ui/app_welcome_drawer.dart';
@@ -148,6 +151,102 @@ class _RedesignApi extends Api {
 
   @override
   Future<Map<String, dynamic>> deletionRequest() async => {'request': null};
+
+  @override
+  Future<List<TenancySummary>> tenancyWork({
+    String? agencyId,
+    bool personal = false,
+    String? party,
+  }) async => [
+    const TenancySummary(
+      id: 't1',
+      role: 'AGENT',
+      propertyId: 'p1',
+      property: '38 Cairnhill #12-04',
+      postalCode: '229659',
+      landlord: 'Kelvin Lim',
+      tenant: 'Tan Wei Ming',
+      maintenanceCases: 2,
+      inspections: 1,
+    ),
+  ];
+
+  @override
+  Future<PropertyOverview> propertyOverview(String id) async => PropertyOverview(
+    id: id,
+    address: '38 Cairnhill #12-04',
+    line1: '38 Cairnhill',
+    unit: '#12-04',
+    postalCode: '229659',
+    propertyType: 'PRIVATE_NON_LANDED',
+    state: 'ACTIVE',
+    stage: 'RUNNING',
+    stageLabel: 'Tenancy active',
+    attention: const PropertyAttention(
+      openRepairs: 2,
+      pendingUpdates: 0,
+      depositAnswersMissing: 0,
+    ),
+    canOpenTimeline: true,
+    canOpenMarketing: true,
+    terms: const [
+      PropertyTerm(
+        tenancyId: 't1',
+        startDate: '2026-01-01',
+        endDate: '2027-12-31',
+        tenant: 'Tan Wei Ming',
+        landlord: 'Kelvin Lim',
+        tenancy: TenancySummary(
+          id: 't1',
+          role: 'AGENT',
+          propertyId: 'p1',
+          property: '38 Cairnhill #12-04',
+          postalCode: '229659',
+          landlord: 'Kelvin Lim',
+          tenant: 'Tan Wei Ming',
+          maintenanceCases: 2,
+          inspections: 1,
+        ),
+        reports: [
+          PropertyReport(
+            id: 'r1',
+            kind: 'CHECK_IN',
+            status: 'COMPLETED',
+            createdAt: '2026-01-01T08:00:00Z',
+          ),
+        ],
+      ),
+    ],
+  );
+
+  @override
+  Future<List<MaintenanceCaseSummary>> maintenanceCases(String tenancyId) async =>
+      [
+        const MaintenanceCaseSummary(
+          id: 'case-1',
+          title: 'Master bedroom AC leaking',
+          description: 'Water dripping onto bedside wall.',
+          category: 'AIRCON',
+          priority: 'URGENT',
+          status: 'ACKNOWLEDGED',
+          repairAttempts: 0,
+          asset: 'Daikin aircon',
+        ),
+      ];
+
+  @override
+  Future<List<PropertyAssetSummary>> propertyAssets(String propertyId) async =>
+      const [];
+
+  @override
+  Future<TenancyDetail> tenancy(String tenancyId) async => const TenancyDetail(
+    id: 't1',
+    role: 'AGENT',
+    agentMayAgreeCosts: false,
+    canEditMinorRepairCap: true,
+    canEditAgentAuthority: true,
+    minorRepairCap: '150',
+  );
 }
 
 void main() {
@@ -788,19 +887,130 @@ void main() {
 
     await tester.tap(find.text('Open welcome'));
     await tester.pumpAndSettle();
-    expect(find.text('Fast handovers that hold up later'), findsOneWidget);
+    expect(find.text('1 · HANDOVERS'), findsOneWidget);
+    expect(find.text('Handovers that hold up'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Clear messy rooms in seconds'), findsOneWidget);
+    expect(find.text('2 · MARKETING'), findsOneWidget);
+    expect(find.text('Stage messy rooms fast'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Repairs, renewals and 24/7 help'), findsOneWidget);
+    expect(find.text('3 · REPAIRS & HELP'), findsOneWidget);
+    expect(find.text('Repairs and 24/7 help'), findsOneWidget);
 
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome to Kivilo'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Maintenance log is reachable via Home Up next, Drawer, Speed Dial, and PropertyScreen top shortcut', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final api = _RedesignApi(
+      tasksOverride: const HomeTasks(
+        tasks: [
+          HomeTask(
+            id: 'repair-1',
+            group: 'ACTION',
+            kind: 'REPAIR_REPORTED',
+            capacity: 'AGENT',
+            propertyId: 'p1',
+            property: '38 Cairnhill #12-04',
+            tenancyId: 't1',
+            title: 'Master bedroom AC leaking',
+            href: '/maintenance/case-1',
+          ),
+          HomeTask(
+            id: 'repair-2',
+            group: 'WAITING',
+            kind: 'REPAIR_COST',
+            capacity: 'AGENT',
+            propertyId: 'p1',
+            property: '38 Cairnhill #12-04',
+            tenancyId: 't1',
+            title: 'Kitchen tap repair',
+            href: '/maintenance/case-2',
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: HomeScreen(api: api),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 1. Up next carousel surfaces Repairs · 2 card directly on Home.
+    expect(find.text('Repairs · 2'), findsOneWidget);
+    expect(find.text('Maintenance log'), findsOneWidget);
+
+    // 2. Speed dial exposes Log repair alongside main actions.
+    await tester.tap(find.bySemanticsLabel('Quick actions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log repair'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Close quick actions'));
+    await tester.pumpAndSettle();
+
+    // 3. Left account drawer exposes Maintenance log with open badge 2 and opens MaintenanceHubScreen -> TenancyScreen.
+    await tester.tap(find.bySemanticsLabel('Account menu'));
+    await tester.pumpAndSettle();
+    final drawerMaintenance = find.descendant(
+      of: find.byType(KiviloAccountDrawer),
+      matching: find.text('Maintenance log'),
+    );
+    expect(drawerMaintenance, findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(KiviloAccountDrawer),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(drawerMaintenance);
+    await tester.pumpAndSettle();
+    expect(find.byType(MaintenanceHubScreen), findsOneWidget);
+    expect(find.text('38 Cairnhill #12-04'), findsOneWidget);
+    expect(find.text('2 repairs'), findsOneWidget);
+    await tester.tap(find.text('38 Cairnhill #12-04'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TenancyScreen), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Master bedroom AC leaking'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(TenancyScreen),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Master bedroom AC leaking'), findsOneWidget);
+
+    // 4. PropertyScreen renders top-of-page Maintenance log shortcut right under stage pill.
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey('property-root'),
+        theme: buildKiviloTheme(),
+        darkTheme: buildKiviloDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: PropertyScreen(propertyId: 'p1', api: api),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Maintenance log · 2 open'), findsOneWidget);
+    await tester.tap(find.text('Maintenance log · 2 open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TenancyScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

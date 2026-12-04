@@ -26,6 +26,7 @@ class KiviloFloatingSpeedDial extends StatefulWidget {
     required this.onCheckIn,
     required this.onStage,
     required this.onVerifyOrCheckOut,
+    this.onLogRepair,
   });
 
   final bool open;
@@ -41,6 +42,7 @@ class KiviloFloatingSpeedDial extends StatefulWidget {
   final VoidCallback onCheckIn;
   final VoidCallback onStage;
   final VoidCallback onVerifyOrCheckOut;
+  final VoidCallback? onLogRepair;
 
   @override
   State<KiviloFloatingSpeedDial> createState() =>
@@ -127,6 +129,13 @@ class _KiviloFloatingSpeedDialState extends State<KiviloFloatingSpeedDial>
           icon: Icons.logout_outlined,
           badgeCount: 0,
           onTap: widget.onVerifyOrCheckOut,
+        ),
+      if (widget.onLogRepair != null)
+        (
+          label: 'Log repair',
+          icon: Icons.build_outlined,
+          badgeCount: 0,
+          onTap: widget.onLogRepair!,
         ),
     ];
 

@@ -30,6 +30,7 @@ import 'cdd_screen.dart';
 import 'country_screen.dart';
 import 'guides_screen.dart';
 import 'home_tasks.dart';
+import 'maintenance_hub_screen.dart';
 import 'studio_screen.dart';
 import 'support_chat_screen.dart';
 import 'team_screen.dart';
@@ -160,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final homes = await homesFuture;
       _dueDiligence = false;
       _verifyNeedsYou = 0;
+      _maintenanceOpen = 0;
       _latestProperties = const [];
       if (mounted && _hasActiveWork) {
         setState(() => _hasActiveWork = false);
@@ -193,13 +195,21 @@ class _HomeScreenState extends State<HomeScreen> {
     _dueDiligence = tasks.dueDiligence && _workspace.profile?.country != 'MY';
     _verifyNeedsYou =
         _dueDiligence ? (tasks.dueDiligenceCounts?.needsYou ?? 0) : 0;
+    final nextMaintenance = tasks.effectiveSummary.maintenanceOpen;
     _freeChecksLeft = tasks.dueDiligenceCounts?.freeLeft;
     final activeWork =
         _workspace.contexts.work ||
         properties.isNotEmpty ||
         tasks.tasks.isNotEmpty;
-    if (mounted && activeWork != _hasActiveWork) {
-      setState(() => _hasActiveWork = activeWork);
+    if (mounted &&
+        (activeWork != _hasActiveWork ||
+            nextMaintenance != _maintenanceOpen)) {
+      setState(() {
+        _hasActiveWork = activeWork;
+        _maintenanceOpen = nextMaintenance;
+      });
+    } else {
+      _maintenanceOpen = nextMaintenance;
     }
     return _HomeSnapshot(
       tasks: tasks,
@@ -327,6 +337,19 @@ class _HomeScreenState extends State<HomeScreen> {
             ServiceDirectoryScreen(country: _workspace.profile?.country ?? 'SG'),
       ),
     );
+  }
+
+  Future<void> _openMaintenance({bool logNew = false}) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => MaintenanceHubScreen(
+          api: _api,
+          workspace: _workspace,
+          startNewRepair: logNew,
+        ),
+      ),
+    );
+    if (mounted) await _refresh();
   }
 
   void _openHelp() {
@@ -521,6 +544,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Whether Home offers client checks (the work context), from the latest Home answer.
   bool _dueDiligence = false;
   int _verifyNeedsYou = 0;
+  int _maintenanceOpen = 0;
   bool get _showClientChecks =>
       _dueDiligence && _workspace.profile?.country != 'MY';
 
@@ -834,6 +858,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTeams: _teams,
                 onClientChecks: _clientChecks,
                 onNotifications: _openNotifications,
+                onMaintenance: () => _openMaintenance(),
+                maintenanceOpen: _maintenanceOpen,
                 onServices: _openServices,
                 onHelp: _openHelp,
               ),
@@ -1018,6 +1044,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         } else {
                           _create(moveOut: true);
                         }
+                      },
+                      onLogRepair: () {
+                        setState(() => _dialOpen = false);
+                        _openMaintenance(logNew: true);
                       },
                     ),
                 ],
@@ -1413,6 +1443,26 @@ class _HomeScreenState extends State<HomeScreen> {
           dotColor: kivilo.accent,
           footer: 'Open task list',
           onTap: () => _viewAll('ACTION', includeDrafts: false),
+        ),
+      );
+    }
+    if (summary.maintenanceOpen > 0) {
+      cards.add(
+        _UpNextCardData(
+          title: 'Repairs · ${summary.maintenanceOpen}',
+          subtitle: summary.maintenanceNeedsAction > 0
+              ? '${summary.maintenanceNeedsAction} urgent'
+              : 'Open maintenance log',
+          badge: 'Open',
+          badgeBg: summary.maintenanceNeedsAction > 0
+              ? kivilo.redSoft
+              : neutralBadgeBg,
+          badgeFg: summary.maintenanceNeedsAction > 0 ? kivilo.red : kivilo.ink,
+          dotColor: summary.maintenanceNeedsAction > 0
+              ? kivilo.red
+              : kivilo.amber,
+          footer: 'Maintenance log',
+          onTap: () => _openMaintenance(),
         ),
       );
     }

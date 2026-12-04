@@ -225,6 +225,24 @@ class _PropertyScreenState extends State<PropertyScreen> {
                   },
                   attention: property.attention,
                 ),
+                if (property.state != 'TRASHED' &&
+                    current?.tenancy != null) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _open(
+                        TenancyScreen(tenancy: current!.tenancy!, api: _api),
+                      ),
+                      icon: const Icon(Icons.build_outlined, size: 17),
+                      label: Text(
+                        property.attention.openRepairs > 0
+                            ? 'Maintenance log · ${property.attention.openRepairs} open'
+                            : 'Maintenance log',
+                      ),
+                    ),
+                  ),
+                ],
                 if (_api.offlineCopy) ...[
                   const SizedBox(height: 12),
                   KiviloNotice(

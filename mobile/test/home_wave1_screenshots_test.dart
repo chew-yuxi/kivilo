@@ -15,6 +15,7 @@ import 'package:kivilo/models/support.dart';
 import 'package:kivilo/screens/appearance_onboarding_screen.dart';
 import 'package:kivilo/screens/guides_screen.dart';
 import 'package:kivilo/screens/home_screen.dart';
+import 'package:kivilo/screens/maintenance_hub_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/screens/settings_screen.dart';
 import 'package:kivilo/screens/sign_in_screen.dart';
@@ -408,6 +409,36 @@ class _ScreenshotApi extends Api {
       ],
     );
   }
+
+  @override
+  Future<List<TenancySummary>> tenancyWork({
+    String? agencyId,
+    bool personal = false,
+    String? party,
+  }) async => [
+    const TenancySummary(
+      id: 't3',
+      role: 'AGENT',
+      propertyId: 'p3',
+      property: 'The Sail #28-02',
+      postalCode: '018986',
+      landlord: 'Kelvin Lim',
+      tenant: 'Rachel Tan',
+      maintenanceCases: 2,
+      inspections: 1,
+    ),
+    const TenancySummary(
+      id: 't2',
+      role: 'AGENT',
+      propertyId: 'p2',
+      property: '38 Cairnhill #12-04',
+      postalCode: '229659',
+      landlord: 'Kelvin Lim',
+      tenant: 'Tan Wei Ming',
+      maintenanceCases: 0,
+      inspections: 1,
+    ),
+  ];
 
   @override
   Future<StudioOverview> studioOverview({
@@ -812,6 +843,12 @@ void main() {
         }
       }
     }
+    for (final hero in ['welcome-handover', 'welcome-tenancy']) {
+      final file = File('../public/onboarding/$hero.jpg');
+      if (file.existsSync()) {
+        realDemoImages[hero] = MemoryImage(file.readAsBytesSync());
+      }
+    }
     ImageProvider resolveDemo(String url) {
       for (final entry in realDemoImages.entries) {
         if (url.contains('${entry.key}.jpg')) return entry.value;
@@ -942,6 +979,131 @@ void main() {
       welcomeKey,
       '04-dark-welcome-drawer.png',
       dir: 'build/kivilo-wave3',
+    );
+  });
+
+  testWidgets('render Wave 4 illustrated Welcome slides and Maintenance log surfaces', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(780, 1688);
+    addTearDown(tester.view.reset);
+
+    final heroImages = <String, ImageProvider>{};
+    for (final name in ['welcome-handover', 'welcome-tenancy']) {
+      final file = File('../public/onboarding/$name.jpg');
+      if (file.existsSync()) {
+        heroImages[name] = MemoryImage(file.readAsBytesSync());
+      }
+    }
+    ImageProvider resolveHero(String url) {
+      for (final entry in heroImages.entries) {
+        if (url.contains('${entry.key}.jpg')) return entry.value;
+      }
+      return MemoryImage(_tinyPng);
+    }
+
+    // 1. Dark Welcome Slide 1 (Handover hero illustration + concise copy)
+    final slide1Key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: slide1Key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => showAppWelcomeDrawer(
+                    context: context,
+                    origin: 'https://my.kivilo.app',
+                    imageBuilder: resolveHero,
+                  ),
+                  child: const Text('Welcome'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Welcome'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 180)),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      slide1Key,
+      '01-dark-welcome-slide1.png',
+      dir: 'build/kivilo-wave4',
+    );
+
+    // 2. Dark Welcome Slide 3 (Tenancy + Repairs + AI Support hero illustration)
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 180)),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      slide1Key,
+      '02-dark-welcome-slide3.png',
+      dir: 'build/kivilo-wave4',
+    );
+
+    // 3. Dark Home with Account Drawer open showing Maintenance log + badge
+    final drawerKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: drawerKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: HomeScreen(api: _ScreenshotApi()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Account menu'));
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      drawerKey,
+      '03-dark-drawer-maintenance.png',
+      dir: 'build/kivilo-wave4',
+    );
+
+    // 4. Dark MaintenanceHubScreen listing properties & Log a repair CTA
+    final hubKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: hubKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: MaintenanceHubScreen(api: _ScreenshotApi()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      hubKey,
+      '04-dark-maintenance-hub.png',
+      dir: 'build/kivilo-wave4',
     );
   });
 }
