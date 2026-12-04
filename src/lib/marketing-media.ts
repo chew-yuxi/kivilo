@@ -1176,6 +1176,51 @@ export async function deleteMarketingAsset(
   return { ok: true }
 }
 
+export async function deleteMarketingCampaign(propertyId: string, actorId: string) {
+  return withMarketingProperty(propertyId, actorId, async (tx) => {
+    const [assets, listing] = await Promise.all([
+      tx.marketingAsset.findMany({
+        where: { propertyId },
+        select: { id: true, storagePath: true, posterPath: true },
+      }),
+      tx.propertyListing.findUnique({
+        where: { propertyId },
+        select: { id: true },
+      }),
+    ])
+
+    await tx.propertyListing.deleteMany({ where: { propertyId } })
+    await tx.marketingAsset.deleteMany({ where: { propertyId } })
+
+    const purgePaths = assets.flatMap((asset) => [
+      asset.storagePath,
+      ...(asset.posterPath ? [asset.posterPath] : []),
+    ])
+    if (purgePaths.length > 0) {
+      const readyAt = new Date(Date.now() + 3 * 3600_000)
+      await tx.storagePurge.createMany({
+        data: purgePaths.map((path) => ({ path, isPrefix: false, readyAt })),
+        skipDuplicates: true,
+      })
+    }
+
+    await recordEvent(tx, {
+      propertyId,
+      tenancyId: null,
+      inspectionId: null,
+      actorId,
+      kind: 'MARKETING_CAMPAIGN_DELETED',
+      summary: 'deleted the marketing campaign',
+    })
+
+    return {
+      ok: true,
+      deletedPhotos: assets.length,
+      deletedListing: Boolean(listing),
+    }
+  })
+}
+
 async function resolveOriginalAsset(propertyId: string, assetId: string) {
   const asset = await db.marketingAsset.findFirst({
     where: { id: assetId, propertyId },

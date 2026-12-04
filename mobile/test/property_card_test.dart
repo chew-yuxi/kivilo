@@ -85,13 +85,14 @@ void main() {
         ),
       );
       double top(String label) => tester.getTopLeft(find.text(label)).dy;
+      expect(find.text('Tan Wei Ling, No team (Personal)'), findsNothing);
       expect(
         top('Ended'),
         greaterThan(top('12 Marina Boulevard #23-01, 018982')),
       );
       expect(
         top('1 open repair'),
-        greaterThan(top('Tan Wei Ling, No team (Personal)')),
+        greaterThan(top('Ended')),
       );
       expect(find.byType(LinearProgressIndicator), findsNothing);
     },
@@ -150,8 +151,9 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    final tenantBottom = tester
-        .getBottomLeft(find.text('Tan Wei Ling, No team (Personal)'))
+    expect(find.text('Tan Wei Ling, No team (Personal)'), findsNothing);
+    final stepBottom = tester
+        .getBottomLeft(find.text('Waiting for the landlord and tenant to sign'))
         .dy;
     for (final label in [
       '2 open repairs',
@@ -160,7 +162,7 @@ void main() {
     ]) {
       expect(
         tester.getTopLeft(find.text(label)).dy,
-        greaterThanOrEqualTo(tenantBottom),
+        greaterThanOrEqualTo(stepBottom),
       );
     }
   });

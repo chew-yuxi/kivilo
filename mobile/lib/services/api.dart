@@ -442,6 +442,14 @@ class Api {
         );
       });
 
+  Future<void> deleteMarketingCampaign(String propertyId) => _call(() async {
+    await _dio.delete<void>('/api/v1/properties/$propertyId/marketing');
+    forgetRetainedView('marketing:$propertyId');
+    _retainedViews.removeWhere(
+      (k, _) => k.$1 == _cache.ownerId && k.$2.startsWith('studio:'),
+    );
+  });
+
   Future<MarketingAsset> updateMarketingAsset(
     String propertyId,
     String assetId, {
@@ -620,6 +628,27 @@ class Api {
     final data = await _read('/api/v1/me', 'me');
     return UserProfile.fromJson(data as Map<String, dynamic>);
   }
+
+  Future<UserProfile> updateProfile({
+    String? name,
+    String? phone,
+    String? country,
+  }) => _call(() async {
+    final owner = _cache.ownerId;
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/api/v1/me',
+      data: {
+        'name': ?name,
+        'phone': ?phone,
+        'country': ?country,
+      },
+    );
+    _checkOwner(owner);
+    if (owner != null) await _cache.writeForOwner(owner, 'me', response.data);
+    final profile = UserProfile.fromJson(response.data!);
+    retainView('me', profile);
+    return profile;
+  });
 
   /// Where this account works. The server answers with the profile [me] reads, and it
   /// is saved as that copy, so an agent who goes offline next is never asked again.

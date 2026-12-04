@@ -10,6 +10,7 @@ class PropertyWorkItem {
     required this.id,
     required this.address,
     required this.state,
+    this.landlord = '',
     required this.tenant,
     required this.stage,
     required this.stageLabel,
@@ -32,6 +33,7 @@ class PropertyWorkItem {
   final String id;
   final String address;
   final String state;
+  final String landlord;
   final String tenant;
   final String stage;
   final String stageLabel;
@@ -63,6 +65,7 @@ class PropertyWorkItem {
         id: json['id'] as String,
         address: json['address'] as String,
         state: json['state'] as String,
+        landlord: json['landlord'] as String? ?? '',
         tenant: json['tenant'] as String? ?? '',
         stage: json['stage'] as String,
         stageLabel: json['stageLabel'] as String,

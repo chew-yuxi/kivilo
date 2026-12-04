@@ -16,6 +16,7 @@ import 'package:kivilo/screens/appearance_onboarding_screen.dart';
 import 'package:kivilo/screens/guides_screen.dart';
 import 'package:kivilo/screens/home_screen.dart';
 import 'package:kivilo/screens/maintenance_hub_screen.dart';
+import 'package:kivilo/screens/profile_branding_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/screens/settings_screen.dart';
 import 'package:kivilo/screens/sign_in_screen.dart';
@@ -129,6 +130,8 @@ class _ScreenshotApi extends Api {
     name: 'Yuxi Lin',
     roles: ['AGENT'],
     country: 'SG',
+    phone: '+65 9123 4567',
+    email: 'yuxi@kivilo.app',
     contexts: UserContexts(work: true, landlord: false, tenant: false),
   );
 
@@ -328,6 +331,7 @@ class _ScreenshotApi extends Api {
         address: '38 Cairnhill #12-04',
         state: 'ACTIVE',
         tenant: 'Tan Wei Ming',
+        landlord: 'Kelvin Lim',
         stage: 'CHECK_IN_AWAITING',
         stageLabel: 'Check-in ready',
         reports: 1,
@@ -342,6 +346,7 @@ class _ScreenshotApi extends Api {
         address: 'The Sail #28-02',
         state: 'ACTIVE',
         tenant: 'Priya Nair',
+        landlord: 'Kelvin Lim',
         stage: 'RUNNING',
         stageLabel: 'Tenancy running',
         reports: 1,
@@ -356,6 +361,7 @@ class _ScreenshotApi extends Api {
         address: 'Martin Modern #09-01',
         state: 'ACTIVE',
         tenant: '',
+        landlord: 'Clara Ng',
         stage: 'PRE_LEASE',
         stageLabel: 'Ready to lease',
         reports: 0,
@@ -1155,6 +1161,97 @@ void main() {
       hubKey,
       '04-dark-maintenance-hub.png',
       dir: 'build/kivilo-wave4',
+    );
+  });
+
+  testWidgets('render Wave 5 features screenshots', (tester) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(780, 1688);
+    addTearDown(tester.view.reset);
+
+    // 1. Dark Home showing decluttered PropertyCards and bottom Search pill.
+    final homeKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: homeKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: HomeScreen(api: _ScreenshotApi()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -240));
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      homeKey,
+      '01-dark-home-clean-cards.png',
+      dir: 'build/kivilo-wave5',
+    );
+
+    // 2. Dark Phantom-style global search sheet with properties vs campaigns.
+    await tester.tap(find.bySemanticsLabel('Search properties'));
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      homeKey,
+      '02-dark-search-sheet.png',
+      dir: 'build/kivilo-wave5',
+    );
+
+    // 3. Dark Profile & branding management screen with live identity card.
+    final profileKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: profileKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: ProfileBrandingScreen(api: _ScreenshotApi()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      profileKey,
+      '03-dark-profile-branding.png',
+      dir: 'build/kivilo-wave5',
+    );
+
+    // 4. Dark Studio campaign overflow + delete confirmation sheet.
+    final studioKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: studioKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: _withRoboto(buildKiviloTheme()),
+          darkTheme: _withRoboto(buildKiviloDarkTheme()),
+          themeMode: ThemeMode.dark,
+          home: StudioScreen(
+            api: _ScreenshotApi(),
+            autoShowWalkthrough: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Campaign options').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete marketing campaign'));
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      studioKey,
+      '04-dark-studio-delete.png',
+      dir: 'build/kivilo-wave5',
     );
   });
 }

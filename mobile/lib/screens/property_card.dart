@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/l10n.dart';
 import '../models/property_work.dart';
 import '../services/photo_cache.dart';
 import '../ui/kivilo_format.dart';
@@ -8,7 +7,7 @@ import '../ui/kivilo_theme.dart';
 import 'property_screen.dart';
 
 /// One property in the portfolio list: scannable at a glance with photo, stage
-/// signal, tenant/team line, countdown and attention micro-pills.
+/// signal, countdown and attention micro-pills.
 class PropertyCard extends StatelessWidget {
   const PropertyCard({
     super.key,
@@ -53,12 +52,6 @@ class PropertyCard extends StatelessWidget {
             now: currentTime,
           )
         : null;
-
-    final metadata = [
-      if (property.tenant.isNotEmpty) property.tenant,
-      property.agencyName ?? t.workNoTeam,
-      if (property.leadAgentName != null) property.leadAgentName!,
-    ].join(', ');
 
     final attention = property.attention;
     final microPills = <Widget>[
@@ -176,19 +169,6 @@ class PropertyCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    if (metadata.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        metadata,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: kivilo.inkSubtle,
-                        ),
-                      ),
-                    ],
                     if (lease != null && largeText) ...[
                       const SizedBox(height: 2),
                       Text(

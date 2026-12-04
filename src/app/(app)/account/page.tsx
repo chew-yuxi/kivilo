@@ -59,6 +59,9 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
       </div>
 
       <div className="mt-6 space-y-3">
+        <Link href="/account/profile" className="nav-row">
+          <span>Profile &amp; report branding</span><span aria-hidden="true">›</span>
+        </Link>
         <Link href="/team" className="nav-row">
           <span>{w.teamMembersInvitations}</span><span aria-hidden="true">›</span>
         </Link>
@@ -110,9 +113,9 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
           <div className="mt-4 space-y-1 text-sm text-gray-600">
             <p>
               {w.seats(subscription.seats)}
-              {comped && ` · ${w.complimentary}`}
-              {play && ' · paid through Google Play'}
-              {apple && ' · paid through the App Store'}
+              {comped && `, ${w.complimentary}`}
+              {play && ', paid through Google Play'}
+              {apple && ', paid through the App Store'}
             </p>
             {(subscription.status === 'past_due' || subscription.status === 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD') && (
               <p className="text-red-600">{w.theLastPaymentFailedYourPaymentProvider}</p>

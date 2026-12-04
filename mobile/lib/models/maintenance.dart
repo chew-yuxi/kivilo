@@ -11,6 +11,8 @@ class UserProfile {
     required this.roles,
     this.contexts,
     this.country = 'SG',
+    this.phone,
+    this.email,
   });
   final String id;
   final String name;
@@ -19,6 +21,8 @@ class UserProfile {
   /// Where the account works, `SG` or `MY`: its new properties are made there. Null
   /// until it has answered, which the app asks once before Home.
   final String? country;
+  final String? phone;
+  final String? email;
 
   /// Every relationship the account holds. Null from a server that predates it.
   final UserContexts? contexts;
@@ -30,6 +34,8 @@ class UserProfile {
     // A copy saved before countries existed has no key at all, and every account
     // from then works in Singapore. A present null is a question still to ask.
     country: json.containsKey('country') ? json['country'] as String? : 'SG',
+    phone: json['phone'] as String?,
+    email: json['email'] as String?,
     contexts: json['contexts'] == null
         ? null
         : UserContexts.fromJson(json['contexts'] as Map<String, dynamic>),

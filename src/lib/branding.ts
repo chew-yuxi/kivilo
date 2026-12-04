@@ -66,8 +66,17 @@ export async function getBranding(stakeholderId: string) {
 
 export async function saveBranding(stakeholderId: string, raw: unknown) {
   const { agentName, ...input } = brandingInput.parse(raw)
+  const hasPhone = typeof raw === 'object' && raw !== null && 'phone' in raw
   await db.$transaction(async (tx) => {
-    if (agentName) await tx.stakeholder.update({ where: { id: stakeholderId }, data: { name: agentName } })
+    if (agentName || hasPhone) {
+      await tx.stakeholder.update({
+        where: { id: stakeholderId },
+        data: {
+          ...(agentName ? { name: agentName } : {}),
+          ...(hasPhone ? { phone: input.phone } : {}),
+        },
+      })
+    }
     await tx.agentBranding.upsert({
       where: { stakeholderId },
       create: { stakeholderId, ...input },

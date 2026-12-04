@@ -16,6 +16,7 @@ import 'package:kivilo/screens/report_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/ui/handover_guide.dart';
 import 'package:kivilo/ui/kivilo_format.dart';
+import 'package:kivilo/ui/kivilo_search_sheet.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:kivilo/ui/workspace_picker.dart';
 
@@ -648,15 +649,25 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
-      // Floating bottom Search filters live and resets on close.
+      // Floating bottom Search opens Phantom-style search drawer across properties and campaigns.
       await tester.tap(find.bySemanticsLabel('Search properties'));
       await tester.pumpAndSettle();
+      expect(find.text('PROPERTIES (1)'), findsOneWidget);
+      expect(find.text('MARKETING CAMPAIGNS (1)'), findsOneWidget);
       await tester.enterText(find.byType(TextField).first, 'Nowhere');
       await tester.pumpAndSettle();
-      expect(find.text('No matching properties'), findsOneWidget);
+      expect(find.text('No matches found'), findsOneWidget);
       await tester.tap(find.byTooltip('Clear search'));
       await tester.pumpAndSettle();
-      expect(find.text('05-04, 8 Farrer Road, Singapore 268820'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(KiviloSearchSheet),
+          matching: find.text('05-04, 8 Farrer Road, Singapore 268820'),
+        ),
+        findsNWidgets(2),
+      );
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },
   );

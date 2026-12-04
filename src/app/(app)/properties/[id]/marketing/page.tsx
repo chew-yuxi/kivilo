@@ -7,6 +7,7 @@ import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 import { MarketingStudio } from '@/components/marketing-studio'
 import { ListingBlastPanel } from '@/components/listing-blast-panel'
+import { DeleteCampaignButton } from '@/components/delete-campaign-button'
 import { ViewTabs } from '@/components/view-tabs'
 
 export const dynamic = 'force-dynamic'
@@ -36,21 +37,30 @@ export default async function PropertyMarketingPage({
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <div>
-        <div className="flex items-center gap-4">
-          <Link href="/studio" className="text-link inline-flex min-h-11 items-center text-sm">
-            Marketing
-          </Link>
-          <Link href={`/properties/${id}`} className="text-link inline-flex min-h-11 items-center text-sm">
-            {w.propertyLabel}
-          </Link>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex items-center gap-4">
+            <Link href="/studio" className="text-link inline-flex min-h-11 items-center text-sm">
+              Marketing
+            </Link>
+            <Link href={`/properties/${id}`} className="text-link inline-flex min-h-11 items-center text-sm">
+              {w.propertyLabel}
+            </Link>
+          </div>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight break-words">
+            {w.marketingPhotos}
+          </h1>
+          <p className="mt-1 text-sm text-gray-600">
+            {workspace.propertyAddress}, {w.marketingPhotosSubtitle}
+          </p>
         </div>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight break-words">
-          {w.marketingPhotos}
-        </h1>
-        <p className="mt-1 text-sm text-gray-600">
-          {workspace.propertyAddress} · {w.marketingPhotosSubtitle}
-        </p>
+        {(workspace.assets.length > 0 || listingWorkspace.listing.id !== null) && (
+          <DeleteCampaignButton
+            propertyId={id}
+            address={workspace.propertyAddress}
+            redirectToStudio
+          />
+        )}
       </div>
 
       <ViewTabs label="Marketing sections">

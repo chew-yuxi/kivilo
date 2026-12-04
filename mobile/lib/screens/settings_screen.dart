@@ -21,10 +21,10 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_theme.dart';
-import 'branding_drawer.dart';
 import 'country_screen.dart';
 import 'billing_screen.dart';
 import 'guides_screen.dart';
+import 'profile_branding_screen.dart';
 import 'support_chat_screen.dart';
 import 'team_screen.dart';
 import '../ui/kivilo_layout.dart';
@@ -286,35 +286,41 @@ class _SettingsScreenState extends State<SettingsScreen>
     }
   }
 
-  Future<void> _editBranding(AgentBranding? current) async {
+  Future<void> _openProfileBranding() async {
     if (_busy) return;
-    try {
-      final profile = await _api.me();
-      if (!mounted) return;
-      final saved = await showKiviloDrawer<AgentBranding>(
-        context: context,
-        builder: (_) => BrandingDrawer(
+    final saved = await Navigator.of(context).push<UserProfile>(
+      MaterialPageRoute(
+        builder: (_) => ProfileBrandingScreen(
           api: _api,
-          current: current,
-          agentName: profile.name,
-          country: profile.country,
+          initialProfile: _profile.latest,
+          initialBranding: _branding.latest,
         ),
-      );
-      if (saved != null && mounted) {
-        setState(
-          () => _branding = _api.load(
-            () async => saved,
-            savedFirst: false,
-            retainKey: 'branding',
-          ),
+      ),
+    );
+    if (!mounted) return;
+    if (saved != null) {
+      setState(() {
+        _profile = _api.load(
+          () async => saved,
+          savedFirst: false,
+          retainKey: 'me',
         );
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(plainError(error))));
-      }
+        _branding = _api.load(
+          _api.branding,
+          savedFirst: false,
+          retainKey: 'branding',
+        );
+      });
+      widget.onCountryChanged?.call(saved);
+    } else {
+      setState(() {
+        _profile = _api.load(_api.me, savedFirst: false, retainKey: 'me');
+        _branding = _api.load(
+          _api.branding,
+          savedFirst: false,
+          retainKey: 'branding',
+        );
+      });
     }
   }
 
@@ -484,7 +490,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               ? _retryBranding
               : waiting
               ? null
-              : () => _editBranding(branding),
+              : _openProfileBranding,
         ),
       );
     },
@@ -645,54 +651,92 @@ class _SettingsScreenState extends State<SettingsScreen>
                           clipBehavior: Clip.antiAlias,
                           child: Column(
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 48,
-                                      height: 48,
-                                      decoration: BoxDecoration(
-                                        color: kivilo.roseBlush,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.person_outline,
-                                        color: kivilo.accent,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                              StreamBuilder<UserProfile>(
+                                initialData: _profile.latest,
+                                stream: _profile.stream,
+                                builder: (context, snapshot) {
+                                  final profile = snapshot.data;
+                                  final name = profile?.name.trim() ?? '';
+                                  final email =
+                                      (profile?.email != null &&
+                                          profile!.email!.isNotEmpty)
+                                      ? profile.email!
+                                      : (Supabase
+                                                .instance
+                                                .client
+                                                .auth
+                                                .currentUser
+                                                ?.email ??
+                                            '');
+                                  return InkWell(
+                                    onTap: _busy ? null : _openProfileBranding,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Row(
                                         children: [
-                                          Text(
-                                            t.settingsSignedIn,
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.titleMedium,
+                                          Container(
+                                            width: 48,
+                                            height: 48,
+                                            decoration: BoxDecoration(
+                                              color: kivilo.roseBlush,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Icon(
+                                              Icons.person_outline,
+                                              color: kivilo.accent,
+                                            ),
                                           ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            Supabase
-                                                    .instance
-                                                    .client
-                                                    .auth
-                                                    .currentUser
-                                                    ?.email ??
-                                                '',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.bodySmall,
+                                          const SizedBox(width: 14),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  name.isNotEmpty
+                                                      ? name
+                                                      : t.settingsSignedIn,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: Theme.of(
+                                                    context,
+                                                  ).textTheme.titleMedium,
+                                                ),
+                                                if (email.isNotEmpty) ...[
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    email,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: Theme.of(
+                                                      context,
+                                                    ).textTheme.bodySmall,
+                                                  ),
+                                                ],
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  'Edit profile & branding',
+                                                  style: TextStyle(
+                                                    color: kivilo.accent,
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Icon(
+                                            Icons.chevron_right,
+                                            color: kivilo.inkSubtle,
                                           ),
                                         ],
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  );
+                                },
                               ),
                               const Divider(height: 1),
                               ListTile(

@@ -86,6 +86,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   int _uploadCompleted = 0;
   int _uploadTotal = 0;
   bool _savingAll = false;
+  bool _deletingCampaign = false;
   int _savedCount = 0;
   int _saveTotal = 0;
   String? _agentName;
@@ -148,6 +149,97 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
       return builder.takeBytes();
     } finally {
       client.close(force: true);
+    }
+  }
+
+  Future<void> _openCampaignMenu() async {
+    final address =
+        _loading.latest?.propertyAddress ??
+        widget.propertyAddress ??
+        'this property';
+    final selected = await showKiviloDrawer<String>(
+      context: context,
+      builder: (drawerContext) {
+        final kivilo = drawerContext.kivilo;
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  address,
+                  style: Theme.of(drawerContext).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  color: kivilo.surface,
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: Icon(Icons.delete_outline, color: kivilo.red),
+                    title: Text(
+                      'Delete marketing campaign',
+                      style: TextStyle(
+                        color: kivilo.red,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Remove photos, staged copies, and tracked listing',
+                    ),
+                    onTap: () => Navigator.pop(drawerContext, 'delete'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (selected != 'delete' || !mounted) return;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (drawerContext) => KiviloDrawer(
+        title: const Text('Delete marketing campaign?'),
+        content: Text(
+          'This removes all marketing photos, staged copies, and the public listing link and analytics for $address. Your property, tenancies, and handover reports stay intact.',
+          style: Theme.of(drawerContext).textTheme.bodyMedium,
+        ),
+        actions: [
+          OutlinedButton(
+            onPressed: () => Navigator.pop(drawerContext, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: drawerContext.kivilo.red,
+              foregroundColor: dark ? Colors.black : Colors.white,
+            ),
+            onPressed: () => Navigator.pop(drawerContext, true),
+            child: const Text('Delete campaign'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _deletingCampaign = true);
+    try {
+      await _api.deleteMarketingCampaign(widget.propertyId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Marketing campaign deleted')),
+      );
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(plainError(error))));
+    } finally {
+      if (mounted) setState(() => _deletingCampaign = false);
     }
   }
 
@@ -637,6 +729,15 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                 t.newProperty,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Campaign options',
+            onPressed: (_uploading || _savingAll || _deletingCampaign)
+                ? null
+                : _openCampaignMenu,
+            icon: const Icon(Icons.more_horiz),
+          ),
+        ],
       ),
       bottomNavigationBar: AnimatedSize(
         duration: MediaQuery.disableAnimationsOf(context)

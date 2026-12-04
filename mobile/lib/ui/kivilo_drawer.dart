@@ -19,6 +19,7 @@ class KiviloAccountDrawer extends StatelessWidget {
     required this.verifyNeedsYou,
     required this.onWorkspaceChanged,
     required this.onSettings,
+    this.onProfileBranding,
     required this.onTeams,
     required this.onClientChecks,
     required this.onNotifications,
@@ -32,6 +33,7 @@ class KiviloAccountDrawer extends StatelessWidget {
   final int verifyNeedsYou;
   final ValueChanged<String> onWorkspaceChanged;
   final VoidCallback onSettings;
+  final VoidCallback? onProfileBranding;
   final VoidCallback onTeams;
   final VoidCallback onClientChecks;
   final VoidCallback onNotifications;
@@ -116,7 +118,7 @@ class KiviloAccountDrawer extends StatelessWidget {
                       child: Semantics(
                         button: true,
                         child: InkWell(
-                          onTap: () => navigate(onSettings),
+                          onTap: () => navigate(onProfileBranding ?? onSettings),
                           borderRadius: BorderRadius.circular(8),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 44),

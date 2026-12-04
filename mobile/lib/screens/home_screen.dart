@@ -23,11 +23,11 @@ import '../ui/kivilo_drawer.dart';
 import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_routes.dart';
+import '../ui/kivilo_search_sheet.dart';
 import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_speed_dial.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marketing_icon.dart';
-import '../ui/search_icon.dart';
 import 'cdd_screen.dart';
 import 'country_screen.dart';
 import 'guides_screen.dart';
@@ -43,6 +43,7 @@ import 'new_inspection_screen.dart';
 import 'new_property_screen.dart';
 import 'notifications_screen.dart';
 import 'party_homes_screen.dart';
+import 'profile_branding_screen.dart';
 import 'properties_screen.dart';
 import 'property_card.dart';
 import 'property_screen.dart';
@@ -85,18 +86,16 @@ class _HomeScreenState extends State<HomeScreen> {
   late final _workspace = Workspace(_api)..addListener(_contextChanged);
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _dismissed = ValueNotifier<Set<String>>({});
-  final _search = TextEditingController();
-  final _searchFocus = FocusNode();
   final _propertiesKey = GlobalKey();
   final _comingUpKey = GlobalKey();
   PropertyFilter _filter = PropertyFilter.all;
   String? _assigneeId;
-  bool _searchOpen = false;
   bool _dialOpen = false;
   bool _hasActiveWork = false;
   bool _welcomeShown = false;
   int _scope = 0;
   List<PropertyWorkItem> _latestProperties = const [];
+  List<PropertyWorkItem> _activeProperties = const [];
   late final _reminderOwner = _api.currentOwnerId;
   late final _remindersReady = _api
       .dismissedInspectionReminders(_reminderOwner)
@@ -151,8 +150,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _workspace.removeListener(_contextChanged);
     _dismissed.dispose();
-    _search.dispose();
-    _searchFocus.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -188,6 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _verifyNeedsYou = 0;
       _maintenanceOpen = 0;
       _latestProperties = const [];
+      _activeProperties = const [];
       if (mounted && _hasActiveWork) {
         setState(() => _hasActiveWork = false);
       }
@@ -217,6 +215,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final tasks = await tasksFuture;
     final (properties, propertiesError) = await propertiesFuture;
     _latestProperties = properties;
+    if (_filter.state == 'active') {
+      _activeProperties = properties;
+    }
     _dueDiligence = tasks.dueDiligence && _workspace.profile?.country != 'MY';
     _verifyNeedsYou =
         _dueDiligence ? (tasks.dueDiligenceCounts?.needsYou ?? 0) : 0;
@@ -325,9 +326,8 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _assigneeId = null;
         _filter = PropertyFilter.all;
-        _searchOpen = false;
         _dialOpen = false;
-        _search.clear();
+        _activeProperties = const [];
       });
       _refresh(newScope: true);
     }
@@ -805,27 +805,49 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _selectFilter(PropertyFilter filter) {
     final refetch = filter.state != _filter.state;
-    final leavingSpecialState =
-        _filter.state != 'active' && filter.state == 'active';
-    setState(() {
-      if (leavingSpecialState) _search.clear();
-      _filter = filter;
-    });
+    setState(() => _filter = filter);
     if (refetch) _refresh(newScope: true);
   }
 
-  void _toggleSearch() {
-    setState(() {
-      _searchOpen = !_searchOpen;
-      if (!_searchOpen) {
-        _search.clear();
-        _searchFocus.unfocus();
-      }
-    });
-    if (_searchOpen) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _searchFocus.requestFocus();
-      });
+  Future<void> _openProfileBranding() async {
+    final updated = await Navigator.of(context).push<UserProfile>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ProfileBrandingScreen(api: _api, workspace: _workspace),
+      ),
+    );
+    if (!mounted) return;
+    if (updated != null) {
+      setState(() => _workspace.profile = updated);
+    }
+    await _refresh();
+  }
+
+  Future<void> _openSearchSheet() async {
+    if (_dialOpen) setState(() => _dialOpen = false);
+    final result = await showKiviloSearchSheet(
+      context: context,
+      api: _api,
+      workspace: _workspace,
+      properties: _activeProperties.isNotEmpty
+          ? _activeProperties
+          : _latestProperties,
+    );
+    if (!mounted || result == null) return;
+    switch (result) {
+      case KiviloPropertySearchResult(:final property):
+        await _openProperty(property.id);
+      case KiviloCampaignSearchResult(:final propertyId, :final address):
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => MarketingPhotosScreen(
+              propertyId: propertyId,
+              propertyAddress: address,
+              api: _api,
+            ),
+          ),
+        );
+        if (mounted) await _refresh();
     }
   }
 
@@ -875,8 +897,7 @@ class _HomeScreenState extends State<HomeScreen> {
             final showThumbBar =
                 _tabs[_activeTabIndex] == 'home' &&
                 work &&
-                _hasActiveWork &&
-                !_searchOpen;
+                _hasActiveWork;
             return Scaffold(
               key: _scaffoldKey,
               backgroundColor: kivilo.canvas,
@@ -892,6 +913,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 verifyNeedsYou: _verifyNeedsYou,
                 onWorkspaceChanged: _selectWorkspace,
                 onSettings: _openSettings,
+                onProfileBranding: _openProfileBranding,
                 onTeams: _teams,
                 onClientChecks: _clientChecks,
                 onNotifications: _openNotifications,
@@ -1074,15 +1096,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (showThumbBar)
                     KiviloFloatingSpeedDial(
                       open: _dialOpen,
-                      query: _search.text,
+                      query: '',
                       dueDiligence: _showClientChecks,
                       verifyNeedsYou: _verifyNeedsYou,
                       leftInset: tablet ? 80 : 0,
-                      onSearchTap: _toggleSearch,
-                      onClearSearch: () => setState(() {
-                        _search.clear();
-                        _searchOpen = false;
-                      }),
+                      onSearchTap: _openSearchSheet,
+                      onClearSearch: () {},
                       onToggleOpen: () => setState(() => _dialOpen = true),
                       onDismiss: () => setState(() => _dialOpen = false),
                       onAddProperty: () {
@@ -1121,35 +1140,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _overview() {
     final work = _workspace.party == null;
-    final showSearchBar = work && (_searchOpen || _search.text.isNotEmpty);
     return KiviloContent(
       maxWidth: 1200,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AnimatedSize(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: showSearchBar
-                ? _HomeSearchBar(
-                    controller: _search,
-                    focusNode: _searchFocus,
-                    onChanged: () => setState(() {}),
-                    onClear: () {
-                      setState(() {
-                        _search.clear();
-                        _searchOpen = false;
-                      });
-                      _searchFocus.unfocus();
-                    },
-                  )
-                : const SizedBox.shrink(),
-          ),
-          Expanded(
-            child: RefreshIndicator(
+      child: RefreshIndicator(
               onRefresh: _refresh,
               child: StreamBuilder<_HomeSnapshot>(
                 key: ValueKey(_scope),
@@ -1194,7 +1187,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   final text = Theme.of(context).textTheme;
                   final firstUse =
                       work && !_workspace.contexts.work && properties.isEmpty;
-                  final searching = work && _search.text.trim().isNotEmpty;
 
                   final openDrafts = data.tasks.where(
                     (task) =>
@@ -1303,7 +1295,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               const SizedBox(height: kiviloSectionGap),
                               const HandoverGuide(),
                             ],
-                            if (work && !firstUse && !searching)
+                            if (work && !firstUse)
                               ..._prioritySection(
                                 latestDraft: latestDraft,
                                 summary: summary,
@@ -1321,7 +1313,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 teamDetail: teamDetail,
                                 cardWidth: cardWidth,
                               ),
-                            if (work && !searching) ...[
+                            if (work) ...[
                               const SizedBox(height: 28),
                               _SupportFooter(
                                 onGuides: _openHelp,
@@ -1390,9 +1382,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1648,17 +1637,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required AgencyDetail? teamDetail,
     required double cardWidth,
   }) {
-    final query = _search.text.trim().toLowerCase().replaceAll(
-      RegExp(r'[\s_-]+'),
-      ' ',
-    );
-    final visible = properties.where((property) {
-      final text =
-          '${property.address} ${property.tenant} ${property.stageLabel}'
-              .toLowerCase()
-              .replaceAll(RegExp(r'[\s_-]+'), ' ');
-      return _filter.includes(property) && text.contains(query);
-    }).toList();
+    final visible = properties.where(_filter.includes).toList();
     final visibleFilters = [
       for (final filter in PropertyFilter.values)
         if (filter == PropertyFilter.all ||
@@ -1670,9 +1649,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
     final selectedFilterIndex = visibleFilters.indexOf(_filter);
     final hasNonDefaultFilter =
-        _filter != PropertyFilter.all ||
-        query.isNotEmpty ||
-        _assigneeId != null;
+        _filter != PropertyFilter.all || _assigneeId != null;
 
     if (propertiesError != null && properties.isEmpty) {
       return [
@@ -1832,8 +1809,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                   _assigneeId != null ||
                                   _filter.state != 'active';
                               setState(() {
-                                _search.clear();
-                                _searchOpen = false;
                                 _assigneeId = null;
                                 _filter = PropertyFilter.all;
                               });
@@ -2120,58 +2095,6 @@ class _TopPillBar extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HomeSearchBar extends StatelessWidget {
-  const _HomeSearchBar({
-    required this.controller,
-    required this.focusNode,
-    required this.onChanged,
-    required this.onClear,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final VoidCallback onChanged;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-      decoration: BoxDecoration(
-        color: kivilo.canvas,
-        border: Border(bottom: BorderSide(color: kivilo.hairline, width: 0.5)),
-      ),
-      child: TextField(
-        controller: controller,
-        focusNode: focusNode,
-        onChanged: (_) => onChanged(),
-        textInputAction: TextInputAction.search,
-        onSubmitted: (_) => FocusScope.of(context).unfocus(),
-        decoration: InputDecoration(
-          isDense: true,
-          filled: true,
-          fillColor: kivilo.surface,
-          hintText: t.addressTenantOrStage,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 12,
-          ),
-          prefixIcon: Padding(
-            padding: const EdgeInsets.all(12),
-            child: SearchIcon(size: 18, color: kivilo.inkSecondary),
-          ),
-          suffixIcon: IconButton(
-            tooltip: t.inspectionsClearSearch,
-            onPressed: onClear,
-            icon: Icon(Icons.close, size: 18, color: kivilo.ink),
           ),
         ),
       ),

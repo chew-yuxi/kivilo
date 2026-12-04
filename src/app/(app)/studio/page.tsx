@@ -3,6 +3,7 @@ import { requireAgent } from '@/lib/auth'
 import { getStudioOverview } from '@/lib/listings'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
 import { MarketingDemoShowcase, NewCampaignPicker } from '@/components/marketing-demo-showcase'
+import { DeleteCampaignButton } from '@/components/delete-campaign-button'
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 
@@ -140,52 +141,69 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {campaigns.map((property) => (
-              <Link
+              <div
                 key={property.id}
-                href={`/properties/${property.id}/marketing`}
-                className="group overflow-hidden rounded-2xl bg-[#f5f5f7] transition hover:bg-[#ececf0]"
+                className="group flex flex-col overflow-hidden rounded-2xl bg-[#f5f5f7] transition hover:bg-[#ececf0]"
               >
-                <div className="relative aspect-[16/10] w-full bg-[#e6e6eb]">
-                  {property.coverUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={property.coverUrl}
-                      alt={property.address}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-[#71717a]">
-                      No marketing photos yet
-                    </div>
-                  )}
-                  {property.listing?.published && (
-                    <span className="absolute left-3 top-3 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                      Listing live
-                    </span>
-                  )}
-                </div>
-                <div className="p-4">
-                  <p className="truncate text-sm font-semibold text-ink">{property.address}</p>
-                  <p className="mt-0.5 text-xs text-[#52525b]">
-                    {property.agencyName ?? 'Personal'} · {property.hasTenancy ? 'Active tenancy' : 'Ready to lease'}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#52525b]">
-                    <span className="rounded-full bg-white px-2.5 py-0.5">
-                      {property.totalPhotos} {property.totalPhotos === 1 ? 'photo' : 'photos'}
-                    </span>
-                    {property.stagedCount > 0 && (
-                      <span className="rounded-full bg-[#fde8f1] px-2.5 py-0.5 font-medium text-brand-700">
-                        {property.stagedCount} staged
-                      </span>
+                <Link
+                  href={`/properties/${property.id}/marketing`}
+                  className="flex-1"
+                >
+                  <div className="relative aspect-[16/10] w-full bg-[#e6e6eb]">
+                    {property.coverUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={property.coverUrl}
+                        alt={property.address}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-xs text-[#71717a]">
+                        No marketing photos yet
+                      </div>
                     )}
-                    {property.listing && (
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-800">
-                        {property.listing.views} views · {property.listing.enquiries} enquiries
+                    {property.listing?.published && (
+                      <span className="absolute left-3 top-3 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        Listing live
                       </span>
                     )}
                   </div>
+                  <div className="p-4">
+                    <p className="truncate text-sm font-semibold text-ink">{property.address}</p>
+                    <p className="mt-0.5 text-xs text-[#52525b]">
+                      {property.agencyName ?? 'Personal'}, {property.hasTenancy ? 'Active tenancy' : 'Ready to lease'}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#52525b]">
+                      <span className="rounded-full bg-white px-2.5 py-0.5">
+                        {property.totalPhotos} {property.totalPhotos === 1 ? 'photo' : 'photos'}
+                      </span>
+                      {property.stagedCount > 0 && (
+                        <span className="rounded-full bg-[#fde8f1] px-2.5 py-0.5 font-medium text-brand-700">
+                          {property.stagedCount} staged
+                        </span>
+                      )}
+                      {property.listing && (
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-800">
+                          {property.listing.views} views, {property.listing.enquiries} enquiries
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </Link>
+                <div className="flex items-center justify-between border-t border-black/[0.06] px-4 py-1.5">
+                  <Link
+                    href={`/properties/${property.id}/marketing`}
+                    className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 hover:underline"
+                  >
+                    Manage campaign
+                  </Link>
+                  <DeleteCampaignButton
+                    propertyId={property.id}
+                    address={property.address}
+                    compact
+                  />
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </section>

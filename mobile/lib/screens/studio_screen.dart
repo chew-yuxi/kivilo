@@ -483,6 +483,7 @@ class _StudioScreenState extends State<StudioScreen> {
                                 property: property,
                                 imageFor: _imageFor,
                                 onTap: () => _openCampaign(property),
+                                onMore: () => _openCampaignActions(property),
                                 onOpenListing:
                                     property.listing?.published == true
                                     ? () =>
@@ -509,6 +510,114 @@ class _StudioScreenState extends State<StudioScreen> {
         );
       },
     );
+  }
+
+  Future<void> _openCampaignActions(StudioPropertyCard property) async {
+    final action = await showKiviloDrawer<String>(
+      context: context,
+      builder: (drawerContext) {
+        final kivilo = drawerContext.kivilo;
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  property.address,
+                  style: Theme.of(drawerContext).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  color: kivilo.surface,
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: Icon(
+                          Icons.photo_camera_outlined,
+                          color: kivilo.ink,
+                        ),
+                        title: const Text('Open campaign'),
+                        onTap: () => Navigator.pop(drawerContext, 'open'),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: Icon(Icons.delete_outline, color: kivilo.red),
+                        title: Text(
+                          'Delete marketing campaign',
+                          style: TextStyle(
+                            color: kivilo.red,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Remove photos, staged copies, and tracked listing',
+                        ),
+                        onTap: () => Navigator.pop(drawerContext, 'delete'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (!mounted || action == null) return;
+    if (action == 'open') {
+      await _openCampaign(property);
+      return;
+    }
+    if (action == 'delete') {
+      await _confirmAndDeleteCampaign(property);
+    }
+  }
+
+  Future<void> _confirmAndDeleteCampaign(StudioPropertyCard property) async {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final confirmed = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (drawerContext) => KiviloDrawer(
+        title: const Text('Delete marketing campaign?'),
+        content: Text(
+          'This removes all marketing photos, staged copies, and the public listing link and analytics for ${property.address}. Your property, tenancies, and handover reports stay intact.',
+          style: Theme.of(drawerContext).textTheme.bodyMedium,
+        ),
+        actions: [
+          OutlinedButton(
+            onPressed: () => Navigator.pop(drawerContext, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: drawerContext.kivilo.red,
+              foregroundColor: dark ? Colors.black : Colors.white,
+            ),
+            onPressed: () => Navigator.pop(drawerContext, true),
+            child: const Text('Delete campaign'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await _api.deleteMarketingCampaign(property.id);
+      if (!mounted) return;
+      await _refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Marketing campaign deleted')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(plainError(error))));
+    }
   }
 
   Future<void> _openWalkthrough(
@@ -655,12 +764,14 @@ class _StudioCard extends StatelessWidget {
     required this.property,
     required this.imageFor,
     required this.onTap,
+    this.onMore,
     this.onOpenListing,
   });
 
   final StudioPropertyCard property;
   final ImageProvider Function(String url) imageFor;
   final VoidCallback onTap;
+  final VoidCallback? onMore;
   final VoidCallback? onOpenListing;
 
   @override
@@ -760,7 +871,25 @@ class _StudioCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(property.address, style: text.titleMedium),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  property.address,
+                                  style: text.titleMedium,
+                                ),
+                              ),
+                              if (onMore != null)
+                                IconButton(
+                                  onPressed: onMore,
+                                  tooltip: 'Campaign options',
+                                  icon: Icon(
+                                    Icons.more_horiz,
+                                    color: kivilo.inkSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             [
@@ -834,6 +963,15 @@ class _StudioCard extends StatelessWidget {
                                     ),
                                   ),
                                 ],
+                                if (onMore != null)
+                                  IconButton(
+                                    onPressed: onMore,
+                                    tooltip: 'Campaign options',
+                                    icon: Icon(
+                                      Icons.more_horiz,
+                                      color: kivilo.inkSecondary,
+                                    ),
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 2),
