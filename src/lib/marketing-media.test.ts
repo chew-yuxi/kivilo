@@ -10,6 +10,7 @@ import {
   marketingMagicMatches,
   marketingPosterPath,
   normalizeDetectedRoomLabel,
+  parseArchitectureCheck,
   parseRoomClassification,
   pickGeminiAspectRatio,
   resolveMarketingBranding,
@@ -74,6 +75,9 @@ describe('marketing-media helpers', () => {
       expect(prompt).toContain('Living room')
       expect(prompt).toContain('CRITICAL GEOMETRY, DIMENSION & SCALE LOCK')
       expect(prompt).toContain('ROOM FUNCTION FIDELITY')
+      expect(prompt).toContain('WINDOWS, GLASS DOORS, CURTAINS & DAYLIGHT OPENINGS LOCK (ZERO EXCEPTIONS)')
+      expect(prompt).toContain('sheer/day curtains')
+      expect(prompt).toContain('NEVER place artwork, mirrors, TVs, paneling, or shelving over a window')
       expect(prompt).toContain('TRUE REAL-WORLD SCALE & CLEARANCE (NO MISREPRESENTATION)')
       expect(prompt).toContain('NEVER shrink or miniaturize furniture')
       expect(prompt).toContain('NEVER add a foot-of-bed bench')
@@ -84,7 +88,65 @@ describe('marketing-media helpers', () => {
     for (const style of ['MODERN_CONDO', 'JAPANDI', 'LUXURY_GCB', 'MINIMALIST'] as const) {
       expect(buildVirtualStagingPrompt(style, 'Bedroom')).toMatch(/true-to-scale|true real-world scale/i)
     }
-    expect(buildVirtualStagingPrompt('LUXURY_GCB', 'Auto')).not.toContain('(agent label:')
+    const luxuryPrompt = buildVirtualStagingPrompt('LUXURY_GCB', 'Auto')
+    expect(luxuryPrompt).not.toContain('(agent label:')
+    expect(luxuryPrompt).not.toContain('tasteful framed art')
+
+    const retryPrompt = buildVirtualStagingPrompt(
+      'LUXURY_GCB',
+      'Living room',
+      'The sheer-curtained window behind the sofa was replaced with a solid wall.',
+    )
+    expect(retryPrompt).toContain('CORRECTION REQUIRED (PREVIOUS RENDER REJECTED)')
+    expect(retryPrompt).toContain('The sheer-curtained window behind the sofa was replaced with a solid wall.')
+  })
+
+  it('parses architectural verification JSON and fails open only on unreadable responses', () => {
+    expect(
+      parseArchitectureCheck(
+        JSON.stringify({
+          windowsPreserved: true,
+          openingsPreserved: true,
+          violation: null,
+        }),
+      ),
+    ).toEqual({
+      windowsPreserved: true,
+      openingsPreserved: true,
+      violation: null,
+    })
+
+    expect(
+      parseArchitectureCheck(
+        '```json\n{"windowsPreserved": false, "openingsPreserved": true, "violation": "The window was walled over."}\n```',
+      ),
+    ).toEqual({
+      windowsPreserved: false,
+      openingsPreserved: true,
+      violation: 'The window was walled over.',
+    })
+
+    const openingFail = parseArchitectureCheck(
+      JSON.stringify({
+        windowsPreserved: true,
+        openingsPreserved: false,
+        violation: '   ',
+      }),
+    )
+    expect(openingFail.windowsPreserved).toBe(true)
+    expect(openingFail.openingsPreserved).toBe(false)
+    expect(openingFail.violation).toBeTruthy()
+
+    expect(parseArchitectureCheck('not json')).toEqual({
+      windowsPreserved: true,
+      openingsPreserved: true,
+      violation: null,
+    })
+    expect(parseArchitectureCheck(null)).toEqual({
+      windowsPreserved: true,
+      openingsPreserved: true,
+      violation: null,
+    })
   })
 
   it('normalizes detected room labels cleanly and falls back to Room when ambiguous', () => {

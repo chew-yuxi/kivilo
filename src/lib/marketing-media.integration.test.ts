@@ -206,7 +206,7 @@ describe('marketing media integration', () => {
       {
         transport: async ({ prompt, style }) => {
           expect(style).toBe('JAPANDI')
-          expect(prompt).toContain('STRICT ARCHITECTURAL PRESERVATION RULES')
+          expect(prompt).toContain('CRITICAL GEOMETRY, DIMENSION & SCALE LOCK')
           return { bytes: stagedBytes, mimeType: 'image/jpeg' }
         },
         hourlyLimit: 1,

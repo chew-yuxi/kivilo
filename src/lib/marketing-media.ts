@@ -183,6 +183,20 @@ export type StagingTransport = (
   input: StagingTransportInput,
 ) => Promise<{ bytes: Uint8Array; mimeType: string }>
 
+export type StagingArchitectureCheck = {
+  windowsPreserved: boolean
+  openingsPreserved: boolean
+  violation: string | null
+}
+
+export type StagingArchitectureVerifier = (input: {
+  originalBytes: Uint8Array
+  originalMimeType: string
+  stagedBytes: Uint8Array
+  stagedMimeType: string
+  style: MarketingStagingStyle
+}) => Promise<StagingArchitectureCheck>
+
 /// Agents working or managing any tenancy on a non-trashed property, or owning a
 /// pre-lease property, may access its marketing studio. Trashed properties deny access.
 export function marketingPropertyScope(actorId: string): Prisma.PropertyWhereInput {
@@ -749,7 +763,7 @@ const STYLE_DIRECTIONS: Record<MarketingStagingStyle, string> = {
   JAPANDI:
     'Stage this space in calm Japandi style using only a few restrained, true-to-scale pieces (light oak timber, low-profile linen seating, warm off-white textiles, minimal ceramic accents) with generous open floor space and uncluttered balance.',
   LUXURY_GCB:
-    'Stage this space in refined luxury Singapore residential style using elevated materials and finishes (crisp hotel-grade linen bedding, warm walnut and subtle marble accents, soft brass bedside lighting, tasteful framed art) on a few restrained, true-to-scale essentials rather than oversized or extra furniture pieces.',
+    'Stage this space in refined luxury Singapore residential style using elevated materials and finishes (crisp hotel-grade linen bedding, tailored textured cushions and throw accents, warm walnut and subtle marble accents, and soft brass lighting) on a few restrained, true-to-scale essentials rather than oversized or extra furniture pieces.',
   MINIMALIST:
     'Stage this space with only the bare essential pared-back minimalist furniture at true real-world scale, clean geometric lines, generous open floor space, monochrome neutral tones, and almost no decorative accessories.',
   DECLUTTER_ONLY:
@@ -761,6 +775,7 @@ const STYLE_DIRECTIONS: Record<MarketingStagingStyle, string> = {
 export function buildVirtualStagingPrompt(
   style: MarketingStagingStyle,
   roomLabel: string,
+  correctionNote?: string,
 ): string {
   const trimmed = roomLabel.trim()
   const isGeneric =
@@ -769,20 +784,161 @@ export function buildVirtualStagingPrompt(
   const intro = isGeneric
     ? 'You are performing architectural virtual staging on a real estate listing photograph.'
     : `You are performing architectural virtual staging on a real estate listing photograph (agent label: ${trimmed}).`
+  const trimmedCorrection = correctionNote?.trim()
 
   return [
+    ...(trimmedCorrection
+      ? [
+          `CORRECTION REQUIRED (PREVIOUS RENDER REJECTED): ${trimmedCorrection} Fix this strictly: keep every original window, glass door, curtain, sheer drape, blind, and structural opening in its exact original pixel position without covering, walling over, or replacing it.`,
+        ]
+      : []),
     intro,
     STYLE_DIRECTIONS[style],
     'CRITICAL GEOMETRY, DIMENSION & SCALE LOCK (DO NOT VIOLATE):',
     '0. ROOM FUNCTION FIDELITY: First inspect the actual room shown in the photograph. Preserve its true room type from visual evidence (e.g., if a bed frame or wardrobe is visible, stage strictly as a bedroom; if cabinetry/sink, as a kitchen; if shower/vanity, as a bathroom). Use any agent label only as a hint for completely bare, ambiguous rooms.',
     '1. Keep the EXACT camera position, lens focal length, field of view, and framing of the input photo. Do NOT zoom in, crop, widen, pan, tilt, or shift perspective.',
-    '2. Every wall corner, wall-to-floor seam, wall-to-ceiling junction, doorway, window edge, column, and beam MUST stay in the exact same pixel position as the input photo. Never pull walls closer or make the room appear smaller or larger.',
-    '3. Keep the exact flooring material, tile/wood grid lines, skirting boards, windows, window frames, exterior view (except sky tone if Day-to-Dusk), and doors unchanged.',
-    '4. Keep all permanent fixtures intact in their exact positions: air-conditioning units, ceiling fans, recessed lights, power sockets, switches, built-in wardrobes, and kitchen cabinetry.',
-    '5. TRUE REAL-WORLD SCALE & CLEARANCE (NO MISREPRESENTATION): Match every added piece to real standard Singapore furniture dimensions calibrated against visible doors (~85-90 cm wide), ceiling height, floor tiles, skirting boards, power sockets, and any existing bed frame or built-in wardrobe. NEVER shrink or miniaturize furniture (no undersized beds, narrow toy sofas, or tiny tables) to make a compact room look falsely bigger, and NEVER oversize furniture. Keep at least 80-90 cm of clear unobstructed walking space around beds, doorways, sliding glass doors, and swing-open wardrobe doors. NEVER add a foot-of-bed bench, ottoman, pouf, extra accent chair, oversized rug, or side console unless there is at least 1.5 metres of wide open floor space beyond it.',
-    '6. LESS IS MORE, STYLE EXISTING FURNITURE FIRST: Across every style, furnish with restraint using only the core essential pieces for the room; never cram corners or walkways with extra chairs, benches, consoles, dense decor, or multiple plants. When the room already contains a bed frame, desk, wardrobe, or sofa, dress and elevate those exact pieces (crisp hotel bedding, pillows, throw, bedside lamp, minimal framed art) instead of adding extra bulky items. Leave clear bare floor visible so the photo stays honest, natural, and faithful to the real unit.',
-    '7. Do not add watermarks, text overlays, logos, or borders. Output a realistic, natural-light architectural photograph faithful to the real unit.',
+    '2. WINDOWS, GLASS DOORS, CURTAINS & DAYLIGHT OPENINGS LOCK (ZERO EXCEPTIONS): Every window, sliding glass door, balcony glass, bay window, casement, transom, glass partition, and every window opening covered by translucent sheer/day curtains, blackout curtains, roller blinds, or Venetian blinds MUST remain in its exact original pixel position, width, height, and natural daylight glow. Translucent white or sheer day curtains and blinds indicate a real window behind them: keep the sheer curtains/blinds and the exterior daylight shining through them intact across the exact same span. NEVER remove, erase, shrink, shift, narrow, wall over, brick over, plaster over, or replace any window, sliding glass door, or curtained/blinded window opening with a solid wall, drywall, feature wall, paneling, headboard, mirror, cabinetry, TV, or framed artwork. NEVER block a window or glass door with tall solid furniture or opaque wall decor, and NEVER invent new fake windows where a solid wall exists. If a loose foreground item (such as a standing fan, chair, or clutter) partially overlaps a window or curtain and is removed, reconstruct the continuous window glass, frame, or sheer curtain behind it matching the rest of the opening, NEVER solid wall.',
+    '3. Every wall corner, wall-to-floor seam, wall-to-ceiling junction, doorway, window edge, column, and beam MUST stay in the exact same pixel position as the input photo. Never pull walls closer or make the room appear smaller or larger.',
+    '4. Keep the exact flooring material, tile/wood grid lines, skirting boards, windows, window frames, exterior view (except sky tone if Day-to-Dusk), and doors unchanged.',
+    '5. Keep all permanent fixtures intact in their exact positions: air-conditioning units, ceiling fans, recessed lights, power sockets, switches, built-in wardrobes, and kitchen cabinetry.',
+    '6. TRUE REAL-WORLD SCALE & CLEARANCE (NO MISREPRESENTATION): Match every added piece to real standard Singapore furniture dimensions calibrated against visible doors (~85-90 cm wide), ceiling height, floor tiles, skirting boards, power sockets, and any existing bed frame or built-in wardrobe. NEVER shrink or miniaturize furniture (no undersized beds, narrow toy sofas, or tiny tables) to make a compact room look falsely bigger, and NEVER oversize furniture. Keep at least 80-90 cm of clear unobstructed walking space around beds, doorways, sliding glass doors, and swing-open wardrobe doors. NEVER add a foot-of-bed bench, ottoman, pouf, extra accent chair, oversized rug, or side console unless there is at least 1.5 metres of wide open floor space beyond it.',
+    '7. LESS IS MORE, STYLE EXISTING FURNITURE FIRST: Across every style, furnish with restraint using only the core essential pieces for the room; never cram corners or walkways with extra chairs, benches, consoles, dense decor, or multiple plants. When the room already contains a bed frame, desk, wardrobe, or sofa, dress and elevate those exact pieces (crisp hotel bedding, pillows, throw, table or floor lamp) instead of adding extra bulky items. Only place optional framed art on a clearly bare, solid, windowless drywall wall; NEVER place artwork, mirrors, TVs, paneling, or shelving over a window, glass door, curtain, sheer drape, or blind. Leave clear bare floor visible so the photo stays honest, natural, and faithful to the real unit.',
+    '8. Do not add watermarks, text overlays, logos, or borders. Output a realistic, natural-light architectural photograph faithful to the real unit, keeping all original windows, curtained window openings, and exterior daylight positions completely intact.',
+    ...(trimmedCorrection
+      ? [
+          `FINAL CHECK BEFORE OUTPUT: Verify against "${trimmedCorrection}" that every window, glass door, sheer curtain span, and exterior light opening from the input photo is preserved in its exact original pixel span.`,
+        ]
+      : []),
   ].join('\n')
+}
+
+export function parseArchitectureCheck(
+  raw: string | null | undefined,
+): StagingArchitectureCheck {
+  const unfenced = (raw ?? '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim()
+  const start = unfenced.indexOf('{')
+  const end = unfenced.lastIndexOf('}')
+  if (start < 0 || end <= start) {
+    return { windowsPreserved: true, openingsPreserved: true, violation: null }
+  }
+
+  let parsed: Record<string, unknown>
+  try {
+    const candidate = JSON.parse(unfenced.slice(start, end + 1)) as unknown
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+      return { windowsPreserved: true, openingsPreserved: true, violation: null }
+    }
+    parsed = candidate as Record<string, unknown>
+  } catch {
+    return { windowsPreserved: true, openingsPreserved: true, violation: null }
+  }
+
+  const windowsPreserved = parsed.windowsPreserved !== false
+  const openingsPreserved = parsed.openingsPreserved !== false
+  const rawViolation =
+    typeof parsed.violation === 'string' ? parsed.violation.trim() : ''
+  const violation =
+    !windowsPreserved || !openingsPreserved
+      ? rawViolation ||
+        'Windows or structural openings from the original photo were altered or removed.'
+      : null
+
+  return { windowsPreserved, openingsPreserved, violation }
+}
+
+export const verifyStagingArchitectureWithGemini: StagingArchitectureVerifier = async (
+  input,
+) => {
+  const apiKey = process.env.GEMINI_API_KEY?.trim()
+  if (!apiKey) {
+    return { windowsPreserved: true, openingsPreserved: true, violation: null }
+  }
+
+  const [origResized, stagedResized] = await Promise.all([
+    sharp(input.originalBytes)
+      .rotate()
+      .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 82 })
+      .toBuffer(),
+    sharp(input.stagedBytes)
+      .rotate()
+      .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 82 })
+      .toBuffer(),
+  ])
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 12_000)
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_ROOM_CLASSIFIER_MODEL}:generateContent`
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'content-type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: [
+                  `Compare Image 1 (ORIGINAL real estate room photo) and Image 2 (AI-STAGED photo, requested style: ${input.style}).`,
+                  'Verify whether all windows and structural openings from Image 1 remain preserved in Image 2.',
+                  'CRITICAL RULES:',
+                  '- Translucent white sheer/day curtains, closed roller or Venetian blinds, and bright daylight spans framed by side drapes ARE real window openings.',
+                  '- Set "windowsPreserved": false if ANY window, sliding glass door, balcony glass, or sheer-curtained/blinded window span from Image 1 was removed, erased, walled/plastered/paneled over, replaced with a solid wall, feature wall, framed artwork, mirror, TV, headboard, or cabinetry, noticeably shrunk/narrowed/shifted, blocked by tall solid furniture or opaque wall decor, OR if a brand-new fake window was invented on a solid wall.',
+                  '- Set "openingsPreserved": false if ANY structural doorway, archway, column, or major wall boundary from Image 1 was removed, moved, or drastically reshaped.',
+                  '- Do NOT fail for valid staging edits: replacing, adding, or removing loose furniture or clutter (such as removing a standing fan, boxes, or chairs), dressing a bed or sofa, changing rugs or lamps, hanging art on a clearly solid windowless drywall wall, minor neatening of curtain folds while keeping the same window/sheer span and daylight glow in the same position, low sofa backs or bed headboards sitting below an intact window sill without covering the window, or exterior sky/lighting shifts for DAY_TO_DUSK.',
+                  'Reply strictly with JSON matching {"windowsPreserved": boolean, "openingsPreserved": boolean, "violation": string | null}. When either boolean is false, set "violation" to one short plain sentence describing what changed.',
+                ].join('\n'),
+              },
+              {
+                inlineData: {
+                  mimeType: 'image/jpeg',
+                  data: origResized.toString('base64'),
+                },
+              },
+              {
+                inlineData: {
+                  mimeType: 'image/jpeg',
+                  data: stagedResized.toString('base64'),
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: 220,
+          responseMimeType: 'application/json',
+          thinkingConfig: { thinkingLevel: 'low' },
+        },
+      }),
+    })
+    if (!response.ok) {
+      return { windowsPreserved: true, openingsPreserved: true, violation: null }
+    }
+    const payload = (await response.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string }> }
+      }>
+    }
+    const text = payload.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text ?? '')
+      .join(' ')
+    return parseArchitectureCheck(text)
+  } catch {
+    return { windowsPreserved: true, openingsPreserved: true, violation: null }
+  } finally {
+    clearTimeout(timeout)
+  }
 }
 
 async function geminiStagingTransport(
@@ -1360,13 +1516,21 @@ export async function stageMarketingAsset(
   assetId: string,
   actorId: string,
   raw: unknown,
-  options: { transport?: StagingTransport; hourlyLimit?: number; monthlyLimit?: number } = {},
+  options: {
+    transport?: StagingTransport
+    verifier?: StagingArchitectureVerifier
+    hourlyLimit?: number
+    monthlyLimit?: number
+  } = {},
 ): Promise<MarketingAssetView> {
   const { style, quality } = marketingStageSchema.parse(raw)
   const creditCost = STAGING_CREDIT_COST[quality]
   await authorizeMarketingProperty(propertyId, actorId)
 
   const transport = options.transport ?? geminiStagingTransport
+  const verifier =
+    options.verifier ??
+    (options.transport ? undefined : verifyStagingArchitectureWithGemini)
   if (!options.transport && !process.env.GEMINI_API_KEY?.trim()) {
     throw new MarketingMediaError(
       'staging_unavailable',
@@ -1473,37 +1637,71 @@ export async function stageMarketingAsset(
       .jpeg({ quality: 92, mozjpeg: true })
       .toBuffer({ resolveWithObject: true })
     const aspectRatio = pickGeminiAspectRatio(uprightSource.info.width, uprightSource.info.height)
-    const prompt = buildVirtualStagingPrompt(style, original.roomLabel)
-
-    const stagedRaw = await transport({
-      imageBytes: new Uint8Array(uprightSource.data),
-      mimeType: 'image/jpeg',
-      prompt,
-      style,
-      quality,
-      aspectRatio,
-      roomLabel: original.roomLabel,
-    })
-
-    // Validate and normalize returned image bytes via sharp, preserving the exact
-    // aspect ratio of the upright original so before/after overlays align cleanly.
     const targetWidth = uprightSource.info.width
     const targetHeight = uprightSource.info.height
-    const normalized = await sharp(stagedRaw.bytes)
-      .rotate()
-      .resize(targetWidth, targetHeight, {
-        fit: 'cover',
-        position: 'centre',
-        withoutEnlargement: false,
+    const MAX_STAGING_ATTEMPTS = 2
+    let normalized: { data: Buffer; info: { width: number; height: number } } | null = null
+    let correctionNote: string | undefined
+
+    for (let attempt = 1; attempt <= MAX_STAGING_ATTEMPTS; attempt++) {
+      const prompt = buildVirtualStagingPrompt(style, original.roomLabel, correctionNote)
+      const stagedRaw = await transport({
+        imageBytes: new Uint8Array(uprightSource.data),
+        mimeType: 'image/jpeg',
+        prompt,
+        style,
+        quality,
+        aspectRatio,
+        roomLabel: original.roomLabel,
       })
-      .jpeg({ quality: 90, mozjpeg: true })
-      .toBuffer({ resolveWithObject: true })
-      .catch(() => {
-        throw new MarketingMediaError(
-          'staging_failed',
-          'Virtual staging returned an unreadable image. Try again.',
-        )
+
+      // Validate and normalize returned image bytes via sharp, preserving the exact
+      // aspect ratio of the upright original so before/after overlays align cleanly.
+      const candidate = await sharp(stagedRaw.bytes)
+        .rotate()
+        .resize(targetWidth, targetHeight, {
+          fit: 'cover',
+          position: 'centre',
+          withoutEnlargement: false,
+        })
+        .jpeg({ quality: 90, mozjpeg: true })
+        .toBuffer({ resolveWithObject: true })
+        .catch(() => {
+          throw new MarketingMediaError(
+            'staging_failed',
+            'Virtual staging returned an unreadable image. Try again.',
+          )
+        })
+
+      if (!verifier) {
+        normalized = candidate
+        break
+      }
+
+      const check = await verifier({
+        originalBytes: new Uint8Array(uprightSource.data),
+        originalMimeType: 'image/jpeg',
+        stagedBytes: new Uint8Array(candidate.data),
+        stagedMimeType: 'image/jpeg',
+        style,
       })
+
+      if (check.windowsPreserved && check.openingsPreserved) {
+        normalized = candidate
+        break
+      }
+
+      correctionNote =
+        check.violation ??
+        'Windows or structural openings from the original photo were removed or replaced.'
+    }
+
+    if (!normalized) {
+      throw new MarketingMediaError(
+        'staging_failed',
+        'Virtual staging could not keep the room windows and layout intact for this photo. Your credit was not used. Try another angle or style.',
+      )
+    }
 
     const newId = randomUUID().replaceAll('-', '')
     const storagePath = expectedMarketingPath(propertyId, newId, 'image/jpeg')

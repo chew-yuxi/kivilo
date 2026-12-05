@@ -195,6 +195,7 @@ vi.mock('@/lib/db', () => {
   return { db: mockDb }
 })
 
+import { MarketingMediaError } from '@/lib/marketing-media-errors'
 import { stageMarketingAsset, stagingUsageForActor } from '@/lib/marketing-media'
 
 async function sampleJpeg() {
@@ -331,5 +332,91 @@ describe('immutable StagingCreditLedger reservation and burn order', () => {
 
     const usageAfter = await stagingUsageForActor('agent-1', null)
     expect(usageAfter).toMatchObject({ used: 60, topupRemaining: 4, remaining: 4 })
+  })
+
+  it('retries once with correction note when verifier detects missing windows and commits 1 credit on pass', async () => {
+    const stagedJpg = await sampleJpeg()
+    const seenPrompts: string[] = []
+    let verifyCalls = 0
+
+    const asset = await stageMarketingAsset(
+      'prop-1',
+      'orig-1',
+      'agent-1',
+      { style: 'LUXURY_GCB', quality: 'STANDARD' },
+      {
+        transport: async ({ prompt }) => {
+          seenPrompts.push(prompt)
+          return { bytes: stagedJpg, mimeType: 'image/jpeg' }
+        },
+        verifier: async () => {
+          verifyCalls += 1
+          if (verifyCalls === 1) {
+            return {
+              windowsPreserved: false,
+              openingsPreserved: true,
+              violation: 'The sheer-curtained window behind the sofa was replaced with a solid wall.',
+            }
+          }
+          return {
+            windowsPreserved: true,
+            openingsPreserved: true,
+            violation: null,
+          }
+        },
+      },
+    )
+
+    expect(asset.variant).toBe('STAGED')
+    expect(seenPrompts).toHaveLength(2)
+    expect(seenPrompts[0]).not.toContain('CORRECTION REQUIRED')
+    expect(seenPrompts[1]).toContain('CORRECTION REQUIRED (PREVIOUS RENDER REJECTED)')
+    expect(seenPrompts[1]).toContain(
+      'The sheer-curtained window behind the sofa was replaced with a solid wall.',
+    )
+    expect(state.ledger).toHaveLength(1)
+    expect(state.ledger[0]).toMatchObject({ status: 'COMMITTED', delta: -1 })
+    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 1, remaining: 0 })
+    expect(state.uploadedPaths).toHaveLength(2)
+  })
+
+  it('rejects and refunds credit with zero storage uploads when both staging attempts fail window verification', async () => {
+    const stagedJpg = await sampleJpeg()
+    let transportCalls = 0
+    let verifyCalls = 0
+
+    await expect(
+      stageMarketingAsset(
+        'prop-1',
+        'orig-1',
+        'agent-1',
+        { style: 'LUXURY_GCB', quality: 'STANDARD' },
+        {
+          transport: async () => {
+            transportCalls += 1
+            return { bytes: stagedJpg, mimeType: 'image/jpeg' }
+          },
+          verifier: async () => {
+            verifyCalls += 1
+            return {
+              windowsPreserved: false,
+              openingsPreserved: true,
+              violation: 'The window was replaced with framed art.',
+            }
+          },
+        },
+      ),
+    ).rejects.toMatchObject({
+      name: 'MarketingMediaError',
+      code: 'staging_failed',
+      message: expect.stringContaining('Your credit was not used'),
+    } satisfies Partial<MarketingMediaError>)
+
+    expect(transportCalls).toBe(2)
+    expect(verifyCalls).toBe(2)
+    expect(state.ledger).toHaveLength(1)
+    expect(state.ledger[0]).toMatchObject({ status: 'REFUNDED', reason: 'STAGE_FAILED' })
+    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 0, remaining: 1 })
+    expect(state.uploadedPaths).toEqual([])
   })
 })
