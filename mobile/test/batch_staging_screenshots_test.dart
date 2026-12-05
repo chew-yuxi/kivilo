@@ -8,7 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/marketing_asset.dart';
 import 'package:kivilo/models/maintenance.dart';
+import 'package:kivilo/screens/batch_staging_composer_screen.dart';
+import 'package:kivilo/screens/batch_staging_review_screen.dart';
 import 'package:kivilo/screens/marketing_photos_screen.dart';
+import 'package:kivilo/screens/photo_studio_editor_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 
@@ -346,4 +349,236 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+
+  if (_stage == 'v2') {
+    testWidgets('render Drop & Go composer, review, and banner (v2)', (tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(780, 1688);
+      addTearDown(tester.view.reset);
+
+      final roomPalette = [
+        ('Living room', const Color(0xFF475569), const Color(0xFF1E293B)),
+        ('Master bedroom', const Color(0xFF6B7280), const Color(0xFF374151)),
+        ('Bedroom', const Color(0xFF78716C), const Color(0xFF44403C)),
+        ('Kitchen', const Color(0xFF64748B), const Color(0xFF334155)),
+        ('Balcony', const Color(0xFF0284C7), const Color(0xFF0F172A)),
+        ('Study', const Color(0xFF52525B), const Color(0xFF27272A)),
+      ];
+
+      final imagesByUrl = <String, Uint8List>{};
+      final assets = <MarketingAsset>[];
+      for (var i = 0; i < roomPalette.length; i++) {
+        final (room, c1, c2) = roomPalette[i];
+        final origUrl = 'https://img.test/v2-orig-$i.png';
+        imagesByUrl[origUrl] = (await tester.runAsync(() => _roomImage(c1, c2)))!;
+        assets.add(
+          MarketingAsset(
+            id: 'orig-$i',
+            propertyId: 'prop-1',
+            roomLabel: room,
+            variant: 'ORIGINAL',
+            mimeType: 'image/png',
+            sortOrder: i,
+            createdAt: '2026-12-05T02:00:00Z',
+            url: origUrl,
+            posterUrl: origUrl,
+            width: 400,
+            height: 300,
+          ),
+        );
+      }
+
+      for (final (idx, style) in [
+        (0, 'MODERN_CONDO'),
+        (1, 'JAPANDI'),
+        (4, 'DAY_TO_DUSK'),
+      ]) {
+        final room = roomPalette[idx].$1;
+        final stgUrl = 'https://img.test/v2-stg-$idx.png';
+        imagesByUrl[stgUrl] = (await tester.runAsync(
+          () => _roomImage(const Color(0xFFBE185D), const Color(0xFF1E293B)),
+        ))!;
+        assets.add(
+          MarketingAsset(
+            id: 'stg-$idx',
+            propertyId: 'prop-1',
+            roomLabel: room,
+            variant: 'STAGED',
+            stagingStyle: style,
+            sourceAssetId: 'orig-$idx',
+            mimeType: 'image/png',
+            sortOrder: idx,
+            createdAt: '2026-12-05T02:05:00Z',
+            url: stgUrl,
+            posterUrl: stgUrl,
+            width: 400,
+            height: 300,
+          ),
+        );
+      }
+
+      const doneJobs = <MarketingStagingJob>[
+        MarketingStagingJob(
+          id: 'vj-1',
+          batchId: 'vbatch-1',
+          sourceAssetId: 'orig-0',
+          style: 'MODERN_CONDO',
+          qualityTier: 'STANDARD',
+          creditsCost: 1,
+          status: 'COMPLETED',
+          resultAssetId: 'stg-0',
+          createdAt: '2026-12-05T02:04:00Z',
+          completedAt: '2026-12-05T02:05:00Z',
+        ),
+        MarketingStagingJob(
+          id: 'vj-2',
+          batchId: 'vbatch-1',
+          sourceAssetId: 'orig-1',
+          style: 'JAPANDI',
+          qualityTier: 'STANDARD',
+          creditsCost: 1,
+          status: 'COMPLETED',
+          resultAssetId: 'stg-1',
+          createdAt: '2026-12-05T02:04:01Z',
+          completedAt: '2026-12-05T02:05:05Z',
+        ),
+        MarketingStagingJob(
+          id: 'vj-3',
+          batchId: 'vbatch-1',
+          sourceAssetId: 'orig-4',
+          style: 'DAY_TO_DUSK',
+          qualityTier: 'STANDARD',
+          creditsCost: 1,
+          status: 'COMPLETED',
+          resultAssetId: 'stg-4',
+          createdAt: '2026-12-05T02:04:02Z',
+          completedAt: '2026-12-05T02:05:10Z',
+        ),
+        MarketingStagingJob(
+          id: 'vj-4',
+          batchId: 'vbatch-1',
+          sourceAssetId: 'orig-3',
+          style: 'MODERN_CONDO',
+          qualityTier: 'STANDARD',
+          creditsCost: 1,
+          status: 'FAILED',
+          errorMessage: 'Window check failed. Credit refunded.',
+          createdAt: '2026-12-05T02:04:03Z',
+          completedAt: '2026-12-05T02:05:15Z',
+        ),
+      ];
+
+      final api = _ScreenshotMarketingApi(assets: assets, stagingJobs: doneJobs);
+      final ws = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way #18-04',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: const StagingUsage(
+          used: 12,
+          limit: 60,
+          remaining: 48,
+          plan: 'PRO',
+        ),
+        assets: assets,
+        stagingJobs: doneJobs,
+        branding: const AgentBranding(
+          agencyName: 'Harbour Homes',
+          ceaRegistration: 'R012345A',
+          phone: '+65 9123 4567',
+        ),
+      );
+      final groups = buildStudioPhotoGroups(assets);
+      final stagedGroups =
+          groups.where((g) => g.variants.any((v) => v.isStaged)).toList();
+
+      for (final (modeName, theme) in [
+        ('dark', _withRoboto(buildKiviloDarkTheme())),
+        ('light', _withRoboto(buildKiviloTheme())),
+      ]) {
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              home: BatchStagingComposerScreen(
+                propertyId: 'prop-1',
+                workspace: ws,
+                api: api,
+                imageFor: (url) => MemoryImage(imagesByUrl[url]!),
+                onUpgrade: () async {},
+                initialGroups: groups,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.runAsync(() async {
+          for (final url in imagesByUrl.keys) {
+            final ctx = key.currentContext;
+            if (ctx != null) {
+              await precacheImage(MemoryImage(imagesByUrl[url]!), ctx);
+            }
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await _capture(tester, key, 'v2-composer-$modeName.png');
+      }
+
+      for (final (modeName, theme) in [
+        ('dark', _withRoboto(buildKiviloDarkTheme())),
+        ('light', _withRoboto(buildKiviloTheme())),
+      ]) {
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              home: BatchStagingReviewScreen(
+                propertyId: 'prop-1',
+                workspace: ws,
+                stagedGroups: stagedGroups,
+                api: api,
+                imageFor: (url) => MemoryImage(imagesByUrl[url]!),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await _capture(tester, key, 'v2-review-$modeName.png');
+      }
+
+      final bannerKey = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: bannerKey,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: _withRoboto(buildKiviloDarkTheme()),
+            home: MarketingPhotosScreen(
+              propertyId: 'prop-1',
+              propertyAddress: '12 Marina Way #18-04',
+              api: api,
+              imageProviderBuilder: (url) => MemoryImage(imagesByUrl[url]!),
+              bytesLoader: (url) async => imagesByUrl[url]!,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await _capture(tester, bannerKey, 'v2-banner-dark.png');
+    });
+  }
 }

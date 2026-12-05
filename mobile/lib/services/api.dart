@@ -442,13 +442,24 @@ class Api {
 
   Future<MarketingStagingBatchResult> stageMarketingBatch(
     String propertyId, {
-    required List<String> assetIds,
-    required String style,
+    List<String> assetIds = const [],
+    String? style,
+    List<BatchStagingItem>? items,
     String quality = 'STANDARD',
   }) => _call(() async {
+    final data = items != null
+        ? <String, dynamic>{
+            'items': [for (final item in items) item.toJson()],
+            'quality': quality,
+          }
+        : <String, dynamic>{
+            'assetIds': assetIds,
+            'style': style,
+            'quality': quality,
+          };
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/properties/$propertyId/marketing/stage-batch',
-      data: {'assetIds': assetIds, 'style': style, 'quality': quality},
+      data: data,
     );
     return MarketingStagingBatchResult.fromJson(response.data!);
   });

@@ -315,3 +315,83 @@ double aspectRatioForAsset(
   }
   return 4 / 3;
 }
+
+class BatchStagingItem {
+  const BatchStagingItem({required this.assetId, required this.style});
+
+  final String assetId;
+  final String style;
+
+  Map<String, dynamic> toJson() => {'assetId': assetId, 'style': style};
+}
+
+class SmartBatchRoomAction {
+  const SmartBatchRoomAction({
+    required this.stage,
+    this.style,
+    this.reason,
+  });
+
+  final bool stage;
+  final String? style;
+  final String? reason;
+}
+
+final _exteriorRoomRe = RegExp(
+  r'\b(balcony|exterior|terrace|patio|facade|pool|garden|courtyard)\b',
+);
+final _skipRoomRe = RegExp(
+  r'\b(bathroom|toilet|washroom|kitchen|yard|bomb shelter|storeroom|store|utility|foyer|hallway|corridor)\b',
+);
+
+/// Suggests whether a marketing photo should be virtually staged, day-to-dusked,
+/// or skipped by default in a multi-room shoot.
+SmartBatchRoomAction smartBatchActionForRoom(
+  String roomLabel,
+  String defaultStyle,
+) {
+  final normalized = roomLabel.trim().toLowerCase();
+  if (_exteriorRoomRe.hasMatch(normalized)) {
+    return SmartBatchRoomAction(
+      stage: true,
+      style: defaultStyle == 'DECLUTTER_ONLY'
+          ? 'DECLUTTER_ONLY'
+          : 'DAY_TO_DUSK',
+      reason: 'Exterior',
+    );
+  }
+  if (_skipRoomRe.hasMatch(normalized)) {
+    return const SmartBatchRoomAction(
+      stage: false,
+      reason: 'Best unstaged',
+    );
+  }
+  return SmartBatchRoomAction(stage: true, style: defaultStyle);
+}
+
+/// Builds per-photo smart defaults, falling back to staging every photo when
+/// all rooms in the batch would otherwise be skipped.
+Map<String, SmartBatchRoomAction> buildSmartBatchPlan(
+  List<({String id, String roomLabel})> rooms,
+  String defaultStyle,
+) {
+  final plan = <String, SmartBatchRoomAction>{};
+  var stageCount = 0;
+  for (final room in rooms) {
+    final decision = smartBatchActionForRoom(room.roomLabel, defaultStyle);
+    plan[room.id] = decision;
+    if (decision.stage) stageCount += 1;
+  }
+  if (rooms.isNotEmpty && stageCount == 0) {
+    for (final room in rooms) {
+      plan[room.id] = SmartBatchRoomAction(stage: true, style: defaultStyle);
+    }
+  }
+  return plan;
+}
+
+String shortMarketingStyleLabel(String style) => switch (style) {
+  'DAY_TO_DUSK' => 'Blue sky',
+  'DECLUTTER_ONLY' => 'Declutter',
+  _ => marketingStagingStyleLabel(style),
+};

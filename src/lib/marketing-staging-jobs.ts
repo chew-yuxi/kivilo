@@ -34,17 +34,34 @@ export const STAGING_JOB_LEASE_MS = 95_000
 export const STAGING_WORKER_CONCURRENCY = 4
 export const STAGING_WORKER_BUDGET_MS = 82_000
 
-export const marketingStageBatchSchema = z.object({
-  assetIds: z
-    .array(z.string().trim().min(1).max(64))
-    .min(1, 'Select at least one photo to stage.')
-    .max(
-      MAX_STAGING_BATCH_SIZE,
-      `Select up to ${MAX_STAGING_BATCH_SIZE} photos per batch.`,
-    ),
+const stageBatchItemSchema = z.object({
+  assetId: z.string().trim().min(1).max(64),
   style: z.enum(MARKETING_STAGING_STYLES),
-  quality: z.enum(MARKETING_QUALITY_TIERS).default('STANDARD'),
 })
+
+export const marketingStageBatchSchema = z.union([
+  z.object({
+    items: z
+      .array(stageBatchItemSchema)
+      .min(1, 'Select at least one photo to stage.')
+      .max(
+        MAX_STAGING_BATCH_SIZE,
+        `Select up to ${MAX_STAGING_BATCH_SIZE} photos per batch.`,
+      ),
+    quality: z.enum(MARKETING_QUALITY_TIERS).default('STANDARD'),
+  }),
+  z.object({
+    assetIds: z
+      .array(z.string().trim().min(1).max(64))
+      .min(1, 'Select at least one photo to stage.')
+      .max(
+        MAX_STAGING_BATCH_SIZE,
+        `Select up to ${MAX_STAGING_BATCH_SIZE} photos per batch.`,
+      ),
+    style: z.enum(MARKETING_STAGING_STYLES),
+    quality: z.enum(MARKETING_QUALITY_TIERS).default('STANDARD'),
+  }),
+])
 
 export type MarketingStagingBatchResult = {
   batchId: string
@@ -113,7 +130,20 @@ export async function enqueueMarketingStagingBatch(
   } = {},
 ): Promise<MarketingStagingBatchResult> {
   const parsed = marketingStageBatchSchema.parse(raw)
-  const uniqueInputIds = [...new Set(parsed.assetIds)]
+  const rawItems =
+    'items' in parsed
+      ? parsed.items
+      : parsed.assetIds.map((assetId) => ({ assetId, style: parsed.style }))
+  const seenInputKeys = new Set<string>()
+  const requestedItems: Array<{ assetId: string; style: MarketingStagingStyle }> = []
+  for (const item of rawItems) {
+    const key = `${item.assetId}:${item.style}`
+    if (!seenInputKeys.has(key)) {
+      seenInputKeys.add(key)
+      requestedItems.push(item)
+    }
+  }
+  const uniqueInputIds = [...new Set(requestedItems.map((item) => item.assetId))]
   const creditCost = STAGING_CREDIT_COST[parsed.quality]
 
   if (!options.allowWithoutApiKey && !process.env.GEMINI_API_KEY?.trim()) {
@@ -171,37 +201,45 @@ export async function enqueueMarketingStagingBatch(
         }
       }
 
-      const rootAssetIds: string[] = []
-      const seenRoots = new Set<string>()
-      for (const requestedId of uniqueInputIds) {
-        const asset = assetById.get(requestedId)!
+      const rootItems: Array<{ rootId: string; style: MarketingStagingStyle }> = []
+      const seenRootKeys = new Set<string>()
+      for (const item of requestedItems) {
+        const asset = assetById.get(item.assetId)!
         const rootId = asset.sourceAssetId ?? asset.id
-        if (!seenRoots.has(rootId)) {
-          seenRoots.add(rootId)
-          rootAssetIds.push(rootId)
+        const rootKey = `${rootId}:${item.style}`
+        if (!seenRootKeys.has(rootKey)) {
+          seenRootKeys.add(rootKey)
+          rootItems.push({ rootId, style: item.style })
         }
       }
+      const rootAssetIds = [...new Set(rootItems.map((item) => item.rootId))]
 
       const existingActiveJobs = await tx.marketingStagingJob.findMany({
         where: {
           propertyId,
           sourceAssetId: { in: rootAssetIds },
-          style: parsed.style,
           qualityTier: parsed.quality,
           status: { in: ['QUEUED', 'PROCESSING'] },
         },
         orderBy: { createdAt: 'desc' },
       })
-      const activeBySourceId = new Map<string, (typeof existingActiveJobs)[number]>()
+      const activeKey = (sourceAssetId: string, style: MarketingStagingStyle) =>
+        `${sourceAssetId}:${style}`
+      const activeByKey = new Map<string, (typeof existingActiveJobs)[number]>()
       for (const job of existingActiveJobs) {
-        if (!activeBySourceId.has(job.sourceAssetId)) {
-          activeBySourceId.set(job.sourceAssetId, job)
+        const key = activeKey(job.sourceAssetId, job.style)
+        if (!activeByKey.has(key)) {
+          activeByKey.set(key, job)
         }
       }
 
-      const toCreateIds = rootAssetIds.filter((id) => !activeBySourceId.has(id))
-      const existingActive = [...activeBySourceId.values()]
-      if (toCreateIds.length === 0 && existingActive.length > 0) {
+      const toCreateItems = rootItems.filter(
+        (item) => !activeByKey.has(activeKey(item.rootId, item.style)),
+      )
+      const existingActive = rootItems
+        .map((item) => activeByKey.get(activeKey(item.rootId, item.style)))
+        .filter((job): job is NonNullable<typeof job> => Boolean(job))
+      if (toCreateItems.length === 0 && existingActive.length > 0) {
         const currentUsage = await stagingUsageForActor(
           actorId,
           lockedProperty.effectiveAgencyId,
@@ -230,7 +268,7 @@ export async function enqueueMarketingStagingBatch(
       const effectiveMonthlyLimit = options.monthlyLimit ?? usage.limit
       const allowanceLeft = Math.max(0, effectiveMonthlyLimit - usage.used)
       const totalLeft = allowanceLeft + usage.topupRemaining
-      const neededCredits = toCreateIds.length * creditCost
+      const neededCredits = toCreateItems.length * creditCost
 
       if (!usage.unlimited && totalLeft < neededCredits) {
         const maxPhotos = Math.floor(totalLeft / creditCost)
@@ -256,7 +294,7 @@ export async function enqueueMarketingStagingBatch(
           createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
         },
       })
-      if (recentDebits + toCreateIds.length > hourlyLimit) {
+      if (recentDebits + toCreateItems.length > hourlyLimit) {
         const remainingHourly = Math.max(0, hourlyLimit - recentDebits)
         throw new MarketingMediaError(
           'staging_rate_limited',
@@ -270,15 +308,15 @@ export async function enqueueMarketingStagingBatch(
       let remainingAllowance = allowanceLeft
       const createdJobs: JobRowForView[] = []
 
-      for (const sourceAssetId of toCreateIds) {
+      for (const item of toCreateItems) {
         const job = await tx.marketingStagingJob.create({
           data: {
             batchId,
             propertyId,
-            sourceAssetId,
+            sourceAssetId: item.rootId,
             requestedById: actorId,
             agencyId: lockedProperty.effectiveAgencyId,
-            style: parsed.style,
+            style: item.style,
             qualityTier: parsed.quality,
             creditsCost: creditCost,
             status: 'QUEUED',

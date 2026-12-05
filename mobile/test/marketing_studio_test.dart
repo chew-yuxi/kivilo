@@ -14,6 +14,8 @@ import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/marketing_asset.dart';
 import 'package:kivilo/models/property_work.dart';
+import 'package:kivilo/screens/batch_staging_composer_screen.dart';
+import 'package:kivilo/screens/batch_staging_review_screen.dart';
 import 'package:kivilo/screens/billing_screen.dart';
 import 'package:kivilo/screens/branding_drawer.dart';
 import 'package:kivilo/screens/listing_blast_section.dart';
@@ -135,6 +137,7 @@ class _FakeMarketingApi extends Api {
   final List<String> enhancedIds = [];
   final List<(String, String, String)> stagedCalls = [];
   final List<(List<String>, String, String)> batchStageCalls = [];
+  final List<(List<BatchStagingItem>, String)> batchStageItemCalls = [];
   final List<(String, String?)> renamedCalls = [];
   final List<String> deletedIds = [];
   final List<String> detectCalls = [];
@@ -384,28 +387,45 @@ class _FakeMarketingApi extends Api {
   @override
   Future<MarketingStagingBatchResult> stageMarketingBatch(
     String propertyId, {
-    required List<String> assetIds,
-    required String style,
+    List<String> assetIds = const [],
+    String? style,
+    List<BatchStagingItem>? items,
     String quality = 'STANDARD',
   }) async {
     final err = stageError;
     if (err != null) {
       throw err;
     }
-    batchStageCalls.add((List<String>.from(assetIds), style, quality));
+    final effectiveItems =
+        items ??
+        [
+          for (final id in assetIds)
+            BatchStagingItem(
+              assetId: id,
+              style: style ?? 'MODERN_CONDO',
+            ),
+        ];
+    batchStageItemCalls.add((List.of(effectiveItems), quality));
+    batchStageCalls.add((
+      [for (final i in effectiveItems) i.assetId],
+      effectiveItems.isNotEmpty
+          ? effectiveItems.first.style
+          : (style ?? 'MODERN_CONDO'),
+      quality,
+    ));
     _batchSeq++;
     final batchId = 'batch-$_batchSeq';
     final costPerShot = marketingQualityCreditCost(quality);
     final createdJobs = <MarketingStagingJob>[];
-    for (final assetId in assetIds) {
+    for (final item in effectiveItems) {
       _jobSeq++;
       final jobId = 'job-$_jobSeq';
       if (asyncBatchMode) {
         final job = MarketingStagingJob(
           id: jobId,
           batchId: batchId,
-          sourceAssetId: assetId,
-          style: style,
+          sourceAssetId: item.assetId,
+          style: item.style,
           qualityTier: quality,
           creditsCost: costPerShot,
           status: 'QUEUED',
@@ -414,17 +434,17 @@ class _FakeMarketingApi extends Api {
         stagingJobs.add(job);
         createdJobs.add(job);
       } else {
-        stagedCalls.add((assetId, style, quality));
-        final source = assets.where((a) => a.id == assetId).firstOrNull;
+        stagedCalls.add((item.assetId, item.style, quality));
+        final source = assets.where((a) => a.id == item.assetId).firstOrNull;
         final created = MarketingAsset(
           id: 'stg-${assets.length + 1}',
           propertyId: propertyId,
           roomLabel: source?.roomLabel ?? 'Living room',
           variant: 'STAGED',
-          stagingStyle: style,
+          stagingStyle: item.style,
           qualityTier: quality,
           creditsCost: costPerShot,
-          sourceAssetId: assetId,
+          sourceAssetId: item.assetId,
           mimeType: 'image/jpeg',
           sortOrder: source?.sortOrder ?? 0,
           createdAt: '2026-12-02T00:02:00Z',
@@ -436,8 +456,8 @@ class _FakeMarketingApi extends Api {
           MarketingStagingJob(
             id: jobId,
             batchId: batchId,
-            sourceAssetId: assetId,
-            style: style,
+            sourceAssetId: item.assetId,
+            style: item.style,
             qualityTier: quality,
             creditsCost: costPerShot,
             status: 'COMPLETED',
@@ -450,7 +470,7 @@ class _FakeMarketingApi extends Api {
     }
     final usage = stagingUsage;
     if (usage != null && !usage.unlimited) {
-      final totalSpent = assetIds.length * costPerShot;
+      final totalSpent = effectiveItems.length * costPerShot;
       stagingUsage = StagingUsage(
         used: usage.used + totalSpent,
         limit: usage.limit,
@@ -1537,7 +1557,7 @@ void main() {
   );
 
   testWidgets(
-    'Multi-photo upload runs in chunks of 2, shows live progress, preserves order, and displays auto-detect hint',
+    'Multi-photo upload runs 4 concurrent workers inside Drop & Go composer and stages batch',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -1576,25 +1596,22 @@ void main() {
 
       await tester.tap(find.text('Add photos'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Choose photos'));
-      await tester.pump();
-      await tester.pump();
 
-      // Chunk 1 starts 2 concurrent uploads while chunk 2+ wait.
-      expect(api.maxConcurrentUploads, 2);
-      expect(api.activeUploads, 2);
-      expect(find.text('Uploading 1 of 6...'), findsOneWidget);
+      // 4 workers start concurrently while Drop & Go composer is already open.
+      expect(find.byType(BatchStagingComposerScreen), findsOneWidget);
+      expect(api.maxConcurrentUploads, 4);
+      expect(api.activeUploads, 4);
+      expect(find.textContaining('Uploading 1 of 6...'), findsOneWidget);
 
-      // Complete 2nd upload in chunk 1 first to verify firstUploadedId still keeps index 0.
       completers[1].complete();
       await tester.pump();
       await tester.pump();
-      expect(find.text('Uploading 2 of 6...'), findsOneWidget);
+      expect(find.textContaining('Uploading 2 of 6...'), findsOneWidget);
 
       completers[0].complete();
       await tester.pump();
       await tester.pump();
-      expect(api.maxConcurrentUploads, 2);
+      expect(api.maxConcurrentUploads, 4);
 
       for (var i = 2; i < 6; i++) {
         completers[i].complete();
@@ -1605,9 +1622,7 @@ void main() {
 
       expect(api.uploadRoomRequests, List.filled(6, marketingAutoRoomLabel));
       expect(find.byType(PhotoStudioEditorScreen), findsNothing);
-      expect(find.text('Uploaded 6 photos'), findsOneWidget);
       expect(find.text('Batch virtual staging'), findsOneWidget);
-      expect(find.text('Selected (6)'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Stage 6 photos'));
       await tester.pumpAndSettle();
@@ -1653,8 +1668,6 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Add photos'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Choose photos'));
       await tester.pumpAndSettle();
 
       expect(find.byType(PhotoStudioEditorScreen), findsOneWidget);
@@ -2586,13 +2599,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add photos'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Choose photos'));
-      await tester.pumpAndSettle();
       expect(
-        find.text('Uploaded 2 of 3 photos. 1 failed.'),
+        find.text('1 photo failed to upload and will not be staged.'),
         findsOneWidget,
       );
       expect(find.text('Retry'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('1 photo failed to upload and will not be staged.'),
+        findsNothing,
+      );
     },
   );
 
@@ -2646,10 +2663,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add photos'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Choose photos'));
-      await tester.pumpAndSettle();
       expect(find.text('Batch virtual staging'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.byTooltip('Cancel'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Original').first);
       await tester.pumpAndSettle();
@@ -3243,6 +3258,7 @@ void main() {
         find.text('2 of 3 staged, 1 skipped (credits refunded)'),
         findsOneWidget,
       );
+      expect(find.text('Review & export (2)'), findsOneWidget);
       expect(find.text('Skipped'), findsOneWidget);
       expect(find.text('Retry 1'), findsOneWidget);
 
@@ -3370,6 +3386,349 @@ void main() {
       expect((photosTab as MarketingPhotosScreen).initialTab, 0);
       expect(defaultTab, isA<MarketingPhotosScreen>());
       expect((defaultTab as MarketingPhotosScreen).initialTab, 1);
+    },
+  );
+
+  testWidgets(
+    'Drop & Go arms auto-start while uploads finish and submits mixed-style items',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+      final completers = List.generate(2, (_) => Completer<void>());
+      final api = _FakeMarketingApi(
+        asyncBatchMode: true,
+        stagingUsage: const StagingUsage(
+          used: 0,
+          limit: 60,
+          remaining: 60,
+          plan: 'PRO',
+        ),
+        onUploadRequest: (idx) => completers[idx].future,
+        uploadDetections: const {
+          0: RoomDetection(
+            label: 'Living room',
+            suggestedLabel: 'Living room',
+            confidence: 'high',
+            alternatives: ['Living room'],
+          ),
+          1: RoomDetection(
+            label: 'Balcony',
+            suggestedLabel: 'Balcony',
+            confidence: 'high',
+            alternatives: ['Balcony'],
+          ),
+        },
+      );
+      final picker = _FakePicker([
+        XFile.fromData(bytes, name: 'living.jpg', mimeType: 'image/jpeg'),
+        XFile.fromData(bytes, name: 'balcony.jpg', mimeType: 'image/jpeg'),
+      ]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: api,
+            picker: picker,
+            imageProviderBuilder: (_) => MemoryImage(bytes),
+            bytesLoader: (_) async => bytes,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add photos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BatchStagingComposerScreen), findsOneWidget);
+
+      final armButton = find.widgetWithText(
+        FilledButton,
+        'Upload & stage 2 photos',
+      );
+      expect(armButton, findsOneWidget);
+      await tester.tap(armButton);
+      await tester.pump();
+      expect(find.textContaining('Starting automatically'), findsOneWidget);
+
+      completers[0].complete();
+      completers[1].complete();
+      await tester.pumpAndSettle();
+
+      expect(api.batchStageItemCalls.length, 1);
+      final items = api.batchStageItemCalls.single.$1;
+      expect(
+        items.map((i) => (i.assetId, i.style)).toList(),
+        [('up-0', 'MODERN_CONDO'), ('up-1', 'DAY_TO_DUSK')],
+      );
+      expect(find.byType(BatchStagingComposerScreen), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'BatchStagingComposerScreen applies smart defaults, supports 1-tap override, and handles shortfall',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+      final api = _FakeMarketingApi(
+        stagingUsage: const StagingUsage(
+          used: 58,
+          limit: 60,
+          remaining: 2,
+          plan: 'PRO',
+        ),
+        initial: const [
+          MarketingAsset(
+            id: 'r-1',
+            propertyId: 'prop-1',
+            roomLabel: 'Living room',
+            variant: 'ORIGINAL',
+            mimeType: 'image/jpeg',
+            sortOrder: 0,
+            createdAt: '2026-12-05T00:00:00Z',
+            url: 'mem://r1',
+          ),
+          MarketingAsset(
+            id: 'r-2',
+            propertyId: 'prop-1',
+            roomLabel: 'Balcony',
+            variant: 'ORIGINAL',
+            mimeType: 'image/jpeg',
+            sortOrder: 1,
+            createdAt: '2026-12-05T00:01:00Z',
+            url: 'mem://r2',
+          ),
+          MarketingAsset(
+            id: 'r-3',
+            propertyId: 'prop-1',
+            roomLabel: 'Bathroom',
+            variant: 'ORIGINAL',
+            mimeType: 'image/jpeg',
+            sortOrder: 2,
+            createdAt: '2026-12-05T00:02:00Z',
+            url: 'mem://r3',
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: api,
+            imageProviderBuilder: (_) => MemoryImage(bytes),
+            bytesLoader: (_) async => bytes,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Stage photos'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 photos, 2 credits, 1 skipped'), findsOneWidget);
+      final composerBathroom = find.descendant(
+        of: find.byType(BatchStagingComposerScreen),
+        matching: find.text('Bathroom'),
+      );
+      await tester.ensureVisible(composerBathroom);
+      await tester.pumpAndSettle();
+      expect(find.text('Blue sky'), findsWidgets);
+      expect(find.text('Best unstaged'), findsOneWidget);
+
+      // Override skipped Bathroom photo -> triggers 3-credit shortfall against 2 left.
+      await tester.tap(composerBathroom);
+      await tester.pumpAndSettle();
+      final drawerMin = find.descendant(
+        of: find.byType(KiviloDrawer),
+        matching: find.text(marketingStagingStyleLabel('MINIMALIST')),
+      );
+      await tester.ensureVisible(drawerMin);
+      await tester.tap(drawerMin);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Needs 3 credits and you have 2 left.'), findsOneWidget);
+      await tester.tap(find.text('Stage first 2 photos instead'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Stage 2 photos (2 credits)'));
+      await tester.pumpAndSettle();
+      expect(api.batchStageItemCalls.length, 1);
+      expect(
+        api.batchStageItemCalls.single.$1.map((i) => (i.assetId, i.style)).toList(),
+        [('r-1', 'MODERN_CONDO'), ('r-2', 'DAY_TO_DUSK')],
+      );
+    },
+  );
+
+  testWidgets(
+    'BatchStagingReviewScreen toggles exclude, regenerates shot, and saves included photos',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+      final api = _FakeMarketingApi(
+        stagingUsage: const StagingUsage(
+          used: 2,
+          limit: 60,
+          remaining: 58,
+          plan: 'PRO',
+        ),
+        initial: const [
+          MarketingAsset(
+            id: 'orig-1',
+            propertyId: 'prop-1',
+            roomLabel: 'Living room',
+            variant: 'ORIGINAL',
+            mimeType: 'image/jpeg',
+            sortOrder: 0,
+            createdAt: '2026-12-05T00:00:00Z',
+            url: 'mem://o1',
+          ),
+          MarketingAsset(
+            id: 'stg-1',
+            propertyId: 'prop-1',
+            roomLabel: 'Living room',
+            variant: 'STAGED',
+            stagingStyle: 'MODERN_CONDO',
+            sourceAssetId: 'orig-1',
+            mimeType: 'image/jpeg',
+            sortOrder: 0,
+            createdAt: '2026-12-05T00:01:00Z',
+            url: 'mem://s1',
+          ),
+          MarketingAsset(
+            id: 'orig-2',
+            propertyId: 'prop-1',
+            roomLabel: 'Balcony',
+            variant: 'ORIGINAL',
+            mimeType: 'image/jpeg',
+            sortOrder: 1,
+            createdAt: '2026-12-05T00:02:00Z',
+            url: 'mem://o2',
+          ),
+          MarketingAsset(
+            id: 'stg-2',
+            propertyId: 'prop-1',
+            roomLabel: 'Balcony',
+            variant: 'STAGED',
+            stagingStyle: 'DAY_TO_DUSK',
+            sourceAssetId: 'orig-2',
+            mimeType: 'image/jpeg',
+            sortOrder: 1,
+            createdAt: '2026-12-05T00:03:00Z',
+            url: 'mem://s2',
+          ),
+        ],
+        initialJobs: const [
+          MarketingStagingJob(
+            id: 'j-1',
+            batchId: 'b-done',
+            sourceAssetId: 'orig-1',
+            style: 'MODERN_CONDO',
+            qualityTier: 'STANDARD',
+            creditsCost: 1,
+            status: 'COMPLETED',
+            resultAssetId: 'stg-1',
+            createdAt: '2026-12-05T00:00:10Z',
+            completedAt: '2026-12-05T00:01:00Z',
+          ),
+          MarketingStagingJob(
+            id: 'j-2',
+            batchId: 'b-done',
+            sourceAssetId: 'orig-2',
+            style: 'DAY_TO_DUSK',
+            qualityTier: 'STANDARD',
+            creditsCost: 1,
+            status: 'COMPLETED',
+            resultAssetId: 'stg-2',
+            createdAt: '2026-12-05T00:00:11Z',
+            completedAt: '2026-12-05T00:03:00Z',
+          ),
+        ],
+      );
+      final savedUrls = <String>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: api,
+            imageProviderBuilder: (_) => MemoryImage(bytes),
+            bytesLoader: (url) async {
+              savedUrls.add(url);
+              return bytes;
+            },
+            photoSaver: (_, {required name}) async {},
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Review & export (2)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BatchStagingReviewScreen), findsOneWidget);
+      expect(find.text('1 of 2, Living room'), findsOneWidget);
+
+      // Regenerate Living room in Japandi.
+      await tester.tap(find.text('Regenerate'));
+      await tester.pumpAndSettle();
+      final japandiLabel = marketingStagingStyleLabel('JAPANDI');
+      await tester.ensureVisible(find.text(japandiLabel));
+      await tester.tap(find.text(japandiLabel));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Regenerate (1 credit)'));
+      await tester.pumpAndSettle();
+      expect(api.batchStageItemCalls.length, 1);
+      expect(
+        api.batchStageItemCalls.single.$1.map((i) => (i.assetId, i.style)).toList(),
+        [('orig-1', 'JAPANDI')],
+      );
+
+      // Advance to Balcony and exclude it.
+      await tester.tap(find.byTooltip('Next staged'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 2, Balcony'), findsOneWidget);
+      await tester.tap(find.text('Included'));
+      await tester.pumpAndSettle();
+      expect(find.text('Excluded'), findsOneWidget);
+      expect(find.text('Save 1 staged photo'), findsOneWidget);
+
+      await tester.tap(find.text('Save 1 staged photo'));
+      await tester.pumpAndSettle();
+      // Confirm save drawer.
+      await tester.tap(find.widgetWithText(FilledButton, 'Save 1 photo'));
+      await tester.pumpAndSettle();
+      expect(savedUrls, ['mem://s1']);
     },
   );
 }

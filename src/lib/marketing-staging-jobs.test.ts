@@ -725,4 +725,65 @@ describe('marketing batch staging queue and worker', () => {
     expect(state.ledger.find((l) => l.stagingJobId === jobB.id)?.status).toBe('RESERVED')
     expect(state.scheduleNotifCalls).toBe(0)
   })
+
+  it('queues mixed-style items in one batch, deduplicates per (rootId, style), and notifies once on completion', async () => {
+    const stagedJpg = await sampleJpeg()
+
+    const first = await enqueueMarketingStagingBatch(
+      'prop-1',
+      'agent-1',
+      {
+        items: [
+          { assetId: 'orig-1', style: 'MODERN_CONDO' },
+          { assetId: 'orig-2', style: 'DAY_TO_DUSK' },
+        ],
+        quality: 'STANDARD',
+      },
+      { allowWithoutApiKey: true },
+    )
+
+    expect(first.jobs).toHaveLength(2)
+    expect(first.jobs.map((j) => [j.sourceAssetId, j.style])).toEqual([
+      ['orig-1', 'MODERN_CONDO'],
+      ['orig-2', 'DAY_TO_DUSK'],
+    ])
+
+    // Same root + same style deduplicates cleanly, whereas same root + different style is queued.
+    const second = await enqueueMarketingStagingBatch(
+      'prop-1',
+      'agent-1',
+      {
+        items: [
+          { assetId: 'orig-1', style: 'MODERN_CONDO' },
+          { assetId: 'orig-1', style: 'DECLUTTER_ONLY' },
+        ],
+        quality: 'STANDARD',
+      },
+      { allowWithoutApiKey: true },
+    )
+    expect(second.skippedDuplicateCount).toBe(1)
+    expect(second.jobs.map((j) => [j.sourceAssetId, j.style, j.status])).toEqual([
+      ['orig-1', 'DECLUTTER_ONLY', 'QUEUED'],
+      ['orig-1', 'MODERN_CONDO', 'QUEUED'],
+    ])
+
+    const seenStyles: string[] = []
+    const summary = await processStagingJobs({
+      batchId: first.batchId,
+      concurrency: 3,
+      transport: async ({ style }) => {
+        seenStyles.push(style)
+        return { bytes: stagedJpg, mimeType: 'image/jpeg' }
+      },
+    })
+
+    expect(summary).toMatchObject({ processed: 3, completed: 3, failed: 0, remaining: 0 })
+    expect(seenStyles.sort()).toEqual(['DAY_TO_DUSK', 'DECLUTTER_ONLY', 'MODERN_CONDO'])
+    expect(state.assets.filter((a) => a.variant === 'STAGED').map((a) => a.stagingStyle).sort()).toEqual([
+      'DAY_TO_DUSK',
+      'DECLUTTER_ONLY',
+      'MODERN_CONDO',
+    ])
+    expect(state.notifications).toHaveLength(2)
+  })
 })
