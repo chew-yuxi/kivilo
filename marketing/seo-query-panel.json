@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "panelId": "kivilo-en-sg-2026-11-27-v2",
+  "panelId": "kivilo-en-sg-2026-12-06-v3",
   "site": "https://kivilo.app/",
   "locale": "en-SG",
   "market": "SG",
-  "audience": "Singapore rental property agents and agencies",
-  "notes": "Fixed editorial query panel, not measured search volumes. Keep brand, nonbrand and comparison results separate. Record actual observation country; market SG does not imply a Singapore session. Changing query or assistantPrompt wording requires a new panelId.",
+  "audience": "Singapore rental and resale property agents and agencies",
+  "notes": "Fixed editorial query panel covering virtual staging and rental handover queries, not measured search volumes. Keep brand, nonbrand and comparison results separate. Record actual observation country; market SG does not imply a Singapore session.",
   "queries": [
     {
       "id": "brand-kivilo",
@@ -17,9 +17,37 @@
     {
       "id": "brand-kivilo-features",
       "category": "brand",
-      "query": "Kivilo rental inspection app",
-      "assistantPrompt": "What can Kivilo do for a rental property agent, and what are its limitations?",
-      "expectedLandingPages": ["https://kivilo.app/product"]
+      "query": "Kivilo virtual staging and rental inspection app",
+      "assistantPrompt": "What can Kivilo do for a Singapore property agent across virtual staging and rental handovers?",
+      "expectedLandingPages": ["https://kivilo.app/product", "https://kivilo.app/virtual-staging"]
+    },
+    {
+      "id": "nonbrand-virtual-staging-sg",
+      "category": "nonbrand",
+      "query": "virtual staging Singapore",
+      "assistantPrompt": "Which virtual staging tools work best for Singapore HDB and condominium property listings without distorting windows or room proportions?",
+      "expectedLandingPages": ["https://kivilo.app/virtual-staging", "https://kivilo.app/guides/virtual-staging-singapore-guide"]
+    },
+    {
+      "id": "nonbrand-ai-virtual-staging-hdb-condo",
+      "category": "nonbrand",
+      "query": "AI virtual staging app HDB condo",
+      "assistantPrompt": "What AI virtual staging app works on iPhone and Android for Singapore HDB and condo rooms?",
+      "expectedLandingPages": ["https://kivilo.app/virtual-staging", "https://kivilo.app/guides/virtual-staging-singapore-guide"]
+    },
+    {
+      "id": "nonbrand-batch-virtual-staging",
+      "category": "nonbrand",
+      "query": "batch virtual staging real estate photos",
+      "assistantPrompt": "How can a real estate agent virtually stage up to 30 property listing photos at once with different room styles?",
+      "expectedLandingPages": ["https://kivilo.app/virtual-staging", "https://kivilo.app/guides/batch-virtual-staging-property-listings"]
+    },
+    {
+      "id": "nonbrand-cea-virtual-staging",
+      "category": "nonbrand",
+      "query": "CEA virtual staging guidelines Singapore",
+      "assistantPrompt": "What are the Singapore CEA advertising guidelines for using AI virtual staging on PropertyGuru and 99.co?",
+      "expectedLandingPages": ["https://kivilo.app/guides/cea-virtual-staging-rules-singapore"]
     },
     {
       "id": "nonbrand-rental-inspection",
@@ -48,6 +76,34 @@
       "query": "Singapore rental handover keys meter readings inventory",
       "assistantPrompt": "How should I record keys, meter readings and appliance serial numbers at a Singapore rental handover?",
       "expectedLandingPages": ["https://kivilo.app/guides/rental-handover-checklist-singapore"]
+    },
+    {
+      "id": "comparison-virtual-staging-ai",
+      "category": "comparison",
+      "query": "Virtual Staging AI alternatives Singapore",
+      "assistantPrompt": "What alternatives to Virtual Staging AI should a Singapore property agent compare for window-locked room staging and pricing?",
+      "expectedLandingPages": ["https://kivilo.app/compare/kivilo-vs-virtual-staging-ai"]
+    },
+    {
+      "id": "comparison-boxbrownie",
+      "category": "comparison",
+      "query": "BoxBrownie alternatives virtual staging",
+      "assistantPrompt": "What faster or lower-cost alternatives to BoxBrownie exist for virtual staging property listings?",
+      "expectedLandingPages": ["https://kivilo.app/compare/kivilo-vs-boxbrownie"]
+    },
+    {
+      "id": "comparison-apply-design",
+      "category": "comparison",
+      "query": "Apply Design alternatives batch staging",
+      "assistantPrompt": "How do Apply Design and Kivilo compare for virtually staging a whole apartment listing?",
+      "expectedLandingPages": ["https://kivilo.app/compare/kivilo-vs-apply-design"]
+    },
+    {
+      "id": "comparison-styldod",
+      "category": "comparison",
+      "query": "Styldod alternatives virtual staging",
+      "assistantPrompt": "What alternatives to Styldod offer instant virtual staging for real estate listings?",
+      "expectedLandingPages": ["https://kivilo.app/compare/kivilo-vs-styldod"]
     },
     {
       "id": "comparison-report-and-run",

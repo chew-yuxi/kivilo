@@ -4,39 +4,99 @@ import type { Metadata } from 'next'
 import { guides } from '../../../content/guides'
 import styles from '../resources.module.css'
 
-const title = 'Rental handover and inspection guides for Singapore agents | Kivilo'
-const description = 'Practical rental handover checklists and inspection software guides for Singapore property agents. Prepare evidence, inventories and signatures for check-in and check-out.'
+const title = 'Virtual staging & rental handover guides for Singapore agents | Kivilo'
+const description = 'Practical Singapore guides covering virtual staging for HDB and condo listings, CEA advertising compliance, 30-photo batch staging, handover checklists, and inspection software selection.'
+const socialImage = '/opengraph-image.png?v=20261206-staging'
+
 export const metadata: Metadata = {
-  title, description, alternates: { canonical: '/guides' },
-  openGraph: { title, description, type: 'website', url: '/guides', siteName: 'Kivilo', images: ['/opengraph-image.png?v=20261024-upgrade'] },
-  twitter: { card: 'summary_large_image', title, description, images: ['/opengraph-image.png?v=20261024-upgrade'] },
+  title,
+  description,
+  alternates: { canonical: '/guides' },
+  openGraph: { title, description, type: 'website', url: '/guides', siteName: 'Kivilo', images: [socialImage] },
+  twitter: { card: 'summary_large_image', title, description, images: [socialImage] },
+}
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Kivilo guides for property agents',
+  itemListElement: guides.map((article, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: article.title,
+    url: `https://kivilo.app/guides/${article.slug}`,
+  })),
 }
 
 export default function GuidesPage() {
-  return <div className={styles.hub}>
-    <h1>Better rental handovers start before the keys change hands.</h1>
-    <p>Practical guides for Singapore agents and agencies: what to record at the property, how to make the evidence useful later, and what to test before choosing an inspection app.</p>
-    <div className={styles.cards}>{guides.map(article => {
-      const thumb = article.cardThumb ?? article.heroFigure
-      return <article className={styles.card} key={article.slug}>
-      {thumb && (
-        <Link href={`/guides/${article.slug}`}>
-          <Image
-            src={thumb.src}
-            alt={thumb.alt}
-            width={thumb.width ?? 600}
-            height={thumb.height ?? 800}
-            sizes="(max-width: 700px) 92vw, 440px"
-            unoptimized
-            className={styles.cardThumb}
-          />
-        </Link>
-      )}
-      <h2><Link href={`/guides/${article.slug}`}>{article.title}</Link></h2>
-      <p>{article.description}</p>
-      <Link href={`/guides/${article.slug}`}>Read the guide <span aria-hidden="true">→</span></Link>
-    </article>
-    })}</div>
-    <p className={styles.hubNote}>Shortlisting software? Read our <Link href="/compare">inspection app comparisons</Link> or see the <a href="/reports/property-condition-report.pdf">Kivilo condition report format (PDF)</a>.</p>
-  </div>
+  const stagingGuides = guides.filter((article) => article.category === 'staging')
+  const handoverGuides = guides.filter((article) => article.category !== 'staging')
+
+  return (
+    <div className={styles.hub}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
+      <h1>Better listings and rental handovers start before the keys change hands.</h1>
+      <p>Practical Singapore playbooks for real estate agents: honest virtual staging, CEA advertising rules, Drop &amp; Go batching, room inventories, and check-out comparisons.</p>
+
+      <h2 className={styles.groupHeading}>Virtual staging &amp; listing marketing</h2>
+      <p className={styles.groupLead}>Prepare listing photos that preserve every HDB and condo window while respecting CEA advertising standards.</p>
+      <div className={styles.cards}>
+        {stagingGuides.map((article) => {
+          const thumb = article.cardThumb ?? article.heroFigure
+          return (
+            <article className={styles.card} key={article.slug}>
+              {thumb && (
+                <Link href={`/guides/${article.slug}`}>
+                  <Image
+                    src={thumb.src}
+                    alt={thumb.alt}
+                    width={thumb.width ?? 1200}
+                    height={thumb.height ?? 900}
+                    sizes="(max-width: 700px) 92vw, 440px"
+                    unoptimized
+                    className={styles.cardThumbLandscape}
+                  />
+                </Link>
+              )}
+              <h3><Link href={`/guides/${article.slug}`}>{article.title}</Link></h3>
+              <p>{article.description}</p>
+              <Link href={`/guides/${article.slug}`}>Read the guide <span aria-hidden="true">→</span></Link>
+            </article>
+          )
+        })}
+      </div>
+
+      <h2 className={styles.groupHeading}>Rental handovers &amp; inspections</h2>
+      <p className={styles.groupLead}>Walk each room cleanly, record item-linked photo evidence, and leave a baseline ready for check-out.</p>
+      <div className={styles.cards}>
+        {handoverGuides.map((article) => {
+          const thumb = article.cardThumb ?? article.heroFigure
+          return (
+            <article className={styles.card} key={article.slug}>
+              {thumb && (
+                <Link href={`/guides/${article.slug}`}>
+                  <Image
+                    src={thumb.src}
+                    alt={thumb.alt}
+                    width={thumb.width ?? 600}
+                    height={thumb.height ?? 800}
+                    sizes="(max-width: 700px) 92vw, 440px"
+                    unoptimized
+                    className={styles.cardThumb}
+                  />
+                </Link>
+              )}
+              <h3><Link href={`/guides/${article.slug}`}>{article.title}</Link></h3>
+              <p>{article.description}</p>
+              <Link href={`/guides/${article.slug}`}>Read the guide <span aria-hidden="true">→</span></Link>
+            </article>
+          )
+        })}
+      </div>
+
+      <p className={styles.hubNote}>
+        Shortlisting tools? Explore <Link href="/virtual-staging">Kivilo Virtual Staging</Link>, read our <Link href="/compare">comparisons</Link>, or see the <a href="/reports/property-condition-report.pdf">Kivilo condition report format (PDF)</a>.
+      </p>
+    </div>
+  )
 }

@@ -16,7 +16,11 @@ export const ACQUISITION_MEDIUMS = [
 // Exact public pages, deliberately not a route-prefix matcher. A private report,
 // signing URL or an arbitrary path can never become an acquisition property.
 export const ACQUISITION_LANDINGS = [
-  '/', '/app', '/product', '/compare', '/guides',
+  '/', '/app', '/virtual-staging', '/product', '/compare', '/guides',
+  '/compare/kivilo-vs-virtual-staging-ai',
+  '/compare/kivilo-vs-apply-design',
+  '/compare/kivilo-vs-boxbrownie',
+  '/compare/kivilo-vs-styldod',
   '/compare/kivilo-vs-report-and-run',
   '/compare/kivilo-vs-inventorybase',
   '/compare/kivilo-vs-inventory-hive',
@@ -26,6 +30,9 @@ export const ACQUISITION_LANDINGS = [
   '/compare/inventory-hive-vs-kaptur',
   '/compare/kivilo-vs-zinspector',
   '/compare/kivilo-vs-property-inspect',
+  '/guides/virtual-staging-singapore-guide',
+  '/guides/cea-virtual-staging-rules-singapore',
+  '/guides/batch-virtual-staging-property-listings',
   '/guides/rental-handover-checklist-singapore',
   '/guides/rental-inspection-app-singapore',
 ] as const

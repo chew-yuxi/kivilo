@@ -1,0 +1,315 @@
+.console {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  background: #0b0b0e;
+  color: #ffffff;
+  border-radius: 26px;
+  padding: 18px;
+  border: 1px solid rgba(17, 17, 20, 0.16);
+  box-shadow: 0 28px 64px rgba(17, 17, 20, 0.16);
+  text-align: left;
+}
+
+.compact {
+  margin-top: 28px;
+}
+
+.compact .stage {
+  max-height: 520px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.roomTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.roomTab {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #d4d4d8;
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.25;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.roomTab:hover {
+  color: #ffffff;
+  border-color: rgba(245, 155, 192, 0.65);
+}
+
+.roomTabActive {
+  background: #23131b;
+  color: #ffffff;
+  border-color: #db2777;
+}
+
+.presetButtons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.presetButton {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: #d4d4d8;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+
+.presetButton:hover {
+  color: #ffffff;
+}
+
+.presetActive {
+  background: #ffffff;
+  color: #111114;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 660px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+
+.stageImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.beforeLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ffffff;
+  transform: translateX(-1px);
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+}
+
+.handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111114;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+}
+
+.badgeLeft,
+.badgeRight {
+  position: absolute;
+  top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.badgeLeft {
+  left: 14px;
+  background: rgba(11, 11, 14, 0.88);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.badgeRight {
+  right: 14px;
+  background: #db2777;
+  color: #ffffff;
+}
+
+.styleName {
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.rangeInput {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  width: calc(100% - 32px);
+  height: 28px;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.rangeInput:focus-visible {
+  opacity: 1;
+  accent-color: #db2777;
+}
+
+.readoutBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 14px 4px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lockNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e4e4e7;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.lockNote svg {
+  color: #e5a93c;
+  flex-shrink: 0;
+}
+
+.presetTag {
+  color: #a1a1aa;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proofGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0 2px;
+  padding: 0 4px;
+}
+
+.proofCell dt {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #a1a1aa;
+}
+
+.proofCell dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 820px) {
+  .proofGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .console {
+    padding: 12px;
+    border-radius: 20px;
+  }
+
+  .stage {
+    border-radius: 14px;
+  }
+
+  .badgeLeft,
+  .badgeRight {
+    top: 10px;
+    padding: 6px 11px;
+    font-size: 14px;
+  }
+
+  .badgeLeft {
+    left: 10px;
+  }
+
+  .badgeRight {
+    right: 10px;
+  }
+
+  .styleName {
+    display: none;
+  }
+
+  .presetButtons {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .presetButton {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+
+  .roomTabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .roomTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .roomTab {
+    flex-shrink: 0;
+    font-size: 15px;
+    padding: 8px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roomTab {
+    transition: none;
+  }
+}

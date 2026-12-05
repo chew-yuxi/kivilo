@@ -13,6 +13,7 @@ export type ArticleFigure = {
 
 export type ResourceArticle = {
   slug: string
+  category?: 'staging' | 'inspection'
   title: string
   description: string
   published: string

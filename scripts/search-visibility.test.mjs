@@ -14,7 +14,7 @@ const observation = extra => ({ id: 'google-search-clicks', source: 'google-sear
   period: { start: '2026-10-20', end: '2026-10-24', timezone: 'America/Los_Angeles' },
   sourceUrl: 'https://search.google.com/search-console/performance/search-analytics', ...extra })
 
-async function fixture(t, urls = [`${ORIGIN}/`, `${ORIGIN}/product`]) {
+async function fixture(t, urls = [`${ORIGIN}/`, `${ORIGIN}/product`, `${ORIGIN}/virtual-staging`]) {
   const directory = await mkdtemp(join(tmpdir(), 'kivilo-visibility-test-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   const outputDir = join(directory, 'observations')
@@ -25,7 +25,7 @@ async function fixture(t, urls = [`${ORIGIN}/`, `${ORIGIN}/product`]) {
     [`${ORIGIN}/llms.txt`, { text: '# Kivilo\nPublic product facts.', type: 'text/plain' }],
     [`${ORIGIN}/llms-full.txt`, { text: '# Kivilo full reference', type: 'text/plain' }],
     ...urls.map(url => [url, { text: page(url), type: 'text/html' }]),
-    ...urls.filter(url => /^\/(?:product|(?:compare|guides)\/[a-z0-9-]+)$/.test(new URL(url).pathname))
+    ...urls.filter(url => /^\/(?:product|virtual-staging|(?:compare|guides)\/[a-z0-9-]+)$/.test(new URL(url).pathname))
       .map(url => [`${url}/index.md`, { text: `# Kivilo\nCanonical: ${url}`, type: 'text/markdown', headers: { 'x-robots-tag': 'noindex' } }]),
   ])
   const requests = []
@@ -75,11 +75,12 @@ test('successful public checks write private history without inventing search or
   const f = await fixture(t)
   const { report, paths } = await f.run()
   assert.equal(report.status, 'complete')
-  assert.equal(report.technical.pages.length, 2)
+  assert.equal(report.technical.pages.length, 3)
   assert.ok(report.technical.pages.every(row => row.indexability === 'passes-observed-checks' && /^[a-f0-9]{64}$/.test(row.fingerprint)))
   assert.deepEqual(report.automatedSearchMetrics, { indexedPages: null, searchClicks: null, searchImpressions: null, aiCitations: null })
   assert.equal(report.indexNow.status, 'not-found')
-  assert.equal(f.requests.length, 7)
+  assert.equal(f.requests.length, 9)
+  assert.ok(report.technical.discovery.some(row => row.url === `${ORIGIN}/virtual-staging/index.md` && row.expectedNoindex === true))
   assert.equal(report.technical.discovery.find(row => row.kind === 'reference').expectedNoindex, true)
   assert.deepEqual(JSON.parse(await readFile(paths.json, 'utf8')), report)
   assert.deepEqual(JSON.parse(await readFile(paths.latest, 'utf8')), report)

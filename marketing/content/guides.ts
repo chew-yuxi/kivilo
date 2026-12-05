@@ -2,6 +2,233 @@ import type { ResourceArticle } from './types'
 
 export const guides: ResourceArticle[] = [
   {
+    slug: 'virtual-staging-singapore-guide',
+    category: 'staging',
+    title: 'Virtual staging for Singapore HDB, condo and landed listings',
+    description: 'How Singapore agents use virtual staging honestly across HDB flats, condos and landed homes: room selection, window locks, style picks and tracked portal links.',
+    published: '2026-12-06',
+    updated: '2026-12-06',
+    summary: 'Effective virtual staging in Singapore shows true-to-scale furniture without altering HDB or condo windows, aircon units, or built-in wardrobes. Shoot straight at chest height, apply free HDR lighting polish, stage living rooms and bedrooms in Modern Condo or Japandi, declutter occupied kitchens or yards, and publish tracked links with nearby MRT and 1 km school details.',
+    heroFigure: {
+      src: '/staging/living-after.jpg',
+      alt: 'Virtually staged Modern Condo Singapore living room keeping the original sliding balcony glass and ceiling cove.',
+      caption: 'Kivilo stages Singapore condo and HDB living rooms to real proportions while locking windows and floor grids.',
+      width: 1200,
+      height: 900,
+    },
+    cardThumb: {
+      src: '/staging/bedroom-after.jpg',
+      alt: 'Virtually staged Japandi bedroom keeping original HDB sliding window and wall aircon intact.',
+      caption: 'Japandi bedroom staging inside Kivilo Marketing Studio.',
+      width: 1200,
+      height: 900,
+    },
+    introduction: [
+      'A messy tenanted flat or an empty resale bedroom makes good spaces feel cramped in portal thumbnails. At the same time, international virtual staging tools built for huge suburban US houses often cram oversized sectionals or delete sliding windows in compact Singapore apartments.',
+      'Follow this practical workflow to stage HDB, condominium, and landed properties in minutes while staying accurate for viewings.',
+    ],
+    sections: [
+      {
+        id: 'shoot-for-true-scale',
+        title: '1. Shoot honestly before touching any staging control',
+        paragraphs: [
+          'Stand near a corner doorway at chest height with the standard 1x wide lens rather than ultra-wide 0.5x distortion. Keep vertical wall lines straight, switch on ceiling lights, and open sheer day curtains so daylight fills the room naturally.',
+          'Upload originals directly from your phone camera roll and leave the room picker on Auto so Kivilo tags Master bedroom, Living room, Kitchen, Balcony, or Study automatically.',
+        ],
+      },
+      {
+        id: 'match-style-to-property',
+        title: '2. Pick the right style for HDB, condo or landed units',
+        paragraphs: [
+          'Different Singapore buyer and tenant demographics respond to understated, realistic arrangements rather than loud luxury renders inside modest layouts.',
+        ],
+        bullets: [
+          'Modern Condo: best all-rounder for city-fringe and suburban condominium living rooms and dining areas.',
+          'Japandi and Minimalist: ideal for compact HDB and condo common bedrooms where 80 to 90 cm walking clearance keeps the room feeling calm and honest.',
+          'Luxury Landed: suited for GCB, semi-detached, and penthouse listings with generous ceiling heights and marble or timber finishes.',
+          'Declutter Only: best for tenanted kitchens, service yards, and occupied bedrooms where removing boxes, laundry racks, and cables solves 90% of the visual friction.',
+          'Blue Sky & Twilight: best for balconies, pool-facing patios, and landed exteriors.',
+        ],
+        figure: {
+          src: '/staging/bedroom-after.jpg',
+          alt: 'Virtually staged Japandi bedroom keeping original HDB sliding window, trunking, and aircon unit intact.',
+          caption: 'Japandi styling preserves HDB window bars, aircon placement, and real mattress-to-wardrobe spacing.',
+          width: 1200,
+          height: 900,
+        },
+      },
+      {
+        id: 'keep-windows-and-check-copy',
+        title: '3. Verify window integrity, copy and portal analytics',
+        paragraphs: [
+          'Kivilo runs an automated architectural verifier after rendering to ensure no window, curtain span, or structural doorway was walled over, automatically retrying once and refunding credits if a shot still fails.',
+          'Once approved, pair your staged images with untouched originals, generate verified nearby MRT stations and 1 km primary school lists, and share tracked PropertyGuru, 99.co, PropNex, EdgeProp, and WhatsApp links so your landlord sees live view and enquiry numbers.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Should I virtually stage kitchens and bathrooms in Singapore?',
+        answer: 'Usually no. Buyers and tenants judge kitchens and bathrooms by exact cabinet finishes, appliances, and tile condition. Use Declutter Only to clear bottles, sponges, and dishes, or apply free HDR lighting polish without adding synthetic fixtures.',
+      },
+      {
+        question: 'Can I use virtual staging before a landlord signs an exclusive or tenancy?',
+        answer: 'Yes, once you have the owner’s authorization to market the property. Kivilo lets you create a property record for Marketing & listing before any tenancy exists, then transition seamlessly into floor plans and check-in reports once a tenant signs.',
+      },
+    ],
+    related: [
+      { label: 'Explore Kivilo Virtual Staging', href: '/virtual-staging' },
+      { label: 'CEA ethical advertising rules for virtual staging in Singapore', href: '/guides/cea-virtual-staging-rules-singapore' },
+      { label: 'How to virtually stage an entire property listing in minutes', href: '/guides/batch-virtual-staging-property-listings' },
+      { label: 'Kivilo vs Virtual Staging AI', href: '/compare/kivilo-vs-virtual-staging-ai' },
+    ],
+  },
+  {
+    slug: 'cea-virtual-staging-rules-singapore',
+    category: 'staging',
+    title: 'CEA ethical advertising rules for virtual staging in Singapore',
+    description: 'A practical Singapore compliance checklist for property agents using AI virtual staging on PropertyGuru, 99.co and EdgeProp: disclosure labels, true dimensions and owner consent.',
+    published: '2026-12-06',
+    updated: '2026-12-06',
+    summary: 'Under Singapore’s Council for Estate Agencies (CEA) Code of Ethics and Practice Guidelines on Ethical Advertising, property listing photos must represent the actual unit truthfully without hiding defects, shifting structural features, or distorting room size. Label virtually staged images clearly, keep unedited photos visible alongside staged views, and obtain written owner consent before advertising.',
+    summarySources: [{ label: 'Council for Estate Agencies (CEA) Singapore', url: 'https://www.cea.gov.sg/' }],
+    heroFigure: {
+      src: '/staging/kitchen-after.jpg',
+      alt: 'Decluttered Singapore kitchen keeping the real cabinets, window view, stove, and sink unchanged.',
+      caption: 'Ethical enhancement clears temporary clutter without fabricating permanent fixtures, hiding damage, or changing window views.',
+      width: 1200,
+      height: 900,
+    },
+    cardThumb: {
+      src: '/staging/kitchen-after.jpg',
+      alt: 'Decluttered Singapore kitchen preserving all permanent cabinetry and window views.',
+      caption: 'Honest visual enhancement keeps permanent finishes and architectural openings untouched.',
+      width: 1200,
+      height: 900,
+    },
+    introduction: [
+      'AI virtual staging helps prospective tenants and buyers picture how an empty or cluttered apartment can feel. In Singapore, however, misleading property photographs carry serious portal suspension and CEA disciplinary risks.',
+      'This guide summarizes practical habits agents follow under CEA ethical advertising rules and major portal policies. It is practical workflow guidance, not legal advice; always verify current circulars directly with your Key Executive Officer (KEO) and CEA.',
+    ],
+    sections: [
+      {
+        id: 'cea-truthful-representation',
+        title: '1. Never alter structure, views, or defects',
+        paragraphs: [
+          'Photos must show the actual unit being marketed, never a neighbouring stack, showflat, or old listing from years ago. Never use AI tools to erase wall cracks, water stains, damp patches, electrical trunking, or pylons outside a window, and never fabricate balcony views or delete permanent columns.',
+          'Kivilo’s staging pipeline locks camera geometry, windows, glass doors, aircon units, and built-in cabinetry in pixel position, and automatically runs a post-render architectural verifier to catch and discard window alterations before they reach your gallery.',
+        ],
+        sources: [{ label: 'CEA official portal', url: 'https://www.cea.gov.sg/' }],
+      },
+      {
+        id: 'clear-disclosure-and-originals',
+        title: '2. Disclose "Virtually staged" clearly and keep unedited photos',
+        paragraphs: [
+          'Whenever an image contains AI-added furniture, decor, or sky changes, buyers and tenants must immediately know the room is virtually staged rather than furnished as seen.',
+          'Best practice on PropertyGuru, 99.co, and EdgeProp is two-fold: include a crisp visible "Virtually staged" label on the enhanced image or caption, and upload unedited actual-condition photos in the same gallery so prospects see the real bare room before viewing.',
+        ],
+        bullets: [
+          'Toggle on Kivilo’s built-in "Virtually staged" badge when exporting ZIP archives or publishing tracked microsites.',
+          'Keep original untouched photos grouped inside the same property campaign and include bare shots on portals.',
+          'Use true-to-scale furniture so a compact common bedroom clearly shows realistic bed and wardrobe spacing.',
+        ],
+      },
+      {
+        id: 'consent-and-particulars',
+        title: '3. Owner consent and mandatory salesperson particulars',
+        paragraphs: [
+          'Always secure the property owner’s written consent before publishing advertisements or uploading photos, and display your registered name, CEA registration number, agency name, and estate agent licence number clearly across portal and microsite listings.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Can I use Declutter Only on tenanted units without misleading viewers?',
+        answer: 'Yes, for loose personal belongings like boxes, clothes racks, toiletries, and cords. Never erase permanent damage such as peeling paint, cracked tiles, mould, or missing fixtures, and include clear actual photos so viewings hold zero surprises.',
+      },
+      {
+        question: 'How does Kivilo support CEA labeling automatically?',
+        answer: 'Kivilo displays a "Virtually staged" badge across public /l/[slug] listing galleries, applies optional disclosure labels in batch ZIP exports, preserves untouched originals beside every render, and includes your CEA registration and agency licence details in your agent profile.',
+      },
+    ],
+    related: [
+      { label: 'Explore Kivilo Virtual Staging', href: '/virtual-staging' },
+      { label: 'Virtual staging for Singapore HDB, condo and landed listings', href: '/guides/virtual-staging-singapore-guide' },
+      { label: 'Kivilo vs Virtual Staging AI', href: '/compare/kivilo-vs-virtual-staging-ai' },
+    ],
+  },
+  {
+    slug: 'batch-virtual-staging-property-listings',
+    category: 'staging',
+    title: 'How to virtually stage an entire property listing in minutes',
+    description: 'Use Kivilo Drop & Go batch staging to upload up to 30 photos, let Auto room detection and Smart defaults configure every room, review splits and export a CEA-ready ZIP.',
+    published: '2026-12-06',
+    updated: '2026-12-06',
+    summary: 'Drop & Go lets agents select up to 30 photos in one batch, automatically detect each room type, apply Smart defaults (interiors staged, balconies set to Blue Sky & Twilight, kitchens and bathrooms skipped), run 4 background workers with automatic window checks, inspect Before/After splits, and export or publish in minutes.',
+    heroFigure: {
+      src: '/staging/bedroom-after.jpg',
+      alt: 'Batch-staged Singapore bedroom keeping windows and built-in wardrobe intact.',
+      caption: 'Stage an entire apartment shoot in one Drop & Go batch instead of tuning photos individually.',
+      width: 1200,
+      height: 900,
+    },
+    cardThumb: {
+      src: '/staging/living-after.jpg',
+      alt: 'Modern Condo virtually staged living room ready for PropertyGuru and 99.co.',
+      caption: 'Drop up to 30 photos, apply Smart defaults, and review Before/After splits in one flow.',
+      width: 1200,
+      height: 900,
+    },
+    introduction: [
+      'Staging one hero photo is easy. Preparing a complete 12-to-25 photo property launch on your phone while moving between viewings is where per-image tools fall apart. Kivilo Drop & Go handles the whole property shoot in one queue.',
+    ],
+    sections: [
+      {
+        id: 'step-1-drop-and-detect',
+        title: '1. Drop up to 30 photos with Auto room detection',
+        paragraphs: [
+          'Open Marketing Studio on web or tap Add photos on iOS or Android to pick up to 30 listing shots at once. Leave room labels on Auto and Kivilo classifies Living room, Master bedroom, Bedroom, Kitchen, Bathroom, Balcony, Study, and Exterior automatically.',
+        ],
+      },
+      {
+        id: 'step-2-smart-defaults',
+        title: '2. Review Smart defaults and mix styles per room',
+        paragraphs: [
+          'Pick one default look such as Modern Condo or Japandi. Smart defaults assign your look to bedrooms and living areas, automatically switch balconies and facades to Blue Sky & Twilight, and mark kitchens and bathrooms as Skipped so you do not waste credits on spaces best shown unedited.',
+          'Need a kitchen decluttered or a study turned into a second bedroom? Tap any card to change its individual style or switch to Stage all before starting.',
+        ],
+      },
+      {
+        id: 'step-3-background-and-review',
+        title: '3. Leave the screen while 4 workers render and verify',
+        paragraphs: [
+          'Once you tap Stage photos, Kivilo queues 4 parallel background workers and deduplicates identical photo-style pairs. You can close the drawer or switch properties while renders finish and pass the automated window-preservation check.',
+          'Tap Review & export when ready to swipe through Before/After splits, exclude or regenerate any frame, or save a ZIP file stamped with optional CEA "Virtually staged" labels and your watermark.',
+        ],
+        bullets: [
+          'Standard 1K uses 1 credit per staged photo; Studio HD 2K uses 2 credits per staged photo.',
+          'If a render fails the window check after automatic retry, its credits refund to your balance immediately.',
+          'Use free HDR lighting polish (0 credits) on skipped kitchens, bathrooms, and service yards.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Can I mix Modern Condo, Declutter Only, and Blue Sky & Twilight in one batch?',
+        answer: 'Yes. Drop & Go supports mixed per-photo styles in a single batch submission, so you can stage a living room in Modern Condo, declutter a kitchen, and brighten a balcony in one tap.',
+      },
+      {
+        question: 'What happens if I only have a few credits left in my monthly allowance?',
+        answer: 'The batch composer shows your exact credit balance and lets you either uncheck extra rooms or trim the queue to match your remaining credits before reserving any usage.',
+      },
+    ],
+    related: [
+      { label: 'Explore Kivilo Virtual Staging', href: '/virtual-staging' },
+      { label: 'Virtual staging for Singapore HDB, condo and landed listings', href: '/guides/virtual-staging-singapore-guide' },
+      { label: 'Kivilo vs BoxBrownie', href: "/compare/kivilo-vs-boxbrownie" },
+    ],
+  },
+  {
     slug: 'rental-handover-checklist-singapore',
     title: 'Rental handover checklist for Singapore property agents',
     description: 'A practical Singapore rental handover checklist covering rooms, keys, meter readings, appliances, condition photos, signatures and the next check-out.',

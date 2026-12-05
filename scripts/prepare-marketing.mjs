@@ -17,5 +17,11 @@ for (const file of await readdir('public/guides')) {
     await copyFile(`public/guides/${file}`, `marketing/public/guides/${file}`)
   }
 }
+await mkdir('marketing/public/staging', { recursive: true })
+for (const file of await readdir('public/marketing-demo')) {
+  if (file.endsWith('.jpg')) {
+    await copyFile(`public/marketing-demo/${file}`, `marketing/public/staging/${file}`)
+  }
+}
 await copyFile('public/icon-512.png', 'marketing/public/icon-512.png')
 await copyFile('src/app/favicon.ico', 'marketing/app/favicon.ico')

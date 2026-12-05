@@ -25,8 +25,15 @@
   Content-Type: text/markdown; charset=utf-8
   X-Robots-Tag: noindex
 
+/virtual-staging/index.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
 /illustrations/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/staging/*
   Cache-Control: public, max-age=31536000, immutable

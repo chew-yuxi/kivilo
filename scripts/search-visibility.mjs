@@ -297,7 +297,7 @@ export async function collectSearchVisibility({ outputDir = defaultOutputDir(), 
         report.technical.pages.push(row)
         // Only route families with published Markdown alternates: no fetched link can
         // expand this request list or introduce app/customer URLs.
-        if (/^\/(?:product|(?:compare|guides)\/[a-z0-9-]+)$/.test(new URL(url).pathname)) {
+        if (/^\/(?:product|virtual-staging|(?:compare|guides)\/[a-z0-9-]+)$/.test(new URL(url).pathname)) {
           const reference = await request(`${url}/index.md`, 'reference')
           reference.row.canonicalPage = url
           reference.row.expectedNoindex = true

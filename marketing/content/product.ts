@@ -1,69 +1,114 @@
-import { FREE_ACTIVE_PROPERTIES } from '../../src/lib/plan-limits'
+import {
+  FREE_ACTIVE_PROPERTIES,
+  FREE_MARKETING_ORIGINALS_PER_PROPERTY,
+  FREE_MONTHLY_STAGINGS,
+  PRO_MARKETING_ORIGINALS_PER_PROPERTY,
+  PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_SGD_PER_SEAT,
+  STAGING_CREDIT_COST,
+} from '../../src/lib/plan-limits'
 import type { ResourceArticle } from './types'
 
 export const product: ResourceArticle = {
   slug: 'product',
-  title: 'Kivilo product facts: rental handovers and tenancy records',
-  description: 'What Kivilo does, who it is for, supported platforms, the free plan, report signatures, offline capture and check-out assessments.',
+  title: 'Kivilo product facts: virtual staging, listings and rental handovers',
+  description: `What Kivilo does, platforms, pricing (Free and S$${PRO_PRICE_SGD_PER_SEAT}/mo Pro with ${PRO_MONTHLY_STAGINGS} AI staging credits), Drop & Go virtual staging, tracked listings, offline capture and signed check-in to check-out handovers.`,
   published: '2026-10-25',
-  updated: '2026-11-18',
-  summary: 'Kivilo is a property handover and tenancy record app built in Singapore for rental agents, agencies, landlords and tenants. It connects room inventories, photo evidence, signatures, repairs and check-out assessments in one property record.',
-  introduction: ['This is Kivilo’s own product reference, maintained by Kivilo. It describes the available workflow and its limits. The public website is kivilo.app; the signed-in web app is my.kivilo.app. Kivilo is operated by NotTooSweetLabs Pte. Ltd. in Singapore.'],
+  updated: '2026-12-06',
+  summary: `Kivilo is a real estate virtual staging and rental handover platform built in Singapore by NotTooSweetLabs Pte. Ltd. It unites Marketing Studio (Drop & Go batch virtual staging, free HDR, AI MRT/school listing copy, and tracked listing links) with human-written check-in and check-out condition reports, floor plans, tenancy maintenance logs, and signed deposit statements.`,
+  introduction: [
+    'This is Kivilo’s first-party product reference, maintained by NotTooSweetLabs Pte. Ltd. in Singapore. It documents live capabilities, pricing, plan allowances, and explicit boundaries across web (my.kivilo.app), iOS, and Android.',
+  ],
   sections: [
     {
-      id: 'availability', title: 'Platforms and the free plan',
+      id: 'availability',
+      title: 'Platforms, Free plan and S$49 Pro plan',
       paragraphs: [
-        'Kivilo is available in a browser as an installable web app, on Android through Google Play, and on iPhone through the App Store in Singapore. Download links are at kivilo.app/app.',
-        `The free plan includes ${FREE_ACTIVE_PROPERTIES} active properties with no credit card required. This is a property allowance, not a limit of ${FREE_ACTIVE_PROPERTIES} reports. For larger portfolios, contact support for current plan availability and pricing.`,
+        'Kivilo runs in a browser as an installable web app at my.kivilo.app, on iPhone through the Singapore App Store, and on Android through Google Play. Download links live at kivilo.app/app.',
+        `The Free plan includes ${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free virtual staging trial credit, unlimited free HDR photo enhancement, 1 GB storage, and up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, with no credit card required.`,
+        `The Pro plan costs S$${PRO_PRICE_SGD_PER_SEAT}/month per seat and includes unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly AI staging credits (S$${(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} per Standard credit), unlimited free HDR enhancement, up to ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, 50 GB storage per seat, and the full handover and team workflow.`,
       ],
-      sources: [{ label: 'Android app on Google Play', url: 'https://play.google.com/store/apps/details?id=one.kivilo.kivilo' }, { label: 'Kivilo support', url: 'https://my.kivilo.app/support' }],
-    },
-    {
-      id: 'check-in', title: 'Check-in: evidence, inventory and signatures',
-      paragraphs: [
-        'Inspectors capture room photos, write and edit the inventory, link photos to individual lines, and review each room. Circles, arrows and freehand marks are stored separately from the original photograph.',
-        'Sending the report for signature freezes its inventory and agreed photos. The landlord and tenant can sign on the agent’s device or through their own account after signing in with an emailed code. Completed reports can be downloaded as a PDF and shared through a private, revocable link. Signed PDF delivery uses email attachments, or an authenticated download link for larger reports.',
-        'Kivilo does not use AI to write inventories, interpret condition, or decide damage liability. The inspector writes the description and assessment.',
+      sources: [
+        { label: 'Android app on Google Play', url: 'https://play.google.com/store/apps/details?id=one.kivilo.kivilo' },
+        { label: 'iPhone app on the App Store', url: 'https://apps.apple.com/sg/app/kivilo/id6821514302' },
+        { label: 'Kivilo support', url: 'https://my.kivilo.app/support' },
       ],
     },
     {
-      id: 'poor-signal', title: 'What works with poor signal',
+      id: 'virtual-staging',
+      title: 'Virtual staging, Drop & Go batching and listing marketing',
       paragraphs: [
-        'Captured photos are saved on the device first and queued for upload. Failed uploads are retained and retried when a connection is available. Keep the app and its saved data on the device until uploads finish.',
-        'This is durable media capture, not a promise that every workflow works offline. Sending a report and collecting signatures need a connection.',
+        `Marketing Studio supports pre-lease, rental, and sale properties. Agents upload room photos (with optional Auto room detection) and apply unlimited free HDR lighting polish or AI virtual staging across six styles: Modern Condo, Japandi, Luxury Landed, Minimalist, Declutter Only, and Blue Sky & Twilight. Standard 1K renders cost ${STAGING_CREDIT_COST.STANDARD} credit and Studio HD 2K renders cost ${STAGING_CREDIT_COST.STUDIO_HD} credits.`,
+        'Drop & Go batch staging lets agents queue up to 30 photos at once with mixed room styles and Smart defaults (interiors staged, balconies set to Blue Sky & Twilight, kitchens and bathrooms skipped unless chosen). Four parallel background workers render safely while the user leaves the screen. Every render is checked by an automated architectural verifier that protects original windows, glass doors, curtains, and room openings, retries once on any shift, and refunds credits automatically if both attempts fail.',
+        'Staged exports support optional CEA "Virtually staged" labels and custom agent branding watermarks, plus ZIP download. Agents can also generate Singapore/Malaysia listing copy (headlines, summary, nearby MRT stations, and 1 km primary schools) and publish a channel-tracked public listing microsite (/l/[slug]) with enquiry capture and PropertyGuru, 99.co, PropNex, EdgeProp, WhatsApp, Instagram, and Facebook blast tracking.',
+      ],
+      sources: [{ label: 'Kivilo Virtual Staging', url: 'https://kivilo.app/virtual-staging' }],
+    },
+    {
+      id: 'check-in',
+      title: 'Check-in: human-written inventory, floor plans and signatures',
+      paragraphs: [
+        'Kivilo strictly separates AI listing tools from condition reporting: AI is never used to draft room inventories, interpret defects, or decide damage versus fair wear. The inspector writes every inventory line (starting from editable Fully furnished, Partially furnished, or Unfurnished rows) and reviews every room against real photographs.',
+        'Inspectors can upload multi-level floor plans (images or PDF pages), pin inspected rooms directly onto the layout, and mark photos with non-destructive circles, arrows, and freehand strokes while keeping original photos intact (with Save to phone library available on mobile).',
+        'Sending a report for signature freezes its inventory and agreed photos. Landlord and tenant sign on the agent’s device or through their own account via emailed 6-digit verification codes. Completed reports deliver a signed PDF (or authenticated download link for large reports) and can share via a private, revocable link. Unsigned signature requests can be recalled to resume editing, immediately invalidating earlier links.',
       ],
     },
     {
-      id: 'tenancy', title: 'During the tenancy',
+      id: 'poor-signal',
+      title: 'What works with poor signal',
       paragraphs: [
-        'Repairs, supporting documents and dated updates stay with the tenancy record. A signed check-in is preserved; replacements, additions and removals are recorded in separate addenda. An addendum becomes part of the agreed check-out baseline only after both parties acknowledge it.',
-        'Agents and agencies can explicitly share working access. Landlords and tenants use their own tenancy views. A published report link is a private credential that can be revoked, not a public listing.',
+        'Inspection media is written to the device queue (IndexedDB on web, local storage on native apps) the instant it is captured and only clears after object storage confirms receipt. Failed uploads increment attempts and retry automatically when connectivity returns. Keep the app and local site data intact until uploads drain.',
+        'This is durable offline media capture rather than an offline-everything guarantee: sending reports for signature, running AI virtual staging, and collecting signatures require an active network connection.',
       ],
     },
     {
-      id: 'check-out', title: 'Check-out and the deposit statement',
+      id: 'tenancy',
+      title: 'During the tenancy: repairs, documents, teams and 30-day restore',
       paragraphs: [
-        'A check-out starts from the signed check-in and acknowledged updates. The inspector reviews the original inventory and agreed linked photos, records what changed, and explains an assessment of damage or fair wear.',
-        'Publishing an assessment creates a dated version. Its deposit statement records the deposit less the tenant-liable findings. The landlord and tenant can agree or dispute that version with a reason. The statement and responses are available on the web and PDF; the native app does not yet display the deposit statement.',
-        'Kivilo records the assessment and the parties’ responses. It does not hold or transfer deposits, adjudicate disputes, or guarantee a legal outcome.',
+        'During an active tenancy, parties can log move-in defects, track repairs with contractor photos and minor-repair caps, upload tenancy agreements and supporting documents into an encrypted vault separate from condition reports, and record acknowledged mid-tenancy appliance or fixture addenda.',
+        'Teams and agencies manage Personal vs Team workspaces cleanly with role-based permissions (Owners, Managers, and Agents), email collaborator sharing per tenancy, an append-only Property History audit log, and a 30-day restore Bin for draft deletions.',
       ],
     },
     {
-      id: 'privacy-verification', title: 'Private records and PDF verification',
+      id: 'check-out',
+      title: 'Check-out, dated updates and deposit statements',
       paragraphs: [
-        'Customer property records, supporting documents and signing pages are private working content. The public marketing pages and articles contain no customer tenancy data.',
-        'The public report verifier checks whether a PDF matches a file issued by Kivilo. The browser computes the file’s fingerprint and submits that fingerprint; the PDF itself is not uploaded. A match confirms the file, not the accuracy of the inspection or a legal judgment.',
+        'A check-out starts from the frozen signed check-in and any mutually acknowledged addenda, keeping each original line and linked check-in photograph beside today’s observations. Completed check-outs support dated, photo-backed updates without changing the original visit’s inventory or signatures.',
+        'Agents can publish a dated check-out assessment and deposit statement showing proposed deductions, which the landlord and tenant can agree to or dispute with reasons on web, mobile app, and PDF. Kivilo records the assessment and party responses; it does not hold or transfer deposit funds or adjudicate legal outcomes.',
       ],
-      sources: [{ label: 'Check an issued report PDF', url: 'https://my.kivilo.app/verify' }, { label: 'Privacy policy', url: 'https://my.kivilo.app/privacy' }],
+    },
+    {
+      id: 'privacy-verification',
+      title: 'Private records and SHA-256 PDF verification',
+      paragraphs: [
+        'Working property records, supporting documents, and signing portals are private and protected in the data layer. Public pages on kivilo.app contain zero customer data.',
+        'The public PDF verifier at my.kivilo.app/verify checks a PDF file’s SHA-256 fingerprint locally in the browser against issued Kivilo reports without uploading the document. A match confirms document authenticity against what was issued, not the accuracy of an inspection or a legal ruling.',
+      ],
+      sources: [
+        { label: 'Check an issued report PDF', url: 'https://my.kivilo.app/verify' },
+        { label: 'Privacy policy', url: 'https://my.kivilo.app/privacy' },
+      ],
     },
   ],
   questions: [
-    { question: 'Is Kivilo an AI inspection app?', answer: 'No. Inspectors write the inventory and their condition assessments. Kivilo keeps their evidence, signatures and tenancy history together.' },
-    { question: 'Where can I see the report format?', answer: 'The public website includes an illustrative condition report PDF with fictional details and signatures. It shows the format and is not a customer report or a genuine issued report for the verifier.' },
+    {
+      question: 'Where does Kivilo use AI, and where does a human always write the record?',
+      answer: 'Kivilo uses AI strictly for Marketing Studio (virtual staging, auto room detection, architectural verification, and MRT/school listing copy) and optional Support chat. Condition inventories, photo annotations, and check-out damage-versus-fair-wear assessments are always written by the human inspector.',
+    },
+    {
+      question: 'What is included in Kivilo Pro at S$49/month?',
+      answer: `Pro (S$${PRO_PRICE_SGD_PER_SEAT}/month per seat) includes unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly AI virtual staging credits, unlimited free HDR enhancement, up to ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, 50 GB storage per seat, and unlimited rental check-in, maintenance, and check-out workflows.`,
+    },
+    {
+      question: 'Where can I see the condition report format and virtual staging before signing up?',
+      answer: 'Visit kivilo.app/virtual-staging for interactive Before/After room comparisons, and open the illustrative property condition report PDF on kivilo.app to see the exact report layout with fictional data and signatures.',
+    },
   ],
   related: [
-    { label: 'View the condition report format (PDF)', href: '/reports/property-condition-report.pdf' },
-    { label: 'Compare Kivilo with other inspection apps', href: '/compare' },
+    { label: 'Explore Kivilo Virtual Staging', href: '/virtual-staging' },
+    { label: 'Kivilo vs Virtual Staging AI', href: '/compare/kivilo-vs-virtual-staging-ai' },
+    { label: 'Compare Kivilo with other platforms', href: '/compare' },
+    { label: 'Virtual staging for Singapore HDB, condo and landed listings', href: '/guides/virtual-staging-singapore-guide' },
     { label: 'Rental handover checklist for Singapore agents', href: '/guides/rental-handover-checklist-singapore' },
   ],
 }

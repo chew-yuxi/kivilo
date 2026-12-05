@@ -2,8 +2,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { ArticleFigure, ResourceArticle } from '../content/types'
-import { FREE_ACTIVE_PROPERTIES } from '../../src/lib/plan-limits'
+import { FREE_ACTIVE_PROPERTIES, FREE_MONTHLY_STAGINGS } from '../../src/lib/plan-limits'
 import styles from '../app/(resources)/resources.module.css'
+
+const socialImage = '/opengraph-image.png?v=20261206-staging'
 
 function FigureBlock({ figure }: { figure: ArticleFigure }) {
   return (
@@ -29,12 +31,17 @@ export function articleMetadata(article: ResourceArticle, path: string): Metadat
     alternates: { canonical: path, types: { 'text/markdown': `${path}/index.md` } },
     robots: { index: true, follow: true },
     openGraph: {
-      type: 'article', title, description: article.description, url: path,
-      siteName: 'Kivilo', locale: 'en_SG',
-      publishedTime: article.published, modifiedTime: article.updated,
-      images: [{ url: '/opengraph-image.png?v=20261024-upgrade', width: 1200, height: 630, alt: 'Kivilo: Give every tenancy an upgrade.' }],
+      type: 'article',
+      title,
+      description: article.description,
+      url: path,
+      siteName: 'Kivilo',
+      locale: 'en_SG',
+      publishedTime: article.published,
+      modifiedTime: article.updated,
+      images: [{ url: socialImage, width: 1200, height: 630, alt: 'Kivilo virtual staging and signed handovers.' }],
     },
-    twitter: { card: 'summary_large_image', title, description: article.description, images: ['/opengraph-image.png?v=20261024-upgrade'] },
+    twitter: { card: 'summary_large_image', title, description: article.description, images: [socialImage] },
   }
 }
 
@@ -46,20 +53,52 @@ export function ResourcePage({ article, path, collection }: {
   const url = `https://kivilo.app${path}`
   const crumbs = [{ name: 'Home', path: '/' }, ...(collection ? [collection] : []), { name: article.title, path }]
   const formattedDate = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Singapore' }).format(new Date(article.updated))
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article', '@id': `${url}#article`, headline: article.title,
-        description: article.description, datePublished: article.published, dateModified: article.updated,
-        mainEntityOfPage: { '@type': 'WebPage', '@id': url }, inLanguage: 'en-SG',
-        author: { '@type': 'Organization', name: 'Kivilo', url: 'https://kivilo.app/product' },
-        publisher: { '@type': 'Organization', '@id': 'https://kivilo.app/#organization', name: 'Kivilo', url: 'https://kivilo.app', logo: { '@type': 'ImageObject', url: 'https://kivilo.app/icon-512.png' } },
-        image: 'https://kivilo.app/opengraph-image.png?v=20261024-upgrade',
+  const isStaging = article.category === 'staging'
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: article.title,
+      description: article.description,
+      datePublished: article.published,
+      dateModified: article.updated,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      inLanguage: 'en-SG',
+      author: { '@type': 'Organization', name: 'Kivilo', url: 'https://kivilo.app/product' },
+      publisher: {
+        '@type': 'Organization',
+        '@id': 'https://kivilo.app/#organization',
+        name: 'Kivilo',
+        url: 'https://kivilo.app',
+        logo: { '@type': 'ImageObject', url: 'https://kivilo.app/icon-512.png' },
       },
-      { '@type': 'BreadcrumbList', itemListElement: crumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: `https://kivilo.app${crumb.path}` })) },
-    ],
+      image: `https://kivilo.app${socialImage}`,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: crumb.name,
+        item: `https://kivilo.app${crumb.path}`,
+      })),
+    },
+  ]
+
+  if (article.questions.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: article.questions.map((q) => ({
+        '@type': 'Question',
+        name: q.question,
+        acceptedAnswer: { '@type': 'Answer', text: q.answer },
+      })),
+    })
   }
+
+  const structuredData = { '@context': 'https://schema.org', '@graph': graph }
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
@@ -119,9 +158,15 @@ export function ResourcePage({ article, path, collection }: {
           <a className={styles.markdownLink} href={`${path}/index.md`}>Read this page as Markdown</a>
         </aside>
         <div className={styles.cta}>
-          <h2>Try your next handover in Kivilo.</h2>
-          <p>{FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.</p>
-          <a className={styles.button} href="https://my.kivilo.app/login">Start free in your browser</a>
+          <h2>{isStaging ? 'Stage your next listing free in Kivilo.' : 'Try your next handover in Kivilo.'}</h2>
+          <p>
+            {isStaging
+              ? `${FREE_MONTHLY_STAGINGS} free staging credit, unlimited HDR polish, and ${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`
+              : `${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`}
+          </p>
+          <a className={styles.button} href={isStaging ? 'https://my.kivilo.app/studio' : 'https://my.kivilo.app/login'}>
+            Start free in your browser
+          </a>
         </div>
       </article>
     </>

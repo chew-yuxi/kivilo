@@ -100,8 +100,374 @@ const rentCheckReporting = {
   label: "RentCheck: reporting and property data",
   url: "https://www.getrentcheck.com/reporting-data",
 }
+const vsaiHome = {
+  label: "Virtual Staging AI: features and turnaround",
+  url: "https://www.virtualstagingai.app/",
+}
+const vsaiPrices = {
+  label: "Virtual Staging AI: pricing plans",
+  url: "https://www.virtualstagingai.app/prices",
+}
+const applyDesignHome = {
+  label: "Apply Design: AI virtual staging",
+  url: "https://www.applydesign.io/",
+}
+const applyDesignPricing = {
+  label: "Apply Design: coin pricing and turnaround",
+  url: "https://www.applydesign.io/pricing",
+}
+const boxBrownieStaging = {
+  label: "BoxBrownie: virtual staging",
+  url: "https://www.boxbrownie.com/virtual-staging",
+}
+const boxBrowniePricing = {
+  label: "BoxBrownie: photo editing pricing",
+  url: "https://www.boxbrownie.com/pricing",
+}
+const styldodStaging = {
+  label: "Styldod: virtual staging pricing and turnaround",
+  url: "https://www.styldod.com/virtual-staging",
+}
 
 export const comparisons: ResourceArticle[] = [
+  {
+    slug: "kivilo-vs-virtual-staging-ai",
+    category: "staging",
+    title: "Kivilo vs Virtual Staging AI for Singapore property agents",
+    description:
+      "Compare Kivilo and Virtual Staging AI: monthly cost per photo, batch workflow, window preservation, CEA disclosure badges, listing copy and handover tools.",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    summary:
+      "Virtual Staging AI offers a standalone staging subscription starting from US$16 to US$79 per month (billed yearly) with 10-second turnaround, 50+ styles, furniture removal, and unlimited regenerations. Kivilo pairs Singapore-calibrated virtual staging (100 credits/month for S$49 on Pro, batch Drop & Go for 30 photos, automated window verification, CEA labeling, and AI MRT/1 km school listing copy) with full signed rental check-in to check-out handovers.",
+    summarySources: [vsaiHome, vsaiPrices],
+    heroFigure: {
+      src: "/staging/living-after.jpg",
+      alt: "Modern Condo living room virtually staged in Kivilo with original sliding balcony glass and ceiling cove preserved.",
+      caption: "Kivilo enforces window preservation and true Singapore proportions across every staged image.",
+      width: 1200,
+      height: 900,
+    },
+    introduction: [
+      "Agents comparing AI virtual staging often start by checking price per image and render speed. Once you list actual Singapore HDB flats, compact condominiums, or tenanted bedrooms, two other details determine whether a tool saves time: does it keep windows, curtains, and built-in aircon units intact, and does it cover the rest of your listing and tenancy workflow?",
+      "This comparison uses Virtual Staging AI's published product and pricing pages alongside Kivilo's live feature set. Run the same Singapore condo or HDB room set through both free trials before picking a subscription.",
+    ],
+    comparison: {
+      competitor: "Virtual Staging AI",
+      rows: [
+        {
+          topic: "Entry and Pro pricing",
+          kivilo: "Free plan includes 1 trial staging credit + unlimited HDR; Pro is S$49/month per seat for 100 credits (S$0.49/Standard photo), unlimited properties, and 50 GB storage.",
+          competitor: "Basic US$16/mo (6 photos), Standard US$19/mo (20 photos), Professional US$39/mo (60 photos), Enterprise US$79/mo (150 photos) when billed yearly.",
+          source: vsaiPrices,
+        },
+        {
+          topic: "Batch workflow",
+          kivilo: "Drop & Go queues up to 30 photos at once with Auto room detection, Smart defaults (day-to-dusk balconies, skipped kitchens/baths), background workers, and ZIP export.",
+          competitor: "Single-click uploads with roughly 10-second turnaround and unlimited regenerations on paid plans.",
+          source: vsaiHome,
+        },
+        {
+          topic: "Architectural and window protection",
+          kivilo: "Hard geometry lock plus automated side-by-side verifier that retries altered windows/openings and refunds credits automatically if both attempts fail.",
+          competitor: "Supports furniture removal, room types, and 50+ style presets with unlimited regenerations if you want another take.",
+          source: vsaiPrices,
+        },
+        {
+          topic: "Singapore listing compliance and copy",
+          kivilo: "Optional CEA 'Virtually staged' badge, agent watermark, AI MRT and 1 km primary school copy, and tracked /l/[slug] microsite for PropertyGuru and 99.co.",
+          competitor: "Outputs watermark-free staged images with commercial rights; listing copy and portal links stay outside the tool.",
+          source: vsaiPrices,
+        },
+        {
+          topic: "After the lease starts",
+          kivilo: "Continues straight into floor plans, human-written check-in inventories, landlord/tenant signatures, maintenance logs, and check-out assessments.",
+          competitor: "Focused strictly on virtual staging and furniture removal.",
+          source: vsaiHome,
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "style-breadth-vs-sg-fidelity",
+        title: "50+ broad styles vs Singapore-calibrated restraint",
+        paragraphs: [
+          "Virtual Staging AI stands out when you want a wide variety of international interior styles (Scandinavian, Industrial, Farmhouse, Mid-Century) and fast single-photo regenerations across 6 to 150 images per month. If your listings span North American or European staging tastes and you already use separate tools for listing copy and handovers, its Professional or Enterprise yearly tiers merit a look.",
+          "Kivilo focuses on six residential styles tuned for Singapore and Malaysia floor plates: Modern Condo, Japandi, Luxury Landed, Minimalist, Declutter Only, and Blue Sky & Twilight. Prompts lock standard 85 to 90 cm doorway references and 80 to 90 cm walking clearance so compact bedrooms never look artificially widened with miniaturized furniture.",
+        ],
+        sources: [vsaiHome],
+      },
+      {
+        id: "window-verification-and-batch",
+        title: "Test one tricky HDB bedroom and one full unit shoot",
+        paragraphs: [
+          "Test both tools with a photo that has translucent day curtains, a wall-mounted aircon unit, and a built-in wardrobe, plus an entire 10-photo unit shoot. Check whether sheer curtains stay sheer windows or turn into drywall art, and measure how many clicks it takes to stage every living room, bedroom, balcony, and kitchen in one pass.",
+          "In Kivilo, Drop & Go applies Smart defaults across up to 30 photos at once, sends balconies to Blue Sky & Twilight, leaves kitchens and bathrooms unstaged unless tapped, runs an automated window check on every render, and packages approved shots into one ZIP with original files preserved.",
+        ],
+        bullets: [
+          "Check if sheer curtains behind a bed frame stay bright daylight openings instead of solid walls.",
+          "Compare total monthly SGD spend when combining staging, HDR lighting polish, and condition report tools.",
+          "Confirm whether an unsuccessful render returns your credit automatically.",
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: "Which costs less per photo: Kivilo Pro or Virtual Staging AI?",
+        answer:
+          "At month-to-month billing, Kivilo Pro is S$49/month for 100 Standard credits (S$0.49 per credit, or S$0.98 per 2K Studio HD photo) plus unlimited free HDR and full handover software. Virtual Staging AI lists US$19/mo for 20 photos and US$39/mo for 60 photos when billed yearly (higher if billed monthly), without handover or listing copy features.",
+      },
+      {
+        question: "Does Kivilo remove existing clutter before staging like Virtual Staging AI?",
+        answer:
+          "Yes. You can either use Declutter Only to clean lived-in kitchens, service yards, or occupied rooms without adding furniture, or run one of the four furnishing styles to clear loose clutter and stage the room cleanly.",
+      },
+      {
+        question: "Does Virtual Staging AI include PropertyGuru copy or rental check-in reports?",
+        answer:
+          "No. Virtual Staging AI focuses on image staging and furniture removal. Kivilo pairs Marketing Studio (staging, HDR, MRT/school listing copy, and tracked listing links) with floor plans and signed rental handovers in one subscription.",
+      },
+    ],
+    related: [
+      { label: "Explore Kivilo Virtual Staging", href: "/virtual-staging" },
+      { label: "Kivilo vs Apply Design", href: "/compare/kivilo-vs-apply-design" },
+      { label: "Kivilo vs BoxBrownie", href: "/compare/kivilo-vs-boxbrownie" },
+      { label: "Virtual staging for Singapore HDB, condo and landed listings", href: "/guides/virtual-staging-singapore-guide" },
+    ],
+  },
+  {
+    slug: "kivilo-vs-apply-design",
+    category: "staging",
+    title: "Kivilo vs Apply Design for virtual staging workflows",
+    description:
+      "Compare Kivilo's automated 30-photo Drop & Go staging (S$0.49/credit on Pro) with Apply Design's coin-based manual drag-and-drop and auto staging (US$7 to US$15/image).",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    summary:
+      "Apply Design sells pay-as-you-go Apply Coins (US$7 to US$10 per coin) for manual drag-and-drop 3D furniture placement (1 coin per 2D photo) or 15-minute auto staging (1.5 coins), plus 360-degree panoramas and multi-angle room continuity. Kivilo optimizes for agent speed across whole units: batch Drop & Go up to 30 photos, automated window verification, free HDR, AI MRT/school copy, and signed rental handovers at S$49/month for 100 credits.",
+    summarySources: [applyDesignHome, applyDesignPricing],
+    heroFigure: {
+      src: "/staging/bedroom-after.jpg",
+      alt: "Virtually staged Singapore HDB bedroom keeping existing aircon and window geometry locked.",
+      caption: "Kivilo matches true Singapore bedroom proportions without requiring manual 3D furniture placement.",
+      width: 1200,
+      height: 900,
+    },
+    introduction: [
+      "Virtual staging tools split into two philosophies: precision manual furniture editors versus fast automated pipelines. Apply Design excels when a designer or photographer wants to hand-pick individual sofas and keep identical 3D items across multiple angles of one luxury living room. Kivilo is built for active Singapore and Malaysia property agents who want an entire flat or condo staged accurately from their phone in minutes.",
+      "Compare both pricing models and turnaround steps using your next 8-photo or 12-photo listing.",
+    ],
+    comparison: {
+      competitor: "Apply Design",
+      rows: [
+        {
+          topic: "Pricing structure",
+          kivilo: "Free trial (1 credit + unlimited HDR), or Pro at S$49/mo for 100 monthly credits (S$0.49/Standard, S$0.98/2K HD).",
+          competitor: "Prepaid Apply Coins at US$10 (1 to 9 coins), US$8 (10 to 19), or US$7 (20+). Auto 2D costs 1.5 coins; DIY 2D costs 1 coin; 360 costs 2 to 2.5 coins.",
+          source: applyDesignPricing,
+        },
+        {
+          topic: "Staging control",
+          kivilo: "Six Singapore-tuned presets with Smart batch defaults and one-tap per-room overrides across 30 photos.",
+          competitor: "Thousands of 3D catalog pieces in a manual drag-and-drop editor, plus Auto staging and multi-angle consistency.",
+          source: applyDesignHome,
+        },
+        {
+          topic: "Turnaround and batching",
+          kivilo: "Seconds per render; Drop & Go processes up to 30 photos via 4 parallel background workers.",
+          competitor: "Listed at 10 to 15 minutes for processed Auto/DIY renders; manual placement adds hands-on editor time.",
+          source: applyDesignPricing,
+        },
+        {
+          topic: "HDR, copywriting and portals",
+          kivilo: "Unlimited free HDR polish, optional CEA disclosure badges, AI MRT/1 km school copy, and tracked listing links.",
+          competitor: "First image free and unlimited DIY revisions inside the staging editor; no listing copy or portal analytics.",
+          source: applyDesignPricing,
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "manual-3d-vs-drop-and-go",
+        title: "When manual 3D curation makes sense vs Drop & Go batching",
+        paragraphs: [
+          "If you market ultra-high-end residences where an interior designer wants to place exact catalog SKU armchairs across three camera angles and 360 tours, Apply Design's DIY drag-and-drop editor gives granular piece-by-piece control at US$7 to US$10 per coin (with no monthly fee and no coin expiration noted on bundles).",
+          "For everyday rental and resale units where agents shoot 10 to 25 photos on a phone and need listings live on PropertyGuru and 99.co the same afternoon, spending 10 minutes per photo manually placing 3D assets slows down turnaround. Kivilo stages a 10-photo unit in one Drop & Go batch for roughly S$4.90 worth of Pro credits, runs an automated window check on every render, and builds the tracked listing page immediately.",
+        ],
+        sources: [applyDesignHome, applyDesignPricing],
+      },
+    ],
+    questions: [
+      {
+        question: "Does Apply Design require a monthly subscription?",
+        answer:
+          "No. Apply Design uses prepaid Apply Coins (US$7 to US$10 per coin), costing 1 coin per DIY 2D image or 1.5 coins per Auto 2D image. Kivilo offers both a S$0 Free tier (1 trial credit + unlimited HDR) and a S$49/month Pro subscription that covers 100 staging credits plus full rental handover tools.",
+      },
+      {
+        question: "Which is faster for staging a full 3-bedroom condo?",
+        answer:
+          "Kivilo's Drop & Go stages up to 30 photos concurrently in background workers within seconds, automatically skipping kitchens and baths and setting balconies to Blue Sky & Twilight. Apply Design notes a 10 to 15 minute render window plus any manual layout time in its DIY editor.",
+      },
+    ],
+    related: [
+      { label: "Explore Kivilo Virtual Staging", href: "/virtual-staging" },
+      { label: "How to virtually stage an entire property listing in minutes", href: "/guides/batch-virtual-staging-property-listings" },
+      { label: "Kivilo vs BoxBrownie", href: "/compare/kivilo-vs-boxbrownie" },
+    ],
+  },
+  {
+    slug: "kivilo-vs-boxbrownie",
+    category: "staging",
+    title: "Kivilo vs BoxBrownie for virtual staging and photo editing",
+    description:
+      "Compare Kivilo's instant AI staging (S$49/mo for 100 credits) with BoxBrownie's US$30/photo human virtual staging (48-hour turnaround). Calculate real unit launch cost and speed.",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    summary:
+      "BoxBrownie uses human photo editors on a pay-as-you-go basis: US$30 per virtually staged image, US$2 per image enhancement, US$5 for Day to Dusk, and US$5 to US$10 for item removal, with turnaround up to 48 hours. Kivilo gives Singapore agents instant window-locked AI staging (100 credits/month for S$49 on Pro, or S$0.49 per Standard credit), unlimited free HDR polish, batch ZIP export, and signed handover reports in one place.",
+    summarySources: [boxBrownieStaging, boxBrowniePricing],
+    heroFigure: {
+      src: "/staging/kitchen-after.jpg",
+      alt: "Clean decluttered Singapore kitchen keeping built-in cabinets, sink, stove, and window view untouched.",
+      caption: "Kivilo includes Declutter Only and unlimited HDR enhancement without separate per-photo human editing fees.",
+      width: 1200,
+      height: 900,
+    },
+    introduction: [
+      "BoxBrownie is a longtime benchmark for human-edited real estate photography. When an agent sells an empty luxury bungalow and wants bespoke designer staging with a 48-hour turnaround, BoxBrownie's pay-per-photo service is reliable and requires no monthly plan.",
+      "For rental listings and typical condo/HDB launches, however, paying US$30 per staged image plus US$5 to US$10 for clutter removal and waiting two days often costs more than the marketing budget allows. Here is how both compare on price, speed, and compliance.",
+    ],
+    comparison: {
+      competitor: "BoxBrownie",
+      rows: [
+        {
+          topic: "Virtual staging cost per photo",
+          kivilo: "S$49/month on Pro for 100 credits (S$0.49 per Standard credit, S$0.98 per 2K Studio HD photo). Free plan gives 1 trial credit.",
+          competitor: "US$30 per 2D virtual staging image (US$60 for 360 virtual staging), pay as you go.",
+          source: boxBrowniePricing,
+        },
+        {
+          topic: "Clutter removal, HDR and twilight",
+          kivilo: "HDR enhancement is unlimited and free (0 credits); Declutter Only and Blue Sky & Twilight use standard staging credits.",
+          competitor: "Image Enhancement US$2/photo; Day to Dusk US$5/photo; Item Removal US$5 minor to US$10 standard.",
+          source: boxBrowniePricing,
+        },
+        {
+          topic: "Turnaround time",
+          kivilo: "Seconds per image; 30-photo batches run across 4 parallel workers.",
+          competitor: "Within 48 hours for standard virtual staging orders.",
+          source: boxBrownieStaging,
+        },
+        {
+          topic: "Floor plans and rental handovers",
+          kivilo: "Upload property floor plans, pin inspected rooms, collect signed check-in reports, and publish tracked /l/[slug] listings inside the same app.",
+          competitor: "Floor plan redraws priced separately (US$30 to US$40 per plan); no rental handover or tenancy workflows.",
+          source: boxBrowniePricing,
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "cost-of-a-10-photo-unit",
+        title: "What staging one 4-room HDB or 3-bedroom condo costs",
+        paragraphs: [
+          "Suppose you prepare 1 living room, 3 bedrooms, 1 balcony twilight shot, and 4 HDR room shots for a single rental or resale launch. On BoxBrownie, 4 virtually staged photos (US$120), 1 Day to Dusk (US$5), and 4 image enhancements (US$8) total US$133 (around S$175+) before adding item removal or revisions, and arrive up to two days later.",
+          "In Kivilo Pro (S$49/month), staging those 4 rooms + 1 balcony twilight uses 5 of your 100 monthly credits (10 credits if every hero shot is rendered at 2K Studio HD), all 4 HDR enhancements cost 0 credits, results arrive before you leave the lobby, and you still retain 90 to 95 credits for the rest of the month alongside unlimited rental check-ins.",
+        ],
+        sources: [boxBrowniePricing],
+      },
+    ],
+    questions: [
+      {
+        question: "When should an agent still consider BoxBrownie over Kivilo?",
+        answer:
+          "Consider BoxBrownie when you specifically want bespoke human 3D artists for architectural virtual renovations, 360-degree virtual staging, or floor plan redraws from rough hand sketches and have 48 hours of lead time. Use Kivilo when you want instant window-locked staging, free HDR, and rental handovers at a fraction of the per-photo cost.",
+      },
+      {
+        question: "Does Kivilo include Day to Dusk and decluttering without extra add-on fees?",
+        answer:
+          "Yes. Blue Sky & Twilight and Declutter Only are built into Kivilo's standard style selector using the exact same credit pool (1 credit Standard, 2 credits 2K Studio HD), while HDR lighting enhancement costs 0 credits.",
+      },
+    ],
+    related: [
+      { label: "Explore Kivilo Virtual Staging", href: "/virtual-staging" },
+      { label: "Kivilo vs Styldod", href: "/compare/kivilo-vs-styldod" },
+      { label: "Kivilo vs Virtual Staging AI", href: "/compare/kivilo-vs-virtual-staging-ai" },
+    ],
+  },
+  {
+    slug: "kivilo-vs-styldod",
+    category: "staging",
+    title: "Kivilo vs Styldod for virtual staging and listing prep",
+    description:
+      "Compare Kivilo (S$49/mo for 100 credits, instant Drop & Go batching) with Styldod (US$16 to US$23/photo, 24 to 48 hour human-assisted turnaround).",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    summary:
+      "Styldod prices virtual staging per image at US$16 (orders of 8+ photos) or US$23 (under 8 photos) with a 24 to 48 hour turnaround and unlimited free revisions. Kivilo delivers automated window-locked virtual staging in seconds via Drop & Go batches (100 credits/month for S$49 on Pro), unlimited free HDR, Singapore MRT/school copy, and signed rental handovers.",
+    summarySources: [styldodStaging],
+    heroFigure: {
+      src: "/staging/yard-after.jpg",
+      alt: "Clean Singapore HDB service yard preserving louvre windows, pipework, and washer space.",
+      caption: "Kivilo keeps utility spaces honest while clearing clutter across an entire property shoot.",
+      width: 1200,
+      height: 900,
+    },
+    introduction: [
+      "Both Styldod and Kivilo target agents who want realistic room staging without coordinating physical furniture rentals. The primary split is service model and ecosystem: Styldod operates a designer-led per-photo queue with 1 to 2 day turnaround, whereas Kivilo combines instant architectural-locked AI staging with full Singapore listing and tenancy workflows.",
+    ],
+    comparison: {
+      competitor: "Styldod",
+      rows: [
+        {
+          topic: "Price per virtually staged image",
+          kivilo: "S$49/month Pro includes 100 monthly credits (S$0.49 per Standard credit, S$0.98 per 2K Studio HD). Free includes 1 trial credit.",
+          competitor: "US$16 per image on orders of 8+ photos, US$23 per image under 8 photos, US$24 commercial staging.",
+          source: styldodStaging,
+        },
+        {
+          topic: "Turnaround speed",
+          kivilo: "Seconds per render; batch up to 30 photos in parallel background workers.",
+          competitor: "24 to 48 hours standard turnaround; rush options cost extra.",
+          source: styldodStaging,
+        },
+        {
+          topic: "Architecture lock and CEA badges",
+          kivilo: "Automated window/opening verifier with auto-retry and automatic credit refund, plus optional CEA 'Virtually staged' badge and agent watermark.",
+          competitor: "Human designer staging with unlimited revisions and money-back guarantee.",
+          source: styldodStaging,
+        },
+        {
+          topic: "Singapore portals and handovers",
+          kivilo: "Generates MRT and 1 km school listing copy, tracks PropertyGuru/99.co/WhatsApp link engagement, and runs check-in to check-out handovers.",
+          competitor: "Focused on photography editing services without Singapore portal copy or tenancy management.",
+          source: styldodStaging,
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "speed-for-sg-listings",
+        title: "Why instant turnaround changes rental and resale listing launches",
+        paragraphs: [
+          "In Singapore's fast-moving condo and HDB rental market, waiting 24 to 48 hours for staged photos delays publishing on PropertyGuru or 99.co by two days. Staging on-site right after taking photos lets an agent publish the listing and share a tracked preview link with the landlord the same day.",
+          "With Kivilo's automated architecture verifier and automatic credit refund if any window or structural opening shifts, agents get the speed of AI without having to manually inspect and write revision emails over moved windows.",
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: "How many photos do I need to stage before Kivilo Pro pays for itself vs Styldod?",
+        answer:
+          "Three images on Styldod under its standard tier (US$23 x 3 = US$69, roughly S$92) already cost nearly twice one full month of Kivilo Pro (S$49/month for 100 credits, unlimited properties, 50 GB storage, and full handover reports).",
+      },
+    ],
+    related: [
+      { label: "Explore Kivilo Virtual Staging", href: "/virtual-staging" },
+      { label: "Kivilo vs BoxBrownie", href: "/compare/kivilo-vs-boxbrownie" },
+      { label: "CEA ethical advertising rules for virtual staging in Singapore", href: "/guides/cea-virtual-staging-rules-singapore" },
+    ],
+  },
   {
     slug: "inventory-hive-vs-kaptur",
     title: "Inventory Hive vs Kaptur for rental inventories",
