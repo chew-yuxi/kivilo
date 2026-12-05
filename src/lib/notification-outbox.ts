@@ -90,6 +90,12 @@ export async function deliverNotificationOutbox(limit = 25) {
           ...notification,
           href: notification.href ?? '/inspections',
         })
+      } else if (notification.kind === 'STAGING_COMPLETE') {
+        await db.notification.update({
+          where: { id: notification.id },
+          data: { emailSentAt: new Date(), emailError: null },
+        })
+        continue
       } else {
         await sendMaintenanceNotification(notification.recipient.email!, notification, m)
       }

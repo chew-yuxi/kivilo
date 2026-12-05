@@ -75,6 +75,7 @@ class StudioPropertyCard {
     required this.originalCount,
     required this.enhancedCount,
     required this.stagedCount,
+    this.pendingStagingCount = 0,
     this.agencyName,
     this.coverUrl,
     this.listing,
@@ -92,6 +93,7 @@ class StudioPropertyCard {
   final int originalCount;
   final int enhancedCount;
   final int stagedCount;
+  final int pendingStagingCount;
   final PropertyListingSummary? listing;
 
   factory StudioPropertyCard.fromJson(Map<String, dynamic> json) =>
@@ -108,6 +110,8 @@ class StudioPropertyCard {
         originalCount: (json['originalCount'] as num?)?.toInt() ?? 0,
         enhancedCount: (json['enhancedCount'] as num?)?.toInt() ?? 0,
         stagedCount: (json['stagedCount'] as num?)?.toInt() ?? 0,
+        pendingStagingCount:
+            (json['pendingStagingCount'] as num?)?.toInt() ?? 0,
         listing: json['listing'] == null
             ? null
             : PropertyListingSummary.fromJson(

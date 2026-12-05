@@ -440,6 +440,19 @@ class Api {
     return MarketingAsset.fromJson(response.data!);
   });
 
+  Future<MarketingStagingBatchResult> stageMarketingBatch(
+    String propertyId, {
+    required List<String> assetIds,
+    required String style,
+    String quality = 'STANDARD',
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/marketing/stage-batch',
+      data: {'assetIds': assetIds, 'style': style, 'quality': quality},
+    );
+    return MarketingStagingBatchResult.fromJson(response.data!);
+  });
+
   Future<void> deleteMarketingAsset(String propertyId, String assetId) =>
       _call(() async {
         await _dio.delete<void>(

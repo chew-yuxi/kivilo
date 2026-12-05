@@ -33,7 +33,7 @@ import type {
 } from '@/generated/prisma'
 
 export const MARKETING_MAX_BYTES = 15 * 1024 * 1024
-export const STAGING_HOURLY_LIMIT = 20
+export const STAGING_HOURLY_LIMIT = 40
 export const GEMINI_STAGING_MODEL = 'gemini-3.1-flash-image'
 export const GEMINI_ROOM_CLASSIFIER_MODEL = 'gemini-3.5-flash-lite'
 export const GEMINI_STAGING_MODELS: Record<StagingQualityTier, string> = {
@@ -160,6 +160,20 @@ export type StagingUsageView = {
   needsMoreSeats: boolean
 }
 
+export type StagingJobView = {
+  id: string
+  batchId: string
+  sourceAssetId: string
+  style: MarketingStagingStyle
+  qualityTier: string
+  creditsCost: number
+  status: string
+  resultAssetId: string | null
+  errorMessage: string | null
+  createdAt: string
+  completedAt: string | null
+}
+
 export type MarketingWorkspaceView = {
   propertyId: string
   propertyAddress: string
@@ -167,6 +181,7 @@ export type MarketingWorkspaceView = {
   stagingEnabled: boolean
   stagingUsage: StagingUsageView
   assets: MarketingAssetView[]
+  stagingJobs: StagingJobView[]
 }
 
 export type StagingTransportInput = {
@@ -302,7 +317,7 @@ export async function stagingUsageForActor(
   }
 }
 
-async function authorizeMarketingProperty(
+export async function authorizeMarketingProperty(
   propertyId: string,
   actorId: string,
   client: Prisma.TransactionClient = db,
@@ -354,7 +369,7 @@ async function authorizeMarketingProperty(
 /// Follows Kivilo's strict lock order: agency (shared) -> property (key share).
 /// Rechecks authorization after locks are acquired so concurrent membership or
 /// lifecycle changes cannot race past the boundary.
-async function lockMarketingProperty(
+export async function lockMarketingProperty(
   tx: Prisma.TransactionClient,
   propertyId: string,
   actorId: string,
@@ -427,7 +442,7 @@ export function marketingPosterPath(propertyId: string, assetId: string) {
   return `marketing/${propertyId}/${assetId}.poster.webp`
 }
 
-async function makeMarketingPoster(bytes: Uint8Array): Promise<Uint8Array> {
+export async function makeMarketingPoster(bytes: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(
     await sharp(bytes)
       .rotate()
@@ -941,7 +956,7 @@ export const verifyStagingArchitectureWithGemini: StagingArchitectureVerifier = 
   }
 }
 
-async function geminiStagingTransport(
+export async function geminiStagingTransport(
   input: StagingTransportInput,
 ): Promise<{ bytes: Uint8Array; mimeType: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim()
@@ -1129,10 +1144,22 @@ export async function listMarketingAssets(
   actorId: string,
 ): Promise<MarketingWorkspaceView & { branding: Awaited<ReturnType<typeof getBranding>> }> {
   const property = await authorizeMarketingProperty(propertyId, actorId)
-  const [rows, agentBranding, stagingUsage] = await Promise.all([
+  const twelveHoursAgo = new Date(Date.now() - 12 * 3600_000)
+  const [rows, jobRows, agentBranding, stagingUsage] = await Promise.all([
     db.marketingAsset.findMany({
       where: { propertyId },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+    }),
+    db.marketingStagingJob.findMany({
+      where: {
+        propertyId,
+        OR: [
+          { status: { in: ['QUEUED', 'PROCESSING'] } },
+          { createdAt: { gte: twelveHoursAgo } },
+        ],
+      },
+      orderBy: [{ createdAt: 'desc' }],
+      take: 60,
     }),
     db.agentBranding.findUnique({ where: { stakeholderId: property.responsibleAgentId } }),
     stagingUsageForActor(actorId, property.effectiveAgencyId),
@@ -1153,6 +1180,19 @@ export async function listMarketingAssets(
     stagingEnabled: Boolean(process.env.GEMINI_API_KEY?.trim()),
     stagingUsage,
     assets: await signAssets(rows),
+    stagingJobs: jobRows.map((job) => ({
+      id: job.id,
+      batchId: job.batchId,
+      sourceAssetId: job.sourceAssetId,
+      style: job.style,
+      qualityTier: job.qualityTier,
+      creditsCost: job.creditsCost,
+      status: job.status,
+      resultAssetId: job.resultAssetId,
+      errorMessage: job.errorMessage,
+      createdAt: job.createdAt.toISOString(),
+      completedAt: job.completedAt ? job.completedAt.toISOString() : null,
+    })),
     branding,
   }
 }
@@ -1370,6 +1410,13 @@ export async function deleteMarketingAsset(
     })
     if (!existing) throw new Error('Marketing photo not found')
 
+    await tx.stagingCreditLedger.updateMany({
+      where: {
+        status: 'RESERVED',
+        stagingJob: { sourceAssetId: existing.id },
+      },
+      data: { status: 'REFUNDED', reason: 'STAGE_CANCELLED' },
+    })
     await tx.marketingAsset.delete({ where: { id: existing.id } })
 
     const readyAt = new Date(Date.now() + 3 * 3600_000)
@@ -1408,6 +1455,13 @@ export async function deleteMarketingCampaign(propertyId: string, actorId: strin
       }),
     ])
 
+    await tx.stagingCreditLedger.updateMany({
+      where: {
+        status: 'RESERVED',
+        stagingJob: { propertyId },
+      },
+      data: { status: 'REFUNDED', reason: 'STAGE_CANCELLED' },
+    })
     await tx.propertyListing.deleteMany({ where: { propertyId } })
     await tx.marketingAsset.deleteMany({ where: { propertyId } })
 
@@ -1511,6 +1565,114 @@ export async function enhanceMarketingAsset(
   return view
 }
 
+export async function runStagedImagePipeline(input: {
+  sourceBytes: Uint8Array
+  roomLabel: string
+  style: MarketingStagingStyle
+  quality: StagingQualityTier
+  transport?: StagingTransport
+  verifier?: StagingArchitectureVerifier
+}): Promise<{
+  bytes: Uint8Array
+  width: number
+  height: number
+  posterBytes: Uint8Array
+}> {
+  const transport = input.transport ?? geminiStagingTransport
+  const verifier =
+    input.verifier ??
+    (input.transport ? undefined : verifyStagingArchitectureWithGemini)
+
+  // Normalize EXIF orientation before sending to Gemini so walls/aspect match exactly.
+  const uprightSource = await sharp(input.sourceBytes)
+    .rotate()
+    .resize(2048, 2048, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 92, mozjpeg: true })
+    .toBuffer({ resolveWithObject: true })
+  const aspectRatio = pickGeminiAspectRatio(
+    uprightSource.info.width,
+    uprightSource.info.height,
+  )
+  const targetWidth = uprightSource.info.width
+  const targetHeight = uprightSource.info.height
+  const MAX_STAGING_ATTEMPTS = 2
+  let normalized: { data: Buffer; info: { width: number; height: number } } | null = null
+  let correctionNote: string | undefined
+
+  for (let attempt = 1; attempt <= MAX_STAGING_ATTEMPTS; attempt++) {
+    const prompt = buildVirtualStagingPrompt(
+      input.style,
+      input.roomLabel,
+      correctionNote,
+    )
+    const stagedRaw = await transport({
+      imageBytes: new Uint8Array(uprightSource.data),
+      mimeType: 'image/jpeg',
+      prompt,
+      style: input.style,
+      quality: input.quality,
+      aspectRatio,
+      roomLabel: input.roomLabel,
+    })
+
+    // Validate and normalize returned image bytes via sharp, preserving the exact
+    // aspect ratio of the upright original so before/after overlays align cleanly.
+    const candidate = await sharp(stagedRaw.bytes)
+      .rotate()
+      .resize(targetWidth, targetHeight, {
+        fit: 'cover',
+        position: 'centre',
+        withoutEnlargement: false,
+      })
+      .jpeg({ quality: 90, mozjpeg: true })
+      .toBuffer({ resolveWithObject: true })
+      .catch(() => {
+        throw new MarketingMediaError(
+          'staging_failed',
+          'Virtual staging returned an unreadable image. Try again.',
+        )
+      })
+
+    if (!verifier) {
+      normalized = candidate
+      break
+    }
+
+    const check = await verifier({
+      originalBytes: new Uint8Array(uprightSource.data),
+      originalMimeType: 'image/jpeg',
+      stagedBytes: new Uint8Array(candidate.data),
+      stagedMimeType: 'image/jpeg',
+      style: input.style,
+    })
+
+    if (check.windowsPreserved && check.openingsPreserved) {
+      normalized = candidate
+      break
+    }
+
+    correctionNote =
+      check.violation ??
+      'Windows or structural openings from the original photo were removed or replaced.'
+  }
+
+  if (!normalized) {
+    throw new MarketingMediaError(
+      'staging_failed',
+      'Virtual staging could not keep the room windows and layout intact for this photo. Your credit was not used. Try another angle or style.',
+    )
+  }
+
+  const normalizedBytes = new Uint8Array(normalized.data)
+  const posterBytes = await makeMarketingPoster(normalizedBytes)
+  return {
+    bytes: normalizedBytes,
+    width: normalized.info.width,
+    height: normalized.info.height,
+    posterBytes,
+  }
+}
+
 export async function stageMarketingAsset(
   propertyId: string,
   assetId: string,
@@ -1527,10 +1689,6 @@ export async function stageMarketingAsset(
   const creditCost = STAGING_CREDIT_COST[quality]
   await authorizeMarketingProperty(propertyId, actorId)
 
-  const transport = options.transport ?? geminiStagingTransport
-  const verifier =
-    options.verifier ??
-    (options.transport ? undefined : verifyStagingArchitectureWithGemini)
   if (!options.transport && !process.env.GEMINI_API_KEY?.trim()) {
     throw new MarketingMediaError(
       'staging_unavailable',
@@ -1630,88 +1788,22 @@ export async function stageMarketingAsset(
   const uploadedPaths: string[] = []
   try {
     const rawSourceBytes = await downloadCapture(original.storagePath)
-    // Normalize EXIF orientation before sending to Gemini so walls/aspect match exactly.
-    const uprightSource = await sharp(rawSourceBytes)
-      .rotate()
-      .resize(2048, 2048, { fit: 'inside', withoutEnlargement: true })
-      .jpeg({ quality: 92, mozjpeg: true })
-      .toBuffer({ resolveWithObject: true })
-    const aspectRatio = pickGeminiAspectRatio(uprightSource.info.width, uprightSource.info.height)
-    const targetWidth = uprightSource.info.width
-    const targetHeight = uprightSource.info.height
-    const MAX_STAGING_ATTEMPTS = 2
-    let normalized: { data: Buffer; info: { width: number; height: number } } | null = null
-    let correctionNote: string | undefined
-
-    for (let attempt = 1; attempt <= MAX_STAGING_ATTEMPTS; attempt++) {
-      const prompt = buildVirtualStagingPrompt(style, original.roomLabel, correctionNote)
-      const stagedRaw = await transport({
-        imageBytes: new Uint8Array(uprightSource.data),
-        mimeType: 'image/jpeg',
-        prompt,
-        style,
-        quality,
-        aspectRatio,
-        roomLabel: original.roomLabel,
-      })
-
-      // Validate and normalize returned image bytes via sharp, preserving the exact
-      // aspect ratio of the upright original so before/after overlays align cleanly.
-      const candidate = await sharp(stagedRaw.bytes)
-        .rotate()
-        .resize(targetWidth, targetHeight, {
-          fit: 'cover',
-          position: 'centre',
-          withoutEnlargement: false,
-        })
-        .jpeg({ quality: 90, mozjpeg: true })
-        .toBuffer({ resolveWithObject: true })
-        .catch(() => {
-          throw new MarketingMediaError(
-            'staging_failed',
-            'Virtual staging returned an unreadable image. Try again.',
-          )
-        })
-
-      if (!verifier) {
-        normalized = candidate
-        break
-      }
-
-      const check = await verifier({
-        originalBytes: new Uint8Array(uprightSource.data),
-        originalMimeType: 'image/jpeg',
-        stagedBytes: new Uint8Array(candidate.data),
-        stagedMimeType: 'image/jpeg',
-        style,
-      })
-
-      if (check.windowsPreserved && check.openingsPreserved) {
-        normalized = candidate
-        break
-      }
-
-      correctionNote =
-        check.violation ??
-        'Windows or structural openings from the original photo were removed or replaced.'
-    }
-
-    if (!normalized) {
-      throw new MarketingMediaError(
-        'staging_failed',
-        'Virtual staging could not keep the room windows and layout intact for this photo. Your credit was not used. Try another angle or style.',
-      )
-    }
+    const rendered = await runStagedImagePipeline({
+      sourceBytes: rawSourceBytes,
+      roomLabel: original.roomLabel,
+      style,
+      quality,
+      transport: options.transport,
+      verifier: options.verifier,
+    })
 
     const newId = randomUUID().replaceAll('-', '')
     const storagePath = expectedMarketingPath(propertyId, newId, 'image/jpeg')
     const posterPath = marketingPosterPath(propertyId, newId)
-    const normalizedBytes = new Uint8Array(normalized.data)
-    const posterBytes = await makeMarketingPoster(normalizedBytes)
 
-    await uploadBytes(storagePath, normalizedBytes, 'image/jpeg')
+    await uploadBytes(storagePath, rendered.bytes, 'image/jpeg')
     uploadedPaths.push(storagePath)
-    await uploadBytes(posterPath, posterBytes, 'image/webp')
+    await uploadBytes(posterPath, rendered.posterBytes, 'image/webp')
     uploadedPaths.push(posterPath)
 
     const created = await withMarketingProperty(propertyId, actorId, async (tx) => {
@@ -1735,9 +1827,9 @@ export async function stageMarketingAsset(
           storagePath,
           posterPath,
           mimeType: 'image/jpeg',
-          sizeBytes: normalizedBytes.length + posterBytes.length,
-          width: normalized.info.width,
-          height: normalized.info.height,
+          sizeBytes: rendered.bytes.length + rendered.posterBytes.length,
+          width: rendered.width,
+          height: rendered.height,
           sortOrder: stillThere.sortOrder,
         },
       })

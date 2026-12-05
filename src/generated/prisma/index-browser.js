@@ -1133,11 +1133,33 @@ exports.Prisma.AuthSessionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.MarketingStagingJobScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  propertyId: 'propertyId',
+  sourceAssetId: 'sourceAssetId',
+  requestedById: 'requestedById',
+  agencyId: 'agencyId',
+  style: 'style',
+  qualityTier: 'qualityTier',
+  creditsCost: 'creditsCost',
+  status: 'status',
+  attempts: 'attempts',
+  resultAssetId: 'resultAssetId',
+  errorMessage: 'errorMessage',
+  leaseUntil: 'leaseUntil',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.StagingCreditLedgerScalarFieldEnum = {
   id: 'id',
   stakeholderId: 'stakeholderId',
   agencyId: 'agencyId',
   assetId: 'assetId',
+  stagingJobId: 'stagingJobId',
   delta: 'delta',
   bucket: 'bucket',
   status: 'status',
@@ -1389,7 +1411,8 @@ exports.NotificationKind = exports.$Enums.NotificationKind = {
   RENEWAL_DUE: 'RENEWAL_DUE',
   CDD_REQUEST: 'CDD_REQUEST',
   LISTING_ENQUIRY: 'LISTING_ENQUIRY',
-  SUPPORT_REPLY: 'SUPPORT_REPLY'
+  SUPPORT_REPLY: 'SUPPORT_REPLY',
+  STAGING_COMPLETE: 'STAGING_COMPLETE'
 };
 
 exports.ChangeType = exports.$Enums.ChangeType = {
@@ -1588,6 +1611,7 @@ exports.Prisma.ModelName = {
   AuthUser: 'AuthUser',
   AuthOtpCode: 'AuthOtpCode',
   AuthSession: 'AuthSession',
+  MarketingStagingJob: 'MarketingStagingJob',
   StagingCreditLedger: 'StagingCreditLedger'
 };
 

@@ -86,6 +86,7 @@ model Stakeholder {
   cddCasesAsAgent  CddCase[] @relation("CddCaseAgent")
   cddCasesAsClient CddCase[] @relation("CddCaseClient")
   marketingAssets  MarketingAsset[] @relation("MarketingAssetUploader")
+  stagingJobsRequested MarketingStagingJob[] @relation("StagingJobRequester")
   stagingCreditLedger StagingCreditLedger[]
   propertiesCreated Property[] @relation("PropertyCreator")
   listingsCreated PropertyListing[] @relation("ListingCreator")
@@ -386,6 +387,7 @@ model Property {
   bin BinItem[]
   cddCases CddCase[]
   marketingAssets MarketingAsset[]
+  stagingJobs MarketingStagingJob[]
   listing PropertyListing?
 
   @@index([postalCode])
@@ -1097,6 +1099,8 @@ enum NotificationKind {
   LISTING_ENQUIRY
   /// Support team replied to the stakeholder's support case.
   SUPPORT_REPLY
+  /// Background batch virtual staging finished.
+  STAGING_COMPLETE
 }
 
 /// Optional private tenancy paperwork, separate from the signed condition report.
@@ -1971,6 +1975,8 @@ model MarketingAsset {
   uploadedBy    Stakeholder?     @relation("MarketingAssetUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
   sourceAsset   MarketingAsset?  @relation("MarketingAssetDerived", fields: [sourceAssetId], references: [id], onDelete: SetNull)
   derivedAssets MarketingAsset[] @relation("MarketingAssetDerived")
+  stagingJobsAsSource MarketingStagingJob[] @relation("StagingJobSource")
+  stagingJobResult    MarketingStagingJob?  @relation("StagingJobResult")
 
   @@index([propertyId, sortOrder, createdAt])
   @@index([sourceAssetId])
@@ -2156,6 +2162,39 @@ model AuthSession {
   @@index([authUserId, revokedAt])
 }
 
+/// Durable background queue item for one virtual staging render.
+model MarketingStagingJob {
+  id            String                @id @default(cuid())
+  batchId       String
+  propertyId    String
+  sourceAssetId String
+  requestedById String
+  agencyId      String?
+  style         MarketingStagingStyle
+  qualityTier   String                @default("STANDARD")
+  creditsCost   Int                   @default(1)
+  status        String                @default("QUEUED")
+  attempts      Int                   @default(0)
+  resultAssetId String?               @unique
+  errorMessage  String?
+  leaseUntil    DateTime?
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  property      Property              @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  sourceAsset   MarketingAsset        @relation("StagingJobSource", fields: [sourceAssetId], references: [id], onDelete: Cascade)
+  resultAsset   MarketingAsset?       @relation("StagingJobResult", fields: [resultAssetId], references: [id], onDelete: SetNull)
+  requestedBy   Stakeholder           @relation("StagingJobRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  ledgerEntries StagingCreditLedger[]
+
+  @@index([propertyId, createdAt])
+  @@index([batchId, status])
+  @@index([status, leaseUntil, createdAt])
+  @@index([sourceAssetId, status])
+}
+
 /// Append-only staging credit reservations, finalized charges, refunds, and top-ups.
 /// Deleting a MarketingAsset never refunds committed staging credits.
 model StagingCreditLedger {
@@ -2163,6 +2202,7 @@ model StagingCreditLedger {
   stakeholderId String
   agencyId      String?
   assetId       String?  @unique
+  stagingJobId  String?
   delta         Int
   bucket        String   @default("ALLOWANCE")
   status        String   @default("COMMITTED")
@@ -2170,7 +2210,9 @@ model StagingCreditLedger {
   qualityTier   String?
   createdAt     DateTime @default(now())
 
-  stakeholder Stakeholder @relation(fields: [stakeholderId], references: [id], onDelete: Cascade)
+  stakeholder Stakeholder          @relation(fields: [stakeholderId], references: [id], onDelete: Cascade)
+  stagingJob  MarketingStagingJob? @relation(fields: [stagingJobId], references: [id], onDelete: SetNull)
 
   @@index([stakeholderId, bucket, status, createdAt])
+  @@index([stagingJobId])
 }

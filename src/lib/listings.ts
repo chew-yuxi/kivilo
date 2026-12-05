@@ -285,11 +285,27 @@ export async function getStudioOverview(
       ?? p.marketingAssets[0]
     if (cover) preferredPaths.push({ propertyId: p.id, path: cover.posterPath ?? cover.storagePath })
   }
-  const signedUrls = preferredPaths.length
-    ? await createDownloadUrls(preferredPaths.map((item) => item.path))
-    : new Map<string, string>()
+  const propertyIds = properties.map((p) => p.id)
+  const [signedUrls, activeJobCounts] = await Promise.all([
+    preferredPaths.length
+      ? createDownloadUrls(preferredPaths.map((item) => item.path))
+      : Promise.resolve(new Map<string, string>()),
+    propertyIds.length
+      ? db.marketingStagingJob.groupBy({
+          by: ['propertyId'],
+          where: {
+            propertyId: { in: propertyIds },
+            status: { in: ['QUEUED', 'PROCESSING'] },
+          },
+          _count: { _all: true },
+        })
+      : Promise.resolve([]),
+  ])
   const coverByProperty = new Map(
     preferredPaths.map((item) => [item.propertyId, signedUrls.get(item.path) ?? null]),
+  )
+  const pendingByProperty = new Map(
+    activeJobCounts.map((row) => [row.propertyId, row._count._all]),
   )
 
   return {
@@ -318,6 +334,7 @@ export async function getStudioOverview(
         originalCount,
         enhancedCount,
         stagedCount,
+        pendingStagingCount: pendingByProperty.get(p.id) ?? 0,
         listing: p.listing
           ? {
               id: p.listing.id,

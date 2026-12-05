@@ -59,6 +59,9 @@ const txMock = {
       return { count: state.assets.length }
     }),
   },
+  stagingCreditLedger: {
+    updateMany: vi.fn(async () => ({ count: 0 })),
+  },
   propertyListing: {
     findUnique: vi.fn(async () => state.listing),
     deleteMany: vi.fn(async (args: { where: unknown }) => {

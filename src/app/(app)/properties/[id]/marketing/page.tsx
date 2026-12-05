@@ -85,6 +85,7 @@ export default async function PropertyMarketingPage({
           agentName={agent.name}
           country={workspace.country}
           initialAssets={workspace.assets}
+          initialStagingJobs={workspace.stagingJobs}
           initialUsage={workspace.stagingUsage}
           branding={workspace.branding}
           stagingEnabled={workspace.stagingEnabled}

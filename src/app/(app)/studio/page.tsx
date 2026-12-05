@@ -182,6 +182,11 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
                           {property.stagedCount} staged
                         </span>
                       )}
+                      {property.pendingStagingCount > 0 && (
+                        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-800">
+                          Staging {property.pendingStagingCount} left
+                        </span>
+                      )}
                       {property.listing && (
                         <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-800">
                           {property.listing.views} views, {property.listing.enquiries} enquiries

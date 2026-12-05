@@ -52,13 +52,16 @@ Future<Widget?> notificationScreen(String? href, Api api) async {
   if (renewal != null) {
     return RenewalScreen(tenancyId: renewal.group(1)!, api: api);
   }
-  final marketing = RegExp(r'^/properties/([^/]+)/marketing$').firstMatch(path);
+  final marketing = uri != null && !uri.hasScheme && !uri.hasAuthority
+      ? RegExp(r'^/properties/([^/]+)/marketing$').firstMatch(uri.path)
+      : null;
   if (marketing != null) {
+    final tabParam = uri!.queryParameters['tab'];
     return MarketingPhotosScreen(
       propertyId: marketing.group(1)!,
       propertyAddress: '',
       api: api,
-      initialTab: 1,
+      initialTab: tabParam == 'photos' ? 0 : 1,
     );
   }
   final property = RegExp(r'^/properties/([^/]+)$').firstMatch(path);

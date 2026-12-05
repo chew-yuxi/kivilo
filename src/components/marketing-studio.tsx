@@ -2,13 +2,15 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from 'next/link'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { downscale } from '@/lib/downscale'
 import { usePwa } from '@/components/locale'
 import { STAGING_CREDIT_COST } from '@/lib/plan-limits'
 import type {
   MarketingAssetView,
+  MarketingWorkspaceView,
   RoomDetectionResult,
+  StagingJobView,
   StagingUsageView,
 } from '@/lib/marketing-media'
 import type { MarketingStagingStyle } from '@/generated/prisma'
@@ -52,6 +54,7 @@ export function MarketingStudio({
   agentName,
   country,
   initialAssets,
+  initialStagingJobs = [],
   initialUsage,
   branding,
   stagingEnabled,
@@ -61,16 +64,21 @@ export function MarketingStudio({
   agentName: string
   country: string
   initialAssets: MarketingAssetView[]
+  initialStagingJobs?: StagingJobView[]
   initialUsage: StagingUsageView
   branding: BrandingSummary
   stagingEnabled: boolean
 }) {
   const w = usePwa()
   const [assets, setAssets] = useState<MarketingAssetView[]>(initialAssets)
+  const [stagingJobs, setStagingJobs] = useState<StagingJobView[]>(initialStagingJobs)
   const [usage, setUsage] = useState<StagingUsageView>(initialUsage)
   const [roomPreset, setRoomPreset] = useState<string>('Auto')
   const [customRoom, setCustomRoom] = useState('')
   const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
+  const [dismissedBatchId, setDismissedBatchId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -133,6 +141,107 @@ export function MarketingStudio({
     return [...byRoom.entries()]
   }, [assets])
 
+  const allRootIds = useMemo(
+    () => roomGroups.flatMap(([, items]) => items.map((item) => item.root.id)),
+    [roomGroups],
+  )
+  const unstagedRootIds = useMemo(
+    () =>
+      roomGroups.flatMap(([, items]) =>
+        items
+          .filter((item) => !item.variants.some((variant) => variant.variant === 'STAGED'))
+          .map((item) => item.root.id),
+      ),
+    [roomGroups],
+  )
+  const activeSelectedIds = useMemo(
+    () => allRootIds.filter((id) => selectedIds.has(id)),
+    [allRootIds, selectedIds],
+  )
+
+  const hasActiveJobs = useMemo(
+    () => stagingJobs.some((job) => job.status === 'QUEUED' || job.status === 'PROCESSING'),
+    [stagingJobs],
+  )
+
+  const latestJobBySource = useMemo(() => {
+    const map = new Map<string, StagingJobView>()
+    for (const job of stagingJobs) {
+      const existing = map.get(job.sourceAssetId)
+      if (!existing) {
+        map.set(job.sourceAssetId, job)
+        continue
+      }
+      const existingActive = existing.status === 'QUEUED' || existing.status === 'PROCESSING'
+      const candidateActive = job.status === 'QUEUED' || job.status === 'PROCESSING'
+      if (!existingActive && candidateActive) {
+        map.set(job.sourceAssetId, job)
+      } else if (existingActive && candidateActive && job.status === 'PROCESSING') {
+        map.set(job.sourceAssetId, job)
+      }
+    }
+    return map
+  }, [stagingJobs])
+
+  const latestBatchSummary = useMemo(() => {
+    if (stagingJobs.length === 0) return null
+    const grouped = new Map<string, StagingJobView[]>()
+    for (const job of stagingJobs) {
+      const list = grouped.get(job.batchId) ?? []
+      list.push(job)
+      grouped.set(job.batchId, list)
+    }
+    let chosen: StagingJobView[] | null = null
+    for (const batchJobs of grouped.values()) {
+      if (batchJobs.some((j) => j.status === 'QUEUED' || j.status === 'PROCESSING')) {
+        chosen = batchJobs
+        break
+      }
+      if (!chosen) chosen = batchJobs
+    }
+    if (!chosen || chosen.length === 0) return null
+    const completed = chosen.filter((j) => j.status === 'COMPLETED').length
+    const failedJobs = chosen.filter((j) => j.status === 'FAILED')
+    const queued = chosen.filter((j) => j.status === 'QUEUED').length
+    const processing = chosen.filter((j) => j.status === 'PROCESSING').length
+    return {
+      batchId: chosen[0].batchId,
+      style: chosen[0].style,
+      qualityTier: chosen[0].qualityTier,
+      total: chosen.length,
+      completed,
+      failed: failedJobs.length,
+      failedSourceIds: failedJobs.map((j) => j.sourceAssetId),
+      doneCount: completed + failedJobs.length,
+      queued,
+      processing,
+      hasActive: queued + processing > 0,
+    }
+  }, [stagingJobs])
+
+  useEffect(() => {
+    if (!hasActiveJobs) return
+    let cancelled = false
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/v1/properties/${propertyId}/marketing`)
+        if (!res.ok || cancelled) return
+        const fresh = (await res.json()) as MarketingWorkspaceView
+        if (cancelled) return
+        setAssets(fresh.assets)
+        setStagingJobs(fresh.stagingJobs ?? [])
+        setUsage(fresh.stagingUsage)
+      } catch {
+        // Silent retry on next interval.
+      }
+    }
+    const timer = window.setInterval(() => void poll(), 3000)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [hasActiveJobs, propertyId])
+
   const comparePair = useMemo(() => {
     if (!compareGroupId) return null
     const root = assets.find((asset) => asset.id === compareGroupId)
@@ -145,12 +254,16 @@ export function MarketingStudio({
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return
+    const fileList = Array.from(files)
     setUploading(true)
+    setUploadProgress({ done: 0, total: fileList.length })
     setError(null)
     setNotice(null)
     try {
       const created: MarketingAssetView[] = []
-      for (const file of Array.from(files)) {
+      let cursor = 0
+      const workerCount = Math.min(3, fileList.length)
+      const uploadOne = async (file: File) => {
         const needsReencode = !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
         const shrunk = await downscale(file, { always: needsReencode })
         const uploadBlob = shrunk ?? file
@@ -193,7 +306,19 @@ export function MarketingStudio({
           throw new Error(data.message ?? 'Could not save uploaded photo.')
         }
         created.push((await regResponse.json()) as MarketingAssetView)
+        setUploadProgress((cur) => (cur ? { done: cur.done + 1, total: cur.total } : null))
       }
+
+      await Promise.all(
+        Array.from({ length: workerCount }, async () => {
+          while (cursor < fileList.length) {
+            const nextFile = fileList[cursor]
+            cursor += 1
+            await uploadOne(nextFile)
+          }
+        }),
+      )
+
       setAssets((current) => [...current, ...created])
       if (created.length === 1) {
         const detection = created[0].roomDetection
@@ -209,17 +334,19 @@ export function MarketingStudio({
           setNotice(`Added 1 photo (${created[0].roomLabel}).`)
         }
       } else {
+        setSelectedIds(new Set(created.map((item) => item.id)))
         const uncertain = created.filter((item) => item.roomDetection?.confidence === 'low').length
         setNotice(
           uncertain > 0
-            ? `Added ${created.length} photos (${uncertain} labeled Room for quick confirmation).`
-            : `Added ${created.length} photos.`,
+            ? `Uploaded ${created.length} photos (${uncertain} labeled Room). Selected all ${created.length} below for one-shot background staging.`
+            : `Uploaded ${created.length} photos. Pick a style and click Stage ${created.length} photos to run them in the background.`,
         )
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed. Please try again.')
     } finally {
       setUploading(false)
+      setUploadProgress(null)
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
@@ -289,42 +416,52 @@ export function MarketingStudio({
     }
   }
 
-  async function performStage(asset: MarketingAssetView) {
-    const qualityToUse = effectiveQuality
-    const cost = STAGING_CREDIT_COST[qualityToUse]
-    setBusyId(`stage:${asset.id}`)
+  async function performBatchStage(
+    targetAssetIds: string[],
+    options: { style?: MarketingStagingStyle; quality?: StagingQuality } = {},
+  ) {
+    if (targetAssetIds.length === 0) return
+    const styleToUse = options.style ?? stagingStyle
+    const qualityToUse = options.quality ?? effectiveQuality
+    setBusyId(targetAssetIds.length === 1 ? `stage:${targetAssetIds[0]}` : 'stage:batch')
     setError(null)
     setNotice(null)
     setMismatchPrompt(null)
     try {
       const response = await fetch(
-        `/api/v1/properties/${propertyId}/marketing/${asset.id}/stage`,
+        `/api/v1/properties/${propertyId}/marketing/stage-batch`,
         {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ style: stagingStyle, quality: qualityToUse }),
+          body: JSON.stringify({
+            assetIds: targetAssetIds.slice(0, 30),
+            style: styleToUse,
+            quality: qualityToUse,
+          }),
         },
       )
       const data = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(data.message ?? 'Virtual staging failed.')
-      const created = data as MarketingAssetView
-      setAssets((current) => [...current, created])
-      setUsage((current) => {
-        if (current.unlimited) return current
-        const nextRemaining = Math.max(0, current.remaining - cost)
-        if (nextRemaining < STAGING_CREDIT_COST.STUDIO_HD) {
-          setStagingQuality('STANDARD')
-        }
-        return {
-          ...current,
-          used: current.used + cost,
-          remaining: nextRemaining,
-        }
-      })
-      setCompareGroupId(created.sourceAssetId ?? asset.id)
-      setCompareTargetId(created.id)
-      setSliderPercent(50)
-      setNotice('Virtually staged copy created. Original photo stays untouched.')
+      const payload = data as {
+        batchId: string
+        jobs: StagingJobView[]
+        stagingUsage: StagingUsageView
+      }
+      const returnedMap = new Map(payload.jobs.map((job) => [job.id, job]))
+      setStagingJobs((current) => [
+        ...payload.jobs,
+        ...current.filter((job) => !returnedMap.has(job.id)),
+      ])
+      setUsage(payload.stagingUsage)
+      if (!payload.stagingUsage.unlimited && payload.stagingUsage.remaining < STAGING_CREDIT_COST.STUDIO_HD) {
+        setStagingQuality('STANDARD')
+      }
+      setDismissedBatchId(null)
+      setSelectedIds(new Set())
+      const count = payload.jobs.length
+      setNotice(
+        `Staging ${count} ${count === 1 ? 'photo' : 'photos'} in the background. You can leave this page and come back later.`,
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Virtual staging failed.')
     } finally {
@@ -357,7 +494,7 @@ export function MarketingStudio({
     } catch {
       // Fail open so transient detection failures never block staging.
     }
-    await performStage(asset)
+    await performBatchStage([asset.id])
   }
 
   function updateSliderFromPointer(clientX: number, rect: DOMRect) {
@@ -516,6 +653,26 @@ export function MarketingStudio({
     }
   }
 
+  const costPerPhoto = STAGING_CREDIT_COST[effectiveQuality]
+  const effectiveBatchCount = Math.min(activeSelectedIds.length, 30)
+  const batchCreditsNeeded = effectiveBatchCount * costPerPhoto
+  const maxBatchAffordable = usage.unlimited
+    ? 30
+    : Math.floor(usage.remaining / costPerPhoto)
+  const canSubmitBatch =
+    stagingEnabled &&
+    effectiveBatchCount > 0 &&
+    (usage.unlimited || usage.remaining >= batchCreditsNeeded)
+
+  function toggleSelected(assetId: string) {
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      if (next.has(assetId)) next.delete(assetId)
+      else next.add(assetId)
+      return next
+    })
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -605,10 +762,10 @@ export function MarketingStudio({
               className="field mt-1.5"
             >
               <option value="STANDARD" disabled={!canAffordStandard}>
-                Standard (Fast · 1 credit)
+                Standard (Fast, 1 credit)
               </option>
               <option value="STUDIO_HD" disabled={!canAffordHd}>
-                HD (2K detail · 2 credits){!canAffordHd ? ' (needs 2 credits)' : ''}
+                HD (2K detail, 2 credits){!canAffordHd ? ' (needs 2 credits)' : ''}
               </option>
             </select>
             {!canAffordHd && (
@@ -630,14 +787,84 @@ export function MarketingStudio({
           className="hidden"
           onChange={(event) => void handleFiles(event.target.files)}
         />
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => fileInputRef.current?.click()}
-          className="action-primary"
-        >
-          {uploading ? 'Uploading…' : w.marketingUploadPhotos}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className={roomGroups.length === 0 ? 'action-primary' : 'action-secondary'}
+          >
+            {uploading && uploadProgress
+              ? `Uploading ${Math.min(uploadProgress.done + 1, uploadProgress.total)} of ${uploadProgress.total}...`
+              : uploading
+                ? 'Uploading...'
+                : w.marketingUploadPhotos}
+          </button>
+
+          {roomGroups.length > 0 && (
+            <>
+              <button
+                type="button"
+                disabled={busyId !== null || !canSubmitBatch}
+                onClick={() => void performBatchStage(activeSelectedIds.slice(0, 30))}
+                className="action-primary"
+              >
+                {busyId === 'stage:batch'
+                  ? 'Queueing batch...'
+                  : effectiveBatchCount > 0
+                    ? `Stage ${effectiveBatchCount} ${effectiveBatchCount === 1 ? 'photo' : 'photos'}`
+                    : 'Select photos to stage'}
+              </button>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(new Set(unstagedRootIds.slice(0, 30)))}
+                  disabled={unstagedRootIds.length === 0}
+                  className="rounded-full border border-gray-300 bg-white px-3 py-1.5 font-medium text-ink hover:bg-gray-50 disabled:opacity-40"
+                >
+                  Unstaged ({unstagedRootIds.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(new Set(allRootIds.slice(0, 30)))}
+                  className="rounded-full border border-gray-300 bg-white px-3 py-1.5 font-medium text-ink hover:bg-gray-50"
+                >
+                  All ({Math.min(allRootIds.length, 30)})
+                </button>
+                {activeSelectedIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds(new Set())}
+                    className="text-link px-1 font-medium"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        {roomGroups.length > 0 && activeSelectedIds.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gray-50 px-3.5 py-2.5 text-xs text-gray-700 tabular-nums">
+            <span>
+              {effectiveBatchCount} {effectiveBatchCount === 1 ? 'photo' : 'photos'}, {batchCreditsNeeded} {batchCreditsNeeded === 1 ? 'credit' : 'credits'}
+              {usage.unlimited
+                ? ', Unlimited plan'
+                : `, ${Math.max(0, usage.remaining - batchCreditsNeeded)} left after`}
+              {' '} (runs in the background, safe to leave page)
+            </span>
+            {!usage.unlimited && batchCreditsNeeded > usage.remaining && maxBatchAffordable > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set(activeSelectedIds.slice(0, maxBatchAffordable)))}
+                className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100"
+              >
+                Stage first {maxBatchAffordable}
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-4 border-t border-gray-100 pt-3 text-xs text-gray-600">
           <div className="flex items-center gap-2">
@@ -695,12 +922,82 @@ export function MarketingStudio({
         </div>
       </section>
 
+      {/* Background staging progress console */}
+      {latestBatchSummary &&
+        (latestBatchSummary.hasActive || latestBatchSummary.batchId !== dismissedBatchId) && (
+          <section
+            aria-live="polite"
+            className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <p className="text-sm font-semibold text-ink tabular-nums">
+                  {latestBatchSummary.hasActive
+                    ? `Staging ${Math.min(latestBatchSummary.doneCount + 1, latestBatchSummary.total)} of ${latestBatchSummary.total} ${latestBatchSummary.total === 1 ? 'photo' : 'photos'}`
+                    : latestBatchSummary.failed === 0
+                      ? `All ${latestBatchSummary.completed} staged ${latestBatchSummary.completed === 1 ? 'photo' : 'photos'} ready`
+                      : `${latestBatchSummary.completed} of ${latestBatchSummary.total} staged, ${latestBatchSummary.failed} skipped (credits refunded)`}
+                </p>
+                <p className="text-xs text-gray-600">
+                  {latestBatchSummary.hasActive
+                    ? `${STAGING_STYLES.find((s) => s.value === latestBatchSummary.style)?.label ?? latestBatchSummary.style}. Runs in the background. Safe to leave this page and come back later.`
+                    : `${STAGING_STYLES.find((s) => s.value === latestBatchSummary.style)?.label ?? latestBatchSummary.style}`}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {!latestBatchSummary.hasActive && latestBatchSummary.failedSourceIds.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={busyId !== null}
+                    onClick={() =>
+                      void performBatchStage(latestBatchSummary.failedSourceIds, {
+                        style: latestBatchSummary.style,
+                        quality:
+                          latestBatchSummary.qualityTier === 'STUDIO_HD'
+                            ? 'STUDIO_HD'
+                            : 'STANDARD',
+                      })
+                    }
+                    className="action-secondary"
+                  >
+                    Retry {latestBatchSummary.failedSourceIds.length} failed
+                  </button>
+                )}
+                {!latestBatchSummary.hasActive && (
+                  <button
+                    type="button"
+                    onClick={() => setDismissedBatchId(latestBatchSummary.batchId)}
+                    className="text-link text-xs"
+                  >
+                    Dismiss
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  latestBatchSummary.failed > 0 && !latestBatchSummary.hasActive
+                    ? 'bg-amber-500'
+                    : 'bg-brand-600'
+                }`}
+                style={{
+                  width: `${Math.max(
+                    latestBatchSummary.hasActive ? 8 : 100,
+                    Math.round((latestBatchSummary.doneCount / latestBatchSummary.total) * 100),
+                  )}%`,
+                }}
+              />
+            </div>
+          </section>
+        )}
+
       {/* Interactive Before / After comparison viewer */}
       {comparePair && (
         <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-ink">
-              {w.marketingCompareBeforeAfter} · {comparePair.root.roomLabel}
+              {w.marketingCompareBeforeAfter}: {comparePair.root.roomLabel}
             </h2>
             <button
               type="button"
@@ -804,10 +1101,26 @@ export function MarketingStudio({
                   const hasEnhanced = variants.some((v) => v.variant === 'ENHANCED')
                   const isRenaming = renamingId === root.id
                   const mismatch = mismatchPrompt?.assetId === root.id ? mismatchPrompt : null
+                  const isSelected = selectedIds.has(root.id)
+                  const latestJob = latestJobBySource.get(root.id)
+                  const isJobActive =
+                    latestJob?.status === 'QUEUED' || latestJob?.status === 'PROCESSING'
+                  const showJobFailed =
+                    latestJob?.status === 'FAILED' &&
+                    !variants.some(
+                      (v) =>
+                        v.variant === 'STAGED' &&
+                        new Date(v.createdAt).getTime() >=
+                          new Date(latestJob.createdAt).getTime(),
+                    )
                   return (
                   <div
                     key={root.id}
-                    className="overflow-hidden rounded-2xl border border-gray-200 bg-white"
+                    className={`overflow-hidden rounded-2xl border bg-white transition ${
+                      isSelected
+                        ? 'border-brand-600 ring-2 ring-brand-600'
+                        : 'border-gray-200'
+                    }`}
                   >
                     <div className="relative aspect-[4/3] bg-gray-100">
                       <img
@@ -818,6 +1131,34 @@ export function MarketingStudio({
                       <span className="absolute top-2.5 left-2.5 rounded-full bg-black/70 px-2.5 py-0.5 text-xs font-semibold text-white">
                         {w.marketingOriginal}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleSelected(root.id)}
+                        aria-pressed={isSelected}
+                        aria-label={`Select ${root.roomLabel} for batch staging`}
+                        className={`absolute top-2.5 right-2.5 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                          isSelected
+                            ? 'bg-ink text-white'
+                            : 'bg-black/70 text-white hover:bg-black/85'
+                        }`}
+                      >
+                        {isSelected ? 'Selected' : 'Select'}
+                      </button>
+                      {(isJobActive || showJobFailed) && (
+                        <span
+                          className={`absolute bottom-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            showJobFailed
+                              ? 'bg-amber-600 text-white'
+                              : 'bg-black/80 text-white'
+                          }`}
+                        >
+                          {latestJob?.status === 'PROCESSING'
+                            ? 'Staging...'
+                            : latestJob?.status === 'QUEUED'
+                              ? 'Queued'
+                              : 'Skipped (refunded)'}
+                        </span>
+                      )}
                     </div>
                     <div className="space-y-3 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -913,7 +1254,7 @@ export function MarketingStudio({
                               disabled={busyId !== null}
                               onClick={async () => {
                                 const renamed = await handleRename(root.id, mismatch.suggestedLabel)
-                                if (renamed) await performStage({ ...root, roomLabel: renamed })
+                                if (renamed) await performBatchStage([root.id])
                               }}
                               className="action-primary"
                             >
@@ -922,7 +1263,7 @@ export function MarketingStudio({
                             <button
                               type="button"
                               disabled={busyId !== null}
-                              onClick={() => void performStage(root)}
+                              onClick={() => void performBatchStage([root.id])}
                               className="action-secondary"
                             >
                               Stage as {mismatch.currentLabel} anyway
@@ -953,14 +1294,16 @@ export function MarketingStudio({
                         </button>
                         <button
                           type="button"
-                          disabled={busyId !== null || !stagingEnabled || !canAffordActive}
+                          disabled={busyId !== null || isJobActive || !stagingEnabled || !canAffordActive}
                           title={!stagingEnabled ? 'Virtual staging is not enabled on this server yet' : undefined}
                           onClick={() => void handleStage(root)}
                           className="action-secondary flex-1"
                         >
                           {busyId === `stage:${root.id}` || busyId === `detect:${root.id}`
                             ? w.marketingStaging
-                            : w.marketingStageRoom}
+                            : isJobActive
+                              ? (latestJob?.status === 'PROCESSING' ? 'Staging...' : 'Queued')
+                              : w.marketingStageRoom}
                         </button>
                       </div>
 

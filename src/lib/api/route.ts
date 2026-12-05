@@ -37,7 +37,8 @@ export function authed<P>(
     }
 
     try {
-      return Response.json(await handler(stakeholder, await context.params, request))
+      const result = await handler(stakeholder, await context.params, request)
+      return result instanceof Response ? result : Response.json(result)
     } catch (error) {
       // A refusal and a missing row are the same 404 with the same body, so the API
       // cannot be used to discover which ids are real. Nothing else is echoed back: the

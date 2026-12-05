@@ -793,6 +793,11 @@ class _StudioCard extends StatelessWidget {
         ),
         if (property.stagedCount > 0)
           _MetaChip('${property.stagedCount} staged', highlight: true),
+        if (property.pendingStagingCount > 0)
+          _MetaChip(
+            'Staging ${property.pendingStagingCount} left',
+            highlight: true,
+          ),
         if (listing != null)
           _MetaChip(
             '${listing.views} views, ${listing.enquiries} enquiries',

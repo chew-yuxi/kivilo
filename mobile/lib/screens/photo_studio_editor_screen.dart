@@ -37,7 +37,7 @@ class StudioPhotoGroup {
   List<MarketingAsset> get allLooks => [original, ...variants];
 }
 
-const _styleDescriptions = <String, String>{
+const marketingStyleDescriptions = <String, String>{
   'MODERN_CONDO': 'Contemporary warm neutral furniture, timber accents & greenery',
   'JAPANDI': 'Calm light oak, linen seating & uncluttered zen balance',
   'LUXURY_GCB': 'Tailored designer furniture, marble, walnut & brass accents',
@@ -114,6 +114,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   String? _busyMessage;
   String _stagingStyle = marketingStagingStyles.first;
   String _stagingQuality = 'STANDARD';
+  final Map<String, MarketingStagingJob> _trackedJobs = {};
+  Timer? _pollTimer;
+  bool _pollingNow = false;
+  final Set<Timer> _precacheTimers = <Timer>{};
   final Map<String, RoomDetection> _roomDetections = {};
   final Map<String, Future<RoomDetection?>> _detectFutures = {};
 
@@ -141,14 +145,53 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
       _roomDetections[_currentGroup.original.id] = widget.initialDetection!;
     }
     _transformController.addListener(_onTransformChanged);
+    for (final job in _workspace.stagingJobs) {
+      _trackedJobs[job.id] = job;
+    }
+    _syncPollTimer();
     unawaited(_prefetchDetection(_currentGroup.original));
   }
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
+    for (final timer in _precacheTimers) {
+      timer.cancel();
+    }
+    _precacheTimers.clear();
     _transformController.removeListener(_onTransformChanged);
     _transformController.dispose();
     super.dispose();
+  }
+
+  MarketingStagingJob? _activeJobForOriginal(String originalId) {
+    for (final job in _trackedJobs.values) {
+      if (job.sourceAssetId == originalId && job.isActive) return job;
+    }
+    return null;
+  }
+
+  void _syncPollTimer() {
+    final hasActive = _trackedJobs.values.any((job) => job.isActive);
+    if (hasActive && _pollTimer == null) {
+      _pollTimer = Timer.periodic(
+        const Duration(milliseconds: 2500),
+        (_) => unawaited(_pollWorkspace()),
+      );
+    } else if (!hasActive && _pollTimer != null) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+    }
+  }
+
+  Future<void> _pollWorkspace() async {
+    if (!mounted || _pollingNow) return;
+    _pollingNow = true;
+    try {
+      await _syncWorkspace();
+    } finally {
+      _pollingNow = false;
+    }
   }
 
   void _onTransformChanged() {
@@ -222,10 +265,27 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
       Navigator.of(context).pop();
       return;
     }
+    String? newlyCompletedAssetId;
+    MarketingStagingJob? newlyFailedJob;
+    for (final job in fresh.stagingJobs) {
+      final previous = _trackedJobs[job.id];
+      if (previous != null && previous.isActive) {
+        if (job.isCompleted &&
+            job.resultAssetId != null &&
+            job.sourceAssetId == _currentGroup.original.id) {
+          newlyCompletedAssetId = job.resultAssetId;
+        } else if (job.isFailed) {
+          newlyFailedJob = job;
+        }
+      }
+      _trackedJobs[job.id] = job;
+    }
+
     final currentOriginalId = _currentGroup.original.id;
     final matchedIndex = nextGroups.indexWhere(
       (g) => g.original.id == currentOriginalId,
     );
+    final preferredId = preferAssetId ?? newlyCompletedAssetId;
     setState(() {
       _workspace = fresh;
       _groups = nextGroups;
@@ -233,9 +293,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
           ? matchedIndex
           : _index.clamp(0, nextGroups.length - 1);
       _holdingOriginal = false;
-      if (preferAssetId != null &&
-          _groups[_index].allLooks.any((a) => a.id == preferAssetId)) {
-        _selectedAssetId = preferAssetId;
+      if (preferredId != null &&
+          _groups[_index].allLooks.any((a) => a.id == preferredId)) {
+        _selectedAssetId = preferredId;
         _compareMode = true;
         _split = 0.5;
       } else if (!_groups[_index].allLooks.any(
@@ -244,18 +304,73 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
         _selectedAssetId = _groups[_index].heroAsset.id;
       }
     });
+    _syncPollTimer();
+    if (newlyCompletedAssetId != null) {
+      final target = _groups[_index].allLooks
+          .where((a) => a.id == newlyCompletedAssetId)
+          .firstOrNull;
+      if (target != null) unawaited(_precacheAsset(target));
+    } else if (newlyFailedJob != null && mounted) {
+      final failedJob = newlyFailedJob;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            failedJob.errorMessage ??
+                'Virtual staging could not finish. Credit refunded.',
+          ),
+          action: SnackBarAction(
+            label: t.retry,
+            onPressed: () {
+              final targetGroup = _groups
+                  .where((g) => g.original.id == failedJob.sourceAssetId)
+                  .firstOrNull;
+              if (targetGroup != null) {
+                unawaited(
+                  _runStage(
+                    targetGroup.original,
+                    failedJob.style,
+                    failedJob.qualityTier,
+                  ),
+                );
+              }
+            },
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _precacheAsset(MarketingAsset asset) async {
     if (!mounted) return;
+    Timer? timeoutTimer;
     try {
-      await Future.wait([
-        precacheImage(widget.imageFor(asset.url), context),
-        if (asset.posterUrl != null && asset.posterUrl != asset.url)
-          precacheImage(widget.imageFor(asset.posterUrl!), context),
-      ]).timeout(const Duration(seconds: 12));
+      final completer = Completer<void>();
+      timeoutTimer = Timer(const Duration(seconds: 12), () {
+        if (!completer.isCompleted) completer.complete();
+      });
+      _precacheTimers.add(timeoutTimer);
+      unawaited(
+        Future.wait([
+          precacheImage(widget.imageFor(asset.url), context),
+          if (asset.posterUrl != null && asset.posterUrl != asset.url)
+            precacheImage(widget.imageFor(asset.posterUrl!), context),
+        ]).then(
+          (_) {
+            if (!completer.isCompleted) completer.complete();
+          },
+          onError: (_) {
+            if (!completer.isCompleted) completer.complete();
+          },
+        ),
+      );
+      await completer.future;
     } catch (_) {
       // Fallback frameBuilder inside the viewer handles slow networks cleanly.
+    } finally {
+      if (timeoutTimer != null) {
+        timeoutTimer.cancel();
+        _precacheTimers.remove(timeoutTimer);
+      }
     }
   }
 
@@ -587,7 +702,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _QualityOptionCard(
+                      child: MarketingQualityOptionCard(
                         title: 'Standard',
                         subtitle: 'Fast, 1 credit',
                         selected: chosenQuality == 'STANDARD' && canStandard,
@@ -600,7 +715,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _QualityOptionCard(
+                      child: MarketingQualityOptionCard(
                         title: 'HD (2K)',
                         subtitle: canHd
                             ? '2K detail, 2 credits'
@@ -713,7 +828,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        _styleDescriptions[style] ?? '',
+                                        marketingStyleDescriptions[style] ?? '',
                                         style: Theme.of(sheetContext)
                                             .textTheme
                                             .bodySmall
@@ -799,24 +914,45 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     String selectedQuality,
   ) async {
     if (!mounted || _busyMessage != null) return;
-    final labelLower = activeOriginal.roomLabel.trim().toLowerCase();
-    final subject = (labelLower == 'room' || labelLower == 'auto')
-        ? 'photo'
-        : activeOriginal.roomLabel;
-    setState(
-      () => _busyMessage =
-          '${selectedQuality == 'STUDIO_HD' ? 'Rendering HD (2K)' : 'Staging'} $subject in ${marketingStagingStyleLabel(selectedStyle)}...',
-    );
     try {
-      final created = await widget.api.stageMarketingAsset(
+      final result = await widget.api.stageMarketingBatch(
         widget.propertyId,
-        activeOriginal.id,
+        assetIds: [activeOriginal.id],
         style: selectedStyle,
         quality: selectedQuality,
       );
-      await _syncWorkspace(preferAssetId: created.id);
-      if (mounted) setState(() => _busyMessage = 'Loading staged photo...');
-      await _precacheAsset(created);
+      if (!mounted) return;
+      for (final job in result.jobs) {
+        _trackedJobs[job.id] = job;
+      }
+      if (result.stagingUsage != null) {
+        setState(() {
+          _workspace = MarketingWorkspace(
+            propertyId: _workspace.propertyId,
+            propertyAddress: _workspace.propertyAddress,
+            country: _workspace.country,
+            stagingEnabled: _workspace.stagingEnabled,
+            assets: _workspace.assets,
+            stagingJobs: _trackedJobs.values.toList(),
+            stagingUsage: result.stagingUsage,
+            branding: _workspace.branding,
+          );
+        });
+      } else {
+        setState(() {});
+      }
+      final completedJob = result.jobs
+          .where((j) => j.isCompleted && j.resultAssetId != null)
+          .firstOrNull;
+      if (completedJob != null) {
+        await _syncWorkspace(preferAssetId: completedJob.resultAssetId);
+        final loaded = _currentGroup.allLooks
+            .where((a) => a.id == completedJob.resultAssetId)
+            .firstOrNull;
+        if (loaded != null) await _precacheAsset(loaded);
+        return;
+      }
+      _syncPollTimer();
     } catch (error) {
       final is403 = error is ApiFailure && error.statusCode == 403;
       if (is403) {
@@ -841,8 +977,6 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
           ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _busyMessage = null);
     }
   }
 
@@ -1033,6 +1167,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     final canPeekOriginal = !_compareMode && canCompare;
     final showingOriginal = canPeekOriginal && _holdingOriginal;
     final displayAsset = showingOriginal ? group.original : selected;
+    final activeBgJob = _activeJobForOriginal(group.original.id);
     final showConfirmStrip =
         !busy && group.original.roomLabel.trim().toLowerCase() == 'room';
 
@@ -1059,14 +1194,14 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
               Expanded(
                 child: _StudioDockTool(
                   icon: Icons.home_outlined,
-                  label: 'Stage room',
+                  label: activeBgJob != null ? 'Staging...' : 'Stage room',
                   badge: usage == null
                       ? null
                       : usage.unlimited
                       ? 'Unlimited'
                       : '${usage.remaining} left',
                   primary: true,
-                  onTap: busy ? null : _openStageSheet,
+                  onTap: (busy || activeBgJob != null) ? null : _openStageSheet,
                 ),
               ),
               Expanded(
@@ -1200,6 +1335,50 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                 ],
               ),
             ),
+
+            if (activeBgJob != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _darkSurface,
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: _darkBorder),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: KiviloColors.pink,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Staging in ${marketingStagingStyleLabel(activeBgJob.style)}, safe to swipe or leave',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
 
             if (canCompare)
               Padding(
@@ -1855,8 +2034,9 @@ List<StudioPhotoGroup> buildStudioPhotoGroups(List<MarketingAsset> assets) {
   ];
 }
 
-class _QualityOptionCard extends StatelessWidget {
-  const _QualityOptionCard({
+class MarketingQualityOptionCard extends StatelessWidget {
+  const MarketingQualityOptionCard({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.selected,

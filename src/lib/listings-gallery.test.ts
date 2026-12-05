@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 const findFirstMock = vi.fn()
 const findManyMock = vi.fn()
+const groupByMock = vi.fn<(...args: unknown[]) => Promise<unknown[]>>(async () => [])
 const stagingUsageMock = vi.fn()
 
 vi.mock('@/lib/db', () => ({
@@ -11,6 +12,9 @@ vi.mock('@/lib/db', () => ({
     },
     property: {
       findMany: (...args: unknown[]) => findManyMock(...args),
+    },
+    marketingStagingJob: {
+      groupBy: (...args: unknown[]) => groupByMock(...args),
     },
   },
 }))
@@ -161,5 +165,6 @@ describe('public listing hero selection and studio root-shot counts', () => {
     const studio = await getStudioOverview('agent-1')
     expect(studio.properties[0].totalPhotos).toBe(2)
     expect(studio.properties[0].stagedCount).toBe(1)
+    expect(studio.properties[0].pendingStagingCount).toBe(0)
   })
 })

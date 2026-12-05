@@ -456,6 +456,11 @@ export type AuthOtpCode = $Result.DefaultSelection<Prisma.$AuthOtpCodePayload>
  */
 export type AuthSession = $Result.DefaultSelection<Prisma.$AuthSessionPayload>
 /**
+ * Model MarketingStagingJob
+ * Durable background queue item for one virtual staging render.
+ */
+export type MarketingStagingJob = $Result.DefaultSelection<Prisma.$MarketingStagingJobPayload>
+/**
  * Model StagingCreditLedger
  * Append-only staging credit reservations, finalized charges, refunds, and top-ups.
  * Deleting a MarketingAsset never refunds committed staging credits.
@@ -742,7 +747,8 @@ export const NotificationKind: {
   RENEWAL_DUE: 'RENEWAL_DUE',
   CDD_REQUEST: 'CDD_REQUEST',
   LISTING_ENQUIRY: 'LISTING_ENQUIRY',
-  SUPPORT_REPLY: 'SUPPORT_REPLY'
+  SUPPORT_REPLY: 'SUPPORT_REPLY',
+  STAGING_COMPLETE: 'STAGING_COMPLETE'
 };
 
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
@@ -2019,6 +2025,16 @@ export class PrismaClient<
   get authSession(): Prisma.AuthSessionDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.marketingStagingJob`: Exposes CRUD operations for the **MarketingStagingJob** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more MarketingStagingJobs
+    * const marketingStagingJobs = await prisma.marketingStagingJob.findMany()
+    * ```
+    */
+  get marketingStagingJob(): Prisma.MarketingStagingJobDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.stagingCreditLedger`: Exposes CRUD operations for the **StagingCreditLedger** model.
     * Example usage:
     * ```ts
@@ -2549,6 +2565,7 @@ export namespace Prisma {
     AuthUser: 'AuthUser',
     AuthOtpCode: 'AuthOtpCode',
     AuthSession: 'AuthSession',
+    MarketingStagingJob: 'MarketingStagingJob',
     StagingCreditLedger: 'StagingCreditLedger'
   };
 
@@ -2565,7 +2582,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "stagingCreditLedger"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8119,6 +8136,80 @@ export namespace Prisma {
           }
         }
       }
+      MarketingStagingJob: {
+        payload: Prisma.$MarketingStagingJobPayload<ExtArgs>
+        fields: Prisma.MarketingStagingJobFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.MarketingStagingJobFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.MarketingStagingJobFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>
+          }
+          findFirst: {
+            args: Prisma.MarketingStagingJobFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.MarketingStagingJobFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>
+          }
+          findMany: {
+            args: Prisma.MarketingStagingJobFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>[]
+          }
+          create: {
+            args: Prisma.MarketingStagingJobCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>
+          }
+          createMany: {
+            args: Prisma.MarketingStagingJobCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.MarketingStagingJobCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>[]
+          }
+          delete: {
+            args: Prisma.MarketingStagingJobDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>
+          }
+          update: {
+            args: Prisma.MarketingStagingJobUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>
+          }
+          deleteMany: {
+            args: Prisma.MarketingStagingJobDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.MarketingStagingJobUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.MarketingStagingJobUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>[]
+          }
+          upsert: {
+            args: Prisma.MarketingStagingJobUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MarketingStagingJobPayload>
+          }
+          aggregate: {
+            args: Prisma.MarketingStagingJobAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMarketingStagingJob>
+          }
+          groupBy: {
+            args: Prisma.MarketingStagingJobGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MarketingStagingJobGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.MarketingStagingJobCountArgs<ExtArgs>
+            result: $Utils.Optional<MarketingStagingJobCountAggregateOutputType> | number
+          }
+        }
+      }
       StagingCreditLedger: {
         payload: Prisma.$StagingCreditLedgerPayload<ExtArgs>
         fields: Prisma.StagingCreditLedgerFieldRefs
@@ -8391,6 +8482,7 @@ export namespace Prisma {
     authUser?: AuthUserOmit
     authOtpCode?: AuthOtpCodeOmit
     authSession?: AuthSessionOmit
+    marketingStagingJob?: MarketingStagingJobOmit
     stagingCreditLedger?: StagingCreditLedgerOmit
   }
 
@@ -8509,6 +8601,7 @@ export namespace Prisma {
     cddCasesAsAgent: number
     cddCasesAsClient: number
     marketingAssets: number
+    stagingJobsRequested: number
     stagingCreditLedger: number
     propertiesCreated: number
     listingsCreated: number
@@ -8554,6 +8647,7 @@ export namespace Prisma {
     cddCasesAsAgent?: boolean | StakeholderCountOutputTypeCountCddCasesAsAgentArgs
     cddCasesAsClient?: boolean | StakeholderCountOutputTypeCountCddCasesAsClientArgs
     marketingAssets?: boolean | StakeholderCountOutputTypeCountMarketingAssetsArgs
+    stagingJobsRequested?: boolean | StakeholderCountOutputTypeCountStagingJobsRequestedArgs
     stagingCreditLedger?: boolean | StakeholderCountOutputTypeCountStagingCreditLedgerArgs
     propertiesCreated?: boolean | StakeholderCountOutputTypeCountPropertiesCreatedArgs
     listingsCreated?: boolean | StakeholderCountOutputTypeCountListingsCreatedArgs
@@ -8834,6 +8928,13 @@ export namespace Prisma {
   /**
    * StakeholderCountOutputType without action
    */
+  export type StakeholderCountOutputTypeCountStagingJobsRequestedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MarketingStagingJobWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
   export type StakeholderCountOutputTypeCountStagingCreditLedgerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: StagingCreditLedgerWhereInput
   }
@@ -9079,6 +9180,7 @@ export namespace Prisma {
     bin: number
     cddCases: number
     marketingAssets: number
+    stagingJobs: number
   }
 
   export type PropertyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9089,6 +9191,7 @@ export namespace Prisma {
     bin?: boolean | PropertyCountOutputTypeCountBinArgs
     cddCases?: boolean | PropertyCountOutputTypeCountCddCasesArgs
     marketingAssets?: boolean | PropertyCountOutputTypeCountMarketingAssetsArgs
+    stagingJobs?: boolean | PropertyCountOutputTypeCountStagingJobsArgs
   }
 
   // Custom InputTypes
@@ -9149,6 +9252,13 @@ export namespace Prisma {
    */
   export type PropertyCountOutputTypeCountMarketingAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: MarketingAssetWhereInput
+  }
+
+  /**
+   * PropertyCountOutputType without action
+   */
+  export type PropertyCountOutputTypeCountStagingJobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MarketingStagingJobWhereInput
   }
 
 
@@ -10141,10 +10251,12 @@ export namespace Prisma {
 
   export type MarketingAssetCountOutputType = {
     derivedAssets: number
+    stagingJobsAsSource: number
   }
 
   export type MarketingAssetCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     derivedAssets?: boolean | MarketingAssetCountOutputTypeCountDerivedAssetsArgs
+    stagingJobsAsSource?: boolean | MarketingAssetCountOutputTypeCountStagingJobsAsSourceArgs
   }
 
   // Custom InputTypes
@@ -10163,6 +10275,13 @@ export namespace Prisma {
    */
   export type MarketingAssetCountOutputTypeCountDerivedAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: MarketingAssetWhereInput
+  }
+
+  /**
+   * MarketingAssetCountOutputType without action
+   */
+  export type MarketingAssetCountOutputTypeCountStagingJobsAsSourceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MarketingStagingJobWhereInput
   }
 
 
@@ -10265,6 +10384,37 @@ export namespace Prisma {
    */
   export type AuthUserCountOutputTypeCountSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AuthSessionWhereInput
+  }
+
+
+  /**
+   * Count Type MarketingStagingJobCountOutputType
+   */
+
+  export type MarketingStagingJobCountOutputType = {
+    ledgerEntries: number
+  }
+
+  export type MarketingStagingJobCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    ledgerEntries?: boolean | MarketingStagingJobCountOutputTypeCountLedgerEntriesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * MarketingStagingJobCountOutputType without action
+   */
+  export type MarketingStagingJobCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJobCountOutputType
+     */
+    select?: MarketingStagingJobCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * MarketingStagingJobCountOutputType without action
+   */
+  export type MarketingStagingJobCountOutputTypeCountLedgerEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StagingCreditLedgerWhereInput
   }
 
 
@@ -10533,6 +10683,7 @@ export namespace Prisma {
     cddCasesAsAgent?: boolean | Stakeholder$cddCasesAsAgentArgs<ExtArgs>
     cddCasesAsClient?: boolean | Stakeholder$cddCasesAsClientArgs<ExtArgs>
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
+    stagingJobsRequested?: boolean | Stakeholder$stagingJobsRequestedArgs<ExtArgs>
     stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
@@ -10631,6 +10782,7 @@ export namespace Prisma {
     cddCasesAsAgent?: boolean | Stakeholder$cddCasesAsAgentArgs<ExtArgs>
     cddCasesAsClient?: boolean | Stakeholder$cddCasesAsClientArgs<ExtArgs>
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
+    stagingJobsRequested?: boolean | Stakeholder$stagingJobsRequestedArgs<ExtArgs>
     stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
@@ -10692,6 +10844,7 @@ export namespace Prisma {
       cddCasesAsAgent: Prisma.$CddCasePayload<ExtArgs>[]
       cddCasesAsClient: Prisma.$CddCasePayload<ExtArgs>[]
       marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
+      stagingJobsRequested: Prisma.$MarketingStagingJobPayload<ExtArgs>[]
       stagingCreditLedger: Prisma.$StagingCreditLedgerPayload<ExtArgs>[]
       propertiesCreated: Prisma.$PropertyPayload<ExtArgs>[]
       listingsCreated: Prisma.$PropertyListingPayload<ExtArgs>[]
@@ -11167,6 +11320,7 @@ export namespace Prisma {
     cddCasesAsAgent<T extends Stakeholder$cddCasesAsAgentArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cddCasesAsAgentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCasesAsClient<T extends Stakeholder$cddCasesAsClientArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cddCasesAsClientArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     marketingAssets<T extends Stakeholder$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stagingJobsRequested<T extends Stakeholder$stagingJobsRequestedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingJobsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stagingCreditLedger<T extends Stakeholder$stagingCreditLedgerArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingCreditLedgerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     propertiesCreated<T extends Stakeholder$propertiesCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$propertiesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingsCreated<T extends Stakeholder$listingsCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$listingsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -12575,6 +12729,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.stagingJobsRequested
+   */
+  export type Stakeholder$stagingJobsRequestedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    where?: MarketingStagingJobWhereInput
+    orderBy?: MarketingStagingJobOrderByWithRelationInput | MarketingStagingJobOrderByWithRelationInput[]
+    cursor?: MarketingStagingJobWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MarketingStagingJobScalarFieldEnum | MarketingStagingJobScalarFieldEnum[]
   }
 
   /**
@@ -27083,6 +27261,7 @@ export namespace Prisma {
     bin?: boolean | Property$binArgs<ExtArgs>
     cddCases?: boolean | Property$cddCasesArgs<ExtArgs>
     marketingAssets?: boolean | Property$marketingAssetsArgs<ExtArgs>
+    stagingJobs?: boolean | Property$stagingJobsArgs<ExtArgs>
     listing?: boolean | Property$listingArgs<ExtArgs>
     _count?: boolean | PropertyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["property"]>
@@ -27162,6 +27341,7 @@ export namespace Prisma {
     bin?: boolean | Property$binArgs<ExtArgs>
     cddCases?: boolean | Property$cddCasesArgs<ExtArgs>
     marketingAssets?: boolean | Property$marketingAssetsArgs<ExtArgs>
+    stagingJobs?: boolean | Property$stagingJobsArgs<ExtArgs>
     listing?: boolean | Property$listingArgs<ExtArgs>
     _count?: boolean | PropertyCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -27186,6 +27366,7 @@ export namespace Prisma {
       bin: Prisma.$BinItemPayload<ExtArgs>[]
       cddCases: Prisma.$CddCasePayload<ExtArgs>[]
       marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
+      stagingJobs: Prisma.$MarketingStagingJobPayload<ExtArgs>[]
       listing: Prisma.$PropertyListingPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -27618,6 +27799,7 @@ export namespace Prisma {
     bin<T extends Property$binArgs<ExtArgs> = {}>(args?: Subset<T, Property$binArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BinItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCases<T extends Property$cddCasesArgs<ExtArgs> = {}>(args?: Subset<T, Property$cddCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     marketingAssets<T extends Property$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Property$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stagingJobs<T extends Property$stagingJobsArgs<ExtArgs> = {}>(args?: Subset<T, Property$stagingJobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listing<T extends Property$listingArgs<ExtArgs> = {}>(args?: Subset<T, Property$listingArgs<ExtArgs>>): Prisma__PropertyListingClient<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -28269,6 +28451,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
+  }
+
+  /**
+   * Property.stagingJobs
+   */
+  export type Property$stagingJobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    where?: MarketingStagingJobWhereInput
+    orderBy?: MarketingStagingJobOrderByWithRelationInput | MarketingStagingJobOrderByWithRelationInput[]
+    cursor?: MarketingStagingJobWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MarketingStagingJobScalarFieldEnum | MarketingStagingJobScalarFieldEnum[]
   }
 
   /**
@@ -90257,6 +90463,8 @@ export namespace Prisma {
     uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
     sourceAsset?: boolean | MarketingAsset$sourceAssetArgs<ExtArgs>
     derivedAssets?: boolean | MarketingAsset$derivedAssetsArgs<ExtArgs>
+    stagingJobsAsSource?: boolean | MarketingAsset$stagingJobsAsSourceArgs<ExtArgs>
+    stagingJobResult?: boolean | MarketingAsset$stagingJobResultArgs<ExtArgs>
     _count?: boolean | MarketingAssetCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["marketingAsset"]>
 
@@ -90332,6 +90540,8 @@ export namespace Prisma {
     uploadedBy?: boolean | MarketingAsset$uploadedByArgs<ExtArgs>
     sourceAsset?: boolean | MarketingAsset$sourceAssetArgs<ExtArgs>
     derivedAssets?: boolean | MarketingAsset$derivedAssetsArgs<ExtArgs>
+    stagingJobsAsSource?: boolean | MarketingAsset$stagingJobsAsSourceArgs<ExtArgs>
+    stagingJobResult?: boolean | MarketingAsset$stagingJobResultArgs<ExtArgs>
     _count?: boolean | MarketingAssetCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type MarketingAssetIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -90352,6 +90562,8 @@ export namespace Prisma {
       uploadedBy: Prisma.$StakeholderPayload<ExtArgs> | null
       sourceAsset: Prisma.$MarketingAssetPayload<ExtArgs> | null
       derivedAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
+      stagingJobsAsSource: Prisma.$MarketingStagingJobPayload<ExtArgs>[]
+      stagingJobResult: Prisma.$MarketingStagingJobPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -90769,6 +90981,8 @@ export namespace Prisma {
     uploadedBy<T extends MarketingAsset$uploadedByArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAsset$uploadedByArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     sourceAsset<T extends MarketingAsset$sourceAssetArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAsset$sourceAssetArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     derivedAssets<T extends MarketingAsset$derivedAssetsArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAsset$derivedAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stagingJobsAsSource<T extends MarketingAsset$stagingJobsAsSourceArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAsset$stagingJobsAsSourceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stagingJobResult<T extends MarketingAsset$stagingJobResultArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAsset$stagingJobResultArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -91275,6 +91489,49 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: MarketingAssetScalarFieldEnum | MarketingAssetScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingAsset.stagingJobsAsSource
+   */
+  export type MarketingAsset$stagingJobsAsSourceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    where?: MarketingStagingJobWhereInput
+    orderBy?: MarketingStagingJobOrderByWithRelationInput | MarketingStagingJobOrderByWithRelationInput[]
+    cursor?: MarketingStagingJobWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MarketingStagingJobScalarFieldEnum | MarketingStagingJobScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingAsset.stagingJobResult
+   */
+  export type MarketingAsset$stagingJobResultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    where?: MarketingStagingJobWhereInput
   }
 
   /**
@@ -101562,6 +101819,1349 @@ export namespace Prisma {
 
 
   /**
+   * Model MarketingStagingJob
+   */
+
+  export type AggregateMarketingStagingJob = {
+    _count: MarketingStagingJobCountAggregateOutputType | null
+    _avg: MarketingStagingJobAvgAggregateOutputType | null
+    _sum: MarketingStagingJobSumAggregateOutputType | null
+    _min: MarketingStagingJobMinAggregateOutputType | null
+    _max: MarketingStagingJobMaxAggregateOutputType | null
+  }
+
+  export type MarketingStagingJobAvgAggregateOutputType = {
+    creditsCost: number | null
+    attempts: number | null
+  }
+
+  export type MarketingStagingJobSumAggregateOutputType = {
+    creditsCost: number | null
+    attempts: number | null
+  }
+
+  export type MarketingStagingJobMinAggregateOutputType = {
+    id: string | null
+    batchId: string | null
+    propertyId: string | null
+    sourceAssetId: string | null
+    requestedById: string | null
+    agencyId: string | null
+    style: $Enums.MarketingStagingStyle | null
+    qualityTier: string | null
+    creditsCost: number | null
+    status: string | null
+    attempts: number | null
+    resultAssetId: string | null
+    errorMessage: string | null
+    leaseUntil: Date | null
+    startedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MarketingStagingJobMaxAggregateOutputType = {
+    id: string | null
+    batchId: string | null
+    propertyId: string | null
+    sourceAssetId: string | null
+    requestedById: string | null
+    agencyId: string | null
+    style: $Enums.MarketingStagingStyle | null
+    qualityTier: string | null
+    creditsCost: number | null
+    status: string | null
+    attempts: number | null
+    resultAssetId: string | null
+    errorMessage: string | null
+    leaseUntil: Date | null
+    startedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MarketingStagingJobCountAggregateOutputType = {
+    id: number
+    batchId: number
+    propertyId: number
+    sourceAssetId: number
+    requestedById: number
+    agencyId: number
+    style: number
+    qualityTier: number
+    creditsCost: number
+    status: number
+    attempts: number
+    resultAssetId: number
+    errorMessage: number
+    leaseUntil: number
+    startedAt: number
+    completedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type MarketingStagingJobAvgAggregateInputType = {
+    creditsCost?: true
+    attempts?: true
+  }
+
+  export type MarketingStagingJobSumAggregateInputType = {
+    creditsCost?: true
+    attempts?: true
+  }
+
+  export type MarketingStagingJobMinAggregateInputType = {
+    id?: true
+    batchId?: true
+    propertyId?: true
+    sourceAssetId?: true
+    requestedById?: true
+    agencyId?: true
+    style?: true
+    qualityTier?: true
+    creditsCost?: true
+    status?: true
+    attempts?: true
+    resultAssetId?: true
+    errorMessage?: true
+    leaseUntil?: true
+    startedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MarketingStagingJobMaxAggregateInputType = {
+    id?: true
+    batchId?: true
+    propertyId?: true
+    sourceAssetId?: true
+    requestedById?: true
+    agencyId?: true
+    style?: true
+    qualityTier?: true
+    creditsCost?: true
+    status?: true
+    attempts?: true
+    resultAssetId?: true
+    errorMessage?: true
+    leaseUntil?: true
+    startedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MarketingStagingJobCountAggregateInputType = {
+    id?: true
+    batchId?: true
+    propertyId?: true
+    sourceAssetId?: true
+    requestedById?: true
+    agencyId?: true
+    style?: true
+    qualityTier?: true
+    creditsCost?: true
+    status?: true
+    attempts?: true
+    resultAssetId?: true
+    errorMessage?: true
+    leaseUntil?: true
+    startedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type MarketingStagingJobAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MarketingStagingJob to aggregate.
+     */
+    where?: MarketingStagingJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MarketingStagingJobs to fetch.
+     */
+    orderBy?: MarketingStagingJobOrderByWithRelationInput | MarketingStagingJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: MarketingStagingJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MarketingStagingJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MarketingStagingJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned MarketingStagingJobs
+    **/
+    _count?: true | MarketingStagingJobCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: MarketingStagingJobAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MarketingStagingJobSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: MarketingStagingJobMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: MarketingStagingJobMaxAggregateInputType
+  }
+
+  export type GetMarketingStagingJobAggregateType<T extends MarketingStagingJobAggregateArgs> = {
+        [P in keyof T & keyof AggregateMarketingStagingJob]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMarketingStagingJob[P]>
+      : GetScalarType<T[P], AggregateMarketingStagingJob[P]>
+  }
+
+
+
+
+  export type MarketingStagingJobGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MarketingStagingJobWhereInput
+    orderBy?: MarketingStagingJobOrderByWithAggregationInput | MarketingStagingJobOrderByWithAggregationInput[]
+    by: MarketingStagingJobScalarFieldEnum[] | MarketingStagingJobScalarFieldEnum
+    having?: MarketingStagingJobScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: MarketingStagingJobCountAggregateInputType | true
+    _avg?: MarketingStagingJobAvgAggregateInputType
+    _sum?: MarketingStagingJobSumAggregateInputType
+    _min?: MarketingStagingJobMinAggregateInputType
+    _max?: MarketingStagingJobMaxAggregateInputType
+  }
+
+  export type MarketingStagingJobGroupByOutputType = {
+    id: string
+    batchId: string
+    propertyId: string
+    sourceAssetId: string
+    requestedById: string
+    agencyId: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier: string
+    creditsCost: number
+    status: string
+    attempts: number
+    resultAssetId: string | null
+    errorMessage: string | null
+    leaseUntil: Date | null
+    startedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: MarketingStagingJobCountAggregateOutputType | null
+    _avg: MarketingStagingJobAvgAggregateOutputType | null
+    _sum: MarketingStagingJobSumAggregateOutputType | null
+    _min: MarketingStagingJobMinAggregateOutputType | null
+    _max: MarketingStagingJobMaxAggregateOutputType | null
+  }
+
+  type GetMarketingStagingJobGroupByPayload<T extends MarketingStagingJobGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<MarketingStagingJobGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof MarketingStagingJobGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], MarketingStagingJobGroupByOutputType[P]>
+            : GetScalarType<T[P], MarketingStagingJobGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type MarketingStagingJobSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    batchId?: boolean
+    propertyId?: boolean
+    sourceAssetId?: boolean
+    requestedById?: boolean
+    agencyId?: boolean
+    style?: boolean
+    qualityTier?: boolean
+    creditsCost?: boolean
+    status?: boolean
+    attempts?: boolean
+    resultAssetId?: boolean
+    errorMessage?: boolean
+    leaseUntil?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAssetDefaultArgs<ExtArgs>
+    resultAsset?: boolean | MarketingStagingJob$resultAssetArgs<ExtArgs>
+    requestedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    ledgerEntries?: boolean | MarketingStagingJob$ledgerEntriesArgs<ExtArgs>
+    _count?: boolean | MarketingStagingJobCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["marketingStagingJob"]>
+
+  export type MarketingStagingJobSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    batchId?: boolean
+    propertyId?: boolean
+    sourceAssetId?: boolean
+    requestedById?: boolean
+    agencyId?: boolean
+    style?: boolean
+    qualityTier?: boolean
+    creditsCost?: boolean
+    status?: boolean
+    attempts?: boolean
+    resultAssetId?: boolean
+    errorMessage?: boolean
+    leaseUntil?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAssetDefaultArgs<ExtArgs>
+    resultAsset?: boolean | MarketingStagingJob$resultAssetArgs<ExtArgs>
+    requestedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["marketingStagingJob"]>
+
+  export type MarketingStagingJobSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    batchId?: boolean
+    propertyId?: boolean
+    sourceAssetId?: boolean
+    requestedById?: boolean
+    agencyId?: boolean
+    style?: boolean
+    qualityTier?: boolean
+    creditsCost?: boolean
+    status?: boolean
+    attempts?: boolean
+    resultAssetId?: boolean
+    errorMessage?: boolean
+    leaseUntil?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAssetDefaultArgs<ExtArgs>
+    resultAsset?: boolean | MarketingStagingJob$resultAssetArgs<ExtArgs>
+    requestedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["marketingStagingJob"]>
+
+  export type MarketingStagingJobSelectScalar = {
+    id?: boolean
+    batchId?: boolean
+    propertyId?: boolean
+    sourceAssetId?: boolean
+    requestedById?: boolean
+    agencyId?: boolean
+    style?: boolean
+    qualityTier?: boolean
+    creditsCost?: boolean
+    status?: boolean
+    attempts?: boolean
+    resultAssetId?: boolean
+    errorMessage?: boolean
+    leaseUntil?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type MarketingStagingJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "batchId" | "propertyId" | "sourceAssetId" | "requestedById" | "agencyId" | "style" | "qualityTier" | "creditsCost" | "status" | "attempts" | "resultAssetId" | "errorMessage" | "leaseUntil" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["marketingStagingJob"]>
+  export type MarketingStagingJobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAssetDefaultArgs<ExtArgs>
+    resultAsset?: boolean | MarketingStagingJob$resultAssetArgs<ExtArgs>
+    requestedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    ledgerEntries?: boolean | MarketingStagingJob$ledgerEntriesArgs<ExtArgs>
+    _count?: boolean | MarketingStagingJobCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type MarketingStagingJobIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAssetDefaultArgs<ExtArgs>
+    resultAsset?: boolean | MarketingStagingJob$resultAssetArgs<ExtArgs>
+    requestedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type MarketingStagingJobIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    sourceAsset?: boolean | MarketingAssetDefaultArgs<ExtArgs>
+    resultAsset?: boolean | MarketingStagingJob$resultAssetArgs<ExtArgs>
+    requestedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+
+  export type $MarketingStagingJobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "MarketingStagingJob"
+    objects: {
+      property: Prisma.$PropertyPayload<ExtArgs>
+      sourceAsset: Prisma.$MarketingAssetPayload<ExtArgs>
+      resultAsset: Prisma.$MarketingAssetPayload<ExtArgs> | null
+      requestedBy: Prisma.$StakeholderPayload<ExtArgs>
+      ledgerEntries: Prisma.$StagingCreditLedgerPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      batchId: string
+      propertyId: string
+      sourceAssetId: string
+      requestedById: string
+      agencyId: string | null
+      style: $Enums.MarketingStagingStyle
+      qualityTier: string
+      creditsCost: number
+      status: string
+      attempts: number
+      resultAssetId: string | null
+      errorMessage: string | null
+      leaseUntil: Date | null
+      startedAt: Date | null
+      completedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["marketingStagingJob"]>
+    composites: {}
+  }
+
+  type MarketingStagingJobGetPayload<S extends boolean | null | undefined | MarketingStagingJobDefaultArgs> = $Result.GetResult<Prisma.$MarketingStagingJobPayload, S>
+
+  type MarketingStagingJobCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MarketingStagingJobFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MarketingStagingJobCountAggregateInputType | true
+    }
+
+  export interface MarketingStagingJobDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['MarketingStagingJob'], meta: { name: 'MarketingStagingJob' } }
+    /**
+     * Find zero or one MarketingStagingJob that matches the filter.
+     * @param {MarketingStagingJobFindUniqueArgs} args - Arguments to find a MarketingStagingJob
+     * @example
+     * // Get one MarketingStagingJob
+     * const marketingStagingJob = await prisma.marketingStagingJob.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MarketingStagingJobFindUniqueArgs>(args: SelectSubset<T, MarketingStagingJobFindUniqueArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one MarketingStagingJob that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MarketingStagingJobFindUniqueOrThrowArgs} args - Arguments to find a MarketingStagingJob
+     * @example
+     * // Get one MarketingStagingJob
+     * const marketingStagingJob = await prisma.marketingStagingJob.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MarketingStagingJobFindUniqueOrThrowArgs>(args: SelectSubset<T, MarketingStagingJobFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MarketingStagingJob that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingStagingJobFindFirstArgs} args - Arguments to find a MarketingStagingJob
+     * @example
+     * // Get one MarketingStagingJob
+     * const marketingStagingJob = await prisma.marketingStagingJob.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MarketingStagingJobFindFirstArgs>(args?: SelectSubset<T, MarketingStagingJobFindFirstArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MarketingStagingJob that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingStagingJobFindFirstOrThrowArgs} args - Arguments to find a MarketingStagingJob
+     * @example
+     * // Get one MarketingStagingJob
+     * const marketingStagingJob = await prisma.marketingStagingJob.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MarketingStagingJobFindFirstOrThrowArgs>(args?: SelectSubset<T, MarketingStagingJobFindFirstOrThrowArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more MarketingStagingJobs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingStagingJobFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all MarketingStagingJobs
+     * const marketingStagingJobs = await prisma.marketingStagingJob.findMany()
+     * 
+     * // Get first 10 MarketingStagingJobs
+     * const marketingStagingJobs = await prisma.marketingStagingJob.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const marketingStagingJobWithIdOnly = await prisma.marketingStagingJob.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MarketingStagingJobFindManyArgs>(args?: SelectSubset<T, MarketingStagingJobFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a MarketingStagingJob.
+     * @param {MarketingStagingJobCreateArgs} args - Arguments to create a MarketingStagingJob.
+     * @example
+     * // Create one MarketingStagingJob
+     * const MarketingStagingJob = await prisma.marketingStagingJob.create({
+     *   data: {
+     *     // ... data to create a MarketingStagingJob
+     *   }
+     * })
+     * 
+     */
+    create<T extends MarketingStagingJobCreateArgs>(args: SelectSubset<T, MarketingStagingJobCreateArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many MarketingStagingJobs.
+     * @param {MarketingStagingJobCreateManyArgs} args - Arguments to create many MarketingStagingJobs.
+     * @example
+     * // Create many MarketingStagingJobs
+     * const marketingStagingJob = await prisma.marketingStagingJob.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MarketingStagingJobCreateManyArgs>(args?: SelectSubset<T, MarketingStagingJobCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many MarketingStagingJobs and returns the data saved in the database.
+     * @param {MarketingStagingJobCreateManyAndReturnArgs} args - Arguments to create many MarketingStagingJobs.
+     * @example
+     * // Create many MarketingStagingJobs
+     * const marketingStagingJob = await prisma.marketingStagingJob.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many MarketingStagingJobs and only return the `id`
+     * const marketingStagingJobWithIdOnly = await prisma.marketingStagingJob.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MarketingStagingJobCreateManyAndReturnArgs>(args?: SelectSubset<T, MarketingStagingJobCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a MarketingStagingJob.
+     * @param {MarketingStagingJobDeleteArgs} args - Arguments to delete one MarketingStagingJob.
+     * @example
+     * // Delete one MarketingStagingJob
+     * const MarketingStagingJob = await prisma.marketingStagingJob.delete({
+     *   where: {
+     *     // ... filter to delete one MarketingStagingJob
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MarketingStagingJobDeleteArgs>(args: SelectSubset<T, MarketingStagingJobDeleteArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one MarketingStagingJob.
+     * @param {MarketingStagingJobUpdateArgs} args - Arguments to update one MarketingStagingJob.
+     * @example
+     * // Update one MarketingStagingJob
+     * const marketingStagingJob = await prisma.marketingStagingJob.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MarketingStagingJobUpdateArgs>(args: SelectSubset<T, MarketingStagingJobUpdateArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more MarketingStagingJobs.
+     * @param {MarketingStagingJobDeleteManyArgs} args - Arguments to filter MarketingStagingJobs to delete.
+     * @example
+     * // Delete a few MarketingStagingJobs
+     * const { count } = await prisma.marketingStagingJob.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MarketingStagingJobDeleteManyArgs>(args?: SelectSubset<T, MarketingStagingJobDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MarketingStagingJobs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingStagingJobUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many MarketingStagingJobs
+     * const marketingStagingJob = await prisma.marketingStagingJob.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MarketingStagingJobUpdateManyArgs>(args: SelectSubset<T, MarketingStagingJobUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MarketingStagingJobs and returns the data updated in the database.
+     * @param {MarketingStagingJobUpdateManyAndReturnArgs} args - Arguments to update many MarketingStagingJobs.
+     * @example
+     * // Update many MarketingStagingJobs
+     * const marketingStagingJob = await prisma.marketingStagingJob.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more MarketingStagingJobs and only return the `id`
+     * const marketingStagingJobWithIdOnly = await prisma.marketingStagingJob.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MarketingStagingJobUpdateManyAndReturnArgs>(args: SelectSubset<T, MarketingStagingJobUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one MarketingStagingJob.
+     * @param {MarketingStagingJobUpsertArgs} args - Arguments to update or create a MarketingStagingJob.
+     * @example
+     * // Update or create a MarketingStagingJob
+     * const marketingStagingJob = await prisma.marketingStagingJob.upsert({
+     *   create: {
+     *     // ... data to create a MarketingStagingJob
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the MarketingStagingJob we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MarketingStagingJobUpsertArgs>(args: SelectSubset<T, MarketingStagingJobUpsertArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of MarketingStagingJobs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingStagingJobCountArgs} args - Arguments to filter MarketingStagingJobs to count.
+     * @example
+     * // Count the number of MarketingStagingJobs
+     * const count = await prisma.marketingStagingJob.count({
+     *   where: {
+     *     // ... the filter for the MarketingStagingJobs we want to count
+     *   }
+     * })
+    **/
+    count<T extends MarketingStagingJobCountArgs>(
+      args?: Subset<T, MarketingStagingJobCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MarketingStagingJobCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a MarketingStagingJob.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingStagingJobAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MarketingStagingJobAggregateArgs>(args: Subset<T, MarketingStagingJobAggregateArgs>): Prisma.PrismaPromise<GetMarketingStagingJobAggregateType<T>>
+
+    /**
+     * Group by MarketingStagingJob.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MarketingStagingJobGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MarketingStagingJobGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MarketingStagingJobGroupByArgs['orderBy'] }
+        : { orderBy?: MarketingStagingJobGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MarketingStagingJobGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMarketingStagingJobGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the MarketingStagingJob model
+   */
+  readonly fields: MarketingStagingJobFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for MarketingStagingJob.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MarketingStagingJobClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    property<T extends PropertyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PropertyDefaultArgs<ExtArgs>>): Prisma__PropertyClient<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    sourceAsset<T extends MarketingAssetDefaultArgs<ExtArgs> = {}>(args?: Subset<T, MarketingAssetDefaultArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    resultAsset<T extends MarketingStagingJob$resultAssetArgs<ExtArgs> = {}>(args?: Subset<T, MarketingStagingJob$resultAssetArgs<ExtArgs>>): Prisma__MarketingAssetClient<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    requestedBy<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    ledgerEntries<T extends MarketingStagingJob$ledgerEntriesArgs<ExtArgs> = {}>(args?: Subset<T, MarketingStagingJob$ledgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the MarketingStagingJob model
+   */
+  interface MarketingStagingJobFieldRefs {
+    readonly id: FieldRef<"MarketingStagingJob", 'String'>
+    readonly batchId: FieldRef<"MarketingStagingJob", 'String'>
+    readonly propertyId: FieldRef<"MarketingStagingJob", 'String'>
+    readonly sourceAssetId: FieldRef<"MarketingStagingJob", 'String'>
+    readonly requestedById: FieldRef<"MarketingStagingJob", 'String'>
+    readonly agencyId: FieldRef<"MarketingStagingJob", 'String'>
+    readonly style: FieldRef<"MarketingStagingJob", 'MarketingStagingStyle'>
+    readonly qualityTier: FieldRef<"MarketingStagingJob", 'String'>
+    readonly creditsCost: FieldRef<"MarketingStagingJob", 'Int'>
+    readonly status: FieldRef<"MarketingStagingJob", 'String'>
+    readonly attempts: FieldRef<"MarketingStagingJob", 'Int'>
+    readonly resultAssetId: FieldRef<"MarketingStagingJob", 'String'>
+    readonly errorMessage: FieldRef<"MarketingStagingJob", 'String'>
+    readonly leaseUntil: FieldRef<"MarketingStagingJob", 'DateTime'>
+    readonly startedAt: FieldRef<"MarketingStagingJob", 'DateTime'>
+    readonly completedAt: FieldRef<"MarketingStagingJob", 'DateTime'>
+    readonly createdAt: FieldRef<"MarketingStagingJob", 'DateTime'>
+    readonly updatedAt: FieldRef<"MarketingStagingJob", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * MarketingStagingJob findUnique
+   */
+  export type MarketingStagingJobFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingStagingJob to fetch.
+     */
+    where: MarketingStagingJobWhereUniqueInput
+  }
+
+  /**
+   * MarketingStagingJob findUniqueOrThrow
+   */
+  export type MarketingStagingJobFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingStagingJob to fetch.
+     */
+    where: MarketingStagingJobWhereUniqueInput
+  }
+
+  /**
+   * MarketingStagingJob findFirst
+   */
+  export type MarketingStagingJobFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingStagingJob to fetch.
+     */
+    where?: MarketingStagingJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MarketingStagingJobs to fetch.
+     */
+    orderBy?: MarketingStagingJobOrderByWithRelationInput | MarketingStagingJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MarketingStagingJobs.
+     */
+    cursor?: MarketingStagingJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MarketingStagingJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MarketingStagingJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MarketingStagingJobs.
+     */
+    distinct?: MarketingStagingJobScalarFieldEnum | MarketingStagingJobScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingStagingJob findFirstOrThrow
+   */
+  export type MarketingStagingJobFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingStagingJob to fetch.
+     */
+    where?: MarketingStagingJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MarketingStagingJobs to fetch.
+     */
+    orderBy?: MarketingStagingJobOrderByWithRelationInput | MarketingStagingJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MarketingStagingJobs.
+     */
+    cursor?: MarketingStagingJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MarketingStagingJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MarketingStagingJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MarketingStagingJobs.
+     */
+    distinct?: MarketingStagingJobScalarFieldEnum | MarketingStagingJobScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingStagingJob findMany
+   */
+  export type MarketingStagingJobFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * Filter, which MarketingStagingJobs to fetch.
+     */
+    where?: MarketingStagingJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MarketingStagingJobs to fetch.
+     */
+    orderBy?: MarketingStagingJobOrderByWithRelationInput | MarketingStagingJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing MarketingStagingJobs.
+     */
+    cursor?: MarketingStagingJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MarketingStagingJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MarketingStagingJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MarketingStagingJobs.
+     */
+    distinct?: MarketingStagingJobScalarFieldEnum | MarketingStagingJobScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingStagingJob create
+   */
+  export type MarketingStagingJobCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * The data needed to create a MarketingStagingJob.
+     */
+    data: XOR<MarketingStagingJobCreateInput, MarketingStagingJobUncheckedCreateInput>
+  }
+
+  /**
+   * MarketingStagingJob createMany
+   */
+  export type MarketingStagingJobCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many MarketingStagingJobs.
+     */
+    data: MarketingStagingJobCreateManyInput | MarketingStagingJobCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MarketingStagingJob createManyAndReturn
+   */
+  export type MarketingStagingJobCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * The data used to create many MarketingStagingJobs.
+     */
+    data: MarketingStagingJobCreateManyInput | MarketingStagingJobCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MarketingStagingJob update
+   */
+  export type MarketingStagingJobUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * The data needed to update a MarketingStagingJob.
+     */
+    data: XOR<MarketingStagingJobUpdateInput, MarketingStagingJobUncheckedUpdateInput>
+    /**
+     * Choose, which MarketingStagingJob to update.
+     */
+    where: MarketingStagingJobWhereUniqueInput
+  }
+
+  /**
+   * MarketingStagingJob updateMany
+   */
+  export type MarketingStagingJobUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update MarketingStagingJobs.
+     */
+    data: XOR<MarketingStagingJobUpdateManyMutationInput, MarketingStagingJobUncheckedUpdateManyInput>
+    /**
+     * Filter which MarketingStagingJobs to update
+     */
+    where?: MarketingStagingJobWhereInput
+    /**
+     * Limit how many MarketingStagingJobs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MarketingStagingJob updateManyAndReturn
+   */
+  export type MarketingStagingJobUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * The data used to update MarketingStagingJobs.
+     */
+    data: XOR<MarketingStagingJobUpdateManyMutationInput, MarketingStagingJobUncheckedUpdateManyInput>
+    /**
+     * Filter which MarketingStagingJobs to update
+     */
+    where?: MarketingStagingJobWhereInput
+    /**
+     * Limit how many MarketingStagingJobs to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MarketingStagingJob upsert
+   */
+  export type MarketingStagingJobUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * The filter to search for the MarketingStagingJob to update in case it exists.
+     */
+    where: MarketingStagingJobWhereUniqueInput
+    /**
+     * In case the MarketingStagingJob found by the `where` argument doesn't exist, create a new MarketingStagingJob with this data.
+     */
+    create: XOR<MarketingStagingJobCreateInput, MarketingStagingJobUncheckedCreateInput>
+    /**
+     * In case the MarketingStagingJob was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MarketingStagingJobUpdateInput, MarketingStagingJobUncheckedUpdateInput>
+  }
+
+  /**
+   * MarketingStagingJob delete
+   */
+  export type MarketingStagingJobDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    /**
+     * Filter which MarketingStagingJob to delete.
+     */
+    where: MarketingStagingJobWhereUniqueInput
+  }
+
+  /**
+   * MarketingStagingJob deleteMany
+   */
+  export type MarketingStagingJobDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MarketingStagingJobs to delete
+     */
+    where?: MarketingStagingJobWhereInput
+    /**
+     * Limit how many MarketingStagingJobs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * MarketingStagingJob.resultAsset
+   */
+  export type MarketingStagingJob$resultAssetArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingAsset
+     */
+    select?: MarketingAssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingAsset
+     */
+    omit?: MarketingAssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingAssetInclude<ExtArgs> | null
+    where?: MarketingAssetWhereInput
+  }
+
+  /**
+   * MarketingStagingJob.ledgerEntries
+   */
+  export type MarketingStagingJob$ledgerEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StagingCreditLedger
+     */
+    select?: StagingCreditLedgerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StagingCreditLedger
+     */
+    omit?: StagingCreditLedgerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StagingCreditLedgerInclude<ExtArgs> | null
+    where?: StagingCreditLedgerWhereInput
+    orderBy?: StagingCreditLedgerOrderByWithRelationInput | StagingCreditLedgerOrderByWithRelationInput[]
+    cursor?: StagingCreditLedgerWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: StagingCreditLedgerScalarFieldEnum | StagingCreditLedgerScalarFieldEnum[]
+  }
+
+  /**
+   * MarketingStagingJob without action
+   */
+  export type MarketingStagingJobDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model StagingCreditLedger
    */
 
@@ -101586,6 +103186,7 @@ export namespace Prisma {
     stakeholderId: string | null
     agencyId: string | null
     assetId: string | null
+    stagingJobId: string | null
     delta: number | null
     bucket: string | null
     status: string | null
@@ -101599,6 +103200,7 @@ export namespace Prisma {
     stakeholderId: string | null
     agencyId: string | null
     assetId: string | null
+    stagingJobId: string | null
     delta: number | null
     bucket: string | null
     status: string | null
@@ -101612,6 +103214,7 @@ export namespace Prisma {
     stakeholderId: number
     agencyId: number
     assetId: number
+    stagingJobId: number
     delta: number
     bucket: number
     status: number
@@ -101635,6 +103238,7 @@ export namespace Prisma {
     stakeholderId?: true
     agencyId?: true
     assetId?: true
+    stagingJobId?: true
     delta?: true
     bucket?: true
     status?: true
@@ -101648,6 +103252,7 @@ export namespace Prisma {
     stakeholderId?: true
     agencyId?: true
     assetId?: true
+    stagingJobId?: true
     delta?: true
     bucket?: true
     status?: true
@@ -101661,6 +103266,7 @@ export namespace Prisma {
     stakeholderId?: true
     agencyId?: true
     assetId?: true
+    stagingJobId?: true
     delta?: true
     bucket?: true
     status?: true
@@ -101761,6 +103367,7 @@ export namespace Prisma {
     stakeholderId: string
     agencyId: string | null
     assetId: string | null
+    stagingJobId: string | null
     delta: number
     bucket: string
     status: string
@@ -101793,6 +103400,7 @@ export namespace Prisma {
     stakeholderId?: boolean
     agencyId?: boolean
     assetId?: boolean
+    stagingJobId?: boolean
     delta?: boolean
     bucket?: boolean
     status?: boolean
@@ -101800,6 +103408,7 @@ export namespace Prisma {
     qualityTier?: boolean
     createdAt?: boolean
     stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+    stagingJob?: boolean | StagingCreditLedger$stagingJobArgs<ExtArgs>
   }, ExtArgs["result"]["stagingCreditLedger"]>
 
   export type StagingCreditLedgerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -101807,6 +103416,7 @@ export namespace Prisma {
     stakeholderId?: boolean
     agencyId?: boolean
     assetId?: boolean
+    stagingJobId?: boolean
     delta?: boolean
     bucket?: boolean
     status?: boolean
@@ -101814,6 +103424,7 @@ export namespace Prisma {
     qualityTier?: boolean
     createdAt?: boolean
     stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+    stagingJob?: boolean | StagingCreditLedger$stagingJobArgs<ExtArgs>
   }, ExtArgs["result"]["stagingCreditLedger"]>
 
   export type StagingCreditLedgerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -101821,6 +103432,7 @@ export namespace Prisma {
     stakeholderId?: boolean
     agencyId?: boolean
     assetId?: boolean
+    stagingJobId?: boolean
     delta?: boolean
     bucket?: boolean
     status?: boolean
@@ -101828,6 +103440,7 @@ export namespace Prisma {
     qualityTier?: boolean
     createdAt?: boolean
     stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+    stagingJob?: boolean | StagingCreditLedger$stagingJobArgs<ExtArgs>
   }, ExtArgs["result"]["stagingCreditLedger"]>
 
   export type StagingCreditLedgerSelectScalar = {
@@ -101835,6 +103448,7 @@ export namespace Prisma {
     stakeholderId?: boolean
     agencyId?: boolean
     assetId?: boolean
+    stagingJobId?: boolean
     delta?: boolean
     bucket?: boolean
     status?: boolean
@@ -101843,27 +103457,32 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type StagingCreditLedgerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "stakeholderId" | "agencyId" | "assetId" | "delta" | "bucket" | "status" | "reason" | "qualityTier" | "createdAt", ExtArgs["result"]["stagingCreditLedger"]>
+  export type StagingCreditLedgerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "stakeholderId" | "agencyId" | "assetId" | "stagingJobId" | "delta" | "bucket" | "status" | "reason" | "qualityTier" | "createdAt", ExtArgs["result"]["stagingCreditLedger"]>
   export type StagingCreditLedgerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+    stagingJob?: boolean | StagingCreditLedger$stagingJobArgs<ExtArgs>
   }
   export type StagingCreditLedgerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+    stagingJob?: boolean | StagingCreditLedger$stagingJobArgs<ExtArgs>
   }
   export type StagingCreditLedgerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+    stagingJob?: boolean | StagingCreditLedger$stagingJobArgs<ExtArgs>
   }
 
   export type $StagingCreditLedgerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "StagingCreditLedger"
     objects: {
       stakeholder: Prisma.$StakeholderPayload<ExtArgs>
+      stagingJob: Prisma.$MarketingStagingJobPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       stakeholderId: string
       agencyId: string | null
       assetId: string | null
+      stagingJobId: string | null
       delta: number
       bucket: string
       status: string
@@ -102265,6 +103884,7 @@ export namespace Prisma {
   export interface Prisma__StagingCreditLedgerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     stakeholder<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    stagingJob<T extends StagingCreditLedger$stagingJobArgs<ExtArgs> = {}>(args?: Subset<T, StagingCreditLedger$stagingJobArgs<ExtArgs>>): Prisma__MarketingStagingJobClient<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -102298,6 +103918,7 @@ export namespace Prisma {
     readonly stakeholderId: FieldRef<"StagingCreditLedger", 'String'>
     readonly agencyId: FieldRef<"StagingCreditLedger", 'String'>
     readonly assetId: FieldRef<"StagingCreditLedger", 'String'>
+    readonly stagingJobId: FieldRef<"StagingCreditLedger", 'String'>
     readonly delta: FieldRef<"StagingCreditLedger", 'Int'>
     readonly bucket: FieldRef<"StagingCreditLedger", 'String'>
     readonly status: FieldRef<"StagingCreditLedger", 'String'>
@@ -102702,6 +104323,25 @@ export namespace Prisma {
      * Limit how many StagingCreditLedgers to delete.
      */
     limit?: number
+  }
+
+  /**
+   * StagingCreditLedger.stagingJob
+   */
+  export type StagingCreditLedger$stagingJobArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MarketingStagingJob
+     */
+    select?: MarketingStagingJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MarketingStagingJob
+     */
+    omit?: MarketingStagingJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MarketingStagingJobInclude<ExtArgs> | null
+    where?: MarketingStagingJobWhereInput
   }
 
   /**
@@ -103975,11 +105615,36 @@ export namespace Prisma {
   export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
 
 
+  export const MarketingStagingJobScalarFieldEnum: {
+    id: 'id',
+    batchId: 'batchId',
+    propertyId: 'propertyId',
+    sourceAssetId: 'sourceAssetId',
+    requestedById: 'requestedById',
+    agencyId: 'agencyId',
+    style: 'style',
+    qualityTier: 'qualityTier',
+    creditsCost: 'creditsCost',
+    status: 'status',
+    attempts: 'attempts',
+    resultAssetId: 'resultAssetId',
+    errorMessage: 'errorMessage',
+    leaseUntil: 'leaseUntil',
+    startedAt: 'startedAt',
+    completedAt: 'completedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type MarketingStagingJobScalarFieldEnum = (typeof MarketingStagingJobScalarFieldEnum)[keyof typeof MarketingStagingJobScalarFieldEnum]
+
+
   export const StagingCreditLedgerScalarFieldEnum: {
     id: 'id',
     stakeholderId: 'stakeholderId',
     agencyId: 'agencyId',
     assetId: 'assetId',
+    stagingJobId: 'stagingJobId',
     delta: 'delta',
     bucket: 'bucket',
     status: 'status',
@@ -104881,6 +106546,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseListRelationFilter
     cddCasesAsClient?: CddCaseListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
+    stagingJobsRequested?: MarketingStagingJobListRelationFilter
     stagingCreditLedger?: StagingCreditLedgerListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
@@ -104942,6 +106608,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseOrderByRelationAggregateInput
     cddCasesAsClient?: CddCaseOrderByRelationAggregateInput
     marketingAssets?: MarketingAssetOrderByRelationAggregateInput
+    stagingJobsRequested?: MarketingStagingJobOrderByRelationAggregateInput
     stagingCreditLedger?: StagingCreditLedgerOrderByRelationAggregateInput
     propertiesCreated?: PropertyOrderByRelationAggregateInput
     listingsCreated?: PropertyListingOrderByRelationAggregateInput
@@ -105006,6 +106673,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseListRelationFilter
     cddCasesAsClient?: CddCaseListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
+    stagingJobsRequested?: MarketingStagingJobListRelationFilter
     stagingCreditLedger?: StagingCreditLedgerListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
@@ -106047,6 +107715,7 @@ export namespace Prisma {
     bin?: BinItemListRelationFilter
     cddCases?: CddCaseListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
+    stagingJobs?: MarketingStagingJobListRelationFilter
     listing?: XOR<PropertyListingNullableScalarRelationFilter, PropertyListingWhereInput> | null
   }
 
@@ -106077,6 +107746,7 @@ export namespace Prisma {
     bin?: BinItemOrderByRelationAggregateInput
     cddCases?: CddCaseOrderByRelationAggregateInput
     marketingAssets?: MarketingAssetOrderByRelationAggregateInput
+    stagingJobs?: MarketingStagingJobOrderByRelationAggregateInput
     listing?: PropertyListingOrderByWithRelationInput
   }
 
@@ -106110,6 +107780,7 @@ export namespace Prisma {
     bin?: BinItemListRelationFilter
     cddCases?: CddCaseListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
+    stagingJobs?: MarketingStagingJobListRelationFilter
     listing?: XOR<PropertyListingNullableScalarRelationFilter, PropertyListingWhereInput> | null
   }, "id">
 
@@ -110827,6 +112498,8 @@ export namespace Prisma {
     uploadedBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
     sourceAsset?: XOR<MarketingAssetNullableScalarRelationFilter, MarketingAssetWhereInput> | null
     derivedAssets?: MarketingAssetListRelationFilter
+    stagingJobsAsSource?: MarketingStagingJobListRelationFilter
+    stagingJobResult?: XOR<MarketingStagingJobNullableScalarRelationFilter, MarketingStagingJobWhereInput> | null
   }
 
   export type MarketingAssetOrderByWithRelationInput = {
@@ -110851,6 +112524,8 @@ export namespace Prisma {
     uploadedBy?: StakeholderOrderByWithRelationInput
     sourceAsset?: MarketingAssetOrderByWithRelationInput
     derivedAssets?: MarketingAssetOrderByRelationAggregateInput
+    stagingJobsAsSource?: MarketingStagingJobOrderByRelationAggregateInput
+    stagingJobResult?: MarketingStagingJobOrderByWithRelationInput
   }
 
   export type MarketingAssetWhereUniqueInput = Prisma.AtLeast<{
@@ -110878,6 +112553,8 @@ export namespace Prisma {
     uploadedBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
     sourceAsset?: XOR<MarketingAssetNullableScalarRelationFilter, MarketingAssetWhereInput> | null
     derivedAssets?: MarketingAssetListRelationFilter
+    stagingJobsAsSource?: MarketingStagingJobListRelationFilter
+    stagingJobResult?: XOR<MarketingStagingJobNullableScalarRelationFilter, MarketingStagingJobWhereInput> | null
   }, "id" | "storagePath" | "posterPath">
 
   export type MarketingAssetOrderByWithAggregationInput = {
@@ -111658,6 +113335,140 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
   }
 
+  export type MarketingStagingJobWhereInput = {
+    AND?: MarketingStagingJobWhereInput | MarketingStagingJobWhereInput[]
+    OR?: MarketingStagingJobWhereInput[]
+    NOT?: MarketingStagingJobWhereInput | MarketingStagingJobWhereInput[]
+    id?: StringFilter<"MarketingStagingJob"> | string
+    batchId?: StringFilter<"MarketingStagingJob"> | string
+    propertyId?: StringFilter<"MarketingStagingJob"> | string
+    sourceAssetId?: StringFilter<"MarketingStagingJob"> | string
+    requestedById?: StringFilter<"MarketingStagingJob"> | string
+    agencyId?: StringNullableFilter<"MarketingStagingJob"> | string | null
+    style?: EnumMarketingStagingStyleFilter<"MarketingStagingJob"> | $Enums.MarketingStagingStyle
+    qualityTier?: StringFilter<"MarketingStagingJob"> | string
+    creditsCost?: IntFilter<"MarketingStagingJob"> | number
+    status?: StringFilter<"MarketingStagingJob"> | string
+    attempts?: IntFilter<"MarketingStagingJob"> | number
+    resultAssetId?: StringNullableFilter<"MarketingStagingJob"> | string | null
+    errorMessage?: StringNullableFilter<"MarketingStagingJob"> | string | null
+    leaseUntil?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    startedAt?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    createdAt?: DateTimeFilter<"MarketingStagingJob"> | Date | string
+    updatedAt?: DateTimeFilter<"MarketingStagingJob"> | Date | string
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    sourceAsset?: XOR<MarketingAssetScalarRelationFilter, MarketingAssetWhereInput>
+    resultAsset?: XOR<MarketingAssetNullableScalarRelationFilter, MarketingAssetWhereInput> | null
+    requestedBy?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    ledgerEntries?: StagingCreditLedgerListRelationFilter
+  }
+
+  export type MarketingStagingJobOrderByWithRelationInput = {
+    id?: SortOrder
+    batchId?: SortOrder
+    propertyId?: SortOrder
+    sourceAssetId?: SortOrder
+    requestedById?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    style?: SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    resultAssetId?: SortOrderInput | SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    leaseUntil?: SortOrderInput | SortOrder
+    startedAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    property?: PropertyOrderByWithRelationInput
+    sourceAsset?: MarketingAssetOrderByWithRelationInput
+    resultAsset?: MarketingAssetOrderByWithRelationInput
+    requestedBy?: StakeholderOrderByWithRelationInput
+    ledgerEntries?: StagingCreditLedgerOrderByRelationAggregateInput
+  }
+
+  export type MarketingStagingJobWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    resultAssetId?: string
+    AND?: MarketingStagingJobWhereInput | MarketingStagingJobWhereInput[]
+    OR?: MarketingStagingJobWhereInput[]
+    NOT?: MarketingStagingJobWhereInput | MarketingStagingJobWhereInput[]
+    batchId?: StringFilter<"MarketingStagingJob"> | string
+    propertyId?: StringFilter<"MarketingStagingJob"> | string
+    sourceAssetId?: StringFilter<"MarketingStagingJob"> | string
+    requestedById?: StringFilter<"MarketingStagingJob"> | string
+    agencyId?: StringNullableFilter<"MarketingStagingJob"> | string | null
+    style?: EnumMarketingStagingStyleFilter<"MarketingStagingJob"> | $Enums.MarketingStagingStyle
+    qualityTier?: StringFilter<"MarketingStagingJob"> | string
+    creditsCost?: IntFilter<"MarketingStagingJob"> | number
+    status?: StringFilter<"MarketingStagingJob"> | string
+    attempts?: IntFilter<"MarketingStagingJob"> | number
+    errorMessage?: StringNullableFilter<"MarketingStagingJob"> | string | null
+    leaseUntil?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    startedAt?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    createdAt?: DateTimeFilter<"MarketingStagingJob"> | Date | string
+    updatedAt?: DateTimeFilter<"MarketingStagingJob"> | Date | string
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    sourceAsset?: XOR<MarketingAssetScalarRelationFilter, MarketingAssetWhereInput>
+    resultAsset?: XOR<MarketingAssetNullableScalarRelationFilter, MarketingAssetWhereInput> | null
+    requestedBy?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    ledgerEntries?: StagingCreditLedgerListRelationFilter
+  }, "id" | "resultAssetId">
+
+  export type MarketingStagingJobOrderByWithAggregationInput = {
+    id?: SortOrder
+    batchId?: SortOrder
+    propertyId?: SortOrder
+    sourceAssetId?: SortOrder
+    requestedById?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    style?: SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    resultAssetId?: SortOrderInput | SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    leaseUntil?: SortOrderInput | SortOrder
+    startedAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: MarketingStagingJobCountOrderByAggregateInput
+    _avg?: MarketingStagingJobAvgOrderByAggregateInput
+    _max?: MarketingStagingJobMaxOrderByAggregateInput
+    _min?: MarketingStagingJobMinOrderByAggregateInput
+    _sum?: MarketingStagingJobSumOrderByAggregateInput
+  }
+
+  export type MarketingStagingJobScalarWhereWithAggregatesInput = {
+    AND?: MarketingStagingJobScalarWhereWithAggregatesInput | MarketingStagingJobScalarWhereWithAggregatesInput[]
+    OR?: MarketingStagingJobScalarWhereWithAggregatesInput[]
+    NOT?: MarketingStagingJobScalarWhereWithAggregatesInput | MarketingStagingJobScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"MarketingStagingJob"> | string
+    batchId?: StringWithAggregatesFilter<"MarketingStagingJob"> | string
+    propertyId?: StringWithAggregatesFilter<"MarketingStagingJob"> | string
+    sourceAssetId?: StringWithAggregatesFilter<"MarketingStagingJob"> | string
+    requestedById?: StringWithAggregatesFilter<"MarketingStagingJob"> | string
+    agencyId?: StringNullableWithAggregatesFilter<"MarketingStagingJob"> | string | null
+    style?: EnumMarketingStagingStyleWithAggregatesFilter<"MarketingStagingJob"> | $Enums.MarketingStagingStyle
+    qualityTier?: StringWithAggregatesFilter<"MarketingStagingJob"> | string
+    creditsCost?: IntWithAggregatesFilter<"MarketingStagingJob"> | number
+    status?: StringWithAggregatesFilter<"MarketingStagingJob"> | string
+    attempts?: IntWithAggregatesFilter<"MarketingStagingJob"> | number
+    resultAssetId?: StringNullableWithAggregatesFilter<"MarketingStagingJob"> | string | null
+    errorMessage?: StringNullableWithAggregatesFilter<"MarketingStagingJob"> | string | null
+    leaseUntil?: DateTimeNullableWithAggregatesFilter<"MarketingStagingJob"> | Date | string | null
+    startedAt?: DateTimeNullableWithAggregatesFilter<"MarketingStagingJob"> | Date | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"MarketingStagingJob"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"MarketingStagingJob"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"MarketingStagingJob"> | Date | string
+  }
+
   export type StagingCreditLedgerWhereInput = {
     AND?: StagingCreditLedgerWhereInput | StagingCreditLedgerWhereInput[]
     OR?: StagingCreditLedgerWhereInput[]
@@ -111666,6 +113477,7 @@ export namespace Prisma {
     stakeholderId?: StringFilter<"StagingCreditLedger"> | string
     agencyId?: StringNullableFilter<"StagingCreditLedger"> | string | null
     assetId?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    stagingJobId?: StringNullableFilter<"StagingCreditLedger"> | string | null
     delta?: IntFilter<"StagingCreditLedger"> | number
     bucket?: StringFilter<"StagingCreditLedger"> | string
     status?: StringFilter<"StagingCreditLedger"> | string
@@ -111673,6 +113485,7 @@ export namespace Prisma {
     qualityTier?: StringNullableFilter<"StagingCreditLedger"> | string | null
     createdAt?: DateTimeFilter<"StagingCreditLedger"> | Date | string
     stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    stagingJob?: XOR<MarketingStagingJobNullableScalarRelationFilter, MarketingStagingJobWhereInput> | null
   }
 
   export type StagingCreditLedgerOrderByWithRelationInput = {
@@ -111680,6 +113493,7 @@ export namespace Prisma {
     stakeholderId?: SortOrder
     agencyId?: SortOrderInput | SortOrder
     assetId?: SortOrderInput | SortOrder
+    stagingJobId?: SortOrderInput | SortOrder
     delta?: SortOrder
     bucket?: SortOrder
     status?: SortOrder
@@ -111687,6 +113501,7 @@ export namespace Prisma {
     qualityTier?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     stakeholder?: StakeholderOrderByWithRelationInput
+    stagingJob?: MarketingStagingJobOrderByWithRelationInput
   }
 
   export type StagingCreditLedgerWhereUniqueInput = Prisma.AtLeast<{
@@ -111697,6 +113512,7 @@ export namespace Prisma {
     NOT?: StagingCreditLedgerWhereInput | StagingCreditLedgerWhereInput[]
     stakeholderId?: StringFilter<"StagingCreditLedger"> | string
     agencyId?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    stagingJobId?: StringNullableFilter<"StagingCreditLedger"> | string | null
     delta?: IntFilter<"StagingCreditLedger"> | number
     bucket?: StringFilter<"StagingCreditLedger"> | string
     status?: StringFilter<"StagingCreditLedger"> | string
@@ -111704,6 +113520,7 @@ export namespace Prisma {
     qualityTier?: StringNullableFilter<"StagingCreditLedger"> | string | null
     createdAt?: DateTimeFilter<"StagingCreditLedger"> | Date | string
     stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    stagingJob?: XOR<MarketingStagingJobNullableScalarRelationFilter, MarketingStagingJobWhereInput> | null
   }, "id" | "assetId">
 
   export type StagingCreditLedgerOrderByWithAggregationInput = {
@@ -111711,6 +113528,7 @@ export namespace Prisma {
     stakeholderId?: SortOrder
     agencyId?: SortOrderInput | SortOrder
     assetId?: SortOrderInput | SortOrder
+    stagingJobId?: SortOrderInput | SortOrder
     delta?: SortOrder
     bucket?: SortOrder
     status?: SortOrder
@@ -111732,6 +113550,7 @@ export namespace Prisma {
     stakeholderId?: StringWithAggregatesFilter<"StagingCreditLedger"> | string
     agencyId?: StringNullableWithAggregatesFilter<"StagingCreditLedger"> | string | null
     assetId?: StringNullableWithAggregatesFilter<"StagingCreditLedger"> | string | null
+    stagingJobId?: StringNullableWithAggregatesFilter<"StagingCreditLedger"> | string | null
     delta?: IntWithAggregatesFilter<"StagingCreditLedger"> | number
     bucket?: StringWithAggregatesFilter<"StagingCreditLedger"> | string
     status?: StringWithAggregatesFilter<"StagingCreditLedger"> | string
@@ -111793,6 +113612,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -111853,6 +113673,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -111913,6 +113734,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -111973,6 +113795,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -113108,6 +114931,7 @@ export namespace Prisma {
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -113136,6 +114960,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -113164,6 +114989,7 @@ export namespace Prisma {
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -113192,6 +115018,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -118286,6 +120113,8 @@ export namespace Prisma {
     uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
     sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
     derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetUncheckedCreateInput = {
@@ -118307,6 +120136,8 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobUncheckedCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetUpdateInput = {
@@ -118328,6 +120159,8 @@ export namespace Prisma {
     uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
     sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
     derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUncheckedUpdateInput = {
@@ -118349,6 +120182,8 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUncheckedUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetCreateManyInput = {
@@ -119228,6 +121063,153 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type MarketingStagingJobCreateInput = {
+    id?: string
+    batchId: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutStagingJobsInput
+    sourceAsset: MarketingAssetCreateNestedOneWithoutStagingJobsAsSourceInput
+    resultAsset?: MarketingAssetCreateNestedOneWithoutStagingJobResultInput
+    requestedBy: StakeholderCreateNestedOneWithoutStagingJobsRequestedInput
+    ledgerEntries?: StagingCreditLedgerCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobUncheckedCreateInput = {
+    id?: string
+    batchId: string
+    propertyId: string
+    sourceAssetId: string
+    requestedById: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutStagingJobsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneRequiredWithoutStagingJobsAsSourceNestedInput
+    resultAsset?: MarketingAssetUpdateOneWithoutStagingJobResultNestedInput
+    requestedBy?: StakeholderUpdateOneRequiredWithoutStagingJobsRequestedNestedInput
+    ledgerEntries?: StagingCreditLedgerUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    sourceAssetId?: StringFieldUpdateOperationsInput | string
+    requestedById?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobCreateManyInput = {
+    id?: string
+    batchId: string
+    propertyId: string
+    sourceAssetId: string
+    requestedById: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MarketingStagingJobUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MarketingStagingJobUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    sourceAssetId?: StringFieldUpdateOperationsInput | string
+    requestedById?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StagingCreditLedgerCreateInput = {
     id?: string
     agencyId?: string | null
@@ -119239,6 +121221,7 @@ export namespace Prisma {
     qualityTier?: string | null
     createdAt?: Date | string
     stakeholder: StakeholderCreateNestedOneWithoutStagingCreditLedgerInput
+    stagingJob?: MarketingStagingJobCreateNestedOneWithoutLedgerEntriesInput
   }
 
   export type StagingCreditLedgerUncheckedCreateInput = {
@@ -119246,6 +121229,7 @@ export namespace Prisma {
     stakeholderId: string
     agencyId?: string | null
     assetId?: string | null
+    stagingJobId?: string | null
     delta: number
     bucket?: string
     status?: string
@@ -119265,6 +121249,7 @@ export namespace Prisma {
     qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     stakeholder?: StakeholderUpdateOneRequiredWithoutStagingCreditLedgerNestedInput
+    stagingJob?: MarketingStagingJobUpdateOneWithoutLedgerEntriesNestedInput
   }
 
   export type StagingCreditLedgerUncheckedUpdateInput = {
@@ -119272,6 +121257,7 @@ export namespace Prisma {
     stakeholderId?: StringFieldUpdateOperationsInput | string
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    stagingJobId?: NullableStringFieldUpdateOperationsInput | string | null
     delta?: IntFieldUpdateOperationsInput | number
     bucket?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -119285,6 +121271,7 @@ export namespace Prisma {
     stakeholderId: string
     agencyId?: string | null
     assetId?: string | null
+    stagingJobId?: string | null
     delta: number
     bucket?: string
     status?: string
@@ -119310,6 +121297,7 @@ export namespace Prisma {
     stakeholderId?: StringFieldUpdateOperationsInput | string
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    stagingJobId?: NullableStringFieldUpdateOperationsInput | string | null
     delta?: IntFieldUpdateOperationsInput | number
     bucket?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -119567,6 +121555,12 @@ export namespace Prisma {
     none?: MarketingAssetWhereInput
   }
 
+  export type MarketingStagingJobListRelationFilter = {
+    every?: MarketingStagingJobWhereInput
+    some?: MarketingStagingJobWhereInput
+    none?: MarketingStagingJobWhereInput
+  }
+
   export type StagingCreditLedgerListRelationFilter = {
     every?: StagingCreditLedgerWhereInput
     some?: StagingCreditLedgerWhereInput
@@ -119715,6 +121709,10 @@ export namespace Prisma {
   }
 
   export type MarketingAssetOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type MarketingStagingJobOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -124365,6 +126363,11 @@ export namespace Prisma {
     isNot?: MarketingAssetWhereInput | null
   }
 
+  export type MarketingStagingJobNullableScalarRelationFilter = {
+    is?: MarketingStagingJobWhereInput | null
+    isNot?: MarketingStagingJobWhereInput | null
+  }
+
   export type MarketingAssetCountOrderByAggregateInput = {
     id?: SortOrder
     propertyId?: SortOrder
@@ -124910,11 +126913,107 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
+  export type EnumMarketingStagingStyleFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingStagingStyle | EnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    in?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    not?: NestedEnumMarketingStagingStyleFilter<$PrismaModel> | $Enums.MarketingStagingStyle
+  }
+
+  export type MarketingAssetScalarRelationFilter = {
+    is?: MarketingAssetWhereInput
+    isNot?: MarketingAssetWhereInput
+  }
+
+  export type MarketingStagingJobCountOrderByAggregateInput = {
+    id?: SortOrder
+    batchId?: SortOrder
+    propertyId?: SortOrder
+    sourceAssetId?: SortOrder
+    requestedById?: SortOrder
+    agencyId?: SortOrder
+    style?: SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    resultAssetId?: SortOrder
+    errorMessage?: SortOrder
+    leaseUntil?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MarketingStagingJobAvgOrderByAggregateInput = {
+    creditsCost?: SortOrder
+    attempts?: SortOrder
+  }
+
+  export type MarketingStagingJobMaxOrderByAggregateInput = {
+    id?: SortOrder
+    batchId?: SortOrder
+    propertyId?: SortOrder
+    sourceAssetId?: SortOrder
+    requestedById?: SortOrder
+    agencyId?: SortOrder
+    style?: SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    resultAssetId?: SortOrder
+    errorMessage?: SortOrder
+    leaseUntil?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MarketingStagingJobMinOrderByAggregateInput = {
+    id?: SortOrder
+    batchId?: SortOrder
+    propertyId?: SortOrder
+    sourceAssetId?: SortOrder
+    requestedById?: SortOrder
+    agencyId?: SortOrder
+    style?: SortOrder
+    qualityTier?: SortOrder
+    creditsCost?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    resultAssetId?: SortOrder
+    errorMessage?: SortOrder
+    leaseUntil?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MarketingStagingJobSumOrderByAggregateInput = {
+    creditsCost?: SortOrder
+    attempts?: SortOrder
+  }
+
+  export type EnumMarketingStagingStyleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingStagingStyle | EnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    in?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    not?: NestedEnumMarketingStagingStyleWithAggregatesFilter<$PrismaModel> | $Enums.MarketingStagingStyle
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumMarketingStagingStyleFilter<$PrismaModel>
+    _max?: NestedEnumMarketingStagingStyleFilter<$PrismaModel>
+  }
+
   export type StagingCreditLedgerCountOrderByAggregateInput = {
     id?: SortOrder
     stakeholderId?: SortOrder
     agencyId?: SortOrder
     assetId?: SortOrder
+    stagingJobId?: SortOrder
     delta?: SortOrder
     bucket?: SortOrder
     status?: SortOrder
@@ -124932,6 +127031,7 @@ export namespace Prisma {
     stakeholderId?: SortOrder
     agencyId?: SortOrder
     assetId?: SortOrder
+    stagingJobId?: SortOrder
     delta?: SortOrder
     bucket?: SortOrder
     status?: SortOrder
@@ -124945,6 +127045,7 @@ export namespace Prisma {
     stakeholderId?: SortOrder
     agencyId?: SortOrder
     assetId?: SortOrder
+    stagingJobId?: SortOrder
     delta?: SortOrder
     bucket?: SortOrder
     status?: SortOrder
@@ -125238,6 +127339,13 @@ export namespace Prisma {
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
     createMany?: MarketingAssetCreateManyUploadedByInputEnvelope
     connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
+  export type MarketingStagingJobCreateNestedManyWithoutRequestedByInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutRequestedByInput, MarketingStagingJobUncheckedCreateWithoutRequestedByInput> | MarketingStagingJobCreateWithoutRequestedByInput[] | MarketingStagingJobUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutRequestedByInput | MarketingStagingJobCreateOrConnectWithoutRequestedByInput[]
+    createMany?: MarketingStagingJobCreateManyRequestedByInputEnvelope
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
   }
 
   export type StagingCreditLedgerCreateNestedManyWithoutStakeholderInput = {
@@ -125550,6 +127658,13 @@ export namespace Prisma {
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
     createMany?: MarketingAssetCreateManyUploadedByInputEnvelope
     connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
+  export type MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutRequestedByInput, MarketingStagingJobUncheckedCreateWithoutRequestedByInput> | MarketingStagingJobCreateWithoutRequestedByInput[] | MarketingStagingJobUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutRequestedByInput | MarketingStagingJobCreateOrConnectWithoutRequestedByInput[]
+    createMany?: MarketingStagingJobCreateManyRequestedByInputEnvelope
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
   }
 
   export type StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput = {
@@ -126163,6 +128278,20 @@ export namespace Prisma {
     update?: MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput | MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput[]
     updateMany?: MarketingAssetUpdateManyWithWhereWithoutUploadedByInput | MarketingAssetUpdateManyWithWhereWithoutUploadedByInput[]
     deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
+  export type MarketingStagingJobUpdateManyWithoutRequestedByNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutRequestedByInput, MarketingStagingJobUncheckedCreateWithoutRequestedByInput> | MarketingStagingJobCreateWithoutRequestedByInput[] | MarketingStagingJobUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutRequestedByInput | MarketingStagingJobCreateOrConnectWithoutRequestedByInput[]
+    upsert?: MarketingStagingJobUpsertWithWhereUniqueWithoutRequestedByInput | MarketingStagingJobUpsertWithWhereUniqueWithoutRequestedByInput[]
+    createMany?: MarketingStagingJobCreateManyRequestedByInputEnvelope
+    set?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    disconnect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    delete?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    update?: MarketingStagingJobUpdateWithWhereUniqueWithoutRequestedByInput | MarketingStagingJobUpdateWithWhereUniqueWithoutRequestedByInput[]
+    updateMany?: MarketingStagingJobUpdateManyWithWhereWithoutRequestedByInput | MarketingStagingJobUpdateManyWithWhereWithoutRequestedByInput[]
+    deleteMany?: MarketingStagingJobScalarWhereInput | MarketingStagingJobScalarWhereInput[]
   }
 
   export type StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput = {
@@ -126781,6 +128910,20 @@ export namespace Prisma {
     update?: MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput | MarketingAssetUpdateWithWhereUniqueWithoutUploadedByInput[]
     updateMany?: MarketingAssetUpdateManyWithWhereWithoutUploadedByInput | MarketingAssetUpdateManyWithWhereWithoutUploadedByInput[]
     deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
+  export type MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutRequestedByInput, MarketingStagingJobUncheckedCreateWithoutRequestedByInput> | MarketingStagingJobCreateWithoutRequestedByInput[] | MarketingStagingJobUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutRequestedByInput | MarketingStagingJobCreateOrConnectWithoutRequestedByInput[]
+    upsert?: MarketingStagingJobUpsertWithWhereUniqueWithoutRequestedByInput | MarketingStagingJobUpsertWithWhereUniqueWithoutRequestedByInput[]
+    createMany?: MarketingStagingJobCreateManyRequestedByInputEnvelope
+    set?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    disconnect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    delete?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    update?: MarketingStagingJobUpdateWithWhereUniqueWithoutRequestedByInput | MarketingStagingJobUpdateWithWhereUniqueWithoutRequestedByInput[]
+    updateMany?: MarketingStagingJobUpdateManyWithWhereWithoutRequestedByInput | MarketingStagingJobUpdateManyWithWhereWithoutRequestedByInput[]
+    deleteMany?: MarketingStagingJobScalarWhereInput | MarketingStagingJobScalarWhereInput[]
   }
 
   export type StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput = {
@@ -127770,6 +129913,13 @@ export namespace Prisma {
     connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
   }
 
+  export type MarketingStagingJobCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutPropertyInput, MarketingStagingJobUncheckedCreateWithoutPropertyInput> | MarketingStagingJobCreateWithoutPropertyInput[] | MarketingStagingJobUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutPropertyInput | MarketingStagingJobCreateOrConnectWithoutPropertyInput[]
+    createMany?: MarketingStagingJobCreateManyPropertyInputEnvelope
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+  }
+
   export type PropertyListingCreateNestedOneWithoutPropertyInput = {
     create?: XOR<PropertyListingCreateWithoutPropertyInput, PropertyListingUncheckedCreateWithoutPropertyInput>
     connectOrCreate?: PropertyListingCreateOrConnectWithoutPropertyInput
@@ -127823,6 +129973,13 @@ export namespace Prisma {
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutPropertyInput | MarketingAssetCreateOrConnectWithoutPropertyInput[]
     createMany?: MarketingAssetCreateManyPropertyInputEnvelope
     connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
+  export type MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutPropertyInput, MarketingStagingJobUncheckedCreateWithoutPropertyInput> | MarketingStagingJobCreateWithoutPropertyInput[] | MarketingStagingJobUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutPropertyInput | MarketingStagingJobCreateOrConnectWithoutPropertyInput[]
+    createMany?: MarketingStagingJobCreateManyPropertyInputEnvelope
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
   }
 
   export type PropertyListingUncheckedCreateNestedOneWithoutPropertyInput = {
@@ -127957,6 +130114,20 @@ export namespace Prisma {
     deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
   }
 
+  export type MarketingStagingJobUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutPropertyInput, MarketingStagingJobUncheckedCreateWithoutPropertyInput> | MarketingStagingJobCreateWithoutPropertyInput[] | MarketingStagingJobUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutPropertyInput | MarketingStagingJobCreateOrConnectWithoutPropertyInput[]
+    upsert?: MarketingStagingJobUpsertWithWhereUniqueWithoutPropertyInput | MarketingStagingJobUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: MarketingStagingJobCreateManyPropertyInputEnvelope
+    set?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    disconnect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    delete?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    update?: MarketingStagingJobUpdateWithWhereUniqueWithoutPropertyInput | MarketingStagingJobUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: MarketingStagingJobUpdateManyWithWhereWithoutPropertyInput | MarketingStagingJobUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: MarketingStagingJobScalarWhereInput | MarketingStagingJobScalarWhereInput[]
+  }
+
   export type PropertyListingUpdateOneWithoutPropertyNestedInput = {
     create?: XOR<PropertyListingCreateWithoutPropertyInput, PropertyListingUncheckedCreateWithoutPropertyInput>
     connectOrCreate?: PropertyListingCreateOrConnectWithoutPropertyInput
@@ -128063,6 +130234,20 @@ export namespace Prisma {
     update?: MarketingAssetUpdateWithWhereUniqueWithoutPropertyInput | MarketingAssetUpdateWithWhereUniqueWithoutPropertyInput[]
     updateMany?: MarketingAssetUpdateManyWithWhereWithoutPropertyInput | MarketingAssetUpdateManyWithWhereWithoutPropertyInput[]
     deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
+  export type MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutPropertyInput, MarketingStagingJobUncheckedCreateWithoutPropertyInput> | MarketingStagingJobCreateWithoutPropertyInput[] | MarketingStagingJobUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutPropertyInput | MarketingStagingJobCreateOrConnectWithoutPropertyInput[]
+    upsert?: MarketingStagingJobUpsertWithWhereUniqueWithoutPropertyInput | MarketingStagingJobUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: MarketingStagingJobCreateManyPropertyInputEnvelope
+    set?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    disconnect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    delete?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    update?: MarketingStagingJobUpdateWithWhereUniqueWithoutPropertyInput | MarketingStagingJobUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: MarketingStagingJobUpdateManyWithWhereWithoutPropertyInput | MarketingStagingJobUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: MarketingStagingJobScalarWhereInput | MarketingStagingJobScalarWhereInput[]
   }
 
   export type PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput = {
@@ -132237,11 +134422,37 @@ export namespace Prisma {
     connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
   }
 
+  export type MarketingStagingJobCreateNestedManyWithoutSourceAssetInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutSourceAssetInput, MarketingStagingJobUncheckedCreateWithoutSourceAssetInput> | MarketingStagingJobCreateWithoutSourceAssetInput[] | MarketingStagingJobUncheckedCreateWithoutSourceAssetInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutSourceAssetInput | MarketingStagingJobCreateOrConnectWithoutSourceAssetInput[]
+    createMany?: MarketingStagingJobCreateManySourceAssetInputEnvelope
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+  }
+
+  export type MarketingStagingJobCreateNestedOneWithoutResultAssetInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutResultAssetInput, MarketingStagingJobUncheckedCreateWithoutResultAssetInput>
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutResultAssetInput
+    connect?: MarketingStagingJobWhereUniqueInput
+  }
+
   export type MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput = {
     create?: XOR<MarketingAssetCreateWithoutSourceAssetInput, MarketingAssetUncheckedCreateWithoutSourceAssetInput> | MarketingAssetCreateWithoutSourceAssetInput[] | MarketingAssetUncheckedCreateWithoutSourceAssetInput[]
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutSourceAssetInput | MarketingAssetCreateOrConnectWithoutSourceAssetInput[]
     createMany?: MarketingAssetCreateManySourceAssetInputEnvelope
     connect?: MarketingAssetWhereUniqueInput | MarketingAssetWhereUniqueInput[]
+  }
+
+  export type MarketingStagingJobUncheckedCreateNestedManyWithoutSourceAssetInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutSourceAssetInput, MarketingStagingJobUncheckedCreateWithoutSourceAssetInput> | MarketingStagingJobCreateWithoutSourceAssetInput[] | MarketingStagingJobUncheckedCreateWithoutSourceAssetInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutSourceAssetInput | MarketingStagingJobCreateOrConnectWithoutSourceAssetInput[]
+    createMany?: MarketingStagingJobCreateManySourceAssetInputEnvelope
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+  }
+
+  export type MarketingStagingJobUncheckedCreateNestedOneWithoutResultAssetInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutResultAssetInput, MarketingStagingJobUncheckedCreateWithoutResultAssetInput>
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutResultAssetInput
+    connect?: MarketingStagingJobWhereUniqueInput
   }
 
   export type EnumMarketingAssetVariantFieldUpdateOperationsInput = {
@@ -132294,6 +134505,30 @@ export namespace Prisma {
     deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
   }
 
+  export type MarketingStagingJobUpdateManyWithoutSourceAssetNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutSourceAssetInput, MarketingStagingJobUncheckedCreateWithoutSourceAssetInput> | MarketingStagingJobCreateWithoutSourceAssetInput[] | MarketingStagingJobUncheckedCreateWithoutSourceAssetInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutSourceAssetInput | MarketingStagingJobCreateOrConnectWithoutSourceAssetInput[]
+    upsert?: MarketingStagingJobUpsertWithWhereUniqueWithoutSourceAssetInput | MarketingStagingJobUpsertWithWhereUniqueWithoutSourceAssetInput[]
+    createMany?: MarketingStagingJobCreateManySourceAssetInputEnvelope
+    set?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    disconnect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    delete?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    update?: MarketingStagingJobUpdateWithWhereUniqueWithoutSourceAssetInput | MarketingStagingJobUpdateWithWhereUniqueWithoutSourceAssetInput[]
+    updateMany?: MarketingStagingJobUpdateManyWithWhereWithoutSourceAssetInput | MarketingStagingJobUpdateManyWithWhereWithoutSourceAssetInput[]
+    deleteMany?: MarketingStagingJobScalarWhereInput | MarketingStagingJobScalarWhereInput[]
+  }
+
+  export type MarketingStagingJobUpdateOneWithoutResultAssetNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutResultAssetInput, MarketingStagingJobUncheckedCreateWithoutResultAssetInput>
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutResultAssetInput
+    upsert?: MarketingStagingJobUpsertWithoutResultAssetInput
+    disconnect?: MarketingStagingJobWhereInput | boolean
+    delete?: MarketingStagingJobWhereInput | boolean
+    connect?: MarketingStagingJobWhereUniqueInput
+    update?: XOR<XOR<MarketingStagingJobUpdateToOneWithWhereWithoutResultAssetInput, MarketingStagingJobUpdateWithoutResultAssetInput>, MarketingStagingJobUncheckedUpdateWithoutResultAssetInput>
+  }
+
   export type MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput = {
     create?: XOR<MarketingAssetCreateWithoutSourceAssetInput, MarketingAssetUncheckedCreateWithoutSourceAssetInput> | MarketingAssetCreateWithoutSourceAssetInput[] | MarketingAssetUncheckedCreateWithoutSourceAssetInput[]
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutSourceAssetInput | MarketingAssetCreateOrConnectWithoutSourceAssetInput[]
@@ -132306,6 +134541,30 @@ export namespace Prisma {
     update?: MarketingAssetUpdateWithWhereUniqueWithoutSourceAssetInput | MarketingAssetUpdateWithWhereUniqueWithoutSourceAssetInput[]
     updateMany?: MarketingAssetUpdateManyWithWhereWithoutSourceAssetInput | MarketingAssetUpdateManyWithWhereWithoutSourceAssetInput[]
     deleteMany?: MarketingAssetScalarWhereInput | MarketingAssetScalarWhereInput[]
+  }
+
+  export type MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutSourceAssetInput, MarketingStagingJobUncheckedCreateWithoutSourceAssetInput> | MarketingStagingJobCreateWithoutSourceAssetInput[] | MarketingStagingJobUncheckedCreateWithoutSourceAssetInput[]
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutSourceAssetInput | MarketingStagingJobCreateOrConnectWithoutSourceAssetInput[]
+    upsert?: MarketingStagingJobUpsertWithWhereUniqueWithoutSourceAssetInput | MarketingStagingJobUpsertWithWhereUniqueWithoutSourceAssetInput[]
+    createMany?: MarketingStagingJobCreateManySourceAssetInputEnvelope
+    set?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    disconnect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    delete?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    connect?: MarketingStagingJobWhereUniqueInput | MarketingStagingJobWhereUniqueInput[]
+    update?: MarketingStagingJobUpdateWithWhereUniqueWithoutSourceAssetInput | MarketingStagingJobUpdateWithWhereUniqueWithoutSourceAssetInput[]
+    updateMany?: MarketingStagingJobUpdateManyWithWhereWithoutSourceAssetInput | MarketingStagingJobUpdateManyWithWhereWithoutSourceAssetInput[]
+    deleteMany?: MarketingStagingJobScalarWhereInput | MarketingStagingJobScalarWhereInput[]
+  }
+
+  export type MarketingStagingJobUncheckedUpdateOneWithoutResultAssetNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutResultAssetInput, MarketingStagingJobUncheckedCreateWithoutResultAssetInput>
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutResultAssetInput
+    upsert?: MarketingStagingJobUpsertWithoutResultAssetInput
+    disconnect?: MarketingStagingJobWhereInput | boolean
+    delete?: MarketingStagingJobWhereInput | boolean
+    connect?: MarketingStagingJobWhereUniqueInput
+    update?: XOR<XOR<MarketingStagingJobUpdateToOneWithWhereWithoutResultAssetInput, MarketingStagingJobUpdateWithoutResultAssetInput>, MarketingStagingJobUncheckedUpdateWithoutResultAssetInput>
   }
 
   export type PropertyListingCreatefeaturedAssetIdsInput = {
@@ -132609,10 +134868,120 @@ export namespace Prisma {
     update?: XOR<XOR<AuthUserUpdateToOneWithWhereWithoutSessionsInput, AuthUserUpdateWithoutSessionsInput>, AuthUserUncheckedUpdateWithoutSessionsInput>
   }
 
+  export type PropertyCreateNestedOneWithoutStagingJobsInput = {
+    create?: XOR<PropertyCreateWithoutStagingJobsInput, PropertyUncheckedCreateWithoutStagingJobsInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutStagingJobsInput
+    connect?: PropertyWhereUniqueInput
+  }
+
+  export type MarketingAssetCreateNestedOneWithoutStagingJobsAsSourceInput = {
+    create?: XOR<MarketingAssetCreateWithoutStagingJobsAsSourceInput, MarketingAssetUncheckedCreateWithoutStagingJobsAsSourceInput>
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutStagingJobsAsSourceInput
+    connect?: MarketingAssetWhereUniqueInput
+  }
+
+  export type MarketingAssetCreateNestedOneWithoutStagingJobResultInput = {
+    create?: XOR<MarketingAssetCreateWithoutStagingJobResultInput, MarketingAssetUncheckedCreateWithoutStagingJobResultInput>
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutStagingJobResultInput
+    connect?: MarketingAssetWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutStagingJobsRequestedInput = {
+    create?: XOR<StakeholderCreateWithoutStagingJobsRequestedInput, StakeholderUncheckedCreateWithoutStagingJobsRequestedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutStagingJobsRequestedInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type StagingCreditLedgerCreateNestedManyWithoutStagingJobInput = {
+    create?: XOR<StagingCreditLedgerCreateWithoutStagingJobInput, StagingCreditLedgerUncheckedCreateWithoutStagingJobInput> | StagingCreditLedgerCreateWithoutStagingJobInput[] | StagingCreditLedgerUncheckedCreateWithoutStagingJobInput[]
+    connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStagingJobInput | StagingCreditLedgerCreateOrConnectWithoutStagingJobInput[]
+    createMany?: StagingCreditLedgerCreateManyStagingJobInputEnvelope
+    connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+  }
+
+  export type StagingCreditLedgerUncheckedCreateNestedManyWithoutStagingJobInput = {
+    create?: XOR<StagingCreditLedgerCreateWithoutStagingJobInput, StagingCreditLedgerUncheckedCreateWithoutStagingJobInput> | StagingCreditLedgerCreateWithoutStagingJobInput[] | StagingCreditLedgerUncheckedCreateWithoutStagingJobInput[]
+    connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStagingJobInput | StagingCreditLedgerCreateOrConnectWithoutStagingJobInput[]
+    createMany?: StagingCreditLedgerCreateManyStagingJobInputEnvelope
+    connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+  }
+
+  export type EnumMarketingStagingStyleFieldUpdateOperationsInput = {
+    set?: $Enums.MarketingStagingStyle
+  }
+
+  export type PropertyUpdateOneRequiredWithoutStagingJobsNestedInput = {
+    create?: XOR<PropertyCreateWithoutStagingJobsInput, PropertyUncheckedCreateWithoutStagingJobsInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutStagingJobsInput
+    upsert?: PropertyUpsertWithoutStagingJobsInput
+    connect?: PropertyWhereUniqueInput
+    update?: XOR<XOR<PropertyUpdateToOneWithWhereWithoutStagingJobsInput, PropertyUpdateWithoutStagingJobsInput>, PropertyUncheckedUpdateWithoutStagingJobsInput>
+  }
+
+  export type MarketingAssetUpdateOneRequiredWithoutStagingJobsAsSourceNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutStagingJobsAsSourceInput, MarketingAssetUncheckedCreateWithoutStagingJobsAsSourceInput>
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutStagingJobsAsSourceInput
+    upsert?: MarketingAssetUpsertWithoutStagingJobsAsSourceInput
+    connect?: MarketingAssetWhereUniqueInput
+    update?: XOR<XOR<MarketingAssetUpdateToOneWithWhereWithoutStagingJobsAsSourceInput, MarketingAssetUpdateWithoutStagingJobsAsSourceInput>, MarketingAssetUncheckedUpdateWithoutStagingJobsAsSourceInput>
+  }
+
+  export type MarketingAssetUpdateOneWithoutStagingJobResultNestedInput = {
+    create?: XOR<MarketingAssetCreateWithoutStagingJobResultInput, MarketingAssetUncheckedCreateWithoutStagingJobResultInput>
+    connectOrCreate?: MarketingAssetCreateOrConnectWithoutStagingJobResultInput
+    upsert?: MarketingAssetUpsertWithoutStagingJobResultInput
+    disconnect?: MarketingAssetWhereInput | boolean
+    delete?: MarketingAssetWhereInput | boolean
+    connect?: MarketingAssetWhereUniqueInput
+    update?: XOR<XOR<MarketingAssetUpdateToOneWithWhereWithoutStagingJobResultInput, MarketingAssetUpdateWithoutStagingJobResultInput>, MarketingAssetUncheckedUpdateWithoutStagingJobResultInput>
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutStagingJobsRequestedNestedInput = {
+    create?: XOR<StakeholderCreateWithoutStagingJobsRequestedInput, StakeholderUncheckedCreateWithoutStagingJobsRequestedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutStagingJobsRequestedInput
+    upsert?: StakeholderUpsertWithoutStagingJobsRequestedInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutStagingJobsRequestedInput, StakeholderUpdateWithoutStagingJobsRequestedInput>, StakeholderUncheckedUpdateWithoutStagingJobsRequestedInput>
+  }
+
+  export type StagingCreditLedgerUpdateManyWithoutStagingJobNestedInput = {
+    create?: XOR<StagingCreditLedgerCreateWithoutStagingJobInput, StagingCreditLedgerUncheckedCreateWithoutStagingJobInput> | StagingCreditLedgerCreateWithoutStagingJobInput[] | StagingCreditLedgerUncheckedCreateWithoutStagingJobInput[]
+    connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStagingJobInput | StagingCreditLedgerCreateOrConnectWithoutStagingJobInput[]
+    upsert?: StagingCreditLedgerUpsertWithWhereUniqueWithoutStagingJobInput | StagingCreditLedgerUpsertWithWhereUniqueWithoutStagingJobInput[]
+    createMany?: StagingCreditLedgerCreateManyStagingJobInputEnvelope
+    set?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    disconnect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    delete?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    update?: StagingCreditLedgerUpdateWithWhereUniqueWithoutStagingJobInput | StagingCreditLedgerUpdateWithWhereUniqueWithoutStagingJobInput[]
+    updateMany?: StagingCreditLedgerUpdateManyWithWhereWithoutStagingJobInput | StagingCreditLedgerUpdateManyWithWhereWithoutStagingJobInput[]
+    deleteMany?: StagingCreditLedgerScalarWhereInput | StagingCreditLedgerScalarWhereInput[]
+  }
+
+  export type StagingCreditLedgerUncheckedUpdateManyWithoutStagingJobNestedInput = {
+    create?: XOR<StagingCreditLedgerCreateWithoutStagingJobInput, StagingCreditLedgerUncheckedCreateWithoutStagingJobInput> | StagingCreditLedgerCreateWithoutStagingJobInput[] | StagingCreditLedgerUncheckedCreateWithoutStagingJobInput[]
+    connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStagingJobInput | StagingCreditLedgerCreateOrConnectWithoutStagingJobInput[]
+    upsert?: StagingCreditLedgerUpsertWithWhereUniqueWithoutStagingJobInput | StagingCreditLedgerUpsertWithWhereUniqueWithoutStagingJobInput[]
+    createMany?: StagingCreditLedgerCreateManyStagingJobInputEnvelope
+    set?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    disconnect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    delete?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+    update?: StagingCreditLedgerUpdateWithWhereUniqueWithoutStagingJobInput | StagingCreditLedgerUpdateWithWhereUniqueWithoutStagingJobInput[]
+    updateMany?: StagingCreditLedgerUpdateManyWithWhereWithoutStagingJobInput | StagingCreditLedgerUpdateManyWithWhereWithoutStagingJobInput[]
+    deleteMany?: StagingCreditLedgerScalarWhereInput | StagingCreditLedgerScalarWhereInput[]
+  }
+
   export type StakeholderCreateNestedOneWithoutStagingCreditLedgerInput = {
     create?: XOR<StakeholderCreateWithoutStagingCreditLedgerInput, StakeholderUncheckedCreateWithoutStagingCreditLedgerInput>
     connectOrCreate?: StakeholderCreateOrConnectWithoutStagingCreditLedgerInput
     connect?: StakeholderWhereUniqueInput
+  }
+
+  export type MarketingStagingJobCreateNestedOneWithoutLedgerEntriesInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutLedgerEntriesInput, MarketingStagingJobUncheckedCreateWithoutLedgerEntriesInput>
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutLedgerEntriesInput
+    connect?: MarketingStagingJobWhereUniqueInput
   }
 
   export type StakeholderUpdateOneRequiredWithoutStagingCreditLedgerNestedInput = {
@@ -132621,6 +134990,16 @@ export namespace Prisma {
     upsert?: StakeholderUpsertWithoutStagingCreditLedgerInput
     connect?: StakeholderWhereUniqueInput
     update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutStagingCreditLedgerInput, StakeholderUpdateWithoutStagingCreditLedgerInput>, StakeholderUncheckedUpdateWithoutStagingCreditLedgerInput>
+  }
+
+  export type MarketingStagingJobUpdateOneWithoutLedgerEntriesNestedInput = {
+    create?: XOR<MarketingStagingJobCreateWithoutLedgerEntriesInput, MarketingStagingJobUncheckedCreateWithoutLedgerEntriesInput>
+    connectOrCreate?: MarketingStagingJobCreateOrConnectWithoutLedgerEntriesInput
+    upsert?: MarketingStagingJobUpsertWithoutLedgerEntriesInput
+    disconnect?: MarketingStagingJobWhereInput | boolean
+    delete?: MarketingStagingJobWhereInput | boolean
+    connect?: MarketingStagingJobWhereUniqueInput
+    update?: XOR<XOR<MarketingStagingJobUpdateToOneWithWhereWithoutLedgerEntriesInput, MarketingStagingJobUpdateWithoutLedgerEntriesInput>, MarketingStagingJobUncheckedUpdateWithoutLedgerEntriesInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -133885,6 +136264,23 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumSupportMessageAuthorFilter<$PrismaModel>
     _max?: NestedEnumSupportMessageAuthorFilter<$PrismaModel>
+  }
+
+  export type NestedEnumMarketingStagingStyleFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingStagingStyle | EnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    in?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    not?: NestedEnumMarketingStagingStyleFilter<$PrismaModel> | $Enums.MarketingStagingStyle
+  }
+
+  export type NestedEnumMarketingStagingStyleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MarketingStagingStyle | EnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    in?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.MarketingStagingStyle[] | ListEnumMarketingStagingStyleFieldRefInput<$PrismaModel>
+    not?: NestedEnumMarketingStagingStyleWithAggregatesFilter<$PrismaModel> | $Enums.MarketingStagingStyle
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumMarketingStagingStyleFilter<$PrismaModel>
+    _max?: NestedEnumMarketingStagingStyleFilter<$PrismaModel>
   }
 
   export type TeamCreateWithoutMembersInput = {
@@ -135597,6 +137993,8 @@ export namespace Prisma {
     property: PropertyCreateNestedOneWithoutMarketingAssetsInput
     sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
     derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetUncheckedCreateWithoutUploadedByInput = {
@@ -135617,6 +138015,8 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobUncheckedCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetCreateOrConnectWithoutUploadedByInput = {
@@ -135626,6 +138026,58 @@ export namespace Prisma {
 
   export type MarketingAssetCreateManyUploadedByInputEnvelope = {
     data: MarketingAssetCreateManyUploadedByInput | MarketingAssetCreateManyUploadedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MarketingStagingJobCreateWithoutRequestedByInput = {
+    id?: string
+    batchId: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutStagingJobsInput
+    sourceAsset: MarketingAssetCreateNestedOneWithoutStagingJobsAsSourceInput
+    resultAsset?: MarketingAssetCreateNestedOneWithoutStagingJobResultInput
+    ledgerEntries?: StagingCreditLedgerCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobUncheckedCreateWithoutRequestedByInput = {
+    id?: string
+    batchId: string
+    propertyId: string
+    sourceAssetId: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobCreateOrConnectWithoutRequestedByInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    create: XOR<MarketingStagingJobCreateWithoutRequestedByInput, MarketingStagingJobUncheckedCreateWithoutRequestedByInput>
+  }
+
+  export type MarketingStagingJobCreateManyRequestedByInputEnvelope = {
+    data: MarketingStagingJobCreateManyRequestedByInput | MarketingStagingJobCreateManyRequestedByInput[]
     skipDuplicates?: boolean
   }
 
@@ -135639,12 +138091,14 @@ export namespace Prisma {
     reason: string
     qualityTier?: string | null
     createdAt?: Date | string
+    stagingJob?: MarketingStagingJobCreateNestedOneWithoutLedgerEntriesInput
   }
 
   export type StagingCreditLedgerUncheckedCreateWithoutStakeholderInput = {
     id?: string
     agencyId?: string | null
     assetId?: string | null
+    stagingJobId?: string | null
     delta: number
     bucket?: string
     status?: string
@@ -135687,6 +138141,7 @@ export namespace Prisma {
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -135714,6 +138169,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -137109,6 +139565,46 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"MarketingAsset"> | Date | string
   }
 
+  export type MarketingStagingJobUpsertWithWhereUniqueWithoutRequestedByInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    update: XOR<MarketingStagingJobUpdateWithoutRequestedByInput, MarketingStagingJobUncheckedUpdateWithoutRequestedByInput>
+    create: XOR<MarketingStagingJobCreateWithoutRequestedByInput, MarketingStagingJobUncheckedCreateWithoutRequestedByInput>
+  }
+
+  export type MarketingStagingJobUpdateWithWhereUniqueWithoutRequestedByInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    data: XOR<MarketingStagingJobUpdateWithoutRequestedByInput, MarketingStagingJobUncheckedUpdateWithoutRequestedByInput>
+  }
+
+  export type MarketingStagingJobUpdateManyWithWhereWithoutRequestedByInput = {
+    where: MarketingStagingJobScalarWhereInput
+    data: XOR<MarketingStagingJobUpdateManyMutationInput, MarketingStagingJobUncheckedUpdateManyWithoutRequestedByInput>
+  }
+
+  export type MarketingStagingJobScalarWhereInput = {
+    AND?: MarketingStagingJobScalarWhereInput | MarketingStagingJobScalarWhereInput[]
+    OR?: MarketingStagingJobScalarWhereInput[]
+    NOT?: MarketingStagingJobScalarWhereInput | MarketingStagingJobScalarWhereInput[]
+    id?: StringFilter<"MarketingStagingJob"> | string
+    batchId?: StringFilter<"MarketingStagingJob"> | string
+    propertyId?: StringFilter<"MarketingStagingJob"> | string
+    sourceAssetId?: StringFilter<"MarketingStagingJob"> | string
+    requestedById?: StringFilter<"MarketingStagingJob"> | string
+    agencyId?: StringNullableFilter<"MarketingStagingJob"> | string | null
+    style?: EnumMarketingStagingStyleFilter<"MarketingStagingJob"> | $Enums.MarketingStagingStyle
+    qualityTier?: StringFilter<"MarketingStagingJob"> | string
+    creditsCost?: IntFilter<"MarketingStagingJob"> | number
+    status?: StringFilter<"MarketingStagingJob"> | string
+    attempts?: IntFilter<"MarketingStagingJob"> | number
+    resultAssetId?: StringNullableFilter<"MarketingStagingJob"> | string | null
+    errorMessage?: StringNullableFilter<"MarketingStagingJob"> | string | null
+    leaseUntil?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    startedAt?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"MarketingStagingJob"> | Date | string | null
+    createdAt?: DateTimeFilter<"MarketingStagingJob"> | Date | string
+    updatedAt?: DateTimeFilter<"MarketingStagingJob"> | Date | string
+  }
+
   export type StagingCreditLedgerUpsertWithWhereUniqueWithoutStakeholderInput = {
     where: StagingCreditLedgerWhereUniqueInput
     update: XOR<StagingCreditLedgerUpdateWithoutStakeholderInput, StagingCreditLedgerUncheckedUpdateWithoutStakeholderInput>
@@ -137133,6 +139629,7 @@ export namespace Prisma {
     stakeholderId?: StringFilter<"StagingCreditLedger"> | string
     agencyId?: StringNullableFilter<"StagingCreditLedger"> | string | null
     assetId?: StringNullableFilter<"StagingCreditLedger"> | string | null
+    stagingJobId?: StringNullableFilter<"StagingCreditLedger"> | string | null
     delta?: IntFilter<"StagingCreditLedger"> | number
     bucket?: StringFilter<"StagingCreditLedger"> | string
     status?: StringFilter<"StagingCreditLedger"> | string
@@ -137342,6 +139839,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -137401,6 +139899,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -137476,6 +139975,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -137535,6 +140035,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -137594,6 +140095,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -137653,6 +140155,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -138160,6 +140663,7 @@ export namespace Prisma {
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -138187,6 +140691,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -138539,6 +141044,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -138598,6 +141104,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -138760,6 +141267,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -138819,6 +141327,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -139020,6 +141529,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -139079,6 +141589,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -139143,6 +141654,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -139202,6 +141714,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -139425,6 +141938,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -139484,6 +141998,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -139554,6 +142069,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -139613,6 +142129,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -139766,6 +142283,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -139825,6 +142343,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -139942,6 +142461,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -140001,6 +142521,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -140231,6 +142752,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -140290,6 +142812,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -140415,6 +142938,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -140474,6 +142998,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -140708,6 +143233,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -140767,6 +143293,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -140842,6 +143369,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -140901,6 +143429,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -140961,6 +143490,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -141020,6 +143550,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -141374,6 +143905,8 @@ export namespace Prisma {
     uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
     sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
     derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetUncheckedCreateWithoutPropertyInput = {
@@ -141394,6 +143927,8 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobUncheckedCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetCreateOrConnectWithoutPropertyInput = {
@@ -141403,6 +143938,58 @@ export namespace Prisma {
 
   export type MarketingAssetCreateManyPropertyInputEnvelope = {
     data: MarketingAssetCreateManyPropertyInput | MarketingAssetCreateManyPropertyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MarketingStagingJobCreateWithoutPropertyInput = {
+    id?: string
+    batchId: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sourceAsset: MarketingAssetCreateNestedOneWithoutStagingJobsAsSourceInput
+    resultAsset?: MarketingAssetCreateNestedOneWithoutStagingJobResultInput
+    requestedBy: StakeholderCreateNestedOneWithoutStagingJobsRequestedInput
+    ledgerEntries?: StagingCreditLedgerCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobUncheckedCreateWithoutPropertyInput = {
+    id?: string
+    batchId: string
+    sourceAssetId: string
+    requestedById: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobCreateOrConnectWithoutPropertyInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    create: XOR<MarketingStagingJobCreateWithoutPropertyInput, MarketingStagingJobUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type MarketingStagingJobCreateManyPropertyInputEnvelope = {
+    data: MarketingStagingJobCreateManyPropertyInput | MarketingStagingJobCreateManyPropertyInput[]
     skipDuplicates?: boolean
   }
 
@@ -141527,6 +144114,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -141586,6 +144174,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -141795,6 +144384,22 @@ export namespace Prisma {
     data: XOR<MarketingAssetUpdateManyMutationInput, MarketingAssetUncheckedUpdateManyWithoutPropertyInput>
   }
 
+  export type MarketingStagingJobUpsertWithWhereUniqueWithoutPropertyInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    update: XOR<MarketingStagingJobUpdateWithoutPropertyInput, MarketingStagingJobUncheckedUpdateWithoutPropertyInput>
+    create: XOR<MarketingStagingJobCreateWithoutPropertyInput, MarketingStagingJobUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type MarketingStagingJobUpdateWithWhereUniqueWithoutPropertyInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    data: XOR<MarketingStagingJobUpdateWithoutPropertyInput, MarketingStagingJobUncheckedUpdateWithoutPropertyInput>
+  }
+
+  export type MarketingStagingJobUpdateManyWithWhereWithoutPropertyInput = {
+    where: MarketingStagingJobScalarWhereInput
+    data: XOR<MarketingStagingJobUpdateManyMutationInput, MarketingStagingJobUncheckedUpdateManyWithoutPropertyInput>
+  }
+
   export type PropertyListingUpsertWithoutPropertyInput = {
     update: XOR<PropertyListingUpdateWithoutPropertyInput, PropertyListingUncheckedUpdateWithoutPropertyInput>
     create: XOR<PropertyListingCreateWithoutPropertyInput, PropertyListingUncheckedCreateWithoutPropertyInput>
@@ -141882,6 +144487,7 @@ export namespace Prisma {
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -141909,6 +144515,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -141987,6 +144594,7 @@ export namespace Prisma {
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -142014,6 +144622,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -142082,6 +144691,7 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -142109,6 +144719,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -142192,6 +144803,7 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -142219,6 +144831,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -142262,6 +144875,7 @@ export namespace Prisma {
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -142289,6 +144903,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -142349,6 +144964,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -142408,6 +145024,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -142472,6 +145089,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -142531,6 +145149,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -142595,6 +145214,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -142654,6 +145274,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -143176,6 +145797,7 @@ export namespace Prisma {
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -143203,6 +145825,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -143269,6 +145892,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -143328,6 +145952,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -143398,6 +146023,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -143457,6 +146083,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -143527,6 +146154,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -143586,6 +146214,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -143987,6 +146616,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -144046,6 +146676,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -144110,6 +146741,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -144169,6 +146801,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -144315,6 +146948,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -144374,6 +147008,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -144444,6 +147079,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -144503,6 +147139,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -144627,6 +147264,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -144686,6 +147324,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -144750,6 +147389,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -144809,6 +147449,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -145719,6 +148360,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -145778,6 +148420,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -145848,6 +148491,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -145907,6 +148551,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -146609,6 +149254,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -146668,6 +149314,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -146836,6 +149483,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -146895,6 +149543,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -148087,6 +150736,7 @@ export namespace Prisma {
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -148114,6 +150764,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -148321,6 +150972,7 @@ export namespace Prisma {
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -148348,6 +151000,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -148570,6 +151223,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -148629,6 +151283,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -149186,6 +151841,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -149245,6 +151901,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -149622,6 +152279,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -149681,6 +152339,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -149821,6 +152480,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -149880,6 +152540,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -150327,6 +152988,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -150386,6 +153048,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -150563,6 +153226,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -150622,6 +153286,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -150712,6 +153377,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -150771,6 +153437,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -150883,6 +153550,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -150942,6 +153610,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -151060,6 +153729,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -151119,6 +153789,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -151183,6 +153854,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -151242,6 +153914,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -151382,6 +154055,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -151441,6 +154115,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -151511,6 +154186,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -151570,6 +154246,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -151653,6 +154330,7 @@ export namespace Prisma {
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -151680,6 +154358,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -151740,6 +154419,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -151799,6 +154479,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -151876,6 +154557,7 @@ export namespace Prisma {
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -151903,6 +154585,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -151969,6 +154652,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -152028,6 +154712,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -152278,6 +154963,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -152337,6 +155023,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -152517,6 +155204,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -152576,6 +155264,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -152676,6 +155365,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -152735,6 +155425,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -152841,6 +155532,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -152900,6 +155592,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -152959,6 +155652,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -153018,6 +155712,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -153125,6 +155820,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -153184,6 +155880,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -153274,6 +155971,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -153333,6 +156031,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -153538,6 +156237,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -153597,6 +156297,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -154656,6 +157357,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -154715,6 +157417,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -154964,6 +157667,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -155023,6 +157727,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -155380,6 +158085,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -155439,6 +158145,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -155607,6 +158314,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -155666,6 +158374,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -155812,6 +158521,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -155871,6 +158581,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -156039,6 +158750,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -156098,6 +158810,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -156472,6 +159185,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -156531,6 +159245,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -156595,6 +159310,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -156654,6 +159370,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -156851,6 +159568,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -156910,6 +159628,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -157078,6 +159797,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -157137,6 +159857,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -157207,6 +159928,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -157266,6 +159988,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -157433,6 +160156,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -157492,6 +160216,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -158054,6 +160779,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -158113,6 +160839,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -158243,6 +160970,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -158302,6 +161030,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -158361,6 +161090,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -158420,6 +161150,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -158519,6 +161250,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -158578,6 +161310,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -158732,6 +161465,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -158791,6 +161525,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -158866,6 +161601,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -158925,6 +161661,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -158984,6 +161721,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -159043,6 +161781,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -159118,6 +161857,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -159177,6 +161917,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -159441,6 +162182,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -159500,6 +162242,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -159606,6 +162349,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -159665,6 +162409,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -159724,6 +162469,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -159783,6 +162529,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -159847,6 +162594,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -159906,6 +162654,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -159942,6 +162691,7 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -159969,6 +162719,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -160300,6 +163051,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -160359,6 +163111,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -160429,6 +163182,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -160488,6 +163242,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -160530,6 +163285,7 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -160557,6 +163313,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -161632,6 +164389,7 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
 
@@ -161659,6 +164417,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
 
@@ -161719,6 +164478,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -161778,6 +164538,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -161808,6 +164569,8 @@ export namespace Prisma {
     property: PropertyCreateNestedOneWithoutMarketingAssetsInput
     uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
     sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
+    stagingJobsAsSource?: MarketingStagingJobCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetUncheckedCreateWithoutDerivedAssetsInput = {
@@ -161828,6 +164591,8 @@ export namespace Prisma {
     height?: number | null
     sortOrder?: number
     createdAt?: Date | string
+    stagingJobsAsSource?: MarketingStagingJobUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobUncheckedCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetCreateOrConnectWithoutDerivedAssetsInput = {
@@ -161853,6 +164618,8 @@ export namespace Prisma {
     property: PropertyCreateNestedOneWithoutMarketingAssetsInput
     uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
     derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetUncheckedCreateWithoutSourceAssetInput = {
@@ -161873,6 +164640,8 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobUncheckedCreateNestedOneWithoutResultAssetInput
   }
 
   export type MarketingAssetCreateOrConnectWithoutSourceAssetInput = {
@@ -161883,6 +164652,105 @@ export namespace Prisma {
   export type MarketingAssetCreateManySourceAssetInputEnvelope = {
     data: MarketingAssetCreateManySourceAssetInput | MarketingAssetCreateManySourceAssetInput[]
     skipDuplicates?: boolean
+  }
+
+  export type MarketingStagingJobCreateWithoutSourceAssetInput = {
+    id?: string
+    batchId: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutStagingJobsInput
+    resultAsset?: MarketingAssetCreateNestedOneWithoutStagingJobResultInput
+    requestedBy: StakeholderCreateNestedOneWithoutStagingJobsRequestedInput
+    ledgerEntries?: StagingCreditLedgerCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobUncheckedCreateWithoutSourceAssetInput = {
+    id?: string
+    batchId: string
+    propertyId: string
+    requestedById: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobCreateOrConnectWithoutSourceAssetInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    create: XOR<MarketingStagingJobCreateWithoutSourceAssetInput, MarketingStagingJobUncheckedCreateWithoutSourceAssetInput>
+  }
+
+  export type MarketingStagingJobCreateManySourceAssetInputEnvelope = {
+    data: MarketingStagingJobCreateManySourceAssetInput | MarketingStagingJobCreateManySourceAssetInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MarketingStagingJobCreateWithoutResultAssetInput = {
+    id?: string
+    batchId: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutStagingJobsInput
+    sourceAsset: MarketingAssetCreateNestedOneWithoutStagingJobsAsSourceInput
+    requestedBy: StakeholderCreateNestedOneWithoutStagingJobsRequestedInput
+    ledgerEntries?: StagingCreditLedgerCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobUncheckedCreateWithoutResultAssetInput = {
+    id?: string
+    batchId: string
+    propertyId: string
+    sourceAssetId: string
+    requestedById: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStagingJobInput
+  }
+
+  export type MarketingStagingJobCreateOrConnectWithoutResultAssetInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    create: XOR<MarketingStagingJobCreateWithoutResultAssetInput, MarketingStagingJobUncheckedCreateWithoutResultAssetInput>
   }
 
   export type PropertyUpsertWithoutMarketingAssetsInput = {
@@ -161920,6 +164788,7 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -161947,6 +164816,7 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -162013,6 +164883,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -162072,6 +164943,7 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -162108,6 +164980,8 @@ export namespace Prisma {
     property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
     uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
     sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUncheckedUpdateWithoutDerivedAssetsInput = {
@@ -162128,6 +165002,8 @@ export namespace Prisma {
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stagingJobsAsSource?: MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUncheckedUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUpsertWithWhereUniqueWithoutSourceAssetInput = {
@@ -162144,6 +165020,75 @@ export namespace Prisma {
   export type MarketingAssetUpdateManyWithWhereWithoutSourceAssetInput = {
     where: MarketingAssetScalarWhereInput
     data: XOR<MarketingAssetUpdateManyMutationInput, MarketingAssetUncheckedUpdateManyWithoutSourceAssetInput>
+  }
+
+  export type MarketingStagingJobUpsertWithWhereUniqueWithoutSourceAssetInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    update: XOR<MarketingStagingJobUpdateWithoutSourceAssetInput, MarketingStagingJobUncheckedUpdateWithoutSourceAssetInput>
+    create: XOR<MarketingStagingJobCreateWithoutSourceAssetInput, MarketingStagingJobUncheckedCreateWithoutSourceAssetInput>
+  }
+
+  export type MarketingStagingJobUpdateWithWhereUniqueWithoutSourceAssetInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    data: XOR<MarketingStagingJobUpdateWithoutSourceAssetInput, MarketingStagingJobUncheckedUpdateWithoutSourceAssetInput>
+  }
+
+  export type MarketingStagingJobUpdateManyWithWhereWithoutSourceAssetInput = {
+    where: MarketingStagingJobScalarWhereInput
+    data: XOR<MarketingStagingJobUpdateManyMutationInput, MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetInput>
+  }
+
+  export type MarketingStagingJobUpsertWithoutResultAssetInput = {
+    update: XOR<MarketingStagingJobUpdateWithoutResultAssetInput, MarketingStagingJobUncheckedUpdateWithoutResultAssetInput>
+    create: XOR<MarketingStagingJobCreateWithoutResultAssetInput, MarketingStagingJobUncheckedCreateWithoutResultAssetInput>
+    where?: MarketingStagingJobWhereInput
+  }
+
+  export type MarketingStagingJobUpdateToOneWithWhereWithoutResultAssetInput = {
+    where?: MarketingStagingJobWhereInput
+    data: XOR<MarketingStagingJobUpdateWithoutResultAssetInput, MarketingStagingJobUncheckedUpdateWithoutResultAssetInput>
+  }
+
+  export type MarketingStagingJobUpdateWithoutResultAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutStagingJobsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneRequiredWithoutStagingJobsAsSourceNestedInput
+    requestedBy?: StakeholderUpdateOneRequiredWithoutStagingJobsRequestedNestedInput
+    ledgerEntries?: StagingCreditLedgerUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateWithoutResultAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    sourceAssetId?: StringFieldUpdateOperationsInput | string
+    requestedById?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedUpdateManyWithoutStagingJobNestedInput
   }
 
   export type PropertyCreateWithoutListingInput = {
@@ -162171,6 +165116,7 @@ export namespace Prisma {
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyUncheckedCreateWithoutListingInput = {
@@ -162198,6 +165144,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
   }
 
   export type PropertyCreateOrConnectWithoutListingInput = {
@@ -162258,6 +165205,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -162317,6 +165265,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -162422,6 +165371,7 @@ export namespace Prisma {
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
   }
 
   export type PropertyUncheckedUpdateWithoutListingInput = {
@@ -162449,6 +165399,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
   }
 
   export type StakeholderUpsertWithoutListingsCreatedInput = {
@@ -162515,6 +165466,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -162574,6 +165526,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -162932,6 +165885,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -162991,6 +165945,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -163096,6 +166051,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -163155,6 +166111,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -163269,6 +166226,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -163328,6 +166286,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -163448,6 +166407,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -163507,6 +166467,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -163629,6 +166590,650 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PropertyCreateWithoutStagingJobsInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    agency?: AgencyCreateNestedOneWithoutPropertiesInput
+    tenancies?: TenancyCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventCreateNestedManyWithoutPropertyInput
+    bin?: BinItemCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    listing?: PropertyListingCreateNestedOneWithoutPropertyInput
+  }
+
+  export type PropertyUncheckedCreateWithoutStagingJobsInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdById?: string | null
+    agencyId?: string | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
+    bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
+  }
+
+  export type PropertyCreateOrConnectWithoutStagingJobsInput = {
+    where: PropertyWhereUniqueInput
+    create: XOR<PropertyCreateWithoutStagingJobsInput, PropertyUncheckedCreateWithoutStagingJobsInput>
+  }
+
+  export type MarketingAssetCreateWithoutStagingJobsAsSourceInput = {
+    id?: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    property: PropertyCreateNestedOneWithoutMarketingAssetsInput
+    uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
+    sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
+    derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobCreateNestedOneWithoutResultAssetInput
+  }
+
+  export type MarketingAssetUncheckedCreateWithoutStagingJobsAsSourceInput = {
+    id?: string
+    propertyId: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobResult?: MarketingStagingJobUncheckedCreateNestedOneWithoutResultAssetInput
+  }
+
+  export type MarketingAssetCreateOrConnectWithoutStagingJobsAsSourceInput = {
+    where: MarketingAssetWhereUniqueInput
+    create: XOR<MarketingAssetCreateWithoutStagingJobsAsSourceInput, MarketingAssetUncheckedCreateWithoutStagingJobsAsSourceInput>
+  }
+
+  export type MarketingAssetCreateWithoutStagingJobResultInput = {
+    id?: string
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    property: PropertyCreateNestedOneWithoutMarketingAssetsInput
+    uploadedBy?: StakeholderCreateNestedOneWithoutMarketingAssetsInput
+    sourceAsset?: MarketingAssetCreateNestedOneWithoutDerivedAssetsInput
+    derivedAssets?: MarketingAssetCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetUncheckedCreateWithoutStagingJobResultInput = {
+    id?: string
+    propertyId: string
+    uploadedById?: string | null
+    roomLabel: string
+    variant?: $Enums.MarketingAssetVariant
+    stagingStyle?: $Enums.MarketingStagingStyle | null
+    qualityTier?: string
+    creditsCost?: number
+    sourceAssetId?: string | null
+    storagePath: string
+    posterPath?: string | null
+    mimeType: string
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    sortOrder?: number
+    createdAt?: Date | string
+    derivedAssets?: MarketingAssetUncheckedCreateNestedManyWithoutSourceAssetInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedCreateNestedManyWithoutSourceAssetInput
+  }
+
+  export type MarketingAssetCreateOrConnectWithoutStagingJobResultInput = {
+    where: MarketingAssetWhereUniqueInput
+    create: XOR<MarketingAssetCreateWithoutStagingJobResultInput, MarketingAssetUncheckedCreateWithoutStagingJobResultInput>
+  }
+
+  export type StakeholderCreateWithoutStagingJobsRequestedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutStagingJobsRequestedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutStagingJobsRequestedInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutStagingJobsRequestedInput, StakeholderUncheckedCreateWithoutStagingJobsRequestedInput>
+  }
+
+  export type StagingCreditLedgerCreateWithoutStagingJobInput = {
+    id?: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
+    createdAt?: Date | string
+    stakeholder: StakeholderCreateNestedOneWithoutStagingCreditLedgerInput
+  }
+
+  export type StagingCreditLedgerUncheckedCreateWithoutStagingJobInput = {
+    id?: string
+    stakeholderId: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StagingCreditLedgerCreateOrConnectWithoutStagingJobInput = {
+    where: StagingCreditLedgerWhereUniqueInput
+    create: XOR<StagingCreditLedgerCreateWithoutStagingJobInput, StagingCreditLedgerUncheckedCreateWithoutStagingJobInput>
+  }
+
+  export type StagingCreditLedgerCreateManyStagingJobInputEnvelope = {
+    data: StagingCreditLedgerCreateManyStagingJobInput | StagingCreditLedgerCreateManyStagingJobInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PropertyUpsertWithoutStagingJobsInput = {
+    update: XOR<PropertyUpdateWithoutStagingJobsInput, PropertyUncheckedUpdateWithoutStagingJobsInput>
+    create: XOR<PropertyCreateWithoutStagingJobsInput, PropertyUncheckedCreateWithoutStagingJobsInput>
+    where?: PropertyWhereInput
+  }
+
+  export type PropertyUpdateToOneWithWhereWithoutStagingJobsInput = {
+    where?: PropertyWhereInput
+    data: XOR<PropertyUpdateWithoutStagingJobsInput, PropertyUncheckedUpdateWithoutStagingJobsInput>
+  }
+
+  export type PropertyUpdateWithoutStagingJobsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    agency?: AgencyUpdateOneWithoutPropertiesNestedInput
+    tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
+  }
+
+  export type PropertyUncheckedUpdateWithoutStagingJobsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
+  }
+
+  export type MarketingAssetUpsertWithoutStagingJobsAsSourceInput = {
+    update: XOR<MarketingAssetUpdateWithoutStagingJobsAsSourceInput, MarketingAssetUncheckedUpdateWithoutStagingJobsAsSourceInput>
+    create: XOR<MarketingAssetCreateWithoutStagingJobsAsSourceInput, MarketingAssetUncheckedCreateWithoutStagingJobsAsSourceInput>
+    where?: MarketingAssetWhereInput
+  }
+
+  export type MarketingAssetUpdateToOneWithWhereWithoutStagingJobsAsSourceInput = {
+    where?: MarketingAssetWhereInput
+    data: XOR<MarketingAssetUpdateWithoutStagingJobsAsSourceInput, MarketingAssetUncheckedUpdateWithoutStagingJobsAsSourceInput>
+  }
+
+  export type MarketingAssetUpdateWithoutStagingJobsAsSourceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
+    uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
+    derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUpdateOneWithoutResultAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateWithoutStagingJobsAsSourceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUncheckedUpdateOneWithoutResultAssetNestedInput
+  }
+
+  export type MarketingAssetUpsertWithoutStagingJobResultInput = {
+    update: XOR<MarketingAssetUpdateWithoutStagingJobResultInput, MarketingAssetUncheckedUpdateWithoutStagingJobResultInput>
+    create: XOR<MarketingAssetCreateWithoutStagingJobResultInput, MarketingAssetUncheckedCreateWithoutStagingJobResultInput>
+    where?: MarketingAssetWhereInput
+  }
+
+  export type MarketingAssetUpdateToOneWithWhereWithoutStagingJobResultInput = {
+    where?: MarketingAssetWhereInput
+    data: XOR<MarketingAssetUpdateWithoutStagingJobResultInput, MarketingAssetUncheckedUpdateWithoutStagingJobResultInput>
+  }
+
+  export type MarketingAssetUpdateWithoutStagingJobResultInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
+    uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
+    derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type MarketingAssetUncheckedUpdateWithoutStagingJobResultInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    roomLabel?: StringFieldUpdateOperationsInput | string
+    variant?: EnumMarketingAssetVariantFieldUpdateOperationsInput | $Enums.MarketingAssetVariant
+    stagingStyle?: NullableEnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle | null
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    sourceAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    storagePath?: StringFieldUpdateOperationsInput | string
+    posterPath?: NullableStringFieldUpdateOperationsInput | string | null
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetNestedInput
+  }
+
+  export type StakeholderUpsertWithoutStagingJobsRequestedInput = {
+    update: XOR<StakeholderUpdateWithoutStagingJobsRequestedInput, StakeholderUncheckedUpdateWithoutStagingJobsRequestedInput>
+    create: XOR<StakeholderCreateWithoutStagingJobsRequestedInput, StakeholderUncheckedCreateWithoutStagingJobsRequestedInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutStagingJobsRequestedInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutStagingJobsRequestedInput, StakeholderUncheckedUpdateWithoutStagingJobsRequestedInput>
+  }
+
+  export type StakeholderUpdateWithoutStagingJobsRequestedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutStagingJobsRequestedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type StagingCreditLedgerUpsertWithWhereUniqueWithoutStagingJobInput = {
+    where: StagingCreditLedgerWhereUniqueInput
+    update: XOR<StagingCreditLedgerUpdateWithoutStagingJobInput, StagingCreditLedgerUncheckedUpdateWithoutStagingJobInput>
+    create: XOR<StagingCreditLedgerCreateWithoutStagingJobInput, StagingCreditLedgerUncheckedCreateWithoutStagingJobInput>
+  }
+
+  export type StagingCreditLedgerUpdateWithWhereUniqueWithoutStagingJobInput = {
+    where: StagingCreditLedgerWhereUniqueInput
+    data: XOR<StagingCreditLedgerUpdateWithoutStagingJobInput, StagingCreditLedgerUncheckedUpdateWithoutStagingJobInput>
+  }
+
+  export type StagingCreditLedgerUpdateManyWithWhereWithoutStagingJobInput = {
+    where: StagingCreditLedgerScalarWhereInput
+    data: XOR<StagingCreditLedgerUpdateManyMutationInput, StagingCreditLedgerUncheckedUpdateManyWithoutStagingJobInput>
+  }
+
   export type StakeholderCreateWithoutStagingCreditLedgerInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -163682,6 +167287,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -163741,6 +167347,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -163750,6 +167357,53 @@ export namespace Prisma {
   export type StakeholderCreateOrConnectWithoutStagingCreditLedgerInput = {
     where: StakeholderWhereUniqueInput
     create: XOR<StakeholderCreateWithoutStagingCreditLedgerInput, StakeholderUncheckedCreateWithoutStagingCreditLedgerInput>
+  }
+
+  export type MarketingStagingJobCreateWithoutLedgerEntriesInput = {
+    id?: string
+    batchId: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutStagingJobsInput
+    sourceAsset: MarketingAssetCreateNestedOneWithoutStagingJobsAsSourceInput
+    resultAsset?: MarketingAssetCreateNestedOneWithoutStagingJobResultInput
+    requestedBy: StakeholderCreateNestedOneWithoutStagingJobsRequestedInput
+  }
+
+  export type MarketingStagingJobUncheckedCreateWithoutLedgerEntriesInput = {
+    id?: string
+    batchId: string
+    propertyId: string
+    sourceAssetId: string
+    requestedById: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MarketingStagingJobCreateOrConnectWithoutLedgerEntriesInput = {
+    where: MarketingStagingJobWhereUniqueInput
+    create: XOR<MarketingStagingJobCreateWithoutLedgerEntriesInput, MarketingStagingJobUncheckedCreateWithoutLedgerEntriesInput>
   }
 
   export type StakeholderUpsertWithoutStagingCreditLedgerInput = {
@@ -163816,6 +167470,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -163875,10 +167530,64 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type MarketingStagingJobUpsertWithoutLedgerEntriesInput = {
+    update: XOR<MarketingStagingJobUpdateWithoutLedgerEntriesInput, MarketingStagingJobUncheckedUpdateWithoutLedgerEntriesInput>
+    create: XOR<MarketingStagingJobCreateWithoutLedgerEntriesInput, MarketingStagingJobUncheckedCreateWithoutLedgerEntriesInput>
+    where?: MarketingStagingJobWhereInput
+  }
+
+  export type MarketingStagingJobUpdateToOneWithWhereWithoutLedgerEntriesInput = {
+    where?: MarketingStagingJobWhereInput
+    data: XOR<MarketingStagingJobUpdateWithoutLedgerEntriesInput, MarketingStagingJobUncheckedUpdateWithoutLedgerEntriesInput>
+  }
+
+  export type MarketingStagingJobUpdateWithoutLedgerEntriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutStagingJobsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneRequiredWithoutStagingJobsAsSourceNestedInput
+    resultAsset?: MarketingAssetUpdateOneWithoutStagingJobResultNestedInput
+    requestedBy?: StakeholderUpdateOneRequiredWithoutStagingJobsRequestedNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateWithoutLedgerEntriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    sourceAssetId?: StringFieldUpdateOperationsInput | string
+    requestedById?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AgencyMembershipCreateManyStakeholderInput = {
@@ -164428,10 +168137,31 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type MarketingStagingJobCreateManyRequestedByInput = {
+    id?: string
+    batchId: string
+    propertyId: string
+    sourceAssetId: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type StagingCreditLedgerCreateManyStakeholderInput = {
     id?: string
     agencyId?: string | null
     assetId?: string | null
+    stagingJobId?: string | null
     delta: number
     bucket?: string
     status?: string
@@ -166265,6 +169995,8 @@ export namespace Prisma {
     property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
     sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
     derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUncheckedUpdateWithoutUploadedByInput = {
@@ -166285,6 +170017,8 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUncheckedUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUncheckedUpdateManyWithoutUploadedByInput = {
@@ -166306,6 +170040,68 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type MarketingStagingJobUpdateWithoutRequestedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutStagingJobsNestedInput
+    sourceAsset?: MarketingAssetUpdateOneRequiredWithoutStagingJobsAsSourceNestedInput
+    resultAsset?: MarketingAssetUpdateOneWithoutStagingJobResultNestedInput
+    ledgerEntries?: StagingCreditLedgerUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateWithoutRequestedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    sourceAssetId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateManyWithoutRequestedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    sourceAssetId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StagingCreditLedgerUpdateWithoutStakeholderInput = {
     id?: StringFieldUpdateOperationsInput | string
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -166316,12 +170112,14 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stagingJob?: MarketingStagingJobUpdateOneWithoutLedgerEntriesNestedInput
   }
 
   export type StagingCreditLedgerUncheckedUpdateWithoutStakeholderInput = {
     id?: StringFieldUpdateOperationsInput | string
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    stagingJobId?: NullableStringFieldUpdateOperationsInput | string | null
     delta?: IntFieldUpdateOperationsInput | number
     bucket?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -166334,6 +170132,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    stagingJobId?: NullableStringFieldUpdateOperationsInput | string | null
     delta?: IntFieldUpdateOperationsInput | number
     bucket?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -166366,6 +170165,7 @@ export namespace Prisma {
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -166393,6 +170193,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -166637,6 +170438,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -166696,6 +170498,7 @@ export namespace Prisma {
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -167178,6 +170981,7 @@ export namespace Prisma {
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
 
@@ -167205,6 +171009,7 @@ export namespace Prisma {
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
 
@@ -167559,6 +171364,26 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type MarketingStagingJobCreateManyPropertyInput = {
+    id?: string
+    batchId: string
+    sourceAssetId: string
+    requestedById: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type TenancyUpdateWithoutPropertyInput = {
     id?: StringFieldUpdateOperationsInput | string
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -167908,6 +171733,8 @@ export namespace Prisma {
     uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
     sourceAsset?: MarketingAssetUpdateOneWithoutDerivedAssetsNestedInput
     derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUncheckedUpdateWithoutPropertyInput = {
@@ -167928,6 +171755,8 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUncheckedUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUncheckedUpdateManyWithoutPropertyInput = {
@@ -167947,6 +171776,68 @@ export namespace Prisma {
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MarketingStagingJobUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sourceAsset?: MarketingAssetUpdateOneRequiredWithoutStagingJobsAsSourceNestedInput
+    resultAsset?: MarketingAssetUpdateOneWithoutStagingJobResultNestedInput
+    requestedBy?: StakeholderUpdateOneRequiredWithoutStagingJobsRequestedNestedInput
+    ledgerEntries?: StagingCreditLedgerUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    sourceAssetId?: StringFieldUpdateOperationsInput | string
+    requestedById?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateManyWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    sourceAssetId?: StringFieldUpdateOperationsInput | string
+    requestedById?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PropertyEventCreateManyBinItemInput = {
@@ -171036,6 +174927,26 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type MarketingStagingJobCreateManySourceAssetInput = {
+    id?: string
+    batchId: string
+    propertyId: string
+    requestedById: string
+    agencyId?: string | null
+    style: $Enums.MarketingStagingStyle
+    qualityTier?: string
+    creditsCost?: number
+    status?: string
+    attempts?: number
+    resultAssetId?: string | null
+    errorMessage?: string | null
+    leaseUntil?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type MarketingAssetUpdateWithoutSourceAssetInput = {
     id?: StringFieldUpdateOperationsInput | string
     roomLabel?: StringFieldUpdateOperationsInput | string
@@ -171054,6 +174965,8 @@ export namespace Prisma {
     property?: PropertyUpdateOneRequiredWithoutMarketingAssetsNestedInput
     uploadedBy?: StakeholderUpdateOneWithoutMarketingAssetsNestedInput
     derivedAssets?: MarketingAssetUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUncheckedUpdateWithoutSourceAssetInput = {
@@ -171074,6 +174987,8 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     derivedAssets?: MarketingAssetUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobsAsSource?: MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetNestedInput
+    stagingJobResult?: MarketingStagingJobUncheckedUpdateOneWithoutResultAssetNestedInput
   }
 
   export type MarketingAssetUncheckedUpdateManyWithoutSourceAssetInput = {
@@ -171093,6 +175008,68 @@ export namespace Prisma {
     height?: NullableIntFieldUpdateOperationsInput | number | null
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MarketingStagingJobUpdateWithoutSourceAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutStagingJobsNestedInput
+    resultAsset?: MarketingAssetUpdateOneWithoutStagingJobResultNestedInput
+    requestedBy?: StakeholderUpdateOneRequiredWithoutStagingJobsRequestedNestedInput
+    ledgerEntries?: StagingCreditLedgerUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateWithoutSourceAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    requestedById?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ledgerEntries?: StagingCreditLedgerUncheckedUpdateManyWithoutStagingJobNestedInput
+  }
+
+  export type MarketingStagingJobUncheckedUpdateManyWithoutSourceAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    requestedById?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    style?: EnumMarketingStagingStyleFieldUpdateOperationsInput | $Enums.MarketingStagingStyle
+    qualityTier?: StringFieldUpdateOperationsInput | string
+    creditsCost?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    resultAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ListingEventCreateManyListingInput = {
@@ -171248,6 +175225,58 @@ export namespace Prisma {
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StagingCreditLedgerCreateManyStagingJobInput = {
+    id?: string
+    stakeholderId: string
+    agencyId?: string | null
+    assetId?: string | null
+    delta: number
+    bucket?: string
+    status?: string
+    reason: string
+    qualityTier?: string | null
+    createdAt?: Date | string
+  }
+
+  export type StagingCreditLedgerUpdateWithoutStagingJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stakeholder?: StakeholderUpdateOneRequiredWithoutStagingCreditLedgerNestedInput
+  }
+
+  export type StagingCreditLedgerUncheckedUpdateWithoutStagingJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StagingCreditLedgerUncheckedUpdateManyWithoutStagingJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    delta?: IntFieldUpdateOperationsInput | number
+    bucket?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

@@ -170,6 +170,84 @@ class MarketingAsset {
   );
 }
 
+class MarketingStagingJob {
+  const MarketingStagingJob({
+    required this.id,
+    required this.batchId,
+    required this.sourceAssetId,
+    required this.style,
+    required this.qualityTier,
+    required this.creditsCost,
+    required this.status,
+    required this.createdAt,
+    this.resultAssetId,
+    this.errorMessage,
+    this.completedAt,
+  });
+
+  final String id;
+  final String batchId;
+  final String sourceAssetId;
+  final String style;
+  final String qualityTier;
+  final int creditsCost;
+  final String status; // QUEUED | PROCESSING | COMPLETED | FAILED
+  final String? resultAssetId;
+  final String? errorMessage;
+  final String createdAt;
+  final String? completedAt;
+
+  bool get isQueued => status == 'QUEUED';
+  bool get isProcessing => status == 'PROCESSING';
+  bool get isActive => isQueued || isProcessing;
+  bool get isCompleted => status == 'COMPLETED';
+  bool get isFailed => status == 'FAILED';
+
+  factory MarketingStagingJob.fromJson(Map<String, dynamic> json) =>
+      MarketingStagingJob(
+        id: json['id'] as String,
+        batchId: json['batchId'] as String,
+        sourceAssetId: json['sourceAssetId'] as String,
+        style: json['style'] as String? ?? 'MODERN_CONDO',
+        qualityTier: json['qualityTier'] as String? ?? 'STANDARD',
+        creditsCost: (json['creditsCost'] as num?)?.toInt() ?? 1,
+        status: json['status'] as String? ?? 'QUEUED',
+        resultAssetId: json['resultAssetId'] as String?,
+        errorMessage: json['errorMessage'] as String?,
+        createdAt: json['createdAt'] as String? ?? '',
+        completedAt: json['completedAt'] as String?,
+      );
+}
+
+class MarketingStagingBatchResult {
+  const MarketingStagingBatchResult({
+    required this.batchId,
+    required this.jobs,
+    this.stagingUsage,
+    this.skippedDuplicateCount = 0,
+  });
+
+  final String batchId;
+  final List<MarketingStagingJob> jobs;
+  final StagingUsage? stagingUsage;
+  final int skippedDuplicateCount;
+
+  factory MarketingStagingBatchResult.fromJson(Map<String, dynamic> json) =>
+      MarketingStagingBatchResult(
+        batchId: json['batchId'] as String,
+        jobs: ((json['jobs'] as List<dynamic>?) ?? const [])
+            .map((e) => MarketingStagingJob.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        stagingUsage: json['stagingUsage'] == null
+            ? null
+            : StagingUsage.fromJson(
+                json['stagingUsage'] as Map<String, dynamic>,
+              ),
+        skippedDuplicateCount:
+            (json['skippedDuplicateCount'] as num?)?.toInt() ?? 0,
+      );
+}
+
 class MarketingWorkspace {
   const MarketingWorkspace({
     required this.propertyId,
@@ -177,6 +255,7 @@ class MarketingWorkspace {
     required this.country,
     required this.stagingEnabled,
     required this.assets,
+    this.stagingJobs = const [],
     this.stagingUsage,
     this.branding,
   });
@@ -187,6 +266,7 @@ class MarketingWorkspace {
   final bool stagingEnabled;
   final StagingUsage? stagingUsage;
   final List<MarketingAsset> assets;
+  final List<MarketingStagingJob> stagingJobs;
   final AgentBranding? branding;
 
   factory MarketingWorkspace.fromJson(Map<String, dynamic> json) =>
@@ -203,6 +283,12 @@ class MarketingWorkspace {
         assets: (json['assets'] as List<dynamic>)
             .map(
               (item) => MarketingAsset.fromJson(item as Map<String, dynamic>),
+            )
+            .toList(),
+        stagingJobs: ((json['stagingJobs'] as List<dynamic>?) ?? const [])
+            .map(
+              (item) =>
+                  MarketingStagingJob.fromJson(item as Map<String, dynamic>),
             )
             .toList(),
         branding: AgentBranding.fromResponse(json),

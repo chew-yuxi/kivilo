@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -25,6 +26,7 @@ import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
 import '../ui/page_context_title.dart';
+import 'billing_screen.dart';
 import 'branding_drawer.dart';
 import 'listing_blast_section.dart';
 import 'photo_studio_editor_screen.dart';
@@ -69,7 +71,8 @@ class MarketingPhotosScreen extends StatefulWidget {
   State<MarketingPhotosScreen> createState() => _MarketingPhotosScreenState();
 }
 
-class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
+class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
+    with WidgetsBindingObserver {
   static const _allRoomsFilter = '__all__';
   static const _customRoomSentinel = '__custom__';
 
@@ -87,6 +90,15 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   int _uploadTotal = 0;
   bool _savingAll = false;
   bool _deletingCampaign = false;
+  bool _queueingBatch = false;
+  bool _selectMode = false;
+  final Set<String> _selectedIds = <String>{};
+  String? _dismissedBatchId;
+  String _batchStyle = marketingStagingStyles.first;
+  String _batchQuality = 'STANDARD';
+  Timer? _pollTimer;
+  bool _pollingNow = false;
+  final Map<String, RoomDetection> _cachedDetections = <String, RoomDetection>{};
   int _savedCount = 0;
   int _saveTotal = 0;
   String? _agentName;
@@ -95,7 +107,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadAgentName();
+    unawaited(_loading.fresh.then(_syncPollForWorkspace).catchError((_) {}));
   }
 
   Future<void> _loadAgentName() async {
@@ -109,8 +123,43 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _customRoomController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(_silentPoll());
+    }
+  }
+
+  void _syncPollForWorkspace(MarketingWorkspace? workspace) {
+    if (!mounted) return;
+    final hasActive =
+        workspace != null && workspace.stagingJobs.any((j) => j.isActive);
+    if (hasActive && _pollTimer == null) {
+      _pollTimer = Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => unawaited(_silentPoll()),
+      );
+    } else if (!hasActive && _pollTimer != null) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+    }
+  }
+
+  Future<void> _silentPoll() async {
+    if (!mounted || _pollingNow) return;
+    _pollingNow = true;
+    try {
+      final fresh = await _refresh();
+      _syncPollForWorkspace(fresh);
+    } finally {
+      _pollingNow = false;
+    }
   }
 
   Future<MarketingWorkspace?> _refresh() async {
@@ -121,7 +170,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     );
     setState(() => _loading = next);
     try {
-      return await next.fresh;
+      final fresh = await next.fresh;
+      _syncPollForWorkspace(fresh);
+      return fresh;
     } catch (_) {
       return null;
     }
@@ -372,12 +423,26 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
       _uploadTotal = files.length;
     });
 
+    final baseSortOrder =
+        (_loading.latest?.assets.fold<int>(
+              -1,
+              (prev, asset) => math.max(prev, asset.sortOrder),
+            ) ??
+            -1) +
+        1;
     final uploadedAssets = <MarketingAsset>[];
     final failedFiles = <XFile>[];
 
-    Future<(XFile, MarketingAsset?)> tryUpload(XFile file) async {
+    Future<(XFile, MarketingAsset?)> tryUpload(
+      XFile file,
+      int sortOrder,
+    ) async {
       try {
-        final asset = await _uploadSingleFile(file, roomLabel);
+        final asset = await _uploadSingleFile(
+          file,
+          roomLabel,
+          sortOrder: sortOrder,
+        );
         return (file, asset);
       } catch (_) {
         return (file, null);
@@ -386,13 +451,17 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
 
     try {
       for (var start = 0; start < files.length; start += 2) {
-        final chunk = files.sublist(start, math.min(start + 2, files.length));
+        final end = math.min(start + 2, files.length);
         final chunkResults = await Future.wait([
-          for (final file in chunk) tryUpload(file),
+          for (var i = start; i < end; i++)
+            tryUpload(files[i], baseSortOrder + i),
         ]);
         for (final (file, asset) in chunkResults) {
           if (asset != null) {
             uploadedAssets.add(asset);
+            if (asset.roomDetection != null) {
+              _cachedDetections[asset.id] = asset.roomDetection!;
+            }
           } else {
             failedFiles.add(file);
           }
@@ -422,29 +491,51 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           ? uploadedAssets.first
           : null;
       if (updated != null && firstUploaded != null) {
-        final initialDetections = <String, RoomDetection>{
-          for (final asset in uploadedAssets)
-            if (asset.roomDetection != null) asset.id: asset.roomDetection!,
-        };
-        // Open the newly shot/imported photo right inside the darkroom studio editor.
         final groups = buildStudioPhotoGroups(updated.assets);
-        final idx = groups.indexWhere((g) => g.original.id == firstUploaded.id);
-        if (idx >= 0) {
-          final effectiveRoom = groups[idx].original.roomLabel;
-          final String? initialHint = roomLabel == marketingAutoRoomLabel
-              ? ((effectiveRoom.toLowerCase() == 'room' ||
-                        effectiveRoom.toLowerCase() == 'auto')
-                    ? 'Tap Room above to set the room name'
-                    : 'Detected as $effectiveRoom, tap name to edit')
-              : null;
-          await _openEditor(
-            updated,
-            groups,
-            idx,
-            initialHint: initialHint,
-            initialDetection: firstUploaded.roomDetection,
-            initialDetections: initialDetections,
+        if (uploadedAssets.length == 1) {
+          final initialDetections = <String, RoomDetection>{
+            if (firstUploaded.roomDetection != null)
+              firstUploaded.id: firstUploaded.roomDetection!,
+          };
+          // Single shot jumps straight into darkroom editing as before.
+          final idx = groups.indexWhere(
+            (g) => g.original.id == firstUploaded.id,
           );
+          if (idx >= 0) {
+            final effectiveRoom = groups[idx].original.roomLabel;
+            final String? initialHint = roomLabel == marketingAutoRoomLabel
+                ? ((effectiveRoom.toLowerCase() == 'room' ||
+                          effectiveRoom.toLowerCase() == 'auto')
+                      ? 'Tap Room above to set the room name'
+                      : 'Detected as $effectiveRoom, tap name to edit')
+                : null;
+            await _openEditor(
+              updated,
+              groups,
+              idx,
+              initialHint: initialHint,
+              initialDetection: firstUploaded.roomDetection,
+              initialDetections: initialDetections,
+            );
+          }
+        } else {
+          final uploadedIds = uploadedAssets.map((a) => a.id).toSet();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Uploaded ${uploadedAssets.length} photos'),
+            ),
+          );
+          final usage = updated.stagingUsage;
+          final canOpenBatch =
+              updated.stagingEnabled &&
+              (usage == null || usage.unlimited || usage.remaining >= 1);
+          if (canOpenBatch && mounted) {
+            await _openBatchStagingSheet(
+              updated,
+              groups,
+              preselectedIds: uploadedIds,
+            );
+          }
         }
       }
     } finally {
@@ -458,7 +549,11 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
     }
   }
 
-  Future<MarketingAsset> _uploadSingleFile(XFile file, String roomLabel) async {
+  Future<MarketingAsset> _uploadSingleFile(
+    XFile file,
+    String roomLabel, {
+    int? sortOrder,
+  }) async {
     try {
       final bytes = await file.readAsBytes();
       final mime = _mimeFromPath(file.path);
@@ -478,6 +573,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
         storagePath: target.storagePath,
         mimeType: mime,
         roomLabel: roomLabel,
+        sortOrder: sortOrder,
       );
     } finally {
       if (mounted) {
@@ -690,7 +786,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           watermarkComposer: widget.watermarkComposer,
           initialHint: initialHint,
           initialDetection: initialDetection,
-          initialDetections: initialDetections,
+          initialDetections: {..._cachedDetections, ...initialDetections},
         ),
       ),
     );
@@ -707,6 +803,172 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
           : 'Trial used';
     }
     return '${usage.remaining}/${usage.limit} credits left';
+  }
+
+  Future<void> _openUpgrade() async {
+    final billing =
+        widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+    if (billing != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => BillingScreen(api: _api, billing: billing),
+        ),
+      );
+      if (mounted) await _refresh();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Open Plans & billing in the Account tab to upgrade to Pro.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _openBatchStagingSheet(
+    MarketingWorkspace workspace,
+    List<StudioPhotoGroup> allGroups, {
+    Set<String>? preselectedIds,
+  }) async {
+    if (_queueingBatch || allGroups.isEmpty) return;
+    if (!workspace.stagingEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Virtual staging is not enabled on this server yet.'),
+        ),
+      );
+      return;
+    }
+
+    final result = await showKiviloDrawer<(List<String>, String, String)>(
+      context: context,
+      builder: (_) => _BatchStagingSheet(
+        workspace: workspace,
+        allGroups: allGroups,
+        preselectedIds: preselectedIds,
+        initialStyle: _batchStyle,
+        initialQuality: _batchQuality,
+        onUpgrade: _openUpgrade,
+      ),
+    );
+    if (result == null || !mounted) return;
+    final (assetIds, style, quality) = result;
+    _batchStyle = style;
+    _batchQuality = quality;
+    await _enqueueBatch(assetIds, style: style, quality: quality);
+  }
+
+  Future<void> _enqueueBatch(
+    List<String> assetIds, {
+    required String style,
+    required String quality,
+  }) async {
+    if (_queueingBatch || assetIds.isEmpty) return;
+    setState(() => _queueingBatch = true);
+    try {
+      final batch = await _api.stageMarketingBatch(
+        widget.propertyId,
+        assetIds: assetIds.take(30).toList(),
+        style: style,
+        quality: quality,
+      );
+      if (!mounted) return;
+      setState(() {
+        _selectMode = false;
+        _selectedIds.clear();
+        _dismissedBatchId = null;
+      });
+      final fresh = await _refresh();
+      _syncPollForWorkspace(
+        fresh ??
+            MarketingWorkspace(
+              propertyId: widget.propertyId,
+              propertyAddress:
+                  _loading.latest?.propertyAddress ??
+                  widget.propertyAddress ??
+                  '',
+              country: _loading.latest?.country ?? 'SG',
+              stagingEnabled: _loading.latest?.stagingEnabled ?? true,
+              stagingUsage: batch.stagingUsage ?? _loading.latest?.stagingUsage,
+              assets: _loading.latest?.assets ?? const [],
+              stagingJobs: batch.jobs,
+              branding: _loading.latest?.branding,
+            ),
+      );
+      if (!mounted) return;
+      final count = batch.jobs.length;
+      final photoWord = count == 1 ? 'photo' : 'photos';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Staging $count $photoWord in the background. Safe to leave and check later.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      final is403 = error is ApiFailure && error.statusCode == 403;
+      if (is403) await _refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(plainError(error)),
+          action: is403 && widget.billing != null
+              ? SnackBarAction(label: 'Upgrade', onPressed: _openUpgrade)
+              : null,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _queueingBatch = false);
+    }
+  }
+
+  _BatchProgressSummary? _latestBatchSummary(MarketingWorkspace workspace) {
+    if (workspace.stagingJobs.isEmpty) return null;
+    final grouped = <String, List<MarketingStagingJob>>{};
+    for (final job in workspace.stagingJobs) {
+      grouped.putIfAbsent(job.batchId, () => []).add(job);
+    }
+    List<MarketingStagingJob>? chosen;
+    for (final list in grouped.values) {
+      if (list.any((j) => j.isActive)) {
+        chosen = list;
+        break;
+      }
+      chosen ??= list;
+    }
+    if (chosen == null || chosen.isEmpty) return null;
+    final completed = chosen.where((j) => j.isCompleted).length;
+    final failedJobs = chosen.where((j) => j.isFailed).toList();
+    final active = chosen.where((j) => j.isActive).length;
+    return _BatchProgressSummary(
+      batchId: chosen.first.batchId,
+      style: chosen.first.style,
+      qualityTier: chosen.first.qualityTier,
+      total: chosen.length,
+      completed: completed,
+      failed: failedJobs.length,
+      failedSourceIds: failedJobs.map((j) => j.sourceAssetId).toList(),
+      hasActive: active > 0,
+    );
+  }
+
+  Map<String, MarketingStagingJob> _latestJobsBySource(
+    MarketingWorkspace workspace,
+  ) {
+    final map = <String, MarketingStagingJob>{};
+    for (final job in workspace.stagingJobs) {
+      final current = map[job.sourceAssetId];
+      if (current == null) {
+        map[job.sourceAssetId] = job;
+      } else if (!current.isActive && job.isActive) {
+        map[job.sourceAssetId] = job;
+      } else if (current.isActive && job.isProcessing) {
+        map[job.sourceAssetId] = job;
+      }
+    }
+    return map;
   }
 
   @override
@@ -746,33 +1008,128 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
         curve: Curves.easeOutCubic,
         alignment: Alignment.bottomCenter,
         child: _activeTab == 0
-            ? Material(
-                color: BottomNavigationBarTheme.of(context).backgroundColor,
-                elevation: BottomNavigationBarTheme.of(context).elevation ?? 8,
-                child: KiviloActionFooter(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: (_uploading || _savingAll)
-                              ? null
-                              : _openAddPhotosDrawer,
-                          icon: const Icon(
-                            Icons.add_a_photo_outlined,
-                            size: 18,
-                          ),
-                          label: Text(_uploadButtonLabel),
-                        ),
-                      ),
-                      const SizedBox(width: kiviloButtonGap),
-                      OutlinedButton.icon(
-                        onPressed: () => setState(() => _activeTab = 1),
-                        icon: const Icon(Icons.publish_outlined, size: 18),
-                        label: const Text('Listing'),
-                      ),
-                    ],
-                  ),
-                ),
+            ? StreamBuilder<MarketingWorkspace>(
+                initialData: _loading.latest,
+                stream: _loading.stream,
+                builder: (context, snapshot) {
+                  final workspace = snapshot.data;
+                  final allGroups = workspace == null
+                      ? const <StudioPhotoGroup>[]
+                      : buildStudioPhotoGroups(workspace.assets);
+                  return Material(
+                    color: BottomNavigationBarTheme.of(context).backgroundColor,
+                    elevation:
+                        BottomNavigationBarTheme.of(context).elevation ?? 8,
+                    child: KiviloActionFooter(
+                      child: _selectMode
+                          ? FilledButton.icon(
+                              onPressed:
+                                  (_selectedIds.isEmpty ||
+                                      _queueingBatch ||
+                                      workspace == null)
+                                  ? null
+                                  : () => _openBatchStagingSheet(
+                                      workspace,
+                                      allGroups,
+                                      preselectedIds: Set.of(_selectedIds),
+                                    ),
+                              icon: const Icon(Icons.bolt_outlined, size: 18),
+                              label: Text(
+                                _queueingBatch
+                                    ? 'Queueing...'
+                                    : 'Stage ${_selectedIds.length} ${_selectedIds.length == 1 ? 'photo' : 'photos'}',
+                              ),
+                            )
+                          : allGroups.isNotEmpty && workspace != null
+                          ? Row(
+                              children: [
+                                Expanded(
+                                  flex: 5,
+                                  child: FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                    ),
+                                    onPressed:
+                                        (_uploading ||
+                                            _savingAll ||
+                                            _queueingBatch)
+                                        ? null
+                                        : () => _openBatchStagingSheet(
+                                            workspace,
+                                            allGroups,
+                                          ),
+                                    icon: const Icon(
+                                      Icons.bolt_outlined,
+                                      size: 18,
+                                    ),
+                                    label: Text(
+                                      _queueingBatch
+                                          ? 'Queueing...'
+                                          : 'Stage photos',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: kiviloButtonGap),
+                                Expanded(
+                                  flex: 5,
+                                  child: OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                    ),
+                                    onPressed:
+                                        (_uploading ||
+                                            _savingAll ||
+                                            _queueingBatch)
+                                        ? null
+                                        : _openAddPhotosDrawer,
+                                    icon: const Icon(
+                                      Icons.add_a_photo_outlined,
+                                      size: 18,
+                                    ),
+                                    label: Text(
+                                      _uploadButtonLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    onPressed: (_uploading || _savingAll)
+                                        ? null
+                                        : _openAddPhotosDrawer,
+                                    icon: const Icon(
+                                      Icons.add_a_photo_outlined,
+                                      size: 18,
+                                    ),
+                                    label: Text(_uploadButtonLabel),
+                                  ),
+                                ),
+                                const SizedBox(width: kiviloButtonGap),
+                                OutlinedButton.icon(
+                                  onPressed: () =>
+                                      setState(() => _activeTab = 1),
+                                  icon: const Icon(
+                                    Icons.publish_outlined,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Listing'),
+                                ),
+                              ],
+                            ),
+                    ),
+                  );
+                },
               )
             : const SizedBox.shrink(),
       ),
@@ -833,7 +1190,14 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                         final stagedCount = allGroups
                             .where((g) => g.variants.any((v) => v.isStaged))
                             .length;
+                        final unstagedIds = [
+                          for (final g in allGroups)
+                            if (!g.variants.any((v) => v.isStaged))
+                              g.original.id,
+                        ];
                         final usage = workspace.stagingUsage;
+                        final batchSummary = _latestBatchSummary(workspace);
+                        final jobsBySource = _latestJobsBySource(workspace);
 
                         return RefreshIndicator(
                           onRefresh: _refresh,
@@ -864,55 +1228,210 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                         alignment: WrapAlignment.spaceBetween,
                                         crossAxisAlignment:
                                             WrapCrossAlignment.center,
-                                        spacing: 8,
+                                        spacing: 6,
                                         runSpacing: 6,
                                         children: [
                                           Text(
-                                            [
-                                              '${allGroups.length} ${allGroups.length == 1 ? 'shot' : 'shots'}',
-                                              if (stagedCount > 0)
-                                                '$stagedCount staged',
-                                              if (usage != null)
-                                                _usageSummary(usage),
-                                              'HDR free',
-                                            ].join(', '),
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.bodySmall,
-                                          ),
-                                          if (visible.isNotEmpty)
-                                            TextButton.icon(
-                                              style: TextButton.styleFrom(
-                                                minimumSize: const Size(0, 44),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 10,
-                                                      vertical: 5,
-                                                    ),
-                                                tapTargetSize:
-                                                    MaterialTapTargetSize
-                                                        .shrinkWrap,
-                                              ),
-                                              onPressed:
-                                                  (_savingAll || _uploading)
-                                                  ? null
-                                                  : () => _confirmAndSaveAll(
-                                                      workspace,
-                                                      visible,
-                                                    ),
-                                              icon: const Icon(
-                                                Icons.save_alt,
-                                                size: 15,
-                                              ),
-                                              label: Text(
-                                                _savingAll
-                                                    ? 'Saving ${math.min(_savedCount + 1, _saveTotal)}/$_saveTotal...'
-                                                    : 'Save all',
-                                                style: const TextStyle(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w600,
+                                            _selectMode
+                                                ? '${_selectedIds.length} selected'
+                                                : [
+                                                    '${allGroups.length} ${allGroups.length == 1 ? 'shot' : 'shots'}',
+                                                    if (stagedCount > 0)
+                                                      '$stagedCount staged',
+                                                    if (usage != null)
+                                                      _usageSummary(usage),
+                                                    'HDR free',
+                                                  ].join(', '),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  fontFeatures: const [
+                                                    FontFeature.tabularFigures(),
+                                                  ],
+                                                  fontWeight: _selectMode
+                                                      ? FontWeight.w700
+                                                      : null,
                                                 ),
-                                              ),
+                                          ),
+                                          if (allGroups.isNotEmpty)
+                                            Wrap(
+                                              spacing: 2,
+                                              children: _selectMode
+                                                  ? [
+                                                      if (unstagedIds.isNotEmpty)
+                                                        TextButton(
+                                                          style: TextButton.styleFrom(
+                                                            minimumSize:
+                                                                const Size(0, 44),
+                                                            padding:
+                                                                const EdgeInsets.symmetric(
+                                                                  horizontal: 8,
+                                                                ),
+                                                            tapTargetSize:
+                                                                MaterialTapTargetSize
+                                                                    .shrinkWrap,
+                                                          ),
+                                                          onPressed: () =>
+                                                              setState(() {
+                                                                _selectedIds
+                                                                  ..clear()
+                                                                  ..addAll(
+                                                                    unstagedIds
+                                                                        .take(
+                                                                          30,
+                                                                        ),
+                                                                  );
+                                                              }),
+                                                          child: Text(
+                                                            'Unstaged (${unstagedIds.length})',
+                                                            style:
+                                                                const TextStyle(
+                                                                  fontSize: 13,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                      TextButton(
+                                                        style: TextButton.styleFrom(
+                                                          minimumSize:
+                                                              const Size(0, 44),
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                horizontal: 8,
+                                                              ),
+                                                          tapTargetSize:
+                                                              MaterialTapTargetSize
+                                                                  .shrinkWrap,
+                                                        ),
+                                                        onPressed: () =>
+                                                            setState(() {
+                                                              _selectedIds
+                                                                ..clear()
+                                                                ..addAll(
+                                                                  allGroups
+                                                                      .take(30)
+                                                                      .map(
+                                                                        (g) => g
+                                                                            .original
+                                                                            .id,
+                                                                      ),
+                                                                );
+                                                            }),
+                                                        child: const Text(
+                                                          'All',
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      TextButton(
+                                                        style: TextButton.styleFrom(
+                                                          minimumSize:
+                                                              const Size(0, 44),
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                horizontal: 8,
+                                                              ),
+                                                          tapTargetSize:
+                                                              MaterialTapTargetSize
+                                                                  .shrinkWrap,
+                                                        ),
+                                                        onPressed: () =>
+                                                            setState(() {
+                                                              _selectMode =
+                                                                  false;
+                                                              _selectedIds
+                                                                  .clear();
+                                                            }),
+                                                        child: const Text(
+                                                          'Done',
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ]
+                                                  : [
+                                                      TextButton.icon(
+                                                        style: TextButton.styleFrom(
+                                                          minimumSize:
+                                                              const Size(0, 44),
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                horizontal: 8,
+                                                                vertical: 5,
+                                                              ),
+                                                          tapTargetSize:
+                                                              MaterialTapTargetSize
+                                                                  .shrinkWrap,
+                                                        ),
+                                                        onPressed: () =>
+                                                            setState(() {
+                                                              _selectMode = true;
+                                                              _selectedIds
+                                                                  .clear();
+                                                            }),
+                                                        icon: const Icon(
+                                                          Icons
+                                                              .check_circle_outline,
+                                                          size: 15,
+                                                        ),
+                                                        label: const Text(
+                                                          'Select',
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      if (visible.isNotEmpty)
+                                                        TextButton.icon(
+                                                          style: TextButton.styleFrom(
+                                                            minimumSize:
+                                                                const Size(0, 44),
+                                                            padding:
+                                                                const EdgeInsets.symmetric(
+                                                                  horizontal: 8,
+                                                                  vertical: 5,
+                                                                ),
+                                                            tapTargetSize:
+                                                                MaterialTapTargetSize
+                                                                    .shrinkWrap,
+                                                          ),
+                                                          onPressed:
+                                                              (_savingAll ||
+                                                                  _uploading)
+                                                              ? null
+                                                              : () => _confirmAndSaveAll(
+                                                                  workspace,
+                                                                  visible,
+                                                                ),
+                                                          icon: const Icon(
+                                                            Icons.save_alt,
+                                                            size: 15,
+                                                          ),
+                                                          label: Text(
+                                                            _savingAll
+                                                                ? 'Saving ${math.min(_savedCount + 1, _saveTotal)}/$_saveTotal...'
+                                                                : 'Save all',
+                                                            style:
+                                                                const TextStyle(
+                                                                  fontSize: 13,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                    ],
                                             ),
                                         ],
                                       ),
@@ -920,6 +1439,30 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                   ],
                                 ),
                               ),
+                              if (batchSummary != null &&
+                                  (batchSummary.hasActive ||
+                                      batchSummary.batchId !=
+                                          _dismissedBatchId)) ...[
+                                const SizedBox(height: 12),
+                                _StagingProgressBanner(
+                                  summary: batchSummary,
+                                  busy: _queueingBatch,
+                                  onRetryFailed:
+                                      batchSummary.failedSourceIds.isEmpty
+                                      ? null
+                                      : () => _enqueueBatch(
+                                          batchSummary.failedSourceIds,
+                                          style: batchSummary.style,
+                                          quality: batchSummary.qualityTier,
+                                        ),
+                                  onDismiss: batchSummary.hasActive
+                                      ? null
+                                      : () => setState(
+                                          () => _dismissedBatchId =
+                                              batchSummary.batchId,
+                                        ),
+                                ),
+                              ],
                               if (roomNames.length > 1) ...[
                                 const SizedBox(height: 12),
                                 SingleChildScrollView(
@@ -1021,11 +1564,56 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
                                             group.heroAsset.posterUrl ??
                                                 group.heroAsset.url,
                                           ),
-                                          onTap: () => _openEditor(
-                                            workspace,
-                                            allGroups,
-                                            fullIndex >= 0 ? fullIndex : 0,
+                                          latestJob:
+                                              jobsBySource[group.original.id],
+                                          selectMode: _selectMode,
+                                          selected: _selectedIds.contains(
+                                            group.original.id,
                                           ),
+                                          onLongPress: () {
+                                            HapticFeedback.mediumImpact();
+                                            setState(() {
+                                              _selectMode = true;
+                                              if (_selectedIds.contains(
+                                                group.original.id,
+                                              )) {
+                                                _selectedIds.remove(
+                                                  group.original.id,
+                                                );
+                                              } else if (_selectedIds.length <
+                                                  30) {
+                                                _selectedIds.add(
+                                                  group.original.id,
+                                                );
+                                              }
+                                            });
+                                          },
+                                          onTap: _selectMode
+                                              ? () {
+                                                  HapticFeedback.selectionClick();
+                                                  setState(() {
+                                                    if (_selectedIds.contains(
+                                                      group.original.id,
+                                                    )) {
+                                                      _selectedIds.remove(
+                                                        group.original.id,
+                                                      );
+                                                    } else if (_selectedIds
+                                                            .length <
+                                                        30) {
+                                                      _selectedIds.add(
+                                                        group.original.id,
+                                                      );
+                                                    }
+                                                  });
+                                                }
+                                              : () => _openEditor(
+                                                  workspace,
+                                                  allGroups,
+                                                  fullIndex >= 0
+                                                      ? fullIndex
+                                                      : 0,
+                                                ),
                                         );
                                       },
                                     );
@@ -1059,16 +1647,510 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen> {
   }
 }
 
+class _BatchProgressSummary {
+  const _BatchProgressSummary({
+    required this.batchId,
+    required this.style,
+    required this.qualityTier,
+    required this.total,
+    required this.completed,
+    required this.failed,
+    required this.failedSourceIds,
+    required this.hasActive,
+  });
+
+  final String batchId;
+  final String style;
+  final String qualityTier;
+  final int total;
+  final int completed;
+  final int failed;
+  final List<String> failedSourceIds;
+  final bool hasActive;
+
+  int get done => completed + failed;
+}
+
+class _StagingProgressBanner extends StatelessWidget {
+  const _StagingProgressBanner({
+    required this.summary,
+    required this.busy,
+    this.onRetryFailed,
+    this.onDismiss,
+  });
+
+  final _BatchProgressSummary summary;
+  final bool busy;
+  final VoidCallback? onRetryFailed;
+  final VoidCallback? onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    final photoWord = summary.total == 1 ? 'photo' : 'photos';
+    final progressValue = summary.total > 0
+        ? (summary.done / summary.total).clamp(0.05, 1.0)
+        : 0.1;
+
+    final String title;
+    final String subtitle;
+    final Color barColor;
+    if (summary.hasActive) {
+      title =
+          'Staging ${math.min(summary.done + 1, summary.total)} of ${summary.total} $photoWord';
+      subtitle =
+          '${marketingStagingStyleLabel(summary.style)}. Runs in the background. Safe to leave, we will notify you when done.';
+      barColor = kivilo.ctaBg;
+    } else if (summary.failed == 0) {
+      title = summary.completed == 1
+          ? 'Staged photo ready'
+          : 'All ${summary.completed} staged photos ready';
+      subtitle = marketingStagingStyleLabel(summary.style);
+      barColor = kivilo.green;
+    } else {
+      title =
+          '${summary.completed} of ${summary.total} staged, ${summary.failed} skipped (credits refunded)';
+      subtitle = marketingStagingStyleLabel(summary.style);
+      barColor = kivilo.amber;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: kivilo.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: summary.hasActive ? kivilo.accent : kivilo.hairline,
+          width: summary.hasActive ? 1.2 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: text.bodySmall?.copyWith(
+                        color: kivilo.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (onDismiss != null)
+                IconButton(
+                  tooltip: 'Dismiss',
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  onPressed: onDismiss,
+                  icon: Icon(Icons.close, size: 18, color: kivilo.inkSubtle),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: summary.hasActive ? progressValue : 1.0,
+              minHeight: 5,
+              backgroundColor: kivilo.surfaceRaised,
+              color: barColor,
+            ),
+          ),
+          if (!summary.hasActive && onRetryFailed != null) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                onPressed: busy ? null : onRetryFailed,
+                icon: const Icon(Icons.replay, size: 16),
+                label: Text('Retry ${summary.failed}'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _BatchStagingSheet extends StatefulWidget {
+  const _BatchStagingSheet({
+    required this.workspace,
+    required this.allGroups,
+    required this.initialStyle,
+    required this.initialQuality,
+    required this.onUpgrade,
+    this.preselectedIds,
+  });
+
+  final MarketingWorkspace workspace;
+  final List<StudioPhotoGroup> allGroups;
+  final Set<String>? preselectedIds;
+  final String initialStyle;
+  final String initialQuality;
+  final VoidCallback onUpgrade;
+
+  @override
+  State<_BatchStagingSheet> createState() => _BatchStagingSheetState();
+}
+
+enum _BatchScope { selected, unstaged, all }
+
+class _BatchStagingSheetState extends State<_BatchStagingSheet> {
+  late final List<String> _allIds = widget.allGroups
+      .map((g) => g.original.id)
+      .take(30)
+      .toList();
+  late final List<String> _unstagedIds = widget.allGroups
+      .where((g) => !g.variants.any((v) => v.isStaged))
+      .map((g) => g.original.id)
+      .take(30)
+      .toList();
+  late List<String> _customSelectedIds = [
+    for (final g in widget.allGroups)
+      if (widget.preselectedIds?.contains(g.original.id) == true) g.original.id,
+  ].take(30).toList();
+
+  late _BatchScope _scope = _customSelectedIds.isNotEmpty
+      ? _BatchScope.selected
+      : _unstagedIds.isNotEmpty
+      ? _BatchScope.unstaged
+      : _BatchScope.all;
+  late String _style = widget.initialStyle;
+  late String _quality = () {
+    final usage = widget.workspace.stagingUsage;
+    final canHd = usage == null || usage.unlimited || usage.remaining >= 2;
+    return canHd ? widget.initialQuality : 'STANDARD';
+  }();
+
+  List<String> get _targetIds => switch (_scope) {
+    _BatchScope.selected => _customSelectedIds,
+    _BatchScope.unstaged => _unstagedIds,
+    _BatchScope.all => _allIds,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final usage = widget.workspace.stagingUsage;
+    final canStandard =
+        usage == null || usage.unlimited || usage.remaining >= 1;
+    final canHd = usage == null || usage.unlimited || usage.remaining >= 2;
+    final costPerPhoto = marketingQualityCreditCost(_quality);
+    final targets = _targetIds;
+    final totalCost = targets.length * costPerPhoto;
+    final remaining = usage?.remaining ?? 999;
+    final unlimited = usage == null || usage.unlimited;
+    final canAffordAll = targets.isNotEmpty && (unlimited || remaining >= totalCost);
+    final maxAffordable = unlimited ? 30 : (remaining ~/ costPerPhoto);
+    final canUpgrade = !unlimited && (usage.isTrial || usage.plan != 'PRO');
+    final photoWord = targets.length == 1 ? 'photo' : 'photos';
+    final creditWord = totalCost == 1 ? 'credit' : 'credits';
+    final checkColor = dark ? kivilo.pillActiveFg : kivilo.ink;
+
+    return KiviloDrawer(
+      title: const Text('Batch virtual staging'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Photos to stage', style: text.titleSmall),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              if (_customSelectedIds.isNotEmpty)
+                ChoiceChip(
+                  label: Text('Selected (${_customSelectedIds.length})'),
+                  selected: _scope == _BatchScope.selected,
+                  showCheckmark: true,
+                  checkmarkColor: checkColor,
+                  onSelected: (_) =>
+                      setState(() => _scope = _BatchScope.selected),
+                ),
+              if (_unstagedIds.isNotEmpty)
+                ChoiceChip(
+                  label: Text('Unstaged (${_unstagedIds.length})'),
+                  selected: _scope == _BatchScope.unstaged,
+                  showCheckmark: true,
+                  checkmarkColor: checkColor,
+                  onSelected: (_) =>
+                      setState(() => _scope = _BatchScope.unstaged),
+                ),
+              ChoiceChip(
+                label: Text('All photos (${_allIds.length})'),
+                selected: _scope == _BatchScope.all,
+                showCheckmark: true,
+                checkmarkColor: checkColor,
+                onSelected: (_) => setState(() => _scope = _BatchScope.all),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text('Render quality', style: text.titleSmall),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: MarketingQualityOptionCard(
+                  title: 'Standard',
+                  subtitle: 'Fast, 1 credit',
+                  selected: _quality == 'STANDARD' && canStandard,
+                  enabled: canStandard,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _quality = 'STANDARD');
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: MarketingQualityOptionCard(
+                  title: 'HD (2K)',
+                  subtitle: canHd
+                      ? '2K detail, 2 credits'
+                      : usage.isTrial
+                      ? '2 credits, Pro plan'
+                      : 'Needs 2 credits',
+                  selected: _quality == 'STUDIO_HD' && canHd,
+                  enabled: canHd,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _quality = 'STUDIO_HD');
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text('Style', style: text.titleSmall),
+          const SizedBox(height: 6),
+          for (final style in marketingStagingStyles) ...[
+            () {
+              final isSelected = _style == style;
+              final reduceMotion = MediaQuery.disableAnimationsOf(context);
+              return AnimatedContainer(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
+                decoration: BoxDecoration(
+                  color: isSelected ? kivilo.roseBlush : kivilo.surfaceRaised,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isSelected ? kivilo.accent : kivilo.hairline,
+                    width: isSelected ? 1.5 : 1,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _style = style);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  marketingStagingStyleLabel(style),
+                                  style: text.titleSmall?.copyWith(
+                                    color: isSelected
+                                        ? kivilo.accent
+                                        : kivilo.ink,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  marketingStyleDescriptions[style] ?? '',
+                                  style: text.bodySmall?.copyWith(
+                                    color: kivilo.inkSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            isSelected
+                                ? Icons.check_circle
+                                : Icons.circle_outlined,
+                            color: isSelected
+                                ? kivilo.accent
+                                : kivilo.inkSubtle,
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }(),
+            const SizedBox(height: 8),
+          ],
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: kivilo.surfaceRaised,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    '${targets.length} $photoWord, $totalCost $creditWord',
+                    style: text.titleSmall?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    unlimited
+                        ? 'Unlimited plan'
+                        : '${math.max(0, remaining - totalCost)} left after',
+                    style: text.bodySmall?.copyWith(
+                      color: canAffordAll ? kivilo.inkSecondary : kivilo.amber,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (!unlimited && targets.isNotEmpty && totalCost > remaining) ...[
+            const SizedBox(height: 10),
+            KiviloNotice(
+              tone: KiviloTone.warning,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    maxAffordable > 0
+                        ? 'Needs $totalCost credits and you have $remaining left.'
+                        : usage.isTrial
+                        ? 'Your free staging credit is used. Upgrade to Pro for 60 credits every month.'
+                        : 'You need $costPerPhoto credits per photo and have $remaining left this month.',
+                  ),
+                  if (maxAffordable > 0) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: () {
+                        setState(() {
+                          _customSelectedIds = targets
+                              .take(maxAffordable)
+                              .toList();
+                          _scope = _BatchScope.selected;
+                        });
+                      },
+                      child: Text(
+                        'Stage first $maxAffordable ${maxAffordable == 1 ? 'photo' : 'photos'} instead',
+                      ),
+                    ),
+                  ] else if (canUpgrade) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        widget.onUpgrade();
+                      },
+                      child: const Text('Upgrade to Pro'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Text(
+            'Runs in the background. You can leave this screen and we will notify you when done.',
+            style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+          ),
+          const SizedBox(height: 4),
+          Text(t.marketingStagedDisclosure, style: text.bodySmall),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(t.cancel),
+        ),
+        FilledButton(
+          onPressed: canAffordAll
+              ? () => Navigator.pop(context, (targets, _style, _quality))
+              : null,
+          child: Text(
+            !canAffordAll
+                ? 'Not enough credits'
+                : unlimited
+                ? 'Stage ${targets.length} $photoWord'
+                : 'Stage ${targets.length} $photoWord ($totalCost $creditWord)',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _GalleryTile extends StatelessWidget {
   const _GalleryTile({
     required this.group,
     required this.imageProvider,
     required this.onTap,
+    this.onLongPress,
+    this.latestJob,
+    this.selectMode = false,
+    this.selected = false,
   });
 
   final StudioPhotoGroup group;
   final ImageProvider imageProvider;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+  final MarketingStagingJob? latestJob;
+  final bool selectMode;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -1081,11 +2163,29 @@ class _GalleryTile extends StatelessWidget {
         ? 'HDR'
         : 'Original';
 
+    final job = latestJob;
+    final jobIsActive = job != null && job.isActive;
+    final showJobFailed =
+        job != null &&
+        job.isFailed &&
+        !group.variants.any(
+          (v) =>
+              v.isStaged && v.createdAt.compareTo(job.createdAt) >= 0,
+        );
+
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: selectMode && selected ? kivilo.accent : kivilo.hairline,
+          width: selectMode && selected ? 2.2 : 1,
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1114,6 +2214,71 @@ class _GalleryTile extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (selectMode)
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? Colors.white
+                              : Colors.black.withValues(alpha: 0.55),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          selected
+                              ? Icons.check_circle
+                              : Icons.circle_outlined,
+                          size: 22,
+                          color: selected ? kivilo.accent : Colors.white,
+                        ),
+                      ),
+                    )
+                  else if (jobIsActive || showJobFailed)
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: showJobFailed
+                              ? kivilo.amber
+                              : Colors.black.withValues(alpha: 0.8),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (job.isQueued) ...[
+                              const Icon(
+                                Icons.schedule_rounded,
+                                size: 11,
+                                color: Colors.white,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Text(
+                              job.isProcessing
+                                  ? 'Staging...'
+                                  : job.isQueued
+                                  ? 'Queued'
+                                  : 'Skipped',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   Positioned(
                     top: 8,
                     right: 8,
@@ -1159,6 +2324,17 @@ class _GalleryTile extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                      ),
+                    ),
+                  if (job != null && job.isProcessing)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: LinearProgressIndicator(
+                        minHeight: 3,
+                        backgroundColor: Colors.black.withValues(alpha: 0.35),
+                        color: kivilo.ctaBg,
                       ),
                     ),
                 ],

@@ -20,7 +20,7 @@ export async function notificationCanBeDelivered(
   }
   const kind = notification.kind ?? visible.kind
   const href = notification.href ?? visible.href
-  if (kind === 'LISTING_ENQUIRY' && href && client.property) {
+  if ((kind === 'LISTING_ENQUIRY' || kind === 'STAGING_COMPLETE') && href && client.property) {
     const match = /^\/properties\/([^/]+)\/marketing/.exec(href)
     if (match) {
       const stillAuthorized = await client.property.findFirst({
