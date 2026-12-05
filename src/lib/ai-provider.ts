@@ -1,53 +1,18 @@
 export type AiTaskKind = 'support' | 'admin_review'
 
-type GatewayConfig =
-  | { kind: 'based'; apiKey: string; baseUrl: string; model: string }
-  | { kind: 'anthropic'; apiKey: string; model: string }
-  | { kind: 'gemini'; apiKey: string; model: string }
-
-function defaultBasedModel(task: AiTaskKind): string {
-  if (task === 'admin_review') {
-    return process.env.ADMIN_AI_REVIEW_MODEL?.trim() || 'anthropic/claude-opus-4.6'
-  }
-  return process.env.SUPPORT_AI_MODEL?.trim() || 'anthropic/claude-sonnet-4.6'
-}
-
-function defaultAnthropicModel(task: AiTaskKind): string {
-  if (task === 'admin_review') {
-    return process.env.ADMIN_AI_REVIEW_MODEL?.trim() || 'claude-opus-4-6'
-  }
-  return process.env.SUPPORT_AI_MODEL?.trim() || 'claude-sonnet-4-6'
-}
+type GatewayConfig = { kind: 'gemini'; apiKey: string; model: string }
 
 export function configuredAiRoutes(task: AiTaskKind): GatewayConfig[] {
-  const routes: GatewayConfig[] = []
-  const basedKey = process.env.BASED_AI_API_KEY?.trim()
-  if (basedKey) {
-    routes.push({
-      kind: 'based',
-      apiKey: basedKey,
-      baseUrl: (process.env.AI_GATEWAY_BASE_URL?.trim() || 'https://ai.based.one/v1').replace(/\/$/u, ''),
-      model: defaultBasedModel(task),
-    })
-  }
-  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim()
-  if (anthropicKey) {
-    routes.push({
-      kind: 'anthropic',
-      apiKey: anthropicKey,
-      model: defaultAnthropicModel(task),
-    })
-  }
   const geminiKey =
     process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()
-  if (geminiKey) {
-    routes.push({
-      kind: 'gemini',
-      apiKey: geminiKey,
-      model: process.env.GEMINI_SUPPORT_MODEL?.trim() || 'gemini-3.5-flash-lite',
-    })
-  }
-  return routes
+  if (!geminiKey) return []
+  const model =
+    task === 'admin_review'
+      ? process.env.GEMINI_ADMIN_REVIEW_MODEL?.trim() ||
+        process.env.GEMINI_SUPPORT_MODEL?.trim() ||
+        'gemini-3.5-flash-lite'
+      : process.env.GEMINI_SUPPORT_MODEL?.trim() || 'gemini-3.5-flash-lite'
+  return [{ kind: 'gemini', apiKey: geminiKey, model }]
 }
 
 export function isSupportAiConfigured(): boolean {
@@ -90,63 +55,6 @@ async function callRoute(
   params: { system: string; user: string; maxTokens: number; timeoutMs: number },
 ): Promise<string> {
   const signal = AbortSignal.timeout(params.timeoutMs)
-  if (route.kind === 'based') {
-    const res = await fetch(`${route.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${route.apiKey}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: route.model,
-        temperature: 0.25,
-        max_tokens: params.maxTokens,
-        messages: [
-          { role: 'system', content: params.system },
-          { role: 'user', content: params.user },
-        ],
-      }),
-      signal,
-    })
-    if (!res.ok) {
-      throw new Error(`Based AI HTTP ${res.status}: ${(await res.text()).slice(0, 240)}`)
-    }
-    const json = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>
-    }
-    const content = json.choices?.[0]?.message?.content
-    if (!content) throw new Error('Based AI returned empty content')
-    return content
-  }
-
-  if (route.kind === 'anthropic') {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'x-api-key': route.apiKey,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: route.model,
-        max_tokens: params.maxTokens,
-        temperature: 0.25,
-        system: params.system,
-        messages: [{ role: 'user', content: params.user }],
-      }),
-      signal,
-    })
-    if (!res.ok) {
-      throw new Error(`Anthropic HTTP ${res.status}: ${(await res.text()).slice(0, 240)}`)
-    }
-    const json = (await res.json()) as {
-      content?: Array<{ type?: string; text?: string }>
-    }
-    const text = json.content?.find((c) => c.type === 'text')?.text
-    if (!text) throw new Error('Anthropic returned empty content')
-    return text
-  }
-
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(route.model)}:generateContent?key=${encodeURIComponent(route.apiKey)}`
   const res = await fetch(endpoint, {
     method: 'POST',

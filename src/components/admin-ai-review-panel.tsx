@@ -88,7 +88,7 @@ export function AdminAiReviewPanel({
 
       {!aiConfigured && (
         <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-          Configure BASED_AI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY to enable frontier AI reviews.
+          Configure GEMINI_API_KEY to enable AI reviews.
         </p>
       )}
       {error && <p className="text-xs text-red-600">{error}</p>}

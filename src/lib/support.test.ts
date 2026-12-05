@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   relevantSupportEntries,
   KIVILO_GUIDES,
@@ -8,7 +8,11 @@ import {
 } from '@/lib/guides-catalog'
 import { deriveSupportSubject } from '@/lib/support'
 import { endsLikeASentence, repeatsEarlierReply } from '@/lib/support-ai'
-import { stripEmDashes } from '@/lib/ai-provider'
+import { configuredAiRoutes, stripEmDashes } from '@/lib/ai-provider'
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 describe('guides catalog and Teasa-ported support engine', () => {
   it('provides 10 non-empty guides and 6 FAQs with real disk images and zero forbidden punctuation', () => {
@@ -81,5 +85,32 @@ describe('guides catalog and Teasa-ported support engine', () => {
     }) as { reply: string; items: string[] }
     expect(cleaned.reply).not.toContain('\u2014')
     expect(cleaned.items[0]).not.toContain('\u2014')
+  })
+
+  it('routes support and admin review strictly through Gemini and ignores Based AI or Anthropic keys', () => {
+    vi.stubEnv('BASED_AI_API_KEY', 'based-secret')
+    vi.stubEnv('ANTHROPIC_API_KEY', 'anthropic-secret')
+    vi.stubEnv('GEMINI_API_KEY', '')
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '')
+
+    expect(configuredAiRoutes('support')).toEqual([])
+    expect(configuredAiRoutes('admin_review')).toEqual([])
+
+    vi.stubEnv('GEMINI_API_KEY', 'gemini-secret')
+    expect(configuredAiRoutes('support')).toEqual([
+      { kind: 'gemini', apiKey: 'gemini-secret', model: 'gemini-3.5-flash-lite' },
+    ])
+    expect(configuredAiRoutes('admin_review')).toEqual([
+      { kind: 'gemini', apiKey: 'gemini-secret', model: 'gemini-3.5-flash-lite' },
+    ])
+
+    vi.stubEnv('GEMINI_SUPPORT_MODEL', 'gemini-3.5-flash')
+    vi.stubEnv('GEMINI_ADMIN_REVIEW_MODEL', 'gemini-3.1-pro-preview')
+    expect(configuredAiRoutes('support')).toEqual([
+      { kind: 'gemini', apiKey: 'gemini-secret', model: 'gemini-3.5-flash' },
+    ])
+    expect(configuredAiRoutes('admin_review')).toEqual([
+      { kind: 'gemini', apiKey: 'gemini-secret', model: 'gemini-3.1-pro-preview' },
+    ])
   })
 })

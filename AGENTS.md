@@ -715,13 +715,6 @@ See `docs/seo-tracking.md` and `plans/billing.md` for measurement and activation
 
 ## Dev scripts
 
-Image generation goes through Based AI (`src/lib/based-ai.ts`, OpenAI-compatible
-`ai.based.one/v1`, needs `BASED_AI_API_KEY`). Nothing in the product calls it yet; try it with:
-
-```bash
-pnpm exec tsx scripts/dev-generate-image.ts "a tidy studio flat, wide angle" out.png
-```
-
 `scripts/dev-seed-report.ts <manifest.json>` seeds a countersigned check-in on the local
 stack from a folder of photos (shape in the file), for working on the report and its PDF
 against something the size of a real one. It refuses any non-local database.
