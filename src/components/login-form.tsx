@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { messages, type Locale } from '@/lib/i18n'
 import { useLocale } from '@/components/locale'
@@ -41,10 +41,12 @@ export function LoginForm({ locale }: { locale?: Locale }) {
   // the code is what proves it.
   const [email, setEmail] = useState(params.get('email') ?? '')
   const [code, setCode] = useState('')
+  const [codeFocused, setCodeFocused] = useState(false)
   const [busy, setBusy] = useState(false)
   const [cooldown, setCooldown] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const codeInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (cooldown <= 0) return
@@ -72,8 +74,12 @@ export function LoginForm({ locale }: { locale?: Locale }) {
         return
       }
       setStage('code')
+      setCode('')
       setCooldown(60)
-      if (isResend) setNotice('A new code has been sent to your email.')
+      if (isResend) {
+        setNotice('A new code has been sent to your email.')
+      }
+      window.requestAnimationFrame(() => codeInputRef.current?.focus())
     } catch {
       setError('Could not reach the sign-in service. Check your connection and try again.')
     } finally {
@@ -158,14 +164,65 @@ export function LoginForm({ locale }: { locale?: Locale }) {
       {stage === 'code' && (
         <label className="block text-lg font-medium text-gray-700">
           {words.code}
-          <input
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="mt-2 min-h-14 w-full min-w-0 rounded-xl border-0 bg-white px-4 py-3 font-mono text-2xl font-normal tracking-widest text-ink focus:ring-2 focus:ring-brand-600/20"
-          />
+          <div className="relative mt-3">
+            <input
+              ref={codeInputRef}
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              autoFocus
+              value={code}
+              onFocus={() => setCodeFocused(true)}
+              onBlur={() => setCodeFocused(false)}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, '').slice(0, 6)
+                setCode(digits)
+                if (error) setError(null)
+              }}
+              className="peer absolute inset-0 z-10 h-full w-full cursor-text border-0 bg-transparent text-[1px] tracking-[1em] text-transparent caret-transparent selection:bg-transparent selection:text-transparent focus:outline-none focus-visible:outline-none"
+            />
+            <div
+              aria-hidden="true"
+              className="grid grid-cols-6 gap-2.5 rounded-lg peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600/30 peer-focus-visible:ring-offset-4 sm:gap-3"
+            >
+              {Array.from({ length: 6 }, (_, index) => {
+                const digit = code[index] ?? ''
+                const isFilled = digit.length > 0
+                const isActive =
+                  codeFocused &&
+                  (index === code.length || (code.length === 6 && index === 5))
+                const showCaret = codeFocused && index === code.length
+                const lineColor = error
+                  ? isActive || isFilled
+                    ? 'border-red-600'
+                    : 'border-red-300'
+                  : isActive
+                    ? 'border-brand-600'
+                    : isFilled
+                      ? 'border-ink'
+                      : 'border-gray-300'
+                return (
+                  <div
+                    key={index}
+                    className={`flex h-14 flex-col items-center justify-end border-b-2 pb-2 transition-colors ${lineColor}`}
+                  >
+                    <div className="flex h-7 items-center justify-center">
+                      {isFilled ? (
+                        <span className="font-mono text-[28px] leading-none font-semibold text-ink tabular-nums">
+                          {digit}
+                        </span>
+                      ) : showCaret ? (
+                        <span
+                          className={`h-6 w-0.5 rounded-full ${error ? 'bg-red-600' : 'bg-brand-600'}`}
+                        />
+                      ) : null}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
         </label>
       )}
 

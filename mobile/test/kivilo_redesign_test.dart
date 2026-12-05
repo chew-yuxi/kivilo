@@ -570,19 +570,55 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
     expect(find.text('Add property'), findsNothing);
 
-    // Tapping Marketing slides PageView horizontally to page 2.
+    bool? pillSelected(String label) {
+      final match = find.ancestor(
+        of: find.text(label),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.button == true,
+        ),
+      );
+      if (match.evaluate().isEmpty) return null;
+      return tester.widget<Semantics>(match.first).properties.selected;
+    }
+
+    // Tapping Marketing directly from Properties jumps to page 2 without
+    // flashing Repairs in the top pill bar or mounting MaintenanceHubScreen.
     await tester.ensureVisible(find.text('Marketing'));
     await tester.tap(find.text('Marketing'));
+    for (var step = 0; step < 6; step++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(pillSelected('Repairs'), isFalse);
+      expect(pillSelected('Marketing'), isTrue);
+      expect(find.byType(MaintenanceHubScreen), findsNothing);
+    }
     await tester.pumpAndSettle();
     final pageView = tester.widget<PageView>(find.byType(PageView));
     expect(pageView.controller?.page?.round(), 2);
+    expect(find.byType(MaintenanceHubScreen), findsNothing);
 
-    // Swiping left-to-right moves from Marketing -> Repairs -> Properties (page 0).
+    // Swiping left-to-right moves from Marketing -> Repairs -> Properties (page 0)
+    // and mounts MaintenanceHubScreen on intentional drag.
     // Start above the showcase Before/After drag slider so PageView owns the fling.
     await tester.flingFrom(const Offset(40, 180), const Offset(300, 0), 800);
     await tester.pumpAndSettle();
     expect(pageView.controller?.page?.round(), 1);
+    expect(find.byType(MaintenanceHubScreen), findsOneWidget);
+    expect(pillSelected('Repairs'), isTrue);
     await tester.flingFrom(const Offset(40, 180), const Offset(300, 0), 800);
+    await tester.pumpAndSettle();
+    expect(pageView.controller?.page?.round(), 0);
+    expect(pillSelected('Properties'), isTrue);
+
+    // Direct jump from Properties -> Marketing -> Properties never flashes Repairs.
+    await tester.tap(find.text('Marketing'));
+    await tester.pumpAndSettle();
+    expect(pageView.controller?.page?.round(), 2);
+    await tester.tap(find.text('Properties').first);
+    for (var step = 0; step < 6; step++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(pillSelected('Repairs'), isFalse);
+      expect(pillSelected('Properties'), isTrue);
+    }
     await tester.pumpAndSettle();
     expect(pageView.controller?.page?.round(), 0);
     expect(tester.takeException(), isNull);

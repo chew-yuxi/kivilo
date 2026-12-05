@@ -111,6 +111,8 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 
   int _tab = 0;
+  int? _programmaticTabTarget;
+  int _tabTransitionSeq = 0;
   late final PageController _pageController = PageController(initialPage: _tab);
   final Set<String> _visitedTabs = {'home'};
 
@@ -853,25 +855,39 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _selectTab(int index) {
-    HapticFeedback.selectionClick();
+    final previous = _activeTabIndex;
     final clamped = index.clamp(0, _tabs.length - 1);
+    if (clamped == previous && !_dialOpen) return;
+    HapticFeedback.selectionClick();
     setState(() {
       _dialOpen = false;
       _tab = clamped;
       _visitedTabs.add(_tabs[clamped]);
     });
-    if (_tabs[clamped] == 'studio') {
+    if (clamped != previous && _tabs[clamped] == 'studio') {
       ProductEvents.current?.record(ProductScreenName.studio);
     }
-    if (_pageController.hasClients) {
-      if (MediaQuery.disableAnimationsOf(context)) {
+    if (_pageController.hasClients && clamped != previous) {
+      final seq = ++_tabTransitionSeq;
+      final shouldJump =
+          MediaQuery.disableAnimationsOf(context) ||
+          (clamped - previous).abs() > 1;
+      _programmaticTabTarget = clamped;
+      if (shouldJump) {
         _pageController.jumpToPage(clamped);
+        if (_tabTransitionSeq == seq) _programmaticTabTarget = null;
       } else {
-        _pageController.animateToPage(
-          clamped,
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-        );
+        _pageController
+            .animateToPage(
+              clamped,
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+            )
+            .whenComplete(() {
+              if (mounted && _tabTransitionSeq == seq) {
+                _programmaticTabTarget = null;
+              }
+            });
       }
     }
   }
@@ -1015,10 +1031,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                     if (notification.depth == 0 &&
                                         notification.metrics.axis ==
                                             Axis.horizontal &&
-                                        _visitedTabs.length < _tabs.length) {
-                                      setState(
-                                        () => _visitedTabs.addAll(_tabs),
-                                      );
+                                        notification.dragDetails != null) {
+                                      _programmaticTabTarget = null;
+                                      if (_visitedTabs.length < _tabs.length) {
+                                        setState(
+                                          () => _visitedTabs.addAll(_tabs),
+                                        );
+                                      }
                                     }
                                     return false;
                                   },
@@ -1027,6 +1046,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                       controller: _pageController,
                                       physics: const PageScrollPhysics(),
                                       onPageChanged: (index) {
+                                        if (_programmaticTabTarget != null) {
+                                          if (index == _programmaticTabTarget) {
+                                            _programmaticTabTarget = null;
+                                          }
+                                          return;
+                                        }
                                         if (_tab == index) return;
                                         HapticFeedback.selectionClick();
                                         setState(() {

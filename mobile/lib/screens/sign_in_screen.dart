@@ -25,6 +25,7 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
   final _code = TextEditingController();
+  final _codeFocus = FocusNode();
   final _password = TextEditingController();
   bool _sent = false;
   bool _resent = false;
@@ -34,12 +35,14 @@ class _SignInScreenState extends State<SignInScreen> {
   int _resendCooldown = 0;
   Timer? _resendTimer;
   String? _error;
+  String? _lastAutoVerifiedCode;
 
   @override
   void dispose() {
     _resendTimer?.cancel();
     _email.dispose();
     _code.dispose();
+    _codeFocus.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -132,20 +135,32 @@ class _SignInScreenState extends State<SignInScreen> {
     return _run(() async {
       await KiviloAuth.instance.requestOtp(email);
       if (!mounted) return;
+      _code.clear();
+      _lastAutoVerifiedCode = null;
       setState(() {
         _sent = true;
         _resent = wasSent;
       });
       _startResendCooldown();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _codeFocus.requestFocus();
+      });
     });
   }
 
-  Future<void> _verify() => _run(() async {
-    await KiviloAuth.instance.verifyOtp(
-      email: _email.text.trim(),
-      code: _code.text.trim(),
-    );
-  });
+  Future<void> _verify() {
+    final code = _code.text.trim();
+    if (code.length < 6) {
+      setState(() => _error = t.signInCodeInvalid);
+      return Future.value();
+    }
+    return _run(() async {
+      await KiviloAuth.instance.verifyOtp(
+        email: _email.text.trim(),
+        code: code,
+      );
+    });
+  }
 
   Future<void> _signInWithPassword() => _run(() async {
     await KiviloAuth.instance.signInWithPassword(
@@ -217,9 +232,11 @@ class _SignInScreenState extends State<SignInScreen> {
                       onChanged: (_) {
                         if (_code.text.isNotEmpty ||
                             _error != null ||
-                            _resent) {
+                            _resent ||
+                            _lastAutoVerifiedCode != null) {
                           setState(() {
                             _code.clear();
+                            _lastAutoVerifiedCode = null;
                             _error = null;
                             _resent = false;
                           });
@@ -229,17 +246,29 @@ class _SignInScreenState extends State<SignInScreen> {
                           _passwordMode ? _signInWithPassword() : _sendCode(),
                     )
                   else
-                    TextField(
+                    _OtpLineInput(
                       controller: _code,
-                      autofocus: true,
-                      keyboardType: TextInputType.number,
-                      maxLength: 6,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(
-                        hintText: '000000',
-                        prefixIcon: Icon(Icons.lock_outline),
-                        counterText: '',
-                      ),
+                      focusNode: _codeFocus,
+                      enabled: !_busy,
+                      hasError: _error != null,
+                      semanticsLabel: t.signInCodeLabel,
+                      onChanged: (value) {
+                        if (value.length < 6) {
+                          _lastAutoVerifiedCode = null;
+                        }
+                        if (_error != null || _resent) {
+                          setState(() {
+                            _error = null;
+                            _resent = false;
+                          });
+                        }
+                        if (value.length == 6 &&
+                            !_busy &&
+                            value != _lastAutoVerifiedCode) {
+                          _lastAutoVerifiedCode = value;
+                          unawaited(_verify());
+                        }
+                      },
                       onSubmitted: (_) => _verify(),
                     ),
                   if (_passwordMode) ...[
@@ -335,6 +364,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 _resent = false;
                                 _resendCooldown = 0;
                                 _code.clear();
+                                _lastAutoVerifiedCode = null;
                                 _error = null;
                               });
                             },
@@ -353,6 +383,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 _resent = false;
                                 _resendCooldown = 0;
                                 _code.clear();
+                                _lastAutoVerifiedCode = null;
                                 _error = null;
                               });
                             },
@@ -391,6 +422,327 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _OtpLineInput extends StatefulWidget {
+  const _OtpLineInput({
+    required this.controller,
+    required this.focusNode,
+    required this.enabled,
+    required this.hasError,
+    required this.semanticsLabel,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final bool enabled;
+  final bool hasError;
+  final String semanticsLabel;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  State<_OtpLineInput> createState() => _OtpLineInputState();
+}
+
+class _OtpLineInputState extends State<_OtpLineInput> {
+  Timer? _caretTimer;
+  bool _caretVisible = true;
+  bool _tickersEnabled = true;
+  bool _disableAnimations = false;
+  int _lastLength = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastLength = widget.controller.text.length;
+    widget.controller.addListener(_onInputStateChanged);
+    widget.focusNode.addListener(_onInputStateChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tickersEnabled = TickerMode.valuesOf(context).enabled;
+    _disableAnimations = MediaQuery.disableAnimationsOf(context);
+    _syncCaretTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant _OtpLineInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onInputStateChanged);
+      widget.controller.addListener(_onInputStateChanged);
+      _lastLength = widget.controller.text.length;
+    }
+    if (oldWidget.focusNode != widget.focusNode) {
+      oldWidget.focusNode.removeListener(_onInputStateChanged);
+      widget.focusNode.addListener(_onInputStateChanged);
+    }
+    _syncCaretTimer();
+  }
+
+  @override
+  void dispose() {
+    _caretTimer?.cancel();
+    widget.controller.removeListener(_onInputStateChanged);
+    widget.focusNode.removeListener(_onInputStateChanged);
+    super.dispose();
+  }
+
+  void _onInputStateChanged() {
+    final len = widget.controller.text.length;
+    if (len != _lastLength) {
+      if (len > _lastLength) {
+        HapticFeedback.selectionClick();
+      }
+      _caretTimer?.cancel();
+      _caretTimer = null;
+      _caretVisible = true;
+    }
+    _lastLength = len;
+    _syncCaretTimer();
+    if (mounted) setState(() {});
+  }
+
+  void _syncCaretTimer() {
+    final shouldShow =
+        widget.enabled &&
+        widget.focusNode.hasFocus &&
+        widget.controller.text.length < 6;
+    final shouldBlink =
+        shouldShow &&
+        _tickersEnabled &&
+        !_disableAnimations &&
+        !EditableText.debugDeterministicCursor;
+    if (!shouldBlink) {
+      _caretTimer?.cancel();
+      _caretTimer = null;
+      _caretVisible = true;
+      return;
+    }
+    if (_caretTimer != null) return;
+    _caretVisible = true;
+    _caretTimer = Timer.periodic(const Duration(milliseconds: 530), (_) {
+      if (!mounted) return;
+      setState(() => _caretVisible = !_caretVisible);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final reducedMotion = _disableAnimations;
+    final code = widget.controller.text;
+    final hasFocus = widget.focusNode.hasFocus;
+
+    final emptyLineColor = widget.hasError
+        ? kivilo.red.withValues(alpha: 0.45)
+        : (isDark ? const Color(0xFF3A3A40) : KiviloColors.field);
+    final filledLineColor = widget.hasError
+        ? kivilo.red
+        : (isDark ? const Color(0xFFD4D4D8) : kivilo.ink);
+    final activeLineColor = widget.hasError ? kivilo.red : kivilo.accent;
+
+    return Semantics(
+      label: widget.semanticsLabel,
+      textField: true,
+      child: SizedBox(
+        height: 58,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final gap = constraints.maxWidth < 300 ? 8.0 : 12.0;
+                  return Row(
+                    children: [
+                      for (var i = 0; i < 6; i++) ...[
+                        if (i > 0) SizedBox(width: gap),
+                        Expanded(
+                          child: _OtpDigitSlot(
+                            digit: i < code.length ? code[i] : null,
+                            isFilled: i < code.length,
+                            isActive:
+                                widget.enabled &&
+                                hasFocus &&
+                                (i == code.length ||
+                                    (code.length == 6 && i == 5)),
+                            showCaret:
+                                widget.enabled &&
+                                hasFocus &&
+                                i == code.length,
+                            caretVisible: _caretVisible,
+                            reducedMotion: reducedMotion,
+                            digitColor: widget.enabled
+                                ? kivilo.ink
+                                : kivilo.inkSecondary,
+                            caretColor: activeLineColor,
+                            lineColor:
+                                (widget.enabled &&
+                                    hasFocus &&
+                                    (i == code.length ||
+                                        (code.length == 6 && i == 5)))
+                                ? activeLineColor
+                                : i < code.length
+                                ? filledLineColor
+                                : emptyLineColor,
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+            Positioned.fill(
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  textSelectionTheme: const TextSelectionThemeData(
+                    cursorColor: Colors.transparent,
+                    selectionColor: Colors.transparent,
+                    selectionHandleColor: Colors.transparent,
+                  ),
+                ),
+                child: TextField(
+                  controller: widget.controller,
+                  focusNode: widget.focusNode,
+                  enabled: widget.enabled,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  textAlign: TextAlign.center,
+                  textAlignVertical: TextAlignVertical.center,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  showCursor: false,
+                  cursorColor: Colors.transparent,
+                  enableInteractiveSelection: true,
+                  style: const TextStyle(
+                    color: Colors.transparent,
+                    fontSize: 28,
+                    height: 1.4,
+                  ),
+                  decoration: const InputDecoration(
+                    filled: false,
+                    fillColor: Colors.transparent,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(vertical: 10),
+                    counterText: '',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                  ),
+                  onTap: () {
+                    final end = widget.controller.text.length;
+                    widget.controller.selection = TextSelection.collapsed(
+                      offset: end,
+                    );
+                  },
+                  onChanged: widget.onChanged,
+                  onSubmitted: widget.onSubmitted,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OtpDigitSlot extends StatelessWidget {
+  const _OtpDigitSlot({
+    required this.digit,
+    required this.isFilled,
+    required this.isActive,
+    required this.showCaret,
+    required this.caretVisible,
+    required this.reducedMotion,
+    required this.digitColor,
+    required this.caretColor,
+    required this.lineColor,
+  });
+
+  final String? digit;
+  final bool isFilled;
+  final bool isActive;
+  final bool showCaret;
+  final bool caretVisible;
+  final bool reducedMotion;
+  final Color digitColor;
+  final Color caretColor;
+  final Color lineColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final lineHeight = isActive ? 2.5 : (isFilled ? 2.0 : 1.5);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Center(
+            child: digit != null
+                ? Text(
+                    digit!,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w600,
+                      height: 1.0,
+                      color: digitColor,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  )
+                : showCaret
+                ? AnimatedOpacity(
+                    opacity: caretVisible ? 1.0 : 0.0,
+                    duration: reducedMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 140),
+                    child: Container(
+                      width: 2,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: caretColor,
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 3,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: AnimatedContainer(
+              duration: reducedMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 140),
+              curve: Curves.easeOut,
+              height: lineHeight,
+              decoration: BoxDecoration(
+                color: lineColor,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
