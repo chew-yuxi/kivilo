@@ -81,8 +81,8 @@ describe('operational agency plans', () => {
 
     expect(await workspacePlan(owner, null)).toMatchObject({ plan: 'FREE', active: 1 })
     expect(await workspacePlan(owner, second.id)).toMatchObject({ plan: 'FREE', active: 1 })
-    expect(await workspacePlan(owner, first.id)).toMatchObject({ plan: 'PRO', active: 2, limit: 50, isManager: true })
-    expect(await workspacePlan(colleague, first.id)).toMatchObject({ plan: 'PRO', active: 2, limit: 50, isManager: false })
+    expect(await workspacePlan(owner, first.id)).toMatchObject({ plan: 'PRO', active: 2, unlimitedProperties: true, isManager: true })
+    expect(await workspacePlan(colleague, first.id)).toMatchObject({ plan: 'PRO', active: 2, unlimitedProperties: true, isManager: false })
     expect(await resolveBillingWorkspace(colleague, first.id)).toMatchObject({ canManage: false, seatsNeeded: 2, workspaceKey: `agency:${first.id}` })
     // Previously released clients still get their old lead-scoped aggregate.
     expect(await workspacePlan(owner)).toMatchObject({ plan: 'FREE', active: 3 })
@@ -120,8 +120,8 @@ describe('operational agency plans', () => {
     await db.subscription.create({ data: { agencyId: office.id, plan: 'PRO', seats: 1, status: 'comped' } })
     const id = await createInspection(input)
     expect((await db.inspection.findUniqueOrThrow({ where: { id }, include: { tenancy: true } })).tenancy.agencyId).toBe(office.id)
-    expect(await workspacePlan(owner, office.id)).toMatchObject({ active: 6, limit: 25 })
-    expect(await workspacePlan(owner, null)).toMatchObject({ active: 0, limit: 25 })
+    expect(await workspacePlan(owner, office.id)).toMatchObject({ active: 6, unlimitedProperties: true })
+    expect(await workspacePlan(owner, null)).toMatchObject({ active: 0, unlimitedProperties: true })
   })
 
   it('reserves paid capacity for active members and prevents stranding the payer outside their team', async () => {

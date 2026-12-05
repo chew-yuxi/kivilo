@@ -10570,8 +10570,14 @@ abstract class AppLocalizations {
   /// No description provided for @billingProExtraBenefits.
   ///
   /// In en, this message translates to:
-  /// **'60/mo virtual staging credits, unlimited client checks'**
+  /// **'100/mo AI staging credits, 50 GB storage'**
   String get billingProExtraBenefits;
+
+  /// No description provided for @billingUnlimitedActiveProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited active properties'**
+  String get billingUnlimitedActiveProperties;
 
   /// No description provided for @partyWaitingForSignatures.
   ///
@@ -10812,6 +10818,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lease {start} to {end}'**
   String partyLeaseRange(String start, String end);
+
+  /// No description provided for @billingActivePropertiesUnlimitedUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used, plural, =1{1 active property} other{{used} active properties}} (unlimited on Pro)'**
+  String billingActivePropertiesUnlimitedUsage(int used);
+
+  /// No description provided for @billingSeatOptionUnlimitedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited active properties, {price}/month'**
+  String billingSeatOptionUnlimitedDescription(String price);
+
+  /// No description provided for @settingsPlanUsageUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'{used, plural, =1{1 active property} other{{used} active properties}}, unlimited on Pro'**
+  String settingsPlanUsageUnlimited(int used);
 }
 
 class _AppLocalizationsDelegate

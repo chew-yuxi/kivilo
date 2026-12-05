@@ -587,7 +587,7 @@ class _BatchStagingComposerScreenState
                         maxAffordable > 0
                             ? 'Needs $totalCost credits and you have $remaining left.'
                             : usage.isTrial
-                            ? 'Your free staging credit is used. Upgrade to Pro for 60 credits every month.'
+                            ? 'Your free staging credit is used. Upgrade to Pro for 100 credits every month.'
                             : 'Needs $costPerPhoto credits per photo and you have $remaining left this month.',
                       ),
                       const SizedBox(height: 8),

@@ -6290,7 +6290,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billingProExtraBenefits =>
-      '60/mo virtual staging credits, unlimited client checks';
+      '100/mo AI staging credits, 50 GB storage';
+
+  @override
+  String get billingUnlimitedActiveProperties => 'Unlimited active properties';
 
   @override
   String get partyWaitingForSignatures => 'Waiting for signatures';
@@ -6465,5 +6468,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String partyLeaseRange(String start, String end) {
     return 'Lease $start to $end';
+  }
+
+  @override
+  String billingActivePropertiesUnlimitedUsage(int used) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used active properties',
+      one: '1 active property',
+    );
+    return '$_temp0 (unlimited on Pro)';
+  }
+
+  @override
+  String billingSeatOptionUnlimitedDescription(String price) {
+    return 'Unlimited active properties, $price/month';
+  }
+
+  @override
+  String settingsPlanUsageUnlimited(int used) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used active properties',
+      one: '1 active property',
+    );
+    return '$_temp0, unlimited on Pro';
   }
 }

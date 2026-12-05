@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test'
 import { db } from '../src/lib/db'
-import { PRO_ACTIVE_PROPERTIES_PER_SEAT } from '../src/lib/plan-limits'
 import { freshEmail, signIn } from './helpers'
 
 /// Buying Pro, against the Stripe sandbox in `.env.local` (`pnpm billing:setup` once).
@@ -13,7 +12,7 @@ test('a Free agent upgrades to Pro through Stripe Checkout and can then manage b
   await signIn(page, email)
 
   await page.goto('/account')
-  await expect(page.getByText('Pro is S$39 per agent each month')).toBeVisible()
+  await expect(page.getByText('Pro is S$49 each month')).toBeVisible()
   await page.getByRole('button', { name: 'Upgrade to Pro' }).click()
   await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//, { timeout: 30_000 })
 
@@ -27,7 +26,7 @@ test('a Free agent upgrades to Pro through Stripe Checkout and can then manage b
 
   await page.waitForURL(/\/account\?checkout=cs_test_/, { timeout: 60_000 })
   await expect(page.getByText('Pro', { exact: true })).toBeVisible()
-  await expect(page.getByTestId('plan-usage')).toHaveText(`0 of ${PRO_ACTIVE_PROPERTIES_PER_SEAT} active properties`)
+  await expect(page.getByTestId('plan-usage')).toHaveText('0 active properties (unlimited on Pro)')
   await expect(page.getByRole('button', { name: 'Upgrade to Pro' })).toHaveCount(0)
 
   const payer = await db.stakeholder.findUniqueOrThrow({ where: { email } })

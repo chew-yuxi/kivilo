@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
+import { PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
 
 const state = vi.hoisted(() => ({
   plan: 'PRO' as 'FREE' | 'PRO',
@@ -456,12 +457,12 @@ describe('marketing batch staging queue and worker', () => {
   it('enqueues a deduplicated batch, burns allowance before topup, skips duplicates, and blocks shortfall', async () => {
     state.ledger.push(
       {
-        id: 'prev_59',
+        id: 'prev_allowance',
         stakeholderId: 'agent-1',
         agencyId: null,
         assetId: 'old-1',
         stagingJobId: null,
-        delta: -59,
+        delta: -(PRO_MONTHLY_STAGINGS - 1),
         bucket: 'ALLOWANCE',
         status: 'COMMITTED',
         reason: 'STAGE_COMMIT',
@@ -505,7 +506,11 @@ describe('marketing batch staging queue and worker', () => {
     expect(queued.jobs).toHaveLength(3)
     expect(queued.jobs.map((j) => j.sourceAssetId)).toEqual(['orig-1', 'orig-2', 'orig-3'])
     expect(queued.skippedDuplicateCount).toBe(0)
-    expect(queued.stagingUsage).toMatchObject({ used: 60, topupRemaining: 3, remaining: 3 })
+    expect(queued.stagingUsage).toMatchObject({
+      used: PRO_MONTHLY_STAGINGS,
+      topupRemaining: 3,
+      remaining: 3,
+    })
 
     // Re-submitting the same active style/quality returns existing active jobs with 0 extra debits.
     const dup = await enqueueMarketingStagingBatch(
@@ -631,7 +636,10 @@ describe('marketing batch staging queue and worker', () => {
     const ledger2 = state.ledger.find((l) => l.stagingJobId === job2.id)!
     expect(ledger1.status).toBe('COMMITTED')
     expect(ledger2.status).toBe('REFUNDED')
-    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 1, remaining: 59 })
+    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({
+      used: 1,
+      remaining: PRO_MONTHLY_STAGINGS - 1,
+    })
 
     expect(state.notifications).toHaveLength(1)
     expect(state.notifications[0]).toMatchObject({

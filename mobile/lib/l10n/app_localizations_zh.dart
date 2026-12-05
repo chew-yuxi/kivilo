@@ -5755,7 +5755,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get billingChooseSeats => '选择团队人数';
 
   @override
-  String get billingProExtraBenefits => '每月 60 次虚拟软装额度，无限次客户核查';
+  String get billingProExtraBenefits => '每月 100 次 AI 虚拟软装额度，50 GB 存储空间';
+
+  @override
+  String get billingUnlimitedActiveProperties => '不限活跃房源';
 
   @override
   String get partyWaitingForSignatures => '等待签署';
@@ -5913,5 +5916,20 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String partyLeaseRange(String start, String end) {
     return '租期 $start 至 $end';
+  }
+
+  @override
+  String billingActivePropertiesUnlimitedUsage(int used) {
+    return '当前 $used 个活跃房源（专业版不限数量）';
+  }
+
+  @override
+  String billingSeatOptionUnlimitedDescription(String price) {
+    return '不限活跃房源，$price/月';
+  }
+
+  @override
+  String settingsPlanUsageUnlimited(int used) {
+    return '已使用 $used 个进行中的房产，专业版不限数量';
   }
 }

@@ -1750,7 +1750,8 @@
   "billingPlanPro": "专业版",
   "billingPlanFree": "免费版",
   "billingChooseSeats": "选择团队人数",
-  "billingProExtraBenefits": "每月 60 次虚拟软装额度，无限次客户核查",
+  "billingProExtraBenefits": "每月 100 次 AI 虚拟软装额度，50 GB 存储空间",
+  "billingUnlimitedActiveProperties": "不限活跃房源",
   "partyWaitingForSignatures": "等待签署",
   "partyDocumentsDetail": "租约及其他文件",
   "partyRepairsAndHome": "维修与房屋信息",
@@ -1790,5 +1791,8 @@
   "billingRestoreDetail": "检查 {store} 中是否有有效订阅并同步至此。",
   "partyTenantLine": "租客：{name}",
   "partyLandlordLine": "房东：{name}",
-  "partyLeaseRange": "租期 {start} 至 {end}"
+  "partyLeaseRange": "租期 {start} 至 {end}",
+  "billingActivePropertiesUnlimitedUsage": "当前 {used} 个活跃房源（专业版不限数量）",
+  "billingSeatOptionUnlimitedDescription": "不限活跃房源，{price}/月",
+  "settingsPlanUsageUnlimited": "已使用 {used} 个进行中的房产，专业版不限数量"
 }

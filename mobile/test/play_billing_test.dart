@@ -144,7 +144,8 @@ class BillingApi extends Api {
       seats: agency ? 2 : 1,
       seatsNeeded: agency ? 2 : 1,
       activeProperties: 3,
-      limit: pro ? 25 : 5,
+      limit: pro ? 9999 : 5,
+      unlimitedProperties: pro,
       pro: pro,
       provider: currentProductId == null ? null : 'google_play',
       currentProductId: currentProductId,
@@ -592,7 +593,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('THB 999.00/month'), findsOneWidget);
       expect(find.text('Seats'), findsNothing);
-      expect(find.text('25 active properties'), findsOneWidget);
+      expect(find.text('Unlimited active properties'), findsOneWidget);
       await tester.tap(find.text('Personal'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Harbour Team').last);
@@ -600,7 +601,7 @@ void main() {
       expect(api.statusCalls.last, 'agency');
       expect(find.text('2 seats'), findsOneWidget);
       expect(find.text('THB 1,998.00/month'), findsOneWidget);
-      expect(find.textContaining('50 active properties'), findsOneWidget);
+      expect(find.text('Unlimited active properties'), findsWidgets);
       await tester.ensureVisible(find.text('Subscribe with Google Play'));
       await tester.tap(find.text('Subscribe with Google Play'));
       await tester.pump();

@@ -15,12 +15,12 @@ import 'package:kivilo/ui/kivilo_theme.dart';
 const token = 'a7ef9d30-25ca-40b0-b8df-263dcb6f4d28';
 const productId = 'kivilo_pro_monthly';
 const catalog = [StorePlanProduct(productId: productId, seats: 1)];
-ProductDetails product([String price = 'S\$39.00']) => ProductDetails(
+ProductDetails product([String price = 'S\$49.00']) => ProductDetails(
   id: productId,
   title: 'Kivilo Pro',
-  description: '25 active properties',
+  description: 'Unlimited active properties',
   price: price,
-  rawPrice: 39,
+  rawPrice: 49,
   currencyCode: 'SGD',
 );
 PurchaseDetails purchase(
@@ -86,7 +86,7 @@ class AppleStore extends InAppPurchasePlatform {
   final finished = <String?>[];
   final bought = <PurchaseParam>[];
   int syncs = 0;
-  String price = 'S\$39.00';
+  String price = 'S\$49.00';
   @override
   Stream<List<PurchaseDetails>> get purchaseStream => updates.stream;
   @override
@@ -260,6 +260,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('S\$49.00/month'), findsOneWidget);
       expect(find.text('S\$39.00/month'), findsNothing);
+      expect(find.text('Unlimited active properties'), findsOneWidget);
+      expect(find.text('100/mo AI staging credits, 50 GB storage'), findsOneWidget);
       expect(find.text('Subscribe with App Store'), findsOneWidget);
       expect(find.textContaining('Google Play'), findsNothing);
       await tester.scrollUntilVisible(find.text('Terms of Use'), 300);

@@ -39,8 +39,8 @@ export default async function NewInspectionPage({ searchParams }: PageProps<'/in
   const workspace = propertyWorkspace ?? preferredWorkspace(requested ?? cookieStore.get(workspaceCookieName(agent.id))?.value, directory.agencies, false)
 
   const plans = Object.fromEntries(await Promise.all(['personal', ...directory.agencies.map((team) => team.id)].map(async (id) => {
-    const { active, limit, needsMoreSeats } = await workspacePlan(agent, id === 'personal' ? null : id)
-    return [id, { active, limit, needsMoreSeats }]
+    const { active, limit, unlimitedProperties, needsMoreSeats } = await workspacePlan(agent, id === 'personal' ? null : id)
+    return [id, { active, limit, unlimitedProperties, needsMoreSeats }]
   })))
 
   return (

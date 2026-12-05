@@ -86,7 +86,7 @@ const faqs: LandingFaq[] = [
   },
   {
     question: 'Does Kivilo include virtual staging for listings?',
-    answer: 'Yes. HDR lighting polish is unlimited and free, while Free accounts include 1 staging credit and Pro includes 60 credits monthly. Walls, windows, aircon units, and room scale stay locked while generating staged listing photos and Singapore MRT or 1 km school copy.',
+    answer: 'Yes. HDR lighting polish is unlimited and free, while Free accounts include 1 staging credit and Pro includes 100 credits monthly. Walls, windows, aircon units, and room scale stay locked while generating staged listing photos and Singapore MRT or 1 km school copy.',
     figure: {
       src: '/guides/marketing-virtual-staging.jpg',
       alt: 'Before and staged bedroom comparison beside Kivilo Marketing campaign metrics.',

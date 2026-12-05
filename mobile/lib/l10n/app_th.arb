@@ -1750,7 +1750,8 @@
   "billingPlanPro": "โปร",
   "billingPlanFree": "ฟรี",
   "billingChooseSeats": "เลือกขนาดทีม",
-  "billingProExtraBenefits": "เครดิตจัดแต่งภาพเสมือนจริง 60 ครั้ง/เดือน, ตรวจประวัติลูกค้าไม่จำกัด",
+  "billingProExtraBenefits": "เครดิตจัดแต่งภาพ AI 100 ครั้ง/เดือน, พื้นที่เก็บข้อมูล 50 GB",
+  "billingUnlimitedActiveProperties": "ทรัพย์สินที่ใช้งานอยู่ไม่จำกัด",
   "partyWaitingForSignatures": "รอลงนาม",
   "partyDocumentsDetail": "สัญญาเช่าและเอกสารอื่นๆ",
   "partyRepairsAndHome": "การซ่อมแซมและข้อมูลบ้าน",
@@ -1790,5 +1791,8 @@
   "billingRestoreDetail": "ตรวจสอบการสมัครสมาชิกที่ใช้งานอยู่ใน {store} และซิงค์มาที่นี่",
   "partyTenantLine": "ผู้เช่า: {name}",
   "partyLandlordLine": "เจ้าของบ้าน: {name}",
-  "partyLeaseRange": "สัญญาเช่า {start} ถึง {end}"
+  "partyLeaseRange": "สัญญาเช่า {start} ถึง {end}",
+  "billingActivePropertiesUnlimitedUsage": "ใช้งานอยู่ {used} ทรัพย์สิน (ไม่จำกัดใน Pro)",
+  "billingSeatOptionUnlimitedDescription": "ทรัพย์สินที่ใช้งานอยู่ไม่จำกัด, {price}/เดือน",
+  "settingsPlanUsageUnlimited": "ที่พักที่ใช้งานอยู่ {used} แห่ง ไม่จำกัดใน Pro"
 }

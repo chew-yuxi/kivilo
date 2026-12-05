@@ -1460,7 +1460,7 @@ void main() {
       expect(api.calls, contains('createRenewal::'));
     });
 
-    testWidgets('BillingScreen highlights 60/mo credits, unlimited checks, safe empty seats, and kiviloTertiary footer links', (tester) async {
+    testWidgets('BillingScreen highlights unlimited properties, 100/mo AI credits, 50 GB storage, safe empty seats, and kiviloTertiary footer links', (tester) async {
       final api = _FakeSecondaryApi();
       final billing = _TestBilling();
 
@@ -1468,9 +1468,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('25 active properties'), findsOneWidget);
-      expect(find.textContaining('60/mo virtual staging credits'), findsOneWidget);
-      expect(find.textContaining('unlimited client checks'), findsOneWidget);
+      expect(find.text('Unlimited active properties'), findsOneWidget);
+      expect(find.text('100/mo AI staging credits, 50 GB storage'), findsOneWidget);
+      expect(find.textContaining('25 active properties'), findsNothing);
+      expect(find.textContaining('unlimited client checks'), findsNothing);
       await tester.dragUntilVisible(
         find.text('Terms of Use'),
         find.byType(Scrollable).first,

@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-3xl px-6 py-12 text-gray-800">
       <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
       <h1 className="mt-8 text-3xl font-semibold">Privacy policy</h1>
-      <p className="mt-2 text-sm text-gray-500">Last updated 4 December 2026</p>
+      <p className="mt-2 text-sm text-gray-500">Last updated 5 December 2026</p>
 
       <p className="mt-6 leading-relaxed">
         Kivilo is operated by NotTooSweetLabs Pte. Ltd. in Singapore. For privacy
@@ -141,8 +141,7 @@ export default function PrivacyPage() {
           replies when an agent chooses to use them; signed condition reports are not sent to AI
           unless a user explicitly adds content in Marketing Studio or support chat. Firebase Cloud
           Messaging and Apple Push Notification service route optional mobile notifications;
-          Firebase may process data globally. Stripe processes payment for Pro plans bought on our
-          website. Dilisense, in Switzerland, receives a client&apos;s name and date of birth for each
+          Firebase may process data globally. Dilisense, in Switzerland, receives a client&apos;s name and date of birth for each
           client check to search its politically exposed persons records, and says it does not log
           these requests. Apple and Google process subscriptions bought through their app stores.
           Telegram delivers internal operator notifications for escalated support chats and
@@ -226,7 +225,7 @@ export default function PrivacyPage() {
           unpublish public listings and clear viewer enquiries on properties belonging solely to
           that account. We remove unsigned drafts that belong solely to the requesting account and
           verify that their stored media is removed after outstanding upload links expire. We
-          cancel website and Google Play Pro plans you pay for. Apple subscriptions
+          cancel invoiced team plans and Google Play Pro plans you pay for. Apple subscriptions
           must be canceled in your Apple account&apos;s subscription settings; deleting
           your Kivilo account does not cancel Apple&apos;s recurring charge. You can
           request account deletion without first canceling a subscription.

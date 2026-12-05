@@ -72,7 +72,7 @@ test('team creation uses its own plan and changing workspace keeps the entered f
   await page.getByRole('combobox', { name: 'Teams', exact: true }).selectOption(agency.id)
   await expect(page.getByRole('textbox', { name: 'Address (required)' })).toHaveValue('Preserve this address')
   await page.goto(`/account?agencyId=${agency.id}`)
-  await expect(page.getByTestId('plan-usage')).toHaveText('0 of 50 active properties')
+  await expect(page.getByTestId('plan-usage')).toHaveText('0 active properties (unlimited on Pro)')
   await page.getByRole('navigation', { name: 'Personal and team plans' }).getByRole('link', { name: 'Personal', exact: true }).click()
   await expect(page.getByTestId('plan-usage')).toHaveText('5 of 5 active properties')
 })

@@ -590,6 +590,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ? t.couldNotLoad(plainError(snapshot.error!))
                 : plan == null
                 ? t.loading
+                : plan.hasUnlimitedProperties
+                ? t.settingsPlanUsageUnlimited(plan.activeProperties)
                 : t.settingsPlanUsage(plan.activeProperties, plan.limit),
           ),
           trailing: _billing != null

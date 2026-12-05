@@ -27,6 +27,7 @@ class StoreBillingStatus {
     required this.activeProperties,
     required this.limit,
     required this.pro,
+    this.unlimitedProperties = false,
     this.provider,
     this.currentProductId,
     this.subscriptionStatus,
@@ -43,12 +44,15 @@ class StoreBillingStatus {
   final int activeProperties;
   final int limit;
   final bool pro;
+  final bool unlimitedProperties;
   final String? provider;
   final String? currentProductId;
   final String? subscriptionStatus;
   final DateTime? currentPeriodEnd;
   final bool cancelAtPeriodEnd;
   final String? managedByName;
+
+  bool get hasUnlimitedProperties => unlimitedProperties || pro;
 
   factory StoreBillingStatus.fromJson(Map<String, dynamic> json) =>
       StoreBillingStatus(
@@ -64,6 +68,8 @@ class StoreBillingStatus {
         activeProperties: json['activeProperties'] as int,
         limit: json['limit'] as int,
         pro: json['plan'] == 'PRO',
+        unlimitedProperties:
+            json['unlimitedProperties'] == true || json['plan'] == 'PRO',
         provider: json['provider'] as String?,
         currentProductId: json['currentProductId'] as String?,
         subscriptionStatus: json['subscriptionStatus'] as String?,

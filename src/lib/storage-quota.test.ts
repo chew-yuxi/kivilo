@@ -36,7 +36,7 @@ describe('workspace storage quota', () => {
     state.marketing = 0
   })
 
-  it('aggregates all four media buckets against Free 1 GB and Pro 15 GB per seat limits', async () => {
+  it('aggregates all four media buckets against Free 1 GB and Pro 50 GB per seat limits', async () => {
     state.captures = 400 * 1024 * 1024
     state.documents = 200 * 1024 * 1024
     state.floorPlans = 100 * 1024 * 1024
@@ -48,9 +48,9 @@ describe('workspace storage quota', () => {
     expect(free.usedBytes).toBe(1050 * 1024 * 1024)
     expect(free.remainingBytes).toBe(0)
 
-    await expect(
-      assertWithinStorageQuota({ id: 'agent-1', teamId: null }, null),
-    ).rejects.toBeInstanceOf(StorageQuotaError)
+    const storageError = await assertWithinStorageQuota({ id: 'agent-1', teamId: null }, null).catch((err) => err)
+    expect(storageError).toBeInstanceOf(StorageQuotaError)
+    expect((storageError as Error).message).toContain('50 GB per seat')
 
     state.subscription = {
       status: 'active',
@@ -62,6 +62,7 @@ describe('workspace storage quota', () => {
     const pro = await workspaceStorageUsage({ id: 'agent-1', teamId: null }, 'agency-1')
     expect(pro.plan).toBe('PRO')
     expect(pro.seats).toBe(2)
+    expect(PRO_STORAGE_BYTES_PER_SEAT).toBe(50 * 1024 * 1024 * 1024)
     expect(pro.limitBytes).toBe(2 * PRO_STORAGE_BYTES_PER_SEAT)
     await expect(
       assertWithinStorageQuota({ id: 'agent-1', teamId: null }, 'agency-1'),

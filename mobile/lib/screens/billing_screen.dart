@@ -228,10 +228,14 @@ class _BillingScreenState extends State<BillingScreen>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      t.billingActivePropertiesUsage(
-                        status.activeProperties,
-                        status.limit,
-                      ),
+                      status.hasUnlimitedProperties
+                          ? t.billingActivePropertiesUnlimitedUsage(
+                              status.activeProperties,
+                            )
+                          : t.billingActivePropertiesUsage(
+                              status.activeProperties,
+                              status.limit,
+                            ),
                     ),
                     if (status.pro)
                       Text(
@@ -302,10 +306,10 @@ class _BillingScreenState extends State<BillingScreen>
                                   value: product.id,
                                   label:
                                       '${_seats(product.id)} ${_seats(product.id) == 1 ? t.seat : t.seats}',
-                                  description: t.billingSeatOptionDescription(
-                                    _seats(product.id) * 25,
-                                    product.price,
-                                  ),
+                                  description: t
+                                      .billingSeatOptionUnlimitedDescription(
+                                        product.price,
+                                      ),
                                 ),
                             ],
                             onChanged: (value) =>
@@ -319,7 +323,7 @@ class _BillingScreenState extends State<BillingScreen>
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           const SizedBox(height: 4),
-                          Text(t.billingActiveProperties(_seats(selected.id) * 25)),
+                          Text(t.billingUnlimitedActiveProperties),
                           const SizedBox(height: 4),
                           Text(t.billingProExtraBenefits),
                           const SizedBox(height: kiviloHeadingGap),

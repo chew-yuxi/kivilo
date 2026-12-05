@@ -25,7 +25,8 @@ export async function appleBillingStatus(agent: Agent, agencyId?: string | null)
     ? APPLE_PRODUCTS.filter((product) => product.kind === 'personal') : []
   const blockedProvider = !!subscription && (provider === 'stripe' || provider === 'google_play') && subscriptionCanResume(subscription)
   return {
-    plan: workspace.plan, seats: workspace.seats, activeProperties: workspace.active, limit: workspace.limit,
+    plan: workspace.plan, seats: workspace.seats, activeProperties: workspace.active,
+    limit: workspace.limit, unlimitedProperties: workspace.unlimitedProperties,
     products, provider, currentProductId: current?.productId ?? null, seatsNeeded: workspace.seatsNeeded,
     canManageBilling: workspace.isManager,
     canPurchase: appleBillingOpen() && workspace.isManager && !blockedProvider && products.length > 0,

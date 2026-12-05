@@ -59,7 +59,8 @@ export async function playBillingStatus(agent: Agent, agencyId?: string | null) 
   const products = context.kind === 'stakeholder'
     ? GOOGLE_PLAY_PRODUCTS.filter((product) => product.kind === 'personal') : []
   return {
-    plan: workspace.plan, seats: workspace.seats, activeProperties: workspace.active, limit: workspace.limit,
+    plan: workspace.plan, seats: workspace.seats, activeProperties: workspace.active,
+    limit: workspace.limit, unlimitedProperties: workspace.unlimitedProperties,
     workspace: { kind: context.kind, id: context.id, name: context.teamName },
     agencyId: context.kind === 'agency' ? context.id : 'personal',
     provider, products, currentProductId: current?.productId ?? null,

@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
 
 const state = vi.hoisted(() => ({
   plan: 'FREE' as 'FREE' | 'PRO',
@@ -263,7 +264,10 @@ describe('immutable StagingCreditLedger reservation and burn order', () => {
       ),
     ).rejects.toThrow('Gemini 500')
     expect(state.ledger[0]).toMatchObject({ status: 'REFUNDED', reason: 'STAGE_FAILED' })
-    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 0, remaining: 60 })
+    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({
+      used: 0,
+      remaining: PRO_MONTHLY_STAGINGS,
+    })
   })
 
   it('blocks staging when needsMoreSeats and burns monthly allowance before top-up credits', async () => {
@@ -289,11 +293,11 @@ describe('immutable StagingCreditLedger reservation and burn order', () => {
     state.needsMoreSeats = false
     state.ledger.push(
       {
-        id: 'used_59',
+        id: 'used_allowance',
         stakeholderId: 'agent-1',
         agencyId: null,
         assetId: 'prev-a',
-        delta: -59,
+        delta: -(PRO_MONTHLY_STAGINGS - 1),
         bucket: 'ALLOWANCE',
         status: 'COMMITTED',
         reason: 'STAGE_COMMIT',
@@ -315,8 +319,8 @@ describe('immutable StagingCreditLedger reservation and burn order', () => {
     )
 
     expect(await stagingUsageForActor('agent-1', null)).toMatchObject({
-      used: 59,
-      limit: 60,
+      used: PRO_MONTHLY_STAGINGS - 1,
+      limit: PRO_MONTHLY_STAGINGS,
       topupRemaining: 5,
       remaining: 6,
     })
@@ -331,7 +335,7 @@ describe('immutable StagingCreditLedger reservation and burn order', () => {
     expect(res.creditsCost).toBe(2)
 
     const usageAfter = await stagingUsageForActor('agent-1', null)
-    expect(usageAfter).toMatchObject({ used: 60, topupRemaining: 4, remaining: 4 })
+    expect(usageAfter).toMatchObject({ used: PRO_MONTHLY_STAGINGS, topupRemaining: 4, remaining: 4 })
   })
 
   it('retries once with correction note when verifier detects missing windows and commits 1 credit on pass', async () => {

@@ -50,6 +50,7 @@ vi.mock('@/lib/db', () => ({
 }))
 
 import {
+  assertCanAddProperty,
   clientChecksLeft,
   hasActiveProTeam,
   STRIPE_RENEWAL_GRACE_MS,
@@ -140,6 +141,37 @@ describe('plan billing and expiry rules', () => {
 
     state.subscription.seats = 3
     expect(await clientChecksLeft({ id: 'owner-2', teamId: null }, 'agency-1')).toBeNull()
+  })
+
+  it('sets unlimitedProperties on Pro, allows 100 active properties on Pro, and still enforces Free 5 and team seats', async () => {
+    state.propertyCount = 5
+    const freePlan = await workspacePlan({ id: 'agent-1', teamId: null }, null)
+    expect(freePlan).toMatchObject({ plan: 'FREE', unlimitedProperties: false, limit: 5 })
+    await expect(assertCanAddProperty({ id: 'agent-1', teamId: null }, null)).rejects.toThrow('Plan limit reached')
+
+    state.propertyCount = 100
+    state.subscription = {
+      status: 'APPLE_ACTIVE',
+      seats: 1,
+      currentPeriodEnd: new Date('2099-01-01T00:00:00Z'),
+      googlePlayPurchaseId: null,
+      applePurchaseId: 'ap-1',
+      stripeSubscriptionId: null,
+      managedById: 'agent-1',
+      managedBy: { id: 'agent-1', name: 'Agent One' },
+    }
+    const proPlan = await workspacePlan({ id: 'agent-1', teamId: null }, null)
+    expect(proPlan).toMatchObject({ plan: 'PRO', unlimitedProperties: true })
+    await expect(assertCanAddProperty({ id: 'agent-1', teamId: null }, null)).resolves.toBeUndefined()
+
+    state.membership = {
+      role: 'OWNER',
+      agency: { name: 'Harbour Team', _count: { members: 3 } },
+    }
+    state.subscription.status = 'active'
+    state.subscription.seats = 2
+    state.subscription.applePurchaseId = null
+    await expect(assertCanAddProperty({ id: 'agent-1', teamId: null }, 'agency-1')).rejects.toThrow('Plan limit reached')
   })
 
   it('detects active Pro team membership with sufficient seats', async () => {

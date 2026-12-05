@@ -97,19 +97,25 @@ class WorkspacePlan {
     required this.activeProperties,
     required this.limit,
     required this.seats,
+    this.unlimitedProperties = false,
     this.team,
   });
   final bool pro;
   final int activeProperties;
   final int limit;
   final int seats;
+  final bool unlimitedProperties;
   final String? team;
+
+  bool get hasUnlimitedProperties => unlimitedProperties || pro;
 
   factory WorkspacePlan.fromJson(Map<String, dynamic> json) => WorkspacePlan(
     pro: json['plan'] == 'PRO',
     activeProperties: json['activeProperties'] as int,
     limit: json['limit'] as int,
     seats: json['seats'] as int,
+    unlimitedProperties:
+        json['unlimitedProperties'] == true || json['plan'] == 'PRO',
     team: json['team'] as String?,
   );
 }

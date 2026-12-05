@@ -32,7 +32,7 @@ export function NewInspectionForm({
   teams: WorkspaceTeam[]
   initialWorkspace: string
   rememberInitial: boolean
-  plans: Record<string, { active: number; limit: number; needsMoreSeats: boolean }>
+  plans: Record<string, { active: number; limit: number; unlimitedProperties?: boolean; needsMoreSeats: boolean }>
   defaultCountry?: 'SG' | 'MY'
   initialProperty?: StartableProperty | null
 }) {
@@ -100,7 +100,7 @@ export function NewInspectionForm({
   }
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' })
   const plan = plans[workspace]
-  const limited = plan.needsMoreSeats || plan.active >= plan.limit
+  const limited = plan.needsMoreSeats || (!plan.unlimitedProperties && plan.active >= plan.limit)
 
   function dismissKeyboard() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()

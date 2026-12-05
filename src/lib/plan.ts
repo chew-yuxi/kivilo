@@ -1,7 +1,16 @@
 import { db } from '@/lib/db'
 import type { Prisma, Stakeholder, Subscription } from '@/generated/prisma'
-import { FREE_ACTIVE_PROPERTIES, FREE_CLIENT_CHECKS, PRO_ACTIVE_PROPERTIES_PER_SEAT } from '@/lib/plan-limits'
-export { FREE_ACTIVE_PROPERTIES, FREE_CLIENT_CHECKS, PRO_ACTIVE_PROPERTIES_PER_SEAT } from '@/lib/plan-limits'
+import {
+  FREE_ACTIVE_PROPERTIES,
+  FREE_CLIENT_CHECKS,
+  PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT,
+} from '@/lib/plan-limits'
+export {
+  FREE_ACTIVE_PROPERTIES,
+  FREE_CLIENT_CHECKS,
+  PRO_ACTIVE_PROPERTIES_PER_SEAT,
+  PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT,
+} from '@/lib/plan-limits'
 
 /// What a plan allows, decided here and nowhere else. A plan belongs to a workspace: the
 /// agent's team, or the agent alone when they are on none. The Subscription row records
@@ -123,10 +132,12 @@ export async function workspacePlan(
   ])
 
   const pro = subscription !== null && subscriptionIsLive(subscription)
+  const seats = pro ? subscription.seats : 1
   return {
     plan: pro ? ('PRO' as const) : ('FREE' as const),
-    seats: pro ? subscription.seats : 1,
-    limit: pro ? subscription.seats * PRO_ACTIVE_PROPERTIES_PER_SEAT : FREE_ACTIVE_PROPERTIES,
+    seats,
+    unlimitedProperties: pro,
+    limit: pro ? Math.max(active, seats * PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT) : FREE_ACTIVE_PROPERTIES,
     active,
     team: target.teamName ? { name: target.teamName } : null,
     workspace: { kind: target.kind, id: target.id, name: target.teamName ?? 'Personal' },
@@ -164,8 +175,8 @@ export async function assertCanAddProperty(
   if (existingPropertyId && await client.property.findFirst({
     where: { id: existingPropertyId, tenancies: { some: activeTenancy(agent, agencyId) } }, select: { id: true },
   })) return
-  const { active, limit, needsMoreSeats } = await workspacePlan(agent, agencyId, client)
-  if (active >= limit || needsMoreSeats) throw new Error('Plan limit reached')
+  const { active, limit, unlimitedProperties, needsMoreSeats } = await workspacePlan(agent, agencyId, client)
+  if ((!unlimitedProperties && active >= limit) || needsMoreSeats) throw new Error('Plan limit reached')
 }
 
 /// Client checks this agent may still start in this workspace: null on Pro with enough seats,

@@ -11,19 +11,20 @@ void main() {
       'team': null,
     });
     expect(
-      [free.pro, free.activeProperties, free.limit, free.team],
-      [false, 1, 1, null],
+      [free.pro, free.hasUnlimitedProperties, free.activeProperties, free.limit, free.team],
+      [false, false, 1, 1, null],
     );
     final team = WorkspacePlan.fromJson({
       'plan': 'PRO',
       'activeProperties': 12,
-      'limit': 75,
+      'limit': 9999,
+      'unlimitedProperties': true,
       'seats': 3,
       'team': 'Harbourline',
     });
     expect(
-      [team.pro, team.limit, team.seats, team.team],
-      [true, 75, 3, 'Harbourline'],
+      [team.pro, team.hasUnlimitedProperties, team.limit, team.seats, team.team],
+      [true, true, 9999, 3, 'Harbourline'],
     );
   });
 

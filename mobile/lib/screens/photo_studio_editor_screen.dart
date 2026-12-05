@@ -523,7 +523,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
               ? 'Unlimited staging credits enabled. Walls, ceiling & room size stay locked.'
               : !canAfford
               ? usage.isTrial
-                    ? 'You have used your 1 free staging credit. Pro includes 60 credits every month and HD (2K).'
+                    ? 'You have used your 1 free staging credit. Pro includes 100 credits every month and HD (2K).'
                     : usage.remaining > 0
                     ? 'HD (2K) needs $cost credits and you have ${usage.remaining} left. Switch to Standard (1 credit) instead.'
                     : 'You have used all ${usage.limit} staging credits for this month. Your credits reset on the 1st of next month.'

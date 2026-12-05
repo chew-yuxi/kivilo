@@ -3,7 +3,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { STAGING_CREDIT_COST } from '@/lib/plan-limits'
+import { PRO_MONTHLY_STAGINGS, STAGING_CREDIT_COST } from '@/lib/plan-limits'
 import type {
   MarketingAssetView,
   StagingJobView,
@@ -279,7 +279,7 @@ export function BatchComposerModal({
                 {maxAffordable > 0
                   ? `Needs ${totalCredits} credits and you have ${usage.remaining} left.`
                   : usage.isTrial
-                    ? 'Your free staging credit is used. Upgrade to Pro for 60 credits every month.'
+                    ? `Your free staging credit is used. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits every month.`
                     : `Needs ${costPerPhoto} credits per photo and you have ${usage.remaining} left.`}
               </span>
               {maxAffordable > 0 ? (

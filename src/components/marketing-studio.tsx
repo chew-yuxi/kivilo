@@ -16,7 +16,7 @@ import {
   type ReviewPair,
   type StagingQualityTier,
 } from '@/components/marketing-batch-modals'
-import { STAGING_CREDIT_COST } from '@/lib/plan-limits'
+import { PRO_MONTHLY_STAGINGS, STAGING_CREDIT_COST } from '@/lib/plan-limits'
 import type {
   MarketingAssetView,
   MarketingWorkspaceView,
@@ -938,7 +938,7 @@ export function MarketingStudio({
         </p>
         {!usage.unlimited && usage.remaining < STAGING_CREDIT_COST.STUDIO_HD && (
           <Link href="/account" className="text-link inline-flex min-h-11 items-center text-xs font-medium">
-            {usage.plan === 'FREE' ? 'Upgrade to Pro for 60 credits/mo and HD (2K)' : 'Manage plan'}
+            {usage.plan === 'FREE' ? `Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits/mo and HD (2K)` : 'Manage plan'}
           </Link>
         )}
       </div>

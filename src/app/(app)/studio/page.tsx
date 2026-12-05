@@ -4,6 +4,7 @@ import { getStudioOverview } from '@/lib/listings'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
 import { MarketingDemoShowcase, NewCampaignPicker } from '@/components/marketing-demo-showcase'
 import { DeleteCampaignButton } from '@/components/delete-campaign-button'
+import { PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 
@@ -85,7 +86,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
         </div>
         {!usage.unlimited && usage.plan === 'FREE' && (
           <Link href="/account" className="action-secondary text-xs">
-            Upgrade to Pro (60/mo)
+            Upgrade to Pro ({PRO_MONTHLY_STAGINGS}/mo)
           </Link>
         )}
       </div>

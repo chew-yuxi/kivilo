@@ -108,8 +108,9 @@ export async function assertWithinStorageQuota(
 ): Promise<WorkspaceStorageUsage> {
   const usage = await workspaceStorageUsage(agent, agencyId, client)
   if (usage.usedBytes + Math.max(0, additionalBytes) > usage.limitBytes) {
+    const proGib = Math.round(PRO_STORAGE_BYTES_PER_SEAT / (1024 * 1024 * 1024))
     throw new StorageQuotaError(
-      'Workspace storage limit reached. Delete unused media or upgrade to Pro for 15 GB per seat.',
+      `Workspace storage limit reached. Delete unused media or upgrade to Pro for ${proGib} GB per seat.`,
     )
   }
   return usage

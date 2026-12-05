@@ -13,6 +13,7 @@ export const GET = authed(async (stakeholder, _params, request) => {
     plan: workspace.plan,
     activeProperties: workspace.active,
     limit: workspace.limit,
+    unlimitedProperties: workspace.unlimitedProperties,
     seats: workspace.seats,
     team: workspace.team?.name ?? null,
     workspace: workspace.workspace,

@@ -174,7 +174,7 @@ class _CddListScreenState extends State<CddListScreen> {
                                 if (freeLeft == 0) ...[
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Upgrade to Kivilo Pro for unlimited client checks, 25 active properties, and 60 staging credits/month.',
+                                    'Upgrade to Kivilo Pro for unlimited active properties, 100 staging credits/month, 50 GB storage, and unlimited client checks.',
                                     style: text.bodySmall,
                                   ),
                                   if (_billing != null) ...[

@@ -15,7 +15,7 @@ vi.mock('@/lib/auth', async (importActual) => {
 import { db } from '@/lib/db'
 import { currentStakeholder, requireAgent, authorizeInspection } from '@/lib/auth'
 import { createInspection } from '@/lib/actions'
-import { FREE_ACTIVE_PROPERTIES, PRO_ACTIVE_PROPERTIES_PER_SEAT, workspacePlan } from '@/lib/plan'
+import { FREE_ACTIVE_PROPERTIES, workspacePlan } from '@/lib/plan'
 import { GET as planRoute } from '@/app/api/v1/me/plan/route'
 import { POST as createRoute } from '@/app/api/v1/inspections/route'
 import type { Stakeholder } from '@/generated/prisma'
@@ -114,7 +114,7 @@ describe('plan limits', () => {
     expect(await workspacePlan(teammate)).toMatchObject({
       plan: 'PRO',
       active: FREE_ACTIVE_PROPERTIES,
-      limit: 2 * PRO_ACTIVE_PROPERTIES_PER_SEAT,
+      unlimitedProperties: true,
       isManager: false,
     })
     await deal(teammate)

@@ -2,10 +2,12 @@ import Link from 'next/link'
 import { ViewTabs } from '@/components/view-tabs'
 import { requireAgent } from '@/lib/auth'
 import { agencyList } from '@/lib/agency'
-import { syncCheckoutSession, syncSubscription } from '@/lib/billing'
-import { openBillingPortal, startCheckout } from '@/lib/billing-actions'
-import { PRO_ACTIVE_PROPERTIES_PER_SEAT, subscriptionCanResume, workspacePlan } from '@/lib/plan'
-import { checkoutOpen } from '@/lib/stripe'
+import { subscriptionCanResume, workspacePlan } from '@/lib/plan'
+import {
+  PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_SGD_PER_SEAT,
+  PRO_STORAGE_BYTES_PER_SEAT,
+} from '@/lib/plan-limits'
 import { SignOut } from '@/components/sign-out'
 import { languagePilotEnabled } from '@/lib/i18n'
 import { LanguageSelect } from '@/components/language-select'
@@ -19,22 +21,13 @@ export async function generateMetadata() {
   return { title: messages(await requestLocale(await requireAgent())).pwa.account }
 }
 
-/// Stripe Checkout and the portal both return here, and
-/// this page syncs from Stripe on the way in, so the plan shown is current even when the
-/// webhook has not landed yet.
 export default async function AccountPage({ searchParams }: PageProps<'/account'>) {
   const agent = await requireAgent()
   const m = messages(await requestLocale(agent))
   const w = m.pwa
-  const { checkout, billing, agencyId: selectedAgency } = await searchParams
+  const { agencyId: selectedAgency } = await searchParams
   const agencyId = typeof selectedAgency === 'string' && selectedAgency !== 'personal' ? selectedAgency : null
   const { agencies } = await agencyList(agent.id)
-  if (typeof checkout === 'string') {
-    await syncCheckoutSession(checkout)
-  } else if (billing === 'returned') {
-    const { subscription } = await workspacePlan(agent, agencyId)
-    if (subscription?.stripeSubscriptionId) await syncSubscription(subscription.stripeSubscriptionId)
-  }
 
   const workspace = await workspacePlan(agent, agencyId)
   const { subscription } = workspace
@@ -44,9 +37,7 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
   const apple = !!subscription?.applePurchaseId
   const playCanResume = play && subscriptionCanResume(subscription!)
   const appleCanResume = apple && subscriptionCanResume(subscription!)
-  const canCheckout = !pro && !playCanResume && !appleCanResume && workspace.isManager && checkoutOpen()
-  // Strictly the payer: the portal shows their card and invoices.
-  const managesBilling = !play && !apple && !!subscription?.stripeCustomerId && subscription.managedById === agent.id && workspace.isManager
+  const proStorageGib = Math.round(PRO_STORAGE_BYTES_PER_SEAT / (1024 * 1024 * 1024))
   const date = (value: Date) => formatDate(m, value, { dateStyle: 'long' })
 
   return (
@@ -98,14 +89,16 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         </div>
 
         <p className="mt-4 text-sm" data-testid="plan-usage">
-          {w.planUsage(workspace.active, workspace.limit)}
+          {workspace.unlimitedProperties ? w.planUsageUnlimited(workspace.active) : w.planUsage(workspace.active, workspace.limit)}
         </p>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
-          <div
-            className={`h-full rounded-full ${workspace.active >= workspace.limit ? 'bg-red-500' : 'bg-brand-500'}`}
-            style={{ width: `${Math.min(100, (workspace.active / workspace.limit) * 100)}%` }}
-          />
-        </div>
+        {!workspace.unlimitedProperties && (
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
+            <div
+              className={`h-full rounded-full ${workspace.active >= workspace.limit ? 'bg-red-500' : 'bg-brand-500'}`}
+              style={{ width: `${Math.min(100, (workspace.active / workspace.limit) * 100)}%` }}
+            />
+          </div>
+        )}
         <p className="mt-2 text-xs text-gray-500">{w.planCounts}{workspace.team && ' Shared by everyone on this team.'}
         </p>
 
@@ -139,45 +132,23 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         {playCanResume && !pro && <p className="mt-4 text-sm text-gray-600">{w.resolveOrResumeThisSubscriptionInGoogle}</p>}
         {appleCanResume && !pro && <p className="mt-4 text-sm text-gray-600">{w.resolveOrResumeThisSubscriptionInThe}</p>}
         {!pro && !playCanResume && !appleCanResume && (
-          <p className="mt-4 text-sm leading-relaxed text-gray-600">{w.proIsS39PerAgentEach} {PRO_ACTIVE_PROPERTIES_PER_SEAT}{' '}{w.activePropertiesForEachAgent}{workspace.team ? w.sharedAcrossThisTeam : ''}.
-            {!checkoutOpen() && (
-              <>
-                {' '}{w.emailToUpgrade}{' '}
-                <a href={`mailto:${SUPPORT}?subject=Kivilo%20Pro`} className="text-brand-600 underline">
-                  {SUPPORT}
-                </a>
-                .
-              </>
-            )}
+          <p className="mt-4 text-sm leading-relaxed text-gray-600">
+            {workspace.team
+              ? w.proTeamSummary(PRO_PRICE_SGD_PER_SEAT, PRO_MONTHLY_STAGINGS, proStorageGib)
+              : w.proPersonalSummary(PRO_PRICE_SGD_PER_SEAT, PRO_MONTHLY_STAGINGS, proStorageGib)}{' '}
+            <a href={`mailto:${SUPPORT}?subject=Kivilo%20Pro`} className="text-brand-600 underline">
+              {SUPPORT}
+            </a>
+            {workspace.team ? ` ${w.toSetUpTeamPlan}` : '.'}
           </p>
         )}
-        {(managesBilling || canCheckout || ((play || apple) && workspace.isManager)) && (
+        {((play || apple) && workspace.isManager) && (
           <div className="mt-4 flex flex-wrap gap-3">
-            {canCheckout && (
-              <form action={startCheckout} className="space-y-3">
-                <input type="hidden" name="agencyId" value={agencyId ?? 'personal'} />
-                {workspace.team && (
-                  <label className="block text-sm text-gray-700">{w.seatsAtS39EachMonth}<input className="ml-3 w-20 rounded-md border border-gray-300 px-2 py-1" type="number" name="seats" min={workspace.seatsNeeded} max={1000} defaultValue={workspace.seatsNeeded} required />
-                  </label>
-                )}
-                <button className="action-primary">
-                  {w.upgradeToPro}
-                </button>
-              </form>
-            )}
             {play && workspace.isManager && (
               <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer" className="action-secondary">{w.manageInGooglePlay}</a>
             )}
             {apple && workspace.isManager && (
               <a href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noopener noreferrer" className="action-secondary">{w.manageInTheAppStore}</a>
-            )}
-            {managesBilling && (
-              <form action={openBillingPortal}>
-                <input type="hidden" name="agencyId" value={agencyId ?? 'personal'} />
-                <button className="action-secondary">
-                  {w.manageBilling}
-                </button>
-              </form>
             )}
           </div>
         )}

@@ -6032,7 +6032,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get billingProExtraBenefits =>
-      'เครดิตจัดแต่งภาพเสมือนจริง 60 ครั้ง/เดือน, ตรวจประวัติลูกค้าไม่จำกัด';
+      'เครดิตจัดแต่งภาพ AI 100 ครั้ง/เดือน, พื้นที่เก็บข้อมูล 50 GB';
+
+  @override
+  String get billingUnlimitedActiveProperties =>
+      'ทรัพย์สินที่ใช้งานอยู่ไม่จำกัด';
 
   @override
   String get partyWaitingForSignatures => 'รอลงนาม';
@@ -6206,5 +6210,20 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String partyLeaseRange(String start, String end) {
     return 'สัญญาเช่า $start ถึง $end';
+  }
+
+  @override
+  String billingActivePropertiesUnlimitedUsage(int used) {
+    return 'ใช้งานอยู่ $used ทรัพย์สิน (ไม่จำกัดใน Pro)';
+  }
+
+  @override
+  String billingSeatOptionUnlimitedDescription(String price) {
+    return 'ทรัพย์สินที่ใช้งานอยู่ไม่จำกัด, $price/เดือน';
+  }
+
+  @override
+  String settingsPlanUsageUnlimited(int used) {
+    return 'ที่พักที่ใช้งานอยู่ $used แห่ง ไม่จำกัดใน Pro';
   }
 }

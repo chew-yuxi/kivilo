@@ -2091,7 +2091,7 @@ void main() {
 
       // Tapping trial-used banner without StoreBilling shows Account tab guidance.
       await tester.tap(
-        find.text('Free staging trial used, upgrade to Pro (60/mo)'),
+        find.text('Free staging trial used, upgrade to Pro (100/mo)'),
       );
       await tester.pumpAndSettle();
       expect(
@@ -2163,7 +2163,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text('Free staging trial used, upgrade to Pro (60/mo)'),
+        find.text('Free staging trial used, upgrade to Pro (100/mo)'),
       );
       await tester.pumpAndSettle();
       expect(find.byType(BillingScreen), findsOneWidget);

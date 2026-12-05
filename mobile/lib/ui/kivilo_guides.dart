@@ -97,7 +97,7 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
       'Generate listing copy with nearby MRT stations and 1 km primary schools, then publish a trackable link for your landlord report.',
     ],
     tips: [
-      'Free accounts include 1 free staging credit plus unlimited free HDR; Pro includes 60 credits every month.',
+      'Free accounts include 1 free staging credit plus unlimited free HDR; Pro includes 100 credits every month.',
     ],
   ),
   KiviloGuide(
@@ -311,7 +311,7 @@ const List<KiviloFaq> kiviloFaqsCatalog = [
     slug: 'staging-credits-billing',
     question: 'How do virtual staging credits and refunds work?',
     answer:
-        'HDR lighting polish is unlimited and free. Free accounts include 1 staging credit; Pro includes 60 credits per month (Standard uses 1 credit, Studio HD 2K uses 2 credits). Any billing, subscription, or credit refund question goes directly to a person on our team.',
+        'HDR lighting polish is unlimited and free. Free accounts include 1 staging credit; Pro includes 100 credits per month (Standard uses 1 credit, Studio HD 2K uses 2 credits). Any billing, subscription, or credit refund question goes directly to a person on our team.',
     guideSlug: 'marketing-virtual-staging',
     imagePath: '/guides/marketing-virtual-staging.jpg',
     imageCaption:

@@ -3423,7 +3423,8 @@
   "billingPlanPro": "Pro",
   "billingPlanFree": "Free",
   "billingChooseSeats": "Choose team size",
-  "billingProExtraBenefits": "60/mo virtual staging credits, unlimited client checks",
+  "billingProExtraBenefits": "100/mo AI staging credits, 50 GB storage",
+  "billingUnlimitedActiveProperties": "Unlimited active properties",
   "partyWaitingForSignatures": "Waiting for signatures",
   "partyDocumentsDetail": "Tenancy agreement and other files",
   "partyRepairsAndHome": "Repairs and the home",
@@ -3609,6 +3610,30 @@
       },
       "end": {
         "type": "String"
+      }
+    }
+  },
+  "billingActivePropertiesUnlimitedUsage": "{used, plural, =1{1 active property} other{{used} active properties}} (unlimited on Pro)",
+  "@billingActivePropertiesUnlimitedUsage": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      }
+    }
+  },
+  "billingSeatOptionUnlimitedDescription": "Unlimited active properties, {price}/month",
+  "@billingSeatOptionUnlimitedDescription": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPlanUsageUnlimited": "{used, plural, =1{1 active property} other{{used} active properties}}, unlimited on Pro",
+  "@settingsPlanUsageUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "int"
       }
     }
   }
