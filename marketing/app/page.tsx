@@ -19,9 +19,9 @@ import {
 } from '../../src/lib/plan-limits'
 import styles from './landing.module.css'
 
-const title = 'Post-TA Maintenance, Mediated Comms & Rental Handovers for Agents | Kivilo'
-const description = `The tenancy only begins when you sign the TA. Kivilo cuts post-handover WhatsApp chasing with documented repair tracking, minor-repair caps, frictionless landlord and tenant mediation, signed handovers, and 30-photo virtual staging. Free for up to ${FREE_ACTIVE_PROPERTIES} active properties.`
-const socialTitle = 'The tenancy only begins when you sign the TA. | Kivilo'
+const title = 'Post-TA Repairs, Mediated Comms & Rental Handovers for Agents | Kivilo'
+const description = `The TA is just day one. Kivilo helps Singapore rental agents cut post-handover WhatsApp relay with documented repairs, S$200 minor-repair caps, signed check-in and check-out reports, and 30-photo virtual staging. Free for up to ${FREE_ACTIVE_PROPERTIES} active properties.`
+const socialTitle = 'The TA is just day one. Stop playing WhatsApp relay. | Kivilo'
 const socialImage = '/opengraph-image.png?v=20261206-staging'
 
 export const metadata: Metadata = {
@@ -77,6 +77,11 @@ const faqs: LandingFaq[] = [
     },
   },
   {
+    question: 'Do my landlords or tenants have to pay or download an app?',
+    answer:
+      'No. Landlords and tenants join free forever. They can inspect and sign right on your phone at the handover, or sign from any browser using a 6-digit email code.',
+  },
+  {
     question: 'Does Kivilo include virtual staging for property listings?',
     answer: `Yes. HDR lighting polish is unlimited and free (0 credits). Free accounts include ${FREE_MONTHLY_STAGINGS} trial staging credit, and Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo) includes ${PRO_MONTHLY_STAGINGS} monthly credits across Modern Condo, Japandi, Luxury Landed, Minimalist, Declutter Only, and Blue Sky & Twilight.`,
     figure: {
@@ -122,11 +127,6 @@ const faqs: LandingFaq[] = [
     },
   },
   {
-    question: 'How do the landlord and tenant sign?',
-    answer:
-      'Both parties can sign on the agent’s phone at the handover or through their own account via an emailed 6-digit code. Sending freezes the report content; once signed, PDFs deliver by email or signed-in download link, verifiable anytime at my.kivilo.app/verify.',
-  },
-  {
     question: 'What happens if the unit has poor reception?',
     answer:
       'Inspection photos save to your device queue first and retry uploading automatically when signal returns. Keep the app and local data installed until queued uploads clear; sending reports, signatures, and virtual staging require connectivity.',
@@ -168,7 +168,7 @@ const structuredData = {
       '@id': 'https://kivilo.app/#website',
       name: 'Kivilo',
       url: 'https://kivilo.app',
-      inLanguage: 'en-SG',
+      inLanguage: 'en_SG',
       publisher: { '@id': 'https://kivilo.app/#organization' },
     },
     {
@@ -235,12 +235,12 @@ export default function LandingPage() {
           <span>kivilo</span>
         </Link>
         <nav className={styles.navPill} aria-label="Main navigation">
-          <a href="#whole-tenancy">Repairs &amp; comms</a>
-          <a href="#how-it-works">Handovers</a>
-          <Link href="/virtual-staging">Virtual staging</Link>
+          <a href="#whole-tenancy">Repairs</a>
+          <a href="#how-it-works">Handovers &amp; staging</a>
           <a href="#trust">Trust</a>
           <a href="#pricing">Pricing</a>
           <Link href="/guides">Guides</Link>
+          <Link href="/virtual-staging">Virtual staging</Link>
         </nav>
         <div className={styles.headerActions}>
           <Link className={styles.loginPill} href="https://my.kivilo.app/login">
@@ -259,16 +259,16 @@ export default function LandingPage() {
       <nav className={styles.mobileNavBar} aria-label="Quick sections">
         <a href="#whole-tenancy">Repairs</a>
         <a href="#how-it-works">Handovers</a>
-        <Link href="/virtual-staging">Staging</Link>
+        <a href="#virtual-staging">Staging</a>
         <a href="#trust">Trust</a>
         <a href="#pricing">Pricing</a>
         <Link href="/guides">Guides</Link>
       </nav>
 
       <main id="main">
-        {/* Hero: Motion ribbon canvas grounded in the post-TA reality */}
+        {/* Hero: Immediate gut-punch pain + 3-step roadmap */}
         <section className={styles.heroOuter} aria-labelledby="hero-title">
-          <div className={styles.heroCanvas} data-dark-surface="true">
+          <div className={styles.heroCanvas} data-hero-surface="true" data-dark-surface="true">
             <video
               className={styles.heroVideo}
               autoPlay
@@ -284,17 +284,16 @@ export default function LandingPage() {
             </video>
             <div className={styles.heroScrim} aria-hidden="true" />
             <div className={styles.heroContent}>
-              <p className={styles.heroEyebrow}>The tenancy only begins when you sign the TA</p>
+              <p className={styles.heroEyebrow}>Built for Singapore rental agents</p>
               <h1 id="hero-title">
-                Documented repairs,
+                The TA is just day one.
                 <br />
-                calm mediation, and
-                <br />
-                less chasing.
+                Stop playing WhatsApp relay.
               </h1>
               <p className={styles.heroLead}>
-                Kivilo is the tenancy app that lets property agents do less admin, keeping repair
-                logs, minor-repair caps, and landlord-tenant approvals in one record.
+                Kivilo keeps landlord and tenant repairs, S$200 minor-repair caps, signed handovers,
+                and 30-photo staging in one property record. Landlords and tenants join free, no app
+                download required.
               </p>
               <div className={styles.heroActions}>
                 <Link
@@ -302,42 +301,106 @@ export default function LandingPage() {
                   prefetch={false}
                   className={styles.heroWhiteBtn}
                 >
-                  Start free in your browser
+                  Start free ({FREE_ACTIVE_PROPERTIES} properties)
                 </Link>
                 <Link href="/app" className={styles.heroGhostBtn}>
-                  Get the mobile app
+                  Get iOS &amp; Android app
                 </Link>
               </div>
               <p className={styles.heroFreeNote}>
-                {FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR,{' '}
-                {FREE_MONTHLY_STAGINGS} staging credit. No credit card.
+                No credit card. Unlimited free HDR. Landlords &amp; tenants free forever.
               </p>
             </div>
+            <nav className={styles.heroSteps} aria-label="How Kivilo works in 3 steps">
+              <a href="#whole-tenancy">
+                <span>01</span>
+                <strong>Cut post-TA chasing</strong>
+              </a>
+              <a href="#how-it-works">
+                <span>02</span>
+                <strong>Stage &amp; lock Day 1</strong>
+              </a>
+              <a href="#trust">
+                <span>03</span>
+                <strong>End with zero deposit fights</strong>
+              </a>
+            </nav>
           </div>
         </section>
 
-        {/* Chapter 1: Post-TA Maintenance, Mediated Comms & Less Admin */}
+        {/* Reality Check: WhatsApp + Google Drive vs Kivilo */}
+        <section id="why-switch" className={styles.whyBand} aria-labelledby="why-title">
+          <div className={styles.whyHeader}>
+            <p className={styles.whyEyebrow}>Why agents switch from free tools</p>
+            <h2 id="why-title">
+              WhatsApp and Google Drive feel free until repair chases and missing move-in proof cost
+              you a renewal.
+            </h2>
+          </div>
+
+          <div className={styles.compareGrid}>
+            <article className={styles.compareOld}>
+              <h3>Today: WhatsApp + Google Drive</h3>
+              <ul>
+                <li>
+                  Tenant sends voice notes at 10pm; you spend Monday screenshotting and forwarding
+                  quotes to the landlord.
+                </li>
+                <li>
+                  Everyone argues over the S$200 minor-repair clause while the aircon stays broken.
+                </li>
+                <li>
+                  Two years later, nobody can find the original move-in photo of that scratched
+                  cabinet.
+                </li>
+                <li>Deposit disputes drag for weeks for zero extra commission.</li>
+              </ul>
+            </article>
+
+            <article className={styles.compareNew}>
+              <h3>With Kivilo: One Property Record</h3>
+              <ul>
+                <li>
+                  Tenant logs photos straight to the unit; landlord approves the quote in 1 tap with
+                  you mediating.
+                </li>
+                <li>
+                  Agreed S$200 cap sits right beside the request so responsibility settles on sight.
+                </li>
+                <li>
+                  Move-in marked photos sit frozen beside check-out angles in one signed timeline.
+                </li>
+                <li>
+                  Every repair and renewal stays linked so you are first in line for the next lease or
+                  sale.
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        {/* Step 1: Post-TA Repairs & Lazier Agent Mediation */}
         <section id="whole-tenancy" className={styles.chapter} aria-labelledby="tenancy-title">
           <div className={styles.chapterStage} data-chapter-stage="repairs">
             <div className={styles.chapterHeader}>
+              <span className={styles.stepTag}>Step 1: After the TA is signed</span>
               <h2 id="tenancy-title">
-                Repairs without
+                Be the lazier
                 <br />
-                <AnimatedDoorMark size={74} mode="swing" /> the chase
+                <AnimatedDoorMark size={74} mode="swing" /> agent
               </h2>
               <p>
-                Stop playing human relay across 40-message WhatsApp threads. Keep repairs,
-                minor-repair caps, quotes, and approvals in one documented record with you
-                mediating only when needed.
+                Let landlord and tenant settle repairs in one documented thread, with you mediating
+                only when needed.
               </p>
               <a href="#how-it-works" className={styles.seeMorePill}>
-                See how handovers set the baseline
+                See Step 2: How Day 1 sets the proof
               </a>
             </div>
           </div>
 
           <FeatureCarousel
-            tag="Repairs & Mediation"
+            tag="01 Repairs & Mediation"
             ariaLabel="Documented maintenance and mediated landlord tenant communication"
             icon={
               <svg
@@ -356,25 +419,25 @@ export default function LandingPage() {
             }
           >
             <MotionCard
-              title="Frictionless landlord and tenant comms, with you as mediator."
+              title="Tenant logs the issue. Landlord taps approve."
               slug="repairs-mediation"
               bg="#16141C"
               ink="light"
             />
             <MotionCard
-              title="Minor-repair caps settled on sight, zero awkward chases."
+              title="S$200 repair cap? Split automatically."
               slug="repairs-cap"
               bg="#ECEAE3"
               ink="dark"
             />
             <MotionCard
-              title="Photos, quotes, and invoices saved to one unit timeline."
+              title="Real repair logs & caps on every unit."
               slug="repairs-log"
               bg="#F9DCEB"
               ink="dark"
             />
             <MotionCard
-              title="Spot repeat breakdowns before renewal or check-out."
+              title="4th breakdown this year. Landlord sees why."
               slug="repairs-appliances"
               bg="#261729"
               ink="light"
@@ -382,28 +445,34 @@ export default function LandingPage() {
           </FeatureCarousel>
         </section>
 
-        {/* Chapter 2: Day-1 Handover Baseline + Live Photo Markup */}
+        {/* Step 2: List Faster & Lock Day 1 Baseline + Live Photo Markup + Real App Screens */}
         <section id="how-it-works" className={styles.chapter} aria-labelledby="how-title">
           <div className={styles.chapterStage} data-chapter-stage="handovers">
             <div className={styles.chapterHeader}>
+              <span className={styles.stepTag}>Step 2: List faster &amp; lock Day 1</span>
               <h2 id="how-title">
-                Proof from
+                Win the listing.
                 <br />
-                <AnimatedDoorMark size={74} mode="unlock" /> day one
+                Lock <AnimatedDoorMark size={74} mode="unlock" /> day one.
               </h2>
               <p>
-                Set a clean Day-1 baseline so repair responsibility and check-out deposits settle in
-                minutes.
+                Stage messy rooms with windows locked, mark every scuff at check-in, and pin your
+                inventory straight to the floor plan.
               </p>
-              <a href="#live-markup" className={styles.seeMorePill}>
-                Try live photo markup
-              </a>
+              <div className={styles.chapterActionRow}>
+                <a href="#live-markup" className={styles.seeMorePill}>
+                  Try live photo markup below
+                </a>
+                <Link href="/virtual-staging" className={styles.seeMoreOutlinePill}>
+                  Explore Virtual Staging
+                </Link>
+              </div>
             </div>
           </div>
 
           <FeatureCarousel
-            tag="Handovers"
-            ariaLabel="Property handover workflow highlights"
+            tag="02 Handovers & Staging"
+            ariaLabel="Handover photo markup, floor plan pinning, and batch virtual staging"
             icon={
               <svg
                 viewBox="0 0 24 24"
@@ -422,90 +491,95 @@ export default function LandingPage() {
             }
           >
             <MotionCard
-              title="Spot it, mark it, keep the original untouched."
+              title="Mark the scuff. Keep the original clean."
               slug="handover-markup"
               bg="#16141C"
               ink="light"
             />
             <MotionCard
-              title="Compare check-out against frozen move-in proof."
-              slug="handover-baseline"
-              bg="#F3F0E8"
-              ink="dark"
-            />
-            <MotionCard
-              title="Human-written inventories pinned to floor plans."
+              title="Pin every room straight to the floor plan."
               slug="handover-floorplan"
               bg="#FADCEB"
               ink="dark"
             />
-          </FeatureCarousel>
-
-          <LandingWalkthrough />
-        </section>
-
-        {/* Chapter 3: Pre-TA Marketing, Virtual Staging & Tracked Listing Links */}
-        <section id="virtual-staging" className={styles.chapter} aria-labelledby="staging-chapter-title">
-          <div className={styles.chapterStage} data-chapter-stage="staging">
-            <div className={styles.chapterHeader}>
-              <h2 id="staging-chapter-title">
-                List, stage, &amp;
-                <br />
-                <AnimatedDoorMark size={74} mode="sparkle" /> lease faster
-              </h2>
-              <p>
-                Start before the TA is signed: turn cluttered or vacant rooms into window-locked
-                listings and tracked portal links inside the same property record.
-              </p>
-              <Link href="/virtual-staging" className={styles.seeMorePill}>
-                Explore virtual staging
-              </Link>
-            </div>
-          </div>
-
-          <FeatureCarousel
-            tag="Pre-TA Marketing"
-            ariaLabel="Virtual staging and property listing marketing workflows"
-            icon={
-              <svg
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="5" width="18" height="14" rx="3" />
-                <circle cx="8.5" cy="10.5" r="1.5" />
-                <path d="m21 15-4.5-4.5L7 19" />
-              </svg>
-            }
-          >
             <MotionCard
-              title="Stage a messy living room while windows stay locked."
+              id="virtual-staging"
+              title="Stage cluttered rooms with windows locked."
               slug="staging-wipe"
               bg="#16141C"
               ink="light"
             />
             <MotionCard
-              title="Drop up to 30 photos. Stage a whole unit at once."
+              title="Drop 30 photos. Free HDR on every shot."
               slug="staging-batch"
               bg="#18141E"
               ink="light"
             />
-            <MotionCard
-              title="Publish tracked links with MRT and 1 km schools."
-              slug="staging-links"
-              bg="#FCF7B8"
-              ink="dark"
-            />
           </FeatureCarousel>
+
+          <div className={styles.walkthroughIntro}>
+            <p className={styles.walkthroughEyebrow}>Try the real markup tool</p>
+            <h3>Draw on the oak sideboard and watch the synced report update.</h3>
+          </div>
+
+          <LandingWalkthrough />
+
+          <div className={styles.appProofBand} aria-labelledby="app-proof-title">
+            <div className={styles.appProofHead}>
+              <p>Inside the iOS, Android &amp; web app</p>
+              <h3 id="app-proof-title">Real screens from a live tenancy workflow.</h3>
+            </div>
+            <div className={styles.appProofGrid}>
+              <figure className={styles.appProofCard}>
+                <Image
+                  src="/guides/repairs-deposits.jpg"
+                  alt="Kivilo mobile Maintenance log showing The Sail #28-02, minor repair cap S$200, and agent cost agreement toggle."
+                  width={960}
+                  height={608}
+                  sizes="(max-width: 900px) 92vw, 480px"
+                  loading="eager"
+                  unoptimized
+                />
+                <figcaption>
+                  <strong>Repairs &amp; minor-repair caps</strong>
+                  <span>Track logged defects, S$200 cap rules, and appliance serial counts.</span>
+                </figcaption>
+              </figure>
+              <figure className={styles.appProofCard}>
+                <Image
+                  src="/guides/handover-check-in-out.jpg"
+                  alt="Kivilo check-in room walkthrough beside check-out baseline photo comparison."
+                  width={960}
+                  height={608}
+                  sizes="(max-width: 900px) 92vw, 480px"
+                  loading="eager"
+                  unoptimized
+                />
+                <figcaption>
+                  <strong>Check-in vs check-out angles</strong>
+                  <span>Stand where the move-in shot was taken so fair wear settles fast.</span>
+                </figcaption>
+              </figure>
+              <figure className={styles.appProofCard}>
+                <Image
+                  src="/guides/floor-plans.jpg"
+                  alt="Kivilo interactive floor plan screen showing checked Living room and Master bedroom pins."
+                  width={960}
+                  height={608}
+                  sizes="(max-width: 900px) 92vw, 480px"
+                  loading="eager"
+                  unoptimized
+                />
+                <figcaption>
+                  <strong>Floor plans &amp; room status</strong>
+                  <span>See reviewed rooms and LiDAR scans right over the unit layout.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
         </section>
 
-        {/* Chapter 4: Continuous Dark Canvas + Bright Editorial Pastel Poster Cards */}
+        {/* Step 3: Check-out, SHA-256 Proof & Renewals (Deep Dark Band) */}
         <section
           id="trust"
           className={styles.chapterDark}
@@ -514,14 +588,17 @@ export default function LandingPage() {
         >
           <div className={styles.chapterStage} data-chapter-stage="trust">
             <div className={styles.chapterHeader}>
+              <span className={`${styles.stepTag} ${styles.stepTagDark}`}>
+                Step 3: Check-out &amp; renewal
+              </span>
               <h2 id="trust-title">
-                Locked by you,
+                Zero deposit fights.
                 <br />
-                <AnimatedDoorMark size={74} mode="seal" /> proven by us
+                Proof <AnimatedDoorMark size={74} mode="seal" /> locked.
               </h2>
               <p>
-                Sending locks the report. Every signed handover, repair decision, and renewal stays
-                verified with the property.
+                Compare check-out against frozen move-in photos, verify any signed PDF with SHA-256,
+                and carry the record into every renewal.
               </p>
               <a
                 href="https://my.kivilo.app/verify"
@@ -534,8 +611,8 @@ export default function LandingPage() {
 
           <FeatureCarousel
             dark
-            tag="Records & Trust"
-            ariaLabel="Verification, continuity timeline, and privacy guarantees"
+            tag="03 Check-out & Trust"
+            ariaLabel="Deposit comparison, SHA-256 verification, offline capture, and renewal continuity"
             icon={
               <svg
                 viewBox="0 0 24 24"
@@ -554,41 +631,60 @@ export default function LandingPage() {
             }
           >
             <MotionCard
-              title="Every signed PDF is frozen and SHA-256 verified."
+              id="check-out"
+              title="Check-out vs move-in proof. S$0 argued."
+              slug="handover-baseline"
+              bg="#F3F0E8"
+              ink="dark"
+            />
+            <MotionCard
+              title="Frozen at send. Verified with SHA-256."
               slug="trust-sha256"
               bg="#FFFDF7"
               ink="dark"
             />
             <MotionCard
-              title="Never lose a photo in lift lobbies or basements."
+              title="No signal in the lift lobby? Nothing lost."
               slug="trust-offline"
               bg="#FCF9BE"
               ink="dark"
             />
             <MotionCard
-              id="check-out"
-              title="One timeline from move-in through every renewal."
+              title="Every fix and renewal stays on the unit."
               slug="trust-timeline"
               bg="#2A192D"
               ink="light"
             />
-            <MotionCard
-              title="Private to your team, with 30-day Bin restore."
-              slug="trust-bin"
-              bg="#DFF5E8"
-              ink="dark"
-            />
           </FeatureCarousel>
         </section>
 
-        {/* Chapter 5: Pricing, FAQ & Guides over Smooth Light Return */}
+        {/* Guarantees, Pricing, FAQs & Guides (Light Return) */}
         <section id="pricing" className={styles.pricingBand} aria-labelledby="pricing-title">
+          <div className={styles.guaranteeGrid} aria-label="Zero-friction guarantees">
+            <div className={styles.guaranteeCard}>
+              <strong>Landlords &amp; tenants: S$0</strong>
+              <span>Both join free forever. Only the lead agent pays for a seat.</span>
+            </div>
+            <div className={styles.guaranteeCard}>
+              <strong>Sign with zero app download</strong>
+              <span>Sign on your phone at handover or via 6-digit email code.</span>
+            </div>
+            <div className={styles.guaranteeCard}>
+              <strong>100% human-written lines</strong>
+              <span>Agents write every condition note. AI never invents damage.</span>
+            </div>
+            <div className={styles.guaranteeCard}>
+              <strong>PDFs verify anytime</strong>
+              <span>SHA-256 fingerprint stays checkable at my.kivilo.app/verify.</span>
+            </div>
+          </div>
+
           <div className={styles.pricingIntro}>
             <h2 id="pricing-title">Simple pricing in SGD.</h2>
             <p>
-              Start free with zero credit card, or upgrade to Pro for {PRO_MONTHLY_STAGINGS} monthly
-              staging credits (S${(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} per
-              Standard photo) and unlimited active properties.
+              Start free with zero credit card, or upgrade to Pro for S$
+              {(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} per staged photo,
+              unlimited properties, and full tenancy repair tracking.
             </p>
           </div>
 
@@ -599,15 +695,14 @@ export default function LandingPage() {
                 S$0 <span>forever</span>
               </p>
               <p className={styles.planTagline}>
-                Built to run real tenancies, mediated repairs, and check-ins on your first
-                properties.
+                Test on real tenancies with mediated repairs and signed reports.
               </p>
               <ul className={styles.planFeatures}>
                 <li>Up to {FREE_ACTIVE_PROPERTIES} active properties</li>
                 <li>{FREE_MONTHLY_STAGINGS} virtual staging trial credit</li>
                 <li>Unlimited free HDR lighting enhancement</li>
                 <li>Up to {FREE_MARKETING_ORIGINALS_PER_PROPERTY} marketing photos per property</li>
-                <li>1 GB storage, signed PDF reports, and offline queue</li>
+                <li>1 GB storage, signed PDFs, and offline queue</li>
               </ul>
               <Link
                 href="https://my.kivilo.app/inspections"
@@ -619,16 +714,19 @@ export default function LandingPage() {
             </article>
 
             <article className={`${styles.planCard} ${styles.planPro}`}>
-              <h3 className={styles.planName}>Pro</h3>
+              <div className={styles.planHeadRow}>
+                <h3 className={styles.planName}>Pro</h3>
+                <span className={styles.proBadge}>Most popular</span>
+              </div>
               <p className={styles.planPrice}>
                 S${PRO_PRICE_SGD_PER_SEAT} <span>/ month per seat</span>
               </p>
               <p className={styles.planTagline}>
-                For busy agents running full portfolios, teams, maintenance logs, and 100 monthly
-                stagings.
+                S$0.49 per staged photo, plus unlimited properties and repair logs. Less than 1.5%
+                of one rental commission.
               </p>
               <ul className={styles.planFeatures}>
-                <li>Unlimited active properties</li>
+                <li>Unlimited active properties and renewals</li>
                 <li>
                   {PRO_MONTHLY_STAGINGS} AI virtual staging credits / month (S$
                   {(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} / Standard credit)
@@ -648,7 +746,7 @@ export default function LandingPage() {
           </div>
 
           <p className={styles.pricingCompareNote}>
-            Comparing per-photo cost against standalone staging? Read{' '}
+            Comparing per-photo staging cost? Read{' '}
             <Link href="/virtual-staging#pricing">the full pricing breakdown</Link> or{' '}
             <Link href="/compare/kivilo-vs-boxbrownie">Kivilo vs BoxBrownie</Link>.
           </p>
@@ -727,9 +825,9 @@ export default function LandingPage() {
           <div className={styles.closingInner}>
             <p className={styles.closingEyebrow}>The tenancy only begins at signing.</p>
             <h2 id="start-title">
-              Get started.
+              Stop chasing.
               <br />
-              Try <AnimatedDoorMark size={74} variant="white" mode="swing" /> Kivilo.
+              Start <AnimatedDoorMark size={74} variant="white" mode="swing" /> Kivilo.
             </h2>
             <div className={styles.closingActions}>
               <Link
@@ -741,7 +839,7 @@ export default function LandingPage() {
               </Link>
               <span className={styles.closingSubNote}>
                 {FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR,{' '}
-                {FREE_MONTHLY_STAGINGS} staging credit.
+                {FREE_MONTHLY_STAGINGS} staging credit. Landlords &amp; tenants free.
               </span>
               <StoreButtons />
             </div>

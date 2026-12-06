@@ -12,6 +12,10 @@
   box-sizing: border-box;
 }
 
+.page :global([id]) {
+  scroll-margin-top: 88px;
+}
+
 .page :global(h1),
 .page :global(h2),
 .page :global(h3),
@@ -270,7 +274,6 @@
   gap: 8px;
   min-height: 48px;
   padding: 10px 24px;
-  margin-top: 28px;
   border-radius: 999px;
   background: #ebe7f2;
   color: #141118;
@@ -283,7 +286,28 @@
   background: #dfd9ea;
 }
 
+.seeMoreOutlinePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #141118;
+  border: 1px solid rgba(17, 17, 20, 0.12);
+  font-size: 16px;
+  font-weight: 550;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.seeMoreOutlinePill:hover {
+  border-color: #db2777;
+  color: #be185d;
+}
+
 .seeMorePillDark {
+  margin-top: 28px;
   background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -293,7 +317,7 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* Hero: Full-width architectural condo motion canvas */
+/* Hero: Full-width architectural condo motion canvas + 3-step hairline strip */
 .heroOuter {
   width: 100%;
   margin: 14px auto 0;
@@ -306,12 +330,12 @@
   background: #141118;
   color: #ffffff;
   border-radius: clamp(24px, 2.4vw, 38px);
-  min-height: clamp(600px, calc(100svh - 108px), 880px);
-  padding: 64px clamp(24px, 5vw, 72px);
+  min-height: clamp(620px, calc(100svh - 108px), 880px);
+  padding: 56px clamp(24px, 5vw, 72px) 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   text-align: center;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 28px 72px rgba(17, 17, 20, 0.14);
@@ -331,7 +355,7 @@
 .heroScrim {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 44%, rgba(20, 17, 24, 0.24) 0%, rgba(20, 17, 24, 0.56) 85%);
+  background: radial-gradient(ellipse at 50% 42%, rgba(20, 17, 24, 0.28) 0%, rgba(20, 17, 24, 0.64) 85%);
   pointer-events: none;
 }
 
@@ -339,20 +363,22 @@
   position: relative;
   z-index: 2;
   max-width: min(1080px, 90vw);
+  margin: auto 0;
+  padding: 20px 0;
   transform: translate3d(0, calc(var(--hero-p, 0) * -28px), 0);
   will-change: transform;
 }
 
 .heroEyebrow {
-  font-size: clamp(16px, 1.3vw, 20px);
+  font-size: clamp(16px, 1.25vw, 19px);
   font-weight: 500;
-  color: #f4f4f5;
+  color: #f9a8d4;
   letter-spacing: -0.01em;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .heroCanvas h1 {
-  font-size: clamp(46px, 6.2vw, 94px);
+  font-size: clamp(44px, 6vw, 90px);
   line-height: 1.03;
   font-weight: 450;
   letter-spacing: -0.038em;
@@ -361,8 +387,8 @@
 }
 
 .heroLead {
-  max-width: 720px;
-  margin: 24px auto 0 !important;
+  max-width: 740px;
+  margin: 22px auto 0 !important;
   font-size: clamp(17px, 1.35vw, 21px);
   line-height: 1.54;
   color: #f4f4f5;
@@ -375,7 +401,7 @@
   justify-content: center;
   align-items: center;
   gap: 12px 14px;
-  margin-top: 34px;
+  margin-top: 32px;
 }
 
 .heroWhiteBtn {
@@ -389,7 +415,7 @@
   background: #ffffff;
   color: #141118;
   font-size: 17px;
-  font-weight: 550;
+  font-weight: 600;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   transition: background 0.15s, transform 0.15s;
   white-space: nowrap;
@@ -422,26 +448,155 @@
 }
 
 .heroFreeNote {
-  margin-top: 18px !important;
+  margin-top: 16px !important;
   font-size: 15px;
-  color: #d4d4d8;
+  color: #e4e4e7;
   font-variant-numeric: tabular-nums;
 }
 
-/* Sticky chapter stages + damped 60fps Phantom choreography */
+.heroSteps {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 940px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.heroSteps a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(20, 17, 24, 0.42);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 15px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.heroSteps a:hover {
+  background: rgba(219, 39, 119, 0.28);
+  border-color: rgba(249, 168, 212, 0.5);
+}
+
+.heroSteps span {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f9a8d4;
+}
+
+.heroSteps strong {
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+/* Reality Check: Today vs Kivilo comparison band */
+.whyBand {
+  max-width: min(1560px, 92vw);
+  margin: 84px auto 0;
+}
+
+.whyHeader {
+  max-width: 920px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+.whyEyebrow {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #be185d;
+  margin-bottom: 12px;
+}
+
+.whyHeader h2 {
+  font-size: clamp(28px, 3.3vw, 46px);
+  line-height: 1.12;
+  font-weight: 450;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.compareGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 26px);
+}
+
+.compareOld,
+.compareNew {
+  border-radius: 30px;
+  padding: clamp(26px, 3vw, 40px);
+}
+
+.compareOld {
+  background: #efece6;
+  color: #141118;
+  border: 1px solid rgba(17, 17, 20, 0.08);
+}
+
+.compareNew {
+  background: #141118;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px rgba(17, 17, 20, 0.12);
+}
+
+.compareOld h3,
+.compareNew h3 {
+  font-size: clamp(21px, 1.8vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+
+.compareNew h3 {
+  color: #f9a8d4;
+}
+
+.compareOld ul,
+.compareNew ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.compareOld li {
+  color: #3f3f46;
+}
+
+.compareNew li {
+  color: #f4f4f5;
+}
+
+/* Sticky chapter stages + tight 64vh choreography */
 .chapter {
   padding: 56px 0 36px;
 }
 
 .chapterDark {
   color: #ffffff;
-  margin-top: 64px;
-  padding: 72px 0 180px;
+  margin-top: 108px;
+  padding: 112px 0 180px;
 }
 
 .chapterStage {
-  min-height: 92vh;
-  padding: 80px clamp(20px, 4vw, 56px) 52px;
+  min-height: 62vh;
+  padding: 56px clamp(20px, 4vw, 56px) 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -449,18 +604,37 @@
 
 .chapterHeader {
   position: sticky;
-  top: 28vh;
+  top: 20vh;
   max-width: min(1240px, 90vw);
   margin: auto;
   text-align: center;
-  transform: translate3d(0, calc((1 - var(--stage-p, 1)) * 42px), 0)
-    scale(calc((0.86 + 0.14 * var(--stage-p, 1)) * (0.94 + 0.06 * var(--stage-exit, 1))));
-  opacity: calc((0.28 + 0.72 * var(--stage-p, 1)) * var(--stage-exit, 1));
+  transform: translate3d(0, calc((1 - var(--stage-p, 1)) * 36px), 0)
+    scale(calc((0.88 + 0.12 * var(--stage-p, 1)) * (0.94 + 0.06 * var(--stage-exit, 1))));
+  opacity: calc(var(--stage-p, 1) * var(--stage-exit, 1));
   will-change: transform, opacity;
 }
 
+.stepTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #fce7f3;
+  color: #9d174d;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.stepTagDark {
+  background: rgba(249, 168, 212, 0.16);
+  color: #f9a8d4;
+  border: 1px solid rgba(249, 168, 212, 0.28);
+}
+
 .chapterHeader h2 {
-  font-size: clamp(46px, 6.4vw, 104px);
+  font-size: clamp(46px, 6.2vw, 100px);
   line-height: 1.03;
   font-weight: 450;
   letter-spacing: -0.038em;
@@ -469,7 +643,7 @@
 
 .chapterHeader p {
   max-width: 720px;
-  margin: 24px auto 0 !important;
+  margin: 22px auto 0 !important;
   font-size: clamp(18px, 1.4vw, 21px);
   line-height: 1.56;
   color: var(--muted);
@@ -479,16 +653,158 @@
   color: #c4becb;
 }
 
-/* Pricing, FAQs, Guides (wide fluid canvas) */
+.chapterHeader .seeMorePill {
+  margin-top: 28px;
+}
+
+.chapterActionRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 12px;
+  margin-top: 28px;
+}
+
+.chapterActionRow .seeMorePill {
+  margin-top: 0;
+}
+
+/* Bridge intro for interactive sideboard markup + Real App Gallery */
+.walkthroughIntro {
+  max-width: min(1560px, 92vw);
+  margin: 68px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.walkthroughEyebrow {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #be185d;
+}
+
+.walkthroughIntro h3 {
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.15;
+  font-weight: 450;
+  letter-spacing: -0.03em;
+}
+
+.appProofBand {
+  max-width: min(1560px, 92vw);
+  margin: 76px auto 0;
+}
+
+.appProofHead {
+  margin-bottom: 24px;
+}
+
+.appProofHead p {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #be185d;
+}
+
+.appProofHead h3 {
+  margin-top: 6px;
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.15;
+  font-weight: 450;
+  letter-spacing: -0.03em;
+}
+
+.appProofGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 24px);
+}
+
+.appProofCard {
+  margin: 0;
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 14px;
+  border: 1px solid rgba(17, 17, 20, 0.08);
+  box-shadow: 0 12px 32px rgba(17, 17, 20, 0.05);
+}
+
+.appProofCard img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: #f5f4f8;
+  display: block;
+}
+
+.appProofCard figcaption {
+  padding: 14px 8px 6px;
+}
+
+.appProofCard strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #141118;
+}
+
+.appProofCard span {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+/* Guarantees, Pricing, FAQs, Guides (wide fluid canvas) */
 .pricingBand {
   max-width: min(1560px, 92vw);
   margin: auto;
-  padding: 96px 0 64px;
+  padding: 88px 0 64px;
+}
+
+.guaranteeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 64px;
+}
+
+.guaranteeCard {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 20px 22px;
+  border: 1px solid rgba(17, 17, 20, 0.08);
+  box-shadow: 0 6px 20px rgba(17, 17, 20, 0.03);
+}
+
+.guaranteeCard strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #141118;
+}
+
+.guaranteeCard span {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.48;
+  color: var(--muted);
 }
 
 .pricingIntro {
   text-align: center;
-  max-width: 720px;
+  max-width: 760px;
   margin: auto;
 }
 
@@ -530,9 +846,25 @@
   box-shadow: 0 24px 60px rgba(17, 17, 20, 0.14);
 }
 
+.planHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .planName {
   font-size: 20px;
   font-weight: 600;
+}
+
+.proBadge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #db2777;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
 }
 
 .planPrice {
@@ -941,11 +1273,16 @@
     transform: none !important;
     opacity: 1 !important;
   }
+  .compareGrid,
+  .appProofGrid,
   .pricingGrid,
   .faq,
   .resources {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 28px;
+  }
+  .guaranteeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -977,28 +1314,63 @@
     margin-top: 12px;
   }
   .heroCanvas {
-    padding: 48px 18px;
+    padding: 32px 16px 18px;
     border-radius: 26px;
-    min-height: 500px;
+    min-height: 460px;
   }
   .heroEyebrow {
-    font-size: 15px;
-    margin-bottom: 14px;
+    font-size: 14px;
+    margin-bottom: 10px;
   }
   .heroCanvas h1 {
-    font-size: clamp(34px, 9.2vw, 48px);
-    letter-spacing: -1.2px;
+    font-size: clamp(30px, 8.6vw, 44px);
+    letter-spacing: -1.1px;
   }
   .heroLead {
-    font-size: 16px;
-    line-height: 1.55;
-    margin-top: 16px !important;
+    font-size: 15.5px;
+    line-height: 1.5;
+    margin-top: 12px !important;
   }
   .heroActions {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
-    margin-top: 26px;
+    margin-top: 18px;
+    gap: 10px;
+  }
+  .heroWhiteBtn,
+  .heroGhostBtn {
+    min-height: 48px;
+    padding: 10px 20px;
+    font-size: 16px;
+  }
+  .heroFreeNote {
+    margin-top: 12px !important;
+    font-size: 13.5px;
+  }
+  .heroSteps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 14px;
+    margin-top: 16px;
+  }
+  .heroSteps a {
+    padding: 7px 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .heroVideo {
+    transform: none !important;
+  }
+  .heroContent {
+    transform: none !important;
+  }
+  .whyBand {
+    max-width: none;
+    margin: 56px auto 0;
+    padding: 0 16px;
   }
   .chapter {
     padding: 44px 0 24px;
@@ -1017,15 +1389,20 @@
   .chapterHeader p {
     font-size: 17px;
   }
-  .heroVideo {
-    transform: none !important;
-  }
-  .heroContent {
-    transform: none !important;
+  .walkthroughIntro,
+  .appProofBand {
+    max-width: none;
+    padding: 0 16px;
+    margin-top: 44px;
   }
   .pricingBand {
     max-width: none;
     padding: 64px 16px 40px;
+  }
+  .guaranteeGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 42px;
   }
   .faq {
     max-width: none;

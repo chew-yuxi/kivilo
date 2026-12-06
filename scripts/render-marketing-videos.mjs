@@ -83,11 +83,12 @@ function starSvg(id, size = 24, fill = '#FFFFFF') {
 }
 
 async function buildClips() {
-  const [heroCondoUri, sideboardUri, livingBeforeUri, livingAfterUri] = await Promise.all([
+  const [heroCondoUri, sideboardUri, livingBeforeUri, livingAfterUri, repairsScreenUri] = await Promise.all([
     dataUri(path.resolve('marketing/public/art/hero-condo-architecture.jpg')),
     dataUri(path.resolve('marketing/public/art/sideboard-inspect.jpg')),
     dataUri(path.resolve('marketing/public/staging/living-before.jpg')),
     dataUri(path.resolve('marketing/public/staging/living-after.jpg')),
+    dataUri(path.resolve('marketing/public/guides/repairs-deposits.jpg')),
   ])
 
   return [
@@ -127,7 +128,7 @@ async function buildClips() {
       width: 600,
       height: 800,
       duration: 4.2,
-      posterFrame: 152,
+      posterFrame: 110,
       bg: '#16141C',
       styles: `
         .b1 { position: absolute; left: 42px; top: 306px; display: inline-flex; align-items: center; gap: 14px; background: #FFFDF8; color: #16141C; padding: 18px 26px 18px 18px; border-radius: 999px; font-size: 27px; font-weight: 600; letter-spacing: -0.02em; box-shadow: 0 22px 48px rgba(0,0,0,.35); }
@@ -145,17 +146,17 @@ async function buildClips() {
       `,
       renderFnBody: `
         const ret = easeInOutCubic(seg(t, 3.55, 0.6));
-        const p1 = easeOutBack(seg(t, 0.0, 0.4)) * (1 - ret * 0.25);
-        const p2 = easeOutBack(seg(t, 0.55, 0.55)) * (1 - ret);
-        const p3 = easeOutBack(seg(t, 1.35, 0.55)) * (1 - ret);
+        const p1 = easeOutBack(seg(t, 0.0, 0.3)) * (1 - ret * 0.25);
+        const p2 = easeOutBack(seg(t, 0.35, 0.45)) * (1 - ret);
+        const p3 = easeOutBack(seg(t, 0.85, 0.45)) * (1 - ret);
 
         document.getElementById('b1').style.transform = \`translate3d(\${lerp(-18, 0, p1)}px, 0, 0) scale(\${lerp(0.94, 1, p1)})\`;
-        document.getElementById('b2').style.opacity = clamp(seg(t, 0.55, 0.25) * (1 - ret));
+        document.getElementById('b2').style.opacity = clamp(seg(t, 0.35, 0.2) * (1 - ret));
         document.getElementById('b2').style.transform = \`translate3d(\${lerp(34, 0, p2)}px, \${lerp(18, 0, p2)}px, 0) scale(\${lerp(0.68, 1, p2)})\`;
-        document.getElementById('b3').style.opacity = clamp(seg(t, 1.35, 0.25) * (1 - ret));
+        document.getElementById('b3').style.opacity = clamp(seg(t, 0.85, 0.2) * (1 - ret));
         document.getElementById('b3').style.transform = \`translate3d(\${lerp(-30, 0, p3)}px, \${lerp(22, 0, p3)}px, 0) scale(\${lerp(0.66, 1, p3)})\`;
 
-        const sp = clamp(seg(t, 1.65, 0.45)) * (1 - ret);
+        const sp = clamp(seg(t, 1.05, 0.35)) * (1 - ret);
         const s1 = document.getElementById('s1');
         s1.style.left = '350px'; s1.style.top = '544px';
         s1.style.opacity = sp;
@@ -207,36 +208,26 @@ async function buildClips() {
       `,
     },
 
-    // 3. Repairs: Phantom Buy SOL cropped dark iPhone rising from bottom (#F9DCEB)
+    // 3. Repairs: Real Kivilo #28-02 property screen inside cropped dark iPhone (#F9DCEB)
     {
       slug: 'repairs-log',
       width: 600,
       height: 800,
       duration: 4.0,
-      posterFrame: 146,
+      posterFrame: 112,
       bg: '#F9DCEB',
       styles: `
         .phone { position: absolute; left: 46px; right: 46px; top: 288px; bottom: -36px; background: #0D0C10; border-radius: 54px 54px 0 0; padding: 14px 14px 0; box-shadow: 0 30px 70px rgba(20,17,24,.28); border: 2px solid #2A2532; }
-        .screen { position: relative; width: 100%; height: 100%; border-radius: 40px 40px 0 0; overflow: hidden; background: #141218; }
-        .photoWrap { position: relative; height: 64%; overflow: hidden; }
-        .photoWrap img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .94; }
-        .island { position: absolute; left: 52px; right: 52px; top: 20px; padding: 13px 18px; border-radius: 22px; background: rgba(18,16,22,.92); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.16); color: #FFFFFF; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
-        .dot { width: 28px; height: 28px; border-radius: 999px; background: #22C55E; color: #0D0C10; display: grid; place-items: center; font-size: 15px; font-weight: 800; flex-shrink: 0; }
-        .body { padding: 22px 26px; color: #FFFFFF; }
-        .body strong { display: block; font-size: 27px; font-weight: 600; letter-spacing: -0.02em; }
-        .body span { display: inline-block; margin-top: 8px; font-size: 17px; color: #A1A1AA; }
+        .screen { position: relative; width: 100%; height: 100%; border-radius: 40px 40px 0 0; overflow: hidden; background: #F7F5FA; }
+        .appImg { position: absolute; left: -892px; top: -46px; width: 1707px; height: 1081px; max-width: none; display: block; will-change: transform; }
+        .island { position: absolute; left: 42px; right: 42px; top: 18px; padding: 12px 18px; border-radius: 999px; background: rgba(18,16,22,.92); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.16); color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 11px; box-shadow: 0 14px 30px rgba(0,0,0,.32); z-index: 3; }
+        .dot { width: 26px; height: 26px; border-radius: 999px; background: #22C55E; color: #0D0C10; display: grid; place-items: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
       `,
       bodyHtml: `
         <div id="phone" class="phone">
           <div class="screen">
-            <div class="photoWrap">
-              <img src="${livingBeforeUri}" alt="" />
-              <div id="island" class="island"><span id="dot" class="dot">✓</span><span id="txt">Saved to #08-14 timeline</span></div>
-            </div>
-            <div class="body">
-              <strong>Living room aircon leak</strong>
-              <span>Photo &amp; contractor quote attached</span>
-            </div>
+            <img id="appImg" class="appImg" src="${repairsScreenUri}" alt="" />
+            <div id="island" class="island"><span id="dot" class="dot">✓</span><span id="txt">Saved to #28-02 record</span></div>
           </div>
           ${starSvg('st1', 26, '#FFFFFF')}
           ${starSvg('st2', 20, '#FFFFFF')}
@@ -244,21 +235,24 @@ async function buildClips() {
       `,
       renderFnBody: `
         const ret = easeInOutCubic(seg(t, 3.35, 0.6));
-        const lift = easeOutCubic(seg(t, 0.0, 0.55)) * (1 - ret * 0.25);
+        const lift = easeOutCubic(seg(t, 0.0, 0.45)) * (1 - ret * 0.2);
         document.getElementById('phone').style.transform = \`translate3d(0, \${lerp(18, 0, lift)}px, 0)\`;
 
-        const pillP = easeOutBack(seg(t, 0.35, 0.7)) * (1 - ret * 0.75);
-        document.getElementById('island').style.transform = \`scale(\${lerp(0.86, 1, pillP)})\`;
-        const isSaving = t > 0.35 && t < 1.15;
-        document.getElementById('txt').textContent = isSaving ? 'Uploading quote...' : 'Saved to #08-14 timeline';
+        const scrollP = easeInOutCubic(seg(t, 0.25, 1.35)) * (1 - ret * 0.85);
+        document.getElementById('appImg').style.transform = \`translate3d(0, \${lerp(0, -142, scrollP)}px, 0)\`;
+
+        const pillP = easeOutBack(seg(t, 0.2, 0.5)) * (1 - ret * 0.65);
+        document.getElementById('island').style.transform = \`scale(\${lerp(0.88, 1, pillP)})\`;
+        const isSaving = t > 0.2 && t < 0.85;
+        document.getElementById('txt').textContent = isSaving ? 'Logging aircon quote...' : 'Saved to #28-02 record';
         document.getElementById('dot').style.background = isSaving ? '#F472B6' : '#22C55E';
 
-        const sp = clamp(seg(t, 1.2, 0.45)) * (1 - ret);
+        const sp = clamp(seg(t, 0.9, 0.4)) * (1 - ret);
         const s1 = document.getElementById('st1');
-        s1.style.right = '24px'; s1.style.top = '18px';
+        s1.style.right = '22px'; s1.style.top = '16px';
         s1.style.opacity = sp; s1.style.transform = \`scale(\${lerp(0.3, 1, sp)}) rotate(\${lerp(-25, 20, sp)}deg)\`;
         const s2 = document.getElementById('st2');
-        s2.style.left = '26px'; s2.style.top = '126px';
+        s2.style.left = '24px'; s2.style.top = '112px';
         s2.style.opacity = sp * 0.85; s2.style.transform = \`scale(\${lerp(0.3, 1, sp)})\`;
       `,
     },
@@ -359,7 +353,7 @@ async function buildClips() {
       width: 600,
       height: 800,
       duration: 4.0,
-      posterFrame: 138,
+      posterFrame: 110,
       bg: '#F3F0E8',
       styles: `
         .pillA { position: absolute; left: 54px; top: 306px; padding: 15px 26px; border-radius: 999px; background: #FFFFFF; color: #16141C; font-size: 22px; font-weight: 650; box-shadow: 0 14px 30px rgba(20,17,24,.08); }
@@ -380,70 +374,71 @@ async function buildClips() {
       `,
       renderFnBody: `
         const ret = easeInOutCubic(seg(t, 3.35, 0.6));
-        const p = easeOutBack(seg(t, 0.25, 0.85)) * (1 - ret * 0.78);
+        const p = easeOutBack(seg(t, 0.08, 0.52)) * (1 - ret * 0.78);
+        const b = easeOutBack(seg(t, 0.45, 0.45)) * (1 - ret * 0.78);
         document.getElementById('pa').style.transform = \`translate3d(\${lerp(-22, 16, p)}px, 0, 0) rotate(\${lerp(0, -4, p)}deg)\`;
         document.getElementById('pb').style.transform = \`translate3d(\${lerp(22, -16, p)}px, 0, 0) rotate(\${lerp(0, 4, p)}deg)\`;
-        document.getElementById('ctr').style.transform = \`scale(\${lerp(0.92, 1, p)})\`;
-        document.getElementById('tg').style.transform = \`translate3d(0, \${lerp(18, 0, p)}px, 0) scale(\${lerp(0.92, 1, p)})\`;
+        document.getElementById('ctr').style.transform = \`scale(\${lerp(0.9, 1, clamp(b))})\`;
+        document.getElementById('tg').style.transform = \`translate3d(0, \${lerp(18, 0, b)}px, 0) scale(\${lerp(0.9, 1, b)})\`;
       `,
     },
 
-    // 7. Handover: Tilted isometric architectural plan directly on blush #FADCEB with bouncing 3D pins
+    // 7. Handover: Kivilo authentic room pin pills on tilted floor plan (#FADCEB)
     {
       slug: 'handover-floorplan',
       width: 600,
       height: 800,
       duration: 4.0,
-      posterFrame: 142,
+      posterFrame: 112,
       bg: '#FADCEB',
       styles: `
         svg { position: absolute; left: 40px; top: 300px; width: 520px; height: 420px; overflow: visible; }
-        .badge { position: absolute; left: 170px; bottom: 54px; padding: 13px 26px; border-radius: 999px; background: #16141C; color: #FFFFFF; font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 18px 36px rgba(22,20,28,.22); }
+        .badge { position: absolute; left: 146px; bottom: 54px; padding: 13px 26px; border-radius: 999px; background: #16141C; color: #FFFFFF; font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 18px 36px rgba(22,20,28,.22); }
         .dot { width: 11px; height: 11px; border-radius: 999px; background: #4ADE80; }
       `,
       bodyHtml: `
         <svg viewBox="0 0 520 420" fill="none">
           <g id="plan" transform="rotate(-3 260 200)">
-            <rect x="26" y="42" width="468" height="296" rx="30" fill="#FFFDF9" stroke="#F0B8D4" stroke-width="4" />
-            <line x1="258" y1="42" x2="258" y2="338" stroke="#E9DCE4" stroke-width="4" />
-            <line x1="258" y1="190" x2="494" y2="190" stroke="#E9DCE4" stroke-width="4" />
-            <text x="56" y="88" font-size="22" font-weight="650" fill="#52525B">Living</text>
-            <text x="286" y="88" font-size="22" font-weight="650" fill="#52525B">Master</text>
-            <text x="286" y="232" font-size="22" font-weight="650" fill="#52525B">Kitchen</text>
-
-            <g id="pin1" transform="translate(142 198)">
-              <circle r="30" fill="#DB2777" />
-              <path d="M-10 0 L-2 8 L12 -9" stroke="#FFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="24" y="38" width="472" height="304" rx="30" fill="#FFFDF9" stroke="#F0B8D4" stroke-width="4" />
+            <line x1="252" y1="38" x2="252" y2="342" stroke="#E9DCE4" stroke-width="4" />
+            <line x1="252" y1="190" x2="496" y2="190" stroke="#E9DCE4" stroke-width="4" />
+            <g id="pin1" transform="translate(138 188)">
+              <rect x="-86" y="-24" width="172" height="48" rx="24" fill="#FFFFFF" stroke="#16A34A" stroke-width="3" />
+              <path d="M-64 1 L-58 7 L-47 -6" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="-34" y="6" font-size="18" font-weight="700" fill="#14532D">Living room</text>
             </g>
-            <g id="pin2" transform="translate(376 122)">
-              <circle r="30" fill="#DB2777" />
-              <path d="M-10 0 L-2 8 L12 -9" stroke="#FFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <g id="pin2" transform="translate(374 114)">
+              <rect x="-98" y="-24" width="196" height="48" rx="24" fill="#FFFFFF" stroke="#DB2777" stroke-width="3" />
+              <text x="-80" y="6" font-size="17" font-weight="700" fill="#9D174D">Master bed</text>
+              <circle cx="70" cy="0" r="14" fill="#DB2777" />
+              <text x="65" y="5" font-size="15" font-weight="800" fill="#FFFFFF">3</text>
             </g>
-            <g id="pin3" transform="translate(376 266)">
-              <circle r="30" fill="#DB2777" />
-              <path d="M-10 0 L-2 8 L12 -9" stroke="#FFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <g id="pin3" transform="translate(374 266)">
+              <rect x="-78" y="-24" width="156" height="48" rx="24" fill="#FFFFFF" stroke="#16A34A" stroke-width="3" />
+              <path d="M-56 1 L-50 7 L-39 -6" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="-26" y="6" font-size="18" font-weight="700" fill="#14532D">Kitchen</text>
             </g>
           </g>
         </svg>
-        <div class="badge"><span class="dot"></span><span id="txt">3 of 3 rooms reviewed</span></div>
+        <div class="badge"><span class="dot"></span><span id="txt">3 of 3 rooms pinned &amp; checked</span></div>
       `,
       renderFnBody: `
         const ret = easeInOutCubic(seg(t, 3.35, 0.6));
-        const p1 = easeOutBack(seg(t, 0.05, 0.45)) * (1 - ret * 0.65);
-        const p2 = easeOutBack(seg(t, 0.65, 0.45)) * (1 - ret);
-        const p3 = easeOutBack(seg(t, 1.25, 0.45)) * (1 - ret);
+        const p1 = easeOutBack(seg(t, 0.05, 0.35)) * (1 - ret * 0.65);
+        const p2 = easeOutBack(seg(t, 0.35, 0.38)) * (1 - ret);
+        const p3 = easeOutBack(seg(t, 0.68, 0.38)) * (1 - ret);
         for (const [id, x, y, val] of [
-          ['pin1', 142, 198, p1],
-          ['pin2', 376, 122, p2],
-          ['pin3', 376, 266, p3],
+          ['pin1', 138, 188, p1],
+          ['pin2', 374, 114, p2],
+          ['pin3', 374, 266, p3],
         ]) {
           const el = document.getElementById(id);
-          const s = lerp(0.45, 1, val);
-          el.setAttribute('transform', \`translate(\${x} \${(y - (1 - clamp(val)) * 34).toFixed(1)}) scale(\${s.toFixed(3)})\`);
-          el.setAttribute('opacity', String(lerp(0.18, 1, val)));
+          const s = lerp(0.55, 1, val);
+          el.setAttribute('transform', \`translate(\${x} \${(y - (1 - clamp(val)) * 28).toFixed(1)}) scale(\${s.toFixed(3)})\`);
+          el.setAttribute('opacity', String(lerp(0.2, 1, val)));
         }
         const n = p3 > 0.55 ? 3 : p2 > 0.55 ? 2 : 1;
-        document.getElementById('txt').textContent = \`\${n} of 3 rooms reviewed\`;
+        document.getElementById('txt').textContent = \`\${n} of 3 rooms pinned & checked\`;
       `,
     },
 
@@ -630,7 +625,7 @@ async function buildClips() {
       width: 600,
       height: 800,
       duration: 4.0,
-      posterFrame: 144,
+      posterFrame: 110,
       bg: '#FCF9BE',
       styles: `
         svg.waves { position: absolute; left: 196px; top: 288px; width: 208px; height: 140px; }
@@ -650,12 +645,12 @@ async function buildClips() {
       `,
       renderFnBody: `
         const ret = easeInOutCubic(seg(t, 3.35, 0.6));
-        for (const [id, st] of [['w1', 0.1], ['w2', 0.4], ['w3', 0.7]]) {
-          const p = clamp(seg(t, st, 0.4)) * (1 - ret * 0.65);
+        for (const [id, st] of [['w1', 0.05], ['w2', 0.25], ['w3', 0.45]]) {
+          const p = clamp(seg(t, st, 0.3)) * (1 - ret * 0.65);
           document.getElementById(id).style.opacity = (0.2 + p * 0.8).toFixed(2);
         }
-        for (const [id, st] of [['p1', 0.35], ['p2', 0.9], ['p3', 1.45]]) {
-          const done = clamp(seg(t, st, 0.4)) * (1 - ret) > 0.55;
+        for (const [id, st] of [['p1', 0.25], ['p2', 0.55], ['p3', 0.85]]) {
+          const done = clamp(seg(t, st, 0.3)) * (1 - ret) > 0.55;
           const el = document.getElementById(id);
           el.textContent = done ? '✓ Synced' : 'On phone';
           el.style.background = done ? '#DCFCE7' : '#FEF3C7';

@@ -55,8 +55,10 @@ export function ScrollScene({
       if (trustEl && pricingEl) {
         const trustRect = trustEl.getBoundingClientRect()
         const pricingRect = pricingEl.getBoundingClientRect()
-        const enterDark = clamp((vh * 0.66 - trustRect.top) / (vh * 0.34))
-        const leaveDark = clamp((vh * 0.9 - pricingRect.top) / (vh * 0.22))
+        const isNarrow = window.innerWidth < 1020
+        const enterTrigger = isNarrow ? vh * 0.88 : vh * 0.56
+        const enterDark = clamp((enterTrigger - trustRect.top) / (vh * 0.22))
+        const leaveDark = clamp((vh * 0.88 - pricingRect.top) / (vh * 0.22))
         targetDark = clamp(enterDark - leaveDark)
       }
 
@@ -87,11 +89,11 @@ export function ScrollScene({
       root.style.setProperty('--hero-p', curHero.toFixed(4))
       document.documentElement.style.backgroundColor = bgCss
 
-      // Adaptive navbar theme over dark or rose surfaces
-      let navTheme: 'dark' | 'rose' | 'light' = curDark > 0.48 ? 'dark' : 'light'
+      // Adaptive navbar theme over dark hero, dark trust band, or rose closing band
+      let navTheme: 'dark' | 'rose' | 'light' = curDark > 0.45 ? 'dark' : 'light'
       if (navTheme === 'light') {
-        const darkSurfaces = root.querySelectorAll<HTMLElement>('[data-dark-surface="true"]')
-        for (const el of darkSurfaces) {
+        const darkHeroSurfaces = root.querySelectorAll<HTMLElement>('[data-hero-surface="true"]')
+        for (const el of darkHeroSurfaces) {
           const r = el.getBoundingClientRect()
           if (r.top <= navProbeY && r.bottom >= navProbeY) {
             navTheme = 'dark'
@@ -116,7 +118,9 @@ export function ScrollScene({
           continue
         }
         const r = stage.getBoundingClientRect()
-        const targetEnter = r.top <= vh * 0.56 ? 1 : clamp((vh * 0.96 - r.top) / (vh * 0.42))
+        const rawEnter = r.top <= vh * 0.56 ? 1 : clamp((vh * 0.96 - r.top) / (vh * 0.42))
+        const isTrustStage = stage.getAttribute('data-chapter-stage') === 'trust'
+        const targetEnter = isTrustStage ? Math.min(rawEnter, clamp((curDark - 0.12) * 1.45)) : rawEnter
         const targetExit = r.bottom >= vh * 0.52 ? 1 : clamp((r.bottom - vh * 0.16) / (vh * 0.36), 0.25, 1)
 
         const prevEnter = curStage.get(stage) ?? targetEnter
