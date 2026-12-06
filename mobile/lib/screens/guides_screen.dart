@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../config.dart';
@@ -37,11 +39,71 @@ class _GuidesScreenState extends State<GuidesScreen> {
   late int _section = widget.initialSection.clamp(0, 1);
   KiviloGuideCategory _category = KiviloGuideCategory.all;
   String? _expandedFaqSlug;
+  bool _prefetchedGuides = false;
+  bool _prefetchedFaqs = false;
+
+  String _urlFor(String imagePath) {
+    final base = Config.apiBase.trim().isEmpty
+        ? 'https://my.kivilo.app'
+        : Config.apiBase.trim();
+    final origin = base.endsWith('/')
+        ? base.substring(0, base.length - 1)
+        : base;
+    return '$origin$imagePath';
+  }
+
+  ImageProvider _providerFor(String url, {int? cacheWidth}) =>
+      widget.demoImageBuilder?.call(url) ??
+      ResizeImage.resizeIfNeeded(cacheWidth, null, StoredNetworkImage(url));
+
+  void _prefetchVisibleAssets() {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    if (_section == 0 && !_prefetchedGuides) {
+      _prefetchedGuides = true;
+      final thumbWidth = (66 * dpr).round().clamp(132, 320);
+      for (final guide in kiviloGuidesCatalog) {
+        unawaited(
+          precacheImage(
+            _providerFor(_urlFor(guide.thumbPath), cacheWidth: thumbWidth),
+            context,
+          ).catchError((_) {}),
+        );
+      }
+      if (widget.demoImageBuilder == null) {
+        unawaited(
+          PhotoCache.prefetch({
+            for (final g in kiviloGuidesCatalog) _urlFor(g.imagePath),
+            for (final f in kiviloFaqsCatalog) _urlFor(f.imagePath),
+          }),
+        );
+      }
+    } else if (_section == 1 && !_prefetchedFaqs) {
+      _prefetchedFaqs = true;
+      final previewWidth =
+          (MediaQuery.sizeOf(context).width * dpr).round().clamp(400, 1200);
+      final seen = <String>{};
+      for (final faq in kiviloFaqsCatalog) {
+        if (!seen.add(faq.imagePath)) continue;
+        unawaited(
+          precacheImage(
+            _providerFor(_urlFor(faq.imagePath), cacheWidth: previewWidth),
+            context,
+          ).catchError((_) {}),
+        );
+      }
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     ProductEvents.current?.record(ProductScreenName.guides);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _prefetchVisibleAssets();
   }
 
   @override
@@ -164,6 +226,7 @@ class _GuidesScreenState extends State<GuidesScreen> {
               onChanged: (next) {
                 if (next != null && next != _section) {
                   setState(() => _section = next);
+                  _prefetchVisibleAssets();
                 }
               },
             ),
@@ -483,6 +546,7 @@ class _GuideScreenPreview extends StatelessWidget {
     required this.fallbackIcon,
     this.demoImageBuilder,
     this.compact = false,
+    this.placeholderPath,
   });
 
   final String imagePath;
@@ -490,17 +554,50 @@ class _GuideScreenPreview extends StatelessWidget {
   final IconData fallbackIcon;
   final ImageProvider Function(String url)? demoImageBuilder;
   final bool compact;
+  final String? placeholderPath;
 
-  String get _url {
+  String _urlFor(String path) {
     final base = Config.apiBase.trim().isEmpty
         ? 'https://my.kivilo.app'
         : Config.apiBase.trim();
     final origin = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
-    return '$origin$imagePath';
+    return '$origin$path';
   }
 
-  ImageProvider _provider() =>
-      demoImageBuilder?.call(_url) ?? StoredNetworkImage(_url);
+  ImageProvider _provider({int? cacheWidth}) => _providerForPath(
+    imagePath,
+    cacheWidth: cacheWidth,
+  );
+
+  ImageProvider _providerForPath(String path, {int? cacheWidth}) {
+    final url = _urlFor(path);
+    return demoImageBuilder?.call(url) ??
+        ResizeImage.resizeIfNeeded(cacheWidth, null, StoredNetworkImage(url));
+  }
+
+  Widget _fadeFrame(
+    BuildContext context,
+    Widget child,
+    int? frame,
+    bool wasSync,
+    Widget placeholder,
+  ) {
+    if (wasSync) return child;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion) return frame == null ? placeholder : child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        placeholder,
+        AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          child: child,
+        ),
+      ],
+    );
+  }
 
   void _openZoom(BuildContext context, ImageProvider provider) {
     final kivilo = context.kivilo;
@@ -572,9 +669,13 @@ class _GuideScreenPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
-    final provider = _provider();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
 
     if (compact) {
+      final thumbWidth = (66 * dpr).round().clamp(132, 320);
+      final compactPlaceholder = DecoratedBox(
+        decoration: BoxDecoration(color: kivilo.roseBlush),
+      );
       return Container(
         width: 66,
         height: 88,
@@ -585,14 +686,34 @@ class _GuideScreenPreview extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: Image(
-          image: provider,
+          image: _provider(cacheWidth: thumbWidth),
           fit: BoxFit.cover,
+          gaplessPlayback: true,
+          frameBuilder: (ctx, child, frame, wasSync) =>
+              _fadeFrame(ctx, child, frame, wasSync, compactPlaceholder),
           errorBuilder: (_, _, _) => Center(
             child: Icon(fallbackIcon, size: 22, color: kivilo.accent),
           ),
         ),
       );
     }
+
+    final previewWidth =
+        (MediaQuery.sizeOf(context).width * dpr).round().clamp(400, 1200);
+    final basePlaceholder = DecoratedBox(
+      decoration: BoxDecoration(color: kivilo.surfaceRaised),
+    );
+    final previewPlaceholder = placeholderPath == null
+        ? basePlaceholder
+        : Image(
+            image: _providerForPath(
+              placeholderPath!,
+              cacheWidth: (66 * dpr).round().clamp(132, 320),
+            ),
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => basePlaceholder,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -605,12 +726,15 @@ class _GuideScreenPreview extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => _openZoom(context, provider),
+            onTap: () => _openZoom(context, _provider()),
             child: AspectRatio(
               aspectRatio: 16 / 10,
               child: Image(
-                image: provider,
+                image: _provider(cacheWidth: previewWidth),
                 fit: BoxFit.cover,
+                gaplessPlayback: true,
+                frameBuilder: (ctx, child, frame, wasSync) =>
+                    _fadeFrame(ctx, child, frame, wasSync, previewPlaceholder),
                 errorBuilder: (_, _, _) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -671,6 +795,7 @@ class _GuideDetailScreen extends StatelessWidget {
               caption: guide.imageCaption,
               fallbackIcon: guide.icon,
               demoImageBuilder: demoImageBuilder,
+              placeholderPath: guide.thumbPath,
             ),
             const SizedBox(height: 16),
             Text(

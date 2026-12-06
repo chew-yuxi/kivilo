@@ -1100,6 +1100,90 @@ void main() {
     expect(repairTop, lessThan(844));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Welcome drawer, Guides, and FAQs prefetch slide and preview URLs ahead of swipes and expands', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final tinyImage = MemoryImage(
+      Uint8List.fromList([
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
+        0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+        0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+        0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x60, 0x60, 0x60, 0x00,
+        0x00, 0x00, 0x05, 0x00, 0x01, 0x87, 0xA4, 0x2F, 0xB4, 0x00, 0x00, 0x00,
+        0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+      ]),
+    );
+
+    final welcomeRequested = <String>{};
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloDarkTheme(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => showAppWelcomeDrawer(
+                  context: context,
+                  origin: 'https://kivilo.test',
+                  imageBuilder: (url) {
+                    welcomeRequested.add(url);
+                    return tinyImage;
+                  },
+                ),
+                child: const Text('Open welcome'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open welcome'));
+    await tester.pumpAndSettle();
+
+    expect(
+      welcomeRequested,
+      containsAll(appWelcomeImageUrls('https://kivilo.test')),
+    );
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    final requestedGuidesAndFaqs = <String>{};
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloDarkTheme(),
+        home: GuidesScreen(
+          api: _RedesignApi(),
+          demoImageBuilder: (url) {
+            requestedGuidesAndFaqs.add(url);
+            return tinyImage;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final guide in kiviloGuidesCatalog) {
+      expect(
+        requestedGuidesAndFaqs.any((url) => url.endsWith(guide.thumbPath)),
+        isTrue,
+      );
+    }
+
+    await tester.tap(find.text('FAQs'));
+    await tester.pumpAndSettle();
+    for (final faq in kiviloFaqsCatalog) {
+      expect(
+        requestedGuidesAndFaqs.any((url) => url.endsWith(faq.imagePath)),
+        isTrue,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _SupportTestApi extends Api {

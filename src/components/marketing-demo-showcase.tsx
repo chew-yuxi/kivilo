@@ -125,6 +125,15 @@ export function MarketingDemoShowcase({
   const [pickerOpen, setPickerOpen] = useState(false)
 
   useEffect(() => {
+    for (const room of DEMO_ROOMS) {
+      for (const variant of ['before', 'after']) {
+        const img = new window.Image()
+        img.src = `/marketing-demo/${room.slug}-${variant}.jpg`
+      }
+    }
+  }, [])
+
+  useEffect(() => {
     if (!autoOpen) return
     try {
       if (window.localStorage.getItem(WALKTHROUGH_STORAGE_KEY) === '1') return

@@ -47,11 +47,16 @@ void main() {
   });
   tearDown(() async {
     await PhotoCache.clear();
+    final publicDir = await PhotoCache.publicDirectory();
+    if (publicDir.existsSync()) publicDir.deleteSync(recursive: true);
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
   String link(String path, String token) =>
       'http://${server.address.host}:${server.port}/storage/v1/object/sign/captures/$path?token=$token';
+
+  String staticLink(String path) =>
+      'http://${server.address.host}:${server.port}$path';
 
   test('a photo is downloaded once whatever token its link carries', () async {
     final first = await PhotoCache.bytes(link('room/a.webp', 'one'));
@@ -149,5 +154,55 @@ void main() {
     await PhotoCache.bytes(link('room/c.webp', 'one'));
     expect(oldest.existsSync(), isFalse);
     expect(folder.listSync(), hasLength(2));
+  });
+
+  test('public static tour, guide, and demo assets survive sign-out clear', () async {
+    final welcomeUrl = staticLink('/onboarding/welcome-handover.jpg');
+    final guideUrl = staticLink('/guides/handover-check-in-out-thumb.jpg');
+    final demoUrl = staticLink('/marketing-demo/bedroom-after.jpg');
+    final privateUrl = link('room/private.webp', 'one');
+
+    final beforeClearImage = StoredNetworkImage(welcomeUrl);
+    await Future.wait([
+      PhotoCache.bytes(welcomeUrl),
+      PhotoCache.bytes(guideUrl),
+      PhotoCache.bytes(demoUrl),
+      PhotoCache.bytes(privateUrl),
+    ]);
+    expect(requests, hasLength(4));
+
+    await PhotoCache.clear();
+    expect((await PhotoCache.directory()).existsSync(), isFalse);
+    expect(StoredNetworkImage(welcomeUrl), beforeClearImage);
+
+    // Public URLs hit disk immediately even when the server returns errors.
+    expired = true;
+    await PhotoCache.bytes(welcomeUrl);
+    await PhotoCache.bytes(guideUrl);
+    await PhotoCache.bytes(demoUrl);
+    expect(requests, hasLength(4));
+  });
+
+  test('prefetch warms unique static URLs once and swallows failures', () async {
+    final urls = [
+      staticLink('/onboarding/welcome-handover.jpg'),
+      staticLink('/onboarding/welcome-tenancy.jpg'),
+      staticLink('/onboarding/welcome-handover.jpg'),
+      staticLink('/guides/floor-plans-thumb.jpg'),
+    ];
+    await PhotoCache.prefetch(urls, maxConcurrent: 2);
+    expect(requests, hasLength(3));
+
+    expired = true;
+    for (final url in urls) {
+      await PhotoCache.bytes(url);
+    }
+    expect(requests, hasLength(3));
+
+    // Failures during prefetch never throw into callers.
+    await expectLater(
+      PhotoCache.prefetch([staticLink('/guides/missing.jpg')]),
+      completes,
+    );
   });
 }

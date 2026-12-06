@@ -12,6 +12,7 @@ import '../models/maintenance.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
 import '../services/apple_billing.dart';
+import '../services/photo_cache.dart';
 import '../services/play_billing.dart';
 import '../services/product_events.dart';
 import '../services/walkthrough_prefs.dart';
@@ -124,6 +125,13 @@ class _HomeScreenState extends State<HomeScreen> {
         _workspace.contexts.work ||
         (cached != null &&
             (cached.properties.isNotEmpty || cached.tasks.tasks.isNotEmpty));
+    if (widget.demoImageProviderBuilder == null &&
+        (widget.autoShowWelcome ?? AppWalkthrough.needsAppWelcome)) {
+      final base = Config.apiBase.trim().isEmpty
+          ? 'https://my.kivilo.app'
+          : Config.apiBase.trim();
+      unawaited(PhotoCache.prefetch(appWelcomeImageUrls(base)));
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_workspace.refresh());

@@ -48,6 +48,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Welcome tour, guide screenshots, and demo room pairs: long CDN + disk cache
+        // while keeping fixed paths compatible with installed mobile builds.
+        source: '/(onboarding|guides|marketing-demo)/:file',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=31536000',
+          },
+        ],
+      },
+      {
         source: '/:path*',
         headers: [
           // The app is only ever framed by itself; a condition report inside someone

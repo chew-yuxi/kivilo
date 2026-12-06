@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +9,18 @@ import '../services/product_events.dart';
 import 'kivilo_components.dart';
 import 'kivilo_icons.dart';
 import 'kivilo_theme.dart';
+
+List<String> appWelcomeImageUrls(String origin) {
+  final base = origin.endsWith('/')
+      ? origin.substring(0, origin.length - 1)
+      : origin;
+  return [
+    '$base/onboarding/welcome-handover.jpg',
+    '$base/marketing-demo/bedroom-before.jpg',
+    '$base/marketing-demo/bedroom-after.jpg',
+    '$base/onboarding/welcome-tenancy.jpg',
+  ];
+}
 
 Future<void> showAppWelcomeDrawer({
   required BuildContext context,
@@ -41,6 +55,23 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
   int _page = 0;
   double _split = 0.5;
   final Set<int> _seen = {0};
+  bool _prefetched = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prefetched) return;
+    _prefetched = true;
+    final width = _heroCacheWidth(context);
+    for (final url in appWelcomeImageUrls(widget.origin)) {
+      unawaited(
+        precacheImage(
+          _imageFor(url, cacheWidth: width),
+          context,
+        ).catchError((_) {}),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -48,8 +79,14 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
     super.dispose();
   }
 
-  ImageProvider _imageFor(String url) =>
-      widget.imageBuilder?.call(url) ?? StoredNetworkImage(url);
+  int _heroCacheWidth(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
+          .round()
+          .clamp(320, 1200);
+
+  ImageProvider _imageFor(String url, {int? cacheWidth}) =>
+      widget.imageBuilder?.call(url) ??
+      ResizeImage.resizeIfNeeded(cacheWidth, null, StoredNetworkImage(url));
 
   void _done(String action) {
     ProductEvents.current?.recordAction('marketing_walkthrough_completed', {
@@ -63,9 +100,8 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
-    final base = widget.origin.endsWith('/')
-        ? widget.origin.substring(0, widget.origin.length - 1)
-        : widget.origin;
+    final heroCacheWidth = _heroCacheWidth(context);
+    final urls = appWelcomeImageUrls(widget.origin);
 
     return SafeArea(
       top: false,
@@ -127,7 +163,7 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                       subtitle:
                           'Snap offline room photos, lock inventories on send, and compare check-outs fairly.',
                       hero: _IllustratedHeroFrame(
-                        image: _imageFor('$base/onboarding/welcome-handover.jpg'),
+                        image: _imageFor(urls[0], cacheWidth: heroCacheWidth),
                         fallbackKind: _HeroFallbackKind.handover,
                       ),
                     ),
@@ -138,10 +174,12 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                           'Brighten and stage messy rooms to true scale, then share tracked listing links.',
                       hero: BeforeAfterComparisonViewer(
                         beforeImage: _imageFor(
-                          '$base/marketing-demo/bedroom-before.jpg',
+                          urls[1],
+                          cacheWidth: heroCacheWidth,
                         ),
                         afterImage: _imageFor(
-                          '$base/marketing-demo/bedroom-after.jpg',
+                          urls[2],
+                          cacheWidth: heroCacheWidth,
                         ),
                         beforeLabel: 'Messy room',
                         afterLabel: 'Japandi staged',
@@ -155,7 +193,7 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                       subtitle:
                           'Log repairs, track renewals, and chat with Kivilo AI or our Singapore team.',
                       hero: _IllustratedHeroFrame(
-                        image: _imageFor('$base/onboarding/welcome-tenancy.jpg'),
+                        image: _imageFor(urls[3], cacheWidth: heroCacheWidth),
                         fallbackKind: _HeroFallbackKind.tenancy,
                       ),
                     ),
@@ -321,6 +359,7 @@ class _IllustratedHeroFrame extends StatelessWidget {
       child: Image(
         image: image,
         fit: BoxFit.cover,
+        gaplessPlayback: true,
         width: double.infinity,
         height: double.infinity,
         frameBuilder: (context, child, frame, wasSync) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -113,9 +115,37 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
   int _roomIndex = 0;
   double _split = 0.5;
   final Set<int> _viewed = {0};
+  bool _prefetched = false;
 
-  ImageProvider _imageFor(String url) =>
-      widget.imageBuilder?.call(url) ?? StoredNetworkImage(url);
+  int _heroCacheWidth(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
+          .round()
+          .clamp(320, 1200);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prefetched) return;
+    _prefetched = true;
+    final base = widget.origin.endsWith('/')
+        ? widget.origin.substring(0, widget.origin.length - 1)
+        : widget.origin;
+    final width = _heroCacheWidth(context);
+    for (final spec in kMarketingDemoRooms) {
+      for (final suffix in const ['before', 'after']) {
+        unawaited(
+          precacheImage(
+            _imageFor('$base/marketing-demo/${spec.slug}-$suffix.jpg', cacheWidth: width),
+            context,
+          ).catchError((_) {}),
+        );
+      }
+    }
+  }
+
+  ImageProvider _imageFor(String url, {int? cacheWidth}) =>
+      widget.imageBuilder?.call(url) ??
+      ResizeImage.resizeIfNeeded(cacheWidth, null, StoredNetworkImage(url));
 
   void _finish(bool startCampaign) {
     ProductEvents.current?.recordAction('marketing_walkthrough_completed', {
@@ -129,6 +159,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
+    final heroCacheWidth = _heroCacheWidth(context);
     final base = widget.origin.endsWith('/')
         ? widget.origin.substring(0, widget.origin.length - 1)
         : widget.origin;
@@ -216,8 +247,8 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
               ),
               const SizedBox(height: 10),
               BeforeAfterComparisonViewer(
-                beforeImage: _imageFor(beforeUrl),
-                afterImage: _imageFor(afterUrl),
+                beforeImage: _imageFor(beforeUrl, cacheWidth: heroCacheWidth),
+                afterImage: _imageFor(afterUrl, cacheWidth: heroCacheWidth),
                 beforeLabel: spec.beforeLabel,
                 afterLabel: spec.afterLabel,
                 split: _split,

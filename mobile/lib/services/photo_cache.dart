@@ -17,8 +17,9 @@ import 'api_failure.dart';
 /// the same twice and Flutter's own cache, keyed by it, never hits. A stored object
 /// never changes after upload, so a photo is named here by its address without the
 /// signed token. The account's API response (or its saved offline copy) supplies that
-/// link. Sign-out clears these bytes and invalidates unfinished loads. Branding logos
-/// can be replaced at the same address and do not come through here.
+/// link. Sign-out clears these private bytes and invalidates unfinished loads. Public
+/// help, guide, and tour artwork stays cached across sign-outs in [publicDirectory].
+/// Branding logos can be replaced at the same address and do not come through here.
 class PhotoCache {
   PhotoCache._();
 
@@ -30,61 +31,144 @@ class PhotoCache {
   static Future<Directory> Function() directory = () async =>
       Directory('${(await getApplicationCacheDirectory()).path}/photos');
 
-  static final _http = HttpClient();
+  /// Public tour, guide, and demo artwork retained across sign-outs.
+  static Future<Directory> Function() publicDirectory = () async =>
+      Directory('${(await directory()).parent.path}/public-media');
+
+  static final _http = HttpClient()
+    ..maxConnectionsPerHost = 6
+    ..connectionTimeout = const Duration(seconds: 10);
   static final _inFlight = <(int, String), Future<Uint8List>>{};
   static int _generation = 0;
   static int? _cachedBytes;
   static int _lastMaxBytes = maxBytes;
-  static Future<void> _diskIdle = Future.value();
+  static int _writeSeq = 0;
+  static Future<void> _clearGate = Future.value();
+  static Future<void> _pruneGate = Future.value();
 
   static String key(String url) => url.split('?').first;
 
-  static Future<Uint8List> bytes(String url) => _load(url, _generation);
+  static bool isPublicStaticAsset(String url) {
+    final path = Uri.tryParse(url)?.path ?? '';
+    return path.startsWith('/onboarding/') ||
+        path.startsWith('/guides/') ||
+        path.startsWith('/marketing-demo/');
+  }
 
-  static Future<Uint8List> _load(String url, int generation) {
+  static Future<Uint8List> bytes(String url) {
+    final isPublic = isPublicStaticAsset(url);
+    return _load(url, isPublic ? 0 : _generation, isPublic: isPublic);
+  }
+
+  /// Warms [urls] onto disk in parallel without failing callers when offline.
+  static Future<void> prefetch(
+    Iterable<String> urls, {
+    int maxConcurrent = 4,
+  }) async {
+    final unique = <String, String>{};
+    for (final url in urls) {
+      if (url.isEmpty) continue;
+      unique.putIfAbsent(key(url), () => url);
+    }
+    if (unique.isEmpty) return;
+    final queue = List<String>.of(unique.values);
+    final workers = maxConcurrent < 1
+        ? 1
+        : (maxConcurrent > queue.length ? queue.length : maxConcurrent);
+    var cursor = 0;
+    Future<void> runWorker() async {
+      while (cursor < queue.length) {
+        final url = queue[cursor++];
+        try {
+          await bytes(url);
+        } catch (_) {
+          // Best-effort warmup; actual viewer retries if offline.
+        }
+      }
+    }
+
+    await Future.wait([for (var i = 0; i < workers; i++) runWorker()]);
+  }
+
+  static Future<Uint8List> _load(
+    String url,
+    int generation, {
+    required bool isPublic,
+  }) {
     final name = sha256.convert(utf8.encode(key(url))).toString();
-    final request = (generation, name);
+    final effectiveGen = isPublic ? 0 : generation;
+    final request = (isPublic ? -1 : effectiveGen, name);
     return _inFlight.putIfAbsent(
       request,
       // A block body: `remove` returns this very future, which `whenComplete`
       // would otherwise wait on forever.
-      () => _bytes(url, name, generation).whenComplete(() {
-        _inFlight.remove(request);
-      }),
+      () => _bytes(url, name, effectiveGen, isPublic: isPublic).whenComplete(
+        () {
+          _inFlight.remove(request);
+        },
+      ),
     );
   }
 
-  static Future<Uint8List> _bytes(String url, String name, int generation) async {
-    final saved = await _onDisk(() async {
+  static Future<Uint8List> _bytes(
+    String url,
+    String name,
+    int generation, {
+    required bool isPublic,
+  }) async {
+    if (!isPublic) {
+      await _clearGate;
       _checkGeneration(generation);
-      final folder = await directory();
-      final file = File('${folder.path}/$name');
-      return await file.exists() ? await file.readAsBytes() : null;
-    });
-    _checkGeneration(generation);
-    if (saved != null) return saved;
-    final bytes = await _download(url);
-    await _onDisk(() async {
-      _checkGeneration(generation);
-      final folder = await directory();
-      final file = File('${folder.path}/$name');
-      await folder.create(recursive: true);
-      // Renamed into place, so a photo cut off mid-write is never read back as whole.
-      final partial = File('${file.path}.part');
-      await partial.writeAsBytes(bytes, flush: true);
-      await partial.rename(file.path);
-      if (_cachedBytes == null || _lastMaxBytes != maxBytes) {
-        _lastMaxBytes = maxBytes;
-        await _prune(folder);
-      } else {
-        _cachedBytes = _cachedBytes! + bytes.length;
-        if (_cachedBytes! > maxBytes) {
-          await _prune(folder);
-        }
+    }
+    final readFolder = await (isPublic ? publicDirectory() : directory());
+    final file = File('${readFolder.path}/$name');
+    try {
+      if (await file.exists()) {
+        final saved = await file.readAsBytes();
+        if (!isPublic) _checkGeneration(generation);
+        return saved;
       }
-    });
-    _checkGeneration(generation);
-    return bytes;
+    } on FileSystemException {
+      // A concurrent clear or eviction removed the file; fall back to download.
+    }
+
+    final downloaded = await _download(url);
+    if (!isPublic) {
+      await _clearGate;
+      _checkGeneration(generation);
+    }
+
+    final writeFolder = await (isPublic ? publicDirectory() : directory());
+    await writeFolder.create(recursive: true);
+    final target = File('${writeFolder.path}/$name');
+    // Atomic temp-file rename keeps readers off partial files without flush stalls.
+    final partial = File('${target.path}.$generation.${_writeSeq++}.part');
+    await partial.writeAsBytes(downloaded);
+    if (!isPublic && generation != _generation) {
+      try {
+        if (await partial.exists()) await partial.delete();
+      } catch (_) {}
+      _checkGeneration(generation);
+    }
+    await partial.rename(target.path);
+
+    if (!isPublic) {
+      await _serializePrune(() async {
+        if (generation != _generation) return;
+        final folder = await directory();
+        if (_cachedBytes == null || _lastMaxBytes != maxBytes) {
+          _lastMaxBytes = maxBytes;
+          await _prune(folder);
+        } else {
+          _cachedBytes = _cachedBytes! + downloaded.length;
+          if (_cachedBytes! > maxBytes) {
+            await _prune(folder);
+          }
+        }
+      });
+      _checkGeneration(generation);
+    }
+    return downloaded;
   }
 
   static void _checkGeneration(int generation) {
@@ -93,17 +177,14 @@ class PhotoCache {
     }
   }
 
-  /// Reads, writes, pruning and sign-out cannot race on the same files. Downloads
-  /// stay outside this short queue, so a slow network never holds up sign-out.
-  static Future<T> _onDisk<T>(Future<T> Function() operation) async {
-    final previous = _diskIdle;
+  static Future<T> _serializePrune<T>(Future<T> Function() operation) async {
+    final previous = _pruneGate;
     final done = Completer<void>();
-    _diskIdle = done.future;
+    _pruneGate = done.future;
     await previous;
     try {
       return await operation();
     } finally {
-      // The caller receives any failure; later disk operations must still run.
       done.complete();
     }
   }
@@ -120,9 +201,14 @@ class PhotoCache {
 
   /// After each download, including long sessions without an app restart.
   static Future<void> _prune(Directory folder) async {
+    if (!await folder.exists()) {
+      _cachedBytes = 0;
+      return;
+    }
     final files = [
       for (final entry in await folder.list().toList())
-        if (entry is File) (file: entry, stat: await entry.stat()),
+        if (entry is File && !entry.path.endsWith('.part'))
+          (file: entry, stat: await entry.stat()),
     ]..sort((a, b) => a.stat.modified.compareTo(b.stat.modified));
     var total = files.fold<int>(0, (sum, each) => sum + each.stat.size);
     for (final each in files) {
@@ -133,16 +219,27 @@ class PhotoCache {
     _cachedBytes = total;
   }
 
-  /// On sign-out, so the next account on this phone starts with none of them.
+  /// On sign-out, so the next account on this phone starts with none of its
+  /// private captures while retaining public tour and guide artwork.
   static Future<void> clear() {
     _generation++;
     _cachedBytes = null;
     PaintingBinding.instance.imageCache.clear();
     PaintingBinding.instance.imageCache.clearLiveImages();
-    return _onDisk(() async {
-      final folder = await directory();
-      if (await folder.exists()) await folder.delete(recursive: true);
-    });
+    final previousClear = _clearGate;
+    final done = Completer<void>();
+    _clearGate = done.future;
+    return () async {
+      try {
+        await previousClear;
+        await _serializePrune(() async {
+          final folder = await directory();
+          if (await folder.exists()) await folder.delete(recursive: true);
+        });
+      } finally {
+        done.complete();
+      }
+    }();
   }
 }
 
@@ -150,7 +247,10 @@ class PhotoCache {
 /// are the same image, so a refreshed response reuses what is already drawn.
 @immutable
 class StoredNetworkImage extends ImageProvider<StoredNetworkImage> {
-  StoredNetworkImage(this.url) : _generation = PhotoCache._generation;
+  StoredNetworkImage(this.url)
+    : _generation = PhotoCache.isPublicStaticAsset(url)
+          ? 0
+          : PhotoCache._generation;
 
   final String url;
   final int _generation;
@@ -174,7 +274,8 @@ class StoredNetworkImage extends ImageProvider<StoredNetworkImage> {
     ImageDecoderCallback decode,
   ) async {
     try {
-      final bytes = await PhotoCache._load(url, _generation);
+      final isPublic = PhotoCache.isPublicStaticAsset(url);
+      final bytes = await PhotoCache._load(url, _generation, isPublic: isPublic);
       return await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
     } catch (_) {
       // As NetworkImage does: a failure is not cached, so the next build retries.
