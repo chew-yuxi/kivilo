@@ -6,7 +6,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/cdd.dart';
 import '../l10n/l10n.dart';
-import '../models/floor_plan.dart';
 import '../models/inspection.dart';
 import '../models/maintenance.dart' show describeProposal;
 import '../services/api.dart';
@@ -134,6 +133,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
           property: inspection.property,
           inspectionKind: inspection.kind,
           walkthroughRooms: inspection.rooms,
+          floorPlans: inspection.floorPlans,
+          propertyId: inspection.propertyId,
           api: _api,
         ),
       ),
@@ -1100,7 +1101,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   const SizedBox(height: kiviloHeadingGap),
                   if (inspection.floorPlans.isNotEmpty) ...[
                     KiviloViewTabs(
-                      labels: [t.floorPlanTab, t.roomListTab],
+                      labels: [t.roomListTab, t.floorPlanTab],
                       selected: _roomViewTab,
                       onChanged: (index) =>
                           setState(() => _roomViewTab = index),
@@ -1108,17 +1109,14 @@ class _InspectionScreenState extends State<InspectionScreen> {
                     const SizedBox(height: kiviloHeadingGap),
                   ],
                   if (inspection.floorPlans.isNotEmpty &&
-                      _roomViewTab == 0 &&
+                      _roomViewTab == 1 &&
                       inspection.propertyId != null)
                     FloorPlanMapWidget(
                       propertyId: inspection.propertyId!,
                       floorPlans: inspection.floorPlans,
                       canEdit: inspection.canEditFloorPlans,
                       api: _api,
-                      rooms: inspection.rooms,
-                      flaggedRoomKeys: _flaggedRoomKeys(inspection),
                       lidarScanner: widget.lidarScanner,
-                      onOpenRoom: (room) => _openRoom(room, inspection),
                       onFloorPlansChanged: (_) => _refresh(),
                     )
                   else ...[
@@ -1180,7 +1178,6 @@ class _InspectionScreenState extends State<InspectionScreen> {
                         floorPlans: const [],
                         canEdit: true,
                         api: _api,
-                        rooms: inspection.rooms,
                         lidarScanner: widget.lidarScanner,
                         compactEmpty: true,
                         onFloorPlansChanged: (_) => _refresh(),
@@ -1425,18 +1422,6 @@ class _InspectionScreenState extends State<InspectionScreen> {
       ),
     ),
   );
-
-  Set<String> _flaggedRoomKeys(InspectionDetail inspection) {
-    final keys = <String>{};
-    for (final finding in inspection.findings) {
-      for (final label in [finding.itemLabel, finding.baselineLabel]) {
-        if (label == null || label.isEmpty) continue;
-        final roomPart = label.split(RegExp(r'\s*(?:·|:|,)\s*')).first.trim();
-        if (roomPart.isNotEmpty) keys.add(normalizeRoomKey(roomPart));
-      }
-    }
-    return keys;
-  }
 
   Widget _priorConditionReportCard(InspectionDetail inspection) {
     final slot = inspection.priorConditionReport!;

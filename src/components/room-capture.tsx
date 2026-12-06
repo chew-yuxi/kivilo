@@ -93,20 +93,18 @@ export function RoomCapture({
   propertyId,
   floorPlans = [],
   canEditFloorPlans = false,
-  flaggedRoomNames = [],
 }: {
   inspectionId: string
   rooms: RoomRow[]
   propertyId?: string
   floorPlans?: PropertyFloorPlanView[]
   canEditFloorPlans?: boolean
-  flaggedRoomNames?: string[]
 }) {
   const w = usePwa()
   const { pending } = useUploadQueue()
   const [customName, setCustomName] = useState('')
   const [busy, startTransition] = useTransition()
-  const [view, setView] = useState<'map' | 'list'>(floorPlans.length > 0 ? 'map' : 'list')
+  const [view, setView] = useState<'list' | 'map'>('list')
 
   const used = new Set(rooms.map((r) => r.name))
   const suggestions = SUGGESTED.filter((name) => !used.has(name))
@@ -126,10 +124,10 @@ export function RoomCapture({
       )}
 
       {propertyId && floorPlans.length > 0 && (
-        <ViewTabs label={w.floorPlan}>
+        <ViewTabs label={w.roomList}>
           {([
-            ['map', w.floorPlan],
             ['list', w.roomList],
+            ['map', w.floorPlan],
           ] as const).map(([key, label]) => (
             <a
               key={key}
@@ -151,9 +149,6 @@ export function RoomCapture({
           propertyId={propertyId}
           initialFloorPlans={floorPlans}
           canEdit={canEditFloorPlans}
-          inspectionId={inspectionId}
-          rooms={rooms}
-          flaggedRoomNames={flaggedRoomNames}
         />
       )}
 
@@ -175,8 +170,6 @@ export function RoomCapture({
           propertyId={propertyId}
           initialFloorPlans={[]}
           canEdit={canEditFloorPlans}
-          inspectionId={inspectionId}
-          rooms={rooms}
           compactEmpty
         />
       )}

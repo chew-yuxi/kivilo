@@ -592,7 +592,7 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       canOpenTimeline: false,
       canOpenMarketing: !property.trashedAt,
       canEditPropertyDetails: !property.trashedAt,
-      propertyDetailsLockedReason: null as string | null,
+      propertyDetailsLockedReason: property.trashedAt ? 'Restore this property before editing its details.' : null,
       marketingPhotoCount: marketingCount,
       listing: listingSummary
         ? {

@@ -7,7 +7,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../l10n/l10n.dart';
 import '../models/floor_plan.dart';
-import '../models/inspection.dart';
 import '../services/api.dart';
 import '../services/capture_queue.dart';
 import '../services/document_file.dart';
@@ -15,10 +14,10 @@ import '../services/lidar_scanner.dart';
 import '../services/photo_cache.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
+import '../ui/kivilo_routes.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
-
-enum FloorPlanPinState { notStarted, inProgress, reviewed, changesFlagged }
+import '../ui/photo_gallery_viewer.dart';
 
 class FloorPlanMapWidget extends StatefulWidget {
   const FloorPlanMapWidget({
@@ -27,9 +26,7 @@ class FloorPlanMapWidget extends StatefulWidget {
     required this.floorPlans,
     required this.canEdit,
     this.api,
-    this.rooms = const [],
-    this.flaggedRoomKeys = const {},
-    this.onOpenRoom,
+    this.showActions = true,
     this.onFloorPlansChanged,
     this.lidarScanner,
     this.openUrl,
@@ -40,9 +37,7 @@ class FloorPlanMapWidget extends StatefulWidget {
   final List<PropertyFloorPlan> floorPlans;
   final bool canEdit;
   final Api? api;
-  final List<RoomSummary> rooms;
-  final Set<String> flaggedRoomKeys;
-  final void Function(RoomSummary room)? onOpenRoom;
+  final bool showActions;
   final Future<void> Function(List<PropertyFloorPlan> plans)?
   onFloorPlansChanged;
   final LidarScanner? lidarScanner;
@@ -59,9 +54,6 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
   late List<PropertyFloorPlan> _plans = List.of(widget.floorPlans);
   int _selectedLevel = 0;
   bool _lidarSupported = false;
-  bool _editingPins = false;
-  List<FloorPlanPin> _draftPins = const [];
-  String? _selectedRoomChip;
   bool _busy = false;
   String? _error;
 
@@ -91,123 +83,6 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
     if (_plans.isEmpty) return null;
     final index = _selectedLevel.clamp(0, _plans.length - 1);
     return _plans[index];
-  }
-
-  List<String> get _roomChoices {
-    final seen = <String>{};
-    final result = <String>[];
-    for (final room in widget.rooms) {
-      final key = normalizeRoomKey(room.name);
-      if (seen.add(key)) result.add(room.name);
-    }
-    if (result.isEmpty) {
-      result.addAll(const [
-        'Living room',
-        'Master bedroom',
-        'Bedroom 2',
-        'Kitchen',
-        'Master bathroom',
-        'Common bathroom',
-        'Balcony',
-      ]);
-    }
-    return result;
-  }
-
-  RoomSummary? _matchRoom(FloorPlanPin pin) {
-    final key = pin.roomKey.isNotEmpty
-        ? pin.roomKey
-        : normalizeRoomKey(pin.label);
-    for (final room in widget.rooms) {
-      if (normalizeRoomKey(room.name) == key) return room;
-    }
-    return null;
-  }
-
-  FloorPlanPinState _pinState(FloorPlanPin pin, RoomSummary? room) {
-    final key = room != null ? normalizeRoomKey(room.name) : pin.roomKey;
-    if (widget.flaggedRoomKeys.contains(key)) {
-      return FloorPlanPinState.changesFlagged;
-    }
-    if (room == null) return FloorPlanPinState.notStarted;
-    if (room.status == 'REVIEWED') return FloorPlanPinState.reviewed;
-    if (room.status == 'PENDING') return FloorPlanPinState.notStarted;
-    return FloorPlanPinState.inProgress;
-  }
-
-  void _enterEditMode() {
-    final plan = _activePlan;
-    if (plan == null || plan.isPdf) return;
-    setState(() {
-      _editingPins = true;
-      _draftPins = List.of(plan.pins);
-      _selectedRoomChip = _roomChoices.firstOrNull;
-      _error = null;
-    });
-  }
-
-  void _placePinAt(Offset localPosition, Size boxSize) {
-    if (!_editingPins || _selectedRoomChip == null) return;
-    if (boxSize.width <= 0 || boxSize.height <= 0) return;
-    final x = (localPosition.dx / boxSize.width).clamp(0.04, 0.96).toDouble();
-    final y = (localPosition.dy / boxSize.height).clamp(0.04, 0.96).toDouble();
-    final label = _selectedRoomChip!;
-    final key = normalizeRoomKey(label);
-    setState(() {
-      _draftPins = [
-        for (final existing in _draftPins)
-          if (existing.roomKey != key) existing,
-        FloorPlanPin(
-          id: 'draft-$key',
-          x: x,
-          y: y,
-          label: label,
-          roomKey: key,
-        ),
-      ];
-    });
-  }
-
-  void _dragPin(String pinId, Offset delta, Size boxSize) {
-    if (!_editingPins || boxSize.width <= 0 || boxSize.height <= 0) return;
-    setState(() {
-      _draftPins = [
-        for (final pin in _draftPins)
-          if (pin.id == pinId)
-            pin.copyWith(
-              x: (pin.x + delta.dx / boxSize.width).clamp(0.04, 0.96).toDouble(),
-              y: (pin.y + delta.dy / boxSize.height).clamp(0.04, 0.96).toDouble(),
-            )
-          else
-            pin,
-      ];
-    });
-  }
-
-  Future<void> _savePins() async {
-    final plan = _activePlan;
-    if (plan == null) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final updated = await _api.saveFloorPlanPins(
-        widget.propertyId,
-        plan.id,
-        _draftPins,
-      );
-      if (!mounted) return;
-      setState(() {
-        _plans = updated;
-        _editingPins = false;
-      });
-      await widget.onFloorPlansChanged?.call(updated);
-    } catch (failure) {
-      if (mounted) setState(() => _error = plainError(failure));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
   }
 
   String _mimeForFileName(String name) {
@@ -384,7 +259,6 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
       setState(() {
         _plans = updated;
         _selectedLevel = 0;
-        _editingPins = false;
       });
       await widget.onFloorPlansChanged?.call(updated);
     } catch (failure) {
@@ -392,6 +266,46 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _openFullScreenImage(PropertyFloorPlan plan) {
+    if (plan.isPdf) return;
+    if (plan.memoryBytes != null) {
+      Navigator.of(context).push<void>(
+        kiviloMediaRoute(
+          (_) => Scaffold(
+            backgroundColor: Colors.black,
+            appBar: AppBar(
+              backgroundColor: Colors.black,
+              foregroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              title: Text(plan.label),
+            ),
+            body: Center(
+              child: InteractiveViewer(
+                minScale: 1.0,
+                maxScale: 5.0,
+                child: Image.memory(plan.memoryBytes!, fit: BoxFit.contain),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).push<void>(
+      kiviloMediaRoute(
+        (_) => PhotoGalleryViewer(
+          photos: [
+            GalleryPhoto(
+              url: plan.url,
+              posterUrl: plan.posterUrl,
+              title: plan.label,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _openPdf(PropertyFloorPlan plan) async {
@@ -459,15 +373,10 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                t.floorPlansTitle,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 6),
-              Text(
                 t.noFloorPlanBody,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: kiviloButtonGap),
+              const SizedBox(height: 8),
               SizedBox(
                 height: 4,
                 child: _busy ? const LinearProgressIndicator() : null,
@@ -476,7 +385,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
                 const SizedBox(height: kiviloButtonGap),
                 KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
               ],
-              const SizedBox(height: kiviloButtonGap),
+              const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _busy ? null : _uploadFromPicker,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
@@ -496,8 +405,6 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
       );
     }
 
-    final displayedPins = _editingPins ? _draftPins : plan.pins;
-
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -505,41 +412,17 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        plan.areaSqm != null
-                            ? '${plan.label}, ${plan.areaSqm!.round()} sqm'
-                            : plan.label,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (plan.isLidar)
-                        Text(
-                          t.lidarScanLabel,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                    ],
-                  ),
-                ),
-                if (widget.canEdit && !_editingPins && !plan.isPdf)
-                  TextButton.icon(
-                    onPressed: _busy ? null : _enterEditMode,
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: Text(t.editPins),
-                  ),
-              ],
+            Text(
+              plan.areaSqm != null
+                  ? '${plan.label}, ${plan.areaSqm!.round()} sqm'
+                  : plan.label,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            if (widget.canEdit && plan.isPdf) ...[
-              const SizedBox(height: 4),
+            if (plan.isLidar)
               Text(
-                t.floorPlanPdfPinsUnavailable,
+                t.lidarScanLabel,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-            ],
             const SizedBox(height: 8),
             SizedBox(
               height: 4,
@@ -550,98 +433,80 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
               KiviloViewTabs(
                 labels: [for (final item in _plans) item.label],
                 selected: _selectedLevel.clamp(0, _plans.length - 1),
-                onChanged: (index) => setState(() {
-                  _selectedLevel = index;
-                  _editingPins = false;
-                }),
-              ),
-            ],
-            if (_editingPins) ...[
-              const SizedBox(height: 12),
-              Text(
-                _selectedRoomChip != null
-                    ? t.tapLayoutToPlacePin(_selectedRoomChip!)
-                    : t.selectRoomChipToPin,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final roomName in _roomChoices) ...[
-                      ChoiceChip(
-                        label: Text(roomName),
-                        selected: _selectedRoomChip == roomName,
-                        onSelected: (_) =>
-                            setState(() => _selectedRoomChip = roomName),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  ],
-                ),
+                onChanged: (index) => setState(() => _selectedLevel = index),
               ),
             ],
             const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
+            if (plan.isPdf)
+              Container(
                 decoration: BoxDecoration(
                   color: context.kivilo.surfaceRaised,
                   border: Border.all(color: context.kivilo.hairline),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: AspectRatio(
-                  aspectRatio: plan.aspectRatio.clamp(0.65, 1.8),
-                  child: InteractiveViewer(
-                    panEnabled: !_editingPins,
-                    minScale: 1.0,
-                    maxScale: 4.0,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final boxSize = Size(
-                          constraints.maxWidth,
-                          constraints.maxHeight,
-                        );
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTapUp: _editingPins
-                              ? (details) =>
-                                    _placePinAt(details.localPosition, boxSize)
-                              : null,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              _buildPlanSurface(plan),
-                              for (final pin in displayedPins)
-                                _buildPin(pin, boxSize),
-                            ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 18,
+                  ),
+                  child: _buildPlanSurface(plan),
+                ),
+              )
+            else
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: context.kivilo.surfaceRaised,
+                    border: Border.all(color: context.kivilo.hairline),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Stack(
+                    children: [
+                      AspectRatio(
+                        aspectRatio: plan.aspectRatio.clamp(0.65, 1.8),
+                        child: InteractiveViewer(
+                          minScale: 1.0,
+                          maxScale: 4.0,
+                          child: Center(
+                            child: AspectRatio(
+                              aspectRatio: plan.aspectRatio.clamp(0.1, 10.0),
+                              child: _buildPlanSurface(plan),
+                            ),
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 8,
+                        right: 8,
+                        child: Material(
+                          color: Colors.black.withValues(alpha: 0.58),
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            tooltip: plan.label,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 34,
+                              height: 34,
+                            ),
+                            padding: EdgeInsets.zero,
+                            onPressed: () => _openFullScreenImage(plan),
+                            icon: const Icon(
+                              Icons.open_in_full,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
             if (_error != null) ...[
               const SizedBox(height: kiviloButtonGap),
               KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
             ],
-            if (_editingPins) ...[
-              const SizedBox(height: kiviloButtonGap),
-              FilledButton(
-                onPressed: _busy ? null : _savePins,
-                child: Text(_busy ? t.saving : t.savePins),
-              ),
-              const SizedBox(height: kiviloButtonGap),
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => setState(() => _editingPins = false),
-                child: Text(t.cancel),
-              ),
-            ] else if (widget.canEdit) ...[
+            if (widget.canEdit && widget.showActions) ...[
               const SizedBox(height: kiviloButtonGap),
               OutlinedButton.icon(
                 onPressed: _busy ? null : _uploadFromPicker,
@@ -712,13 +577,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
                 size: 36,
                 color: kivilo.inkSubtle,
               ),
-              const SizedBox(height: 8),
-              Text(
-                plan.label,
-                style: Theme.of(context).textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               TextButton.icon(
                 style: kiviloTertiaryStyle(context),
                 onPressed: () => _openPdf(plan),
@@ -734,123 +593,6 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
       image: StoredNetworkImage(plan.posterUrl ?? plan.url),
       fit: BoxFit.contain,
       errorBuilder: (_, _, _) => brokenPlaceholder(),
-    );
-  }
-
-  Widget _buildPin(FloorPlanPin pin, Size boxSize) {
-    final kivilo = context.kivilo;
-    final room = _matchRoom(pin);
-    final state = _pinState(pin, room);
-    final (bg, border, fg, icon, trailingText) = switch (state) {
-      FloorPlanPinState.changesFlagged => (
-        Color.alphaBlend(kivilo.redSoft, kivilo.surfaceRaised),
-        kivilo.red,
-        kivilo.red,
-        Icons.flag_outlined,
-        null,
-      ),
-      FloorPlanPinState.reviewed => (
-        Color.alphaBlend(kivilo.greenSoft, kivilo.surfaceRaised),
-        kivilo.green,
-        kivilo.green,
-        Icons.check_rounded,
-        null,
-      ),
-      FloorPlanPinState.inProgress => (
-        Color.alphaBlend(kivilo.roseBlush, kivilo.surfaceRaised),
-        kivilo.accent,
-        kivilo.accent,
-        Icons.camera_alt_outlined,
-        room != null && room.photos > 0 ? '${room.photos}' : null,
-      ),
-      FloorPlanPinState.notStarted => (
-        kivilo.surfaceRaised,
-        kivilo.hairline,
-        kivilo.ink,
-        Icons.circle_outlined,
-        null,
-      ),
-    };
-
-    final pill = Material(
-      color: bg,
-      elevation: 2,
-      shadowColor: KiviloColors.ink.withValues(alpha: 0.18),
-      shape: StadiumBorder(side: BorderSide(color: border, width: 1.5)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(99),
-        onTap: _editingPins
-            ? null
-            : room != null && widget.onOpenRoom != null
-            ? () => widget.onOpenRoom!(room)
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 14, color: fg),
-              const SizedBox(width: 5),
-              Text(
-                pin.label,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (trailingText != null) ...[
-                const SizedBox(width: 5),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: KiviloColors.actionPink,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    trailingText,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-              if (_editingPins) ...[
-                const SizedBox(width: 4),
-                GestureDetector(
-                  onTap: () => setState(
-                    () => _draftPins = [
-                      for (final item in _draftPins)
-                        if (item.id != pin.id) item,
-                    ],
-                  ),
-                  child: Icon(Icons.close_rounded, size: 15, color: fg),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-
-    return Positioned(
-      left: pin.x * boxSize.width,
-      top: pin.y * boxSize.height,
-      child: FractionalTranslation(
-        translation: const Offset(-0.5, -0.5),
-        child: _editingPins
-            ? GestureDetector(
-                onPanUpdate: (details) =>
-                    _dragPin(pin.id, details.delta, boxSize),
-                child: pill,
-              )
-            : pill,
-      ),
     );
   }
 }

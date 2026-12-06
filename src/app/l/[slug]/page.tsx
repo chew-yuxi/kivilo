@@ -19,9 +19,15 @@ export async function generateMetadata({
   const description = [price, listing.address, listing.description?.slice(0, 140)]
     .filter(Boolean)
     .join(' · ')
-  const previewImage = listing.photos[0]?.url
+  const previewImage =
+    listing.photos[0]?.url
+    ?? listing.floorPlans?.find((plan) => plan.mimeType !== 'application/pdf')?.url
+  const previewAlt =
+    listing.photos[0]?.roomLabel
+    || listing.floorPlans?.[0]?.label
+    || listing.title
   const ogImages = previewImage
-    ? [{ url: previewImage, alt: listing.photos[0]?.roomLabel || listing.title }]
+    ? [{ url: previewImage, alt: previewAlt }]
     : undefined
   return {
     title: `${listing.title} | Kivilo`,

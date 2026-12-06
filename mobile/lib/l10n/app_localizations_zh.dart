@@ -5386,7 +5386,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectRoomChipToPin => '在下方选择房间，然后点击平面图放置标记。';
 
   @override
-  String get noFloorPlanBody => '上传平面图 PDF 或图片，入住和退租检查时可以直接在图上点选房间。';
+  String get noFloorPlanBody =>
+      '上传平面图 PDF 或图片，可在入住和退租验房时对照查看、附于屋况报告，以及展示在房源页面。';
 
   @override
   String get openFloorPlanPdf => '打开平面图 PDF';
@@ -5395,7 +5396,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteFloorPlan => '删除平面图';
 
   @override
-  String get deleteFloorPlanConfirm => '确定从此房产移除该平面图及所有房间标记吗？';
+  String get deleteFloorPlanConfirm => '确定从此房产移除该平面图吗？';
 
   @override
   String get levelNameLabel => '楼层名称';
@@ -5932,4 +5933,62 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsPlanUsageUnlimited(int used) {
     return '已使用 $used 个进行中的房产，专业版不限数量';
   }
+
+  @override
+  String get propertyDetails => '房产详情';
+
+  @override
+  String get addressUnitPostalCodeAndType => '地址、单元号、邮编和房产类型';
+
+  @override
+  String get addressUnitPostcodeAndType => '地址、单元号、邮编和房产类型';
+
+  @override
+  String get savePropertyChanges => '要保存房产更改吗？';
+
+  @override
+  String get theseDetailsIdentifyThePropertyAndIts => '这些信息用于在报告和房源页面中标识该房产。';
+
+  @override
+  String get unitDetailsOptional => '户型信息（选填）';
+
+  @override
+  String get bedsLabel => '卧室';
+
+  @override
+  String get bathsLabel => '浴室';
+
+  @override
+  String get sqftLabel => '平方英尺';
+
+  @override
+  String addRoomsFromFloorPlan(int count) {
+    return '从平面图添加 $count 个房间';
+  }
+
+  @override
+  String addedRoomsFromFloorPlan(int count) {
+    return '已从平面图添加 $count 个房间';
+  }
+
+  @override
+  String get floorPlanIncludedOnListing => '已自动展示在公开房源页面中。';
+
+  @override
+  String get floorPlanReportSubtitle => '本屋况报告的平面布局参考';
+
+  @override
+  String get floorPlanTapRoomToJump => '点击房间标记可跳转至对应屋况记录。';
+
+  @override
+  String get floorPlanSwitchRoom => '验房时可双指缩放或全屏查看。';
+
+  @override
+  String get shareFloorPlan => '分享平面图';
+
+  @override
+  String get saveFloorPlanToPhotos => '保存到相册';
+
+  @override
+  String get floorPlanSavedToPhotos => '平面图已保存到相册。';
 }

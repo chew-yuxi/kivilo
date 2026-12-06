@@ -125,4 +125,66 @@ describe('generatePropertyListingCopy timeout and quota error handling', () => {
     expect(result.headline).toBe('2BR at 8 Scotts Road')
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
+
+  it('includes floor plan levels, pinned rooms, and areaSqm fallback in the copy prompt', async () => {
+    propertyFindFirstMock.mockResolvedValue({
+      id: 'prop-2',
+      line1: '18 Cairnhill Rise',
+      unit: '#12-03',
+      postalCode: '229742',
+      country: 'SG',
+      type: 'PRIVATE_NON_LANDED',
+      bedrooms: 3,
+      bathrooms: 2,
+      areaSqft: null,
+      listing: null,
+      floorPlans: [
+        {
+          label: 'Lower level',
+          areaSqm: 70,
+          pins: [{ label: 'Living room' }, { label: 'Study' }],
+        },
+        {
+          label: 'Upper level',
+          areaSqm: 30,
+          pins: [{ label: 'Master bedroom' }, { label: 'Living room' }],
+        },
+      ],
+    })
+    vi.stubEnv('GEMINI_API_KEY', 'test-key')
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      headline: 'Duplex 3BR with Study at Cairnhill Rise',
+                      summary: 'Dual-level layout with study.',
+                      mrt: ['Newton MRT'],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await generatePropertyListingCopy('prop-2', 'agent-1', {})
+    expect(result.headline).toBe('Duplex 3BR with Study at Cairnhill Rise')
+    const sentBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}')) as {
+      contents?: Array<{ parts?: Array<{ text?: string }> }>
+    }
+    const promptText = sentBody.contents?.[0]?.parts?.[0]?.text ?? ''
+    expect(promptText).toContain('1076 sqft')
+    expect(promptText).toContain('Levels: Lower level, Upper level')
+    expect(promptText).toContain('Spaces shown on layout: Living room, Study, Master bedroom')
+    expect(promptText).toContain('Floor plan included on the listing')
+  })
 })

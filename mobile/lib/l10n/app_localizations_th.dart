@@ -5643,7 +5643,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get noFloorPlanBody =>
-      'อัปโหลดไฟล์ PDF หรือรูปผังห้อง เพื่อแตะเปิดแต่ละห้องจากแผนผังได้ทั้งตอนรับเข้าและตรวจคืน';
+      'อัปโหลดไฟล์ PDF หรือรูปผังห้อง เพื่อเปิดดูระหว่างตรวจรับและตรวจคืน แนบในรายงานสภาพที่พัก และแสดงบนหน้าประกาศ';
 
   @override
   String get openFloorPlanPdf => 'เปิดไฟล์ PDF ผังห้อง';
@@ -5652,8 +5652,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get deleteFloorPlan => 'ลบผังห้อง';
 
   @override
-  String get deleteFloorPlanConfirm =>
-      'ลบผังห้องนี้และหมุดห้องทั้งหมดออกจากที่พักใช่ไหม';
+  String get deleteFloorPlanConfirm => 'ลบผังห้องนี้ออกจากที่พักใช่ไหม';
 
   @override
   String get levelNameLabel => 'ชื่อชั้น';
@@ -6226,4 +6225,70 @@ class AppLocalizationsTh extends AppLocalizations {
   String settingsPlanUsageUnlimited(int used) {
     return 'ที่พักที่ใช้งานอยู่ $used แห่ง ไม่จำกัดใน Pro';
   }
+
+  @override
+  String get propertyDetails => 'รายละเอียดทรัพย์สิน';
+
+  @override
+  String get addressUnitPostalCodeAndType =>
+      'ที่อยู่ ห้องชุด รหัสไปรษณีย์ และประเภท';
+
+  @override
+  String get addressUnitPostcodeAndType =>
+      'ที่อยู่ ห้องชุด รหัสไปรษณีย์ และประเภท';
+
+  @override
+  String get savePropertyChanges =>
+      'บันทึกการเปลี่ยนแปลงข้อมูลทรัพย์สินหรือไม่';
+
+  @override
+  String get theseDetailsIdentifyThePropertyAndIts =>
+      'ข้อมูลนี้ใช้ระบุทรัพย์สินในรายงานและประกาศเช่า';
+
+  @override
+  String get unitDetailsOptional => 'รายละเอียดห้อง (ไม่บังคับ)';
+
+  @override
+  String get bedsLabel => 'ห้องนอน';
+
+  @override
+  String get bathsLabel => 'ห้องน้ำ';
+
+  @override
+  String get sqftLabel => 'ตร.ฟุต';
+
+  @override
+  String addRoomsFromFloorPlan(int count) {
+    return 'เพิ่ม $count ห้องจากผังห้อง';
+  }
+
+  @override
+  String addedRoomsFromFloorPlan(int count) {
+    return 'เพิ่ม $count ห้องจากผังห้องแล้ว';
+  }
+
+  @override
+  String get floorPlanIncludedOnListing =>
+      'แสดงบนหน้าประกาศสาธารณะโดยอัตโนมัติ';
+
+  @override
+  String get floorPlanReportSubtitle =>
+      'ผังห้องอ้างอิงสำหรับรายงานสภาพที่พักนี้';
+
+  @override
+  String get floorPlanTapRoomToJump =>
+      'แตะหมุดห้องเพื่อข้ามไปยังรายการตรวจของห้องนั้น';
+
+  @override
+  String get floorPlanSwitchRoom =>
+      'จีบนิ้วเพื่อซูมหรือเปิดดูภาพเต็มระหว่างตรวจห้อง';
+
+  @override
+  String get shareFloorPlan => 'แชร์ผังห้อง';
+
+  @override
+  String get saveFloorPlanToPhotos => 'บันทึกลงรูปภาพ';
+
+  @override
+  String get floorPlanSavedToPhotos => 'บันทึกผังห้องลงในรูปภาพแล้ว';
 }

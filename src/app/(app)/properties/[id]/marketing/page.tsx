@@ -87,6 +87,8 @@ export default async function PropertyMarketingPage({
           initialAssets={workspace.assets}
           initialStagingJobs={workspace.stagingJobs}
           initialUsage={workspace.stagingUsage}
+          initialFloorPlans={workspace.floorPlans ?? []}
+          canEditFloorPlans={workspace.canEditFloorPlans ?? false}
           branding={workspace.branding}
           stagingEnabled={workspace.stagingEnabled}
         />

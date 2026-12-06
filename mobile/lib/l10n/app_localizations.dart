@@ -9886,7 +9886,7 @@ abstract class AppLocalizations {
   /// No description provided for @noFloorPlanBody.
   ///
   /// In en, this message translates to:
-  /// **'Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.'**
+  /// **'Upload a floor plan PDF or image to view during check-in and check-out, include on condition reports, and showcase on listings.'**
   String get noFloorPlanBody;
 
   /// No description provided for @openFloorPlanPdf.
@@ -9904,7 +9904,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteFloorPlanConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Remove this floor plan and its room pins from the property?'**
+  /// **'Remove this floor plan from the property?'**
   String get deleteFloorPlanConfirm;
 
   /// No description provided for @levelNameLabel.
@@ -10836,6 +10836,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{used, plural, =1{1 active property} other{{used} active properties}}, unlimited on Pro'**
   String settingsPlanUsageUnlimited(int used);
+
+  /// No description provided for @propertyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Property details'**
+  String get propertyDetails;
+
+  /// No description provided for @addressUnitPostalCodeAndType.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, unit, postal code and type'**
+  String get addressUnitPostalCodeAndType;
+
+  /// No description provided for @addressUnitPostcodeAndType.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, unit, postcode and type'**
+  String get addressUnitPostcodeAndType;
+
+  /// No description provided for @savePropertyChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save property changes?'**
+  String get savePropertyChanges;
+
+  /// No description provided for @theseDetailsIdentifyThePropertyAndIts.
+  ///
+  /// In en, this message translates to:
+  /// **'These details identify the property on its reports and listing.'**
+  String get theseDetailsIdentifyThePropertyAndIts;
+
+  /// No description provided for @unitDetailsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit details (optional)'**
+  String get unitDetailsOptional;
+
+  /// No description provided for @bedsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Beds'**
+  String get bedsLabel;
+
+  /// No description provided for @bathsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Baths'**
+  String get bathsLabel;
+
+  /// No description provided for @sqftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sqft'**
+  String get sqftLabel;
+
+  /// No description provided for @addRoomsFromFloorPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 room from floor plan} other{Add {count} rooms from floor plan}}'**
+  String addRoomsFromFloorPlan(int count);
+
+  /// No description provided for @addedRoomsFromFloorPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 room from floor plan} other{Added {count} rooms from floor plan}}'**
+  String addedRoomsFromFloorPlan(int count);
+
+  /// No description provided for @floorPlanIncludedOnListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Included automatically on your public listing page.'**
+  String get floorPlanIncludedOnListing;
+
+  /// No description provided for @floorPlanReportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Property layout reference for this condition report'**
+  String get floorPlanReportSubtitle;
+
+  /// No description provided for @floorPlanTapRoomToJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a room pin to jump to its condition record.'**
+  String get floorPlanTapRoomToJump;
+
+  /// No description provided for @floorPlanSwitchRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom or open full size while inspecting.'**
+  String get floorPlanSwitchRoom;
+
+  /// No description provided for @shareFloorPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Share floor plan'**
+  String get shareFloorPlan;
+
+  /// No description provided for @saveFloorPlanToPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Photos'**
+  String get saveFloorPlanToPhotos;
+
+  /// No description provided for @floorPlanSavedToPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plan saved to Photos.'**
+  String get floorPlanSavedToPhotos;
 }
 
 class _AppLocalizationsDelegate

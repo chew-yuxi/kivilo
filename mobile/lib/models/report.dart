@@ -1,5 +1,6 @@
 import '../l10n/l10n.dart';
 import '../ui/kivilo_format.dart';
+import 'floor_plan.dart';
 import 'maintenance.dart' show MoveInDefectDispute;
 
 /// The report the landlord and tenant are signing or have signed: the same document the
@@ -29,6 +30,7 @@ class SignedReport {
     required this.signatures,
     this.assessment,
     this.addenda = const [],
+    this.floorPlans = const [],
   });
 
   final String id;
@@ -62,6 +64,7 @@ class SignedReport {
 
   /// Updates since signing, oldest first. Each counts once both parties acknowledge it.
   final List<ReportAddendum> addenda;
+  final List<PropertyFloorPlan> floorPlans;
 
   bool get isCheckOut => kind == 'CHECK_OUT';
 
@@ -102,6 +105,9 @@ class SignedReport {
     // Absent from a report cached before updates existed.
     addenda: ((json['addenda'] as List<dynamic>?) ?? const [])
         .map((a) => ReportAddendum.fromJson(a as Map<String, dynamic>))
+        .toList(),
+    floorPlans: ((json['floorPlans'] as List<dynamic>?) ?? const [])
+        .map((p) => PropertyFloorPlan.fromJson(p as Map<String, dynamic>))
         .toList(),
   );
 }

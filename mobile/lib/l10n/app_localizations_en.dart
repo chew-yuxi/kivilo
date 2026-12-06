@@ -5895,7 +5895,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noFloorPlanBody =>
-      'Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.';
+      'Upload a floor plan PDF or image to view during check-in and check-out, include on condition reports, and showcase on listings.';
 
   @override
   String get openFloorPlanPdf => 'Open floor plan PDF';
@@ -5905,7 +5905,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteFloorPlanConfirm =>
-      'Remove this floor plan and its room pins from the property?';
+      'Remove this floor plan from the property?';
 
   @override
   String get levelNameLabel => 'Level name';
@@ -6496,4 +6496,80 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0, unlimited on Pro';
   }
+
+  @override
+  String get propertyDetails => 'Property details';
+
+  @override
+  String get addressUnitPostalCodeAndType =>
+      'Address, unit, postal code and type';
+
+  @override
+  String get addressUnitPostcodeAndType => 'Address, unit, postcode and type';
+
+  @override
+  String get savePropertyChanges => 'Save property changes?';
+
+  @override
+  String get theseDetailsIdentifyThePropertyAndIts =>
+      'These details identify the property on its reports and listing.';
+
+  @override
+  String get unitDetailsOptional => 'Unit details (optional)';
+
+  @override
+  String get bedsLabel => 'Beds';
+
+  @override
+  String get bathsLabel => 'Baths';
+
+  @override
+  String get sqftLabel => 'Sqft';
+
+  @override
+  String addRoomsFromFloorPlan(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count rooms from floor plan',
+      one: 'Add 1 room from floor plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String addedRoomsFromFloorPlan(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count rooms from floor plan',
+      one: 'Added 1 room from floor plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get floorPlanIncludedOnListing =>
+      'Included automatically on your public listing page.';
+
+  @override
+  String get floorPlanReportSubtitle =>
+      'Property layout reference for this condition report';
+
+  @override
+  String get floorPlanTapRoomToJump =>
+      'Tap a room pin to jump to its condition record.';
+
+  @override
+  String get floorPlanSwitchRoom =>
+      'Pinch to zoom or open full size while inspecting.';
+
+  @override
+  String get shareFloorPlan => 'Share floor plan';
+
+  @override
+  String get saveFloorPlanToPhotos => 'Save to Photos';
+
+  @override
+  String get floorPlanSavedToPhotos => 'Floor plan saved to Photos.';
 }

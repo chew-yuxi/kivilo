@@ -88,9 +88,6 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
       : listPropertyFloorPlans(tenancy.propertyId, agent.id).catch(() => ({ floorPlans: [], canEdit: false })),
     priorConditionReportSummary(tenancy.id, agent.id),
   ])
-  const flaggedRoomNames = inspection.findings
-    .map((finding) => finding.item?.room.name ?? finding.baselineItem?.room.name ?? null)
-    .filter((name): name is string => Boolean(name))
   const published = inspection.assessments[0]
   const snapshot = published && assessmentSnapshotSchema.parse(published.snapshot)
   const deposit = snapshot && depositStatement(snapshot)
@@ -309,7 +306,6 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
             propertyId={tenancy.propertyId}
             floorPlans={floorPlanData.floorPlans}
             canEditFloorPlans={floorPlanData.canEdit}
-            flaggedRoomNames={flaggedRoomNames}
           />
           {allReviewed && <CompleteReviewButton inspectionId={id} roomCount={rooms.length} checkOut={kind === 'CHECK_OUT'} round={inspection.signingRound} />}
         </>

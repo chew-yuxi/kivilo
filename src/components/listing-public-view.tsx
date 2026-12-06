@@ -12,6 +12,17 @@ type PublicPhoto = {
   posterUrl: string | null
 }
 
+type PublicFloorPlan = {
+  id: string
+  label: string
+  mimeType: string
+  width: number | null
+  height: number | null
+  areaSqm: number | null
+  url: string
+  posterUrl: string | null
+}
+
 type PublicListingData = {
   id: string
   slug: string
@@ -34,6 +45,7 @@ type PublicListingData = {
   agentCea: string | null
   agencyName: string | null
   photos: PublicPhoto[]
+  floorPlans?: PublicFloorPlan[]
 }
 
 function cleanWhatsAppDigits(raw: string | null, country: string): string | null {
@@ -54,6 +66,8 @@ export function ListingPublicView({
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [selectedPlanIndex, setSelectedPlanIndex] = useState(0)
+  const [planLightboxOpen, setPlanLightboxOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
@@ -63,6 +77,10 @@ export function ListingPublicView({
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const viewedRef = useRef(false)
+  const galleryRef = useRef<HTMLElement>(null)
+
+  const floorPlans = listing.floorPlans ?? []
+  const activePlan = floorPlans[Math.min(selectedPlanIndex, Math.max(0, floorPlans.length - 1))] ?? null
 
   function track(kind: 'VIEW' | 'PHOTO_CLICK' | 'WHATSAPP_CLICK' | 'CALL_CLICK' | 'SHARE_COPY', assetId?: string) {
     fetch(`/api/public/listings/${encodeURIComponent(listing.slug)}/events`, {
@@ -89,16 +107,18 @@ export function ListingPublicView({
   }, [listing.slug, source])
 
   useEffect(() => {
-    if (!lightboxOpen) return
+    if (!lightboxOpen && !planLightboxOpen) return
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') setLightboxOpen(false)
-      else if (e.key === 'ArrowLeft') stepPhoto(-1)
-      else if (e.key === 'ArrowRight') stepPhoto(1)
+      if (e.key === 'Escape') {
+        setLightboxOpen(false)
+        setPlanLightboxOpen(false)
+      } else if (lightboxOpen && e.key === 'ArrowLeft') stepPhoto(-1)
+      else if (lightboxOpen && e.key === 'ArrowRight') stepPhoto(1)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lightboxOpen, selectedIndex, listing.photos.length])
+  }, [lightboxOpen, planLightboxOpen, selectedIndex, listing.photos.length])
 
   const activePhoto = listing.photos[selectedIndex] ?? listing.photos[0] ?? null
   const waDigits = cleanWhatsAppDigits(listing.whatsappNumber, listing.country)
@@ -187,7 +207,7 @@ export function ListingPublicView({
 
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
         {activePhoto ? (
-          <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <section ref={galleryRef} className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
             <div className="relative aspect-[16/10] w-full bg-gray-900">
               <button
                 type="button"
@@ -271,7 +291,7 @@ export function ListingPublicView({
           </section>
         ) : (
           <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
-            Photos coming soon
+            {floorPlans.length > 0 ? 'Photos coming soon. Explore the floor plan below.' : 'Photos coming soon'}
           </div>
         )}
 
@@ -340,6 +360,89 @@ export function ListingPublicView({
                 </p>
               )}
             </div>
+
+            {activePlan && (
+              <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-semibold text-gray-900">
+                      {floorPlans.length > 1 ? 'Floor plans' : 'Floor plan'}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      {activePlan.label}
+                      {activePlan.areaSqm ? ` (${Math.round(activePlan.areaSqm)} sqm)` : ''}
+                    </p>
+                  </div>
+                  {activePlan.mimeType === 'application/pdf' ? (
+                    <a
+                      href={activePlan.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="action-secondary"
+                    >
+                      Open floor plan PDF
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPlanLightboxOpen(true)}
+                      className="action-secondary"
+                    >
+                      View full size
+                    </button>
+                  )}
+                </div>
+
+                {floorPlans.length > 1 && (
+                  <div className="flex flex-wrap gap-2">
+                    {floorPlans.map((plan, index) => (
+                      <button
+                        key={plan.id}
+                        type="button"
+                        onClick={() => setSelectedPlanIndex(index)}
+                        className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                          index === selectedPlanIndex
+                            ? 'border-brand-600 bg-brand-50 text-brand-700'
+                            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                        }`}
+                      >
+                        {plan.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {activePlan.mimeType === 'application/pdf' ? (
+                  <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-6 text-center text-sm text-gray-600">
+                    Floor plan uploaded as a PDF document. Open the file above to inspect measurements and layout.
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      aspectRatio:
+                        activePlan.width && activePlan.height
+                          ? `${activePlan.width} / ${activePlan.height}`
+                          : '4 / 3',
+                    }}
+                    className="relative w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-50"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPlanLightboxOpen(true)}
+                      aria-label={`Open ${activePlan.label} full size`}
+                      className="block h-full w-full cursor-zoom-in"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={activePlan.posterUrl ?? activePlan.url}
+                        alt={activePlan.label}
+                        className="h-full w-full object-contain select-none"
+                      />
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
           </div>
 
           <aside className="space-y-4">
@@ -521,6 +624,41 @@ export function ListingPublicView({
                 </button>
               )}
             </div>
+          </div>
+        </div>
+      )}
+      {planLightboxOpen && activePlan && activePlan.mimeType !== 'application/pdf' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Floor plan viewer"
+          onClick={() => setPlanLightboxOpen(false)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[90vh] w-full max-w-5xl flex-col items-center"
+          >
+            <div className="mb-3 flex w-full items-center justify-between text-white">
+              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
+                {activePlan.label}
+                {activePlan.areaSqm ? ` (${Math.round(activePlan.areaSqm)} sqm)` : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPlanLightboxOpen(false)}
+                aria-label="Close floor plan viewer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 px-3 text-sm font-medium text-white hover:bg-white/25"
+              >
+                Close
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={activePlan.url}
+              alt={activePlan.label}
+              className="max-h-[80vh] max-w-full rounded-xl bg-white object-contain"
+            />
           </div>
         </div>
       )}

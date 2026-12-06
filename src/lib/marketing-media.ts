@@ -15,6 +15,8 @@ import { workspacePlan } from '@/lib/plan'
 import { assertWithinStorageQuota, StorageQuotaError } from '@/lib/storage-quota'
 import { propertyLabel } from '@/lib/format'
 import type { getBranding } from '@/lib/branding'
+import { listPropertyFloorPlans } from '@/lib/floor-plans'
+import type { PropertyFloorPlanView } from '@/lib/floor-plan-schema'
 import { recordEvent } from '@/lib/property-history'
 import {
   captureExists,
@@ -182,6 +184,8 @@ export type MarketingWorkspaceView = {
   stagingUsage: StagingUsageView
   assets: MarketingAssetView[]
   stagingJobs: StagingJobView[]
+  floorPlans?: PropertyFloorPlanView[]
+  canEditFloorPlans?: boolean
 }
 
 export type StagingTransportInput = {
@@ -1145,7 +1149,7 @@ export async function listMarketingAssets(
 ): Promise<MarketingWorkspaceView & { branding: Awaited<ReturnType<typeof getBranding>> }> {
   const property = await authorizeMarketingProperty(propertyId, actorId)
   const twelveHoursAgo = new Date(Date.now() - 12 * 3600_000)
-  const [rows, jobRows, agentBranding, stagingUsage] = await Promise.all([
+  const [rows, jobRows, agentBranding, stagingUsage, floorPlanData] = await Promise.all([
     db.marketingAsset.findMany({
       where: { propertyId },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
@@ -1163,6 +1167,7 @@ export async function listMarketingAssets(
     }),
     db.agentBranding.findUnique({ where: { stakeholderId: property.responsibleAgentId } }),
     stagingUsageForActor(actorId, property.effectiveAgencyId),
+    listPropertyFloorPlans(propertyId, actorId).catch(() => ({ floorPlans: [], canEdit: false })),
   ])
   const logoPath = property.effectiveAgency
     ? (property.effectiveAgency.branding?.logoPath ?? null)
@@ -1193,6 +1198,8 @@ export async function listMarketingAssets(
       createdAt: job.createdAt.toISOString(),
       completedAt: job.completedAt ? job.completedAt.toISOString() : null,
     })),
+    floorPlans: floorPlanData.floorPlans,
+    canEditFloorPlans: floorPlanData.canEdit,
     branding,
   }
 }

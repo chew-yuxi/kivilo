@@ -19,6 +19,8 @@ import 'cdd_screen.dart';
 import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
 import 'new_inspection_screen.dart';
+import 'property_card.dart';
+import 'property_details_screen.dart';
 import 'property_history_screen.dart';
 import 'property_settings_screen.dart';
 import 'property_timeline_screen.dart';
@@ -26,7 +28,6 @@ import 'tenancy_screen.dart';
 import 'tenancy_access_screen.dart';
 import 'tenancy_details_screen.dart';
 import 'supporting_documents_screen.dart';
-import 'property_card.dart';
 
 /// A stage's text and fill colours, shared by the pill and the property card.
 (Color, Color) propertyStageColors(String stage, {KiviloPalette? palette}) {
@@ -393,6 +394,30 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                   _ => property.nextStep ?? property.stageLabel,
                                 },
                                 attention: property.attention,
+                              ),
+                              const SizedBox(height: 16),
+                              Card(
+                                clipBehavior: Clip.antiAlias,
+                                child: ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 4,
+                                  ),
+                                  leading: const Icon(Icons.home_outlined),
+                                  title: Text(t.propertyDetails),
+                                  subtitle: Text(
+                                    property.country == 'MY'
+                                        ? t.addressUnitPostcodeAndType
+                                        : t.addressUnitPostalCodeAndType,
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () => _open(
+                                    PropertyDetailsScreen(
+                                      property: property,
+                                      api: _api,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           ),

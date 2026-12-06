@@ -19,36 +19,59 @@ String normalizeRoomKey(String label) {
 
 final _roomAliases = <(RegExp, String)>[
   (
-    RegExp(r'^(?:living(?:\s*(?:/|&|and)\s*dining)?|living\s*(?:room|area|hall)|lounge)$'),
+    RegExp(
+      r'^(?:living(?:\s*(?:/|&|and)\s*dining)?|liv\.?\s*(?:/|&|and)\s*din(?:ing)?|living\s*(?:room|area|hall)|lounge)$',
+    ),
     'living room',
   ),
   (RegExp(r'^(?:dining(?:\s*(?:room|area))?)$'), 'dining room'),
-  (RegExp(r'^(?:mbr|master(?:\s*(?:bed(?:room)?|suite|br))?)$'), 'master bedroom'),
   (
-    RegExp(r'^(?:master\s*(?:bath(?:room)?|ensuite|en\s*suite|toilet|wc)|m\.?\s*bath(?:room)?|bath\s*1)$'),
+    RegExp(
+      r'^(?:mbr|m\.?\s*b\.?\s*r\.?|master(?:\s*(?:bed(?:room)?|suite|br))?|main\s*bed(?:room)?)$',
+    ),
+    'master bedroom',
+  ),
+  (
+    RegExp(
+      r'^(?:master\s*(?:bath(?:room)?|ensuite|en\s*suite|toilet|wc)|m\.?\s*bath(?:room)?|mbath|m\.?\s*b\.?|bath(?:room)?\s*1|b\s*1)$',
+    ),
     'master bathroom',
   ),
   (
-    RegExp(r'^(?:common\s*(?:bath(?:room)?|toilet|wc)|c\.?\s*bath(?:room)?|bath\s*2|guest\s*bath(?:room)?)$'),
+    RegExp(
+      r'^(?:common\s*(?:bath(?:room)?|toilet|wc)|c\.?\s*bath(?:room)?|bath(?:room)?\s*2|b\s*2|guest\s*bath(?:room)?)$',
+    ),
     'common bathroom',
   ),
+  (RegExp(r'^(?:bath(?:room)?\s*3|b\s*3)$'), 'bathroom 3'),
+  (RegExp(r'^(?:bath(?:room)?\s*4|b\s*4)$'), 'bathroom 4'),
   (RegExp(r'^(?:bath(?:room)?|toilet|wc|powder\s*room)$'), 'bathroom'),
-  (RegExp(r'^(?:(?:wet|dry)\s+)?kitchen(?:ette)?|kit\.?$'), 'kitchen'),
-  (RegExp(r'^(?:bed(?:room)?\s*2|br\s*2|junior\s*master(?:\s*bed(?:room)?)?)$'), 'bedroom 2'),
+  (RegExp(r'^(?:(?:(?:wet|dry)\s+)?kitchen(?:ette)?|kit\.?)$'), 'kitchen'),
+  (
+    RegExp(r'^(?:bed(?:room)?\s*2|br\s*2|junior\s*master(?:\s*bed(?:room)?)?)$'),
+    'bedroom 2',
+  ),
   (RegExp(r'^(?:bed(?:room)?\s*3|br\s*3)$'), 'bedroom 3'),
   (RegExp(r'^(?:bed(?:room)?\s*4|br\s*4)$'), 'bedroom 4'),
   (RegExp(r'^(?:bed(?:room)?\s*5|br\s*5)$'), 'bedroom 5'),
   (RegExp(r'^(?:bed(?:room)?\s*1|br\s*1|bed(?:room)?)$'), 'bedroom 1'),
   (RegExp(r'^(?:study(?:\s*room)?|home\s*office|office)$'), 'study'),
   (
-    RegExp(r'^(?:balc(?:ony)?|pes|private\s*enclosed\s*space|patio|terrace|roof\s*terrace)$'),
+    RegExp(
+      r'^(?:bal\.?|balc(?:ony)?|p\.?\s*e\.?\s*s\.?|private\s*enclosed\s*space|patio|terrace|roof\s*terrace)$',
+    ),
     'balcony',
   ),
   (
-    RegExp(r"^(?:utility(?:\s*/\s*yard)?|yard|service\s*yard|household\s*shelter|bomb\s*shelter|h\.?s\.?|store(?:\s*room)?|storeroom|helper(?:'s)?\s*room|maid(?:'s)?\s*room)$"),
+    RegExp(
+      r"^(?:util\.?|utility(?:\s*/\s*yard)?|yard|service\s*yard|household\s*shelter|bomb\s*shelter|h\.?\s*s\.?|store(?:\s*room)?|storeroom|helper(?:'s)?\s*room|maid(?:'s)?\s*room)$",
+    ),
     'utility / yard',
   ),
-  (RegExp(r'^(?:foyer|entrance(?:\s*hall)?|entryway|hallway|porch|car\s*porch)$'), 'entrance'),
+  (
+    RegExp(r'^(?:foyer|entrance(?:\s*hall)?|entryway|hallway|porch|car\s*porch)$'),
+    'entrance',
+  ),
 ];
 
 class FloorPlanPin {

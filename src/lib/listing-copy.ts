@@ -220,14 +220,51 @@ export async function generatePropertyListingCopy(
           furnishing: true,
         },
       },
+      floorPlans: {
+        where: { submittedAt: { not: null } },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        select: {
+          label: true,
+          areaSqm: true,
+          pins: {
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+            select: { label: true },
+          },
+        },
+      },
     },
   })
   if (!property) throw new Error('Property not found')
 
+  const floorPlans = property.floorPlans ?? []
+  const floorPlanAreaSqm = floorPlans.reduce(
+    (sum, plan) => sum + (typeof plan.areaSqm === 'number' && plan.areaSqm > 0 ? plan.areaSqm : 0),
+    0,
+  )
+  const levelLabels = floorPlans.length > 1
+    ? floorPlans.map((plan) => plan.label.trim()).filter(Boolean)
+    : []
+  const seenRooms = new Set<string>()
+  const pinnedRooms: string[] = []
+  for (const plan of floorPlans) {
+    for (const pin of plan.pins ?? []) {
+      const label = pin.label.trim()
+      const norm = label.toLowerCase()
+      if (label && !seenRooms.has(norm)) {
+        seenRooms.add(norm)
+        pinnedRooms.push(label)
+      }
+    }
+  }
+
   const listingType = input.listingType ?? property.listing?.listingType ?? 'RENT'
   const bedrooms = input.bedrooms ?? property.listing?.bedrooms ?? property.bedrooms
   const bathrooms = input.bathrooms ?? property.listing?.bathrooms ?? property.bathrooms
-  const areaSqft = input.areaSqft ?? property.listing?.areaSqft ?? property.areaSqft
+  const areaSqft =
+    input.areaSqft
+    ?? property.listing?.areaSqft
+    ?? property.areaSqft
+    ?? (floorPlanAreaSqm > 0 ? Math.round(floorPlanAreaSqm * 10.7639) : null)
   const askingPrice = input.askingPrice ?? property.listing?.askingPrice ?? null
   const furnishing = furnishingLabel(input.furnishing ?? property.listing?.furnishing)
   const countryName = property.country === 'MY' ? 'Malaysia' : 'Singapore'
@@ -246,10 +283,17 @@ export async function generatePropertyListingCopy(
       : null,
   ].filter(Boolean)
 
+  const floorPlanParts = [
+    levelLabels.length > 0 ? `Levels: ${levelLabels.join(', ')}` : null,
+    pinnedRooms.length > 0 ? `Spaces shown on layout: ${pinnedRooms.join(', ')}` : null,
+    floorPlans.length > 0 ? 'Floor plan included on the listing' : null,
+  ].filter(Boolean)
+
   const prompt = [
     `You are an experienced ${countryName} real estate listing copywriter writing for PropertyGuru, 99.co, PropNex and WhatsApp.`,
     `Property address: ${address}, ${countryName} (Postal code: ${property.postalCode}).`,
     `Unit details: ${specs.join(' · ')}.`,
+    floorPlanParts.length > 0 ? `Floor plan layout: ${floorPlanParts.join('; ')}.` : null,
     input.highlights ? `Agent notes to weave in: ${input.highlights}` : null,
     '',
     'Find REAL, accurate nearby landmarks for this exact address/postal code:',

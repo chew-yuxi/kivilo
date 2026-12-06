@@ -726,6 +726,17 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
     RoomDetection? initialDetection,
     Map<String, RoomDetection> initialDetections = const {},
   }) async {
+    final floorPlanRooms = <String>[];
+    final seenRooms = <String>{};
+    for (final plan in workspace.floorPlans) {
+      for (final pin in plan.pins) {
+        final label = pin.label.trim();
+        final norm = label.toLowerCase();
+        if (label.isNotEmpty && seenRooms.add(norm)) {
+          floorPlanRooms.add(label);
+        }
+      }
+    }
     await Navigator.of(context).push<void>(
       kiviloMediaRoute(
         (_) => PhotoStudioEditorScreen(
@@ -746,6 +757,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
           initialHint: initialHint,
           initialDetection: initialDetection,
           initialDetections: {..._cachedDetections, ...initialDetections},
+          extraRoomPresets: floorPlanRooms,
         ),
       ),
     );

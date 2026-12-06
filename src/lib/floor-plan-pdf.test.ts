@@ -2,20 +2,38 @@ import { describe, expect, test } from 'vitest'
 import { extractFloorPlanPdf, extractPinsFromTextSpans } from '@/lib/floor-plan-pdf'
 import { normalizeRoomKey } from '@/lib/floor-plan-schema'
 
-/// Builds a tiny valid single-page PDF containing positioned Helvetica text labels
-/// so we can exercise `extractFloorPlanPdf` end-to-end without external fixtures.
-function buildMinimalFloorPlanPdf(labels: { text: string; x: number; y: number }[]): Uint8Array {
-  const streamLines = labels.map(
-    ({ text, x, y }) => `BT /F1 12 Tf ${x} ${y} Td (${text}) Tj ET`,
-  )
-  const stream = streamLines.join('\n')
-  const objects = [
-    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
-    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
-    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 600 400] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj',
-    '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
-    `5 0 obj << /Length ${Buffer.byteLength(stream, 'utf8')} >> stream\n${stream}\nendstream endobj`,
-  ]
+/// Builds a valid single- or multi-page PDF containing positioned Helvetica text
+/// labels so we can exercise `extractFloorPlanPdf` end-to-end without external fixtures.
+function buildMinimalFloorPlanPagesPdf(
+  pages: { width?: number; height?: number; labels: { text: string; x: number; y: number }[] }[],
+): Uint8Array {
+  const objects: string[] = []
+  const pageCount = pages.length
+  // 1: Catalog, 2: Pages, 3: Helvetica font, then pairs of [Page, Content] starting at object 4
+  const pageRefs: string[] = []
+  objects.push('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj')
+  objects.push('') // placeholder for 2
+  objects.push('3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj')
+
+  for (let i = 0; i < pageCount; i++) {
+    const pageObjId = 4 + i * 2
+    const contentObjId = pageObjId + 1
+    pageRefs.push(`${pageObjId} 0 R`)
+    const page = pages[i]
+    const width = page.width ?? 600
+    const height = page.height ?? 400
+    const stream = page.labels
+      .map(({ text, x, y }) => `BT /F1 12 Tf ${x} ${y} Td (${text}) Tj ET`)
+      .join('\n')
+    objects.push(
+      `${pageObjId} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObjId} 0 R >> endobj`,
+    )
+    objects.push(
+      `${contentObjId} 0 obj << /Length ${Buffer.byteLength(stream, 'utf8')} >> stream\n${stream}\nendstream endobj`,
+    )
+  }
+  objects[1] = `2 0 obj << /Type /Pages /Kids [${pageRefs.join(' ')}] /Count ${pageCount} >> endobj`
+
   let body = '%PDF-1.4\n'
   const offsets: number[] = [0]
   for (const obj of objects) {
@@ -31,17 +49,35 @@ function buildMinimalFloorPlanPdf(labels: { text: string; x: number; y: number }
   return new Uint8Array(Buffer.from(body, 'utf8'))
 }
 
+function buildMinimalFloorPlanPdf(labels: { text: string; x: number; y: number }[]): Uint8Array {
+  return buildMinimalFloorPlanPagesPdf([{ labels }])
+}
+
 describe('normalizeRoomKey', () => {
   test('normalizes Singapore, Malaysia, and brochure room aliases to stable keys', () => {
     expect(normalizeRoomKey('LIVING')).toBe('living room')
     expect(normalizeRoomKey('Living / Dining')).toBe('living room')
+    expect(normalizeRoomKey('LIV/DIN')).toBe('living room')
     expect(normalizeRoomKey('MBR')).toBe('master bedroom')
+    expect(normalizeRoomKey('M.B.R.')).toBe('master bedroom')
+    expect(normalizeRoomKey('Main bedroom')).toBe('master bedroom')
     expect(normalizeRoomKey('Master Bedroom')).toBe('master bedroom')
     expect(normalizeRoomKey('BR2')).toBe('bedroom 2')
     expect(normalizeRoomKey('M. Bath')).toBe('master bathroom')
+    expect(normalizeRoomKey('MBATH')).toBe('master bathroom')
+    expect(normalizeRoomKey('MB')).toBe('master bathroom')
+    expect(normalizeRoomKey('B1')).toBe('master bathroom')
     expect(normalizeRoomKey('Common Bath')).toBe('common bathroom')
+    expect(normalizeRoomKey('B2')).toBe('common bathroom')
+    expect(normalizeRoomKey('BATH 3')).toBe('bathroom 3')
+    expect(normalizeRoomKey('B3')).toBe('bathroom 3')
     expect(normalizeRoomKey('Wet Kitchen')).toBe('kitchen')
+    expect(normalizeRoomKey('KIT.')).toBe('kitchen')
+    expect(normalizeRoomKey('my kit')).toBe('my kit')
     expect(normalizeRoomKey('Household Shelter')).toBe('utility / yard')
+    expect(normalizeRoomKey('H.S.')).toBe('utility / yard')
+    expect(normalizeRoomKey('UTIL.')).toBe('utility / yard')
+    expect(normalizeRoomKey('BAL.')).toBe('balcony')
     expect(normalizeRoomKey('BALCONY')).toBe('balcony')
     expect(normalizeRoomKey('Custom Loft')).toBe('custom loft')
   })
@@ -83,6 +119,47 @@ describe('extractPinsFromTextSpans', () => {
     expect(pins[2].y).toBeGreaterThan(0.75)
   })
 
+  test('recognizes Singapore brochure abbreviations and strips trailing dimensions while rejecting prose and unit headers', () => {
+    const pins = extractPinsFromTextSpans(
+      [
+        { str: 'LIV/DIN (3.2m x 4.0m)', x: 100, y: 320, width: 80, height: 10 },
+        { str: 'MBATH', x: 250, y: 320, width: 40, height: 10 },
+        { str: 'MB', x: 350, y: 320, width: 20, height: 10 },
+        { str: 'B2', x: 450, y: 320, width: 20, height: 10 },
+        { str: 'BATH 3', x: 100, y: 220, width: 40, height: 10 },
+        { str: 'KIT', x: 250, y: 220, width: 24, height: 10 },
+        { str: 'BAL (12 sqm)', x: 350, y: 220, width: 60, height: 10 },
+        { str: 'UTIL', x: 450, y: 220, width: 24, height: 10 },
+        { str: 'HS', x: 100, y: 120, width: 20, height: 10 },
+        { str: 'Main bedroom', x: 250, y: 120, width: 60, height: 10 },
+        // Prose, amenity names, and unit-type headers that must be ignored
+        { str: 'WHERE URBAN LIVING MEETS NATURE', x: 50, y: 380, width: 200, height: 12 },
+        { str: 'Embrace exclusive living in the', x: 50, y: 360, width: 200, height: 12 },
+        { str: 'Dining Lounges', x: 50, y: 340, width: 90, height: 10 },
+        { str: 'Main Entrance', x: 50, y: 300, width: 90, height: 10 },
+        { str: 'Waterfall Terrace', x: 50, y: 280, width: 90, height: 10 },
+        { str: '1-Bedroom', x: 50, y: 260, width: 60, height: 10 },
+        { str: '2 Bedrooms', x: 50, y: 240, width: 60, height: 10 },
+        { str: '3 Bedroom + Study', x: 50, y: 200, width: 90, height: 10 },
+      ],
+      600,
+      400,
+    )
+
+    expect(pins.map((p) => p.roomKey)).toEqual([
+      'living room',
+      'master bathroom',
+      'master bathroom',
+      'common bathroom',
+      'bathroom 3',
+      'kitchen',
+      'balcony',
+      'utility / yard',
+      'utility / yard',
+      'master bedroom',
+    ])
+  })
+
   test('deduplicates adjacent duplicate labels while keeping distinct rooms', () => {
     const pins = extractPinsFromTextSpans(
       [
@@ -121,6 +198,36 @@ describe('extractFloorPlanPdf', () => {
       expect(pin.y).toBeGreaterThanOrEqual(0.04)
       expect(pin.y).toBeLessThanOrEqual(0.96)
     }
+  })
+
+  test('selects the richest floor plan page across multi-page brochures rather than stopping at page 1', async () => {
+    const pdfBytes = buildMinimalFloorPlanPagesPdf([
+      {
+        width: 800,
+        height: 600,
+        labels: [{ text: 'BALCONY', x: 100, y: 200 }],
+      },
+      {
+        width: 1000,
+        height: 700,
+        labels: [
+          { text: 'LIVING', x: 200, y: 500 },
+          { text: 'MASTER BEDROOM', x: 700, y: 500 },
+          { text: 'KITCHEN', x: 200, y: 200 },
+          { text: 'BATH 2', x: 700, y: 200 },
+        ],
+      },
+    ])
+
+    const result = await extractFloorPlanPdf(pdfBytes)
+    expect(result.width).toBe(1000)
+    expect(result.height).toBe(700)
+    expect(result.pins.map((p) => p.roomKey)).toEqual([
+      'living room',
+      'master bedroom',
+      'kitchen',
+      'common bathroom',
+    ])
   })
 
   test('returns empty pins gracefully on unreadable bytes', async () => {

@@ -7,6 +7,7 @@ import { requireAgent } from '@/lib/auth'
 import { propertyOverview } from '@/lib/property-work'
 import { StatusBadge } from '@/components/status-badge'
 import { PropertyStagePill } from '@/components/property-stage-pill'
+import { PropertyDetailsCard } from '@/components/property-details-card'
 import { FloorPlanMap } from '@/components/floor-plan-map'
 
 export const dynamic = 'force-dynamic'
@@ -60,6 +61,22 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
         </div>
       </div>
 
+      <PropertyDetailsCard
+        property={{
+          id: property.id,
+          line1: property.line1,
+          unit: property.unit,
+          postalCode: property.postalCode,
+          propertyType: property.propertyType,
+          country: property.country,
+          bedrooms: property.bedrooms,
+          bathrooms: property.bathrooms,
+          areaSqft: property.areaSqft,
+          canEditPropertyDetails: property.canEditPropertyDetails,
+          propertyDetailsLockedReason: property.propertyDetailsLockedReason,
+        }}
+      />
+
       {!current && (
         <section className="rounded-2xl bg-[#f5f5f7] p-5">
           <h2 className="font-semibold text-ink">Ready to market &amp; lease</h2>
@@ -104,16 +121,18 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
         </section>
       ))}
 
-      <section aria-label={w.floorPlans}>
-        <h2 className="font-semibold">{w.floorPlans}</h2>
-        <div className="mt-3">
-          <FloorPlanMap
-            propertyId={property.id}
-            initialFloorPlans={property.floorPlans}
-            canEdit={property.canEditFloorPlans}
-          />
-        </div>
-      </section>
+      {property.state !== 'TRASHED' && (property.floorPlans.length > 0 || property.canEditFloorPlans) && (
+        <section aria-label={w.floorPlans}>
+          <h2 className="font-semibold">{w.floorPlans}</h2>
+          <div className="mt-3">
+            <FloorPlanMap
+              propertyId={property.id}
+              initialFloorPlans={property.floorPlans}
+              canEdit={property.canEditFloorPlans}
+            />
+          </div>
+        </section>
+      )}
 
       <section aria-label={w.more}>
         <h2 className="font-semibold">{w.more}</h2>

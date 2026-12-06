@@ -120,6 +120,19 @@ describe('public listing hero selection and studio root-shot counts', () => {
             createdAt: new Date('2026-12-01T07:00:00Z'),
           },
         ],
+        floorPlans: [
+          {
+            id: 'fp-1',
+            label: 'Level 1',
+            mimeType: 'image/png',
+            width: 800,
+            height: 600,
+            areaSqm: 92,
+            storagePath: 'fp/l1.png',
+            posterPath: null,
+            pins: [{ id: 'pin-1', x: 0.3, y: 0.4, label: 'Living room', roomKey: 'living room' }],
+          },
+        ],
       },
     })
 
@@ -128,6 +141,19 @@ describe('public listing hero selection and studio root-shot counts', () => {
       'living-staged-new',
       'bed-enh',
       'root-kitchen',
+    ])
+    expect(listing?.floorPlans).toEqual([
+      {
+        id: 'fp-1',
+        label: 'Level 1',
+        mimeType: 'image/png',
+        width: 800,
+        height: 600,
+        areaSqm: 92,
+        url: 'https://cdn.test/fp/l1.png',
+        posterUrl: null,
+        pins: [{ id: 'pin-1', x: 0.3, y: 0.4, label: 'Living room', roomKey: 'living room' }],
+      },
     ])
   })
 

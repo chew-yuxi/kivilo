@@ -19,6 +19,7 @@ import '../ui/marked_network_photo.dart';
 import '../ui/photo_gallery_viewer.dart';
 import '../ui/page_context_title.dart';
 import '../ui/tenant_handover.dart';
+import '../widgets/floor_plan_map.dart';
 import 'signature_screen.dart';
 import '../services/photo_cache.dart';
 
@@ -609,6 +610,20 @@ class _ReportScreenState extends State<ReportScreen> {
             ),
           ),
         ),
+        if (report.floorPlans.isNotEmpty) ...[
+          const SizedBox(height: kiviloSectionGap),
+          KiviloSectionHeading(
+            title: t.floorPlansTitle,
+            subtitle: t.floorPlanReportSubtitle,
+          ),
+          const SizedBox(height: kiviloHeadingGap),
+          FloorPlanMapWidget(
+            propertyId: '',
+            floorPlans: report.floorPlans,
+            canEdit: false,
+            showActions: false,
+          ),
+        ],
         for (final room in report.rooms) ...[
           const SizedBox(height: kiviloSectionGap),
           KiviloSectionHeading(

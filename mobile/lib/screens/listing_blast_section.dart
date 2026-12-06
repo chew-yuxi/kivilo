@@ -1,14 +1,21 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gal/gal.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/l10n.dart';
+import '../models/floor_plan.dart';
 import '../models/listing.dart';
+import '../models/maintenance.dart';
 import '../services/api.dart';
+import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
+import '../widgets/floor_plan_map.dart';
 
 /// Embedded "Listing & Blast" tab inside MarketingPhotosScreen.
 /// Lets agents publish a trackable public listing link, copy channel-tagged links
@@ -51,6 +58,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   String? _availableFrom;
   bool _saving = false;
   bool _generating = false;
+  bool _exportingFloorPlan = false;
   bool _showAgentDetails = false;
   String? _message;
   String? _priceError;
@@ -405,6 +413,81 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
+  Future<Uint8List> _floorPlanBytes(PropertyFloorPlan plan) async {
+    if (plan.memoryBytes != null) return plan.memoryBytes!;
+    final res = await widget.api.dio.get<List<int>>(
+      plan.url,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final raw = Uint8List.fromList(res.data ?? const []);
+    final agent = _normText(_agentName.text);
+    final agency = _normText(_agencyName.text);
+    final cea = _normText(_agentCea.text);
+    final whatsapp = _normText(_whatsapp.text);
+    if (agent == null && agency == null) return raw;
+    return WatermarkExporter.compose(
+      raw,
+      WatermarkOptions(
+        agentName: agent,
+        branding: AgentBranding(
+          agencyName: agency ?? '',
+          ceaRegistration: cea,
+          phone: whatsapp,
+        ),
+        includeBranding: true,
+        isVirtuallyStaged: false,
+      ),
+    );
+  }
+
+  Future<void> _shareFloorPlan(
+    PropertyListingWorkspace data,
+    PropertyFloorPlan plan,
+  ) async {
+    if (_exportingFloorPlan) return;
+    setState(() => _exportingFloorPlan = true);
+    try {
+      final bytes = await _floorPlanBytes(plan);
+      await WatermarkExporter.shareBytes(
+        bytes,
+        name: 'floor-plan-${plan.label.replaceAll(RegExp(r"[^A-Za-z0-9]+"), "-").toLowerCase()}',
+        text: data.propertyAddress,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(plainError(error))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _exportingFloorPlan = false);
+    }
+  }
+
+  Future<void> _saveFloorPlanToPhotos(PropertyFloorPlan plan) async {
+    if (_exportingFloorPlan) return;
+    setState(() => _exportingFloorPlan = true);
+    try {
+      final bytes = await _floorPlanBytes(plan);
+      final name =
+          'Kivilo-FloorPlan-${DateTime.now().microsecondsSinceEpoch}';
+      await Gal.putImageBytes(bytes, name: name);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(t.floorPlanSavedToPhotos)),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(plainError(error))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _exportingFloorPlan = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
@@ -650,6 +733,55 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                     ],
                   ),
                 ),
+              ],
+              if (data.floorPlans.isNotEmpty || data.canEditFloorPlans) ...[
+                const SizedBox(height: kiviloSectionGap),
+                KiviloSectionHeading(
+                  title: t.floorPlansTitle,
+                  subtitle: data.floorPlans.isNotEmpty
+                      ? t.floorPlanIncludedOnListing
+                      : null,
+                ),
+                const SizedBox(height: kiviloHeadingGap),
+                FloorPlanMapWidget(
+                  propertyId: widget.propertyId,
+                  floorPlans: data.floorPlans,
+                  canEdit: data.canEditFloorPlans,
+                  api: widget.api,
+                  compactEmpty: true,
+                  onFloorPlansChanged: (_) async {
+                    await _refresh();
+                  },
+                ),
+                for (final imagePlan in [
+                  data.floorPlans.where((p) => !p.isPdf).firstOrNull,
+                ])
+                  if (imagePlan != null) ...[
+                    const SizedBox(height: kiviloButtonGap),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _exportingFloorPlan
+                                ? null
+                                : () => _shareFloorPlan(data, imagePlan),
+                            icon: const Icon(Icons.share_outlined, size: 18),
+                            label: Text(t.shareFloorPlan),
+                          ),
+                        ),
+                        const SizedBox(width: kiviloButtonGap),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _exportingFloorPlan
+                                ? null
+                                : () => _saveFloorPlanToPhotos(imagePlan),
+                            icon: const Icon(Icons.photo_outlined, size: 18),
+                            label: Text(t.saveFloorPlanToPhotos),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
               ],
               const SizedBox(height: kiviloSectionGap),
               const KiviloSectionHeading(title: 'Listing details'),

@@ -1,4 +1,5 @@
 import '../l10n/l10n.dart';
+import 'floor_plan.dart';
 import 'listing.dart';
 import 'maintenance.dart';
 
@@ -258,6 +259,8 @@ class MarketingWorkspace {
     this.stagingJobs = const [],
     this.stagingUsage,
     this.branding,
+    this.floorPlans = const [],
+    this.canEditFloorPlans = false,
   });
 
   final String propertyId;
@@ -268,6 +271,8 @@ class MarketingWorkspace {
   final List<MarketingAsset> assets;
   final List<MarketingStagingJob> stagingJobs;
   final AgentBranding? branding;
+  final List<PropertyFloorPlan> floorPlans;
+  final bool canEditFloorPlans;
 
   factory MarketingWorkspace.fromJson(Map<String, dynamic> json) =>
       MarketingWorkspace(
@@ -292,6 +297,10 @@ class MarketingWorkspace {
             )
             .toList(),
         branding: AgentBranding.fromResponse(json),
+        floorPlans: ((json['floorPlans'] as List<dynamic>?) ?? const [])
+            .map((p) => PropertyFloorPlan.fromJson(p as Map<String, dynamic>))
+            .toList(),
+        canEditFloorPlans: json['canEditFloorPlans'] == true,
       );
 }
 

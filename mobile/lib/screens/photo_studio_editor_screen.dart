@@ -70,6 +70,7 @@ class PhotoStudioEditorScreen extends StatefulWidget {
     this.initialHint,
     this.initialDetection,
     this.initialDetections = const {},
+    this.extraRoomPresets = const [],
   });
 
   final String propertyId;
@@ -88,6 +89,7 @@ class PhotoStudioEditorScreen extends StatefulWidget {
   final String? initialHint;
   final RoomDetection? initialDetection;
   final Map<String, RoomDetection> initialDetections;
+  final List<String> extraRoomPresets;
 
   @override
   State<PhotoStudioEditorScreen> createState() =>
@@ -980,6 +982,19 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     }
   }
 
+  List<String> get _allRoomPresets {
+    final seen = <String>{};
+    final list = <String>[];
+    for (final raw in [...widget.extraRoomPresets, ...marketingRoomPresets]) {
+      final clean = raw.trim();
+      final key = clean.toLowerCase();
+      if (clean.isNotEmpty && seen.add(key)) {
+        list.add(clean);
+      }
+    }
+    return list;
+  }
+
   Future<void> _renameRoom() async {
     if (_busyMessage != null) return;
     final original = _currentGroup.original;
@@ -996,7 +1011,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
               spacing: 8,
               runSpacing: 6,
               children: [
-                for (final preset in marketingRoomPresets)
+                for (final preset in _allRoomPresets)
                   ChoiceChip(
                     label: Text(preset),
                     selected: controller.text.trim() == preset,

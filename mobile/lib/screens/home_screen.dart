@@ -1427,23 +1427,44 @@ class _HomeScreenState extends State<HomeScreen> {
     final neutralBadgeBg = dark
         ? const Color(0xFF222226)
         : const Color(0xFFEBEBF0);
-    final priorityItems = <(HomeTask, bool)>[
-      if (latestDraft != null) (latestDraft, true),
-      for (final task in actionTasks.take(latestDraft == null ? 2 : 1))
-        (task, false),
-    ];
-    final shownActionCount = latestDraft == null
-        ? actionTasks.take(2).length
-        : actionTasks.take(1).length;
-    final hasExtraActions = actionTasks.length > shownActionCount;
+    final now = DateTime.now();
+    final orderedActionTasks = [...actionTasks]
+      ..sort((a, b) {
+        final rankDiff =
+            upNextActionRank(a, now) - upNextActionRank(b, now);
+        if (rankDiff != 0) return rankDiff;
+        final dateDiff = (a.date ?? '9999').compareTo(b.date ?? '9999');
+        if (dateDiff != 0) return dateDiff;
+        return a.id.compareTo(b.id);
+      });
+    final shownActionTasks = orderedActionTasks
+        .take(latestDraft == null ? 2 : 1)
+        .toList();
+    final hasExtraActions =
+        orderedActionTasks.length > shownActionTasks.length;
     final checksNeedsYou = checks?.needsYou ?? 0;
     final checksWaiting = checks?.waiting ?? 0;
+
+    final pastDueComingUp =
+        comingUpTasks.where((t) => isUpNextTaskPastDue(t, now)).toList()
+          ..sort((a, b) => (a.date ?? '').compareTo(b.date ?? ''));
+    final promotedPastDue =
+        pastDueComingUp.isEmpty ? null : pastDueComingUp.first;
+    final remainingComingUp = promotedPastDue == null
+        ? comingUpTasks
+        : comingUpTasks.where((t) => t.id != promotedPastDue.id).toList();
+    final remainingPastDueComingUp = remainingComingUp
+        .where((t) => isUpNextTaskPastDue(t, now))
+        .length;
 
     final enquiredProperties =
         properties.where((p) => p.listingEnquiries > 0).toList()
           ..sort((a, b) => b.listingEnquiries.compareTo(a.listingEnquiries));
     final attentionCount =
-        (latestDraft != null ? 1 : 0) + actionTasks.length + checksNeedsYou;
+        (latestDraft != null ? 1 : 0) +
+        orderedActionTasks.length +
+        checksNeedsYou +
+        pastDueComingUp.length;
     final liveListings = properties.where((p) => p.listingPublished).length;
     final totalEnquiries = properties.fold<int>(
       0,
@@ -1454,42 +1475,80 @@ class _HomeScreenState extends State<HomeScreen> {
       (sum, p) => sum + p.listingViews,
     );
 
-    final cards = <_UpNextCardData>[];
-    for (final (task, isDraft) in priorityItems) {
-      final urgent = task.overdue;
-      final date = homeTaskDate(task);
-      final isCheckOut =
-          task.kind == 'CHECK_OUT' ||
-          task.title.toLowerCase().contains('check-out');
-      cards.add(
+    final ranked = <({int tier, String tiebreak, int order, _UpNextCardData card})>[];
+    var nextOrder = 0;
+    void addCard(int tier, String tiebreak, _UpNextCardData card) {
+      ranked.add((tier: tier, tiebreak: tiebreak, order: nextOrder++, card: card));
+    }
+
+    if (promotedPastDue != null) {
+      addCard(
+        0,
+        'a:${promotedPastDue.date ?? ''}',
+        _UpNextCardData(
+          title: promotedPastDue.title,
+          subtitle: promotedPastDue.property,
+          badge: 'Review',
+          badgeBg: kivilo.redSoft,
+          badgeFg: kivilo.red,
+          dotColor: kivilo.red,
+          footer: homeTaskDate(promotedPastDue, now: now) ?? 'Overdue',
+          onTap: () => _open(promotedPastDue),
+        ),
+      );
+    }
+
+    var shownRepairActions = 0;
+    for (final task in shownActionTasks) {
+      if (task.kind == 'REPAIR_REPORTED' ||
+          task.kind == 'REPAIR_COST' ||
+          task.kind == 'REPAIR_CONFIRMATION') {
+        shownRepairActions++;
+      }
+      final urgent = isUpNextTaskPastDue(task, now);
+      final date = homeTaskDate(task, now: now);
+      addCard(
+        urgent ? 0 : 1,
+        '${urgent ? 'b' : 'a'}:${task.date ?? '9999'}',
         _UpNextCardData(
           title: task.title,
           subtitle: task.property,
-          badge: isDraft
-              ? 'Resume'
-              : urgent
-              ? 'Review'
-              : 'Open',
+          badge: urgent ? 'Review' : 'Open',
           badgeBg: urgent ? kivilo.redSoft : neutralBadgeBg,
           badgeFg: urgent ? kivilo.red : kivilo.ink,
-          dotColor: isDraft
-              ? kivilo.accent
-              : urgent
-              ? kivilo.red
-              : kivilo.amber,
-          footer: isDraft
-              ? (isCheckOut ? 'Check-out draft' : 'Check-in draft')
-              : urgent && date != null
-              ? date
-              : 'Needs your action',
+          dotColor: urgent ? kivilo.red : kivilo.amber,
+          footer: urgent && date != null ? date : 'Needs your action',
           onTap: () => _open(task),
         ),
       );
     }
-    if (priorityItems.length < 2 && enquiredProperties.isNotEmpty) {
+
+    if (latestDraft != null) {
+      final isCheckOut =
+          latestDraft.kind == 'CHECK_OUT' ||
+          latestDraft.title.toLowerCase().contains('check-out');
+      addCard(
+        3,
+        'a',
+        _UpNextCardData(
+          title: latestDraft.title,
+          subtitle: latestDraft.property,
+          badge: 'Resume',
+          badgeBg: neutralBadgeBg,
+          badgeFg: kivilo.ink,
+          dotColor: kivilo.accent,
+          footer: isCheckOut ? 'Check-out draft' : 'Check-in draft',
+          onTap: () => _open(latestDraft),
+        ),
+      );
+    }
+
+    if (enquiredProperties.isNotEmpty) {
       if (enquiredProperties.length == 1) {
         final item = enquiredProperties.first;
-        cards.add(
+        addCard(
+          2,
+          'c',
           _UpNextCardData(
             title:
                 '${item.listingEnquiries} listing ${item.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}',
@@ -1505,7 +1564,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       } else {
-        cards.add(
+        addCard(
+          2,
+          'c',
           _UpNextCardData(
             title: '$totalEnquiries listing enquiries',
             subtitle: 'Across ${enquiredProperties.length} live listings',
@@ -1523,11 +1584,13 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
     if (hasExtraActions) {
-      cards.add(
+      addCard(
+        1,
+        'c',
         _UpNextCardData(
           title: 'Needs action',
-          count: '${actionTasks.length}${truncated ? '+' : ''}',
-          subtitle: '${actionTasks.length} items to review',
+          count: '${orderedActionTasks.length}${truncated ? '+' : ''}',
+          subtitle: '${orderedActionTasks.length} items to review',
           badge: 'View all',
           badgeBg: neutralBadgeBg,
           badgeFg: kivilo.ink,
@@ -1538,7 +1601,11 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
     if (summary.maintenanceOpen > 0) {
-      cards.add(
+      final unseenUrgentRepairs =
+          summary.maintenanceNeedsAction > shownRepairActions;
+      addCard(
+        unseenUrgentRepairs ? 1 : 3,
+        'b',
         _UpNextCardData(
           title: 'Maintenance log',
           count: '${summary.maintenanceOpen}',
@@ -1558,19 +1625,29 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
     }
-    if (comingUpTasks.isNotEmpty) {
-      final firstComingUp = comingUpTasks.first;
-      cards.add(
+    if (remainingComingUp.isNotEmpty) {
+      final firstComingUp = remainingComingUp.first;
+      final overdueComingUpCount = remainingPastDueComingUp > 0
+          ? remainingPastDueComingUp
+          : (promotedPastDue == null ? summary.renewalsOverdue : 0);
+      final dueSoon = isUpNextTaskDueSoon(firstComingUp, now);
+      addCard(
+        overdueComingUpCount > 0
+            ? 0
+            : dueSoon
+            ? 2
+            : 4,
+        'a:${firstComingUp.date ?? '9999'}',
         _UpNextCardData(
           title: 'Coming up',
-          count: '${comingUpTasks.length}${truncated ? '+' : ''}',
+          count: '${remainingComingUp.length}${truncated ? '+' : ''}',
           subtitle: firstComingUp.title,
           badge: 'View',
-          badgeBg: summary.renewalsOverdue > 0 ? kivilo.redSoft : neutralBadgeBg,
-          badgeFg: summary.renewalsOverdue > 0 ? kivilo.red : kivilo.ink,
-          dotColor: summary.renewalsOverdue > 0 ? kivilo.red : kivilo.amber,
-          footer: summary.renewalsOverdue > 0
-              ? '${summary.renewalsOverdue} overdue'
+          badgeBg: overdueComingUpCount > 0 ? kivilo.redSoft : neutralBadgeBg,
+          badgeFg: overdueComingUpCount > 0 ? kivilo.red : kivilo.ink,
+          dotColor: overdueComingUpCount > 0 ? kivilo.red : kivilo.amber,
+          footer: overdueComingUpCount > 0
+              ? '$overdueComingUpCount overdue'
               : 'Renewals & deadlines',
           onTap: () => _viewAll('COMING_UP', includeDrafts: false),
         ),
@@ -1578,7 +1655,9 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (waitingTasks.isNotEmpty) {
       final waitingWho = waitingTasks.first.person?.trim() ?? '';
-      cards.add(
+      addCard(
+        5,
+        'a',
         _UpNextCardData(
           title: 'Waiting',
           count: '${waitingTasks.length}${truncated ? '+' : ''}',
@@ -1593,7 +1672,9 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
     if (checksNeedsYou > 0 || checksWaiting > 0) {
-      cards.add(
+      addCard(
+        checksNeedsYou > 0 ? 2 : 5,
+        'b',
         _UpNextCardData(
           title: checksNeedsYou > 0 ? 'Client checks' : 'Checks waiting',
           count: '${checksNeedsYou > 0 ? checksNeedsYou : checksWaiting}',
@@ -1609,6 +1690,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
     }
+
+    ranked.sort((a, b) {
+      final tierDiff = a.tier.compareTo(b.tier);
+      if (tierDiff != 0) return tierDiff;
+      final tieDiff = a.tiebreak.compareTo(b.tiebreak);
+      if (tieDiff != 0) return tieDiff;
+      return a.order.compareTo(b.order);
+    });
+    final cards = [for (final entry in ranked) entry.card];
 
     if (properties.isEmpty && cards.isEmpty) {
       return const [];
@@ -2243,19 +2333,19 @@ class _UpNextCard extends StatelessWidget {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = dark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.06);
+    final borderSide = dark
+        ? BorderSide(color: Colors.white.withValues(alpha: 0.03), width: 1)
+        : BorderSide.none;
     final dividerColor = dark
-        ? Colors.white.withValues(alpha: 0.07)
+        ? Colors.white.withValues(alpha: 0.04)
         : kivilo.hairline;
     return SizedBox(
       width: width,
       child: Material(
         color: kivilo.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: borderColor, width: 1),
+          borderRadius: BorderRadius.circular(20),
+          side: borderSide,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -2500,6 +2590,48 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
     super.build(context);
     return widget.child;
   }
+}
+
+/// Whole calendar days from [now] until an ISO `YYYY-MM-DD` date string.
+@visibleForTesting
+int? upNextDateDaysUntil(String? isoDate, DateTime now) {
+  if (isoDate == null || isoDate.length < 10) return null;
+  final parsed = DateTime.tryParse(isoDate.substring(0, 10));
+  if (parsed == null) return null;
+  final today = DateTime(now.year, now.month, now.day);
+  final target = DateTime(parsed.year, parsed.month, parsed.day);
+  return target.difference(today).inDays;
+}
+
+/// True when a deadline or lease end date has already passed.
+@visibleForTesting
+bool isUpNextTaskPastDue(HomeTask task, DateTime now) {
+  if (task.overdue) return true;
+  if (task.dateKind != 'ENDS' && task.dateKind != 'DEADLINE') return false;
+  final days = upNextDateDaysUntil(task.date, now);
+  return days != null && days < 0;
+}
+
+/// True when a deadline or lease end date falls within the next 14 days.
+@visibleForTesting
+bool isUpNextTaskDueSoon(HomeTask task, DateTime now) {
+  if (task.dateKind != 'ENDS' && task.dateKind != 'DEADLINE') return false;
+  final days = upNextDateDaysUntil(task.date, now);
+  return days != null && days >= 0 && days <= 14;
+}
+
+/// Priority bucket for sorting ACTION tasks by operational urgency.
+@visibleForTesting
+int upNextActionRank(HomeTask task, DateTime now) {
+  if (isUpNextTaskPastDue(task, now)) return 0;
+  if (task.kind == 'REPAIR_REPORTED' ||
+      task.kind == 'REPAIR_COST' ||
+      task.kind == 'REPAIR_CONFIRMATION' ||
+      task.kind == 'ANSWER_DEPOSIT' ||
+      task.kind == 'RESPOND_MOVE_IN_NOTICE') {
+    return 1;
+  }
+  return 2;
 }
 
 class _AgentFilterPill extends StatelessWidget {

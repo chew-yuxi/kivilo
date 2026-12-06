@@ -11,21 +11,23 @@ export const FLOOR_PLAN_MIME_TYPES = [
 export type FloorPlanMimeType = (typeof FLOOR_PLAN_MIME_TYPES)[number]
 
 const ROOM_ALIASES: [RegExp, string][] = [
-  [/^(?:living(?:\s*(?:\/|&|and)\s*dining)?|living\s*(?:room|area|hall)|lounge)$/, 'living room'],
+  [/^(?:living(?:\s*(?:\/|&|and)\s*dining)?|liv\.?\s*(?:\/|&|and)\s*din(?:ing)?|living\s*(?:room|area|hall)|lounge)$/, 'living room'],
   [/^(?:dining(?:\s*(?:room|area))?)$/, 'dining room'],
-  [/^(?:mbr|master(?:\s*(?:bed(?:room)?|suite|br))?)$/, 'master bedroom'],
-  [/^(?:master\s*(?:bath(?:room)?|ensuite|en\s*suite|toilet|wc)|m\.?\s*bath(?:room)?|bath\s*1)$/, 'master bathroom'],
-  [/^(?:common\s*(?:bath(?:room)?|toilet|wc)|c\.?\s*bath(?:room)?|bath\s*2|guest\s*bath(?:room)?)$/, 'common bathroom'],
+  [/^(?:mbr|m\.?\s*b\.?\s*r\.?|master(?:\s*(?:bed(?:room)?|suite|br))?|main\s*bed(?:room)?)$/, 'master bedroom'],
+  [/^(?:master\s*(?:bath(?:room)?|ensuite|en\s*suite|toilet|wc)|m\.?\s*bath(?:room)?|mbath|m\.?\s*b\.?|bath(?:room)?\s*1|b\s*1)$/, 'master bathroom'],
+  [/^(?:common\s*(?:bath(?:room)?|toilet|wc)|c\.?\s*bath(?:room)?|bath(?:room)?\s*2|b\s*2|guest\s*bath(?:room)?)$/, 'common bathroom'],
+  [/^(?:bath(?:room)?\s*3|b\s*3)$/, 'bathroom 3'],
+  [/^(?:bath(?:room)?\s*4|b\s*4)$/, 'bathroom 4'],
   [/^(?:bath(?:room)?|toilet|wc|powder\s*room)$/, 'bathroom'],
-  [/^(?:(?:wet|dry)\s+)?kitchen(?:ette)?|kit\.?$/, 'kitchen'],
+  [/^(?:(?:(?:wet|dry)\s+)?kitchen(?:ette)?|kit\.?)$/, 'kitchen'],
   [/^(?:bed(?:room)?\s*2|br\s*2|junior\s*master(?:\s*bed(?:room)?)?)$/, 'bedroom 2'],
   [/^(?:bed(?:room)?\s*3|br\s*3)$/, 'bedroom 3'],
   [/^(?:bed(?:room)?\s*4|br\s*4)$/, 'bedroom 4'],
   [/^(?:bed(?:room)?\s*5|br\s*5)$/, 'bedroom 5'],
   [/^(?:bed(?:room)?\s*1|br\s*1|bed(?:room)?)$/, 'bedroom 1'],
   [/^(?:study(?:\s*room)?|home\s*office|office)$/, 'study'],
-  [/^(?:balc(?:ony)?|pes|private\s*enclosed\s*space|patio|terrace|roof\s*terrace)$/, 'balcony'],
-  [/^(?:utility(?:\s*\/\s*yard)?|yard|service\s*yard|household\s*shelter|bomb\s*shelter|h\.?s\.?|store(?:\s*room)?|storeroom|helper(?:'s)?\s*room|maid(?:'s)?\s*room)$/, 'utility / yard'],
+  [/^(?:bal\.?|balc(?:ony)?|p\.?\s*e\.?\s*s\.?|private\s*enclosed\s*space|patio|terrace|roof\s*terrace)$/, 'balcony'],
+  [/^(?:util\.?|utility(?:\s*\/\s*yard)?|yard|service\s*yard|household\s*shelter|bomb\s*shelter|h\.?\s*s\.?|store(?:\s*room)?|storeroom|helper(?:'s)?\s*room|maid(?:'s)?\s*room)$/, 'utility / yard'],
   [/^(?:foyer|entrance(?:\s*hall)?|entryway|hallway|porch|car\s*porch)$/, 'entrance'],
 ]
 

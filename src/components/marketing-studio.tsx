@@ -17,6 +17,8 @@ import {
   type StagingQualityTier,
 } from '@/components/marketing-batch-modals'
 import { PRO_MONTHLY_STAGINGS, STAGING_CREDIT_COST } from '@/lib/plan-limits'
+import { FloorPlanMap } from '@/components/floor-plan-map'
+import type { PropertyFloorPlanView } from '@/lib/floor-plan-schema'
 import type {
   MarketingAssetView,
   MarketingWorkspaceView,
@@ -66,6 +68,8 @@ export function MarketingStudio({
   initialAssets,
   initialStagingJobs = [],
   initialUsage,
+  initialFloorPlans = [],
+  canEditFloorPlans = false,
   branding,
   stagingEnabled,
 }: {
@@ -76,11 +80,15 @@ export function MarketingStudio({
   initialAssets: MarketingAssetView[]
   initialStagingJobs?: StagingJobView[]
   initialUsage: StagingUsageView
+  initialFloorPlans?: PropertyFloorPlanView[]
+  canEditFloorPlans?: boolean
   branding: BrandingSummary
   stagingEnabled: boolean
 }) {
   const w = usePwa()
   const [assets, setAssets] = useState<MarketingAssetView[]>(initialAssets)
+  const [floorPlans, setFloorPlans] = useState<PropertyFloorPlanView[]>(initialFloorPlans)
+  const [includeFloorPlansInZip, setIncludeFloorPlansInZip] = useState(true)
   const [stagingJobs, setStagingJobs] = useState<StagingJobView[]>(initialStagingJobs)
   const [usage, setUsage] = useState<StagingUsageView>(initialUsage)
   const [roomPreset, setRoomPreset] = useState<string>('Auto')
@@ -136,6 +144,34 @@ export function MarketingStudio({
   const activeRoomLabel = roomPreset === '__custom__'
     ? customRoom.trim() || 'Room'
     : roomPreset
+
+  const imageFloorPlans = useMemo(
+    () => floorPlans.filter((plan) => plan.mimeType !== 'application/pdf'),
+    [floorPlans],
+  )
+
+  const roomPresets = useMemo(() => {
+    const seen = new Set<string>()
+    const merged: string[] = []
+    for (const plan of floorPlans) {
+      for (const pin of plan.pins) {
+        const label = pin.label.trim()
+        const key = label.toLowerCase()
+        if (label && !seen.has(key)) {
+          seen.add(key)
+          merged.push(label)
+        }
+      }
+    }
+    for (const preset of ROOM_PRESETS) {
+      const key = preset.toLowerCase()
+      if (!seen.has(key)) {
+        seen.add(key)
+        merged.push(preset)
+      }
+    }
+    return merged
+  }, [floorPlans])
 
   // Group derived variants under their original photo, then group originals by room.
   const roomGroups = useMemo(() => {
@@ -753,8 +789,8 @@ export function MarketingStudio({
     }
   }
 
-  async function renderExportedBlob(asset: MarketingAssetView): Promise<Blob> {
-    const response = await fetch(asset.url)
+  async function renderExportedImageBlob(sourceUrl: string, isStaged: boolean): Promise<Blob> {
+    const response = await fetch(sourceUrl)
     if (!response.ok) throw new Error(`Could not download photo for export (HTTP ${response.status}).`)
     const blob = await response.blob()
     const objectUrl = URL.createObjectURL(blob)
@@ -806,7 +842,7 @@ export function MarketingStudio({
           const padY = Math.round(titleSize * 0.5)
           const boxW = Math.max(w1, w2) + padX * 2
           const boxH = padY * 2 + titleSize + (secondaryLine ? subSize + 8 : 0)
-          const reserveStagedHeight = asset.variant === 'STAGED' && placement === 'bottom-right' ? subSize + 28 : 0
+          const reserveStagedHeight = isStaged && placement === 'bottom-right' ? subSize + 28 : 0
           const x = placement === 'bottom-left' ? margin : canvas.width - margin - boxW
           const y = canvas.height - margin - boxH - reserveStagedHeight
 
@@ -829,7 +865,7 @@ export function MarketingStudio({
         ctx.restore()
       }
 
-      if (asset.variant === 'STAGED') {
+      if (isStaged) {
         const pillFont = Math.max(14, Math.round(shortSide * 0.022))
         ctx.save()
         ctx.font = `600 ${pillFont}px -apple-system, BlinkMacSystemFont, sans-serif`
@@ -861,6 +897,10 @@ export function MarketingStudio({
     }
   }
 
+  function renderExportedBlob(asset: MarketingAssetView): Promise<Blob> {
+    return renderExportedImageBlob(asset.url, asset.variant === 'STAGED')
+  }
+
   async function handleWatermarkExport(asset: MarketingAssetView) {
     setBusyId(`export:${asset.id}`)
     setError(null)
@@ -882,9 +922,11 @@ export function MarketingStudio({
   }
 
   async function handleDownloadZip(includedAssets: MarketingAssetView[]) {
-    if (includedAssets.length === 0 || zipProgress !== null) return
+    const exportedFloorPlans = includeFloorPlansInZip ? imageFloorPlans : []
+    const totalCount = includedAssets.length + exportedFloorPlans.length
+    if (totalCount === 0 || zipProgress !== null) return
     setError(null)
-    setZipProgress({ done: 0, total: includedAssets.length })
+    setZipProgress({ done: 0, total: totalCount })
     try {
       const entries: Array<{ name: string; bytes: Uint8Array }> = []
       const safeAddr = propertyAddress.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase().slice(0, 32) || 'kivilo'
@@ -897,7 +939,18 @@ export function MarketingStudio({
           name: `${safeRoom}-${asset.variant.toLowerCase()}.jpg`,
           bytes: buf,
         })
-        setZipProgress({ done: i + 1, total: includedAssets.length })
+        setZipProgress({ done: i + 1, total: totalCount })
+      }
+      for (let i = 0; i < exportedFloorPlans.length; i++) {
+        const plan = exportedFloorPlans[i]
+        const blob = await renderExportedImageBlob(plan.url, false)
+        const buf = new Uint8Array(await blob.arrayBuffer())
+        const safePlan = plan.label.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase() || `level-${i + 1}`
+        entries.push({
+          name: `floor-plan-${safePlan}.jpg`,
+          bytes: buf,
+        })
+        setZipProgress({ done: includedAssets.length + i + 1, total: totalCount })
       }
       const zipBytes = buildStoreZip(entries)
       const zipBuffer = new ArrayBuffer(zipBytes.byteLength)
@@ -909,11 +962,35 @@ export function MarketingStudio({
       link.download = `${safeAddr}-staged-photos.zip`
       link.click()
       URL.revokeObjectURL(dlUrl)
-      setNotice(`Downloaded ${includedAssets.length} staged ${includedAssets.length === 1 ? 'photo' : 'photos'} as ZIP.`)
+      const fpNote = exportedFloorPlans.length > 0
+        ? ` and ${exportedFloorPlans.length} floor ${exportedFloorPlans.length === 1 ? 'plan' : 'plans'}`
+        : ''
+      setNotice(`Downloaded ${includedAssets.length} staged ${includedAssets.length === 1 ? 'photo' : 'photos'}${fpNote} as ZIP.`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not build ZIP download.')
     } finally {
       setZipProgress(null)
+    }
+  }
+
+  async function handleExportFloorPlan(plan: PropertyFloorPlanView) {
+    if (plan.mimeType === 'application/pdf') return
+    setBusyId(`export-fp:${plan.id}`)
+    setError(null)
+    try {
+      const outBlob = await renderExportedImageBlob(plan.url, false)
+      const dlUrl = URL.createObjectURL(outBlob)
+      const link = document.createElement('a')
+      const safeLabel = plan.label.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase() || 'floor-plan'
+      const safeAddr = propertyAddress.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase().slice(0, 32)
+      link.href = dlUrl
+      link.download = `${safeAddr}-${safeLabel}.jpg`
+      link.click()
+      URL.revokeObjectURL(dlUrl)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not export floor plan.')
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -1011,7 +1088,7 @@ export function MarketingStudio({
                 className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-ink"
               >
                 <option value="Auto">Auto-detect room</option>
-                {ROOM_PRESETS.map((room) => (
+                {roomPresets.map((room) => (
                   <option key={room} value={room}>{room}</option>
                 ))}
                 <option value="__custom__">{w.marketingCustomRoom}</option>
@@ -1142,8 +1219,47 @@ export function MarketingStudio({
                 </label>
               </>
             )}
+            {imageFloorPlans.length > 0 && (
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={includeFloorPlansInZip}
+                  onChange={(event) => setIncludeFloorPlansInZip(event.target.checked)}
+                />
+                <span>Include floor plans in ZIP export</span>
+              </label>
+            )}
           </div>
         </details>
+
+        {(floorPlans.length > 0 || canEditFloorPlans) && (
+          <div className="space-y-3 border-t border-gray-100 pt-3">
+            <FloorPlanMap
+              propertyId={propertyId}
+              initialFloorPlans={floorPlans}
+              canEdit={canEditFloorPlans}
+              compactEmpty
+              onFloorPlansChange={setFloorPlans}
+            />
+            {imageFloorPlans.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {imageFloorPlans.map((plan) => (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    disabled={busyId !== null}
+                    onClick={() => void handleExportFloorPlan(plan)}
+                    className="action-secondary"
+                  >
+                    {busyId === `export-fp:${plan.id}`
+                      ? 'Exporting...'
+                      : `Export ${plan.label}${includeBranding ? ' with watermark' : ''}`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Background staging progress console */}
@@ -1556,7 +1672,7 @@ export function MarketingStudio({
                             className="field w-full"
                           />
                           <datalist id={`room-presets-${root.id}`}>
-                            {ROOM_PRESETS.map((preset) => (
+                            {roomPresets.map((preset) => (
                               <option key={preset} value={preset} />
                             ))}
                           </datalist>

@@ -5,6 +5,7 @@ import { marketingPropertyScope, stagingUsageForActor } from '@/lib/marketing-me
 import { propertyLabel } from '@/lib/format'
 import { currency } from '@/lib/country'
 import { getBranding } from '@/lib/branding'
+import { listPropertyFloorPlans } from '@/lib/floor-plans'
 import { createDownloadUrls } from '@/lib/storage'
 import { recordEvent } from '@/lib/property-history'
 import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
@@ -144,6 +145,7 @@ export function formatPortalCopy(input: {
   agentName: string | null
   agentCea: string | null
   agencyName: string | null
+  hasFloorPlan?: boolean
 }): string {
   const cur = currency(input.country === 'MY' ? 'MY' : 'SG')
   const priceText = input.askingPrice
@@ -168,7 +170,9 @@ export function formatPortalCopy(input: {
     priceText ? `Asking: ${priceText}` : null,
     specs || null,
     input.description?.trim() ? `\n${input.description.trim()}` : null,
-    `\nPhotos and viewing enquiry:\n${input.trackedUrl}`,
+    input.hasFloorPlan
+      ? `\nPhotos, floor plan and viewing enquiry:\n${input.trackedUrl}`
+      : `\nPhotos and viewing enquiry:\n${input.trackedUrl}`,
     [
       input.agentName,
       input.agentCea ? `${input.country === 'MY' ? 'REN' : 'CEA'} ${input.agentCea}` : null,
@@ -355,7 +359,7 @@ export async function getStudioOverview(
 
 export async function getPropertyListingWorkspace(propertyId: string, actorId: string) {
   const property = await authorizeListingProperty(propertyId, actorId)
-  const [listing, branding, actor] = await Promise.all([
+  const [listing, branding, actor, floorPlanData] = await Promise.all([
     db.propertyListing.findUnique({
       where: { propertyId },
       include: {
@@ -372,6 +376,7 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
     }),
     getBranding(actorId),
     db.stakeholder.findUnique({ where: { id: actorId }, select: { name: true, phone: true } }),
+    listPropertyFloorPlans(propertyId, actorId).catch(() => ({ floorPlans: [], canEdit: false })),
   ])
 
   const address = propertyLabel(property)
@@ -495,9 +500,12 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
             agentName: listing?.agentName ?? actor?.name ?? null,
             agentCea: listing?.agentCea ?? branding?.ceaRegistration ?? null,
             agencyName: listing?.agencyName ?? agencyName,
+            hasFloorPlan: floorPlanData.floorPlans.length > 0,
           })
         : null,
     })),
+    floorPlans: floorPlanData.floorPlans,
+    canEditFloorPlans: floorPlanData.canEdit,
     analytics: {
       totalViews,
       uniqueVisitors: uniqueAll.size,
@@ -612,6 +620,13 @@ export async function getPublicListing(slug: string) {
           marketingAssets: {
             orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
           },
+          floorPlans: {
+            where: { submittedAt: { not: null } },
+            orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+            include: {
+              pins: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+            },
+          },
         },
       },
     },
@@ -647,7 +662,11 @@ export async function getPublicListing(slug: string) {
     )
   }
 
-  const paths = chosen.flatMap((a) => (a.posterPath ? [a.storagePath, a.posterPath] : [a.storagePath]))
+  const floorPlanRows = listing.property.floorPlans ?? []
+  const paths = [
+    ...chosen.flatMap((a) => (a.posterPath ? [a.storagePath, a.posterPath] : [a.storagePath])),
+    ...floorPlanRows.flatMap((plan) => (plan.posterPath ? [plan.storagePath, plan.posterPath] : [plan.storagePath])),
+  ]
   const urls = paths.length ? await createDownloadUrls(paths) : new Map<string, string>()
 
   return {
@@ -678,6 +697,23 @@ export async function getPublicListing(slug: string) {
       isVirtuallyStaged: a.variant === 'STAGED',
       url: urls.get(a.storagePath)!,
       posterUrl: a.posterPath ? (urls.get(a.posterPath) ?? null) : null,
+    })),
+    floorPlans: floorPlanRows.map((plan) => ({
+      id: plan.id,
+      label: plan.label,
+      mimeType: plan.mimeType,
+      width: plan.width,
+      height: plan.height,
+      areaSqm: plan.areaSqm,
+      url: urls.get(plan.storagePath)!,
+      posterUrl: plan.posterPath ? (urls.get(plan.posterPath) ?? null) : null,
+      pins: (plan.pins ?? []).map((pin) => ({
+        id: pin.id,
+        x: pin.x,
+        y: pin.y,
+        label: pin.label,
+        roomKey: pin.roomKey,
+      })),
     })),
   }
 }

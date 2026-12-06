@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../l10n/l10n.dart';
+import '../models/floor_plan.dart';
 import '../models/inspection.dart';
 import '../services/api.dart';
 import '../services/kivilo_auth.dart';
@@ -24,6 +25,7 @@ import '../ui/kivilo_theme.dart';
 import '../ui/marked_network_photo.dart';
 import '../ui/page_context_title.dart';
 import '../ui/photo_gallery_viewer.dart';
+import '../widgets/floor_plan_map.dart';
 import 'capture_screen.dart';
 import 'photo_mark_screen.dart';
 import 'video_screen.dart';
@@ -38,6 +40,8 @@ class RoomScreen extends StatefulWidget {
     this.property,
     this.inspectionKind,
     this.walkthroughRooms = const [],
+    this.floorPlans = const [],
+    this.propertyId,
     this.api,
     this.queue,
     this.ownerId,
@@ -53,6 +57,8 @@ class RoomScreen extends StatefulWidget {
   /// All rooms of this inspection in walkthrough order, so Step 4 can jump
   /// straight to the next unreviewed room in one tap.
   final List<RoomSummary> walkthroughRooms;
+  final List<PropertyFloorPlan> floorPlans;
+  final String? propertyId;
   final Api? api;
   final CaptureQueue? queue;
   final String? ownerId;
@@ -221,12 +227,70 @@ class _RoomScreenState extends State<RoomScreen> {
           property: widget.property,
           inspectionKind: widget.inspectionKind,
           walkthroughRooms: updatedRooms,
+          floorPlans: widget.floorPlans,
+          propertyId: widget.propertyId,
           api: _api,
           queue: widget.queue,
           ownerId: widget.ownerId,
           supportDirectory: widget.supportDirectory,
         ),
       ),
+    );
+  }
+
+  Future<void> _showFloorPlanSheet() async {
+    if (widget.floorPlans.isEmpty) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        final kivilo = sheetCtx.kivilo;
+        final text = Theme.of(sheetCtx).textTheme;
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: kiviloScreenPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t.floorPlansTitle, style: text.titleLarge),
+                          const SizedBox(height: 2),
+                          Text(
+                            t.floorPlanSwitchRoom,
+                            style: text.bodySmall?.copyWith(
+                              color: kivilo.inkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: t.close,
+                      onPressed: () => Navigator.pop(sheetCtx),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: kiviloHeadingGap),
+                FloorPlanMapWidget(
+                  propertyId: widget.propertyId ?? '',
+                  floorPlans: widget.floorPlans,
+                  canEdit: false,
+                  showActions: false,
+                  api: _api,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1102,6 +1166,14 @@ class _RoomScreenState extends State<RoomScreen> {
             ].join(', '),
           ),
         ),
+        actions: [
+          if (widget.floorPlans.isNotEmpty)
+            IconButton(
+              tooltip: t.floorPlanTab,
+              icon: const Icon(Icons.meeting_room_outlined),
+              onPressed: _showFloorPlanSheet,
+            ),
+        ],
       ),
       bottomNavigationBar: AnimatedSize(
         duration: MediaQuery.disableAnimationsOf(context)

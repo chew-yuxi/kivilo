@@ -8,6 +8,7 @@ import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/models/renewal.dart';
 import 'package:kivilo/screens/cdd_screen.dart';
 import 'package:kivilo/screens/properties_screen.dart';
+import 'package:kivilo/screens/property_details_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/read_cache.dart';
@@ -77,6 +78,7 @@ class _LibraryApi extends Api {
     this.canOpenDocuments = false,
     this.includeCare = false,
     this.canEditDetails = true,
+    this.includeTerms = true,
     this.reportStatus = 'DRAFT',
     this.reportKind = 'CHECK_IN',
     this.assets = const [],
@@ -107,11 +109,13 @@ class _LibraryApi extends Api {
   final bool canOpenDocuments;
   final bool includeCare;
   final bool canEditDetails;
+  final bool includeTerms;
   final String reportStatus;
   final String reportKind;
   final List<PropertyAssetSummary> assets;
   final states = <String>[];
   Map<String, dynamic>? updatedDetails;
+  Map<String, dynamic>? updatedPropertyDetails;
   Map<String, dynamic>? updatedAsset;
   String? retiredAssetId;
 
@@ -166,53 +170,55 @@ class _LibraryApi extends Api {
     postalCode: '123456',
     propertyType: 'PRIVATE_NON_LANDED',
     state: 'ACTIVE',
-    stage: 'CHECK_IN_IN_PROGRESS',
-    stageLabel: 'Check-in in progress',
+    stage: includeTerms ? 'CHECK_IN_IN_PROGRESS' : 'PRE_LEASE',
+    stageLabel: includeTerms ? 'Check-in in progress' : 'Ready to lease',
     canOpenTimeline: false,
     canEditPropertyDetails: canEditDetails,
     propertyDetailsLockedReason: canEditDetails
         ? null
         : 'Property details are fixed because a report was sent for signature.',
-    nextInspectionId: 'report-draft',
-    nextInspectionKind: 'CHECK_IN',
-    terms: [
-      PropertyTerm(
-        canOpenDocuments: canOpenDocuments,
-        verification: verification,
-        tenancyId: 't',
-        startDate: '2026-01-01T00:00:00.000Z',
-        endDate: '2027-12-31T00:00:00.000Z',
-        tenant: 'Alice Tan',
-        landlord: 'Landlord',
-        monthlyRent: '3200',
-        deposit: '6400',
-        canEditDetails: canEditDetails,
-        detailsLockedReason: canEditDetails
-            ? null
-            : 'These details are fixed because a report was sent for signature.',
-        tenancy: includeCare
-            ? const TenancySummary(
-                id: 't',
-                role: 'AGENT',
-                propertyId: 'property-1',
-                property: '12 Bayview Road',
-                postalCode: '123456',
-                landlord: 'Landlord',
-                tenant: 'Alice Tan',
-                maintenanceCases: 0,
-                inspections: 1,
-              )
-            : null,
-        reports: [
-          PropertyReport(
-            id: 'report-draft',
-            kind: reportKind,
-            status: reportStatus,
-            createdAt: '2026-01-01T00:00:00.000Z',
-          ),
-        ],
-      ),
-    ],
+    nextInspectionId: includeTerms ? 'report-draft' : null,
+    nextInspectionKind: includeTerms ? 'CHECK_IN' : null,
+    terms: includeTerms
+        ? [
+            PropertyTerm(
+              canOpenDocuments: canOpenDocuments,
+              verification: verification,
+              tenancyId: 't',
+              startDate: '2026-01-01T00:00:00.000Z',
+              endDate: '2027-12-31T00:00:00.000Z',
+              tenant: 'Alice Tan',
+              landlord: 'Landlord',
+              monthlyRent: '3200',
+              deposit: '6400',
+              canEditDetails: canEditDetails,
+              detailsLockedReason: canEditDetails
+                  ? null
+                  : 'These details are fixed because a report was sent for signature.',
+              tenancy: includeCare
+                  ? const TenancySummary(
+                      id: 't',
+                      role: 'AGENT',
+                      propertyId: 'property-1',
+                      property: '12 Bayview Road',
+                      postalCode: '123456',
+                      landlord: 'Landlord',
+                      tenant: 'Alice Tan',
+                      maintenanceCases: 0,
+                      inspections: 1,
+                    )
+                  : null,
+              reports: [
+                PropertyReport(
+                  id: 'report-draft',
+                  kind: reportKind,
+                  status: reportStatus,
+                  createdAt: '2026-01-01T00:00:00.000Z',
+                ),
+              ],
+            ),
+          ]
+        : const [],
   );
 
   @override
@@ -253,6 +259,14 @@ class _LibraryApi extends Api {
     Map<String, dynamic> body,
   ) async {
     updatedDetails = body;
+  }
+
+  @override
+  Future<void> updatePropertyDetails(
+    String propertyId,
+    Map<String, dynamic> body,
+  ) async {
+    updatedPropertyDetails = body;
   }
 }
 
@@ -494,6 +508,7 @@ void main() {
       await tester.tap(find.text('12 Bayview Road'));
       await tester.pumpAndSettle();
       expect(find.byType(PropertyScreen), findsOneWidget);
+      expect(find.text('Property details'), findsOneWidget);
       expect(find.text('Reports and documents'), findsOneWidget);
       expect(find.text('Tenancy details'), findsOneWidget);
       expect(find.text('Continue check-in'), findsOneWidget);
@@ -555,10 +570,7 @@ void main() {
     );
     await tester.tap(find.text('Tenancy details'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Address'),
-      '14 Bayview Road',
-    );
+    expect(find.widgetWithText(TextFormField, 'Address'), findsNothing);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Landlord name'),
       'Corrected Owner',
@@ -582,15 +594,125 @@ void main() {
       api.updatedDetails,
       containsPair('landlordEmail', 'owner@example.com'),
     );
-    expect(api.updatedDetails, containsPair('line1', '14 Bayview Road'));
+    expect(api.updatedDetails!.containsKey('line1'), isFalse);
     expect(api.updatedDetails, containsPair('landlordName', 'Corrected Owner'));
     expect(
       api.updatedDetails,
       containsPair('tenantEmail', 'tenant@example.com'),
     );
     expect(api.updatedDetails, containsPair('monthlyRent', '3200'));
+    expect(api.updatedPropertyDetails, isNull);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('edits property details separately from tenancy details', (
+    tester,
+  ) async {
+    final api = _LibraryApi();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: PropertyScreen(propertyId: 'property-1', api: api),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Property details'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PropertyDetailsScreen), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Landlord name'), findsNothing);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Address'),
+      '14 Bayview Road',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Unit (optional)'),
+      '#09-12',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Postal code'),
+      '228238',
+    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Beds'), '3');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Baths'), '2');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Sqft'), '1250');
+
+    await tester.tap(find.text('Save details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save property changes?'), findsOneWidget);
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(api.updatedPropertyDetails, containsPair('line1', '14 Bayview Road'));
+    expect(api.updatedPropertyDetails, containsPair('unit', '#09-12'));
+    expect(api.updatedPropertyDetails, containsPair('postalCode', '228238'));
+    expect(api.updatedPropertyDetails, containsPair('bedrooms', 3));
+    expect(api.updatedPropertyDetails, containsPair('bathrooms', 2));
+    expect(api.updatedPropertyDetails, containsPair('areaSqft', 1250));
+    expect(api.updatedDetails, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens fixed property details in a readable view', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: PropertyScreen(
+          propertyId: 'property-1',
+          api: _LibraryApi(canEditDetails: false),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Property details'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Property details are fixed because a report was sent for signature.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(TextFormField, 'Address'), findsOneWidget);
+    expect(find.text('Save details'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'pre-lease property without tenancies still exposes Property details',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1600);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PropertyScreen(
+            propertyId: 'property-1',
+            api: _LibraryApi(includeTerms: false),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Property details'), findsOneWidget);
+      await tester.tap(find.text('Property details'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PropertyDetailsScreen), findsOneWidget);
+      expect(find.text('Save details'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('opens fixed tenancy details in a readable view', (tester) async {
     tester.view.devicePixelRatio = 1;

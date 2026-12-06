@@ -55,11 +55,26 @@ export async function ReportDocument({
   // without the storage objects ever being public.
   // Numbered as the PDF numbers them, room then photo, so "photo 3.2" means the same
   // picture on the page, on paper and in a conversation about either.
-  const captureUrls = await createDownloadUrls(inspection.rooms.flatMap((room) =>
+  const floorPlanRows = tenancy.property.floorPlans ?? []
+  const capturePaths = inspection.rooms.flatMap((room) =>
     room.captures.flatMap((capture) => capture.posterPath
       ? [capture.storagePath, capture.posterPath]
       : [capture.storagePath]),
-  ), 60 * 60 * 24)
+  )
+  const floorPlanPaths = floorPlanRows.flatMap((plan) =>
+    plan.posterPath ? [plan.storagePath, plan.posterPath] : [plan.storagePath],
+  )
+  const captureUrls = await createDownloadUrls([...capturePaths, ...floorPlanPaths], 60 * 60 * 24)
+  const floorPlans = floorPlanRows.map((plan) => ({
+    id: plan.id,
+    label: plan.label,
+    mimeType: plan.mimeType,
+    width: plan.width,
+    height: plan.height,
+    areaSqm: plan.areaSqm,
+    url: captureUrls.get(plan.storagePath)!,
+    posterUrl: plan.posterPath ? (captureUrls.get(plan.posterPath) ?? null) : null,
+  }))
   const photosByRoom = new Map<string, EvidencePhoto[]>()
   for (const [roomIndex, room] of inspection.rooms.entries()) {
     photosByRoom.set(
@@ -216,6 +231,58 @@ export async function ReportDocument({
         </dl>
       </header>
 
+      {floorPlans.length > 0 && (
+        <section className="mt-8 break-inside-avoid">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+            {floorPlans.length === 1 ? 'Floor plan' : 'Floor plans'}
+          </h2>
+          <p className="mt-1 text-xs text-gray-500 print:hidden">
+            Property layout reference.
+          </p>
+          <div className="mt-4 space-y-5">
+            {floorPlans.map((plan) => {
+              const isPdf = plan.mimeType === 'application/pdf'
+              const aspectRatio = plan.width && plan.height ? `${plan.width} / ${plan.height}` : '4 / 3'
+              return (
+                <div key={plan.id} className="rounded-lg border border-gray-200 bg-white p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-gray-900">
+                      {plan.label}
+                      {plan.areaSqm ? ` (${Math.round(plan.areaSqm)} sqm)` : ''}
+                    </h3>
+                    <a
+                      href={plan.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-link text-xs print:hidden"
+                    >
+                      {isPdf ? 'Open floor plan PDF' : 'Open full size'}
+                    </a>
+                  </div>
+                  {isPdf ? (
+                    <p className="mt-2 text-xs text-gray-600">
+                      Attached as a PDF document. Use the link above to open or save it.
+                    </p>
+                  ) : (
+                    <div
+                      style={{ aspectRatio }}
+                      className="relative mt-3 w-full overflow-hidden rounded border border-gray-200 bg-gray-50"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={plan.posterUrl ?? plan.url}
+                        alt={plan.label}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
       <section className="mt-8">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
           Inventory and condition
@@ -227,7 +294,7 @@ export async function ReportDocument({
         {inspection.rooms.map((room) => {
           const photos = photosByRoom.get(room.id) ?? []
           return (
-            <div key={room.id} className="mt-5 break-inside-avoid">
+            <div key={room.id} id={`room-${room.id}`} className="mt-5 break-inside-avoid">
               <h3 className="border-b border-gray-200 pb-1 text-sm font-semibold">{room.name}</h3>
 
               <table className="mt-2 w-full text-sm">

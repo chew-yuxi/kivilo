@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { reportScope } from '@/lib/auth'
-import { createDownloadUrl } from '@/lib/storage'
+import { createDownloadUrl, createDownloadUrls } from '@/lib/storage'
+import type { PropertyFloorPlanView } from '@/lib/floor-plan-schema'
 import { posterUrls } from '@/lib/poster-urls'
 import { propertyLabel } from '@/lib/format'
 import { currency } from '@/lib/country'
@@ -16,7 +17,16 @@ import { reportAgent } from '@/lib/report-agent'
 export const reportInclude = {
   tenancy: {
     include: {
-      property: true, landlord: true, tenant: true,
+      property: {
+        include: {
+          floorPlans: {
+            where: { submittedAt: { not: null } },
+            orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+            include: { pins: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] } },
+          },
+        },
+      },
+      landlord: true, tenant: true,
       agent: { include: { branding: true } },
       agency: { include: { branding: true } },
       // CEA due diligence the agent completed on either party; never anything about screening.
@@ -61,6 +71,35 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
   const published = inspection.assessments[0] ?? null
   const assessment = published ? assessmentSnapshotSchema.parse(published.snapshot) : null
 
+  const floorPlanRows = tenancy.property.floorPlans ?? []
+  const floorPlanPaths = floorPlanRows.flatMap((plan) => [
+    plan.storagePath,
+    ...(plan.posterPath ? [plan.posterPath] : []),
+  ])
+  const floorPlanUrls = floorPlanPaths.length > 0
+    ? await createDownloadUrls(floorPlanPaths)
+    : new Map<string, string>()
+  const floorPlans: PropertyFloorPlanView[] = floorPlanRows.map((plan) => ({
+    id: plan.id,
+    label: plan.label,
+    sortOrder: plan.sortOrder,
+    mimeType: plan.mimeType,
+    width: plan.width,
+    height: plan.height,
+    source: plan.source,
+    areaSqm: plan.areaSqm,
+    url: floorPlanUrls.get(plan.storagePath)!,
+    posterUrl: plan.posterPath ? (floorPlanUrls.get(plan.posterPath) ?? null) : null,
+    createdAt: plan.createdAt.toISOString(),
+    pins: plan.pins.map((pin) => ({
+      id: pin.id,
+      x: pin.x,
+      y: pin.y,
+      label: pin.label,
+      roomKey: pin.roomKey,
+    })),
+  }))
+
   return {
     id: inspection.id,
     kind: inspection.kind,
@@ -83,6 +122,7 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
     currency: currency(tenancy.property.country),
     conductedAt: inspection.conductedAt?.toISOString() ?? null,
     conductedBy: inspection.conductedBy?.name ?? null,
+    floorPlans,
     rooms: await Promise.all(inspection.rooms.map(async (room) => ({
       id: room.id,
       name: room.name,

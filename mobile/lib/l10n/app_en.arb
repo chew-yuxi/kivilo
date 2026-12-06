@@ -3222,10 +3222,10 @@
     }
   },
   "selectRoomChipToPin": "Choose a room below, then tap the layout to place its pin.",
-  "noFloorPlanBody": "Upload a floor plan PDF or image so you can tap rooms on the layout during check-in and check-out.",
+  "noFloorPlanBody": "Upload a floor plan PDF or image to view during check-in and check-out, include on condition reports, and showcase on listings.",
   "openFloorPlanPdf": "Open floor plan PDF",
   "deleteFloorPlan": "Delete floor plan",
-  "deleteFloorPlanConfirm": "Remove this floor plan and its room pins from the property?",
+  "deleteFloorPlanConfirm": "Remove this floor plan from the property?",
   "levelNameLabel": "Level name",
   "floorPlanDefaultLabel": "Floor plan",
   "lidarScanLabel": "LiDAR scan",
@@ -3636,5 +3636,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "propertyDetails": "Property details",
+  "addressUnitPostalCodeAndType": "Address, unit, postal code and type",
+  "addressUnitPostcodeAndType": "Address, unit, postcode and type",
+  "savePropertyChanges": "Save property changes?",
+  "theseDetailsIdentifyThePropertyAndIts": "These details identify the property on its reports and listing.",
+  "unitDetailsOptional": "Unit details (optional)",
+  "bedsLabel": "Beds",
+  "bathsLabel": "Baths",
+  "sqftLabel": "Sqft",
+  "addRoomsFromFloorPlan": "{count, plural, =1{Add 1 room from floor plan} other{Add {count} rooms from floor plan}}",
+  "@addRoomsFromFloorPlan": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addedRoomsFromFloorPlan": "{count, plural, =1{Added 1 room from floor plan} other{Added {count} rooms from floor plan}}",
+  "@addedRoomsFromFloorPlan": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "floorPlanIncludedOnListing": "Included automatically on your public listing page.",
+  "floorPlanReportSubtitle": "Property layout reference for this condition report",
+  "floorPlanTapRoomToJump": "Tap a room pin to jump to its condition record.",
+  "floorPlanSwitchRoom": "Pinch to zoom or open full size while inspecting.",
+  "shareFloorPlan": "Share floor plan",
+  "saveFloorPlanToPhotos": "Save to Photos",
+  "floorPlanSavedToPhotos": "Floor plan saved to Photos."
 }

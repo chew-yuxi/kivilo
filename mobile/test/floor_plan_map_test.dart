@@ -6,11 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:kivilo/models/floor_plan.dart';
 import 'package:kivilo/models/inspection.dart';
+import 'package:kivilo/models/listing.dart';
+import 'package:kivilo/models/property_work.dart';
+import 'package:kivilo/models/report.dart';
 import 'package:kivilo/models/supporting_documents.dart';
 import 'package:kivilo/screens/inspection_screen.dart';
+import 'package:kivilo/screens/listing_blast_section.dart';
+import 'package:kivilo/screens/property_screen.dart';
+import 'package:kivilo/screens/report_screen.dart';
+import 'package:kivilo/screens/room_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/lidar_scanner.dart';
 import 'package:kivilo/services/read_cache.dart';
+import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 import 'package:kivilo/widgets/floor_plan_map.dart';
 
@@ -46,15 +54,21 @@ class _FakeLidarScanner extends LidarScanner {
 }
 
 class _FloorPlanApi extends Api {
-  _FloorPlanApi({this.inspectionData})
-    : super(
-        attachAuth: false,
-        cache: ReadCache(),
-        dio: Dio(BaseOptions(baseUrl: 'https://kivilo.example')),
-      );
+  _FloorPlanApi({
+    this.inspectionData,
+    this.propertyOverviewData,
+    this.reportData,
+    this.listingData,
+  }) : super(
+         attachAuth: false,
+         cache: ReadCache(),
+         dio: Dio(BaseOptions(baseUrl: 'https://kivilo.example')),
+       );
 
   final InspectionDetail? inspectionData;
-  List<FloorPlanPin>? savedPins;
+  final PropertyOverview? propertyOverviewData;
+  final SignedReport? reportData;
+  final PropertyListingWorkspace? listingData;
 
   @override
   Future<InspectionDetail> inspection(String id) async {
@@ -63,44 +77,61 @@ class _FloorPlanApi extends Api {
   }
 
   @override
-  Future<List<PropertyFloorPlan>> saveFloorPlanPins(
-    String propertyId,
-    String floorPlanId,
-    List<FloorPlanPin> pins,
-  ) async {
-    savedPins = pins;
-    return [
-      PropertyFloorPlan(
-        id: floorPlanId,
-        label: 'Level 1',
-        sortOrder: 0,
-        mimeType: 'image/png',
-        width: 400,
-        height: 300,
-        url: 'https://kivilo.example/plan.png',
-        createdAt: '2026-12-01T00:00:00Z',
-        pins: pins,
-        memoryBytes: _sampleFloorPlanPng(),
-      ),
-    ];
+  Future<RoomDetail> room(String inspectionId, String roomId) async {
+    if (readingSavedCopy) throw StateError('no saved copy');
+    final match = inspectionData?.rooms.where((r) => r.id == roomId).firstOrNull;
+    return RoomDetail(
+      id: roomId,
+      name: match?.name ?? 'Room',
+      status: match?.status ?? 'PENDING',
+      items: const [],
+      captures: const [],
+    );
+  }
+
+  @override
+  Future<PropertyOverview> propertyOverview(String id) async {
+    if (readingSavedCopy) throw StateError('no saved copy');
+    return propertyOverviewData!;
+  }
+
+  @override
+  Future<SignedReport> report(String inspectionId) async {
+    if (readingSavedCopy) throw StateError('no saved copy');
+    return reportData!;
+  }
+
+  @override
+  Future<PropertyListingWorkspace> propertyListing(String propertyId) async {
+    if (readingSavedCopy) throw StateError('no saved copy');
+    return listingData!;
   }
 }
 
 void main() {
   test('normalizeRoomKey matches server aliases across check-in and check-out', () {
     expect(normalizeRoomKey('LIVING / DINING'), 'living room');
+    expect(normalizeRoomKey('LIV/DIN'), 'living room');
     expect(normalizeRoomKey('MBR'), 'master bedroom');
+    expect(normalizeRoomKey('M.B.R.'), 'master bedroom');
+    expect(normalizeRoomKey('Main bedroom'), 'master bedroom');
     expect(normalizeRoomKey('Master Bedroom'), 'master bedroom');
+    expect(normalizeRoomKey('MB'), 'master bathroom');
+    expect(normalizeRoomKey('MBATH'), 'master bathroom');
+    expect(normalizeRoomKey('B2'), 'common bathroom');
     expect(normalizeRoomKey('Common Bath'), 'common bathroom');
+    expect(normalizeRoomKey('Bath 3'), 'bathroom 3');
+    expect(normalizeRoomKey('BAL.'), 'balcony');
+    expect(normalizeRoomKey('UTIL.'), 'utility / yard');
+    expect(normalizeRoomKey('H.S.'), 'utility / yard');
     expect(normalizeRoomKey('Household Shelter'), 'utility / yard');
   });
 
-  testWidgets('multi-level tabs, live pin statuses, tap-to-room, and edit pins', (
+  testWidgets('multi-level tabs render clean unobstructed layouts with no pin overlays', (
     tester,
   ) async {
     final png = _sampleFloorPlanPng();
     final api = _FloorPlanApi();
-    RoomSummary? openedRoom;
 
     final plans = [
       PropertyFloorPlan(
@@ -129,20 +160,6 @@ void main() {
             label: 'Master bedroom',
             roomKey: 'master bedroom',
           ),
-          FloorPlanPin(
-            id: 'p3',
-            x: 0.25,
-            y: 0.75,
-            label: 'Kitchen',
-            roomKey: 'kitchen',
-          ),
-          FloorPlanPin(
-            id: 'p4',
-            x: 0.72,
-            y: 0.75,
-            label: 'Balcony',
-            roomKey: 'balcony',
-          ),
         ],
       ),
       PropertyFloorPlan(
@@ -152,53 +169,10 @@ void main() {
         mimeType: 'image/png',
         width: 400,
         height: 300,
+        areaSqm: 84,
         url: 'https://kivilo.example/l2.png',
         createdAt: '2026-12-01T00:00:00Z',
         memoryBytes: png,
-        pins: const [
-          FloorPlanPin(
-            id: 'p5',
-            x: 0.5,
-            y: 0.5,
-            label: 'Bedroom 2',
-            roomKey: 'bedroom 2',
-          ),
-        ],
-      ),
-    ];
-
-    const rooms = [
-      RoomSummary(
-        id: 'r1',
-        name: 'Living room',
-        status: 'REVIEWED',
-        items: 5,
-        photos: 4,
-        videos: 0,
-      ),
-      RoomSummary(
-        id: 'r2',
-        name: 'Master bedroom',
-        status: 'REVIEW',
-        items: 4,
-        photos: 3,
-        videos: 0,
-      ),
-      RoomSummary(
-        id: 'r3',
-        name: 'Kitchen',
-        status: 'PENDING',
-        items: 4,
-        photos: 0,
-        videos: 0,
-      ),
-      RoomSummary(
-        id: 'r4',
-        name: 'Balcony',
-        status: 'REVIEWED',
-        items: 2,
-        photos: 2,
-        videos: 0,
       ),
     ];
 
@@ -213,10 +187,7 @@ void main() {
               floorPlans: plans,
               canEdit: true,
               api: api,
-              rooms: rooms,
-              flaggedRoomKeys: const {'balcony'},
               lidarScanner: const _FakeLidarScanner(supported: true),
-              onOpenRoom: (room) => openedRoom = room,
             ),
           ),
         ),
@@ -224,41 +195,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Multi-level tabs & LiDAR action visible when supported
+    expect(find.text('Level 1, 92 sqm'), findsOneWidget);
     expect(find.text('Level 1'), findsOneWidget);
     expect(find.text('Level 2'), findsOneWidget);
     expect(find.text('Scan room with LiDAR'), findsOneWidget);
     expect(find.text('Upload layout'), findsOneWidget);
 
-    // Live status badges: photo count '3' on Master bedroom, check on Living room, flag on Balcony
-    expect(find.text('3'), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+    // Zero pin overlays or Edit pins UI even when legacy pins exist on the model
+    expect(find.text('Edit pins'), findsNothing);
+    expect(find.text('Living room'), findsNothing);
+    expect(find.text('Master bedroom'), findsNothing);
 
-    // Tap Living room pin -> opens that room
-    await tester.tap(find.text('Living room'));
-    await tester.pump();
-    expect(openedRoom?.id, 'r1');
-
-    // Switch to Level 2 via KiviloViewTabs
+    // Switch to Level 2 cleanly
     await tester.tap(find.text('Level 2'));
     await tester.pumpAndSettle();
-    expect(find.text('Bedroom 2'), findsOneWidget);
-
-    // Switch back to Level 1 and enter Edit pins mode
-    await tester.tap(find.text('Level 1'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit pins'));
-    await tester.pumpAndSettle();
-    final saveButton = find.text('Save pins');
-    await tester.ensureVisible(saveButton);
-    await tester.pumpAndSettle();
-    expect(saveButton, findsOneWidget);
-
-    await tester.tap(saveButton);
-    await tester.pumpAndSettle();
-    expect(api.savedPins, isNotNull);
-    expect(api.savedPins!.length, 4);
+    expect(find.text('Level 2, 84 sqm'), findsOneWidget);
   });
 
   testWidgets('hides Scan room with LiDAR when hardware is unsupported', (
@@ -284,7 +235,7 @@ void main() {
     expect(find.text('Scan room with LiDAR'), findsNothing);
   });
 
-  testWidgets('InspectionScreen shows Floor plan / Room list tabs and standalone prior condition report card', (
+  testWidgets('InspectionScreen shows Room list first, switches to clean Floor plan reference, and shows prior condition report', (
     tester,
   ) async {
     final png = _sampleFloorPlanPng();
@@ -296,7 +247,7 @@ void main() {
         kind: 'CHECK_OUT',
         status: 'REVIEW',
         standaloneMoveOut: true,
-        property: '18 Cairnhill Rise · #12-03',
+        property: '18 Cairnhill Rise, #12-03',
         landlord: 'Lim Wei Ming',
         tenant: 'Priya Nair',
         landlordId: 'll-1',
@@ -306,7 +257,7 @@ void main() {
         floorPlans: [
           PropertyFloorPlan(
             id: 'fp-1',
-            label: 'Floor plan',
+            label: 'Main floor',
             sortOrder: 0,
             mimeType: 'image/png',
             width: 400,
@@ -319,8 +270,8 @@ void main() {
                 id: 'p1',
                 x: 0.4,
                 y: 0.5,
-                label: 'Living room',
-                roomKey: 'living room',
+                label: 'Master bedroom',
+                roomKey: 'master bedroom',
               ),
             ],
           ),
@@ -392,11 +343,374 @@ void main() {
       250,
       scrollable: listView,
     );
-    expect(find.text('Floor plan'), findsWidgets);
     expect(find.text('Room list'), findsOneWidget);
-
-    await tester.tap(find.text('Room list'));
-    await tester.pumpAndSettle();
+    expect(find.text('Floor plan'), findsOneWidget);
+    // Default tab shows Room list immediately without pin-creation buttons
     expect(find.text('Living room'), findsWidgets);
+    expect(find.text('Add 1 room from floor plan'), findsNothing);
+
+    await tester.tap(find.text('Floor plan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Main floor'), findsOneWidget);
+    expect(find.text('Master bedroom'), findsNothing);
+  });
+
+  testWidgets('PropertyScreen empty floor plan card does not repeat Floor plans title', (
+    tester,
+  ) async {
+    final api = _FloorPlanApi(
+      propertyOverviewData: const PropertyOverview(
+        id: 'prop-1',
+        address: '18 Cairnhill Rise, Singapore 229742',
+        line1: '18 Cairnhill Rise',
+        postalCode: '229742',
+        propertyType: 'PRIVATE_NON_LANDED',
+        state: 'ACTIVE',
+        stage: 'PRE_LEASE',
+        stageLabel: 'Ready to lease',
+        canOpenTimeline: false,
+        canEditFloorPlans: true,
+        floorPlans: [],
+        terms: [],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: PropertyScreen(
+          propertyId: 'prop-1',
+          api: api,
+          lidarScanner: const _FakeLidarScanner(supported: false),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(KiviloSectionHeading),
+        matching: find.text('Floor plans'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(FloorPlanMapWidget),
+        matching: find.text('Floor plans'),
+      ),
+      findsNothing,
+    );
+    expect(find.text('Upload layout'), findsOneWidget);
+  });
+
+  testWidgets('RoomScreen opens clean floor plan reference sheet from AppBar', (
+    tester,
+  ) async {
+    final png = _sampleFloorPlanPng();
+    final api = _FloorPlanApi(
+      inspectionData: const InspectionDetail(
+        id: 'insp-1',
+        propertyId: 'prop-1',
+        kind: 'CHECK_IN',
+        status: 'CAPTURING',
+        property: '8 Scotts Road #16-06',
+        landlord: 'Tan',
+        tenant: 'Priya',
+        landlordId: 'll-1',
+        tenantId: 'tn-1',
+        summary: null,
+        rooms: [
+          RoomSummary(
+            id: 'r1',
+            name: 'Living room',
+            status: 'PENDING',
+            items: 0,
+            photos: 0,
+            videos: 0,
+          ),
+        ],
+        signatures: [],
+        findings: [],
+        baselineId: null,
+        checkOutId: null,
+        shareToken: null,
+        shareUrl: null,
+        latestAssessment: null,
+        assessmentDraftChanged: false,
+        maintenanceHistory: [],
+        checkOutItems: [],
+        checkInItems: [],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: RoomScreen(
+          inspectionId: 'insp-1',
+          roomId: 'r1',
+          editable: true,
+          propertyId: 'prop-1',
+          walkthroughRooms: const [
+            RoomSummary(
+              id: 'r1',
+              name: 'Living room',
+              status: 'PENDING',
+              items: 0,
+              photos: 0,
+              videos: 0,
+            ),
+          ],
+          floorPlans: [
+            PropertyFloorPlan(
+              id: 'fp-1',
+              label: 'Level 1',
+              sortOrder: 0,
+              mimeType: 'image/png',
+              width: 400,
+              height: 300,
+              url: 'https://kivilo.example/fp.png',
+              createdAt: '2026-12-01T00:00:00Z',
+              memoryBytes: png,
+              pins: const [
+                FloorPlanPin(
+                  id: 'p1',
+                  x: 0.75,
+                  y: 0.5,
+                  label: 'Study',
+                  roomKey: 'study',
+                ),
+              ],
+            ),
+          ],
+          api: api,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final trigger = find.byTooltip('Floor plan');
+    expect(trigger, findsOneWidget);
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pinch to zoom or open full size while inspecting.'), findsOneWidget);
+    expect(find.text('Level 1'), findsOneWidget);
+    expect(find.text('Study'), findsNothing);
+  });
+
+  testWidgets('ReportScreen renders clean read-only Floor plans section when attached', (
+    tester,
+  ) async {
+    final png = _sampleFloorPlanPng();
+    final api = _FloorPlanApi(
+      reportData: SignedReport(
+        id: 'rep-1',
+        kind: 'CHECK_IN',
+        status: 'COMPLETED',
+        property: '8 Scotts Road #16-06',
+        landlord: 'Tan',
+        tenant: 'Priya',
+        startDate: '2026-10-01T00:00:00Z',
+        endDate: '2027-09-30T00:00:00Z',
+        deposit: '6000',
+        rooms: const [
+          ReportRoom(id: 'r1', name: 'Living room', items: [], photos: []),
+        ],
+        signatures: const [],
+        floorPlans: [
+          PropertyFloorPlan(
+            id: 'fp-1',
+            label: 'Level 1',
+            sortOrder: 0,
+            mimeType: 'image/png',
+            width: 400,
+            height: 300,
+            url: 'https://kivilo.example/fp.png',
+            createdAt: '2026-12-01T00:00:00Z',
+            memoryBytes: png,
+            pins: const [
+              FloorPlanPin(
+                id: 'p1',
+                x: 0.3,
+                y: 0.5,
+                label: 'Study',
+                roomKey: 'study',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: ReportScreen(id: 'rep-1', api: api),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Floor plans'), findsOneWidget);
+    expect(find.text('Property layout reference for this condition report'), findsOneWidget);
+    expect(find.text('Study'), findsNothing);
+  });
+
+  testWidgets('ListingBlastSection displays floor plans and Share / Save actions', (
+    tester,
+  ) async {
+    final png = _sampleFloorPlanPng();
+    final api = _FloorPlanApi(
+      listingData: PropertyListingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '8 Scotts Road #16-06',
+        country: 'SG',
+        currency: 'SGD',
+        listing: const PropertyListingInfo(
+          published: false,
+          listingType: 'RENT',
+          title: 'Scotts Condo',
+        ),
+        channels: const [],
+        analytics: const ListingAnalytics(),
+        enquiries: const [],
+        canEditFloorPlans: true,
+        floorPlans: [
+          PropertyFloorPlan(
+            id: 'fp-1',
+            label: 'Level 1',
+            sortOrder: 0,
+            mimeType: 'image/png',
+            width: 400,
+            height: 300,
+            areaSqm: 98,
+            url: 'https://kivilo.example/fp.png',
+            createdAt: '2026-12-01T00:00:00Z',
+            memoryBytes: png,
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: Scaffold(
+          body: ListingBlastSection(propertyId: 'prop-1', api: api),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Included automatically on your public listing page.'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Floor plans'), findsOneWidget);
+    expect(find.text('Included automatically on your public listing page.'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Share floor plan'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Share floor plan'), findsOneWidget);
+    expect(find.text('Save to Photos'), findsOneWidget);
+  });
+
+  testWidgets('wide 2.9:1 floor plan frames image inside clamped outer container', (
+    tester,
+  ) async {
+    final png = _sampleFloorPlanPng();
+    final widePlan = PropertyFloorPlan(
+      id: 'fp-wide',
+      label: 'Panoramic wing',
+      sortOrder: 0,
+      mimeType: 'image/png',
+      width: 2900,
+      height: 1000,
+      url: 'https://kivilo.example/wide.png',
+      createdAt: '2026-12-01T00:00:00Z',
+      memoryBytes: png,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 390,
+            child: FloorPlanMapWidget(
+              propertyId: 'prop-1',
+              floorPlans: [widePlan],
+              canEdit: false,
+              showActions: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final outerBox = find.byWidgetPredicate(
+      (w) => w is AspectRatio && (w.aspectRatio - 1.8).abs() < 0.01,
+    );
+    final innerBox = find.byWidgetPredicate(
+      (w) => w is AspectRatio && (w.aspectRatio - 2.9).abs() < 0.01,
+    );
+    expect(outerBox, findsOneWidget);
+    expect(innerBox, findsOneWidget);
+
+    final outerSize = tester.getSize(outerBox);
+    final innerSize = tester.getSize(innerBox);
+    expect(innerSize.width, closeTo(outerSize.width, 0.5));
+    expect(innerSize.height, lessThan(outerSize.height - 40));
+  });
+
+  testWidgets('PDF floor plan renders compact PDF card without InteractiveViewer or pin overlays', (
+    tester,
+  ) async {
+    final pdfPlan = PropertyFloorPlan(
+      id: 'fp-pdf',
+      label: 'Developer brochure',
+      sortOrder: 0,
+      mimeType: 'application/pdf',
+      width: 842,
+      height: 595,
+      url: 'https://kivilo.example/brochure.pdf',
+      createdAt: '2026-12-01T00:00:00Z',
+      pins: const [
+        FloorPlanPin(
+          id: 'p1',
+          x: 0.25,
+          y: 0.45,
+          label: 'Living room',
+          roomKey: 'living room',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 390,
+            child: FloorPlanMapWidget(
+              propertyId: 'prop-1',
+              floorPlans: [pdfPlan],
+              canEdit: false,
+              showActions: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InteractiveViewer), findsNothing);
+    expect(find.text('Open floor plan PDF'), findsOneWidget);
+    expect(find.text('Living room'), findsNothing);
   });
 }

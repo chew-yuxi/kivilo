@@ -1,6 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { usePwa } from '@/components/locale'
+import { FloorPlanMap } from '@/components/floor-plan-map'
+import type { PropertyFloorPlanView } from '@/lib/floor-plan-schema'
 
 export type ListingWorkspaceData = {
   propertyId: string
@@ -61,6 +64,8 @@ export type ListingWorkspaceData = {
     message: string | null
     createdAt: string
   }>
+  floorPlans?: PropertyFloorPlanView[]
+  canEditFloorPlans?: boolean
 }
 
 export function ListingBlastPanel({
@@ -68,7 +73,9 @@ export function ListingBlastPanel({
 }: {
   initial: ListingWorkspaceData
 }) {
+  const w = usePwa()
   const [data, setData] = useState<ListingWorkspaceData>(initial)
+  const [floorPlans, setFloorPlans] = useState<PropertyFloorPlanView[]>(initial.floorPlans ?? [])
   const [title, setTitle] = useState(initial.listing.title)
   const [listingType, setListingType] = useState(initial.listing.listingType)
   const [askingPrice, setAskingPrice] = useState(initial.listing.askingPrice?.toString() ?? '')
@@ -157,6 +164,7 @@ export function ListingBlastPanel({
       }
       const updated = (await response.json()) as ListingWorkspaceData
       setData(updated)
+      if (updated.floorPlans) setFloorPlans(updated.floorPlans)
       setStatusMsg(updated.listing.published ? 'Listing is live and ready to share.' : 'Listing saved as draft.')
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
@@ -344,6 +352,27 @@ export function ListingBlastPanel({
           </button>
         )}
       </div>
+
+      {(floorPlans.length > 0 || data.canEditFloorPlans) && (
+        <div className="space-y-3 border-t border-gray-200 pt-5">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900">{w.floorPlans}</h3>
+            <p className="mt-0.5 text-xs text-gray-500">
+              {floorPlans.length > 0 ? w.floorPlanListingNote : w.floorPlanListingEmpty}
+            </p>
+          </div>
+          <FloorPlanMap
+            propertyId={data.propertyId}
+            initialFloorPlans={floorPlans}
+            canEdit={Boolean(data.canEditFloorPlans)}
+            compactEmpty
+            onFloorPlansChange={(nextPlans) => {
+              setFloorPlans(nextPlans)
+              setData((prev) => ({ ...prev, floorPlans: nextPlans }))
+            }}
+          />
+        </div>
+      )}
 
       {data.listing.slug && (
         <div className="space-y-4 border-t border-gray-200 pt-5">

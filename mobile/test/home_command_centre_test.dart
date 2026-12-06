@@ -305,6 +305,7 @@ void main() {
   ) async {
     final api = _HomeApi(byContext: {'work': _work});
     await _pump(tester, api);
+    await _revealHorizontal(tester, find.text('Continue the check-out'));
     await tester.tap(find.text('Continue the check-out'));
     await tester.pumpAndSettle();
     expect(
@@ -438,6 +439,7 @@ void main() {
   ) async {
     final api = _HomeApi(byContext: {'work': _work});
     await _pump(tester, api);
+    await _revealHorizontal(tester, find.text('Continue the check-out'));
     final dyBefore = tester.getTopLeft(find.text('Continue the check-out')).dy;
     api.pending = Completer();
     await tester.drag(
@@ -671,6 +673,185 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Up next cards match pill hairline border in dark mode and use no outer border in light mode',
+    (tester) async {
+      for (final dark in [true, false]) {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(390, 844);
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: dark ? buildKiviloDarkTheme() : buildKiviloTheme(),
+            home: HomeScreen(api: _HomeApi(byContext: {'work': _work})),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final cardMaterial = tester.widget<Material>(
+          find
+              .ancestor(
+                of: find.text('Acknowledge the repair: Leaking tap'),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        final shape = cardMaterial.shape as RoundedRectangleBorder;
+        expect(shape.borderRadius, BorderRadius.circular(20));
+        if (dark) {
+          expect(shape.side.width, 1);
+          expect(shape.side.color, Colors.white.withValues(alpha: 0.03));
+        } else {
+          expect(shape.side, BorderSide.none);
+        }
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets(
+    'Up next orders past-due items and repairs ahead of soon deadlines, enquiries, drafts, and waiting',
+    (tester) async {
+      final api = _UrgencyHomeApi();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloDarkTheme(),
+          home: HomeScreen(api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final scrollable = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
+              ),
+            )
+            .first,
+      );
+
+      final expectedOrder = [
+        'Start the check-out',
+        'Acknowledge the repair: Burst pipe',
+        'Coming up',
+        '2 listing enquiries',
+        'Continue the check-out',
+        'Maintenance log',
+        'Waiting',
+      ];
+      final positions = <double>[];
+      for (final label in expectedOrder) {
+        await _revealHorizontal(tester, find.text(label));
+        positions.add(
+          scrollable.position.pixels + tester.getTopLeft(find.text(label)).dx,
+        );
+      }
+
+      for (var i = 1; i < positions.length; i++) {
+        expect(positions[i], greaterThan(positions[i - 1]));
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+class _UrgencyHomeApi extends _HomeApi {
+  @override
+  Future<HomeTasks> homeTasks({
+    required String context,
+    String? agencyId,
+    bool personal = false,
+  }) async {
+    if (readingSavedCopy) throw StateError('empty');
+    final now = DateTime.now();
+    String day(int offset) =>
+        now.add(Duration(days: offset)).toIso8601String().substring(0, 10);
+    return HomeTasks(
+      tasks: [
+        task(
+          'draft',
+          title: 'Continue the check-out',
+          property: '3 Draft Walk',
+          date: '${day(-1)}T10:00:00Z',
+          dateKind: 'STARTED',
+        ),
+        task(
+          'repair',
+          kind: 'REPAIR_REPORTED',
+          title: 'Acknowledge the repair: Burst pipe',
+          property: '12 Cairnhill Rise',
+          date: '${day(0)}T08:00:00Z',
+          dateKind: 'REPORTED',
+          href: '/maintenance/case-urgent',
+        ),
+        task(
+          'wait',
+          group: 'WAITING',
+          kind: 'SIGNATURES',
+          title: 'Signatures on the check-in report',
+          person: 'Waiting on Sam Lee (tenant)',
+        ),
+        task(
+          'renew-soon',
+          group: 'COMING_UP',
+          kind: 'RENEWAL_DUE',
+          title: 'Decide on the renewal',
+          property: '22 River Valley',
+          date: day(7),
+          dateKind: 'ENDS',
+          href: '/renewals/t-soon',
+        ),
+        task(
+          'checkout-past-due',
+          group: 'COMING_UP',
+          kind: 'CHECK_OUT_DUE',
+          title: 'Start the check-out',
+          property: '8 Farrer Road',
+          date: day(-2),
+          dateKind: 'ENDS',
+          href: '/inspections/insp-past',
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<List<PropertyWorkItem>> propertyWork({
+    String? agencyId,
+    String? assigneeId,
+    bool personal = false,
+    String state = 'active',
+  }) async => [
+    PropertyWorkItem.fromJson({
+      'id': 'enq-1',
+      'address': '10 Nathan Road',
+      'country': 'SG',
+      'state': 'ACTIVE',
+      'tenant': '',
+      'stage': 'NOT_STARTED',
+      'stageLabel': 'Ready to lease',
+      'nextStep': 'Listing live, 19 views',
+      'attention': {
+        'openRepairs': 0,
+        'pendingUpdates': 0,
+        'depositAnswersMissing': 0,
+      },
+      'reports': 0,
+      'tenancies': 0,
+      'listingSlug': 'nathan-10',
+      'listingPublished': true,
+      'listingViews': 19,
+      'listingEnquiries': 2,
+    }),
+  ];
 }
 
 class _MarketingHomeApi extends _HomeApi {

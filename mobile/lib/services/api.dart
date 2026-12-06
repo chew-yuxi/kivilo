@@ -1083,6 +1083,13 @@ class Api {
     await _dio.patch('/api/v1/tenancies/$tenancyId/details', data: body);
   });
 
+  Future<void> updatePropertyDetails(
+    String propertyId,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    await _dio.patch('/api/v1/properties/$propertyId/details', data: body);
+  });
+
   Future<List<MaintenanceCaseSummary>> maintenanceCases(
     String tenancyId,
   ) async {

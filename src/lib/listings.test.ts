@@ -49,6 +49,25 @@ describe('listings and property-first helpers', () => {
     expect(text).toContain('https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru')
     expect(text).toContain('Jacq Tan | CEA R012345A | PropNex')
 
+    const withFloorPlan = formatPortalCopy({
+      title: 'Scotts Square 2-Bed High Floor',
+      address: '8 Scotts Road #16-06, 228238',
+      country: 'SG',
+      listingType: 'RENT',
+      askingPrice: 6800,
+      bedrooms: 2,
+      bathrooms: 2,
+      areaSqft: 950,
+      furnishing: 'FULLY_FURNISHED',
+      description: 'Bright corner stack near Orchard MRT.',
+      trackedUrl: 'https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru',
+      agentName: 'Jacq Tan',
+      agentCea: 'R012345A',
+      agencyName: 'PropNex',
+      hasFloorPlan: true,
+    })
+    expect(withFloorPlan).toContain('Photos, floor plan and viewing enquiry:')
+
     const myText = formatPortalCopy({
       title: 'Bangsar South 2-Bed',
       address: 'Jalan Kerinchi, 59200 Malaysia',

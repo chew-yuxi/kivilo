@@ -24,59 +24,66 @@ export type PdfTextSpan = {
   height: number
 }
 
-const MAX_PAGES = 10
+const MAX_PAGES = 20
 const MAX_PINS = 30
 
 // Deterministic dictionary of brochure / HDB / condominium / landed floor plan labels.
-// Order matters: more specific labels (e.g. MASTER BEDROOM) match before generic ones (BEDROOM).
+// Every pattern is whole-label anchored so marketing copy (e.g. "Dining Lounges",
+// "Where urban living meets nature") never falsely registers as a room pin.
+// Order matters: more specific labels (e.g. MASTER BEDROOM) match before generic ones.
 const ROOM_LABEL_PATTERNS: [RegExp, string][] = [
-  [/\bmaster\s+bed(?:room)?\b/i, 'Master bedroom'],
-  [/\bm\.?\s*b\.?\s*r\.?\b/i, 'Master bedroom'],
-  [/\bmaster\s+(?:bath(?:room)?|en\s*suite|ensuite|wc)\b/i, 'Master bathroom'],
-  [/\bm\.?\s*bath(?:room)?\b/i, 'Master bathroom'],
-  [/\bcommon\s+(?:bath(?:room)?|toilet|wc)\b/i, 'Common bathroom'],
-  [/\bc\.?\s*bath(?:room)?\b/i, 'Common bathroom'],
-  [/\bjunior\s+master(?:\s+bed(?:room)?)?\b/i, 'Bedroom 2'],
-  [/\b(?:bed(?:room)?|br)\s*2\b/i, 'Bedroom 2'],
-  [/\b(?:bed(?:room)?|br)\s*3\b/i, 'Bedroom 3'],
-  [/\b(?:bed(?:room)?|br)\s*4\b/i, 'Bedroom 4'],
-  [/\b(?:bed(?:room)?|br)\s*5\b/i, 'Bedroom 5'],
-  [/\b(?:bed(?:room)?|br)\s*1\b/i, 'Bedroom 1'],
-  [/\bbed(?:room)?\b/i, 'Bedroom 1'],
-  [/\bliving\s*(?:\/|&|and)\s*dining\b/i, 'Living room'],
-  [/\bliving(?:\s+(?:room|area|hall))?\b/i, 'Living room'],
-  [/\bdining(?:\s+(?:room|area))?\b/i, 'Dining room'],
-  [/\b(?:wet|dry)\s+kitchen\b/i, 'Kitchen'],
-  [/\bkitchen(?:ette)?\b/i, 'Kitchen'],
-  [/\bbath(?:room)?\s*1\b/i, 'Master bathroom'],
-  [/\bbath(?:room)?\s*2\b/i, 'Common bathroom'],
-  [/\bbath(?:room)?\b/i, 'Bathroom'],
-  [/\bpowder\s+room\b/i, 'Bathroom'],
-  [/\b(?:wc|toilet)\b/i, 'Bathroom'],
-  [/\bstudy(?:\s+room)?\b/i, 'Study'],
-  [/\bbalcony\b/i, 'Balcony'],
-  [/\b(?:roof\s+)?terrace\b/i, 'Balcony'],
-  [/\b(?:private\s+enclosed\s+space|p\.?e\.?s\.?)\b/i, 'Balcony'],
-  [/\b(?:household|bomb)\s+shelter\b/i, 'Utility / yard'],
-  [/\bservice\s+yard\b/i, 'Utility / yard'],
-  [/\butility(?:\s*\/\s*yard)?\b/i, 'Utility / yard'],
-  [/\byard\b/i, 'Utility / yard'],
-  [/\bstore(?:\s*room)?\b/i, 'Utility / yard'],
-  [/\bfoyer\b/i, 'Entrance'],
-  [/\bentrance(?:\s+hall)?\b/i, 'Entrance'],
-  [/\b(?:car\s+)?porch\b/i, 'Entrance'],
-  [/\bfamily\s+(?:room|area)\b/i, 'Family room'],
+  [/^master\s+bed(?:room)?$/i, 'Master bedroom'],
+  [/^m\.?\s*b\.?\s*r\.?$/i, 'Master bedroom'],
+  [/^main\s+bed(?:room)?$/i, 'Master bedroom'],
+  [/^master\s+(?:bath(?:room)?|en\s*suite|ensuite|wc)$/i, 'Master bathroom'],
+  [/^(?:m\.?\s*bath(?:room)?|mbath|m\.?\s*b\.?)$/i, 'Master bathroom'],
+  [/^common\s+(?:bath(?:room)?|toilet|wc)$/i, 'Common bathroom'],
+  [/^c\.?\s*bath(?:room)?$/i, 'Common bathroom'],
+  [/^junior\s+master(?:\s+bed(?:room)?)?$/i, 'Bedroom 2'],
+  [/^(?:bed(?:room)?|br)\s*2$/i, 'Bedroom 2'],
+  [/^(?:bed(?:room)?|br)\s*3$/i, 'Bedroom 3'],
+  [/^(?:bed(?:room)?|br)\s*4$/i, 'Bedroom 4'],
+  [/^(?:bed(?:room)?|br)\s*5$/i, 'Bedroom 5'],
+  [/^(?:bed(?:room)?|br)\s*1$/i, 'Bedroom 1'],
+  [/^bed(?:room)?$/i, 'Bedroom 1'],
+  [/^(?:living|liv\.?)\s*(?:\/|&|and)\s*(?:dining|din\.?)$/i, 'Living room'],
+  [/^living(?:\s+(?:room|area|hall))?$/i, 'Living room'],
+  [/^dining(?:\s+(?:room|area))?$/i, 'Dining room'],
+  [/^(?:wet|dry)\s+kitchen$/i, 'Kitchen'],
+  [/^(?:kitchen(?:ette)?|kit\.?)$/i, 'Kitchen'],
+  [/^(?:bath(?:room)?\s*1|b\s*1)$/i, 'Master bathroom'],
+  [/^(?:bath(?:room)?\s*2|b\s*2)$/i, 'Common bathroom'],
+  [/^(?:bath(?:room)?\s*3|b\s*3)$/i, 'Bathroom 3'],
+  [/^(?:bath(?:room)?\s*4|b\s*4)$/i, 'Bathroom 4'],
+  [/^(?:bath(?:room)?|powder\s+room|wc|toilet)$/i, 'Bathroom'],
+  [/^study(?:\s+room)?$/i, 'Study'],
+  [/^(?:bal(?:c(?:ony)?)?\.?|(?:roof\s+)?terrace|private\s+enclosed\s+space|p\.?\s*e\.?\s*s\.?)$/i, 'Balcony'],
+  [/^(?:(?:household|bomb)\s+shelter|h\.?\s*s\.?|service\s+yard|utility(?:\s*\/\s*yard)?|util\.?|yard|store(?:\s*room)?|storeroom)$/i, 'Utility / yard'],
+  [/^(?:foyer|entrance(?:\s+hall)?|(?:car\s+)?porch)$/i, 'Entrance'],
+  [/^family\s+(?:room|area)$/i, 'Family room'],
 ]
+
+const BROCHURE_METADATA_PATTERN =
+  /\b(?:sq\s*ft|sqft|sqm|sq\s*m|scale|type\s+[a-z0-9]|floor\s+plan|disclaimer|legend|gross\s+floor|strata|artist|impression|penthouse|duplex|storey|level\s+\d+|block\s+\d+|pool|garden|lounge|deck|pavilion)\b/i
+
+const UNIT_TYPE_HEADER_PATTERN =
+  /^\d+\s*[-]?\s*bed(?:room)?s?(?:\s*\+\s*(?:study|guest|family))?$/i
 
 function matchRoomLabel(text: string): string | null {
   const cleaned = text.replace(/\s+/g, ' ').trim()
-  if (!cleaned || cleaned.length > 48) return null
-  // Ignore marketing titles, disclaimers, legends or area summaries.
-  if (/\b(?:sq\s*ft|sqft|sqm|sq\s*m|scale|type\s+[a-z0-9]|floor\s+plan|disclaimer|legend|gross\s+floor|strata)\b/i.test(cleaned)) {
-    return null
-  }
+  if (!cleaned || cleaned.length > 32 || cleaned.split(' ').length > 4) return null
+  if (UNIT_TYPE_HEADER_PATTERN.test(cleaned)) return null
+
+  const base = cleaned
+    .replace(/\s*\([^)]{1,24}\)\s*$/i, '')
+    .replace(/\s+\d+(?:\.\d+)?\s*(?:m|mm|cm|ft)?\s*[x×]\s*\d+(?:\.\d+)?\s*(?:m|mm|cm|ft)?$/i, '')
+    .replace(/[:.,]+$/, '')
+    .trim()
+  if (!base) return null
+  // Ignore marketing titles, facility names, disclaimers, legends or area summaries.
+  if (BROCHURE_METADATA_PATTERN.test(base)) return null
   for (const [pattern, label] of ROOM_LABEL_PATTERNS) {
-    if (pattern.test(cleaned)) return label
+    if (pattern.test(base)) return label
   }
   return null
 }
@@ -219,6 +226,7 @@ export async function extractFloorPlanPdf(bytes: Uint8Array): Promise<FloorPlanP
     const pagesToInspect = Math.min(pdf.numPages, MAX_PAGES)
     let fallbackWidth: number | null = null
     let fallbackHeight: number | null = null
+    let bestPage: { width: number; height: number; pins: ExtractedFloorPlanPin[]; distinct: number } | null = null
     for (let pageNumber = 1; pageNumber <= pagesToInspect; pageNumber++) {
       const page = await pdf.getPage(pageNumber)
       const viewport = page.getViewport({ scale: 1 })
@@ -252,9 +260,21 @@ export async function extractFloorPlanPdf(bytes: Uint8Array): Promise<FloorPlanP
       }
       page.cleanup()
       const pins = extractPinsFromTextSpans(spans, viewport.width, viewport.height)
-      if (pins.length > 0) {
+      if (pins.length === 0) continue
+      const distinct = new Set(pins.map((pin) => pin.roomKey)).size
+      if (distinct >= 4) {
         return { width, height, pins }
       }
+      if (
+        !bestPage ||
+        distinct > bestPage.distinct ||
+        (distinct === bestPage.distinct && pins.length > bestPage.pins.length)
+      ) {
+        bestPage = { width, height, pins, distinct }
+      }
+    }
+    if (bestPage) {
+      return { width: bestPage.width, height: bestPage.height, pins: bestPage.pins }
     }
     return { width: fallbackWidth, height: fallbackHeight, pins: [] }
   } catch {

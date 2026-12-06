@@ -28,6 +28,7 @@ import 'package:kivilo/screens/cdd_screen.dart';
 import 'package:kivilo/screens/maintenance_case_screen.dart';
 import 'package:kivilo/screens/new_maintenance_case_screen.dart';
 import 'package:kivilo/screens/party_homes_screen.dart';
+import 'package:kivilo/screens/property_details_screen.dart';
 import 'package:kivilo/screens/property_history_screen.dart';
 import 'package:kivilo/screens/property_settings_screen.dart';
 import 'package:kivilo/screens/property_timeline_screen.dart';
@@ -205,6 +206,7 @@ class _FakeSecondaryApi extends Api {
   TenancyAccess? accessData;
   Map<String, dynamic>? renewalData;
   Map<String, dynamic>? lastTenancyDetailsPatch;
+  Map<String, dynamic>? lastPropertyDetailsPatch;
   Completer<List<PropertyFloorPlan>>? deleteFloorPlanCompleter;
 
   @override
@@ -376,6 +378,14 @@ class _FakeSecondaryApi extends Api {
     Map<String, dynamic> body,
   ) async {
     lastTenancyDetailsPatch = body;
+  }
+
+  @override
+  Future<void> updatePropertyDetails(
+    String propertyId,
+    Map<String, dynamic> body,
+  ) async {
+    lastPropertyDetailsPatch = body;
   }
 
   @override
@@ -914,7 +924,7 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets('FloorPlanMapWidget hides Edit pins on PDF plan and shows helper notice', (tester) async {
+    testWidgets('FloorPlanMapWidget renders clean PDF action without pins or helper notice', (tester) async {
       await tester.pumpWidget(
         app(
           Scaffold(
@@ -930,6 +940,15 @@ void main() {
                     mimeType: 'application/pdf',
                     url: 'https://example.test/plan.pdf',
                     createdAt: '2026-01-01T00:00:00.000Z',
+                    pins: [
+                      FloorPlanPin(
+                        id: 'pin-1',
+                        x: 0.4,
+                        y: 0.5,
+                        label: 'Kitchen',
+                        roomKey: 'kitchen',
+                      ),
+                    ],
                   ),
                 ],
                 api: _FakeSecondaryApi(),
@@ -940,8 +959,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text(t.openFloorPlanPdf), findsOneWidget);
       expect(find.text(t.editPins), findsNothing);
-      expect(find.text(t.floorPlanPdfPinsUnavailable), findsOneWidget);
+      expect(find.text(t.floorPlanPdfPinsUnavailable), findsNothing);
+      expect(find.byType(InteractiveViewer), findsNothing);
+      expect(find.text('Kitchen'), findsNothing);
     });
 
     test('LidarScanner.scanRoom converts PlatformException to ApiFailure', () async {
@@ -1336,7 +1358,7 @@ void main() {
       );
     });
 
-    testWidgets('TenancyDetailsScreen passes enabled to KiviloSelectField, allows property-only Save, and confirms with KiviloDrawer', (tester) async {
+    testWidgets('PropertyDetailsScreen passes enabled to KiviloSelectField, saves when editable, and confirms with KiviloDrawer', (tester) async {
       final api = _FakeSecondaryApi();
       const overview = PropertyOverview(
         id: 'prop-1',
@@ -1351,18 +1373,9 @@ void main() {
         canEditPropertyDetails: true,
         terms: [],
       );
-      const term = PropertyTerm(
-        tenancyId: 'tenancy-1',
-        startDate: '2026-01-01T00:00:00.000Z',
-        endDate: '2027-01-01T00:00:00.000Z',
-        tenant: 'Sam',
-        landlord: 'Lim',
-        reports: [],
-        canEditDetails: false,
-      );
 
       await tester.pumpWidget(
-        app(TenancyDetailsScreen(property: overview, term: term, api: api)),
+        app(PropertyDetailsScreen(property: overview, api: api)),
       );
       await tester.pumpAndSettle();
 
@@ -1382,6 +1395,67 @@ void main() {
       );
       expect(save.onPressed, isNotNull);
 
+      await tester.ensureVisible(find.widgetWithText(FilledButton, t.saveDetails));
+      await tester.tap(find.widgetWithText(FilledButton, t.saveDetails));
+      await tester.pumpAndSettle();
+      expect(find.byType(KiviloDrawer), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('TenancyDetailsScreen excludes property fields, hides Save when term is locked, and confirms with KiviloDrawer', (tester) async {
+      final api = _FakeSecondaryApi();
+      const overview = PropertyOverview(
+        id: 'prop-1',
+        address: '12 Pine',
+        line1: '12 Pine',
+        postalCode: '123456',
+        propertyType: 'PRIVATE_NON_LANDED',
+        state: 'ACTIVE',
+        stage: 'ACTIVE',
+        stageLabel: 'Active',
+        canOpenTimeline: false,
+        canEditPropertyDetails: true,
+        terms: [],
+      );
+      const lockedTerm = PropertyTerm(
+        tenancyId: 'tenancy-1',
+        startDate: '2026-01-01T00:00:00.000Z',
+        endDate: '2027-01-01T00:00:00.000Z',
+        tenant: 'Sam',
+        landlord: 'Lim',
+        reports: [],
+        canEditDetails: false,
+      );
+
+      await tester.pumpWidget(
+        app(TenancyDetailsScreen(property: overview, term: lockedTerm, api: api)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(KiviloSelectField<String>), findsNothing);
+      expect(find.widgetWithText(TextFormField, t.newAddress), findsNothing);
+      expect(find.widgetWithText(FilledButton, t.saveDetails), findsNothing);
+
+      const editableTerm = PropertyTerm(
+        tenancyId: 'tenancy-1',
+        startDate: '2026-01-01T00:00:00.000Z',
+        endDate: '2027-01-01T00:00:00.000Z',
+        tenant: 'Sam',
+        landlord: 'Lim',
+        reports: [],
+        canEditDetails: true,
+      );
+      await tester.pumpWidget(
+        app(TenancyDetailsScreen(property: overview, term: editableTerm, api: api)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.dragUntilVisible(
+        find.widgetWithText(FilledButton, t.saveDetails),
+        find.byType(Scrollable).first,
+        const Offset(0, -250),
+      );
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.widgetWithText(FilledButton, t.saveDetails));
       await tester.tap(find.widgetWithText(FilledButton, t.saveDetails));
       await tester.pumpAndSettle();

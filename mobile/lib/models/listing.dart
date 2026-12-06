@@ -1,3 +1,5 @@
+import 'floor_plan.dart';
+
 class StagingUsage {
   const StagingUsage({
     required this.used,
@@ -347,6 +349,8 @@ class PropertyListingWorkspace {
     required this.channels,
     required this.analytics,
     required this.enquiries,
+    this.floorPlans = const [],
+    this.canEditFloorPlans = false,
   });
 
   final String propertyId;
@@ -357,6 +361,8 @@ class PropertyListingWorkspace {
   final List<ListingChannel> channels;
   final ListingAnalytics analytics;
   final List<ListingEnquiryItem> enquiries;
+  final List<PropertyFloorPlan> floorPlans;
+  final bool canEditFloorPlans;
 
   factory PropertyListingWorkspace.fromJson(Map<String, dynamic> json) =>
       PropertyListingWorkspace(
@@ -378,5 +384,9 @@ class PropertyListingWorkspace {
         enquiries: ((json['enquiries'] as List<dynamic>?) ?? const [])
             .map((e) => ListingEnquiryItem.fromJson(e as Map<String, dynamic>))
             .toList(),
+        floorPlans: ((json['floorPlans'] as List<dynamic>?) ?? const [])
+            .map((p) => PropertyFloorPlan.fromJson(p as Map<String, dynamic>))
+            .toList(),
+        canEditFloorPlans: json['canEditFloorPlans'] == true,
       );
 }
