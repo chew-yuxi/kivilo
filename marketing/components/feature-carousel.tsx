@@ -27,39 +27,62 @@ export function FeatureCarousel({
     if (!track) return
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let curP = 1
     let rafId = 0
 
-    const update = () => {
+    const step = (immediate = false) => {
       rafId = 0
       const cards = Array.from(track.children) as HTMLElement[]
       if (reducedMotion || window.innerWidth < 1024) {
-        for (const card of cards) card.style.removeProperty('--fan-x')
+        for (const card of cards) {
+          card.style.removeProperty('--fan-x')
+          card.style.removeProperty('--fan-y')
+          card.style.removeProperty('--fan-rot')
+        }
         return
       }
 
       const vh = window.innerHeight || 900
       const r = track.getBoundingClientRect()
-      const p = r.top <= vh * 0.58 ? 1 : clamp((vh * 0.96 - r.top) / (vh * 0.38))
+      const targetP = r.top <= vh * 0.62 ? 1 : clamp((vh * 1.05 - r.top) / (vh * 0.44))
+
+      if (immediate) {
+        curP = targetP
+      } else {
+        curP += (targetP - curP) * 0.15
+      }
+
       const visibleCols = Math.min(cards.length, 3)
       const mid = (visibleCols - 1) / 2
 
       for (let i = 0; i < cards.length; i += 1) {
         const card = cards[i]
-        if (p >= 0.995) {
+        if (curP >= 0.996) {
           card.style.removeProperty('--fan-x')
+          card.style.removeProperty('--fan-y')
+          card.style.removeProperty('--fan-rot')
         } else {
-          const offset = (1 - p) * (mid - i) * 76
-          card.style.setProperty('--fan-x', `${offset.toFixed(1)}px`)
+          const t = 1 - curP
+          const offsetX = t * (mid - i) * 260
+          const offsetY = t * Math.abs(mid - i) * 16
+          const rotDeg = t * (i - mid) * 2.8
+          card.style.setProperty('--fan-x', `${offsetX.toFixed(1)}px`)
+          card.style.setProperty('--fan-y', `${offsetY.toFixed(1)}px`)
+          card.style.setProperty('--fan-rot', `${rotDeg.toFixed(2)}deg`)
         }
+      }
+
+      if (!immediate && Math.abs(targetP - curP) > 0.0008) {
+        rafId = window.requestAnimationFrame(() => step(false))
       }
     }
 
     const schedule = () => {
       if (rafId !== 0) return
-      rafId = window.requestAnimationFrame(update)
+      rafId = window.requestAnimationFrame(() => step(false))
     }
 
-    update()
+    step(true)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule, { passive: true })
     return () => {
@@ -73,8 +96,8 @@ export function FeatureCarousel({
     const el = trackRef.current
     if (!el) return
     const firstCard = el.firstElementChild as HTMLElement | null
-    const step = firstCard ? firstCard.offsetWidth + 20 : 440
-    el.scrollBy({ left: direction * step, behavior: 'smooth' })
+    const stepSize = firstCard ? firstCard.offsetWidth + 24 : 460
+    el.scrollBy({ left: direction * stepSize, behavior: 'smooth' })
   }
 
   return (

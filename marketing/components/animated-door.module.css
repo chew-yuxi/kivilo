@@ -5,7 +5,7 @@
   vertical-align: middle;
   margin: 0 0.08em;
   transform: translateY(-0.07em);
-  perspective: 320px;
+  perspective: 360px;
 }
 
 .svg {
@@ -15,40 +15,94 @@
   overflow: visible;
 }
 
+.tile {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
 .leaf {
   transform-box: fill-box;
   transform-origin: 0% 50%;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.root[data-active='true'] .leaf {
-  animation: doorBounce 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1;
+.sparkle {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.root[data-active='true'][data-mode='swing'] .leaf {
+  animation: doorSwingLoop 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.root[data-active='true'][data-mode='unlock'] .tile {
+  animation: tileUnlockLoop 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.root[data-active='true'][data-mode='unlock'] .leaf {
+  animation: doorSwingLoop 4.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s infinite;
+}
+
+.root[data-active='true'][data-mode='sparkle'] .sparkle {
+  animation: sparkleLoop 3.8s ease-in-out infinite;
+}
+
+.root[data-active='true'][data-mode='sparkle'] .leaf {
+  animation: doorSwingLoop 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.root[data-active='true'][data-mode='seal'] .tile {
+  animation: sealPulseLoop 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.root[data-active='true'][data-mode='seal'] .leaf {
+  animation: doorSealLoop 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .root:hover .leaf {
-  transform: scaleX(0.76) skewY(-4deg);
+  animation: none;
+  transform: scaleX(0.68) skewY(-5deg);
 }
 
-@keyframes doorBounce {
-  0% {
-    transform: scaleX(0.92) skewY(0deg);
-  }
-  42% {
-    transform: scaleX(0.72) skewY(-4deg);
-  }
-  75% {
-    transform: scaleX(1.03) skewY(1deg);
-  }
-  100% {
-    transform: scaleX(1) skewY(0deg);
-  }
+@keyframes doorSwingLoop {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  12% { transform: scaleX(0.68) skewY(-5deg); }
+  26% { transform: scaleX(1.03) skewY(1deg); }
+  36% { transform: scaleX(1) skewY(0deg); }
+}
+
+@keyframes tileUnlockLoop {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  10% { transform: rotate(-6deg) scale(1.05); }
+  22% { transform: rotate(4deg) scale(1.02); }
+  34% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes sparkleLoop {
+  0%, 40%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+  15% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+  28% { opacity: 0.7; transform: scale(0.95) rotate(35deg); }
+}
+
+@keyframes sealPulseLoop {
+  0%, 42%, 100% { transform: scale(1); }
+  14% { transform: scale(1.07); }
+  26% { transform: scale(0.98); }
+}
+
+@keyframes doorSealLoop {
+  0%, 42%, 100% { transform: scaleX(1) skewY(0deg); }
+  10% { transform: scaleX(0.78) skewY(-3deg); }
+  24% { transform: scaleX(1.02) skewY(0.5deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root[data-active='true'] .leaf {
-    animation: none;
-  }
-  .root:hover .leaf {
-    transform: none;
+  .tile,
+  .leaf,
+  .sparkle {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
   }
 }

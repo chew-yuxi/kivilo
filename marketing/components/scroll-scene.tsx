@@ -36,74 +36,118 @@ export function ScrollScene({
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const prevHtmlBg = document.documentElement.style.backgroundColor
     const navProbeY = 44
+
+    let curDark = 0
+    let curRose = 0
+    let curHero = 0
+    const curStage = new Map<HTMLElement, number>()
+    const curStageExit = new Map<HTMLElement, number>()
     let rafId = 0
 
-    const update = () => {
+    const step = (immediate = false) => {
       rafId = 0
       const vh = window.innerHeight || 900
       const trustEl = document.getElementById('trust')
       const pricingEl = document.getElementById('pricing')
       const startEl = document.getElementById('get-started')
 
-      // Continuous 4-act canvas blend
-      let pDark = 0
+      let targetDark = 0
       if (trustEl && pricingEl) {
         const trustRect = trustEl.getBoundingClientRect()
         const pricingRect = pricingEl.getBoundingClientRect()
-        const enterDark = clamp((vh * 0.96 - trustRect.top) / (vh * 0.34))
-        const leaveDark = clamp((vh * 1.15 - pricingRect.top) / (vh * 0.3))
-        pDark = clamp(enterDark - leaveDark)
+        const enterDark = clamp((vh * 0.66 - trustRect.top) / (vh * 0.34))
+        const leaveDark = clamp((vh * 0.9 - pricingRect.top) / (vh * 0.22))
+        targetDark = clamp(enterDark - leaveDark)
       }
 
-      let pRose = 0
+      let targetRose = 0
       if (startEl) {
         const startRect = startEl.getBoundingClientRect()
-        pRose = clamp((vh * 0.94 - startRect.top) / (vh * 0.34))
+        targetRose = clamp((vh * 0.88 - startRect.top) / (vh * 0.32))
       }
 
-      const rgb1 = lerpRgb(LIGHT_BG, DARK_BG, pDark)
-      const finalRgb = lerpRgb(rgb1, ROSE_BG, pRose)
+      const targetHero = reducedMotion ? 0 : clamp(window.scrollY / 620)
+      const factor = immediate || reducedMotion ? 1 : 0.16
+
+      curDark += (targetDark - curDark) * factor
+      curRose += (targetRose - curRose) * factor
+      curHero += (targetHero - curHero) * factor
+
+      let moving =
+        !immediate &&
+        !reducedMotion &&
+        (Math.abs(targetDark - curDark) > 0.0006 ||
+          Math.abs(targetRose - curRose) > 0.0006 ||
+          Math.abs(targetHero - curHero) > 0.0006)
+
+      const rgb1 = lerpRgb(LIGHT_BG, DARK_BG, clamp(curDark))
+      const finalRgb = lerpRgb(rgb1, ROSE_BG, clamp(curRose))
       const bgCss = `rgb(${finalRgb[0]}, ${finalRgb[1]}, ${finalRgb[2]})`
       root.style.setProperty('--page-bg', bgCss)
+      root.style.setProperty('--hero-p', curHero.toFixed(4))
       document.documentElement.style.backgroundColor = bgCss
 
-      // Adaptive navbar theme when scrolled over dark or rose canvases
-      let navTheme: 'dark' | 'rose' | 'light' = 'light'
-      const darkSurfaces = root.querySelectorAll<HTMLElement>('[data-dark-surface="true"]')
-      for (const el of darkSurfaces) {
-        const r = el.getBoundingClientRect()
-        if (r.top <= navProbeY && r.bottom >= navProbeY) {
-          navTheme = 'dark'
-          break
+      // Adaptive navbar theme over dark or rose surfaces
+      let navTheme: 'dark' | 'rose' | 'light' = curDark > 0.48 ? 'dark' : 'light'
+      if (navTheme === 'light') {
+        const darkSurfaces = root.querySelectorAll<HTMLElement>('[data-dark-surface="true"]')
+        for (const el of darkSurfaces) {
+          const r = el.getBoundingClientRect()
+          if (r.top <= navProbeY && r.bottom >= navProbeY) {
+            navTheme = 'dark'
+            break
+          }
         }
       }
       if (navTheme === 'light' && startEl) {
         const sr = startEl.getBoundingClientRect()
-        if (sr.top <= navProbeY && sr.bottom >= navProbeY) {
+        if (curRose > 0.55 || (sr.top <= navProbeY && sr.bottom >= navProbeY)) {
           navTheme = 'rose'
         }
       }
       root.setAttribute('data-nav-theme', navTheme)
 
-      // Sticky chapter headline reveal scale/opacity
+      // Sticky chapter reveal (entrance + soft recede as card carousel rises)
       const stages = root.querySelectorAll<HTMLElement>('[data-chapter-stage]')
       for (const stage of stages) {
         if (reducedMotion) {
           stage.style.setProperty('--stage-p', '1')
+          stage.style.setProperty('--stage-exit', '1')
           continue
         }
         const r = stage.getBoundingClientRect()
-        const p = r.top <= vh * 0.56 ? 1 : clamp((vh * 0.96 - r.top) / (vh * 0.4), 0, 1)
-        stage.style.setProperty('--stage-p', p.toFixed(3))
+        const targetEnter = r.top <= vh * 0.56 ? 1 : clamp((vh * 0.96 - r.top) / (vh * 0.42))
+        const targetExit = r.bottom >= vh * 0.52 ? 1 : clamp((r.bottom - vh * 0.16) / (vh * 0.36), 0.25, 1)
+
+        const prevEnter = curStage.get(stage) ?? targetEnter
+        const prevExit = curStageExit.get(stage) ?? targetExit
+        const nextEnter = prevEnter + (targetEnter - prevEnter) * factor
+        const nextExit = prevExit + (targetExit - prevExit) * factor
+
+        curStage.set(stage, nextEnter)
+        curStageExit.set(stage, nextExit)
+        if (
+          !immediate &&
+          (Math.abs(targetEnter - nextEnter) > 0.0006 || Math.abs(targetExit - nextExit) > 0.0006)
+        ) {
+          moving = true
+        }
+
+        stage.style.setProperty('--stage-p', nextEnter.toFixed(4))
+        stage.style.setProperty('--stage-exit', nextExit.toFixed(4))
+      }
+
+      if (moving) {
+        rafId = window.requestAnimationFrame(() => step(false))
       }
     }
 
     const schedule = () => {
       if (rafId !== 0) return
-      rafId = window.requestAnimationFrame(update)
+      rafId = window.requestAnimationFrame(() => step(false))
     }
 
-    update()
+    step(true)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule, { passive: true })
     return () => {

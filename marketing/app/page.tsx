@@ -276,11 +276,11 @@ export default function LandingPage() {
               loop
               playsInline
               preload="auto"
-              poster="/videos/hero-ribbons-poster.webp"
+              poster="/videos/hero-tenancy-poster.webp"
               aria-hidden="true"
             >
-              <source src="/videos/hero-ribbons.webm" type="video/webm" />
-              <source src="/videos/hero-ribbons.mp4" type="video/mp4" />
+              <source src="/videos/hero-tenancy.webm" type="video/webm" />
+              <source src="/videos/hero-tenancy.mp4" type="video/mp4" />
             </video>
             <div className={styles.heroScrim} aria-hidden="true" />
             <div className={styles.heroContent}>
@@ -323,7 +323,7 @@ export default function LandingPage() {
               <h2 id="tenancy-title">
                 Repairs without
                 <br />
-                <AnimatedDoorMark size={64} /> the chase
+                <AnimatedDoorMark size={74} mode="swing" /> the chase
               </h2>
               <p>
                 Stop playing human relay across 40-message WhatsApp threads. Keep repairs,
@@ -358,26 +358,26 @@ export default function LandingPage() {
             <MotionCard
               title="Frictionless landlord and tenant comms, with you as mediator."
               slug="repairs-mediation"
-              bg="#17141C"
+              bg="#16141C"
               ink="light"
             />
             <MotionCard
               title="Minor-repair caps settled on sight, zero awkward chases."
               slug="repairs-cap"
-              bg="#EFECE6"
+              bg="#ECEAE3"
               ink="dark"
             />
             <MotionCard
               title="Photos, quotes, and invoices saved to one unit timeline."
               slug="repairs-log"
-              bg="#FBE8F1"
+              bg="#F9DCEB"
               ink="dark"
             />
             <MotionCard
               title="Spot repeat breakdowns before renewal or check-out."
               slug="repairs-appliances"
-              bg="#FFFFFF"
-              ink="dark"
+              bg="#261729"
+              ink="light"
             />
           </FeatureCarousel>
         </section>
@@ -389,7 +389,7 @@ export default function LandingPage() {
               <h2 id="how-title">
                 Proof from
                 <br />
-                <AnimatedDoorMark size={64} /> day one
+                <AnimatedDoorMark size={74} mode="unlock" /> day one
               </h2>
               <p>
                 Set a clean Day-1 baseline so repair responsibility and check-out deposits settle in
@@ -424,19 +424,19 @@ export default function LandingPage() {
             <MotionCard
               title="Spot it, mark it, keep the original untouched."
               slug="handover-markup"
-              bg="#17141C"
+              bg="#16141C"
               ink="light"
             />
             <MotionCard
               title="Compare check-out against frozen move-in proof."
               slug="handover-baseline"
-              bg="#EFECE6"
+              bg="#F3F0E8"
               ink="dark"
             />
             <MotionCard
               title="Human-written inventories pinned to floor plans."
               slug="handover-floorplan"
-              bg="#FBE8F1"
+              bg="#FADCEB"
               ink="dark"
             />
           </FeatureCarousel>
@@ -451,7 +451,7 @@ export default function LandingPage() {
               <h2 id="staging-chapter-title">
                 List, stage, &amp;
                 <br />
-                <AnimatedDoorMark size={64} /> lease faster
+                <AnimatedDoorMark size={74} mode="sparkle" /> lease faster
               </h2>
               <p>
                 Start before the TA is signed: turn cluttered or vacant rooms into window-locked
@@ -487,19 +487,19 @@ export default function LandingPage() {
             <MotionCard
               title="Stage a messy living room while windows stay locked."
               slug="staging-wipe"
-              bg="#17141C"
+              bg="#16141C"
               ink="light"
             />
             <MotionCard
               title="Drop up to 30 photos. Stage a whole unit at once."
               slug="staging-batch"
-              bg="#EFECE6"
-              ink="dark"
+              bg="#18141E"
+              ink="light"
             />
             <MotionCard
               title="Publish tracked links with MRT and 1 km schools."
               slug="staging-links"
-              bg="#FFFFFF"
+              bg="#FCF7B8"
               ink="dark"
             />
           </FeatureCarousel>
@@ -517,7 +517,7 @@ export default function LandingPage() {
               <h2 id="trust-title">
                 Locked by you,
                 <br />
-                <AnimatedDoorMark size={64} /> proven by us
+                <AnimatedDoorMark size={74} mode="seal" /> proven by us
               </h2>
               <p>
                 Sending locks the report. Every signed handover, repair decision, and renewal stays
@@ -556,26 +556,26 @@ export default function LandingPage() {
             <MotionCard
               title="Every signed PDF is frozen and SHA-256 verified."
               slug="trust-sha256"
-              bg="#FFFDF8"
+              bg="#FFFDF7"
               ink="dark"
             />
             <MotionCard
               title="Never lose a photo in lift lobbies or basements."
               slug="trust-offline"
-              bg="#FCF8C2"
+              bg="#FCF9BE"
               ink="dark"
             />
             <MotionCard
               id="check-out"
               title="One timeline from move-in through every renewal."
               slug="trust-timeline"
-              bg="#FCE6EE"
-              ink="dark"
+              bg="#2A192D"
+              ink="light"
             />
             <MotionCard
               title="Private to your team, with 30-day Bin restore."
               slug="trust-bin"
-              bg="#E9F5EE"
+              bg="#DFF5E8"
               ink="dark"
             />
           </FeatureCarousel>
@@ -729,7 +729,7 @@ export default function LandingPage() {
             <h2 id="start-title">
               Get started.
               <br />
-              Try <AnimatedDoorMark size={64} variant="white" /> Kivilo.
+              Try <AnimatedDoorMark size={74} variant="white" mode="swing" /> Kivilo.
             </h2>
             <div className={styles.closingActions}>
               <Link

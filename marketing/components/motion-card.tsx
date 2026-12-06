@@ -38,7 +38,7 @@ export function MotionCard({
           }
         }
       },
-      { rootMargin: '80px 0px', threshold: 0.25 },
+      { rootMargin: '100px 0px', threshold: 0.2 },
     )
     observer.observe(card)
     return () => observer.disconnect()
@@ -51,23 +51,27 @@ export function MotionCard({
     void video.play().catch(() => {})
   }
 
-  function nudge(e: PointerEvent<HTMLDivElement>) {
+  function tilt(e: PointerEvent<HTMLDivElement>) {
     playOnFocus()
     if (e.pointerType !== 'mouse') return
     const inner = innerRef.current
     if (!inner) return
     const r = inner.getBoundingClientRect()
-    const nx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * -5
-    const ny = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * -5
-    inner.style.setProperty('--mx', `${nx.toFixed(1)}px`)
-    inner.style.setProperty('--my', `${ny.toFixed(1)}px`)
+    const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
+    const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
+    inner.style.setProperty('--rx', `${(-dy * 4).toFixed(2)}deg`)
+    inner.style.setProperty('--ry', `${(dx * 4).toFixed(2)}deg`)
+    inner.style.setProperty('--lift', '-4px')
+    inner.style.setProperty('--sc', '1.012')
   }
 
-  function resetNudge() {
+  function resetTilt() {
     const inner = innerRef.current
     if (!inner) return
-    inner.style.setProperty('--mx', '0px')
-    inner.style.setProperty('--my', '0px')
+    inner.style.setProperty('--rx', '0deg')
+    inner.style.setProperty('--ry', '0deg')
+    inner.style.setProperty('--lift', '0px')
+    inner.style.setProperty('--sc', '1')
   }
 
   const cardStyle: CardStyle = {
@@ -84,9 +88,9 @@ export function MotionCard({
       <div
         ref={innerRef}
         className={styles.inner}
-        onPointerEnter={nudge}
-        onPointerMove={nudge}
-        onPointerLeave={resetNudge}
+        onPointerEnter={tilt}
+        onPointerMove={tilt}
+        onPointerLeave={resetTilt}
       >
         <video
           ref={videoRef}
