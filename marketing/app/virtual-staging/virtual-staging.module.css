@@ -91,7 +91,8 @@
 }
 
 .bandMuted {
-  background: #f5f5f7;
+  background: #ffffff;
+  border-block: 1px solid rgba(17, 17, 20, 0.07);
   padding: 84px 32px;
 }
 
@@ -119,9 +120,11 @@
 }
 
 .tierCard {
-  background: #f5f5f7;
-  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(17, 17, 20, 0.08);
+  border-radius: 24px;
   padding: 24px 26px;
+  box-shadow: 0 8px 24px rgba(17, 17, 20, 0.04);
 }
 
 .tierCard dt {

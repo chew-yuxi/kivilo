@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { LandingHeader } from '../../components/landing-header'
 import { KiviloMark } from '../../components/kivilo-mark'
 import { StagingShowcase } from '../../components/staging-showcase'
-import { AppDownloads } from '../../components/app-downloads'
+import { StoreButtons } from '../../components/app-downloads'
 import {
   DROP_AND_GO_STEPS,
   STAGING_COST_COMPARISON,
@@ -127,20 +127,20 @@ export default function VirtualStagingPage() {
       <a href="#main" className={landing.skipLink}>Skip to content</a>
 
       <LandingHeader>
-        <nav className={landing.exploreNavigation} aria-label="Explore Kivilo">
-          <Link href="/virtual-staging" aria-current="page">Virtual staging</Link>
+        <Link className={landing.wordmark} href="/" aria-label="Kivilo home">
+          <KiviloMark size={30} />kivilo
+        </Link>
+        <nav className={landing.navPill} aria-label="Main navigation">
           <Link href="/#how-it-works">Handovers</Link>
+          <Link href="/virtual-staging" aria-current="page">Virtual staging</Link>
+          <a href="#pricing">Pricing</a>
           <Link href="/compare">Compare</Link>
           <Link href="/guides">Guides</Link>
         </nav>
-        <Link className={landing.wordmark} href="/" aria-label="Kivilo home">
-          <KiviloMark size={34} />kivilo
-        </Link>
-        <nav className={landing.navigation} aria-label="Main navigation">
-          <a className={landing.desktopLink} href="#pricing">Pricing</a>
-          <Link href="https://my.kivilo.app/login">Log in</Link>
-          <Link href="https://my.kivilo.app/studio" prefetch={false} className={landing.smallButton}>Start free</Link>
-        </nav>
+        <div className={landing.headerActions}>
+          <Link className={landing.loginPill} href="https://my.kivilo.app/login">Log in</Link>
+          <Link href="https://my.kivilo.app/studio" prefetch={false} className={landing.startPill}>Start free</Link>
+        </div>
       </LandingHeader>
 
       <main id="main">
@@ -416,43 +416,52 @@ export default function VirtualStagingPage() {
           </nav>
         </section>
 
-        <section id="get-started" className={landing.finalCta} aria-labelledby="staging-start-title">
-          <h2 id="staging-start-title">Stage one unit in minutes.<br />Keep every handover tight.</h2>
-          <p>{FREE_MONTHLY_STAGINGS} free staging credit, unlimited HDR, and {FREE_ACTIVE_PROPERTIES} active properties free.</p>
-          <Link href="https://my.kivilo.app/studio" prefetch={false} className={landing.primaryButton}>
-            Start free in your browser
-          </Link>
-          <span className={landing.freeNote}>No credit card required. Works on web, iPhone, and Android.</span>
-          <AppDownloads />
+        <section id="get-started" className={landing.closingDark} aria-labelledby="staging-start-title">
+          <div className={landing.closingInner}>
+            <p className={landing.closingEyebrow}>Stage every room. Keep every handover tight.</p>
+            <h2 id="staging-start-title">
+              Start free.<br />
+              Try <span className={landing.inlineMark} aria-hidden="true"><KiviloMark size={52} /></span> Kivilo.
+            </h2>
+            <div className={landing.closingActions}>
+              <Link href="https://my.kivilo.app/studio" prefetch={false} className={landing.closingWhiteBtn}>
+                Start free in your browser
+              </Link>
+              <span className={landing.closingSubNote}>
+                {FREE_MONTHLY_STAGINGS} free staging credit, unlimited HDR, and {FREE_ACTIVE_PROPERTIES} active properties free.
+              </span>
+              <StoreButtons dark />
+            </div>
+          </div>
+
+          <footer className={landing.footerShell}>
+            <div className={landing.footerTop}>
+              <div>
+                <Link className={landing.wordmark} href="/" aria-label="Kivilo home">
+                  <KiviloMark size={30} />kivilo
+                </Link>
+                <p>A little more clarity.<br />A lot more peace of mind.</p>
+              </div>
+              <nav aria-label="Footer navigation">
+                <Link href="/virtual-staging">Virtual staging</Link>
+                <Link href="/compare">Compare</Link>
+                <Link href="/guides">Guides</Link>
+                <Link href="/product">Product facts</Link>
+                <Link href="/app">Get the app</Link>
+                <Link href="https://my.kivilo.app/support">Support</Link>
+                <Link href="https://my.kivilo.app/verify">Verify a report</Link>
+                <Link href="https://my.kivilo.app/privacy">Privacy</Link>
+                <Link href="https://my.kivilo.app/terms">Terms</Link>
+                <Link href="https://my.kivilo.app/delete-account">Delete account</Link>
+              </nav>
+            </div>
+            <div className={landing.footerBottom}>
+              <span>© {new Date().getFullYear()} Kivilo, NotTooSweetLabs Pte. Ltd.</span>
+              <span>Made in Singapore. Built for property agents.</span>
+            </div>
+          </footer>
         </section>
       </main>
-
-      <footer className={landing.footer}>
-        <div className={landing.footerTop}>
-          <div>
-            <Link className={landing.wordmark} href="/" aria-label="Kivilo home">
-              <KiviloMark size={34} />kivilo
-            </Link>
-            <p>A little more clarity.<br />A lot more peace of mind.</p>
-          </div>
-          <nav aria-label="Footer navigation">
-            <Link href="/virtual-staging">Virtual staging</Link>
-            <Link href="/compare">Compare</Link>
-            <Link href="/guides">Guides</Link>
-            <Link href="/product">Product facts</Link>
-            <Link href="/app">Get the app</Link>
-            <Link href="https://my.kivilo.app/support">Support</Link>
-            <Link href="https://my.kivilo.app/verify">Verify a report</Link>
-            <Link href="https://my.kivilo.app/privacy">Privacy</Link>
-            <Link href="https://my.kivilo.app/terms">Terms</Link>
-            <Link href="https://my.kivilo.app/delete-account">Delete account</Link>
-          </nav>
-        </div>
-        <div className={landing.footerBottom}>
-          <span>© {new Date().getFullYear()} Kivilo, NotTooSweetLabs Pte. Ltd.</span>
-          <span>Made in Singapore. Built for property agents.</span>
-        </div>
-      </footer>
     </div>
   )
 }

@@ -1,18 +1,18 @@
 .console {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1140px;
   margin: 0 auto;
-  background: #0b0b0e;
+  background: #0d0d12;
   color: #ffffff;
-  border-radius: 26px;
-  padding: 18px;
-  border: 1px solid rgba(17, 17, 20, 0.16);
-  box-shadow: 0 28px 64px rgba(17, 17, 20, 0.16);
+  border-radius: 32px;
+  padding: 20px;
+  border: 1px solid rgba(17, 17, 20, 0.14);
+  box-shadow: 0 32px 80px rgba(17, 17, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   text-align: left;
 }
 
 .compact {
-  margin-top: 28px;
+  margin-top: 34px;
 }
 
 .compact .stage {
@@ -217,7 +217,8 @@
 
 .presetTag {
   color: #a1a1aa;
-  font-size: 15px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -236,9 +237,9 @@
 }
 
 .proofCell dd {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   font-size: 17px;
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.35;
   color: #ffffff;
   font-variant-numeric: tabular-nums;

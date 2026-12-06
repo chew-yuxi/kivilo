@@ -1,0 +1,54 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0 0.08em;
+  transform: translateY(-0.07em);
+  perspective: 320px;
+}
+
+.svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+}
+
+.leaf {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.root[data-active='true'] .leaf {
+  animation: doorBounce 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.root:hover .leaf {
+  transform: scaleX(0.76) skewY(-4deg);
+}
+
+@keyframes doorBounce {
+  0% {
+    transform: scaleX(0.92) skewY(0deg);
+  }
+  42% {
+    transform: scaleX(0.72) skewY(-4deg);
+  }
+  75% {
+    transform: scaleX(1.03) skewY(1deg);
+  }
+  100% {
+    transform: scaleX(1) skewY(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-active='true'] .leaf {
+    animation: none;
+  }
+  .root:hover .leaf {
+    transform: none;
+  }
+}

@@ -7,15 +7,21 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
   return (
     <div className={styles.page}>
       <a className={styles.skipLink} href="#main">Skip to content</a>
-      <header className={styles.header}>
-        <Link className={styles.wordmark} href="/" aria-label="Kivilo home"><KiviloMark size={34} />kivilo</Link>
-        <nav aria-label="Main navigation">
-          <Link href="/virtual-staging">Virtual staging</Link>
-          <Link href="/compare">Compare</Link>
-          <Link href="/guides">Guides</Link>
-          <a className={styles.button} href="https://my.kivilo.app/login">Start free</a>
-        </nav>
-      </header>
+      <div className={styles.headerWrap}>
+        <header className={styles.header}>
+          <Link className={styles.wordmark} href="/" aria-label="Kivilo home"><KiviloMark size={30} />kivilo</Link>
+          <nav className={styles.navPill} aria-label="Main navigation">
+            <Link href="/#how-it-works">Handovers</Link>
+            <Link href="/virtual-staging">Virtual staging</Link>
+            <Link href="/compare">Compare</Link>
+            <Link href="/guides">Guides</Link>
+          </nav>
+          <div className={styles.headerActions}>
+            <a className={styles.loginLink} href="https://my.kivilo.app/login">Log in</a>
+            <a className={styles.button} href="https://my.kivilo.app/inspections">Start free</a>
+          </div>
+        </header>
+      </div>
       <main id="main">{children}</main>
       <footer className={styles.footer}>
         <p>Kivilo, NotTooSweetLabs Pte. Ltd.<br />Made in Singapore. Built for property agents.</p>

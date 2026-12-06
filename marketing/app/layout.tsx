@@ -1,7 +1,22 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import { AcquisitionCapture } from '../components/acquisition-capture'
 import './globals.css'
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-sans',
+  display: 'swap',
+})
+
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kivilo.app'),
@@ -10,11 +25,21 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
+  themeColor: '#f6f5fa',
   width: 'device-width',
   initialScale: 1,
 }
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
-  return <html lang="en-SG"><head><link rel="describedby" href="/llms.txt" type="text/plain" /></head><body><AcquisitionCapture />{children}</body></html>
+  return (
+    <html lang="en-SG" className={`${jakarta.variable} ${mono.variable}`}>
+      <head>
+        <link rel="describedby" href="/llms.txt" type="text/plain" />
+      </head>
+      <body>
+        <AcquisitionCapture />
+        {children}
+      </body>
+    </html>
+  )
 }
