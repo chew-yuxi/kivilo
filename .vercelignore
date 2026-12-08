@@ -13,5 +13,8 @@ tmp/
 .claude/
 docs/
 plans/
-marketing/
+marketing/out/
+marketing/.next/
+marketing/.wrangler/
+marketing/public/
 build/
