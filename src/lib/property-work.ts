@@ -1,7 +1,7 @@
 import { recordedAmount } from '@/lib/tenancy-amounts'
 import { db } from '@/lib/db'
 import { actsAsAgent, inspectionScope, managedStandalonePropertyScope, managedTenancies, standalonePropertyScope, supportingDocumentTenancies } from '@/lib/auth'
-import { inspectionWorkScope, type InspectionWorkFilters } from '@/lib/inspection-work'
+import { inspectionWorkScope, tenancyWorkScope, type InspectionWorkFilters } from '@/lib/inspection-work'
 import { listTenancies } from '@/lib/maintenance'
 import { manageableProperty, propertyState } from '@/lib/property-management'
 import { propertyLabel } from '@/lib/format'
@@ -114,6 +114,14 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
       },
     }
     : inspectionWorkScope(actorId, { ...narrow, state })
+  const tenancyWhere: Prisma.TenancyWhereInput = state === 'trash'
+    ? {
+      property: { AND: [{ trashedAt: { not: null } }, manageableProperty(actorId)] },
+      ...(narrow.agencyId ? { agencyId: narrow.agencyId } : {}),
+      ...(narrow.personal ? { agencyId: null } : {}),
+      ...(narrow.assigneeId ? { agentId: narrow.assigneeId } : {}),
+    }
+    : tenancyWorkScope(actorId, { ...narrow, state })
   const standaloneWhere: Prisma.PropertyWhereInput = {
     ...(state === 'trash'
       ? { AND: [managedStandalonePropertyScope(actorId), { trashedAt: { not: null } }] }
@@ -129,28 +137,33 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
     ...(state !== 'trash' && (narrow.mine ?? !narrow.agencyId) ? { createdById: actorId } : {}),
   }
 
-  const [inspections, standaloneProperties] = await Promise.all([
+  const tenancyCardSelect = {
+    id: true, startDate: true, endDate: true, createdAt: true, updatedAt: true,
+    property: true, landlordId: true, tenantId: true,
+    landlord: { select: { name: true } },
+    tenant: { select: { name: true } },
+    agency: { select: { name: true } },
+    agent: { select: { name: true } },
+  } satisfies Prisma.TenancySelect
+
+  const [inspections, visibleTenancies, standaloneProperties] = await Promise.all([
     db.inspection.findMany({
       where,
       select: {
         id: true, kind: true, status: true, createdAt: true, conductedAt: true,
-        tenancy: {
-          select: {
-            id: true, startDate: true, endDate: true, createdAt: true,
-            property: true, landlordId: true, tenantId: true,
-            landlord: { select: { name: true } },
-            tenant: { select: { name: true } },
-            agency: { select: { name: true } },
-            agent: { select: { name: true } },
-          },
-        },
+        tenancy: { select: tenancyCardSelect },
       },
+    }),
+    db.tenancy.findMany({
+      where: tenancyWhere,
+      select: tenancyCardSelect,
     }),
     db.property.findMany({
       where: standaloneWhere,
       include: {
         agency: { select: { name: true } },
         createdBy: { select: { name: true } },
+        landlord: { select: { name: true } },
         listing: { select: { slug: true, published: true, _count: { select: { events: { where: { kind: 'VIEW' } }, enquiries: true } } } },
         _count: { select: { marketingAssets: true } },
         marketingAssets: {
@@ -161,12 +174,32 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
       },
     }),
   ])
-  const card = await cardDetails(actorId, inspections)
+  const allTenancyIds = [
+    ...new Set([
+      ...inspections.map((row) => row.tenancy.id),
+      ...visibleTenancies.map((row) => row.id),
+    ]),
+  ]
+  const card = await cardDetails(actorId, inspections, allTenancyIds)
 
-  const byProperty = new Map<string, typeof inspections>()
+  type TenancyCardRow = (typeof visibleTenancies)[number] | (typeof inspections)[number]['tenancy']
+  const byProperty = new Map<string, { tenancies: Map<string, TenancyCardRow>; inspections: typeof inspections }>()
+  const ensureProperty = (propertyId: string) => {
+    let entry = byProperty.get(propertyId)
+    if (!entry) {
+      entry = { tenancies: new Map(), inspections: [] }
+      byProperty.set(propertyId, entry)
+    }
+    return entry
+  }
   for (const inspection of inspections) {
-    const id = inspection.tenancy.property.id
-    byProperty.set(id, [...(byProperty.get(id) ?? []), inspection])
+    const entry = ensureProperty(inspection.tenancy.property.id)
+    entry.inspections.push(inspection)
+    entry.tenancies.set(inspection.tenancy.id, inspection.tenancy)
+  }
+  for (const tenancy of visibleTenancies) {
+    const entry = ensureProperty(tenancy.property.id)
+    if (!entry.tenancies.has(tenancy.id)) entry.tenancies.set(tenancy.id, tenancy)
   }
 
   const inspectionPropertyIds = [...byProperty.keys()]
@@ -211,16 +244,18 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
     }] as const
   })))
 
-  const tenancyCards = [...byProperty.values()].map((rows) => {
-    const tenancies = new Map(rows.map((row) => [row.tenancy.id, row.tenancy]))
-    const current = [...tenancies.values()].sort((a, b) =>
+  const tenancyCards = [...byProperty.values()].map((entry) => {
+    const rows = entry.inspections
+    const current = [...entry.tenancies.values()].sort((a, b) =>
       b.startDate.getTime() - a.startDate.getTime() || b.createdAt.getTime() - a.createdAt.getTime())[0]
     const reports = rows.filter((row) => row.tenancy.id === current.id)
     const { stage, next } = propertyStage(reports, current.endDate, now)
-    const lastActivity = rows.reduce((latest, row) => {
-      const at = row.conductedAt ?? row.createdAt
-      return at > latest ? at : latest
-    }, rows[0].createdAt)
+    const lastActivity = rows.length > 0
+      ? rows.reduce((latest, row) => {
+          const at = row.conductedAt ?? row.createdAt
+          return at > latest ? at : latest
+        }, rows[0].createdAt)
+      : (current.updatedAt ?? current.createdAt)
     const newestFirst = [...rows].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     const covered = newestFirst.find((row) => row.kind === 'CHECK_IN' && card.covers.has(row.id))
       ?? newestFirst.find((row) => card.covers.has(row.id))
@@ -245,7 +280,7 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
       nextInspectionId: next?.id ?? null,
       nextInspectionKind: next?.kind ?? null,
       reports: rows.length,
-      tenancies: tenancies.size,
+      tenancies: entry.tenancies.size,
       marketingPhotoCount: meta?.marketingPhotoCount ?? 0,
       listingSlug: meta?.listingSlug ?? null,
       listingPublished: meta?.listingPublished ?? false,
@@ -263,7 +298,7 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
       ? `Listing live, ${views} ${views === 1 ? 'view' : 'views'}`
       : photos > 0
         ? `${photos} marketing ${photos === 1 ? 'photo' : 'photos'}, ready to publish`
-        : 'Add marketing photos or start check-in'
+        : 'Add marketing photos, tenancy, or check-in'
     return {
       id: property.id,
       address: propertyLabel(property),
@@ -271,7 +306,7 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
       state: propertyState(property),
       trashExpiresAt: property.trashExpiresAt?.toISOString() ?? null,
       tenancyId: null as string | null,
-      landlord: '',
+      landlord: property.landlord?.name ?? '',
       tenant: '',
       agencyName: property.agency?.name ?? null,
       leadAgentName: property.createdBy?.name ?? null,
@@ -308,8 +343,9 @@ type WorkRow = {
 /// What the cards show beyond the stage, fetched for every listed report at once. Each
 /// read is limited to reports already in the viewer's scope, and repair counts to the
 /// terms whose repairs the viewer may open.
-async function cardDetails(actorId: string, rows: WorkRow[]) {
+async function cardDetails(actorId: string, rows: WorkRow[], extraTenancyIds: string[] = []) {
   const ids = rows.map((row) => row.id)
+  const tenancyIds = [...new Set([...rows.map((row) => row.tenancy.id), ...extraTenancyIds])]
   const ofStatus = (...statuses: InspectionStatus[]) =>
     rows.filter((row) => statuses.includes(row.status)).map((row) => row.id)
   const completedCheckOuts = rows
@@ -329,7 +365,7 @@ async function cardDetails(actorId: string, rows: WorkRow[]) {
       where: { inspectionId: { in: ofStatus('AWAITING_SIGNATURE') } },
       select: { inspectionId: true, stakeholderId: true },
     }),
-    listTenancies(actorId, { tenancyIds: [...new Set(rows.map((row) => row.tenancy.id))] }),
+    tenancyIds.length === 0 ? [] : listTenancies(actorId, { tenancyIds }),
     db.reportAddendum.groupBy({
       by: ['inspectionId'],
       where: { inspectionId: { in: ids }, publishedAt: { not: null }, acknowledgedAt: null, disputedAt: null },
@@ -340,8 +376,7 @@ async function cardDetails(actorId: string, rows: WorkRow[]) {
       FROM "AssessmentVersion" WHERE "inspectionId" IN (${Prisma.join(completedCheckOuts)})
       ORDER BY "inspectionId", "version" DESC`,
   ])
-  const repairTenancies = [...new Set(rows.map((row) => row.tenancy.id))]
-    .filter((id) => openable.some((tenancy) => tenancy.id === id))
+  const repairTenancies = tenancyIds.filter((id) => openable.some((tenancy) => tenancy.id === id))
   const [repairs, responses] = await Promise.all([
     db.maintenanceCase.groupBy({
       by: ['tenancyId'],
@@ -398,6 +433,7 @@ export async function startableProperties(actorId: string) {
     select: {
       id: true, line1: true, unit: true, postalCode: true, type: true, country: true,
       agency: { select: { id: true, name: true } },
+      landlord: { select: { name: true, email: true } },
       tenancies: {
         where: managedTenancies(actorId),
         orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
@@ -465,7 +501,11 @@ export async function startableProperties(actorId: string) {
       agencyName: latest?.agency?.name ?? property.agency?.name ?? null,
       lastTenant: latest?.tenant.name ?? '',
       /// Offered as the new tenancy's landlord; `sameLandlord` links exactly this person.
-      lastLandlord: latest ? { name: latest.landlord.name, email: latest.landlord.email } : null,
+      lastLandlord: latest
+        ? { name: latest.landlord.name, email: latest.landlord.email }
+        : property.landlord
+          ? { name: property.landlord.name, email: property.landlord.email }
+          : null,
       lastEndDate: latest ? latest.endDate.toISOString().slice(0, 10) : '',
       furnishingLevel: latest?.inspections[0]?.furnishingLevel ?? null,
       rooms: rooms.get(property.id) ?? [],
@@ -515,10 +555,22 @@ function nextAndWaiting(
 /// Everything at one address the viewer works: every term, newest first, with the
 /// reports in each that they can open, and which linked screens they may open.
 export async function propertyOverview(propertyId: string, actorId: string, now = new Date()) {
-  const [property, inspections, standaloneMatch, marketingCount, listingSummary] = await Promise.all([
+  const termSelect = {
+    id: true, startDate: true, endDate: true, createdAt: true, monthlyRent: true, deposit: true, monthlyRentEntered: true, depositEntered: true,
+    landlordId: true, tenantId: true,
+    tenant: { select: { name: true, email: true } },
+    landlord: { select: { name: true, email: true } },
+    agency: { select: { name: true } },
+    agent: { select: { name: true } },
+  } satisfies Prisma.TenancySelect
+
+  const [property, inspections, visibleTenancies, standaloneMatch, marketingCount, listingSummary] = await Promise.all([
     db.property.findUnique({
       where: { id: propertyId },
-      include: { agency: { select: { id: true, name: true } } },
+      include: {
+        agency: { select: { id: true, name: true } },
+        landlord: { select: { id: true, name: true, email: true } },
+      },
     }),
     db.inspection.findMany({
       where: {
@@ -536,17 +588,20 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       orderBy: { createdAt: 'desc' },
       select: {
         id: true, kind: true, status: true, createdAt: true, conductedAt: true,
-        tenancy: {
-          select: {
-            id: true, startDate: true, endDate: true, createdAt: true, monthlyRent: true, deposit: true, monthlyRentEntered: true, depositEntered: true,
-            landlordId: true, tenantId: true,
-            tenant: { select: { name: true, email: true } },
-            landlord: { select: { name: true, email: true } },
-            agency: { select: { name: true } },
-            agent: { select: { name: true } },
-          },
-        },
+        tenancy: { select: termSelect },
       },
+    }),
+    db.tenancy.findMany({
+      where: {
+        propertyId,
+        OR: [
+          actsAsAgent(actorId),
+          { AND: [managedTenancies(actorId), { property: { trashedAt: null } }] },
+          { property: { trashedAt: { not: null }, AND: [manageableProperty(actorId)] } },
+        ],
+      },
+      orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+      select: termSelect,
     }),
     db.property.findFirst({
       where: { id: propertyId, OR: [standalonePropertyScope(actorId), managedStandalonePropertyScope(actorId)] },
@@ -565,9 +620,11 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       },
     }),
   ])
-  if (!property || (inspections.length === 0 && !standaloneMatch)) throw new Error('Property not found')
+  if (!property || (inspections.length === 0 && visibleTenancies.length === 0 && !standaloneMatch)) {
+    throw new Error('Property not found')
+  }
 
-  if (inspections.length === 0) {
+  if (inspections.length === 0 && visibleTenancies.length === 0) {
     const floorPlanData = property.trashedAt
       ? { floorPlans: [], canEdit: false }
       : await listPropertyFloorPlans(propertyId, actorId).catch(() => ({ floorPlans: [], canEdit: false }))
@@ -585,6 +642,9 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       areaSqft: property.areaSqft,
       agencyId: property.agencyId,
       agencyName: property.agency?.name ?? null,
+      landlordId: property.landlord?.id ?? null,
+      landlordName: property.landlord?.name ?? null,
+      landlordEmail: property.landlord?.email ?? null,
       country: property.country,
       currency: currency(property.country),
       state: propertyState(property),
@@ -594,7 +654,7 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
         ? `Listing live, ${views} ${views === 1 ? 'view' : 'views'}`
         : marketingCount > 0
           ? `${marketingCount} marketing ${marketingCount === 1 ? 'photo' : 'photos'}, ready to publish`
-          : 'Add marketing photos or start check-in',
+          : 'Add marketing photos, tenancy, or check-in',
       attention: { openRepairs: 0, pendingUpdates: 0, depositAnswersMissing: 0 },
       nextInspectionId: null as string | null,
       nextInspectionKind: null as 'CHECK_IN' | 'CHECK_OUT' | null,
@@ -634,14 +694,17 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
   const editableTenancies = new Set((await db.tenancy.findMany({
     where: { propertyId, AND: [actsAsAgent(actorId)] }, select: { id: true },
   })).map((tenancy) => tenancy.id))
-  const terms = new Map<string, (typeof inspections)[number]['tenancy']>()
-  for (const inspection of inspections) terms.set(inspection.tenancy.id, inspection.tenancy)
+  const terms = new Map<string, (typeof visibleTenancies)[number]>()
+  for (const tenancy of visibleTenancies) terms.set(tenancy.id, tenancy)
+  for (const inspection of inspections) {
+    if (!terms.has(inspection.tenancy.id)) terms.set(inspection.tenancy.id, inspection.tenancy)
+  }
   const ordered = [...terms.values()].sort((a, b) =>
     b.startDate.getTime() - a.startDate.getTime() || b.createdAt.getTime() - a.createdAt.getTime())
   const currentReports = inspections.filter((row) => row.tenancy.id === ordered[0].id)
   const { stage, next } = propertyStage(currentReports, ordered[0].endDate, now)
   const [card, floorPlanData, priorReportRows] = await Promise.all([
-    cardDetails(actorId, currentReports),
+    cardDetails(actorId, currentReports, ordered.map((term) => term.id)),
     property.trashedAt
       ? { floorPlans: [], canEdit: false }
       : listPropertyFloorPlans(propertyId, actorId).catch(() => ({ floorPlans: [], canEdit: false })),
@@ -680,6 +743,11 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
     areaSqft: property.areaSqft,
     agencyId: property.agencyId,
     agencyName: ordered[0].agency?.name ?? property.agency?.name ?? null,
+    landlordId: property.landlord?.id ?? ordered[0].landlordId,
+    landlordName: property.landlord?.name ?? ordered[0].landlord.name,
+    landlordEmail: editableTenancies.has(ordered[0].id)
+      ? (property.landlord?.email ?? ordered[0].landlord.email)
+      : null,
     marketingPhotoCount: marketingCount,
     listing: listingSummary
       ? {
@@ -699,13 +767,17 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
         : propertyDetailsFrozen ? 'Property details are fixed because a report was sent for signature.' : null,
     terms: ordered.map((term) => {
       const fullAccess = editableTenancies.has(term.id)
-      const detailsFrozen = inspections.some((inspection) => inspection.tenancy.id === term.id &&
-        (inspection.status === 'AWAITING_SIGNATURE' || inspection.status === 'COMPLETED'))
+      const termReports = inspections.filter((row) => row.tenancy.id === term.id)
+      const hasCheckIn = termReports.some((row) => row.kind === 'CHECK_IN')
+      const hasCheckOut = termReports.some((row) => row.kind === 'CHECK_OUT')
+      const detailsFrozen = termReports.some((inspection) =>
+        inspection.status === 'AWAITING_SIGNATURE' || inspection.status === 'COMPLETED')
       return {
         tenancyId: term.id,
-        startCheckOutFrom: fullAccess && !property.archivedAt && !property.trashedAt &&
-          !inspections.some(row => row.tenancy.id === term.id && row.kind === 'CHECK_OUT')
-          ? inspections.find(row => row.tenancy.id === term.id && row.kind === 'CHECK_IN' && row.status === 'COMPLETED')?.id ?? null
+        canStartCheckIn: fullAccess && !property.archivedAt && !property.trashedAt && !hasCheckIn,
+        canStartCheckOut: fullAccess && !property.archivedAt && !property.trashedAt && !hasCheckOut,
+        startCheckOutFrom: fullAccess && !property.archivedAt && !property.trashedAt && !hasCheckOut
+          ? termReports.find((row) => row.kind === 'CHECK_IN' && row.status === 'COMPLETED')?.id ?? null
           : null,
         startDate: term.startDate.toISOString(),
         endDate: term.endDate.toISOString(),
@@ -725,7 +797,7 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
         priorConditionReportCount: priorReportCounts.get(term.id) ?? 0,
         /// The same shape as GET /api/v1/tenancies, for the repairs and assets screen.
         tenancy: openable.get(term.id) ?? null,
-        reports: inspections.filter((row) => row.tenancy.id === term.id).map((row) => ({
+        reports: termReports.map((row) => ({
           id: row.id,
           kind: row.kind,
           status: row.status,

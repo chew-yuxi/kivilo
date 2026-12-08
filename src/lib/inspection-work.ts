@@ -1,5 +1,5 @@
 import type { InspectionStatus, Prisma } from '@/generated/prisma'
-import { inspectionScope } from '@/lib/auth'
+import { actsAsAgent, inspectionScope } from '@/lib/auth'
 
 export type InspectionWorkFilters = {
   agencyId?: string
@@ -27,6 +27,29 @@ export function inspectionWorkScope(actorId: string, filters: InspectionWorkFilt
   ] })
   if (filters.assigneeId) and.push({ tenancy: { agentId: filters.assigneeId } })
   if (filters.status) and.push({ status: filters.status })
+  return { AND: and }
+}
+
+/// Same workspace narrowing as `inspectionWorkScope`, for ongoing tenancies that may
+/// not have any check-in or check-out report yet.
+export function tenancyWorkScope(
+  actorId: string,
+  filters: Omit<InspectionWorkFilters, 'status'> = {},
+): Prisma.TenancyWhereInput {
+  const and: Prisma.TenancyWhereInput[] = [
+    actsAsAgent(actorId),
+    { property: { trashedAt: null, archivedAt: filters.state === 'archived' ? { not: null } : null } },
+  ]
+  if (filters.agencyId) and.push({
+    agencyId: filters.agencyId,
+    agency: { members: { some: { stakeholderId: actorId, status: 'ACTIVE' } } },
+  })
+  if (filters.personal) and.push({ agencyId: null })
+  if (filters.mine ?? !filters.agencyId) and.push({ OR: [
+    { agentId: actorId },
+    { collaborators: { some: { stakeholderId: actorId } } },
+  ] })
+  if (filters.assigneeId) and.push({ agentId: filters.assigneeId })
   return { AND: and }
 }
 

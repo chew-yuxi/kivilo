@@ -1,6 +1,8 @@
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 import { CheckOutButton } from '@/components/check-out-button'
+import { NewTenancyCard } from '@/components/new-tenancy-card'
+import { StartTenancyInspectionButton } from '@/components/start-tenancy-inspection-button'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAgent } from '@/lib/auth'
@@ -37,7 +39,10 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
         <Link href="/properties" className="text-link inline-flex min-h-11 items-center text-sm">{w.backToProperties}</Link>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight break-words">{property.address}</h1>
         <p className="mt-1 text-sm text-gray-500">
-          {[current?.tenant ?? null, current?.agencyName ?? property.agencyName ?? 'Personal'].filter(Boolean).join(', ')}
+          {[
+            current ? current.tenant : property.landlordName ? `Landlord: ${property.landlordName}` : null,
+            current?.agencyName ?? property.agencyName ?? 'Personal',
+          ].filter(Boolean).join(', ')}
         </p>
         <div className="mt-3">
           <PropertyStagePill stage={property.stage} label={w.propertyStageLabels[property.stage]} />
@@ -75,6 +80,9 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
           bedrooms: property.bedrooms,
           bathrooms: property.bathrooms,
           areaSqft: property.areaSqft,
+          landlordName: property.landlordName,
+          landlordEmail: property.landlordEmail,
+          canEditLandlord: !current,
           canEditPropertyDetails: property.canEditPropertyDetails,
           propertyDetailsLockedReason: property.propertyDetailsLockedReason,
         }}
@@ -90,6 +98,15 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
             {w.propertySettings}
           </Link>
         </section>
+      )}
+
+      {!current && property.state === 'ACTIVE' && (
+        <NewTenancyCard
+          propertyId={property.id}
+          currency={property.currency}
+          defaultLandlordName={property.landlordName}
+          defaultLandlordEmail={property.landlordEmail}
+        />
       )}
 
       {!current && property.state !== 'TRASHED' && (
@@ -115,32 +132,47 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
           <p className="mt-1 text-sm text-[#52525b]">
             {[term.tenant, `${shortDate(term.startDate)} ${w.labelTo} ${shortDate(term.endDate)}`, term.leadAgentName].filter(Boolean).join(', ')}
           </p>
-          <ul className="mt-3 divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f5f5f7]">
-            {term.reports.map((report) => (
-              <li key={report.id}>
-                {property.state === 'TRASHED' ? (
-                  <div className="flex items-center gap-4 px-5 py-4 text-gray-500">
-                    <span className="min-w-0 flex-1 text-sm font-medium">
-                      {report.kind === 'CHECK_IN' ? 'Check-in' : 'Check-out'}
-                    </span>
-                    <StatusBadge status={report.status} />
-                  </div>
-                ) : (
-                  <Link href={`/inspections/${report.id}`} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#ececf0]">
-                    <span className="min-w-0 flex-1 text-sm font-medium">
-                      {report.kind === 'CHECK_IN' ? 'Check-in' : 'Check-out'}
-                    </span>
-                    <StatusBadge status={report.status} />
-                    <span aria-hidden="true" className="text-xl text-gray-500">›</span>
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-          {term.startCheckOutFrom && <CheckOutButton compact baselineId={term.startCheckOutFrom} existingCheckOutId={null} />}
-          {term.canOpenDocuments && (
-            <Link href={`/tenancies/${term.tenancyId}/documents`} className="action-secondary mt-3 flex w-full sm:inline-flex sm:w-auto">{w.documents}</Link>
+          {term.reports.length > 0 ? (
+            <ul className="mt-3 divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f5f5f7]">
+              {term.reports.map((report) => (
+                <li key={report.id}>
+                  {property.state === 'TRASHED' ? (
+                    <div className="flex items-center gap-4 px-5 py-4 text-gray-500">
+                      <span className="min-w-0 flex-1 text-sm font-medium">
+                        {report.kind === 'CHECK_IN' ? 'Check-in' : 'Check-out'}
+                      </span>
+                      <StatusBadge status={report.status} />
+                    </div>
+                  ) : (
+                    <Link href={`/inspections/${report.id}`} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#ececf0]">
+                      <span className="min-w-0 flex-1 text-sm font-medium">
+                        {report.kind === 'CHECK_IN' ? 'Check-in' : 'Check-out'}
+                      </span>
+                      <StatusBadge status={report.status} />
+                      <span aria-hidden="true" className="text-xl text-gray-500">›</span>
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 rounded-2xl bg-[#f5f5f7] px-5 py-4 text-sm text-[#52525b]">
+              Active tenancy without a handover report yet.
+            </p>
           )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {term.canStartCheckIn && (
+              <StartTenancyInspectionButton tenancyId={term.tenancyId} kind="CHECK_IN" label="Start check-in" />
+            )}
+            {term.startCheckOutFrom ? (
+              <CheckOutButton compact baselineId={term.startCheckOutFrom} existingCheckOutId={null} />
+            ) : term.canStartCheckOut ? (
+              <StartTenancyInspectionButton tenancyId={term.tenancyId} kind="CHECK_OUT" label={w.startCheckOut} />
+            ) : null}
+            {term.canOpenDocuments && (
+              <Link href={`/tenancies/${term.tenancyId}/documents`} className="action-secondary">{w.documents}</Link>
+            )}
+          </div>
         </section>
       ))}
 

@@ -3,20 +3,36 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const {
   mockFindUniqueProperty,
   mockFindFirstProperty,
+  mockCreateProperty,
   mockUpdateProperty,
+  mockCountProperty,
   mockFindManyTenancy,
   mockFindFirstTenancy,
+  mockCountTenancy,
   mockCountInspection,
+  mockFindUniqueStakeholder,
+  mockCreateStakeholder,
+  mockUpdateStakeholder,
+  mockFindUniqueActorStakeholder,
+  mockFindFirstMembership,
   mockFindFirstAccountDeletion,
   mockQueryRaw,
   mockRecordEvent,
 } = vi.hoisted(() => ({
   mockFindUniqueProperty: vi.fn(),
   mockFindFirstProperty: vi.fn(),
+  mockCreateProperty: vi.fn(),
   mockUpdateProperty: vi.fn(),
+  mockCountProperty: vi.fn(),
   mockFindManyTenancy: vi.fn(),
   mockFindFirstTenancy: vi.fn(),
+  mockCountTenancy: vi.fn(),
   mockCountInspection: vi.fn(),
+  mockFindUniqueStakeholder: vi.fn(),
+  mockCreateStakeholder: vi.fn(),
+  mockUpdateStakeholder: vi.fn(),
+  mockFindUniqueActorStakeholder: vi.fn(),
+  mockFindFirstMembership: vi.fn(),
   mockFindFirstAccountDeletion: vi.fn(),
   mockQueryRaw: vi.fn(),
   mockRecordEvent: vi.fn(),
@@ -26,14 +42,25 @@ const mockTx = {
   property: {
     findUnique: mockFindUniqueProperty,
     findFirst: mockFindFirstProperty,
+    create: mockCreateProperty,
     update: mockUpdateProperty,
+    count: mockCountProperty,
   },
   tenancy: {
     findMany: mockFindManyTenancy,
     findFirst: mockFindFirstTenancy,
+    count: mockCountTenancy,
   },
   inspection: {
     count: mockCountInspection,
+  },
+  stakeholder: {
+    findUnique: mockFindUniqueStakeholder,
+    create: mockCreateStakeholder,
+    update: mockUpdateStakeholder,
+  },
+  agencyMembership: {
+    findFirst: mockFindFirstMembership,
   },
   accountDeletionRequest: {
     findFirst: mockFindFirstAccountDeletion,
@@ -43,6 +70,9 @@ const mockTx = {
 
 vi.mock('@/lib/db', () => ({
   db: {
+    stakeholder: {
+      findUnique: mockFindUniqueActorStakeholder,
+    },
     $transaction: vi.fn(async (callback: (tx: typeof mockTx) => unknown) => callback(mockTx)),
   },
 }))
@@ -55,7 +85,7 @@ vi.mock('@/lib/property-history', async () => {
   }
 })
 
-import { updatePropertyDetails } from '@/lib/properties'
+import { createStandaloneProperty, updatePropertyDetails } from '@/lib/properties'
 
 const baseProperty = {
   id: 'prop-1',
@@ -76,15 +106,29 @@ describe('updatePropertyDetails', () => {
     vi.clearAllMocks()
     mockFindManyTenancy.mockResolvedValue([])
     mockFindFirstAccountDeletion.mockResolvedValue(null)
+    mockFindUniqueActorStakeholder.mockResolvedValue({ id: 'agent-1', country: 'SG' })
+    mockFindFirstMembership.mockResolvedValue(null)
+    mockFindUniqueStakeholder.mockResolvedValue(null)
+    mockCreateStakeholder.mockResolvedValue({ id: 'landlord-new', name: 'Owner Tan', email: 'owner@example.com' })
+    mockUpdateStakeholder.mockResolvedValue({ id: 'landlord-1', name: 'Updated Owner', email: null })
+    mockCountTenancy.mockResolvedValue(0)
+    mockCountProperty.mockResolvedValue(1)
     mockQueryRaw.mockResolvedValue([])
     mockCountInspection.mockResolvedValue(0)
     mockFindFirstTenancy.mockResolvedValue(null)
     mockFindFirstProperty.mockResolvedValue({ id: 'prop-1' })
     mockFindUniqueProperty
       .mockResolvedValueOnce({ agencyId: null })
-      .mockResolvedValueOnce({ ...baseProperty })
+      .mockResolvedValueOnce({ ...baseProperty, landlordId: null, landlord: null })
+    mockCreateProperty.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
+      id: 'prop-new',
+      ...data,
+      landlord: data.landlordId ? { id: data.landlordId, name: 'Owner Tan', email: 'owner@example.com' } : null,
+    }))
     mockUpdateProperty.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
       ...baseProperty,
+      landlordId: null,
+      landlord: null,
       ...data,
     }))
   })
@@ -236,5 +280,148 @@ describe('updatePropertyDetails', () => {
     expect(result.address).toBe('#05-01, 10 Marina Way, Singapore 018983')
     expect(mockUpdateProperty).not.toHaveBeenCalled()
     expect(mockRecordEvent).not.toHaveBeenCalled()
+  })
+
+  it('sets, edits, clears, and freezes pre-lease landlord assignment cleanly', async () => {
+    // Setting a new landlord updates Property.landlordId and records diff.
+    mockUpdateProperty.mockResolvedValueOnce({
+      ...baseProperty,
+      landlordId: 'landlord-new',
+      landlord: { id: 'landlord-new', name: 'Owner Tan', email: 'owner@example.com', authUserId: null },
+    })
+    const setResult = await updatePropertyDetails('prop-1', 'agent-1', {
+      line1: baseProperty.line1,
+      unit: baseProperty.unit,
+      postalCode: baseProperty.postalCode,
+      propertyType: baseProperty.type,
+      bedrooms: baseProperty.bedrooms,
+      bathrooms: baseProperty.bathrooms,
+      areaSqft: baseProperty.areaSqft,
+      landlordName: 'Owner Tan',
+      landlordEmail: 'Owner@Example.com',
+    })
+    expect(mockCreateStakeholder).toHaveBeenCalledWith({
+      data: { name: 'Owner Tan', email: 'owner@example.com' },
+    })
+    expect(mockUpdateProperty).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ landlordId: 'landlord-new' }),
+    }))
+    expect(setResult.landlordId).toBe('landlord-new')
+    expect(setResult.landlordEmail).toBe('owner@example.com')
+
+    // Clearing the pre-lease landlord sets Property.landlordId to null.
+    mockFindUniqueProperty.mockReset()
+    mockFindUniqueProperty
+      .mockResolvedValueOnce({ agencyId: null })
+      .mockResolvedValueOnce({
+        ...baseProperty,
+        landlordId: 'landlord-1',
+        landlord: { id: 'landlord-1', name: 'Owner Tan', email: 'owner@example.com', authUserId: null },
+      })
+    mockUpdateProperty.mockResolvedValueOnce({
+      ...baseProperty,
+      landlordId: null,
+      landlord: null,
+    })
+    const cleared = await updatePropertyDetails('prop-1', 'agent-1', {
+      line1: baseProperty.line1,
+      unit: baseProperty.unit,
+      postalCode: baseProperty.postalCode,
+      propertyType: baseProperty.type,
+      bedrooms: baseProperty.bedrooms,
+      bathrooms: baseProperty.bathrooms,
+      areaSqft: baseProperty.areaSqft,
+      landlordName: '',
+      landlordEmail: '',
+    })
+    expect(cleared.landlordId).toBeNull()
+
+    // Once a tenancy exists, landlord edits on property details are ignored.
+    mockFindUniqueProperty.mockReset()
+    mockFindUniqueProperty
+      .mockResolvedValueOnce({ agencyId: null })
+      .mockResolvedValueOnce({
+        ...baseProperty,
+        landlordId: 'landlord-1',
+        landlord: { id: 'landlord-1', name: 'Owner Tan', email: 'owner@example.com', authUserId: null },
+      })
+    mockFindFirstTenancy
+      .mockReset()
+      .mockResolvedValueOnce({ id: 'tenancy-1' })
+      .mockResolvedValueOnce({ id: 'tenancy-1' })
+    mockUpdateProperty.mockClear()
+    const locked = await updatePropertyDetails('prop-1', 'agent-1', {
+      line1: baseProperty.line1,
+      unit: baseProperty.unit,
+      postalCode: baseProperty.postalCode,
+      propertyType: baseProperty.type,
+      bedrooms: baseProperty.bedrooms,
+      bathrooms: baseProperty.bathrooms,
+      areaSqft: baseProperty.areaSqft,
+      landlordName: 'Another Owner',
+      landlordEmail: 'other@example.com',
+    })
+    expect(locked.landlordId).toBe('landlord-1')
+    expect(mockUpdateProperty).not.toHaveBeenCalled()
+  })
+})
+
+describe('createStandaloneProperty with pre-lease landlord', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockFindFirstAccountDeletion.mockResolvedValue(null)
+    mockFindUniqueActorStakeholder.mockResolvedValue({ id: 'agent-1', country: 'SG' })
+    mockFindUniqueStakeholder.mockResolvedValue(null)
+    mockCreateStakeholder.mockResolvedValue({ id: 'landlord-new', name: 'Owner Lim', email: 'owner@example.com' })
+    mockCreateProperty.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
+      id: 'prop-new',
+      ...data,
+      landlord: data.landlordId ? { id: data.landlordId, name: 'Owner Lim', email: 'owner@example.com' } : null,
+    }))
+  })
+
+  it('creates a property with a new landlord and returns landlord fields', async () => {
+    const created = await createStandaloneProperty('agent-1', {
+      line1: '15 Orchard Turn',
+      postalCode: '238801',
+      propertyType: 'PRIVATE_NON_LANDED',
+      landlordName: 'Owner Lim',
+      landlordEmail: 'OWNER@example.com',
+    })
+
+    expect(mockCreateStakeholder).toHaveBeenCalledWith({
+      data: { name: 'Owner Lim', email: 'owner@example.com' },
+    })
+    expect(created).toMatchObject({
+      id: 'prop-new',
+      landlordId: 'landlord-new',
+      landlordName: 'Owner Lim',
+      landlordEmail: 'owner@example.com',
+    })
+  })
+
+  it('reuses an existing stakeholder by email even when a different display name is entered', async () => {
+    mockFindUniqueStakeholder.mockResolvedValueOnce({
+      id: 'existing-landlord',
+      name: 'Alice Tan',
+      email: 'alice@example.com',
+    })
+    mockCreateProperty.mockImplementationOnce(async ({ data }: { data: Record<string, unknown> }) => ({
+      id: 'prop-new',
+      ...data,
+      landlord: { id: 'existing-landlord', name: 'Alice Tan', email: 'alice@example.com' },
+    }))
+
+    const created = await createStandaloneProperty('agent-1', {
+      line1: '20 Cairnhill Road',
+      postalCode: '229653',
+      propertyType: 'PRIVATE_NON_LANDED',
+      landlordName: 'A. Tan',
+      landlordEmail: 'alice@example.com',
+    })
+
+    expect(mockCreateStakeholder).not.toHaveBeenCalled()
+    expect(created.landlordId).toBe('existing-landlord')
+    expect(created.landlordName).toBe('Alice Tan')
   })
 })

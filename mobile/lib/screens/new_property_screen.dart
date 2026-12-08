@@ -12,7 +12,13 @@ import '../ui/kivilo_theme.dart';
 
 enum _PropertyStep { team, address, details, goal }
 
-enum NewPropertyGoal { marketing, checkIn, checkOut, propertyOnly }
+enum NewPropertyGoal {
+  marketing,
+  ongoingTenancy,
+  checkIn,
+  checkOut,
+  propertyOnly,
+}
 
 class NewPropertyResult {
   const NewPropertyResult({
@@ -26,6 +32,8 @@ class NewPropertyResult {
     this.bathrooms,
     this.agencyId,
     this.agencyName,
+    this.landlordName,
+    this.landlordEmail,
   });
 
   final String propertyId;
@@ -38,6 +46,8 @@ class NewPropertyResult {
   final int? bathrooms;
   final String? agencyId;
   final String? agencyName;
+  final String? landlordName;
+  final String? landlordEmail;
   final NewPropertyGoal goal;
 
   bool get openStudio => goal == NewPropertyGoal.marketing;
@@ -51,6 +61,8 @@ class NewPropertyResult {
     lastEndDate: '',
     agencyId: agencyId,
     agencyName: agencyName,
+    lastLandlordName: landlordName,
+    lastLandlordEmail: landlordEmail,
   );
 }
 
@@ -88,6 +100,8 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   final _bedrooms = TextEditingController();
   final _bathrooms = TextEditingController();
   final _areaSqft = TextEditingController();
+  final _landlordName = TextEditingController();
+  final _landlordEmail = TextEditingController();
 
   late String? _agencyId = widget.agencies.isEmpty
       ? null
@@ -111,6 +125,8 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     _bedrooms.dispose();
     _bathrooms.dispose();
     _areaSqft.dispose();
+    _landlordName.dispose();
+    _landlordEmail.dispose();
     super.dispose();
   }
 
@@ -174,6 +190,8 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       _error = null;
     });
     try {
+      final landlordName = _landlordName.text.trim();
+      final landlordEmail = _landlordEmail.text.trim().toLowerCase();
       final result = await _api.createProperty(
         line1: line1,
         unit: _unit.text.trim().isEmpty ? null : _unit.text.trim(),
@@ -181,6 +199,8 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
         propertyType: _propertyType,
         country: widget.country,
         agencyId: _agencyId,
+        landlordName: landlordName.isEmpty ? null : landlordName,
+        landlordEmail: landlordEmail.isEmpty ? null : landlordEmail,
         bedrooms: int.tryParse(_bedrooms.text.trim()),
         bathrooms: int.tryParse(_bathrooms.text.trim()),
         areaSqft: int.tryParse(_areaSqft.text.trim()),
@@ -200,6 +220,12 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
           bathrooms: int.tryParse(_bathrooms.text.trim()),
           agencyId: _agencyId,
           agencyName: selectedAgency?.name,
+          landlordName:
+              result['landlordName'] as String? ??
+              (landlordName.isEmpty ? null : landlordName),
+          landlordEmail:
+              result['landlordEmail'] as String? ??
+              (landlordEmail.isEmpty ? null : landlordEmail),
           goal: _goal,
         ),
       );
@@ -257,8 +283,18 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
         : 'Enter $min to $max.';
   }
 
+  String? _optionalEmail(String? value) {
+    final raw = value?.trim() ?? '';
+    if (raw.isEmpty) return null;
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(raw)) {
+      return 'Enter a valid email address.';
+    }
+    return null;
+  }
+
   String get _submitLabel => switch (_goal) {
     NewPropertyGoal.marketing => 'Create & open Marketing',
+    NewPropertyGoal.ongoingTenancy => 'Create & add tenancy',
     NewPropertyGoal.checkIn => 'Create & start check-in',
     NewPropertyGoal.checkOut => 'Create & start check-out',
     NewPropertyGoal.propertyOnly => 'Create property',
@@ -545,6 +581,38 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                       );
                     },
                   ),
+                  const SizedBox(height: 16),
+                  Text('Landlord (optional)', style: text.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Shows this home under their Homes I own before a lease starts.',
+                    style: text.bodySmall?.copyWith(
+                      color: context.kivilo.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _landlordName,
+                    decoration: InputDecoration(
+                      labelText: t.newLandlordName,
+                    ),
+                    validator: (value) {
+                      final name = value?.trim() ?? '';
+                      if (_landlordEmail.text.trim().isNotEmpty && name.isEmpty) {
+                        return 'Enter the landlord name.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _landlordEmail,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: t.landlordEmailOptional,
+                    ),
+                    validator: _optionalEmail,
+                  ),
                 ],
                 if (_step == _PropertyStep.goal) ...[
                   const KiviloSectionHeading(
@@ -560,6 +628,18 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                         ? null
                         : () =>
                               setState(() => _goal = NewPropertyGoal.marketing),
+                  ),
+                  const SizedBox(height: 8),
+                  _GoalCard(
+                    icon: Icons.key_outlined,
+                    title: 'Ongoing tenancy',
+                    subtitle: 'Track repairs, documents, and renewals without a handover report first.',
+                    selected: _goal == NewPropertyGoal.ongoingTenancy,
+                    onTap: _saving
+                        ? null
+                        : () => setState(
+                            () => _goal = NewPropertyGoal.ongoingTenancy,
+                          ),
                   ),
                   const SizedBox(height: 8),
                   _GoalCard(

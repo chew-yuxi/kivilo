@@ -1,7 +1,10 @@
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../config.dart';
 import '../models/maintenance.dart';
+import '../models/property_work.dart';
 import '../services/api.dart';
 import '../services/workspace.dart';
 import '../ui/kivilo_components.dart';
@@ -31,20 +34,36 @@ class PartyHomesScreen extends StatefulWidget {
   State<PartyHomesScreen> createState() => _PartyHomesScreenState();
 }
 
+class _PartyHomesData {
+  const _PartyHomesData({
+    required this.tenancies,
+    this.owned = const [],
+  });
+
+  final List<TenancySummary> tenancies;
+  final List<OwnedPropertySummary> owned;
+}
+
 class _PartyHomesScreenState extends State<PartyHomesScreen> {
   Api get _api => widget.api;
   Workspace get _workspace => widget.workspace;
 
   /// Fixed for this screen: Home gives each party its own instance.
   late final String _party = _workspace.party!;
-  late Loading<List<TenancySummary>> _loading = _api.load(
+  late Loading<_PartyHomesData> _loading = _api.load(
     _load,
     retainKey: 'homes:$_party',
   );
 
-  Future<List<TenancySummary>> _load() async {
+  Future<_PartyHomesData> _load() async {
     await _workspace.refresh();
-    return _api.tenancyWork(party: _party);
+    final (tenancies, owned) = await (
+      _api.tenancyWork(party: _party),
+      _party == 'LANDLORD'
+          ? _api.ownedProperties()
+          : Future.value(const <OwnedPropertySummary>[]),
+    ).wait;
+    return _PartyHomesData(tenancies: tenancies, owned: owned);
   }
 
   /// The list renders a failure itself, in place of the cards.
@@ -99,7 +118,7 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
           maxWidth: 1200,
           child: RefreshIndicator(
             onRefresh: _refresh,
-            child: StreamBuilder<List<TenancySummary>>(
+            child: StreamBuilder<_PartyHomesData>(
               initialData: _loading.latest,
               stream: _loading.stream,
               builder: (context, snapshot) {
@@ -121,7 +140,9 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
                 if (!snapshot.hasData) {
                   return const KiviloListSkeleton(rows: 3);
                 }
-                final homes = snapshot.data!;
+                final data = snapshot.data!;
+                final homes = data.tenancies;
+                final owned = data.owned;
                 // Two homes a row on a tablet, as the Properties cards are.
                 return LayoutBuilder(
                   builder: (context, constraints) {
@@ -159,7 +180,7 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
                           ),
                         ],
                         const SizedBox(height: 16),
-                        if (homes.isEmpty)
+                        if (homes.isEmpty && owned.isEmpty)
                           Card(
                             child: Padding(
                               padding: const EdgeInsets.all(24),
@@ -207,6 +228,14 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
                           spacing: 16,
                           runSpacing: 12,
                           children: [
+                            for (final property in owned)
+                              SizedBox(
+                                width: cardWidth,
+                                child: OwnedHomeCard(
+                                  property: property,
+                                  api: _api,
+                                ),
+                              ),
                             for (final home in homes)
                               SizedBox(
                                 width: cardWidth,
@@ -314,7 +343,12 @@ class PartyHomeCard extends StatelessWidget {
                 ],
                 if (!shared) ...[
                   const SizedBox(height: 12),
-                  Text(t.homeReportPending, style: text.bodySmall),
+                  Text(
+                    tenancy.inspections == 0
+                        ? 'Active tenancy, no handover report attached.'
+                        : t.homeReportPending,
+                    style: text.bodySmall,
+                  ),
                 ],
                 if (shared && tenancy.awaitingMySignature) ...[
                   const SizedBox(height: 14),
@@ -351,6 +385,168 @@ class PartyHomeCard extends StatelessWidget {
             owner ? t.partyRepairsOwnerDetail : t.partyRepairsTenantDetail,
             TenancyScreen(tenancy: tenancy, api: api),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pre-lease property owned by this landlord before any tenancy exists.
+class OwnedHomeCard extends StatelessWidget {
+  const OwnedHomeCard({
+    super.key,
+    required this.property,
+    this.api,
+  });
+
+  final OwnedPropertySummary property;
+  final Api? api;
+
+  Future<void> _openListing(BuildContext context, Uri uri) async {
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
+          context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open $uri')),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(plainError(error))),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    final specs = [
+      if (property.bedrooms != null) '${property.bedrooms} bed',
+      if (property.bathrooms != null) '${property.bathrooms} bath',
+      if (property.areaSqft != null) '${property.areaSqft} sqft',
+    ].join(', ');
+    final manager = [
+      if (property.agentName != null) 'Agent: ${property.agentName}',
+      ?property.agencyName,
+    ].join(', ');
+    final base = Config.apiBase.trim().isEmpty
+        ? 'https://my.kivilo.app'
+        : Config.apiBase.trim();
+    final listingUri = property.listingPublished && property.listingSlug != null
+        ? Uri.parse(base).resolve('/l/${property.listingSlug}')
+        : null;
+    final statusLabel = property.listingPublished ? 'Listed' : 'No tenant yet';
+    final statusBg = property.listingPublished
+        ? kivilo.roseBlush
+        : kivilo.surface;
+    final statusFg = property.listingPublished
+        ? kivilo.accent
+        : kivilo.inkSecondary;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: kivilo.roseBlush,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.home_outlined,
+                        color: kivilo.accent,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            property.address,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleMedium,
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: statusBg,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              statusLabel,
+                              style: text.labelSmall?.copyWith(
+                                color: statusFg,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(t.homeYouAreLandlord, style: text.bodySmall),
+                if (specs.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(specs, style: text.bodySmall),
+                ],
+                if (manager.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(manager, style: text.bodySmall),
+                ],
+                const SizedBox(height: 8),
+                Text(
+                  property.listingPublished
+                      ? '${property.marketingPhotoCount} photos, ${property.listingViews} views, ${property.listingEnquiries} enquiries'
+                      : property.marketingPhotoCount > 0
+                      ? '${property.marketingPhotoCount} marketing ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} prepared'
+                      : 'Assigned to your portfolio while awaiting a tenant.',
+                  style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+                ),
+              ],
+            ),
+          ),
+          if (listingUri != null) ...[
+            const Divider(height: 1),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 4,
+              ),
+              leading: Icon(Icons.home_outlined, color: kivilo.accent),
+              title: const Text('View public listing'),
+              subtitle: const Text('Open the live property page'),
+              trailing: Icon(
+                Icons.open_in_new,
+                size: 18,
+                color: kivilo.inkSubtle,
+              ),
+              onTap: () => _openListing(context, listingUri),
+            ),
+          ],
         ],
       ),
     );

@@ -34,6 +34,7 @@ export async function accountProfile(stakeholder: Stakeholder) {
   // Team members need their workspace even before their first assignment. This is
   // navigation metadata; every property still goes through the shared scopes.
   if (teamMember && !roles.includes('AGENT')) roles.push('AGENT')
+  if (contexts.landlord && !roles.includes('LANDLORD')) roles.push('LANDLORD')
   return {
     id: stakeholder.id,
     name: stakeholder.name,

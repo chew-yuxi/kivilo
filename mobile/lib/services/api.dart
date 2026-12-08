@@ -945,6 +945,27 @@ class Api {
         .toList();
   }
 
+  /// Pre-lease properties owned by the signed-in landlord before a tenancy exists.
+  /// Returns an empty list on 404 or offline first launch so rolling updates and
+  /// cached active-tenancy homes never break.
+  Future<List<OwnedPropertySummary>> ownedProperties() async {
+    try {
+      final data = await _read('/api/v1/owned-properties', 'owned-properties');
+      return (data as List<dynamic>)
+          .map(
+            (json) => OwnedPropertySummary.fromJson(
+              json as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+    } on ApiFailure catch (error) {
+      if (error.statusCode == 404) return const [];
+      rethrow;
+    } on _NothingSaved {
+      return const [];
+    }
+  }
+
   static const _reminderCacheKey = 'dismissed-inspection-reminders';
 
   Future<Set<String>> dismissedInspectionReminders(String? owner) async {
@@ -2030,6 +2051,34 @@ class Api {
     return response.data!['id'] as String;
   });
 
+  Future<Map<String, dynamic>> createOngoingTenancy(
+    String propertyId,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/tenancies',
+      data: body,
+    );
+    return response.data!;
+  });
+
+  Future<String> startTenancyInspection(
+    String tenancyId, {
+    required String kind,
+    String? furnishingLevel,
+    List<String>? rooms,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/inspections',
+      data: {
+        'kind': kind,
+        'furnishingLevel': ?furnishingLevel,
+        'rooms': ?rooms,
+      },
+    );
+    return response.data!['id'] as String;
+  });
+
   Future<void> createFinding(
     String inspectionId,
     Map<String, dynamic> data, {
@@ -2117,6 +2166,8 @@ class Api {
     String? unit,
     String? country,
     String? agencyId,
+    String? landlordName,
+    String? landlordEmail,
     int? bedrooms,
     int? bathrooms,
     int? areaSqft,
@@ -2130,6 +2181,8 @@ class Api {
         'propertyType': propertyType,
         'country': ?country,
         'agencyId': ?agencyId,
+        'landlordName': ?landlordName,
+        'landlordEmail': ?landlordEmail,
         'bedrooms': ?bedrooms,
         'bathrooms': ?bathrooms,
         'areaSqft': ?areaSqft,

@@ -8604,6 +8604,7 @@ export namespace Prisma {
     stagingJobsRequested: number
     stagingCreditLedger: number
     propertiesCreated: number
+    ownedProperties: number
     listingsCreated: number
     supportCases: number
     supportMessages: number
@@ -8650,6 +8651,7 @@ export namespace Prisma {
     stagingJobsRequested?: boolean | StakeholderCountOutputTypeCountStagingJobsRequestedArgs
     stagingCreditLedger?: boolean | StakeholderCountOutputTypeCountStagingCreditLedgerArgs
     propertiesCreated?: boolean | StakeholderCountOutputTypeCountPropertiesCreatedArgs
+    ownedProperties?: boolean | StakeholderCountOutputTypeCountOwnedPropertiesArgs
     listingsCreated?: boolean | StakeholderCountOutputTypeCountListingsCreatedArgs
     supportCases?: boolean | StakeholderCountOutputTypeCountSupportCasesArgs
     supportMessages?: boolean | StakeholderCountOutputTypeCountSupportMessagesArgs
@@ -8943,6 +8945,13 @@ export namespace Prisma {
    * StakeholderCountOutputType without action
    */
   export type StakeholderCountOutputTypeCountPropertiesCreatedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PropertyWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountOwnedPropertiesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PropertyWhereInput
   }
 
@@ -10736,6 +10745,7 @@ export namespace Prisma {
     stagingJobsRequested?: boolean | Stakeholder$stagingJobsRequestedArgs<ExtArgs>
     stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
+    ownedProperties?: boolean | Stakeholder$ownedPropertiesArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
     supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
     supportMessages?: boolean | Stakeholder$supportMessagesArgs<ExtArgs>
@@ -10841,6 +10851,7 @@ export namespace Prisma {
     stagingJobsRequested?: boolean | Stakeholder$stagingJobsRequestedArgs<ExtArgs>
     stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
+    ownedProperties?: boolean | Stakeholder$ownedPropertiesArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
     supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
     supportMessages?: boolean | Stakeholder$supportMessagesArgs<ExtArgs>
@@ -10903,6 +10914,7 @@ export namespace Prisma {
       stagingJobsRequested: Prisma.$MarketingStagingJobPayload<ExtArgs>[]
       stagingCreditLedger: Prisma.$StagingCreditLedgerPayload<ExtArgs>[]
       propertiesCreated: Prisma.$PropertyPayload<ExtArgs>[]
+      ownedProperties: Prisma.$PropertyPayload<ExtArgs>[]
       listingsCreated: Prisma.$PropertyListingPayload<ExtArgs>[]
       supportCases: Prisma.$SupportCasePayload<ExtArgs>[]
       supportMessages: Prisma.$SupportMessagePayload<ExtArgs>[]
@@ -11384,6 +11396,7 @@ export namespace Prisma {
     stagingJobsRequested<T extends Stakeholder$stagingJobsRequestedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingJobsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stagingCreditLedger<T extends Stakeholder$stagingCreditLedgerArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingCreditLedgerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     propertiesCreated<T extends Stakeholder$propertiesCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$propertiesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ownedProperties<T extends Stakeholder$ownedPropertiesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$ownedPropertiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingsCreated<T extends Stakeholder$listingsCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$listingsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportCases<T extends Stakeholder$supportCasesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportMessages<T extends Stakeholder$supportMessagesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -12846,6 +12859,30 @@ export namespace Prisma {
    * Stakeholder.propertiesCreated
    */
   export type Stakeholder$propertiesCreatedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Property
+     */
+    select?: PropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Property
+     */
+    omit?: PropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyInclude<ExtArgs> | null
+    where?: PropertyWhereInput
+    orderBy?: PropertyOrderByWithRelationInput | PropertyOrderByWithRelationInput[]
+    cursor?: PropertyWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PropertyScalarFieldEnum | PropertyScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.ownedProperties
+   */
+  export type Stakeholder$ownedPropertiesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Property
      */
@@ -27045,6 +27082,7 @@ export namespace Prisma {
     type: $Enums.PropertyType | null
     country: $Enums.Country | null
     createdById: string | null
+    landlordId: string | null
     agencyId: string | null
     bedrooms: number | null
     bathrooms: number | null
@@ -27065,6 +27103,7 @@ export namespace Prisma {
     type: $Enums.PropertyType | null
     country: $Enums.Country | null
     createdById: string | null
+    landlordId: string | null
     agencyId: string | null
     bedrooms: number | null
     bathrooms: number | null
@@ -27085,6 +27124,7 @@ export namespace Prisma {
     type: number
     country: number
     createdById: number
+    landlordId: number
     agencyId: number
     bedrooms: number
     bathrooms: number
@@ -27119,6 +27159,7 @@ export namespace Prisma {
     type?: true
     country?: true
     createdById?: true
+    landlordId?: true
     agencyId?: true
     bedrooms?: true
     bathrooms?: true
@@ -27139,6 +27180,7 @@ export namespace Prisma {
     type?: true
     country?: true
     createdById?: true
+    landlordId?: true
     agencyId?: true
     bedrooms?: true
     bathrooms?: true
@@ -27159,6 +27201,7 @@ export namespace Prisma {
     type?: true
     country?: true
     createdById?: true
+    landlordId?: true
     agencyId?: true
     bedrooms?: true
     bathrooms?: true
@@ -27266,6 +27309,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country: $Enums.Country
     createdById: string | null
+    landlordId: string | null
     agencyId: string | null
     bedrooms: number | null
     bathrooms: number | null
@@ -27305,6 +27349,7 @@ export namespace Prisma {
     type?: boolean
     country?: boolean
     createdById?: boolean
+    landlordId?: boolean
     agencyId?: boolean
     bedrooms?: boolean
     bathrooms?: boolean
@@ -27316,6 +27361,7 @@ export namespace Prisma {
     trashExpiresAt?: boolean
     trashedById?: boolean
     createdBy?: boolean | Property$createdByArgs<ExtArgs>
+    landlord?: boolean | Property$landlordArgs<ExtArgs>
     agency?: boolean | Property$agencyArgs<ExtArgs>
     tenancies?: boolean | Property$tenanciesArgs<ExtArgs>
     assets?: boolean | Property$assetsArgs<ExtArgs>
@@ -27337,6 +27383,7 @@ export namespace Prisma {
     type?: boolean
     country?: boolean
     createdById?: boolean
+    landlordId?: boolean
     agencyId?: boolean
     bedrooms?: boolean
     bathrooms?: boolean
@@ -27348,6 +27395,7 @@ export namespace Prisma {
     trashExpiresAt?: boolean
     trashedById?: boolean
     createdBy?: boolean | Property$createdByArgs<ExtArgs>
+    landlord?: boolean | Property$landlordArgs<ExtArgs>
     agency?: boolean | Property$agencyArgs<ExtArgs>
   }, ExtArgs["result"]["property"]>
 
@@ -27359,6 +27407,7 @@ export namespace Prisma {
     type?: boolean
     country?: boolean
     createdById?: boolean
+    landlordId?: boolean
     agencyId?: boolean
     bedrooms?: boolean
     bathrooms?: boolean
@@ -27370,6 +27419,7 @@ export namespace Prisma {
     trashExpiresAt?: boolean
     trashedById?: boolean
     createdBy?: boolean | Property$createdByArgs<ExtArgs>
+    landlord?: boolean | Property$landlordArgs<ExtArgs>
     agency?: boolean | Property$agencyArgs<ExtArgs>
   }, ExtArgs["result"]["property"]>
 
@@ -27381,6 +27431,7 @@ export namespace Prisma {
     type?: boolean
     country?: boolean
     createdById?: boolean
+    landlordId?: boolean
     agencyId?: boolean
     bedrooms?: boolean
     bathrooms?: boolean
@@ -27393,9 +27444,10 @@ export namespace Prisma {
     trashedById?: boolean
   }
 
-  export type PropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "line1" | "unit" | "postalCode" | "type" | "country" | "createdById" | "agencyId" | "bedrooms" | "bathrooms" | "areaSqft" | "createdAt" | "updatedAt" | "archivedAt" | "trashedAt" | "trashExpiresAt" | "trashedById", ExtArgs["result"]["property"]>
+  export type PropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "line1" | "unit" | "postalCode" | "type" | "country" | "createdById" | "landlordId" | "agencyId" | "bedrooms" | "bathrooms" | "areaSqft" | "createdAt" | "updatedAt" | "archivedAt" | "trashedAt" | "trashExpiresAt" | "trashedById", ExtArgs["result"]["property"]>
   export type PropertyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | Property$createdByArgs<ExtArgs>
+    landlord?: boolean | Property$landlordArgs<ExtArgs>
     agency?: boolean | Property$agencyArgs<ExtArgs>
     tenancies?: boolean | Property$tenanciesArgs<ExtArgs>
     assets?: boolean | Property$assetsArgs<ExtArgs>
@@ -27410,10 +27462,12 @@ export namespace Prisma {
   }
   export type PropertyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | Property$createdByArgs<ExtArgs>
+    landlord?: boolean | Property$landlordArgs<ExtArgs>
     agency?: boolean | Property$agencyArgs<ExtArgs>
   }
   export type PropertyIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | Property$createdByArgs<ExtArgs>
+    landlord?: boolean | Property$landlordArgs<ExtArgs>
     agency?: boolean | Property$agencyArgs<ExtArgs>
   }
 
@@ -27421,6 +27475,7 @@ export namespace Prisma {
     name: "Property"
     objects: {
       createdBy: Prisma.$StakeholderPayload<ExtArgs> | null
+      landlord: Prisma.$StakeholderPayload<ExtArgs> | null
       agency: Prisma.$AgencyPayload<ExtArgs> | null
       tenancies: Prisma.$TenancyPayload<ExtArgs>[]
       assets: Prisma.$PropertyAssetPayload<ExtArgs>[]
@@ -27446,6 +27501,10 @@ export namespace Prisma {
        * Owner/creator for pre-lease properties before any tenancy exists.
        */
       createdById: string | null
+      /**
+       * Landlord/owner of the property, usable before any tenancy exists and synced from tenancies.
+       */
+      landlordId: string | null
       /**
        * Optional team workspace for pre-lease properties before any tenancy exists.
        */
@@ -27854,6 +27913,7 @@ export namespace Prisma {
   export interface Prisma__PropertyClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     createdBy<T extends Property$createdByArgs<ExtArgs> = {}>(args?: Subset<T, Property$createdByArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    landlord<T extends Property$landlordArgs<ExtArgs> = {}>(args?: Subset<T, Property$landlordArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     agency<T extends Property$agencyArgs<ExtArgs> = {}>(args?: Subset<T, Property$agencyArgs<ExtArgs>>): Prisma__AgencyClient<$Result.GetResult<Prisma.$AgencyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     tenancies<T extends Property$tenanciesArgs<ExtArgs> = {}>(args?: Subset<T, Property$tenanciesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TenancyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     assets<T extends Property$assetsArgs<ExtArgs> = {}>(args?: Subset<T, Property$assetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -27900,6 +27960,7 @@ export namespace Prisma {
     readonly type: FieldRef<"Property", 'PropertyType'>
     readonly country: FieldRef<"Property", 'Country'>
     readonly createdById: FieldRef<"Property", 'String'>
+    readonly landlordId: FieldRef<"Property", 'String'>
     readonly agencyId: FieldRef<"Property", 'String'>
     readonly bedrooms: FieldRef<"Property", 'Int'>
     readonly bathrooms: FieldRef<"Property", 'Int'>
@@ -28314,6 +28375,25 @@ export namespace Prisma {
    * Property.createdBy
    */
   export type Property$createdByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Stakeholder
+     */
+    select?: StakeholderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Stakeholder
+     */
+    omit?: StakeholderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StakeholderInclude<ExtArgs> | null
+    where?: StakeholderWhereInput
+  }
+
+  /**
+   * Property.landlord
+   */
+  export type Property$landlordArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Stakeholder
      */
@@ -104649,6 +104729,7 @@ export namespace Prisma {
     type: 'type',
     country: 'country',
     createdById: 'createdById',
+    landlordId: 'landlordId',
     agencyId: 'agencyId',
     bedrooms: 'bedrooms',
     bathrooms: 'bathrooms',
@@ -106616,6 +106697,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobListRelationFilter
     stagingCreditLedger?: StagingCreditLedgerListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
+    ownedProperties?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
     supportCases?: SupportCaseListRelationFilter
     supportMessages?: SupportMessageListRelationFilter
@@ -106680,6 +106762,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobOrderByRelationAggregateInput
     stagingCreditLedger?: StagingCreditLedgerOrderByRelationAggregateInput
     propertiesCreated?: PropertyOrderByRelationAggregateInput
+    ownedProperties?: PropertyOrderByRelationAggregateInput
     listingsCreated?: PropertyListingOrderByRelationAggregateInput
     supportCases?: SupportCaseOrderByRelationAggregateInput
     supportMessages?: SupportMessageOrderByRelationAggregateInput
@@ -106747,6 +106830,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobListRelationFilter
     stagingCreditLedger?: StagingCreditLedgerListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
+    ownedProperties?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
     supportCases?: SupportCaseListRelationFilter
     supportMessages?: SupportMessageListRelationFilter
@@ -107773,6 +107857,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFilter<"Property"> | $Enums.PropertyType
     country?: EnumCountryFilter<"Property"> | $Enums.Country
     createdById?: StringNullableFilter<"Property"> | string | null
+    landlordId?: StringNullableFilter<"Property"> | string | null
     agencyId?: StringNullableFilter<"Property"> | string | null
     bedrooms?: IntNullableFilter<"Property"> | number | null
     bathrooms?: IntNullableFilter<"Property"> | number | null
@@ -107784,6 +107869,7 @@ export namespace Prisma {
     trashExpiresAt?: DateTimeNullableFilter<"Property"> | Date | string | null
     trashedById?: StringNullableFilter<"Property"> | string | null
     createdBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
+    landlord?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
     agency?: XOR<AgencyNullableScalarRelationFilter, AgencyWhereInput> | null
     tenancies?: TenancyListRelationFilter
     assets?: PropertyAssetListRelationFilter
@@ -107804,6 +107890,7 @@ export namespace Prisma {
     type?: SortOrder
     country?: SortOrder
     createdById?: SortOrderInput | SortOrder
+    landlordId?: SortOrderInput | SortOrder
     agencyId?: SortOrderInput | SortOrder
     bedrooms?: SortOrderInput | SortOrder
     bathrooms?: SortOrderInput | SortOrder
@@ -107815,6 +107902,7 @@ export namespace Prisma {
     trashExpiresAt?: SortOrderInput | SortOrder
     trashedById?: SortOrderInput | SortOrder
     createdBy?: StakeholderOrderByWithRelationInput
+    landlord?: StakeholderOrderByWithRelationInput
     agency?: AgencyOrderByWithRelationInput
     tenancies?: TenancyOrderByRelationAggregateInput
     assets?: PropertyAssetOrderByRelationAggregateInput
@@ -107838,6 +107926,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFilter<"Property"> | $Enums.PropertyType
     country?: EnumCountryFilter<"Property"> | $Enums.Country
     createdById?: StringNullableFilter<"Property"> | string | null
+    landlordId?: StringNullableFilter<"Property"> | string | null
     agencyId?: StringNullableFilter<"Property"> | string | null
     bedrooms?: IntNullableFilter<"Property"> | number | null
     bathrooms?: IntNullableFilter<"Property"> | number | null
@@ -107849,6 +107938,7 @@ export namespace Prisma {
     trashExpiresAt?: DateTimeNullableFilter<"Property"> | Date | string | null
     trashedById?: StringNullableFilter<"Property"> | string | null
     createdBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
+    landlord?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
     agency?: XOR<AgencyNullableScalarRelationFilter, AgencyWhereInput> | null
     tenancies?: TenancyListRelationFilter
     assets?: PropertyAssetListRelationFilter
@@ -107869,6 +107959,7 @@ export namespace Prisma {
     type?: SortOrder
     country?: SortOrder
     createdById?: SortOrderInput | SortOrder
+    landlordId?: SortOrderInput | SortOrder
     agencyId?: SortOrderInput | SortOrder
     bedrooms?: SortOrderInput | SortOrder
     bathrooms?: SortOrderInput | SortOrder
@@ -107897,6 +107988,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeWithAggregatesFilter<"Property"> | $Enums.PropertyType
     country?: EnumCountryWithAggregatesFilter<"Property"> | $Enums.Country
     createdById?: StringNullableWithAggregatesFilter<"Property"> | string | null
+    landlordId?: StringNullableWithAggregatesFilter<"Property"> | string | null
     agencyId?: StringNullableWithAggregatesFilter<"Property"> | string | null
     bedrooms?: IntNullableWithAggregatesFilter<"Property"> | number | null
     bathrooms?: IntNullableWithAggregatesFilter<"Property"> | number | null
@@ -113694,6 +113786,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -113757,6 +113850,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -113820,6 +113914,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -113883,6 +113978,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -115014,6 +115110,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -115034,6 +115131,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -115072,6 +115170,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -115092,6 +115191,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -115121,6 +115221,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -115159,6 +115260,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -122702,6 +122804,7 @@ export namespace Prisma {
     type?: SortOrder
     country?: SortOrder
     createdById?: SortOrder
+    landlordId?: SortOrder
     agencyId?: SortOrder
     bedrooms?: SortOrder
     bathrooms?: SortOrder
@@ -122728,6 +122831,7 @@ export namespace Prisma {
     type?: SortOrder
     country?: SortOrder
     createdById?: SortOrder
+    landlordId?: SortOrder
     agencyId?: SortOrder
     bedrooms?: SortOrder
     bathrooms?: SortOrder
@@ -122748,6 +122852,7 @@ export namespace Prisma {
     type?: SortOrder
     country?: SortOrder
     createdById?: SortOrder
+    landlordId?: SortOrder
     agencyId?: SortOrder
     bedrooms?: SortOrder
     bathrooms?: SortOrder
@@ -127467,6 +127572,13 @@ export namespace Prisma {
     connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
   }
 
+  export type PropertyCreateNestedManyWithoutLandlordInput = {
+    create?: XOR<PropertyCreateWithoutLandlordInput, PropertyUncheckedCreateWithoutLandlordInput> | PropertyCreateWithoutLandlordInput[] | PropertyUncheckedCreateWithoutLandlordInput[]
+    connectOrCreate?: PropertyCreateOrConnectWithoutLandlordInput | PropertyCreateOrConnectWithoutLandlordInput[]
+    createMany?: PropertyCreateManyLandlordInputEnvelope
+    connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+  }
+
   export type PropertyListingCreateNestedManyWithoutCreatedByInput = {
     create?: XOR<PropertyListingCreateWithoutCreatedByInput, PropertyListingUncheckedCreateWithoutCreatedByInput> | PropertyListingCreateWithoutCreatedByInput[] | PropertyListingUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: PropertyListingCreateOrConnectWithoutCreatedByInput | PropertyListingCreateOrConnectWithoutCreatedByInput[]
@@ -127783,6 +127895,13 @@ export namespace Prisma {
     create?: XOR<PropertyCreateWithoutCreatedByInput, PropertyUncheckedCreateWithoutCreatedByInput> | PropertyCreateWithoutCreatedByInput[] | PropertyUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: PropertyCreateOrConnectWithoutCreatedByInput | PropertyCreateOrConnectWithoutCreatedByInput[]
     createMany?: PropertyCreateManyCreatedByInputEnvelope
+    connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+  }
+
+  export type PropertyUncheckedCreateNestedManyWithoutLandlordInput = {
+    create?: XOR<PropertyCreateWithoutLandlordInput, PropertyUncheckedCreateWithoutLandlordInput> | PropertyCreateWithoutLandlordInput[] | PropertyUncheckedCreateWithoutLandlordInput[]
+    connectOrCreate?: PropertyCreateOrConnectWithoutLandlordInput | PropertyCreateOrConnectWithoutLandlordInput[]
+    createMany?: PropertyCreateManyLandlordInputEnvelope
     connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
   }
 
@@ -128435,6 +128554,20 @@ export namespace Prisma {
     deleteMany?: PropertyScalarWhereInput | PropertyScalarWhereInput[]
   }
 
+  export type PropertyUpdateManyWithoutLandlordNestedInput = {
+    create?: XOR<PropertyCreateWithoutLandlordInput, PropertyUncheckedCreateWithoutLandlordInput> | PropertyCreateWithoutLandlordInput[] | PropertyUncheckedCreateWithoutLandlordInput[]
+    connectOrCreate?: PropertyCreateOrConnectWithoutLandlordInput | PropertyCreateOrConnectWithoutLandlordInput[]
+    upsert?: PropertyUpsertWithWhereUniqueWithoutLandlordInput | PropertyUpsertWithWhereUniqueWithoutLandlordInput[]
+    createMany?: PropertyCreateManyLandlordInputEnvelope
+    set?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+    disconnect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+    delete?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+    connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+    update?: PropertyUpdateWithWhereUniqueWithoutLandlordInput | PropertyUpdateWithWhereUniqueWithoutLandlordInput[]
+    updateMany?: PropertyUpdateManyWithWhereWithoutLandlordInput | PropertyUpdateManyWithWhereWithoutLandlordInput[]
+    deleteMany?: PropertyScalarWhereInput | PropertyScalarWhereInput[]
+  }
+
   export type PropertyListingUpdateManyWithoutCreatedByNestedInput = {
     create?: XOR<PropertyListingCreateWithoutCreatedByInput, PropertyListingUncheckedCreateWithoutCreatedByInput> | PropertyListingCreateWithoutCreatedByInput[] | PropertyListingUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: PropertyListingCreateOrConnectWithoutCreatedByInput | PropertyListingCreateOrConnectWithoutCreatedByInput[]
@@ -129064,6 +129197,20 @@ export namespace Prisma {
     connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
     update?: PropertyUpdateWithWhereUniqueWithoutCreatedByInput | PropertyUpdateWithWhereUniqueWithoutCreatedByInput[]
     updateMany?: PropertyUpdateManyWithWhereWithoutCreatedByInput | PropertyUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: PropertyScalarWhereInput | PropertyScalarWhereInput[]
+  }
+
+  export type PropertyUncheckedUpdateManyWithoutLandlordNestedInput = {
+    create?: XOR<PropertyCreateWithoutLandlordInput, PropertyUncheckedCreateWithoutLandlordInput> | PropertyCreateWithoutLandlordInput[] | PropertyUncheckedCreateWithoutLandlordInput[]
+    connectOrCreate?: PropertyCreateOrConnectWithoutLandlordInput | PropertyCreateOrConnectWithoutLandlordInput[]
+    upsert?: PropertyUpsertWithWhereUniqueWithoutLandlordInput | PropertyUpsertWithWhereUniqueWithoutLandlordInput[]
+    createMany?: PropertyCreateManyLandlordInputEnvelope
+    set?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+    disconnect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+    delete?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+    connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+    update?: PropertyUpdateWithWhereUniqueWithoutLandlordInput | PropertyUpdateWithWhereUniqueWithoutLandlordInput[]
+    updateMany?: PropertyUpdateManyWithWhereWithoutLandlordInput | PropertyUpdateManyWithWhereWithoutLandlordInput[]
     deleteMany?: PropertyScalarWhereInput | PropertyScalarWhereInput[]
   }
 
@@ -129963,6 +130110,12 @@ export namespace Prisma {
     connect?: StakeholderWhereUniqueInput
   }
 
+  export type StakeholderCreateNestedOneWithoutOwnedPropertiesInput = {
+    create?: XOR<StakeholderCreateWithoutOwnedPropertiesInput, StakeholderUncheckedCreateWithoutOwnedPropertiesInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutOwnedPropertiesInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
   export type AgencyCreateNestedOneWithoutPropertiesInput = {
     create?: XOR<AgencyCreateWithoutPropertiesInput, AgencyUncheckedCreateWithoutPropertiesInput>
     connectOrCreate?: AgencyCreateOrConnectWithoutPropertiesInput
@@ -130109,6 +130262,16 @@ export namespace Prisma {
     delete?: StakeholderWhereInput | boolean
     connect?: StakeholderWhereUniqueInput
     update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutPropertiesCreatedInput, StakeholderUpdateWithoutPropertiesCreatedInput>, StakeholderUncheckedUpdateWithoutPropertiesCreatedInput>
+  }
+
+  export type StakeholderUpdateOneWithoutOwnedPropertiesNestedInput = {
+    create?: XOR<StakeholderCreateWithoutOwnedPropertiesInput, StakeholderUncheckedCreateWithoutOwnedPropertiesInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutOwnedPropertiesInput
+    upsert?: StakeholderUpsertWithoutOwnedPropertiesInput
+    disconnect?: StakeholderWhereInput | boolean
+    delete?: StakeholderWhereInput | boolean
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutOwnedPropertiesInput, StakeholderUpdateWithoutOwnedPropertiesInput>, StakeholderUncheckedUpdateWithoutOwnedPropertiesInput>
   }
 
   export type AgencyUpdateOneWithoutPropertiesNestedInput = {
@@ -138238,6 +138401,7 @@ export namespace Prisma {
     trashedAt?: Date | string | null
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -138257,6 +138421,7 @@ export namespace Prisma {
     postalCode: string
     type: $Enums.PropertyType
     country?: $Enums.Country
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -138285,6 +138450,74 @@ export namespace Prisma {
 
   export type PropertyCreateManyCreatedByInputEnvelope = {
     data: PropertyCreateManyCreatedByInput | PropertyCreateManyCreatedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PropertyCreateWithoutLandlordInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    agency?: AgencyCreateNestedOneWithoutPropertiesInput
+    tenancies?: TenancyCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventCreateNestedManyWithoutPropertyInput
+    bin?: BinItemCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
+    listing?: PropertyListingCreateNestedOneWithoutPropertyInput
+  }
+
+  export type PropertyUncheckedCreateWithoutLandlordInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdById?: string | null
+    agencyId?: string | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
+    bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
+    listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
+  }
+
+  export type PropertyCreateOrConnectWithoutLandlordInput = {
+    where: PropertyWhereUniqueInput
+    create: XOR<PropertyCreateWithoutLandlordInput, PropertyUncheckedCreateWithoutLandlordInput>
+  }
+
+  export type PropertyCreateManyLandlordInputEnvelope = {
+    data: PropertyCreateManyLandlordInput | PropertyCreateManyLandlordInput[]
     skipDuplicates?: boolean
   }
 
@@ -139770,6 +140003,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFilter<"Property"> | $Enums.PropertyType
     country?: EnumCountryFilter<"Property"> | $Enums.Country
     createdById?: StringNullableFilter<"Property"> | string | null
+    landlordId?: StringNullableFilter<"Property"> | string | null
     agencyId?: StringNullableFilter<"Property"> | string | null
     bedrooms?: IntNullableFilter<"Property"> | number | null
     bathrooms?: IntNullableFilter<"Property"> | number | null
@@ -139780,6 +140014,22 @@ export namespace Prisma {
     trashedAt?: DateTimeNullableFilter<"Property"> | Date | string | null
     trashExpiresAt?: DateTimeNullableFilter<"Property"> | Date | string | null
     trashedById?: StringNullableFilter<"Property"> | string | null
+  }
+
+  export type PropertyUpsertWithWhereUniqueWithoutLandlordInput = {
+    where: PropertyWhereUniqueInput
+    update: XOR<PropertyUpdateWithoutLandlordInput, PropertyUncheckedUpdateWithoutLandlordInput>
+    create: XOR<PropertyCreateWithoutLandlordInput, PropertyUncheckedCreateWithoutLandlordInput>
+  }
+
+  export type PropertyUpdateWithWhereUniqueWithoutLandlordInput = {
+    where: PropertyWhereUniqueInput
+    data: XOR<PropertyUpdateWithoutLandlordInput, PropertyUncheckedUpdateWithoutLandlordInput>
+  }
+
+  export type PropertyUpdateManyWithWhereWithoutLandlordInput = {
+    where: PropertyScalarWhereInput
+    data: XOR<PropertyUpdateManyMutationInput, PropertyUncheckedUpdateManyWithoutLandlordInput>
   }
 
   export type PropertyListingUpsertWithWhereUniqueWithoutCreatedByInput = {
@@ -139949,6 +140199,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -140011,6 +140262,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -140089,6 +140341,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -140151,6 +140404,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -140213,6 +140467,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -140275,6 +140530,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -140775,6 +141031,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
     floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
@@ -140794,6 +141051,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
     areaSqft?: number | null
@@ -141168,6 +141426,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -141230,6 +141489,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -141395,6 +141655,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -141457,6 +141718,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -141661,6 +141923,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -141723,6 +141986,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -141790,6 +142054,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -141852,6 +142117,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -142078,6 +142344,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -142140,6 +142407,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -142213,6 +142481,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -142275,6 +142544,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -142431,6 +142701,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -142493,6 +142764,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -142613,6 +142885,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -142675,6 +142948,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -142908,6 +143182,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -142970,6 +143245,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -143098,6 +143374,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -143160,6 +143437,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -143397,6 +143675,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -143459,6 +143738,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -143537,6 +143817,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -143599,6 +143880,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -143661,6 +143943,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -143723,6 +144006,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -143731,6 +144015,137 @@ export namespace Prisma {
   export type StakeholderCreateOrConnectWithoutPropertiesCreatedInput = {
     where: StakeholderWhereUniqueInput
     create: XOR<StakeholderCreateWithoutPropertiesCreatedInput, StakeholderUncheckedCreateWithoutPropertiesCreatedInput>
+  }
+
+  export type StakeholderCreateWithoutOwnedPropertiesInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutOwnedPropertiesInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutOwnedPropertiesInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutOwnedPropertiesInput, StakeholderUncheckedCreateWithoutOwnedPropertiesInput>
   }
 
   export type AgencyCreateWithoutPropertiesInput = {
@@ -144289,6 +144704,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -144351,6 +144767,144 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type StakeholderUpsertWithoutOwnedPropertiesInput = {
+    update: XOR<StakeholderUpdateWithoutOwnedPropertiesInput, StakeholderUncheckedUpdateWithoutOwnedPropertiesInput>
+    create: XOR<StakeholderCreateWithoutOwnedPropertiesInput, StakeholderUncheckedCreateWithoutOwnedPropertiesInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutOwnedPropertiesInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutOwnedPropertiesInput, StakeholderUncheckedUpdateWithoutOwnedPropertiesInput>
+  }
+
+  export type StakeholderUpdateWithoutOwnedPropertiesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutOwnedPropertiesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -144655,6 +145209,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -144674,6 +145229,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -144762,6 +145318,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -144781,6 +145338,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -144859,6 +145417,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -144878,6 +145437,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -144971,6 +145531,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -144990,6 +145551,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -145043,6 +145605,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
     floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
@@ -145062,6 +145625,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -145144,6 +145708,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -145206,6 +145771,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -145273,6 +145839,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -145335,6 +145902,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -145402,6 +145970,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -145464,6 +146033,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -145977,6 +146547,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
     floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
@@ -145996,6 +146567,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -146084,6 +146656,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -146146,6 +146719,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -146219,6 +146793,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -146281,6 +146856,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -146354,6 +146930,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -146416,6 +146993,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -146820,6 +147398,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -146882,6 +147461,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -146949,6 +147529,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -147011,6 +147592,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -147160,6 +147742,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -147222,6 +147805,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -147295,6 +147879,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -147357,6 +147942,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -147484,6 +148070,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -147546,6 +148133,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -147613,6 +148201,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -147675,6 +148264,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -148588,6 +149178,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -148650,6 +149241,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -148723,6 +149315,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -148785,6 +149378,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -149490,6 +150084,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -149552,6 +150147,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -149723,6 +150319,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -149785,6 +150382,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -150968,6 +151566,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
@@ -150987,6 +151586,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -151204,6 +151804,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
@@ -151223,6 +151824,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -151467,6 +152069,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -151529,6 +152132,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -152089,6 +152693,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -152151,6 +152756,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -152531,6 +153137,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -152593,6 +153200,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -152736,6 +153344,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -152798,6 +153407,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -153248,6 +153858,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -153310,6 +153921,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -153490,6 +154102,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -153552,6 +154165,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -153645,6 +154259,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -153707,6 +154322,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -153822,6 +154438,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -153884,6 +154501,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -154005,6 +154623,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -154067,6 +154686,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -154134,6 +154754,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -154196,6 +154817,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -154339,6 +154961,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -154401,6 +155024,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -154474,6 +155098,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -154536,6 +155161,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -154610,6 +155236,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -154629,6 +155256,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -154711,6 +155339,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -154773,6 +155402,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -154841,6 +155471,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -154860,6 +155491,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -154948,6 +155580,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -155010,6 +155643,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -155263,6 +155897,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -155325,6 +155960,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -155508,6 +156144,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -155570,6 +156207,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -155673,6 +156311,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -155735,6 +156374,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -155844,6 +156484,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -155906,6 +156547,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -155968,6 +156610,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -156030,6 +156673,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -156140,6 +156784,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -156202,6 +156847,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -156295,6 +156941,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -156357,6 +157004,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -156565,6 +157213,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -156627,6 +157276,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -157689,6 +158339,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -157751,6 +158402,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -158003,6 +158655,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -158065,6 +158718,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -158425,6 +159079,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -158487,6 +159142,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -158658,6 +159314,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -158720,6 +159377,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -158869,6 +159527,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -158931,6 +159590,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -159102,6 +159762,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -159164,6 +159825,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -159541,6 +160203,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -159603,6 +160266,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -159670,6 +160334,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -159732,6 +160397,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -159932,6 +160598,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -159994,6 +160661,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -160165,6 +160833,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -160227,6 +160896,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -160300,6 +160970,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -160362,6 +161033,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -160532,6 +161204,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -160594,6 +161267,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -161159,6 +161833,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -161221,6 +161896,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -161354,6 +162030,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -161416,6 +162093,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -161478,6 +162156,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -161540,6 +162219,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -161642,6 +162322,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -161704,6 +162385,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -161861,6 +162543,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -161923,6 +162606,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -162001,6 +162685,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -162063,6 +162748,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -162125,6 +162811,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -162187,6 +162874,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -162265,6 +162953,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -162327,6 +163016,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -162594,6 +163284,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -162656,6 +163347,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -162765,6 +163457,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -162827,6 +163520,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -162889,6 +163583,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -162951,6 +163646,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -163018,6 +163714,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -163080,6 +163777,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -163107,6 +163805,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -163126,6 +163825,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -163479,6 +164179,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -163541,6 +164242,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -163614,6 +164316,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -163676,6 +164379,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -163709,6 +164413,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -163728,6 +164433,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -164813,6 +165519,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -164832,6 +165539,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -164914,6 +165622,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -164976,6 +165685,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -165216,6 +165926,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -165235,6 +165946,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -165323,6 +166035,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -165385,6 +166098,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -165547,6 +166261,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -165566,6 +166281,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -165649,6 +166365,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
@@ -165711,6 +166428,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
@@ -165806,6 +166524,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -165825,6 +166544,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -165914,6 +166634,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
@@ -165976,6 +166697,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
@@ -166337,6 +167059,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
   }
@@ -166399,6 +167122,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
   }
@@ -166507,6 +167231,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
   }
@@ -166569,6 +167294,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
@@ -166686,6 +167412,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
   }
@@ -166748,6 +167475,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
   }
@@ -166871,6 +167599,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
   }
@@ -166933,6 +167662,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
   }
@@ -167070,6 +167800,7 @@ export namespace Prisma {
     trashExpiresAt?: Date | string | null
     trashedById?: string | null
     createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
     agency?: AgencyCreateNestedOneWithoutPropertiesInput
     tenancies?: TenancyCreateNestedManyWithoutPropertyInput
     assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
@@ -167089,6 +167820,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -167269,6 +168001,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -167331,6 +168064,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -167405,6 +168139,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -167424,6 +168159,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -167622,6 +168358,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -167684,6 +168421,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -167762,6 +168500,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
@@ -167824,6 +168563,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
@@ -167949,6 +168689,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -168011,6 +168752,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -168656,6 +169398,27 @@ export namespace Prisma {
     postalCode: string
     type: $Enums.PropertyType
     country?: $Enums.Country
+    landlordId?: string | null
+    agencyId?: string | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+  }
+
+  export type PropertyCreateManyLandlordInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdById?: string | null
     agencyId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
@@ -170636,6 +171399,7 @@ export namespace Prisma {
     trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     agency?: AgencyUpdateOneWithoutPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
@@ -170655,6 +171419,7 @@ export namespace Prisma {
     postalCode?: StringFieldUpdateOperationsInput | string
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -170683,6 +171448,85 @@ export namespace Prisma {
     postalCode?: StringFieldUpdateOperationsInput | string
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type PropertyUpdateWithoutLandlordInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    agency?: AgencyUpdateOneWithoutPropertiesNestedInput
+    tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
+    listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
+  }
+
+  export type PropertyUncheckedUpdateWithoutLandlordInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
+    listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
+  }
+
+  export type PropertyUncheckedUpdateManyWithoutLandlordInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
@@ -170924,6 +171768,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
@@ -170986,6 +171831,7 @@ export namespace Prisma {
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
@@ -171107,6 +171953,7 @@ export namespace Prisma {
     type: $Enums.PropertyType
     country?: $Enums.Country
     createdById?: string | null
+    landlordId?: string | null
     bedrooms?: number | null
     bathrooms?: number | null
     areaSqft?: number | null
@@ -171461,6 +172308,7 @@ export namespace Prisma {
     trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     trashedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
     tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
     assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
     floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
@@ -171480,6 +172328,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
@@ -171508,6 +172357,7 @@ export namespace Prisma {
     type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
     country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
     bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
     bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null

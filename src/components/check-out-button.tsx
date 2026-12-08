@@ -45,7 +45,7 @@ export function CheckOutButton({
             router.push(`/inspections/${id}`)
           })
         }
-        className="action-secondary mt-4"
+        className={compact ? 'action-secondary' : 'action-secondary mt-4'}
       >
         {pending ? w.creating : w.startCheckOut}
       </button>

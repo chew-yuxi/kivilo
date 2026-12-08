@@ -14,6 +14,7 @@ import '../services/store_billing.dart';
 import '../services/walkthrough_prefs.dart';
 import '../services/workspace.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_routes.dart';
 import '../ui/kivilo_skeleton.dart';
@@ -27,6 +28,7 @@ import 'marketing_photos_screen.dart';
 import 'move_out_screen.dart';
 import 'new_inspection_screen.dart';
 import 'new_property_screen.dart';
+import 'new_tenancy_screen.dart';
 import 'property_screen.dart';
 import 'team_screen.dart';
 
@@ -283,6 +285,28 @@ class _StudioScreenState extends State<StudioScreen> {
           ),
         );
       case NewPropertyGoal.propertyOnly:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => PropertyScreen(
+              propertyId: result.propertyId,
+              api: _api,
+            ),
+          ),
+        );
+      case NewPropertyGoal.ongoingTenancy:
+        await Navigator.of(context).push<bool>(
+          kiviloModalRoute(
+            (_) => NewTenancyScreen(
+              api: _api,
+              propertyId: result.propertyId,
+              address: result.address,
+              currency: currencyFor(result.country),
+              defaultLandlordName: result.landlordName,
+              defaultLandlordEmail: result.landlordEmail,
+            ),
+          ),
+        );
+        if (!mounted) return;
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
             builder: (_) => PropertyScreen(

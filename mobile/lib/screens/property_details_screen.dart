@@ -37,6 +37,12 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   late final _areaSqft = TextEditingController(
     text: widget.property.areaSqft?.toString() ?? '',
   );
+  late final _landlordName = TextEditingController(
+    text: widget.property.landlordName ?? '',
+  );
+  late final _landlordEmail = TextEditingController(
+    text: widget.property.landlordEmail ?? '',
+  );
   late String _propertyType = widget.property.propertyType;
   bool _busy = false;
   String? _error;
@@ -49,6 +55,8 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     _bedrooms.dispose();
     _bathrooms.dispose();
     _areaSqft.dispose();
+    _landlordName.dispose();
+    _landlordEmail.dispose();
     super.dispose();
   }
 
@@ -105,6 +113,9 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
       _error = null;
     });
     try {
+      final isPreLease = widget.property.terms.isEmpty;
+      final landlordName = _landlordName.text.trim();
+      final landlordEmail = _landlordEmail.text.trim().toLowerCase();
       await _api.updatePropertyDetails(widget.property.id, {
         'line1': _line1.text.trim(),
         'unit': _unit.text.trim().isEmpty ? null : _unit.text.trim(),
@@ -113,6 +124,10 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
         'bedrooms': _parsedOptionalInt(_bedrooms),
         'bathrooms': _parsedOptionalInt(_bathrooms),
         'areaSqft': _parsedOptionalInt(_areaSqft),
+        if (isPreLease) ...{
+          'landlordName': landlordName.isEmpty ? null : landlordName,
+          'landlordEmail': landlordEmail.isEmpty ? null : landlordEmail,
+        },
       });
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
@@ -279,6 +294,43 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                     );
                   },
                 ),
+                if (widget.property.terms.isEmpty) ...[
+                  const SizedBox(height: 20),
+                  const KiviloSectionHeading(title: 'Landlord (optional)'),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _landlordName,
+                    readOnly: !canEdit,
+                    decoration: InputDecoration(labelText: t.newLandlordName),
+                    validator: (value) {
+                      final name = value?.trim() ?? '';
+                      if (_landlordEmail.text.trim().isNotEmpty &&
+                          name.isEmpty) {
+                        return 'Enter the landlord name';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _landlordEmail,
+                    readOnly: !canEdit,
+                    decoration: InputDecoration(
+                      labelText: t.landlordEmailOptional,
+                      hintText: t.notProvided,
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      final raw = value?.trim() ?? '';
+                      if (raw.isNotEmpty &&
+                          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(raw)) {
+                        return 'Enter a valid email address';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
                 if (_error != null) ...[
                   const SizedBox(height: 16),
                   KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),

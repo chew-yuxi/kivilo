@@ -460,7 +460,7 @@ export function sortHomeTasks(tasks: HomeTask[]) {
 /// Which views this account has relationships for. Navigation only: every list is still
 /// read through the shared scopes, so a stale answer here can never reveal a record.
 export async function homeContexts(actorId: string) {
-  const [agentWork, standalone, grant, membership, landlord, tenant] = await Promise.all([
+  const [agentWork, standalone, grant, membership, landlord, ownedProperty, tenant] = await Promise.all([
     db.tenancy.findFirst({ where: actsAsAgent(actorId), select: { id: true } }),
     db.property.findFirst({ where: standalonePropertyScope(actorId), select: { id: true } }),
     db.inspectionAccessGrant.findFirst({
@@ -468,11 +468,12 @@ export async function homeContexts(actorId: string) {
     }),
     db.agencyMembership.findFirst({ where: { stakeholderId: actorId, status: 'ACTIVE' }, select: { id: true } }),
     db.tenancy.findFirst({ where: { landlordId: actorId, property: { trashedAt: null } }, select: { id: true } }),
+    db.property.findFirst({ where: { landlordId: actorId, trashedAt: null }, select: { id: true } }),
     db.tenancy.findFirst({ where: { tenantId: actorId, property: { trashedAt: null } }, select: { id: true } }),
   ])
   return {
     work: Boolean(agentWork || standalone || grant || membership),
-    landlord: Boolean(landlord),
+    landlord: Boolean(landlord || ownedProperty),
     tenant: Boolean(tenant),
   }
 }

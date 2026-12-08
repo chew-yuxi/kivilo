@@ -33,6 +33,8 @@ class _PropertyApi extends Api {
     String? unit,
     String? country,
     String? agencyId,
+    String? landlordName,
+    String? landlordEmail,
     int? bedrooms,
     int? bathrooms,
     int? areaSqft,
@@ -43,12 +45,19 @@ class _PropertyApi extends Api {
       'type': propertyType,
       'team': agencyId,
       'bedrooms': bedrooms,
+      'landlordName': landlordName,
+      'landlordEmail': landlordEmail,
     });
     if (failOnce) {
       failOnce = false;
       throw StateError('Offline');
     }
-    return {'id': 'new', 'address': line1};
+    return {
+      'id': 'new',
+      'address': line1,
+      'landlordName': landlordName,
+      'landlordEmail': landlordEmail,
+    };
   }
 }
 
@@ -91,7 +100,10 @@ Future<void> _open(
 }
 
 Future<void> _tap(WidgetTester t, String label) async {
-  await t.tap(find.text(label));
+  final finder = find.text(label);
+  await t.ensureVisible(finder);
+  await t.pumpAndSettle();
+  await t.tap(finder);
   await t.pumpAndSettle();
 }
 
@@ -157,6 +169,8 @@ void main() {
         'type': 'HDB',
         'team': null,
         'bedrooms': 3,
+        'landlordName': null,
+        'landlordEmail': null,
       });
       expect(created!.goal, NewPropertyGoal.checkIn);
       expect(find.text('Open form'), findsOneWidget);
@@ -186,6 +200,38 @@ void main() {
       expect(api.submissions.length, 2);
       expect(api.submissions.last, api.submissions.first);
       expect(find.text('Open form'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'assigning landlord details and selecting Ongoing tenancy sends them in createProperty and NewPropertyResult',
+    (t) async {
+      final api = _PropertyApi();
+      NewPropertyResult? created;
+      await _open(t, api, hasTeam: false, onResult: (v) => created = v);
+      await t.enterText(_field('Street address'), '18 Cairnhill Circle');
+      await t.enterText(_field('Postal code'), '229767');
+      await _tap(t, 'Next');
+      final landlordNameField = _field('Landlord name');
+      await t.ensureVisible(landlordNameField);
+      await t.enterText(landlordNameField, 'Owner Tan');
+      final landlordEmailField = _field('Landlord email (optional)');
+      await t.ensureVisible(landlordEmailField);
+      await t.enterText(landlordEmailField, 'Owner@Example.com');
+      await _tap(t, 'Next');
+      await _tap(t, 'Ongoing tenancy');
+      await _tap(t, 'Create & add tenancy');
+      expect(api.submissions.single, {
+        'line1': '18 Cairnhill Circle',
+        'postal': '229767',
+        'type': 'PRIVATE_NON_LANDED',
+        'team': null,
+        'bedrooms': null,
+        'landlordName': 'Owner Tan',
+        'landlordEmail': 'owner@example.com',
+      });
+      expect(created!.goal, NewPropertyGoal.ongoingTenancy);
+      expect(created!.landlordName, 'Owner Tan');
+      expect(created!.landlordEmail, 'owner@example.com');
     },
   );
 }

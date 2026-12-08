@@ -92,7 +92,7 @@ export async function updateTenancyDetails(tenancyId: string, actorId: string, r
       select: {
         id: true, propertyId: true, agentId: true, startDate: true, endDate: true,
         monthlyRent: true, deposit: true, monthlyRentEntered: true, depositEntered: true,
-        property: { select: { id: true, line1: true, unit: true, postalCode: true, type: true, country: true } },
+        property: { select: { id: true, line1: true, unit: true, postalCode: true, type: true, country: true, landlordId: true } },
         landlord: { select: { id: true, name: true, email: true, authUserId: true } },
         tenant: { select: { id: true, name: true, email: true, authUserId: true } },
         collaborators: { select: { stakeholderId: true } },
@@ -146,6 +146,17 @@ export async function updateTenancyDetails(tenancyId: string, actorId: string, r
       monthlyRent: input.monthlyRent || '0', monthlyRentEntered,
       deposit: input.deposit || '0', depositEntered,
     } })
+    const newest = await tx.tenancy.findFirst({
+      where: { propertyId: current.propertyId },
+      orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+      select: { id: true },
+    })
+    if (newest?.id === tenancyId && current.property.landlordId !== landlordId) {
+      await tx.property.update({
+        where: { id: current.propertyId },
+        data: { landlordId },
+      })
+    }
     if (propertyChanges.length) {
       await tx.property.update({ where: { id: current.propertyId }, data: {
         line1: input.line1,

@@ -8,6 +8,7 @@ import '../ui/workspace_picker.dart';
 import '../services/api.dart';
 import '../services/product_events.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_illustration.dart';
 import '../ui/kivilo_routes.dart';
@@ -21,6 +22,7 @@ import 'new_property_screen.dart';
 import 'property_card.dart';
 import 'property_screen.dart';
 import 'new_inspection_screen.dart';
+import 'new_tenancy_screen.dart';
 import 'move_out_screen.dart';
 import 'party_homes_screen.dart';
 import 'renewal_reminders.dart';
@@ -347,6 +349,28 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             ),
           );
         case NewPropertyGoal.propertyOnly:
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => PropertyScreen(
+                propertyId: result.propertyId,
+                api: _api,
+              ),
+            ),
+          );
+        case NewPropertyGoal.ongoingTenancy:
+          await Navigator.of(context).push<bool>(
+            kiviloModalRoute(
+              (_) => NewTenancyScreen(
+                api: _api,
+                propertyId: result.propertyId,
+                address: result.address,
+                currency: currencyFor(result.country),
+                defaultLandlordName: result.landlordName,
+                defaultLandlordEmail: result.landlordEmail,
+              ),
+            ),
+          );
+          if (!mounted) return;
           await Navigator.of(context).push<void>(
             MaterialPageRoute(
               builder: (_) => PropertyScreen(

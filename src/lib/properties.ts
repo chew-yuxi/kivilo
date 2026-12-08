@@ -4,11 +4,15 @@ import { actsAsAgent, standalonePropertyScope } from '@/lib/auth'
 import { allowsPropertyType, countryName, validPostcode } from '@/lib/country'
 import { propertyLabel } from '@/lib/format'
 import { fieldChanges, recordEvent } from '@/lib/property-history'
-import { PropertyType } from '@/generated/prisma'
+import { PropertyType, type Prisma } from '@/generated/prisma'
 
 const optionalText = (max: number) => z.preprocess(
   (value) => typeof value === 'string' ? value.trim() || null : value,
   z.string().max(max).nullable(),
+)
+const optionalEmail = z.preprocess(
+  (value) => typeof value === 'string' ? value.trim().toLowerCase() || null : value,
+  z.email().nullable(),
 )
 
 export const createPropertyInput = z.object({
@@ -21,6 +25,8 @@ export const createPropertyInput = z.object({
   bedrooms: z.number().int().min(0).max(20).optional().nullable(),
   bathrooms: z.number().int().min(0).max(20).optional().nullable(),
   areaSqft: z.number().int().min(100).max(100_000).optional().nullable(),
+  landlordName: optionalText(120).optional(),
+  landlordEmail: optionalEmail.optional(),
 })
 
 export type CreatePropertyInput = z.infer<typeof createPropertyInput>
@@ -33,9 +39,74 @@ export const propertyDetailsInput = z.object({
   bedrooms: z.number().int().min(0).max(20).nullable().optional(),
   bathrooms: z.number().int().min(0).max(20).nullable().optional(),
   areaSqft: z.number().int().min(100).max(100_000).nullable().optional(),
+  landlordName: optionalText(120).optional(),
+  landlordEmail: optionalEmail.optional(),
 })
 
 export type PropertyDetailsInput = z.infer<typeof propertyDetailsInput>
+
+async function resolvePropertyLandlord(
+  tx: Prisma.TransactionClient,
+  currentLandlord: { id: string; name: string; email: string | null; authUserId: string | null } | null,
+  rawName: string | null | undefined,
+  rawEmail: string | null | undefined,
+): Promise<{ id: string | null; name: string | null; email: string | null }> {
+  if (rawName === undefined && rawEmail === undefined) {
+    return {
+      id: currentLandlord?.id ?? null,
+      name: currentLandlord?.name ?? null,
+      email: currentLandlord?.email ?? null,
+    }
+  }
+  const nextName = rawName !== undefined ? rawName : (currentLandlord?.name ?? null)
+  const nextEmail = rawEmail !== undefined ? rawEmail : (currentLandlord?.email ?? null)
+  if (!nextName && !nextEmail) {
+    return { id: null, name: null, email: null }
+  }
+  if (!nextName) {
+    throw new Error('Enter the landlord name')
+  }
+  if (nextEmail) {
+    if (currentLandlord && currentLandlord.email === nextEmail) {
+      if (currentLandlord.name !== nextName && currentLandlord.authUserId === null) {
+        const [tenancies, ownedCount] = await Promise.all([
+          tx.tenancy.count({
+            where: { OR: [{ landlordId: currentLandlord.id }, { tenantId: currentLandlord.id }] },
+          }),
+          tx.property.count({ where: { landlordId: currentLandlord.id } }),
+        ])
+        if (tenancies === 0 && ownedCount <= 1) {
+          await tx.stakeholder.update({ where: { id: currentLandlord.id }, data: { name: nextName } })
+          return { id: currentLandlord.id, name: nextName, email: nextEmail }
+        }
+      }
+      return { id: currentLandlord.id, name: currentLandlord.name, email: currentLandlord.email }
+    }
+    const existing = await tx.stakeholder.findUnique({ where: { email: nextEmail } })
+    if (existing) {
+      return { id: existing.id, name: existing.name, email: existing.email }
+    }
+    const created = await tx.stakeholder.create({ data: { name: nextName, email: nextEmail } })
+    return { id: created.id, name: created.name, email: created.email }
+  }
+
+  if (currentLandlord && currentLandlord.email === null && currentLandlord.authUserId === null) {
+    const [tenancies, ownedCount] = await Promise.all([
+      tx.tenancy.count({
+        where: { OR: [{ landlordId: currentLandlord.id }, { tenantId: currentLandlord.id }] },
+      }),
+      tx.property.count({ where: { landlordId: currentLandlord.id } }),
+    ])
+    if (tenancies === 0 && ownedCount <= 1) {
+      if (currentLandlord.name !== nextName) {
+        await tx.stakeholder.update({ where: { id: currentLandlord.id }, data: { name: nextName } })
+      }
+      return { id: currentLandlord.id, name: nextName, email: null }
+    }
+  }
+  const created = await tx.stakeholder.create({ data: { name: nextName, email: null } })
+  return { id: created.id, name: created.name, email: null }
+}
 
 /// Creates a standalone pre-lease property so an agent can shoot/stage marketing photos,
 /// upload floor plans, and blast a trackable listing before a lease or check-in exists.
@@ -78,6 +149,11 @@ export async function createStandaloneProperty(actorId: string, raw: unknown) {
       if (!member) throw new Error('Team not found')
     }
 
+    const resolvedLandlord =
+      input.landlordName !== undefined || input.landlordEmail !== undefined
+        ? await resolvePropertyLandlord(tx, null, input.landlordName, input.landlordEmail)
+        : { id: null, name: null, email: null }
+
     const created = await tx.property.create({
       data: {
         line1: input.line1,
@@ -86,10 +162,14 @@ export async function createStandaloneProperty(actorId: string, raw: unknown) {
         type: input.propertyType,
         country,
         createdById: actorId,
+        landlordId: resolvedLandlord.id,
         agencyId,
         bedrooms: input.bedrooms ?? null,
         bathrooms: input.bathrooms ?? null,
         areaSqft: input.areaSqft ?? null,
+      },
+      include: {
+        landlord: { select: { id: true, name: true, email: true } },
       },
     })
 
@@ -114,6 +194,9 @@ export async function createStandaloneProperty(actorId: string, raw: unknown) {
     propertyType: property.type,
     country: property.country,
     agencyId: property.agencyId,
+    landlordId: property.landlordId ?? null,
+    landlordName: property.landlord?.name ?? null,
+    landlordEmail: property.landlord?.email ?? null,
     bedrooms: property.bedrooms,
     bathrooms: property.bathrooms,
     areaSqft: property.areaSqft,
@@ -171,6 +254,8 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
           type: true,
           country: true,
           agencyId: true,
+          landlordId: true,
+          landlord: { select: { id: true, name: true, email: true, authUserId: true } },
           bedrooms: true,
           bathrooms: true,
           areaSqft: true,
@@ -218,7 +303,16 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
       throw new Error('Property details are fixed after a report is sent for signature')
     }
 
-    const changes = fieldChanges(
+    const canEditLandlord = !latestTenancy
+    const resolvedLandlord = canEditLandlord && (input.landlordName !== undefined || input.landlordEmail !== undefined)
+      ? await resolvePropertyLandlord(tx, current.landlord ?? null, input.landlordName, input.landlordEmail)
+      : {
+          id: current.landlordId ?? null,
+          name: current.landlord?.name ?? null,
+          email: current.landlord?.email ?? null,
+        }
+
+    const propertyChanges = fieldChanges(
       current,
       {
         line1: input.line1,
@@ -239,6 +333,23 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
         areaSqft: 'Floor area (sqft)',
       },
     )
+    const landlordChanges = canEditLandlord && (input.landlordName !== undefined || input.landlordEmail !== undefined)
+      ? fieldChanges(
+          {
+            landlordName: current.landlord?.name ?? null,
+            landlordEmail: current.landlord?.email ?? null,
+          },
+          {
+            landlordName: resolvedLandlord.name,
+            landlordEmail: resolvedLandlord.email,
+          },
+          {
+            landlordName: 'Landlord name',
+            landlordEmail: 'Landlord email',
+          },
+        )
+      : []
+    const changes = [...propertyChanges, ...landlordChanges]
 
     let updated = current
     if (changes.length > 0) {
@@ -252,6 +363,9 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
           ...(input.bedrooms !== undefined ? { bedrooms: input.bedrooms } : {}),
           ...(input.bathrooms !== undefined ? { bathrooms: input.bathrooms } : {}),
           ...(input.areaSqft !== undefined ? { areaSqft: input.areaSqft } : {}),
+          ...(canEditLandlord && resolvedLandlord.id !== (current.landlordId ?? null)
+            ? { landlordId: resolvedLandlord.id }
+            : {}),
         },
         select: {
           id: true,
@@ -261,6 +375,8 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
           type: true,
           country: true,
           agencyId: true,
+          landlordId: true,
+          landlord: { select: { id: true, name: true, email: true, authUserId: true } },
           bedrooms: true,
           bathrooms: true,
           areaSqft: true,
@@ -287,6 +403,9 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
       propertyType: updated.type,
       country: updated.country,
       agencyId: updated.agencyId,
+      landlordId: updated.landlordId ?? null,
+      landlordName: updated.landlord?.name ?? resolvedLandlord.name ?? null,
+      landlordEmail: updated.landlord?.email ?? resolvedLandlord.email ?? null,
       bedrooms: updated.bedrooms,
       bathrooms: updated.bathrooms,
       areaSqft: updated.areaSqft,

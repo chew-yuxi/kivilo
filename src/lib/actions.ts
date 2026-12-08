@@ -311,6 +311,8 @@ export async function createInspection(input: {
         },
         select: {
           agencyId: true,
+          landlordId: true,
+          landlord: { select: { email: true } },
           tenancies: {
             where: managedTenancies(agent.id),
             orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
@@ -338,13 +340,18 @@ export async function createInspection(input: {
         if (!stillValid) throw new Error('Completed check-out not found')
       }
       if (input.sameLandlord) {
-        if (!managed.tenancies[0]) {
+        const previousLandlord = managed.tenancies[0]
+          ? { id: managed.tenancies[0].landlordId, email: managed.tenancies[0].landlord.email }
+          : managed.landlordId
+            ? { id: managed.landlordId, email: managed.landlord?.email ?? null }
+            : null
+        if (!previousLandlord) {
           throw new Error('No previous landlord on file for this property')
         }
-        if (tenantEmail && tenantEmail === managed.tenancies[0].landlord.email) {
+        if (tenantEmail && tenantEmail === previousLandlord.email) {
           throw new Error('The landlord and tenant need different email addresses')
         }
-        landlordId = managed.tenancies[0].landlordId
+        landlordId = previousLandlord.id
       }
     }
     await assertCanAddProperty(agent, input.agencyId ?? null, tx, input.propertyId ?? undefined)
@@ -395,7 +402,23 @@ export async function createInspection(input: {
         },
       },
     },
+    include: {
+      tenancy: {
+        select: {
+          landlordId: true,
+          propertyId: true,
+          property: { select: { landlordId: true } },
+        },
+      },
+    },
     })
+    const createdTenancy = (created as { tenancy?: { landlordId: string; propertyId: string; property: { landlordId: string | null } } }).tenancy
+    if (createdTenancy && createdTenancy.property.landlordId !== createdTenancy.landlordId) {
+      await tx.property.update({
+        where: { id: createdTenancy.propertyId },
+        data: { landlordId: createdTenancy.landlordId },
+      })
+    }
     if (visit) await createMoveOutRoom(tx, created.id, agent.id, visit)
     else if (asIsPlan) await insertAsIsRooms(tx, created.id, agent.id, asIsPlan)
     else await createStarterRooms(tx, created.id, input.rooms ?? [], furnishingLevel, agent.id)

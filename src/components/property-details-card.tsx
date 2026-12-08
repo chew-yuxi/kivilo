@@ -15,6 +15,9 @@ type PropertyDetailsProps = {
     bedrooms: number | null
     bathrooms: number | null
     areaSqft: number | null
+    landlordName?: string | null
+    landlordEmail?: string | null
+    canEditLandlord?: boolean
     canEditPropertyDetails: boolean
     propertyDetailsLockedReason: string | null
   }
@@ -42,12 +45,15 @@ export function PropertyDetailsCard({ property }: PropertyDetailsProps) {
   const [bedrooms, setBedrooms] = useState(property.bedrooms != null ? String(property.bedrooms) : '')
   const [bathrooms, setBathrooms] = useState(property.bathrooms != null ? String(property.bathrooms) : '')
   const [areaSqft, setAreaSqft] = useState(property.areaSqft != null ? String(property.areaSqft) : '')
+  const [landlordName, setLandlordName] = useState(property.landlordName ?? '')
+  const [landlordEmail, setLandlordEmail] = useState(property.landlordEmail ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
   const malaysia = property.country === 'MY'
   const canEdit = property.canEditPropertyDetails
+  const canEditLandlord = Boolean(property.canEditLandlord)
 
   function resetDraft() {
     setLine1(property.line1)
@@ -57,6 +63,8 @@ export function PropertyDetailsCard({ property }: PropertyDetailsProps) {
     setBedrooms(property.bedrooms != null ? String(property.bedrooms) : '')
     setBathrooms(property.bathrooms != null ? String(property.bathrooms) : '')
     setAreaSqft(property.areaSqft != null ? String(property.areaSqft) : '')
+    setLandlordName(property.landlordName ?? '')
+    setLandlordEmail(property.landlordEmail ?? '')
     setError(null)
   }
 
@@ -107,6 +115,12 @@ export function PropertyDetailsCard({ property }: PropertyDetailsProps) {
       setError(sqft.error)
       return
     }
+    const trimmedLandlordName = landlordName.trim()
+    const trimmedLandlordEmail = landlordEmail.trim().toLowerCase()
+    if (canEditLandlord && trimmedLandlordEmail && !trimmedLandlordName) {
+      setError('Enter the landlord name.')
+      return
+    }
 
     setSaving(true)
     try {
@@ -121,6 +135,12 @@ export function PropertyDetailsCard({ property }: PropertyDetailsProps) {
           bedrooms: beds.value,
           bathrooms: baths.value,
           areaSqft: sqft.value,
+          ...(canEditLandlord
+            ? {
+                landlordName: trimmedLandlordName || null,
+                landlordEmail: trimmedLandlordEmail || null,
+              }
+            : {}),
         }),
       })
       const payload = await response.json().catch(() => ({})) as { message?: string }
@@ -284,6 +304,37 @@ export function PropertyDetailsCard({ property }: PropertyDetailsProps) {
               </div>
             </div>
           </div>
+
+          {canEditLandlord && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="property-details-landlord-name" className="block text-sm font-medium text-gray-700">
+                  Landlord name {w.optional}
+                </label>
+                <input
+                  id="property-details-landlord-name"
+                  type="text"
+                  disabled={!canEdit || saving}
+                  value={landlordName}
+                  onChange={(event) => setLandlordName(event.target.value)}
+                  className="field mt-1 w-full bg-white"
+                />
+              </div>
+              <div>
+                <label htmlFor="property-details-landlord-email" className="block text-sm font-medium text-gray-700">
+                  Landlord email {w.optional}
+                </label>
+                <input
+                  id="property-details-landlord-email"
+                  type="email"
+                  disabled={!canEdit || saving}
+                  value={landlordEmail}
+                  onChange={(event) => setLandlordEmail(event.target.value)}
+                  className="field mt-1 w-full bg-white"
+                />
+              </div>
+            </div>
+          )}
 
           {error && (
             <p role="alert" className="text-sm text-red-700">

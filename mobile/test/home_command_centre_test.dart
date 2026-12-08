@@ -125,6 +125,12 @@ class _HomeApi extends Api {
   }
 
   @override
+  Future<List<OwnedPropertySummary>> ownedProperties() async {
+    if (readingSavedCopy) throw StateError('nothing saved');
+    return const [];
+  }
+
+  @override
   Future<List<PropertyWorkItem>> propertyWork({
     String? agencyId,
     String? assigneeId,

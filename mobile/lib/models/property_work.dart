@@ -149,6 +149,8 @@ class PropertyTerm {
     this.canEditDetails = false,
     this.startCheckOutFrom,
     this.detailsLockedReason,
+    this.canStartCheckIn = false,
+    this.canStartCheckOut = false,
     this.agencyName,
     this.leadAgentName,
     this.tenancy,
@@ -171,6 +173,8 @@ class PropertyTerm {
   final bool canEditDetails;
   final String? startCheckOutFrom;
   final String? detailsLockedReason;
+  final bool canStartCheckIn;
+  final bool canStartCheckOut;
   final List<PropertyReport> reports;
   final String? agencyName;
   final String? leadAgentName;
@@ -198,6 +202,8 @@ class PropertyTerm {
     deposit: json['deposit'] as String?,
     canEditDetails: json['canEditDetails'] as bool? ?? false,
     detailsLockedReason: json['detailsLockedReason'] as String?,
+    canStartCheckIn: json['canStartCheckIn'] as bool? ?? false,
+    canStartCheckOut: json['canStartCheckOut'] as bool? ?? false,
     agencyName: json['agencyName'] as String?,
     leadAgentName: json['leadAgentName'] as String?,
     tenancy: json['tenancy'] == null
@@ -238,6 +244,9 @@ class PropertyOverview {
     this.areaSqft,
     this.agencyId,
     this.agencyName,
+    this.landlordId,
+    this.landlordName,
+    this.landlordEmail,
     this.marketingPhotoCount = 0,
     this.listing,
   });
@@ -254,6 +263,9 @@ class PropertyOverview {
   final int? areaSqft;
   final String? agencyId;
   final String? agencyName;
+  final String? landlordId;
+  final String? landlordName;
+  final String? landlordEmail;
   final int marketingPhotoCount;
   final PropertyListingSummary? listing;
   final String line1;
@@ -289,6 +301,9 @@ class PropertyOverview {
     areaSqft: (json['areaSqft'] as num?)?.toInt(),
     agencyId: json['agencyId'] as String?,
     agencyName: json['agencyName'] as String?,
+    landlordId: json['landlordId'] as String?,
+    landlordName: json['landlordName'] as String?,
+    landlordEmail: json['landlordEmail'] as String?,
     marketingPhotoCount: (json['marketingPhotoCount'] as num?)?.toInt() ?? 0,
     listing: json['listing'] == null
         ? null
@@ -453,4 +468,66 @@ class AddressMatch {
     suggestedBathrooms: json['suggestedBathrooms'] as int?,
     suggestionReason: json['suggestionReason'] as String?,
   );
+}
+
+/// Pre-lease property owned by the signed-in landlord before any tenancy exists.
+class OwnedPropertySummary {
+  const OwnedPropertySummary({
+    required this.id,
+    required this.address,
+    this.country = 'SG',
+    this.propertyType = 'PRIVATE_NON_LANDED',
+    this.state = 'ACTIVE',
+    this.bedrooms,
+    this.bathrooms,
+    this.areaSqft,
+    this.agentName,
+    this.agencyName,
+    this.coverUrl,
+    this.marketingPhotoCount = 0,
+    this.floorPlanCount = 0,
+    this.listingSlug,
+    this.listingPublished = false,
+    this.listingViews = 0,
+    this.listingEnquiries = 0,
+  });
+
+  final String id;
+  final String address;
+  final String country;
+  final String propertyType;
+  final String state;
+  final int? bedrooms;
+  final int? bathrooms;
+  final int? areaSqft;
+  final String? agentName;
+  final String? agencyName;
+  final String? coverUrl;
+  final int marketingPhotoCount;
+  final int floorPlanCount;
+  final String? listingSlug;
+  final bool listingPublished;
+  final int listingViews;
+  final int listingEnquiries;
+
+  factory OwnedPropertySummary.fromJson(Map<String, dynamic> json) =>
+      OwnedPropertySummary(
+        id: json['id'] as String,
+        address: json['address'] as String,
+        country: json['country'] as String? ?? 'SG',
+        propertyType: json['propertyType'] as String? ?? 'PRIVATE_NON_LANDED',
+        state: json['state'] as String? ?? 'ACTIVE',
+        bedrooms: (json['bedrooms'] as num?)?.toInt(),
+        bathrooms: (json['bathrooms'] as num?)?.toInt(),
+        areaSqft: (json['areaSqft'] as num?)?.toInt(),
+        agentName: json['agentName'] as String?,
+        agencyName: json['agencyName'] as String?,
+        coverUrl: json['coverUrl'] as String?,
+        marketingPhotoCount: (json['marketingPhotoCount'] as num?)?.toInt() ?? 0,
+        floorPlanCount: (json['floorPlanCount'] as num?)?.toInt() ?? 0,
+        listingSlug: json['listingSlug'] as String?,
+        listingPublished: json['listingPublished'] as bool? ?? false,
+        listingViews: (json['listingViews'] as num?)?.toInt() ?? 0,
+        listingEnquiries: (json['listingEnquiries'] as num?)?.toInt() ?? 0,
+      );
 }

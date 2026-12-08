@@ -19,6 +19,7 @@ import 'cdd_screen.dart';
 import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
 import 'new_inspection_screen.dart';
+import 'new_tenancy_screen.dart';
 import 'property_card.dart';
 import 'property_details_screen.dart';
 import 'property_history_screen.dart';
@@ -238,6 +239,35 @@ class _PropertyScreenState extends State<PropertyScreen> {
     if (mounted) await _refresh();
   }
 
+  Future<void> _addOngoingTenancy(PropertyOverview property) async {
+    final created = await Navigator.of(context).push<bool>(
+      kiviloModalRoute(
+        (_) => NewTenancyScreen(
+          api: _api,
+          propertyId: property.id,
+          address: property.address,
+          currency: property.currency,
+          defaultLandlordName: property.landlordName,
+          defaultLandlordEmail: property.landlordEmail,
+        ),
+      ),
+    );
+    if (created == true && mounted) await _refresh();
+  }
+
+  Future<void> _startTenancyInspection(String tenancyId, String kind) async {
+    try {
+      final id = await _api.startTenancyInspection(tenancyId, kind: kind);
+      if (mounted) await _open(InspectionScreen(id: id, api: _api));
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
+  }
+
   Future<void> _startNewCheckIn(PropertyOverview property) async {
     final current = property.terms.firstOrNull;
     final id = await Navigator.of(context).push<String>(
@@ -256,8 +286,8 @@ class _PropertyScreenState extends State<PropertyScreen> {
             lastEndDate: current?.endDate ?? '',
             agencyId: property.agencyId,
             agencyName: property.agencyName,
-            lastLandlordName: current?.landlord,
-            lastLandlordEmail: current?.landlordEmail,
+            lastLandlordName: current?.landlord ?? property.landlordName,
+            lastLandlordEmail: current?.landlordEmail ?? property.landlordEmail,
           ),
         ),
       ),
@@ -373,6 +403,13 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                   style: text.bodySmall,
                                 ),
                               ] else ...[
+                                if (property.landlordName != null) ...[
+                                  Text(
+                                    'Landlord: ${property.landlordName}',
+                                    style: text.bodyMedium,
+                                  ),
+                                  const SizedBox(height: 3),
+                                ],
                                 Text(
                                   [
                                     property.agencyName ?? t.workNoTeam,
@@ -503,6 +540,12 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                         onPressed: () => _startNewCheckIn(property),
                                         child: Text(t.newCheckIn),
                                       ),
+                                      const SizedBox(height: kiviloButtonGap),
+                                      OutlinedButton(
+                                        onPressed: () =>
+                                            _addOngoingTenancy(property),
+                                        child: const Text('Add ongoing tenancy'),
+                                      ),
                                     ],
                                   ] else
                                     OutlinedButton.icon(
@@ -535,6 +578,19 @@ class _PropertyScreenState extends State<PropertyScreen> {
                           FilledButton(
                             onPressed: () => _startNewCheckIn(property),
                             child: Text(t.newCheckIn),
+                          ),
+                          const SizedBox(height: kiviloButtonGap),
+                          OutlinedButton(
+                            onPressed: () => _addOngoingTenancy(property),
+                            child: const Text('Add ongoing tenancy'),
+                          ),
+                        ] else if (property.state == 'ACTIVE' &&
+                            current != null &&
+                            property.stage != 'ENDED') ...[
+                          const SizedBox(height: kiviloHeadingGap),
+                          OutlinedButton(
+                            onPressed: () => _addOngoingTenancy(property),
+                            child: const Text('Add ongoing tenancy'),
                           ),
                         ],
                         for (var termIdx = 0; termIdx < property.terms.length; termIdx++) ...[
@@ -809,6 +865,21 @@ class _PropertyScreenState extends State<PropertyScreen> {
       rows.add(row);
     }
 
+    if (term.canStartCheckIn) {
+      addRow(
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 4,
+          ),
+          leading: const Icon(Icons.login_outlined),
+          title: const Text('Start check-in report'),
+          subtitle: const Text('Record room condition for this tenancy'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _startTenancyInspection(term.tenancyId, 'CHECK_IN'),
+        ),
+      );
+    }
     if (term.startCheckOutFrom case final baseline?) {
       addRow(
         ListTile(
@@ -832,6 +903,20 @@ class _PropertyScreenState extends State<PropertyScreen> {
               }
             }
           },
+        ),
+      );
+    } else if (term.canStartCheckOut) {
+      addRow(
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 4,
+          ),
+          leading: const Icon(Icons.logout_outlined),
+          title: const Text('Start check-out report'),
+          subtitle: const Text('Record end-of-tenancy condition and findings'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _startTenancyInspection(term.tenancyId, 'CHECK_OUT'),
         ),
       );
     }

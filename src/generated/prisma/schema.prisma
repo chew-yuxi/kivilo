@@ -92,6 +92,7 @@ model Stakeholder {
   stagingJobsRequested        MarketingStagingJob[]       @relation("StagingJobRequester")
   stagingCreditLedger         StagingCreditLedger[]
   propertiesCreated           Property[]                  @relation("PropertyCreator")
+  ownedProperties             Property[]                  @relation("OwnedProperties")
   listingsCreated             PropertyListing[]           @relation("ListingCreator")
   supportCases                SupportCase[]
   supportMessages             SupportMessage[]            @relation("SupportMessageAuthor")
@@ -371,6 +372,8 @@ model Property {
   country        Country      @default(SG)
   /// Owner/creator for pre-lease properties before any tenancy exists.
   createdById    String?
+  /// Landlord/owner of the property, usable before any tenancy exists and synced from tenancies.
+  landlordId     String?
   /// Optional team workspace for pre-lease properties before any tenancy exists.
   agencyId       String?
   bedrooms       Int?
@@ -384,6 +387,7 @@ model Property {
   trashedById    String?
 
   createdBy       Stakeholder?          @relation("PropertyCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  landlord        Stakeholder?          @relation("OwnedProperties", fields: [landlordId], references: [id], onDelete: SetNull)
   agency          Agency?               @relation("AgencyProperties", fields: [agencyId], references: [id], onDelete: SetNull)
   tenancies       Tenancy[]
   assets          PropertyAsset[]
@@ -397,6 +401,7 @@ model Property {
 
   @@index([postalCode])
   @@index([createdById])
+  @@index([landlordId])
   @@index([agencyId])
 }
 

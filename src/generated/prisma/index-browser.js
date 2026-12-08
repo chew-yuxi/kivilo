@@ -290,6 +290,7 @@ exports.Prisma.PropertyScalarFieldEnum = {
   type: 'type',
   country: 'country',
   createdById: 'createdById',
+  landlordId: 'landlordId',
   agencyId: 'agencyId',
   bedrooms: 'bedrooms',
   bathrooms: 'bathrooms',

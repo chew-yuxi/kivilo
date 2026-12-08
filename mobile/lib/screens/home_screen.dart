@@ -21,6 +21,7 @@ import '../ui/app_welcome_drawer.dart';
 import '../ui/handover_guide.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_drawer.dart';
+import '../ui/kivilo_format.dart';
 import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_routes.dart';
@@ -42,6 +43,7 @@ import 'marketing_photos_screen.dart';
 import 'move_out_screen.dart';
 import 'new_inspection_screen.dart';
 import 'new_property_screen.dart';
+import 'new_tenancy_screen.dart';
 import 'notifications_screen.dart';
 import 'party_homes_screen.dart';
 import 'profile_branding_screen.dart';
@@ -56,6 +58,7 @@ class _HomeSnapshot {
     required this.tasks,
     this.properties = const [],
     this.partyHomes = const [],
+    this.ownedProperties = const [],
     this.teamDetail,
     this.propertiesError,
     this.partyHomesError,
@@ -64,6 +67,7 @@ class _HomeSnapshot {
   final HomeTasks tasks;
   final List<PropertyWorkItem> properties;
   final List<TenancySummary> partyHomes;
+  final List<OwnedPropertySummary> ownedProperties;
   final AgencyDetail? teamDetail;
   final String? propertiesError;
   final String? partyHomesError;
@@ -221,10 +225,11 @@ class _HomeScreenState extends State<HomeScreen> {
       final tasksFuture = _fetchTasks();
       final homesFuture = _fetchPartyHomes(party);
       final tasks = await tasksFuture;
-      final (homes, partyHomesError) = await homesFuture;
+      final (homes, owned, partyHomesError) = await homesFuture;
       final snapshot = _HomeSnapshot(
         tasks: tasks,
         partyHomes: homes,
+        ownedProperties: owned,
         partyHomesError: partyHomesError,
       );
       if (seq == _loadSeq) {
@@ -382,13 +387,37 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<(List<TenancySummary>, String?)> _fetchPartyHomes(String party) async {
+  Future<(List<TenancySummary>, List<OwnedPropertySummary>, String?)>
+  _fetchPartyHomes(String party) async {
     try {
-      return (await _api.tenancyWork(party: party), null);
+      final (tenancies, owned) = await (
+        _api.tenancyWork(party: party),
+        party == 'LANDLORD'
+            ? _api.ownedProperties()
+            : Future.value(const <OwnedPropertySummary>[]),
+      ).wait;
+      return (tenancies, owned, null);
+    } on ParallelWaitError catch (error) {
+      final errors = [
+        error.errors.$1?.error,
+        error.errors.$2?.error,
+      ].whereType<Object>().toList();
+      if (errors.isNotEmpty && errors.every((e) => e is StateError)) {
+        return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
+      }
+      return (
+        const <TenancySummary>[],
+        const <OwnedPropertySummary>[],
+        plainError(errors.firstOrNull ?? error),
+      );
     } on StateError {
-      return (const <TenancySummary>[], null);
+      return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
     } catch (error) {
-      return (const <TenancySummary>[], plainError(error));
+      return (
+        const <TenancySummary>[],
+        const <OwnedPropertySummary>[],
+        plainError(error),
+      );
     }
   }
 
@@ -763,6 +792,28 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       case NewPropertyGoal.propertyOnly:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => PropertyScreen(
+              propertyId: result.propertyId,
+              api: _api,
+            ),
+          ),
+        );
+      case NewPropertyGoal.ongoingTenancy:
+        await Navigator.of(context).push<bool>(
+          kiviloModalRoute(
+            (_) => NewTenancyScreen(
+              api: _api,
+              propertyId: result.propertyId,
+              address: result.address,
+              currency: currencyFor(result.country),
+              defaultLandlordName: result.landlordName,
+              defaultLandlordEmail: result.landlordEmail,
+            ),
+          ),
+        );
+        if (!mounted) return;
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
             builder: (_) => PropertyScreen(
@@ -1304,6 +1355,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final data = home.tasks;
                   final properties = home.properties;
                   final partyHomes = home.partyHomes;
+                  final ownedProperties = home.ownedProperties;
                   final teamDetail = home.teamDetail;
                   final text = Theme.of(context).textTheme;
                   final firstUse =
@@ -1356,7 +1408,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? properties.isNotEmpty ||
                             _filter.state != 'active' ||
                             _assigneeId != null
-                      : partyHomes.isNotEmpty;
+                      : partyHomes.isNotEmpty || ownedProperties.isNotEmpty;
 
                   final name = _workspace.profile?.name.trim() ?? '';
                   final firstName = name.split(RegExp(r'\s+')).first;
@@ -1467,7 +1519,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                               if (home.partyHomesError != null &&
-                                  partyHomes.isEmpty) ...[
+                                  partyHomes.isEmpty &&
+                                  ownedProperties.isEmpty) ...[
                                 const SizedBox(height: kiviloSectionGap),
                                 KiviloNotice(
                                   tone: KiviloTone.error,
@@ -1495,7 +1548,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(height: kiviloSectionGap),
                                 _allClear(),
                               ],
-                              if (partyHomes.isNotEmpty) ...[
+                              if (partyHomes.isNotEmpty ||
+                                  ownedProperties.isNotEmpty) ...[
                                 const SizedBox(height: kiviloSectionGap),
                                 KiviloSectionHeading(
                                   title: _workspace.party == 'LANDLORD'
@@ -1507,6 +1561,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                   spacing: 12,
                                   runSpacing: 12,
                                   children: [
+                                    for (final property in ownedProperties)
+                                      SizedBox(
+                                        width: cardWidth,
+                                        child: OwnedHomeCard(
+                                          property: property,
+                                          api: _api,
+                                        ),
+                                      ),
                                     for (final tenancy in partyHomes)
                                       SizedBox(
                                         width: cardWidth,
