@@ -6,3 +6,12 @@ node_modules/
 test-results/
 playwright-report/
 supabase/.temp/
+.worktrees/
+.pnpm-store/
+tmp/
+.agents/
+.claude/
+docs/
+plans/
+marketing/
+build/
