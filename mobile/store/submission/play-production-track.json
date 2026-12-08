@@ -2,15 +2,15 @@
   "track": "production",
   "releases": [
     {
-      "name": "Kivilo 1.0.0",
+      "name": "Kivilo 1.0.2 (35)",
       "versionCodes": [
-        "13"
+        "35"
       ],
       "status": "completed",
       "releaseNotes": [
         {
           "language": "en-US",
-          "text": "Initial release: room-by-room check-in and check-out, durable evidence capture, reviewed inventories, signatures, private report sharing and separate assessments."
+          "text": "Add landlords to pre-lease properties, track ongoing tenancies without requiring a check-in report first, and view owned pre-lease homes under Homes I own. Includes updated Open Door app icons, Drop & Go virtual staging and batch review upgrades, offline capture hardening, and stability improvements."
         }
       ]
     }

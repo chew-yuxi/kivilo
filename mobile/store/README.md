@@ -2,7 +2,7 @@
 
 `assets/` preserves the current public listing media:
 
-- **Google Play (`assets/android/`):** Updated 7 December 2026 via Android Publisher v3 API (`editId 17261643814204099413` for icon and Hero-Film Multi-World Editorial Cinema screenshots; `editId 12557037152135954424` for promo video and listing copy):
+- **Google Play (`assets/android/`):** Submitted `1.0.2 (35)` AAB to `internal` and `production` tracks on 8 December 2026 (`editId 06010618976859351074`, `sha256: 3f12c7e5f377a039069ebbcb636bf768dd34a95c582af1984e581c3b32a6a5c1`, Shorebird release `1052569`, Open Door adaptive, monochrome, notification, and legacy mipmap icons; Managed Publishing pending Play review/publish), alongside listing media updated 7 December 2026 via Android Publisher v3 API (`editId 17261643814204099413` for icon and Hero-Film Multi-World Editorial Cinema screenshots; `editId 12557037152135954424` for promo video and listing copy):
   - `app-icon.png`: `512x512` opaque full-bleed Open Door brand icon
   - `feature-graphic.png`: `1024x500` Open Door + staged living room split graphic
   - `01-home-overview.png` through `06-offline-capture.png`: `1080x1920` bottom-bleed phone screenshots set across six hero-film visual worlds (split before/after living room opener with Open Door lockup, obsidian 3-room strip darkroom, golden dusk condo, midnight indigo 3D dripping aircon, emerald cafe handover check-out, and blush pearl tactile 3D loop), composited over current Light-mode and darkroom Flutter screens (`Harbour Homes` / `Rachel Tan`), real room photography, and crisp `9:41` status bars (`home.png` and `new-check-in.png` are retained from October 2026 only for historical reference).
