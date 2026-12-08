@@ -1,4 +1,5 @@
 import { inspectionPlace, recordEvent } from '@/lib/property-history'
+import { inspectionScope } from '@/lib/auth'
 import { templateRows } from '@/lib/room-templates'
 import type { FurnishingLevel, Prisma } from '@/generated/prisma'
 
@@ -41,10 +42,19 @@ export async function createStarterRooms(
 /// offered when the same property starts another term. Names only. Conditions,
 /// serials, readings, photos and signatures belong to the report that recorded them
 /// and are never carried into a new one. The caller has authorized every property.
-export async function previousRoomNames(client: Prisma.TransactionClient, propertyIds: string[]) {
+export async function previousRoomNames(
+  client: Prisma.TransactionClient,
+  propertyIds: string[],
+  actorId?: string,
+) {
   if (propertyIds.length === 0) return new Map<string, string[]>()
   const checkIns = await client.inspection.findMany({
-    where: { kind: 'CHECK_IN', tenancy: { propertyId: { in: propertyIds } }, rooms: { some: {} } },
+    where: {
+      kind: 'CHECK_IN',
+      tenancy: { propertyId: { in: propertyIds } },
+      rooms: { some: {} },
+      ...(actorId ? inspectionScope(actorId) : {}),
+    },
     orderBy: { createdAt: 'desc' },
     select: {
       tenancy: { select: { propertyId: true } },

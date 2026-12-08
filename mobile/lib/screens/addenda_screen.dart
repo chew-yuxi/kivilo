@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../models/addenda.dart';
 import '../services/addendum_photos.dart';
 import '../services/api.dart';
+import '../services/capture_backend.dart';
 import '../services/product_events.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -39,7 +40,8 @@ class AddendaScreen extends StatefulWidget {
   State<AddendaScreen> createState() => _AddendaScreenState();
 }
 
-class _AddendaScreenState extends State<AddendaScreen> {
+class _AddendaScreenState extends State<AddendaScreen>
+    with WidgetsBindingObserver {
   late final _api = widget.api ?? Api();
   late final _photos = widget.photos ?? AddendumPhotos(api: _api);
   late Loading<AddendaWorkspace> _loading = _api.load(
@@ -54,6 +56,29 @@ class _AddendaScreenState extends State<AddendaScreen> {
   Map<String, int> _pending = const {};
   bool _busy = false;
   String? _error;
+  StreamSubscription<EvidenceSyncUpdate>? _syncSub;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _syncSub = evidenceSyncUpdates.listen((update) {
+      if (mounted &&
+          !_busy &&
+          _pendingFor != null &&
+          (update.stage == EvidenceSyncStage.complete ||
+              update.stage == EvidenceSyncStage.failed)) {
+        unawaited(_refresh());
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted && _pendingFor != null) {
+      unawaited(_refresh());
+    }
+  }
 
   Future<AddendaWorkspace> _load() async {
     final workspace = await _api.addenda(widget.inspectionId);
@@ -72,6 +97,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     final next = _api.load(
       _load,
       savedFirst: false,
@@ -80,16 +106,22 @@ class _AddendaScreenState extends State<AddendaScreen> {
     setState(() {
       _loading = next;
     });
-    await next.fresh;
+    try {
+      await next.fresh;
+    } catch (_) {
+      // StreamBuilder renders the error state cleanly without an uncaught rejection.
+    }
   }
 
   Future<void> _run(Future<void> Function() operation) async {
+    if (!mounted) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
       await operation();
+      if (!mounted) return;
       await _refresh();
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
@@ -98,8 +130,14 @@ class _AddendaScreenState extends State<AddendaScreen> {
     }
   }
 
+  Future<void> _retryPending(String draftId) => _run(() async {
+    await _photos.retry(draftId);
+  });
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_syncSub?.cancel());
     _title.dispose();
     _reason.dispose();
     super.dispose();
@@ -221,7 +259,7 @@ class _AddendaScreenState extends State<AddendaScreen> {
       t.publishUpdateBody,
       t.publish,
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
     await _run(() async {
       await _saveDetails(draft);
       await _api.publishAddendum(draft.id);
@@ -235,8 +273,11 @@ class _AddendaScreenState extends State<AddendaScreen> {
       t.discard,
       danger: true,
     );
-    if (!confirmed) return;
-    await _run(() => _api.discardAddendum(draft.id));
+    if (!confirmed || !mounted) return;
+    await _run(() async {
+      await _photos.clearDraftQueue(draft.id);
+      await _api.discardAddendum(draft.id);
+    });
   }
 
   Future<void> _deletePhoto(AddendumDraft draft, String photoId) async {
@@ -558,6 +599,10 @@ class _AddendaScreenState extends State<AddendaScreen> {
                       t.photosWaitingUpload(waiting),
                       style: text.bodySmall,
                     ),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : () => _retryPending(draft.id),
+                    child: Text(t.retry),
                   ),
                 ],
               ),

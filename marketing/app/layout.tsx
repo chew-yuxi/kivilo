@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import { AcquisitionCapture } from '../components/acquisition-capture'
+import { AppInstallProvider } from '../components/app-install-drawer'
+import { AppQr } from '../components/app-qr'
 import './globals.css'
 
 const jakarta = Plus_Jakarta_Sans({
@@ -21,6 +23,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://kivilo.app'),
   applicationName: 'Kivilo',
+  itunes: { appId: '6821514302' },
   verification: { google: 'Rul02u5-UDcj6UrcNvtW6CE-gGqcFgDA-zyp451-N6Y' },
 }
 
@@ -38,7 +41,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <AcquisitionCapture />
-        {children}
+        <AppInstallProvider qrCode={<AppQr size={112} />}>
+          {children}
+        </AppInstallProvider>
       </body>
     </html>
   )

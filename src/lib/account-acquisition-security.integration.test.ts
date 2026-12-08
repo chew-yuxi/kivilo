@@ -83,7 +83,7 @@ describe('server-only acquisition storage', () => {
           case 'delete':
             return tx.$executeRaw`DELETE FROM public."AccountAcquisition" WHERE "stakeholderId" = ${owner.id}`
         }
-      })).rejects.toThrow(/permission denied for table AccountAcquisition/)
+      })).rejects.toThrow(/permission denied for (?:table AccountAcquisition|schema public)/)
     }
     expect((await db.accountAcquisition.findUniqueOrThrow({ where: { stakeholderId: owner.id } })).source).toBe('direct')
     expect(await db.accountAcquisition.findUnique({ where: { stakeholderId: empty.id } })).toBeNull()

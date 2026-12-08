@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useId, useRef, useState, type PointerEvent, type SVGProps } from "react";
+import { AppInstallTrigger } from "./app-install-drawer";
 import styles from "./landing-walkthrough.module.css";
 
 type Tool = "Circle" | "Freehand" | "Arrow";
@@ -135,9 +135,9 @@ export function LandingWalkthrough() {
             <Image src="/reports/report-cover.webp" width={1191} height={1684} sizes="64px" loading="eager" unoptimized alt="" />
             <span><strong>See the output PDF</strong><span>Download signed report sample</span></span>
           </a>
-          <Link className={styles.sandboxCta} href="https://my.kivilo.app/inspections" prefetch={false}>
-            Start your first handover
-          </Link>
+          <AppInstallTrigger className={styles.sandboxCta}>
+            Start in the Kivilo app
+          </AppInstallTrigger>
         </div>
       </div>
       <span className={styles.srOnly} role="status">{original ? "Viewing the original. Inventory and report keep the marks." : mark.tool + " annotation shown in the image, inventory and report."}</span>

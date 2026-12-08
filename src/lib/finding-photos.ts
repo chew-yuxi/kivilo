@@ -3,8 +3,9 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { authorizeInspection, inspectionScope } from '@/lib/auth'
+import { lockAgencyTenancy } from '@/lib/agency'
 import { annotationInputSchema, toAnnotations, type AnnotationInput } from '@/lib/annotations'
-import { captureExists, createDownloadUrl, createUploadUrl } from '@/lib/storage'
+import { captureExists, createDownloadUrls, createUploadUrl } from '@/lib/storage'
 import { posterUrls } from '@/lib/poster-urls'
 import { Prisma, type FindingPhoto } from '@/generated/prisma'
 
@@ -28,9 +29,8 @@ function annotationData(annotations: AnnotationInput | null, actorId: string) {
 async function editInspection<T>(inspectionId: string, actorId: string, edit: (tx: Prisma.TransactionClient) => Promise<T>) {
   const authorized = await authorizeInspection(inspectionId, actorId)
   return db.$transaction(async (tx) => {
-    // Sharing changes take the tenancy lock. Recheck access after waiting for it,
-    // before issuing a signed upload URL or changing any finding evidence.
-    await tx.$queryRaw`SELECT "id" FROM "Tenancy" WHERE "id" = ${authorized.tenancyId} FOR UPDATE`
+    // Lock agency (FOR SHARE), tenancy, then inspection, matching lock order everywhere else.
+    await lockAgencyTenancy(authorized.tenancyId, tx)
     await tx.$queryRaw`SELECT "id" FROM "Inspection" WHERE "id" = ${inspectionId} FOR UPDATE`
     const inspection = await tx.inspection.findFirst({
       where: { id: inspectionId, ...inspectionScope(actorId) },
@@ -66,14 +66,29 @@ function assertOpenDraft(draft: { savedAt: Date | null; discardedAt: Date | null
   if (draft.savedAt || draft.discardedAt) throw new Error('This finding photo draft is closed')
 }
 
-export async function findingPhotoView(photo: FindingPhoto) {
-  return {
-    id: photo.clientId, clientId: photo.clientId, mimeType: photo.mimeType, sizeBytes: photo.sizeBytes,
-    note: photo.note, annotations: toAnnotations(photo.annotations), createdAt: photo.createdAt.toISOString(),
+export async function findingPhotoViews(photos: FindingPhoto[]) {
+  const registeredPaths = [
+    ...new Set(photos.filter((photo) => photo.registeredAt).map((photo) => photo.storagePath)),
+  ]
+  const [signed, posters] = registeredPaths.length
+    ? await Promise.all([createDownloadUrls(registeredPaths), posterUrls(registeredPaths)])
+    : [new Map<string, string>(), new Map<string, string>()]
+  return photos.map((photo) => ({
+    id: photo.clientId,
+    clientId: photo.clientId,
+    mimeType: photo.mimeType,
+    sizeBytes: photo.sizeBytes,
+    note: photo.note,
+    annotations: toAnnotations(photo.annotations),
+    createdAt: photo.createdAt.toISOString(),
     registeredAt: photo.registeredAt?.toISOString() ?? null,
-    url: photo.registeredAt ? await createDownloadUrl(photo.storagePath) : null,
-    posterUrl: photo.registeredAt ? (await posterUrls([photo.storagePath])).get(photo.storagePath) ?? null : null,
-  }
+    url: photo.registeredAt ? signed.get(photo.storagePath) ?? null : null,
+    posterUrl: photo.registeredAt ? posters.get(photo.storagePath) ?? null : null,
+  }))
+}
+
+export async function findingPhotoView(photo: FindingPhoto) {
+  return (await findingPhotoViews([photo]))[0]
 }
 
 export async function findingPhotoDraft(inspectionId: string, draftId: string, actorId: string) {
@@ -84,7 +99,7 @@ export async function findingPhotoDraft(inspectionId: string, draftId: string, a
     draftId, findingId: draft?.findingId ?? null,
     state: draft?.discardedAt ? 'DISCARDED' : draft?.savedAt ? 'CLAIMED' : 'OPEN',
     savedAt: draft?.savedAt?.toISOString() ?? null, discardedAt: draft?.discardedAt?.toISOString() ?? null,
-    photos: await Promise.all(photos.map(findingPhotoView)),
+    photos: await findingPhotoViews(photos),
   }
 }
 

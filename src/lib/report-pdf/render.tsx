@@ -62,13 +62,20 @@ async function fetchAssets(model: ReportModel): Promise<ReportAssets> {
   const photos = model.rooms.flatMap((room) => room.photos)
   // Pictures outside the room grid. Finding and repair photos carry the marks frozen with
   // the assessment or update, drawn over the original bytes rather than a painted export.
-  const evidence = [
+  // Deduplicate by storagePath, preserving annotated copy if any reference carries marks.
+  const evidenceByPath = new Map<string, { storagePath: string; annotations?: unknown }>()
+  for (const item of [
     ...(model.assessment?.findings ?? []).flatMap((finding) => finding.photos ?? []),
     ...(model.assessment?.findings ?? []).flatMap((finding) =>
       finding.maintenanceEvidence?.evidence ?? []),
     ...model.addenda.flatMap((addendum) => addendum.entries.flatMap((entry) => entry.photos)),
-  ]
-    .filter((item) => /^image\/(jpeg|png|webp)$/.test(item.mimeType))
+  ].filter((item) => /^image\/(jpeg|png|webp)$/.test(item.mimeType))) {
+    const existing = evidenceByPath.get(item.storagePath)
+    if (!existing || (!existing.annotations && item.annotations)) {
+      evidenceByPath.set(item.storagePath, item)
+    }
+  }
+  const evidence = [...evidenceByPath.values()]
 
   const [photoBitmaps, evidenceBitmaps, logo] = await Promise.all([
     pool(photos, (photo) => jpeg(photo.storagePath, photo.annotations ? MARKED_PHOTO_EDGE : PHOTO_EDGE)),

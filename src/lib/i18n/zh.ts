@@ -31,6 +31,7 @@ export const zh: Messages = {
     checkInSigned: '入住检查已签署',
     checkOutSigned: '退租检查已签署',
     signedByBoth: '双方已签署',
+    signedByOneParty: '一方已签署',
     assessmentPublished: '退租评估已发布',
     assessmentVersionPublished: (version) => `退租评估第 ${version} 版已发布`,
     reportUpdated: (title) => `入住检查报告已更新：${title}`,

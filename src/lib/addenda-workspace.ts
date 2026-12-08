@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
-import { authorizeInspection } from '@/lib/auth'
-import { createDownloadUrl } from '@/lib/storage'
+import { authorizeInspection, tenancyScope } from '@/lib/auth'
+import { createDownloadUrls } from '@/lib/storage'
 import { posterUrls } from '@/lib/poster-urls'
 import { toAnnotations } from '@/lib/annotations'
 import { addendumView, currentState } from '@/lib/addenda'
@@ -32,10 +32,19 @@ export async function addendaWorkspace(inspectionId: string, agentId: string) {
   const state = await currentState(inspectionId, { acknowledgedOnly: false })
   const inUpdates = addenda.flatMap((row) => row.entries.flatMap((entry) => entry.maintenanceCaseId ?? []))
   const resolvedCases = inspection.kind === 'CHECK_OUT' ? [] : await db.maintenanceCase.findMany({
-    where: { tenancyId: inspection.tenancyId, status: 'RESOLVED', id: { notIn: inUpdates } },
+    where: {
+      tenancyId: inspection.tenancyId,
+      tenancy: tenancyScope(agentId),
+      status: 'RESOLVED',
+      id: { notIn: inUpdates },
+    },
     orderBy: { createdAt: 'desc' },
     select: { id: true, title: true },
   })
+  const draftPaths = draft ? draft.entries.flatMap((entry) => entry.photos.map((photo) => photo.storagePath)) : []
+  const [urls, posters] = draftPaths.length > 0
+    ? await Promise.all([createDownloadUrls(draftPaths), posterUrls(draftPaths)])
+    : [new Map<string, string>(), new Map<string, string>()]
 
   return {
     published: addenda.filter((row) => row.publishedAt).map((row) => {
@@ -54,7 +63,7 @@ export async function addendaWorkspace(inspectionId: string, agentId: string) {
           title: draft.title,
           reason: draft.reason,
           effectiveDate: draft.effectiveDate.toISOString().slice(0, 10),
-          entries: await Promise.all(draft.entries.map(async (entry) => ({
+          entries: draft.entries.map((entry) => ({
             id: entry.id,
             change: entry.change,
             roomName: entry.roomName,
@@ -66,21 +75,21 @@ export async function addendaWorkspace(inspectionId: string, agentId: string) {
             identifier: entry.identifier,
             notes: entry.notes,
             maintenanceCaseTitle: entry.maintenanceCase?.title ?? null,
-            photos: await Promise.all(entry.photos.map(async (photo) => ({
+            photos: entry.photos.map((photo) => ({
               id: photo.id,
-              url: await createDownloadUrl(photo.storagePath),
-              posterUrl: (await posterUrls([photo.storagePath])).get(photo.storagePath) ?? null,
+              url: urls.get(photo.storagePath) ?? '',
+              posterUrl: posters.get(photo.storagePath) ?? null,
               note: photo.note,
               label: photo.label,
               annotations: toAnnotations(photo.annotations),
-            }))),
-          }))),
+            })),
+          })),
         }
       : null,
     rooms: state.map((room) => room.name),
     targets: state.flatMap((room) => room.lines.map((line) => ({
       key: line.key,
-      label: `${room.name} · ${line.name}${line.identifier ? ` (${line.identifier})` : ''}`,
+      label: `${room.name}: ${line.name}${line.identifier ? ` (${line.identifier})` : ''}`,
     }))),
     resolvedCases,
   }

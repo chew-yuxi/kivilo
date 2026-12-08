@@ -24,7 +24,9 @@ export function normalize(text: string) {
 /// upload or a photo that failed to load names the link it failed on. The link expires,
 /// but it is still a credential, so it is cut before anything is stored or mailed.
 export function redactSecrets(text: string) {
-  return text.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, ':jwt')
+  return text
+    .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, ':jwt')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, ':email')
 }
 
 /// A report path carries its share token, which is a bearer credential, so it never
@@ -69,18 +71,19 @@ export async function recordClientErrors(stakeholderId: string, body: unknown, u
   const { count } = await db.errorEvent.createMany({
     data: errors.map((error) => {
       const path = error.path === null ? null : redactPath(error.path)
+      const name = error.name.replace(/[\r\n]+/g, ' ').trim().slice(0, 200) || 'Error'
       const message = redactSecrets(error.message)
       return {
         id: error.id,
         source,
         context: error.context,
-        name: error.name,
+        name,
         message,
         stack: error.stack === null ? null : redactSecrets(error.stack),
         path,
         release: error.release,
         userAgent: userAgent?.slice(0, 300) ?? null,
-        fingerprint: fingerprint({ source, name: error.name, message, path }),
+        fingerprint: fingerprint({ source, name, message, path }),
         stakeholderId,
         // A report can wait days on a phone with no signal, but a phone's clock can be
         // anywhere, and nothing happened in the future.

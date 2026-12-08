@@ -2,17 +2,28 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { LandingHeader } from '../../components/landing-header'
-import { StoreButtons } from '../../components/app-downloads'
+import {
+  APP_STORE_URL,
+  GOOGLE_PLAY_URL,
+  StoreButtons,
+} from '../../components/app-downloads'
+import { AppQr } from '../../components/app-qr'
 import { KiviloMark } from '../../components/kivilo-mark'
-import { FREE_ACTIVE_PROPERTIES, FREE_MONTHLY_STAGINGS } from '../../../src/lib/plan-limits'
+import {
+  FREE_ACTIVE_PROPERTIES,
+  FREE_MONTHLY_STAGINGS,
+  PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_SGD_PER_SEAT,
+} from '../../../src/lib/plan-limits'
 import landing from '../landing.module.css'
 import styles from './app-page.module.css'
 
 // The link to share. A store URL previews as Apple's or Google's own card, which is only
 // the app icon; this page previews as Kivilo's card and sends each phone to its store.
 const title = 'Get Kivilo for iPhone and Android'
-const description = `Rental handovers and virtual staging on your phone. ${FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, and ${FREE_MONTHLY_STAGINGS} free staging credit.`
-const socialImage = '/opengraph-image.png?v=20261206-staging'
+const description = `Virtual staging, signed handovers, and tenant repairs on iPhone and Android. ${FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, and ${FREE_MONTHLY_STAGINGS} free staging credit.`
+const socialImage = '/opengraph-image.png?v=20261207-hero'
+
 export const metadata: Metadata = {
   title: `${title} | Kivilo`,
   description,
@@ -26,17 +37,56 @@ export const metadata: Metadata = {
     locale: 'en_SG',
     title,
     description,
-    images: [{ url: socialImage, width: 1200, height: 630, alt: 'Kivilo rental handovers and virtual staging.' }],
+    images: [
+      {
+        url: socialImage,
+        width: 1200,
+        height: 630,
+        alt: 'Kivilo virtual staging, signed handovers, and tenant repairs on iPhone and Android.',
+      },
+    ],
   },
   twitter: { card: 'summary_large_image', title, description, images: [socialImage] },
+}
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'MobileApplication',
+  name: 'Kivilo: Handover & AI Staging',
+  operatingSystem: 'iOS, Android',
+  applicationCategory: 'BusinessApplication',
+  downloadUrl: 'https://kivilo.app/app',
+  installUrl: [APP_STORE_URL, GOOGLE_PLAY_URL],
+  description,
+  offers: [
+    {
+      '@type': 'Offer',
+      name: 'Free',
+      price: '0',
+      priceCurrency: 'SGD',
+      description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} staging credit, unlimited free HDR.`,
+    },
+    {
+      '@type': 'Offer',
+      name: 'Pro',
+      price: String(PRO_PRICE_SGD_PER_SEAT),
+      priceCurrency: 'SGD',
+      description: `Unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly staging credits, 50 GB storage.`,
+    },
+  ],
 }
 
 export default function AppPage() {
   return (
     <div className={landing.page}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+      />
       <LandingHeader>
         <Link className={landing.wordmark} href="/" aria-label="Kivilo home">
-          <KiviloMark size={30} />kivilo
+          <KiviloMark size={30} />
+          <span>kivilo</span>
         </Link>
         <nav className={landing.navPill} aria-label="Main navigation">
           <Link href="/#how-it-works">Handovers</Link>
@@ -45,30 +95,49 @@ export default function AppPage() {
           <Link href="/guides">Guides</Link>
         </nav>
         <div className={landing.headerActions}>
-          <Link className={landing.loginPill} href="https://my.kivilo.app/login">Log in</Link>
-          <Link className={landing.startPill} href="https://my.kivilo.app/inspections" prefetch={false}>Start free</Link>
+          <Link className={landing.loginPill} href="https://my.kivilo.app/login">
+            Log in
+          </Link>
+          <a className={landing.startPill} href="#download">
+            Download app
+          </a>
         </div>
       </LandingHeader>
 
       <main className={styles.main}>
-        <section className={styles.heroCard} aria-labelledby="get-kivilo-title">
+        <section id="download" className={styles.heroCard} aria-labelledby="get-kivilo-title">
           <span className={styles.badgeMark} aria-hidden="true">
             <KiviloMark size={48} />
           </span>
-          <h1 id="get-kivilo-title" className={styles.title}>Get Kivilo</h1>
+          <h1 id="get-kivilo-title" className={styles.title}>
+            Get Kivilo on your phone
+          </h1>
           <p className={styles.lead}>
-            Rental handovers and virtual staging on your phone.<br />
+            Virtual staging, signed handovers, and tenant repairs on iPhone and Android.
+            <br />
             {FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, {FREE_MONTHLY_STAGINGS} free staging credit.
           </p>
-          <StoreButtons dark />
-          <div className={styles.previewDuo}>
+
+          <div className={styles.storeRow}>
+            <StoreButtons dark />
+          </div>
+
+          <div className={styles.qrBlock}>
+            <AppQr size={108} />
+            <div className={styles.qrCopy}>
+              <strong>Scan to install on your phone</strong>
+              <span>Point your iPhone or Android camera to open Kivilo in your store.</span>
+            </div>
+          </div>
+
+          <div className={styles.previewGrid}>
             <figure className={styles.previewTile}>
               <Image
-                src="/art/sideboard-inspect.jpg"
-                alt="Singapore condo sideboard photographed for condition inspection."
-                width={1500}
-                height={1000}
-                sizes="(max-width: 700px) 92vw, 420px"
+                src="/guides/handover-check-in-out.jpg"
+                alt="Kivilo mobile app room check-in and check-out walkthrough screen."
+                width={1200}
+                height={760}
+                sizes="(max-width: 900px) 92vw, 340px"
                 loading="eager"
                 unoptimized
               />
@@ -77,13 +146,30 @@ export default function AppPage() {
                 <span>Offline queue, SHA-256 PDF</span>
               </figcaption>
             </figure>
+
+            <figure className={styles.previewTile}>
+              <Image
+                src="/guides/repairs-deposits.jpg"
+                alt="Kivilo mobile app unit maintenance log and S$200 minor-repair cap settings."
+                width={1200}
+                height={760}
+                sizes="(max-width: 900px) 92vw, 340px"
+                loading="eager"
+                unoptimized
+              />
+              <figcaption>
+                <strong>Mediated tenant repairs</strong>
+                <span>S$200 cap, full repair log</span>
+              </figcaption>
+            </figure>
+
             <figure className={styles.previewTile}>
               <Image
                 src="/staging/living-after.jpg"
                 alt="Virtually staged Singapore condominium living room."
                 width={960}
                 height={720}
-                sizes="(max-width: 700px) 92vw, 420px"
+                sizes="(max-width: 900px) 92vw, 340px"
                 loading="eager"
                 unoptimized
               />
@@ -93,8 +179,11 @@ export default function AppPage() {
               </figcaption>
             </figure>
           </div>
+
           <p className={styles.browser}>
-            No app? <Link href="https://my.kivilo.app/inspections" prefetch={false}>Start free in your browser</Link>
+            Landlords and tenants join free in the same app with their invited email, or sign from
+            their emailed link without installing. Agent on desktop?{' '}
+            <Link href="https://my.kivilo.app/login">Log in on web</Link>
           </p>
         </section>
       </main>

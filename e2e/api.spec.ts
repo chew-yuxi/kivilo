@@ -16,7 +16,7 @@ test('the native API serves its agent, refuses everyone else, and leaks nothing'
 
   // A real deal, made the way the product makes one.
   await page.getByRole('link', { name: 'New check-in' }).first().click()
-  await page.getByLabel('Address').fill('9 Battery Road')
+  await page.getByRole('textbox', { name: 'Address (required)' }).fill('9 Battery Road')
   await page.getByLabel('Postal code').fill('049910')
   await page.getByLabel('Fully furnished', { exact: true }).check()
   await page.getByLabel('Landlord (required)').fill('Lim Boon Keng')
@@ -192,12 +192,12 @@ test('a native client takes a check-in from capture to both signatures, then ope
   const detail = await request.get(`/api/v1/inspections/${inspectionId}`, { headers })
   const detailBody = await detail.json()
   expect(detailBody.rooms[0]).toMatchObject({ status: 'REVIEW', items: 11 })
-  expect(detailBody.rooms[0].previewUrl).toContain('token=')
+  expect(detailBody.rooms[0].previewUrl).toMatch(/X-Amz-Signature=|token=/)
   expect(detailBody.rooms[0].previewUrls).toHaveLength(1)
-  expect(detailBody.rooms[0].previewUrls[0]).toContain('token=')
+  expect(detailBody.rooms[0].previewUrls[0]).toMatch(/X-Amz-Signature=|token=/)
   expect(detailBody.rooms[0].previewMedia).toHaveLength(1)
   expect(detailBody.rooms[0].previewMedia[0]).toMatchObject({
-    url: expect.stringContaining('token='),
+    url: expect.stringMatching(/X-Amz-Signature=|token=/),
     annotations: { w: 640, h: 480, marks: [{ shape: 'ring' }] },
   })
   const kitchen = await request.get(`/api/v1/inspections/${inspectionId}/rooms/${roomId}`, {
@@ -336,7 +336,7 @@ test('a native client takes a check-in from capture to both signatures, then ope
   const published = await (await request.get(`${checkOutBase}/report`, { headers })).json()
   const findingPhoto = published.assessment.findings[0].photos[0]
   expect(findingPhoto.annotations).toMatchObject(findingMarks)
-  expect(findingPhoto.url).toContain('token=')
+  expect(findingPhoto.url).toMatch(/X-Amz-Signature=|token=/)
   expect(await (await request.get(findingPhoto.url)).body()).toEqual(FIXTURES.photo.buffer)
   expect(published.rooms).toEqual(frozenReport.rooms)
   expect(published.signatures).toEqual(frozenReport.signatures)

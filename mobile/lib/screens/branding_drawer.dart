@@ -71,6 +71,7 @@ class _BrandingDrawerState extends State<BrandingDrawer> {
 
   Future<void> _pickLogo() async {
     final root = await getApplicationSupportDirectory();
+    if (!mounted) return;
     if (await File('${root.path}/$supportingDocumentPickerFilename').exists()) {
       if (mounted) {
         setState(
@@ -80,19 +81,27 @@ class _BrandingDrawerState extends State<BrandingDrawer> {
       }
       return;
     }
-    // Downscaled on the phone so a camera-roll image fits the 1 MB the server accepts.
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 800,
-      maxHeight: 800,
-      imageQuality: 90,
-    );
-    if (picked == null) return;
-    final bytes = await picked.readAsBytes();
-    setState(() {
-      _newLogo = bytes;
-      _removeLogo = false;
-    });
+    try {
+      // Downscaled on the phone so a camera-roll image fits the 1 MB the server accepts.
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 90,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _newLogo = bytes;
+        _removeLogo = false;
+        _error = null;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = plainError(error));
+      }
+    }
   }
 
   Future<void> _save() async {

@@ -1,5 +1,6 @@
 import { config } from 'dotenv'
 import Stripe from 'stripe'
+import { PRO_PRICE_SGD_PER_SEAT } from '../src/lib/plan-limits'
 import { PORTAL_METADATA, PRO_PRICE_LOOKUP_KEY, PRO_PRODUCT_ID, stripe } from '../src/lib/stripe'
 
 /// Brings a Stripe account up to what Kivilo expects: the Pro product, its SGD per-seat
@@ -15,7 +16,7 @@ import { PORTAL_METADATA, PRO_PRICE_LOOKUP_KEY, PRO_PRODUCT_ID, stripe } from '.
 /// then and never again. Store it as STRIPE_WEBHOOK_SECRET.
 config({ path: ['.env.local', '.env'], quiet: true })
 
-const UNIT_AMOUNT = 3900 // S$39.00
+const UNIT_AMOUNT = PRO_PRICE_SGD_PER_SEAT * 100 // S$49.00
 const CURRENCY = 'sgd'
 /// Every event the webhook acts on, and nothing else.
 const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
@@ -54,7 +55,7 @@ async function price(client: Stripe) {
   if (existing) {
     if (existing.unit_amount !== UNIT_AMOUNT || existing.currency !== CURRENCY ||
         existing.recurring?.interval !== 'month' || existing.product !== PRO_PRODUCT_ID) {
-      throw new Error(`${PRO_PRICE_LOOKUP_KEY} is ${existing.id}, which is not S$39 a month on ${PRO_PRODUCT_ID}`)
+      throw new Error(`${PRO_PRICE_LOOKUP_KEY} is ${existing.id}, which is not S$${PRO_PRICE_SGD_PER_SEAT} a month on ${PRO_PRODUCT_ID}`)
     }
     return existing
   }
@@ -71,7 +72,7 @@ async function price(client: Stripe) {
 /// Seats up and down (prorated), cancel at the end of the paid period, card, invoices.
 async function portal(client: Stripe, priceId: string) {
   const settings = {
-    business_profile: { headline: 'Kivilo Pro: S$39 per agent each month' },
+    business_profile: { headline: `Kivilo Pro: S$${PRO_PRICE_SGD_PER_SEAT} per agent each month` },
     features: {
       subscription_update: {
         enabled: true,

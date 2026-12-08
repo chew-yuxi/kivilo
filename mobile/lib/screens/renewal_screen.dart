@@ -39,6 +39,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
 
   Future<Map<String, dynamic>> _load() async {
     final data = await _api.renewal(widget.tenancyId);
+    if (!mounted) return data;
     final previousEnd = DateTime.parse(data['endDate'] as String);
     _earliestStart = DateTime(
       previousEnd.year,

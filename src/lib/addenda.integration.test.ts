@@ -626,7 +626,7 @@ describe('report addenda', () => {
     expect(workspace.body.draft).toMatchObject({
       id, title: 'Induction hob', entries: [{ id: entryId, identifier: 'Bosch PUE611', photos: [{ id: photo.body.id }] }],
     })
-    expect(workspace.body.targets).toContainEqual({ key: `item:${hob.id}`, label: 'Kitchen · Hob' })
+    expect(workspace.body.targets).toContainEqual({ key: `item:${hob.id}`, label: 'Kitchen: Hob' })
 
     // Nobody outside the deal reaches any of it, and a refusal says nothing more.
     as(stranger)

@@ -28,7 +28,7 @@ export async function AddendumSection({ addendum }: { addendum: AddendumView }) 
     <section className="break-inside-avoid border-t border-gray-300 pt-6" aria-label={`Update ${addendum.number}`}>
       <div className="rounded-md bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
         {isMoveInDefect ? 'Move-in condition reported ' : 'Updated '}{dateFormat.format(new Date(addendum.effectiveDate))}
-        <span className="font-normal text-amber-800"> · Update {addendum.number}</span>
+        <span className="font-normal text-amber-800">, Update {addendum.number}</span>
       </div>
       <h3 className="mt-3 text-base font-semibold">{addendum.title}</h3>
       {addendum.reason && <p className="mt-1 text-sm text-gray-700">{addendum.reason}</p>}
@@ -66,14 +66,14 @@ export async function AddendumSection({ addendum }: { addendum: AddendumView }) 
             {entry.target && entry.change === 'REPLACED' && (
               <p className="mt-1 text-xs text-gray-500">
                 Was: {entry.target.name}
-                {entry.target.identifier && <span className="font-mono"> · {entry.target.identifier}</span>}
+                {entry.target.identifier && <span className="font-mono"> ({entry.target.identifier})</span>}
               </p>
             )}
             {entry.line && (
               <p className="mt-1 text-gray-700">
                 {entry.line.condition.toLowerCase()}
-                {entry.line.quantity > 1 && ` · ×${entry.line.quantity}`}
-                {entry.line.identifier && <span className="font-mono text-xs text-gray-600"> · {entry.line.identifier}</span>}
+                {entry.line.quantity > 1 && `, ×${entry.line.quantity}`}
+                {entry.line.identifier && <span className="font-mono text-xs text-gray-600">, {entry.line.identifier}</span>}
               </p>
             )}
             {entry.notes && <p className="mt-1 text-gray-700">{entry.notes}</p>}

@@ -96,7 +96,8 @@ class PhotoStudioEditorScreen extends StatefulWidget {
       _PhotoStudioEditorScreenState();
 }
 
-class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
+class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
+    with WidgetsBindingObserver {
   static const _darkBg = Color(0xFF0E0F12);
   static const _darkSurface = Color(0xFF1A1D24);
   static const _darkBorder = Color(0xFF2B303B);
@@ -119,6 +120,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   final Map<String, MarketingStagingJob> _trackedJobs = {};
   Timer? _pollTimer;
   bool _pollingNow = false;
+  int _consecutivePollFailures = 0;
   final Set<Timer> _precacheTimers = <Timer>{};
   final Map<String, RoomDetection> _roomDetections = {};
   final Map<String, Future<RoomDetection?>> _detectFutures = {};
@@ -135,6 +137,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _selectedAssetId = _currentGroup.heroAsset.id;
     _roomDetections.addAll(widget.initialDetections);
     for (final group in _groups) {
@@ -156,6 +159,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _pollTimer?.cancel();
     for (final timer in _precacheTimers) {
       timer.cancel();
@@ -173,7 +177,34 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     return null;
   }
 
-  void _syncPollTimer() {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+      return;
+    }
+    if (state == AppLifecycleState.resumed && mounted) {
+      _consecutivePollFailures = 0;
+      _syncPollTimer();
+      if (_trackedJobs.values.any((job) => job.isActive)) {
+        unawaited(_pollWorkspace());
+      }
+    }
+  }
+
+  void _syncPollTimer({bool pollFailed = false}) {
+    if (pollFailed) {
+      _consecutivePollFailures += 1;
+      if (_consecutivePollFailures >= 8 && _pollTimer != null) {
+        _pollTimer?.cancel();
+        _pollTimer = null;
+      }
+      return;
+    }
+    _consecutivePollFailures = 0;
     final hasActive = _trackedJobs.values.any((job) => job.isActive);
     if (hasActive && _pollTimer == null) {
       _pollTimer = Timer.periodic(
@@ -190,7 +221,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     if (!mounted || _pollingNow) return;
     _pollingNow = true;
     try {
-      await _syncWorkspace();
+      await _syncWorkspace(fromPoll: true);
     } finally {
       _pollingNow = false;
     }
@@ -259,9 +290,18 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     unawaited(_prefetchDetection(_groups[next].original));
   }
 
-  Future<void> _syncWorkspace({String? preferAssetId}) async {
+  Future<void> _syncWorkspace({
+    String? preferAssetId,
+    bool fromPoll = false,
+  }) async {
     final fresh = await widget.onWorkspaceChanged();
-    if (!mounted || fresh == null) return;
+    if (!mounted) return;
+    if (fresh == null) {
+      if (fromPoll) {
+        _syncPollTimer(pollFailed: true);
+      }
+      return;
+    }
     final nextGroups = buildStudioPhotoGroups(fresh.assets);
     if (nextGroups.isEmpty) {
       Navigator.of(context).pop();
@@ -269,7 +309,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
     }
     String? newlyCompletedAssetId;
     MarketingStagingJob? newlyFailedJob;
+    final liveJobIds = <String>{};
     for (final job in fresh.stagingJobs) {
+      liveJobIds.add(job.id);
       final previous = _trackedJobs[job.id];
       if (previous != null && previous.isActive) {
         if (job.isCompleted &&
@@ -282,6 +324,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
       }
       _trackedJobs[job.id] = job;
     }
+    _trackedJobs.removeWhere((id, _) => !liveJobIds.contains(id));
 
     final currentOriginalId = _currentGroup.original.id;
     final matchedIndex = nextGroups.indexWhere(
@@ -517,12 +560,17 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen> {
                       activeDetection.alternatives.isNotEmpty)
                   ? activeDetection.alternatives
                   : const ['Bedroom', 'Living room', 'Study'];
+          final needsMoreSeats = usage?.needsMoreSeats == true;
           final showUpgradeCta =
-              !canAfford && (usage.isTrial || usage.plan != 'PRO');
+              !canAfford &&
+              !needsMoreSeats &&
+              (usage.isTrial || usage.plan != 'PRO');
           final noticeText = usage == null
               ? null
               : usage.unlimited
               ? 'Unlimited staging credits enabled. Walls, ceiling & room size stay locked.'
+              : needsMoreSeats
+              ? 'Add seats for all active team members in Plans & billing before staging.'
               : !canAfford
               ? usage.isTrial
                     ? 'You have used your 1 free staging credit. Pro includes 100 credits every month and HD (2K).'

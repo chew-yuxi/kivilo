@@ -46,7 +46,7 @@ export async function dueRenewals(
     agency: { members: { some: { stakeholderId: agentId, status: 'ACTIVE' } } },
   })
   if (filters.personal) scope.push({ agencyId: null })
-  if (filters.mine) scope.push({ agentId })
+  if (filters.mine ?? !filters.agencyId) scope.push({ agentId })
   const tenancies = await db.tenancy.findMany({
     where: { AND: scope },
     include: { property: true, tenant: { select: { name: true } } },

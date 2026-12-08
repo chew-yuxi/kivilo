@@ -132,8 +132,8 @@ function keysAndMetersRows(name: string, furnished: boolean): TemplateRow[] {
   return rows
 }
 
-/// Strips an optional walking-order level prefix such as "Outside · ", "L1 · ",
-/// "L2 · ", "Basement · ", or "Attic · " so template matching works with or without levels.
+/// Strips an optional walking-order level prefix such as "Outside ", "L1 ",
+/// "L2 ", "Basement ", or "Attic " (with legacy middot separator) so template matching works with or without levels.
 function stripLevelPrefix(roomName: string): string {
   return roomName.toLowerCase().trim().replace(/^(?:outside|basement|attic|b\d+|l\d+)\s*·\s*/i, '')
 }

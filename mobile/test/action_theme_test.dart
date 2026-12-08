@@ -30,4 +30,19 @@ void main() {
       KiviloColors.disabled,
     );
   });
+
+  test('light palette accent achieves >= 4.5:1 WCAG contrast on light surfaces', () {
+    const light = KiviloPalette.light;
+    double contrast(Color fg, Color bg) {
+      final f = fg.computeLuminance();
+      final b = bg.computeLuminance();
+      final hi = f > b ? f : b;
+      final lo = f > b ? b : f;
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    expect(contrast(light.accent, light.canvas), greaterThanOrEqualTo(4.5));
+    expect(contrast(light.accent, light.surface), greaterThanOrEqualTo(4.5));
+    expect(contrast(light.accent, light.roseBlush), greaterThanOrEqualTo(4.5));
+  });
 }

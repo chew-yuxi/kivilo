@@ -145,7 +145,7 @@ function RunningHeader({ model, assets, kind }: { model: ReportModel; assets: Re
         <Text style={s.bold}>{kind} condition report</Text>
         <Text style={s.small}>
           {model.address}
-          {model.conductedAt && `  ·  ${fullDate.format(new Date(model.conductedAt))}`}
+          {model.conductedAt && `, ${fullDate.format(new Date(model.conductedAt))}`}
         </Text>
       </View>
     </View>
@@ -157,7 +157,7 @@ function RunningFooter({ model }: { model: Pick<ReportModel, 'reference' | 'bran
     <View fixed style={s.footer}>
       <Text>
         Report {model.reference}
-        {model.branding && '  ·  Prepared with Kivilo'}
+        {model.branding && ', Prepared with Kivilo'}
       </Text>
       <Text fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
     </View>
@@ -238,7 +238,7 @@ function Cover({ model, assets, kind }: { model: ReportModel; assets: ReportAsse
             key={room.anchor}
             href={`#${room.anchor}`}
             label={`${room.number}.  ${room.name}`}
-            detail={`${room.items.length} items  ·  ${room.photos.length} photos`}
+            detail={`${room.items.length} items, ${room.photos.length} photos`}
           />
         ))}
         <ContentsLine href="#agreement" label="Agreement" detail={model.assessment ? 'Signatures, and the check-out assessment' : 'Signatures'} />
@@ -247,7 +247,7 @@ function Cover({ model, assets, kind }: { model: ReportModel; assets: ReportAsse
             key={addendum.id}
             href={`#update-${addendum.number}`}
             label={`${addendum.source === 'MOVE_IN_DEFECT' ? 'Move-in condition reported' : 'Updated'} ${longDate.format(new Date(addendum.effectiveDate))}`}
-            detail={addendum.dispute ? `${addendum.title}  ·  Disputed` : addendum.acknowledgedAt ? addendum.title : `${addendum.title}  ·  Pending acknowledgement`}
+            detail={addendum.dispute ? `${addendum.title}, Disputed` : addendum.acknowledgedAt ? addendum.title : `${addendum.title}, Pending acknowledgement`}
           />
         ))}
       </View>
@@ -373,7 +373,7 @@ function RoomSection({ room, assets }: { room: ReportRoom; assets: ReportAssets 
           fixed
           style={s.small}
           render={({ subPageNumber }) =>
-            subPageNumber > 1 ? 'continued' : `${room.items.length} items  ·  ${room.photos.length} photos`}
+            subPageNumber > 1 ? 'continued' : `${room.items.length} items, ${room.photos.length} photos`}
         />
       </View>
 
@@ -604,21 +604,23 @@ function Assessment({ model, assets }: { model: ReportModel; assets: ReportAsset
           {finding.maintenanceEvidence && (
             <View style={{ marginTop: 6 }}>
               <Text style={s.small}>Maintenance record: {finding.maintenanceEvidence.title}</Text>
-              <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-                {finding.maintenanceEvidence.evidence.map((item) => {
-                  const bitmap = assets.evidence.get(item.storagePath)
-                  return bitmap ? (
-                    <View key={item.id} style={{ width: 110 }}>
-                      <View style={[s.tileBox, { width: 110, height: 82 }]}>
-                        <MarkedImage annotations={item.annotations ?? null} bitmap={bitmap} maxWidth={110} maxHeight={82} />
+              {Array.from({ length: Math.ceil(finding.maintenanceEvidence.evidence.length / 4) }, (_, row) => (
+                <View key={row} style={{ flexDirection: 'row', gap: 8, marginTop: 4 }} wrap={false}>
+                  {finding.maintenanceEvidence!.evidence.slice(row * 4, row * 4 + 4).map((item) => {
+                    const bitmap = assets.evidence.get(item.storagePath)
+                    return bitmap ? (
+                      <View key={item.id} style={{ width: 110 }}>
+                        <View style={[s.tileBox, { width: 110, height: 82 }]}>
+                          <MarkedImage annotations={item.annotations ?? null} bitmap={bitmap} maxWidth={110} maxHeight={82} />
+                        </View>
+                        <Text style={s.small}>{item.purpose.toLowerCase()}{item.note && `: ${item.note}`}</Text>
                       </View>
-                      <Text style={s.small}>{item.purpose.toLowerCase()}{item.note && `: ${item.note}`}</Text>
-                    </View>
-                  ) : (
-                    <Text key={item.id} style={s.small}>{item.purpose.toLowerCase()} evidence ({item.mimeType})</Text>
-                  )
-                })}
-              </View>
+                    ) : (
+                      <Text key={item.id} style={s.small}>{item.purpose.toLowerCase()} evidence ({item.mimeType})</Text>
+                    )
+                  })}
+                </View>
+              ))}
             </View>
           )}
         </View>
@@ -638,7 +640,7 @@ function Addendum({ addendum, assets, checkOut }: { addendum: AddendumView; asse
         </Text>
         <Text style={{ color: '#92400e' }}>
           Update {addendum.number}
-          {addendum.dispute ? '  ·  Disputed' : addendum.acknowledgedAt ? '' : '  ·  Pending acknowledgement'}
+          {addendum.dispute ? ', Disputed' : addendum.acknowledgedAt ? '' : ', Pending acknowledgement'}
         </Text>
       </View>
       <Text style={s.h2}>{addendum.title}</Text>
@@ -657,49 +659,55 @@ function Addendum({ addendum, assets, checkOut }: { addendum: AddendumView; asse
         </View>
       )}
       <Text style={[s.small, { marginTop: 4, marginBottom: 12 }]}>
-        Published by {addendum.publishedBy}, {dateTime.format(new Date(addendum.publishedAt))}. Recorded beside
+        Published by {addendum.publishedBy}, {dateTime.format(new Date(addendum.publishedAt))}. Recorded beside{' '}
         {checkOut ? 'the original report.' : 'the signed report, which it does not change.'}
       </Text>
 
       {addendum.entries.map((entry) => (
-        <View key={entry.id} style={[s.row, { flexDirection: 'column', paddingVertical: 6 }]} wrap={false}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={s.bold}>{entryHeading(entry, addendum.source)}</Text>
-            <Text style={s.small}>{entry.roomName}</Text>
-          </View>
-          {entry.change === 'REPLACED' && entry.target && (
-            <Text style={s.small}>
-              Was: {entry.target.name}{entry.target.identifier && `  ·  ${entry.target.identifier}`}
-            </Text>
-          )}
-          {entry.line && (
-            <Text>
-              <Text style={{ color: CONDITION[entry.line.condition].color, fontFamily: 'Helvetica-Bold', fontSize: 8 }}>
-                {CONDITION[entry.line.condition].label}
+        <View key={entry.id} style={[s.row, { flexDirection: 'column', paddingVertical: 6 }]}>
+          <View wrap={false}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={s.bold}>{entryHeading(entry, addendum.source)}</Text>
+              <Text style={s.small}>{entry.roomName}</Text>
+            </View>
+            {entry.change === 'REPLACED' && entry.target && (
+              <Text style={s.small}>
+                Was: {entry.target.name}{entry.target.identifier && `, ${entry.target.identifier}`}
               </Text>
-              {entry.line.quantity > 1 && `  ×${entry.line.quantity}`}
-            </Text>
-          )}
-          {entry.line?.identifier && <Text style={{ fontFamily: 'Courier', fontSize: 7.5, color: MUTED }}>{entry.line.identifier}</Text>}
-          {entry.notes && <Text style={{ color: '#374151' }}>{entry.notes}</Text>}
-          {entry.maintenanceCase && <Text style={s.small}>From the repair record: {entry.maintenanceCase.title}</Text>}
+            )}
+            {entry.line && (
+              <Text>
+                <Text style={{ color: CONDITION[entry.line.condition].color, fontFamily: 'Helvetica-Bold', fontSize: 8 }}>
+                  {CONDITION[entry.line.condition].label}
+                </Text>
+                {entry.line.quantity > 1 && `  ×${entry.line.quantity}`}
+              </Text>
+            )}
+            {entry.line?.identifier && <Text style={{ fontFamily: 'Courier', fontSize: 7.5, color: MUTED }}>{entry.line.identifier}</Text>}
+            {entry.notes && <Text style={{ color: '#374151' }}>{entry.notes}</Text>}
+            {entry.maintenanceCase && <Text style={s.small}>From the repair record: {entry.maintenanceCase.title}</Text>}
+          </View>
           {entry.photos.length > 0 && (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP, marginTop: 6 }}>
-              {entry.photos.map((photo) => {
-                const bitmap = assets.evidence.get(photo.storagePath)
-                return (
-                  <View key={photo.id} style={{ width: TILE }}>
-                    <View style={[s.tileBox, { height: 140 }]}>
-                      {bitmap
-                        ? <MarkedImage annotations={photo.annotations ?? null} bitmap={bitmap} maxHeight={140} />
-                        : <Text style={s.small}>Photo unavailable</Text>}
-                    </View>
-                    {(photo.label || photo.note) && (
-                      <Text style={[s.small, { marginTop: 3 }]}>{[photo.label, photo.note].filter(Boolean).join(': ')}</Text>
-                    )}
-                  </View>
-                )
-              })}
+            <View style={{ marginTop: 6 }}>
+              {Array.from({ length: Math.ceil(entry.photos.length / 3) }, (_, row) => (
+                <View key={row} style={{ flexDirection: 'row', gap: GRID_GAP, marginBottom: 8 }} wrap={false}>
+                  {entry.photos.slice(row * 3, row * 3 + 3).map((photo) => {
+                    const bitmap = assets.evidence.get(photo.storagePath)
+                    return (
+                      <View key={photo.id} style={{ width: TILE }}>
+                        <View style={[s.tileBox, { height: 140 }]}>
+                          {bitmap
+                            ? <MarkedImage annotations={photo.annotations ?? null} bitmap={bitmap} maxHeight={140} />
+                            : <Text style={s.small}>Photo unavailable</Text>}
+                        </View>
+                        {(photo.label || photo.note) && (
+                          <Text style={[s.small, { marginTop: 3 }]}>{[photo.label, photo.note].filter(Boolean).join(': ')}</Text>
+                        )}
+                      </View>
+                    )
+                  })}
+                </View>
+              ))}
             </View>
           )}
         </View>

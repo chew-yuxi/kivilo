@@ -29,9 +29,12 @@ export async function POST(request: Request) {
   if (token) {
     try { await reconcilePlayPurchase(token) }
     catch (error) {
-      // A completed rejection refund is fully processed. Retrying it forever would
-      // hide real delivery failures; incomplete refunds still return 503.
-      if (!(error instanceof PlayBillingError && error.notificationHandled)) {
+      if (error instanceof PlayBillingError && error.code === 'invalid_purchase') {
+        return Response.json({ error: 'invalid_notification' }, { status: 400 })
+      }
+      // Completed rejection refunds, conflicts and retired/unknown bindings are permanent.
+      // Return 200 so Pub/Sub does not retry storms; transient verification failures return 503.
+      if (!(error instanceof PlayBillingError && (error.notificationHandled || error.code === 'purchase_not_found' || error.code === 'billing_conflict'))) {
         return Response.json({ error: 'verification_failed' }, { status: 503 })
       }
     }

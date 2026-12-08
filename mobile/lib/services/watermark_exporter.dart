@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -96,7 +97,7 @@ class WatermarkExporter {
     if (!options.includeBranding && !options.isVirtuallyStaged) {
       return photoBytes;
     }
-    final baseImage = await _decodeUiImage(photoBytes);
+    ui.Image? baseImage = await _decodeUiImage(photoBytes);
     ui.Image? logoImage;
     if (options.includeBranding &&
         options.logoBytes != null &&
@@ -109,8 +110,10 @@ class WatermarkExporter {
     }
 
     try {
-      final width = baseImage.width.toDouble();
-      final height = baseImage.height.toDouble();
+      final imgW = baseImage.width;
+      final imgH = baseImage.height;
+      final width = imgW.toDouble();
+      final height = imgH.toDouble();
       final shortSide = math.min(width, height);
       final margin = math.max(16.0, shortSide * 0.03);
       final alpha = options.opacity.clamp(0.25, 1.0).toDouble();
@@ -124,13 +127,13 @@ class WatermarkExporter {
       final subFontSize = math.max(13.0, shortSide * 0.022);
       final pillFontSize = math.max(13.0, shortSide * 0.022);
 
-      // Compute mandatory disclosure pill height so bottom-right watermark
-      // never overlaps it.
-      final stagedPillHeight = pillFontSize * 1.9;
+      final stagedPillSize = options.isVirtuallyStaged
+          ? _stagedDisclosureSize(pillFontSize)
+          : Size.zero;
       final reserveStagedSpace =
           options.isVirtuallyStaged &&
               options.placement == WatermarkPlacement.bottomRight
-          ? stagedPillHeight + 10.0
+          ? stagedPillSize.height + 10.0
           : 0.0;
 
       if (options.includeBranding && (lines.isNotEmpty || logoImage != null)) {
@@ -153,6 +156,7 @@ class WatermarkExporter {
             subFontSize: subFontSize,
             margin: margin,
             reserveBottomSpace: reserveStagedSpace,
+            stagedPillSize: stagedPillSize,
             alignLeft: options.placement == WatermarkPlacement.bottomLeft,
             alpha: alpha,
           );
@@ -168,31 +172,60 @@ class WatermarkExporter {
         );
       }
 
-      final rendered = await recorder.endRecording().toImage(
-        baseImage.width,
-        baseImage.height,
-      );
+      final rendered = await recorder.endRecording().toImage(imgW, imgH);
+      baseImage.dispose();
+      baseImage = null;
+      logoImage?.dispose();
+      logoImage = null;
+      final Uint8List rgbaBytes;
       try {
-        final pngData = await rendered.toByteData(
-          format: ui.ImageByteFormat.png,
+        final rawData = await rendered.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
         );
-        if (pngData == null) {
+        if (rawData == null) {
           throw StateError('Unable to encode watermarked photo');
         }
-        final pngBytes = pngData.buffer.asUint8List(
-          pngData.offsetInBytes,
-          pngData.lengthInBytes,
+        rgbaBytes = Uint8List.fromList(
+          rawData.buffer.asUint8List(
+            rawData.offsetInBytes,
+            rawData.lengthInBytes,
+          ),
         );
-        final decoded = img.decodePng(pngBytes);
-        if (decoded == null) return pngBytes;
-        return Uint8List.fromList(img.encodeJpg(decoded, quality: 92));
       } finally {
         rendered.dispose();
       }
+      return await Isolate.run(() {
+        final decoded = img.Image.fromBytes(
+          width: imgW,
+          height: imgH,
+          bytes: rgbaBytes.buffer,
+          bytesOffset: rgbaBytes.offsetInBytes,
+          numChannels: 4,
+          order: img.ChannelOrder.rgba,
+        );
+        return Uint8List.fromList(img.encodeJpg(decoded, quality: 92));
+      });
     } finally {
-      baseImage.dispose();
+      baseImage?.dispose();
       logoImage?.dispose();
     }
+  }
+
+  static Size _stagedDisclosureSize(double fontSize) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: stagedDisclosureText,
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: fontSize,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final padX = fontSize * 0.75;
+    return Size(painter.width + padX * 2, fontSize * 1.9);
   }
 
   static void _drawCornerWatermark(
@@ -204,9 +237,39 @@ class WatermarkExporter {
     required double subFontSize,
     required double margin,
     required double reserveBottomSpace,
+    required Size stagedPillSize,
     required bool alignLeft,
     required double alpha,
   }) {
+    final padX = titleFontSize * 0.75;
+    final padY = titleFontSize * 0.5;
+    final lineGap = 6.0;
+    final maxBoxWidth = math.max(80.0, canvasSize.width - margin * 2);
+
+    // Reserve logo size cleanly within canvas bounds before laying out text.
+    final estTextH = lines.isEmpty
+        ? 0.0
+        : titleFontSize * 1.2 +
+              math.max(0, lines.length - 1) * (subFontSize * 1.2 + lineGap);
+    double logoW = 0;
+    double logoH = 0;
+    if (logoImage != null) {
+      logoH = math.max(estTextH, titleFontSize * 1.5);
+      logoW = logoH * (logoImage.width / math.max(1, logoImage.height));
+      if (logoW > canvasSize.width * 0.22) {
+        logoW = canvasSize.width * 0.22;
+        logoH = logoW * (logoImage.height / math.max(1, logoImage.width));
+      }
+    }
+    final logoGap = logoImage != null && lines.isNotEmpty ? 12.0 : 0.0;
+    final maxTextWidth = math.max(
+      24.0,
+      math.min(
+        canvasSize.width * 0.72,
+        maxBoxWidth - padX * 2 - logoW - logoGap,
+      ),
+    );
+
     final painters = <TextPainter>[];
     for (var i = 0; i < lines.length; i++) {
       final painter = TextPainter(
@@ -222,13 +285,11 @@ class WatermarkExporter {
         ),
         textDirection: TextDirection.ltr,
         maxLines: 1,
-      )..layout(maxWidth: canvasSize.width * 0.72);
+        ellipsis: '…',
+      )..layout(maxWidth: maxTextWidth);
       painters.add(painter);
     }
 
-    final padX = titleFontSize * 0.75;
-    final padY = titleFontSize * 0.5;
-    final lineGap = 6.0;
     final textWidth = painters.fold<double>(
       0,
       (maxW, painter) => math.max(maxW, painter.width),
@@ -237,9 +298,6 @@ class WatermarkExporter {
         ? 0.0
         : painters.fold<double>(0, (sum, painter) => sum + painter.height) +
               (painters.length - 1) * lineGap;
-
-    double logoW = 0;
-    double logoH = 0;
     if (logoImage != null) {
       logoH = math.max(textHeight, titleFontSize * 1.5);
       logoW = logoH * (logoImage.width / math.max(1, logoImage.height));
@@ -248,12 +306,27 @@ class WatermarkExporter {
         logoH = logoW * (logoImage.height / math.max(1, logoImage.width));
       }
     }
-    final logoGap = logoImage != null && painters.isNotEmpty ? 12.0 : 0.0;
-    final boxW = padX * 2 + logoW + logoGap + textWidth;
+    final resolvedLogoGap = logoImage != null && painters.isNotEmpty ? 12.0 : 0.0;
+    final boxW = math.min(
+      maxBoxWidth,
+      padX * 2 + logoW + resolvedLogoGap + textWidth,
+    );
     final boxH = padY * 2 + math.max(textHeight, logoH);
 
-    final left = alignLeft ? margin : canvasSize.width - margin - boxW;
-    final top = canvasSize.height - margin - boxH - reserveBottomSpace;
+    final rawLeft = alignLeft ? margin : canvasSize.width - margin - boxW;
+    final left = rawLeft
+        .clamp(margin, math.max(margin, canvasSize.width - margin - boxW))
+        .toDouble();
+    var clearance = reserveBottomSpace;
+    if (alignLeft && stagedPillSize.width > 0) {
+      final pillLeft = canvasSize.width - margin - stagedPillSize.width;
+      if (left + boxW + 8.0 > pillLeft) {
+        clearance = math.max(clearance, stagedPillSize.height + 10.0);
+      }
+    }
+    final top = (canvasSize.height - margin - boxH - clearance)
+        .clamp(margin, math.max(margin, canvasSize.height - margin - boxH))
+        .toDouble();
 
     final rect = RRect.fromRectAndRadius(
       Rect.fromLTWH(left, top, boxW, boxH),

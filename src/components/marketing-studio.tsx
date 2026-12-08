@@ -126,6 +126,9 @@ export function MarketingStudio({
   const [notice, setNotice] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const previewUrlsRef = useRef<Set<string>>(new Set())
+  const uploadingRef = useRef(false)
+  const batchSubmittingRef = useRef(false)
+  const actionLockRef = useRef(false)
 
   const revokePreviewUrls = useCallback(() => {
     for (const url of previewUrlsRef.current) {
@@ -338,10 +341,11 @@ export function MarketingStudio({
   }, [assets, compareGroupId, compareTargetId])
 
   async function handleFiles(files: FileList | File[] | null) {
-    if (!files) return
+    if (!files || uploadingRef.current) return
     const fileList = Array.from(files).slice(0, 30)
     if (fileList.length === 0) return
 
+    uploadingRef.current = true
     setUploading(true)
     setUploadProgress({ done: 0, total: fileList.length })
     setError(null)
@@ -519,6 +523,7 @@ export function MarketingStudio({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed. Please try again.')
     } finally {
+      uploadingRef.current = false
       setUploading(false)
       setUploadProgress(null)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -526,9 +531,11 @@ export function MarketingStudio({
   }
 
   async function handleEnhance(asset: MarketingAssetView) {
+    if (actionLockRef.current) return
     if (assets.some((item) => item.sourceAssetId === asset.id && item.variant === 'ENHANCED')) {
       return
     }
+    actionLockRef.current = true
     setBusyId(`enhance:${asset.id}`)
     setError(null)
     setNotice(null)
@@ -548,6 +555,7 @@ export function MarketingStudio({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not enhance this photo.')
     } finally {
+      actionLockRef.current = false
       setBusyId(null)
     }
   }
@@ -595,7 +603,8 @@ export function MarketingStudio({
       items: Array<{ assetId: string; style: MarketingStagingStyle }>,
       qualityOverride?: StagingQuality,
     ): Promise<boolean> => {
-      if (items.length === 0) return false
+      if (items.length === 0 || batchSubmittingRef.current) return false
+      batchSubmittingRef.current = true
       const qualityToUse = qualityOverride ?? effectiveQualityFallback(stagingQuality, usage)
       setBusyId(items.length === 1 ? `stage:${items[0].assetId}` : 'stage:batch')
       setError(null)
@@ -640,6 +649,7 @@ export function MarketingStudio({
         setError(err instanceof Error ? err.message : 'Virtual staging failed.')
         return false
       } finally {
+        batchSubmittingRef.current = false
         setBusyId(null)
       }
     },
@@ -708,6 +718,7 @@ export function MarketingStudio({
       setAutoSubmitArmed(true)
       return
     }
+    setAutoSubmitArmed(false)
     const items = composerSlots
       .filter((s) => s.uploadStatus === 'ready' && s.action === 'stage' && s.asset)
       .slice(0, 30)
@@ -716,7 +727,6 @@ export function MarketingStudio({
     const ok = await submitBatchItems(items)
     if (ok) {
       setComposerOpen(false)
-      setAutoSubmitArmed(false)
       revokePreviewUrls()
     }
   }, [composerSlots, revokePreviewUrls, submitBatchItems])
@@ -731,31 +741,37 @@ export function MarketingStudio({
   }, [autoSubmitArmed, composerOpen, composerSlots, handleComposerSubmit])
 
   async function handleStage(asset: MarketingAssetView) {
+    if (actionLockRef.current || batchSubmittingRef.current) return
+    actionLockRef.current = true
     setBusyId(`detect:${asset.id}`)
     setError(null)
     setNotice(null)
     setMismatchPrompt(null)
     try {
-      const detectRes = await fetch(
-        `/api/v1/properties/${propertyId}/marketing/${asset.id}/detect-room`,
-        { method: 'POST' },
-      )
-      if (detectRes.ok) {
-        const detection = (await detectRes.json()) as RoomDetectionResult
-        if (detection.mismatch) {
-          setMismatchPrompt({
-            assetId: asset.id,
-            currentLabel: asset.roomLabel,
-            suggestedLabel: detection.suggestedLabel,
-          })
-          setBusyId(null)
-          return
+      try {
+        const detectRes = await fetch(
+          `/api/v1/properties/${propertyId}/marketing/${asset.id}/detect-room`,
+          { method: 'POST' },
+        )
+        if (detectRes.ok) {
+          const detection = (await detectRes.json()) as RoomDetectionResult
+          if (detection.mismatch) {
+            setMismatchPrompt({
+              assetId: asset.id,
+              currentLabel: asset.roomLabel,
+              suggestedLabel: detection.suggestedLabel,
+            })
+            setBusyId(null)
+            return
+          }
         }
+      } catch {
+        // Fail open so transient detection failures never block staging.
       }
-    } catch {
-      // Fail open so transient detection failures never block staging.
+      await performBatchStage([asset.id])
+    } finally {
+      actionLockRef.current = false
     }
-    await performBatchStage([asset.id])
   }
 
   function updateSliderFromPointer(clientX: number, rect: DOMRect) {
@@ -765,6 +781,8 @@ export function MarketingStudio({
   }
 
   async function handleDelete(asset: MarketingAssetView) {
+    if (actionLockRef.current) return
+    actionLockRef.current = true
     setBusyId(`delete:${asset.id}`)
     setError(null)
     try {
@@ -785,6 +803,7 @@ export function MarketingStudio({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete this photo.')
     } finally {
+      actionLockRef.current = false
       setBusyId(null)
     }
   }
@@ -1054,6 +1073,7 @@ export function MarketingStudio({
           onDrop={(event) => {
             event.preventDefault()
             setDragActive(false)
+            if (uploading || uploadingRef.current) return
             void handleFiles(event.dataTransfer.files)
           }}
           className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-7 text-center transition ${
@@ -1356,6 +1376,7 @@ export function MarketingStudio({
         stagingEnabled={stagingEnabled}
         autoSubmitArmed={autoSubmitArmed}
         submitting={busyId === 'stage:batch'}
+        error={error}
         onChangeDefaultStyle={(nextStyle) => {
           setStagingStyle(nextStyle)
           setComposerSlots((current) =>
@@ -1440,6 +1461,7 @@ export function MarketingStudio({
         stagingEnabled={stagingEnabled}
         canAffordActive={canAffordActive}
         zipProgress={zipProgress}
+        error={error}
         onRegenerate={async (rootId, style) => {
           await submitBatchItems([{ assetId: rootId, style }])
         }}

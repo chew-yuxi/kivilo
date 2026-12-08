@@ -109,7 +109,8 @@ export function timelineEvents(
           id: `${inspection.id}:signed`, at: new Date(Math.max(...signed)),
           kind: checkIn ? 'CHECK_IN_SIGNED' : 'CHECK_OUT_SIGNED',
           title: checkIn ? words.checkInSigned : words.checkOutSigned,
-          detail: words.signedByBoth, tenancyId, link, reportId: inspection.id,
+          detail: signed.length >= 2 ? words.signedByBoth : words.signedByOneParty,
+          tenancyId, link, reportId: inspection.id,
         })
       }
       for (const assessment of inspection.assessments) {

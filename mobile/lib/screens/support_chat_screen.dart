@@ -48,6 +48,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   bool _awaitingReply = false;
   Timer? _pollTimer;
   int _pollTicks = 0;
+  int _mutationSeq = 0;
+  bool _pollingInFlight = false;
 
   @override
   void initState() {
@@ -70,6 +72,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
 
   Future<void> _load({bool savedFirst = false}) async {
     await _loadSub?.cancel();
+    if (!mounted) return;
     final req = _api.load(
       _api.supportOverview,
       savedFirst: savedFirst,
@@ -132,9 +135,12 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
         if (mounted) setState(() => _awaitingReply = false);
         return;
       }
+      if (_pollingInFlight || _sending) return;
+      _pollingInFlight = true;
+      final seq = _mutationSeq;
       try {
         final next = await _api.supportOverview();
-        if (!mounted) return;
+        if (!mounted || _sending || seq != _mutationSeq) return;
         final lastAuthor = next.activeCase?.messages.lastOrNull?.author;
         final resolved = lastAuthor != null && lastAuthor != 'CUSTOMER';
         setState(() {
@@ -147,6 +153,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
         }
       } catch (_) {
         // Silent background poll preserves current conversation state.
+      } finally {
+        _pollingInFlight = false;
       }
     });
   }
@@ -170,6 +178,11 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   Future<void> _send([String? preset]) async {
     final text = (preset ?? _composer.text).trim();
     if (text.isEmpty || _sending) return;
+    _mutationSeq += 1;
+    _pollTimer?.cancel();
+    _pollTimer = null;
+    final previousOverview = _overview;
+    final previousDraft = preset == null ? _composer.text : null;
     final currentCase = _overview?.activeCase;
     final hadCase = currentCase != null;
     if (preset == null) _composer.clear();
@@ -227,7 +240,13 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       if (_awaitingReply) _startPolling();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _sending = false);
+      if (previousDraft != null && _composer.text.isEmpty) {
+        _composer.text = previousDraft;
+      }
+      setState(() {
+        _sending = false;
+        _overview = previousOverview;
+      });
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(plainError(error))));

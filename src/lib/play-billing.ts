@@ -53,7 +53,7 @@ export async function playBillingStatus(agent: Agent, agencyId?: string | null) 
     ? await db.googlePlayPurchase.findUniqueOrThrow({ where: { id: subscription.googlePlayPurchaseId } }) : null
   const provider = current ? 'google_play' : subscription?.applePurchaseId ? 'apple' : subscription?.stripeSubscriptionId ? 'stripe' : subscription?.status === 'comped' ? 'comped' : null
   const isManager = context.canManage && workspace.isManager
-  const blockedProvider = !!subscription && !current && subscriptionCanResume(subscription)
+  const blockedProvider = !!subscription && !current && (subscriptionCanResume(subscription) || subscription.status === 'comped')
   // The app sells Personal only; agencies and teams buy from Kivilo directly, as in
   // appleBillingStatus. Team products stay so earlier team purchases keep verifying.
   const products = context.kind === 'stakeholder'
@@ -95,7 +95,7 @@ export async function preparePlayPurchase(productId: string, agencyId?: string |
     if (product.kind !== (context.kind === 'stakeholder' ? 'personal' : 'team') || product.seats < context.seatsNeeded) {
       throw new PlayBillingError('billing_conflict', 'Choose enough seats for the current team members.')
     }
-    if (current && subscriptionCanResume(current) && !current.googlePlayPurchaseId) {
+    if (current && (subscriptionCanResume(current) || current.status === 'comped') && !current.googlePlayPurchaseId) {
       throw new PlayBillingError('billing_conflict', 'You already have a subscription here. Manage your current plan before buying another.')
     }
     const replacement = current?.googlePlayPurchase && subscriptionCanResume(current) ? current.googlePlayPurchase : null
@@ -150,6 +150,9 @@ export async function reconcilePlayPurchase(purchaseToken: string, expectedOwner
           throw new PlayBillingError('purchase_not_found', 'Purchase not found for this account.')
         }
       }
+      if (existing && existing.accountId !== account.id) {
+        throw new PlayBillingError('purchase_not_found', 'Purchase not found for this account.')
+      }
       const row = await tx.googlePlayPurchase.upsert({
         where: { purchaseToken },
         create: { purchaseToken, accountId: account.id, productId: state.product.productId, basePlanId: state.product.basePlanId,
@@ -173,7 +176,11 @@ export async function reconcilePlayPurchase(purchaseToken: string, expectedOwner
       }
       // An old token never takes the current slot back after a replacement.
       if (row.replacedById) return { account, row, acknowledge: false, conflict: false }
-      if (current && current.googlePlayPurchaseId !== row.id && subscriptionCanResume(current)) {
+      if (current?.googlePlayPurchaseId !== row.id) {
+        const bound = await tx.subscription.findUnique({ where: { googlePlayPurchaseId: row.id }, select: { id: true } })
+        if (bound && bound.id !== current?.id) return reject('duplicate_provider')
+      }
+      if (current && current.googlePlayPurchaseId !== row.id && (subscriptionCanResume(current) || current.status === 'comped')) {
         const replacingCurrent = !!current.googlePlayPurchase && !!resource.linkedPurchaseToken &&
           current.googlePlayPurchase.purchaseToken === resource.linkedPurchaseToken
         if (!replacingCurrent) return reject('duplicate_provider')
@@ -223,8 +230,18 @@ export async function reconcilePlayPurchase(purchaseToken: string, expectedOwner
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`
           const rejected = await tx.googlePlayPurchase.findUniqueOrThrow({ where: { id: outcome.row.id } })
           if (rejected.refundedAt) return
+          if (rejected.state === 'SUBSCRIPTION_STATE_EXPIRED' || rejected.state === 'SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED') {
+            await tx.googlePlayPurchase.update({ where: { id: rejected.id }, data: { refundedAt: new Date() } })
+            return
+          }
           if (!rejected.rejectedAt || rejected.grantedAt || rejected.acknowledged) throw new Error('Rejected purchase refund eligibility changed')
-          await googlePlay().revokeSubscription(purchaseToken)
+          try {
+            await googlePlay().revokeSubscription(purchaseToken)
+          } catch (revokeError) {
+            if (!(revokeError instanceof GooglePlayApiError && [400, 404, 410].includes(revokeError.status ?? 0))) {
+              throw revokeError
+            }
+          }
           await tx.googlePlayPurchase.update({ where: { id: rejected.id }, data: { refundedAt: new Date() } })
         }, { timeout: 30_000, maxWait: 10_000 })
       }

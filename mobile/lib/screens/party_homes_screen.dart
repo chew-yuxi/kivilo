@@ -76,7 +76,9 @@ class _PartyHomesScreenState extends State<PartyHomesScreen> {
         builder: (_) => TeamScreen(api: _api, selectWorkspace: true),
       ),
     );
-    if (selected != null && mounted) await _select(selected);
+    if (selected == null || !mounted) return;
+    await _workspace.refresh();
+    if (mounted) await _select(selected);
   }
 
   Future<void> _open(Widget screen) async {

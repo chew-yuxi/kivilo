@@ -171,7 +171,7 @@ export function MoveOutWalkthrough({
     )
   return (
     <main className="mx-auto max-w-lg space-y-5">
-      <p className="text-sm text-gray-600">{workspace} · Check-out</p>
+      <p className="text-sm text-gray-600">{workspace}, Check-out</p>
       <h1 className="text-2xl font-semibold">
         {d.step === 'address'
           ? 'Start check-out'
@@ -219,7 +219,7 @@ export function MoveOutWalkthrough({
                   <option value="">New address</option>
                   {targets.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.address} · {t.tenant} · ends {t.end}
+                      {t.address}, {t.tenant}, ends {t.end}
                     </option>
                   ))}
                 </select>
@@ -258,7 +258,7 @@ export function MoveOutWalkthrough({
                       <strong>{i.label}</strong>
                       {i.note && <p>{i.note}</p>}
                       <small className="text-gray-600">
-                        {i.change === 'MISSING' ? 'Missing' : i.change === 'WEAR' ? 'Wear' : 'Damage'} ·{' '}
+                        {i.change === 'MISSING' ? 'Missing' : i.change === 'WEAR' ? 'Wear' : 'Damage'},{' '}
                         {photos.filter((p) => p.itemId === i.id).length} photos
                       </small>
                     </div>
@@ -337,7 +337,7 @@ export function MoveOutWalkthrough({
                       required
                       maxLength={160}
                       className={input}
-                      placeholder="Living room · air-con remote missing"
+                      placeholder="Living room: air-con remote missing"
                       value={edit.label}
                       onChange={(e) => save({ ...d, editing: { ...edit, label: e.target.value } })}
                     />

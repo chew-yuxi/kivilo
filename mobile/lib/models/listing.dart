@@ -8,6 +8,8 @@ class StagingUsage {
     required this.plan,
     this.isTrial = false,
     this.unlimited = false,
+    this.needsMoreSeats = false,
+    this.topupRemaining = 0,
   });
 
   final int used;
@@ -16,17 +18,25 @@ class StagingUsage {
   final String plan; // FREE | PRO
   final bool isTrial;
   final bool unlimited;
+  final bool needsMoreSeats;
+  final int topupRemaining;
 
   factory StagingUsage.fromJson(Map<String, dynamic> json) {
     final plan = json['plan'] as String? ?? 'FREE';
     final unlimited = json['unlimited'] == true;
+    final needsMoreSeats = json['needsMoreSeats'] == true;
     return StagingUsage(
       used: (json['used'] as num?)?.toInt() ?? 0,
-      limit: (json['limit'] as num?)?.toInt() ?? (plan == 'PRO' ? 60 : 1),
+      limit: (json['limit'] as num?)?.toInt() ?? (plan == 'PRO' ? 100 : 1),
       remaining: (json['remaining'] as num?)?.toInt() ?? 0,
       plan: plan,
-      isTrial: !unlimited && (json['isTrial'] == true || plan == 'FREE'),
+      isTrial:
+          !unlimited &&
+          !needsMoreSeats &&
+          (json['isTrial'] == true || plan == 'FREE'),
       unlimited: unlimited,
+      needsMoreSeats: needsMoreSeats,
+      topupRemaining: (json['topupRemaining'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -389,4 +399,51 @@ class PropertyListingWorkspace {
             .toList(),
         canEditFloorPlans: json['canEditFloorPlans'] == true,
       );
+}
+
+class GeneratedListingCopyResult {
+  const GeneratedListingCopyResult({
+    required this.headline,
+    required this.description,
+    this.summary = '',
+    this.mrt = const [],
+    this.schools = const [],
+    this.shopping = const [],
+    this.conveniences = const [],
+    this.verified = false,
+    this.verificationNote,
+    this.sources = const [],
+    this.savedDraft = false,
+  });
+
+  final String headline;
+  final String description;
+  final String summary;
+  final List<String> mrt;
+  final List<String> schools;
+  final List<String> shopping;
+  final List<String> conveniences;
+  final bool verified;
+  final String? verificationNote;
+  final List<String> sources;
+  final bool savedDraft;
+
+  factory GeneratedListingCopyResult.fromJson(Map<String, dynamic> json) {
+    final amenities = json['amenities'] as Map<String, dynamic>? ?? const {};
+    List<String> listOf(dynamic raw) =>
+        (raw as List<dynamic>? ?? const []).whereType<String>().toList();
+    return GeneratedListingCopyResult(
+      headline: json['headline'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      summary: json['summary'] as String? ?? '',
+      mrt: listOf(amenities['mrt']),
+      schools: listOf(amenities['schools']),
+      shopping: listOf(amenities['shopping']),
+      conveniences: listOf(amenities['conveniences']),
+      verified: json['verified'] == true,
+      verificationNote: json['verificationNote'] as String?,
+      sources: listOf(json['sources']),
+      savedDraft: json['savedDraft'] == true,
+    );
+  }
 }

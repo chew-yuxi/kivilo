@@ -5,7 +5,7 @@ import styles from '../resources.module.css'
 
 const title = 'Compare virtual staging & rental inspection apps | Kivilo'
 const description = 'Compare Kivilo with Virtual Staging AI, Apply Design, BoxBrownie, Styldod, Report and Run, InventoryBase, Inventory Hive, Chapps, SnapInspect, RentCheck, zInspector, and Property Inspect.'
-const socialImage = '/opengraph-image.png?v=20261206-staging'
+const socialImage = '/opengraph-image.png?v=20261207-hero'
 
 export const metadata: Metadata = {
   title,

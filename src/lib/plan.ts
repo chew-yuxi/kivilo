@@ -50,6 +50,7 @@ export function subscriptionIsLive(subscription: SubscriptionState, now = new Da
 /// A suspended/paused Play subscription can resume billing without another purchase.
 /// Keep it with its provider until Google confirms it has ended.
 export function subscriptionCanResume(subscription: SubscriptionState, now = new Date()) {
+  if (subscription.status === 'comped') return false
   if (subscription.applePurchaseId) return ['APPLE_CANCELED', 'APPLE_RETIRED'].includes(subscription.status)
     ? !!subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
     : ['APPLE_ACTIVE', 'APPLE_GRACE_PERIOD', 'APPLE_BILLING_RETRY'].includes(subscription.status)

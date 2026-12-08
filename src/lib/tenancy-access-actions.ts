@@ -89,13 +89,12 @@ export async function removeTenancyCollaborator(tenancyId: string, stakeholderId
     if (removed.count || grants.count) {
       const person = await tx.stakeholder.findUnique({ where: { id: stakeholderId }, select: { name: true } })
       await recordEvent(tx, { ...await tenancyPlace(tx, tenancyId), actorId: agent.id, kind: 'ACCESS_REMOVED', summary: `removed ${person?.name ?? 'someone'}'s access` })
-    }
-    if (tenancy.agencyId) {
-      const person = await tx.stakeholder.findUnique({ where: { id: stakeholderId }, select: { name: true } })
-      await tx.agencyActivity.create({ data: {
-        agencyId: tenancy.agencyId, actorId: agent.id, actorName: agent.name,
-        subjectId: stakeholderId, subjectName: person?.name, action: 'Removed property collaborator',
-      } })
+      if (tenancy.agencyId) {
+        await tx.agencyActivity.create({ data: {
+          agencyId: tenancy.agencyId, actorId: agent.id, actorName: agent.name,
+          subjectId: stakeholderId, subjectName: person?.name, action: 'Removed property collaborator',
+        } })
+      }
     }
     // Party access is separate and survives removing any historical agent grant.
     if (stakeholderId !== tenancy.landlordId && stakeholderId !== tenancy.tenantId) {

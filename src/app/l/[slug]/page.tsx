@@ -18,7 +18,7 @@ export async function generateMetadata({
     : null
   const description = [price, listing.address, listing.description?.slice(0, 140)]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
   const previewImage =
     listing.photos[0]?.url
     ?? listing.floorPlans?.find((plan) => plan.mimeType !== 'application/pdf')?.url

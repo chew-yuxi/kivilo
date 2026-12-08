@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,10 +28,12 @@ class ListingBlastSection extends StatefulWidget {
     super.key,
     required this.propertyId,
     required this.api,
+    this.freshOnly = false,
   });
 
   final String propertyId;
   final Api api;
+  final bool freshOnly;
 
   @override
   State<ListingBlastSection> createState() => _ListingBlastSectionState();
@@ -38,7 +42,8 @@ class ListingBlastSection extends StatefulWidget {
 class _ListingBlastSectionState extends State<ListingBlastSection> {
   late Loading<PropertyListingWorkspace> _loading = widget.api.load(
     () => widget.api.propertyListing(widget.propertyId),
-    retainKey: 'listing:${widget.propertyId}',
+    savedFirst: !widget.freshOnly,
+    retainKey: widget.freshOnly ? null : 'listing:${widget.propertyId}',
   );
 
   final _title = TextEditingController();
@@ -52,7 +57,8 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   final _agencyName = TextEditingController();
   final _description = TextEditingController();
 
-  bool _hydrated = false;
+  PropertyListingWorkspace? _hydratedSnapshot;
+  PropertyListingWorkspace? _lastData;
   String _listingType = 'RENT';
   String? _furnishing;
   String? _availableFrom;
@@ -61,6 +67,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   bool _exportingFloorPlan = false;
   bool _showAgentDetails = false;
   String? _message;
+  String? _verificationNote;
   String? _priceError;
   String? _bedsError;
   String? _bathsError;
@@ -81,9 +88,26 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     super.dispose();
   }
 
-  void _hydrate(PropertyListingWorkspace data) {
-    if (_hydrated) return;
-    _hydrated = true;
+  static bool _listingFieldsChanged(
+    PropertyListingInfo a,
+    PropertyListingInfo b,
+  ) =>
+      a.listingType != b.listingType ||
+      a.title.trim() != b.title.trim() ||
+      a.askingPrice != b.askingPrice ||
+      a.bedrooms != b.bedrooms ||
+      a.bathrooms != b.bathrooms ||
+      a.areaSqft != b.areaSqft ||
+      a.furnishing != b.furnishing ||
+      a.availableFrom != b.availableFrom ||
+      (a.whatsappNumber ?? '').trim() != (b.whatsappNumber ?? '').trim() ||
+      (a.description ?? '').trim() != (b.description ?? '').trim() ||
+      (a.agentName ?? '').trim() != (b.agentName ?? '').trim() ||
+      (a.agentCea ?? '').trim() != (b.agentCea ?? '').trim() ||
+      (a.agencyName ?? '').trim() != (b.agencyName ?? '').trim();
+
+  void _applyListingFields(PropertyListingWorkspace data) {
+    _hydratedSnapshot = data;
     final l = data.listing;
     _title.text = l.title;
     _price.text = l.askingPrice?.toString() ?? '';
@@ -106,6 +130,21 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     _bedsError = null;
     _bathsError = null;
     _sqftError = null;
+  }
+
+  void _hydrate(PropertyListingWorkspace data) {
+    final prev = _hydratedSnapshot;
+    if (prev == null) {
+      _applyListingFields(data);
+      return;
+    }
+    if (!_hasUnsavedEdits(prev)) {
+      if (_listingFieldsChanged(prev.listing, data.listing)) {
+        _applyListingFields(data);
+      } else {
+        _hydratedSnapshot = data;
+      }
+    }
   }
 
   ({int? value, String? error}) _parseOptionalInt(
@@ -171,13 +210,27 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   }
 
   Future<PropertyListingWorkspace?> _refresh() async {
+    final hadData = _lastData != null;
     final next = widget.api.load(
       () => widget.api.propertyListing(widget.propertyId),
       savedFirst: false,
       retainKey: 'listing:${widget.propertyId}',
     );
+    if (!mounted) return null;
     setState(() => _loading = next);
-    return next.fresh;
+    try {
+      return await next.fresh;
+    } catch (error) {
+      final refusal =
+          error is ApiFailure &&
+          const {401, 403, 404}.contains(error.statusCode);
+      if (mounted && hadData && !refusal && identical(_loading, next)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(plainError(error))),
+        );
+      }
+      return null;
+    }
   }
 
   Future<PropertyListingWorkspace?> _save(
@@ -220,7 +273,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
       _sqftError = null;
     });
     try {
-      await widget.api.savePropertyListing(widget.propertyId, {
+      final saved = await widget.api.savePropertyListing(widget.propertyId, {
         'published': publish,
         'listingType': _listingType,
         'title': _title.text.trim().isEmpty
@@ -248,16 +301,20 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
             ? null
             : _agencyName.text.trim(),
       });
-      _hydrated = false;
-      final refreshed = await _refresh();
-      if (mounted) {
-        setState(
-          () => _message = publish
-              ? 'Listing is live and ready to blast.'
-              : 'Listing saved as draft.',
+      if (!mounted) return null;
+      _applyListingFields(saved);
+      _lastData = saved;
+      setState(() {
+        _loading = widget.api.load(
+          () async => saved,
+          savedFirst: false,
+          retainKey: 'listing:${widget.propertyId}',
         );
-      }
-      return refreshed;
+        _message = publish
+            ? 'Listing is live and ready to blast.'
+            : 'Listing saved as draft.';
+      });
+      return saved;
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -301,12 +358,17 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     setState(() {
       _generating = true;
       _message = null;
+      _verificationNote = null;
       _priceError = null;
       _bedsError = null;
       _bathsError = null;
       _sqftError = null;
     });
     try {
+      final rawHighlights = _description.text.trim();
+      final clippedHighlights = rawHighlights.length > 4000
+          ? rawHighlights.substring(0, 4000)
+          : rawHighlights;
       final result = await widget.api.generateListingCopy(widget.propertyId, {
         'listingType': _listingType,
         'askingPrice': priceParsed.value,
@@ -314,17 +376,17 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
         'bathrooms': bathsParsed.value,
         'areaSqft': sqftParsed.value,
         'furnishing': _furnishing,
-        'highlights': _description.text.trim().isEmpty
-            ? null
-            : _description.text.trim(),
+        'highlights': clippedHighlights.isEmpty ? null : clippedHighlights,
       });
       if (!mounted) return;
       if (result.headline.isNotEmpty) _title.text = result.headline;
       if (result.description.isNotEmpty) _description.text = result.description;
-      setState(
-        () => _message =
-            'Drafted description with nearby MRT, schools and amenities. Review before publishing.',
-      );
+      setState(() {
+        _verificationNote = !result.verified ? result.verificationNote : null;
+        _message = result.verified
+            ? 'Verified with OneMap and MOE data. Review before publishing.'
+            : 'Drafted description from your property details. Review before publishing.';
+      });
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -413,13 +475,30 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
-  Future<Uint8List> _floorPlanBytes(PropertyFloorPlan plan) async {
-    if (plan.memoryBytes != null) return plan.memoryBytes!;
-    final res = await widget.api.dio.get<List<int>>(
-      plan.url,
-      options: Options(responseType: ResponseType.bytes),
-    );
-    final raw = Uint8List.fromList(res.data ?? const []);
+  Future<Uint8List> _floorPlanBytes(
+    PropertyListingWorkspace data,
+    PropertyFloorPlan plan,
+  ) async {
+    final Uint8List raw;
+    if (plan.memoryBytes != null) {
+      raw = plan.memoryBytes!;
+    } else {
+      final client = Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+      try {
+        final res = await client.get<List<int>>(
+          plan.url,
+          options: Options(responseType: ResponseType.bytes),
+        );
+        raw = Uint8List.fromList(res.data ?? const []);
+      } finally {
+        client.close();
+      }
+    }
     final agent = _normText(_agentName.text);
     final agency = _normText(_agencyName.text);
     final cea = _normText(_agentCea.text);
@@ -436,6 +515,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
         ),
         includeBranding: true,
         isVirtuallyStaged: false,
+        country: data.country,
       ),
     );
   }
@@ -447,7 +527,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     if (_exportingFloorPlan) return;
     setState(() => _exportingFloorPlan = true);
     try {
-      final bytes = await _floorPlanBytes(plan);
+      final bytes = await _floorPlanBytes(data, plan);
       await WatermarkExporter.shareBytes(
         bytes,
         name: 'floor-plan-${plan.label.replaceAll(RegExp(r"[^A-Za-z0-9]+"), "-").toLowerCase()}',
@@ -464,11 +544,14 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     }
   }
 
-  Future<void> _saveFloorPlanToPhotos(PropertyFloorPlan plan) async {
+  Future<void> _saveFloorPlanToPhotos(
+    PropertyListingWorkspace data,
+    PropertyFloorPlan plan,
+  ) async {
     if (_exportingFloorPlan) return;
     setState(() => _exportingFloorPlan = true);
     try {
-      final bytes = await _floorPlanBytes(plan);
+      final bytes = await _floorPlanBytes(data, plan);
       final name =
           'Kivilo-FloorPlan-${DateTime.now().microsecondsSinceEpoch}';
       await Gal.putImageBytes(bytes, name: name);
@@ -503,7 +586,11 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
             const {401, 403, 404}.contains(
               (snapshot.error as ApiFailure).statusCode,
             );
-        if (snapshot.hasError && (!snapshot.hasData || refusal)) {
+        if (snapshot.hasData) {
+          _lastData = snapshot.data!;
+        }
+        final data = snapshot.data ?? (refusal ? null : _lastData);
+        if (snapshot.hasError && (data == null || refusal)) {
           return KiviloMessage(
             icon: Icons.cloud_off_outlined,
             title: 'Could not load listing settings',
@@ -512,10 +599,9 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
             onAction: _refresh,
           );
         }
-        if (!snapshot.hasData) {
+        if (data == null) {
           return const KiviloListSkeleton(rows: 4);
         }
-        final data = snapshot.data!;
         _hydrate(data);
         final listing = data.listing;
         final stats = data.analytics;
@@ -774,7 +860,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                           child: OutlinedButton.icon(
                             onPressed: _exportingFloorPlan
                                 ? null
-                                : () => _saveFloorPlanToPhotos(imagePlan),
+                                : () => _saveFloorPlanToPhotos(data, imagePlan),
                             icon: const Icon(Icons.photo_outlined, size: 18),
                             label: Text(t.saveFloorPlanToPhotos),
                           ),
@@ -928,20 +1014,33 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                   hintText: '+65 9123 4567',
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _generating || _saving ? null : _generateCopy,
                 icon: const Icon(Icons.description_outlined, size: 18),
                 label: Text(
                   _generating
-                      ? 'Finding nearby MRT, schools & amenities...'
-                      : 'Generate description & nearby amenities',
+                      ? 'Checking OneMap and MOE data...'
+                      : 'Generate verified description (free)',
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
+              Text(
+                'Verified via OneMap and MOE data. Free: 3/day, Pro: unlimited.',
+                style: text.labelSmall?.copyWith(color: kivilo.inkSecondary),
+              ),
+              if (_verificationNote != null) ...[
+                const SizedBox(height: 8),
+                KiviloNotice(
+                  tone: KiviloTone.warning,
+                  child: Text(_verificationNote!),
+                ),
+              ],
+              const SizedBox(height: 8),
               TextField(
                 controller: _description,
-                maxLines: 6,
+                minLines: 4,
+                maxLines: 8,
                 decoration: const InputDecoration(
                   labelText: 'Highlights & description',
                   hintText: 'High floor, 5 min to MRT, unblocked view...',

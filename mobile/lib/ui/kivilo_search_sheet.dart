@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -249,24 +251,37 @@ class _KiviloSearchSheetState extends State<KiviloSearchSheet> {
                     ),
                     Expanded(
                       child: totalShown == 0
-                          ? Center(
-                              child: Padding(
+                          ? LayoutBuilder(
+                              builder: (context, constraints) =>
+                                  SingleChildScrollView(
+                                keyboardDismissBehavior:
+                                    ScrollViewKeyboardDismissBehavior.onDrag,
                                 padding: const EdgeInsets.all(24),
-                                child: KiviloMessage(
-                                  scrollable: false,
-                                  icon: Icons.home_outlined,
-                                  title: query.isEmpty
-                                      ? 'Nothing to search yet'
-                                      : 'No matches found',
-                                  body: query.isEmpty
-                                      ? 'Add a property or marketing campaign to jump straight to it from here.'
-                                      : 'Try another address, tenant, landlord, or campaign keyword.',
-                                  actionLabel: query.isNotEmpty
-                                      ? t.inspectionsClearSearch
-                                      : null,
-                                  onAction: query.isNotEmpty
-                                      ? () => setState(() => _controller.clear())
-                                      : null,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: math.max(
+                                      0,
+                                      constraints.maxHeight - 48,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: KiviloMessage(
+                                      scrollable: false,
+                                      icon: Icons.home_outlined,
+                                      title: query.isEmpty
+                                          ? 'Nothing to search yet'
+                                          : 'No matches found',
+                                      body: query.isEmpty
+                                          ? 'Add a property or marketing campaign to jump straight to it from here.'
+                                          : 'Try another address, tenant, landlord, or campaign keyword.',
+                                      actionLabel: query.isNotEmpty
+                                          ? t.inspectionsClearSearch
+                                          : null,
+                                      onAction: query.isNotEmpty
+                                          ? () => setState(() => _controller.clear())
+                                          : null,
+                                    ),
+                                  ),
                                 ),
                               ),
                             )

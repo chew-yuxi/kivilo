@@ -285,7 +285,7 @@ test('team-first workspace keeps personal work separate and new team properties 
   await expect(page).toHaveURL(`/inspections/new?workspace=${agencyId}`)
   await expect(page.getByRole('combobox', { name: 'Teams', exact: true })).toHaveValue(agencyId)
   await page.screenshot({ path: 'build/team-workspace-20261022/new-check-in-phone.png', fullPage: true })
-  await page.getByLabel('Address').fill('41 Harbour Walk')
+  await page.getByRole('textbox', { name: 'Address (required)' }).fill('41 Harbour Walk')
   await page.getByLabel('Postal code').fill('238801')
   await page.getByLabel('Fully furnished', { exact: true }).check()
   await page.getByLabel('Landlord (required)').fill('Maya Lim')

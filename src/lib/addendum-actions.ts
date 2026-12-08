@@ -63,7 +63,10 @@ async function lockInspection(tx: Prisma.TransactionClient, inspectionId: string
   if (!inspection) throw new Error('Inspection not found')
   await lockAgencyTenancy(inspection.tenancyId, tx)
   await tx.$queryRaw`SELECT "id" FROM "Inspection" WHERE "id" = ${inspectionId} FOR UPDATE`
-  await authorizeInspection(inspectionId, actorId, { client: tx })
+  const authorized = await authorizeInspection(inspectionId, actorId, { client: tx })
+  if (authorized.status !== 'COMPLETED') {
+    throw new Error('Only a completed report can be updated')
+  }
 }
 
 /// The open draft for this check-in, made if there is none. One at a time, so two
@@ -558,22 +561,37 @@ export async function acknowledgeAddendumInPerson(addendumId: string, stakeholde
   const agent = await requireAgent()
   const authorized = await authorizeAddendum(addendumId, agent.id)
   if (!authorized.publishedAt) throw new Error('Addendum not found')
-  await recordAcknowledgement(addendumId, z.string().min(1).parse(stakeholderId), 'IN_PERSON')
+  await recordAcknowledgement(addendumId, z.string().min(1).parse(stakeholderId), 'IN_PERSON', agent.id)
   revalidatePath(`/updates/${addendumId}`)
   revalidate(authorized.inspectionId)
 }
 
 /// Both ways of acknowledging end here, so both record the same row and the second
 /// party's acknowledgement completes the addendum whichever way it came.
-async function recordAcknowledgement(addendumId: string, stakeholderId: string, method: AcknowledgementMethod) {
-  const ip = (await headers()).get('x-forwarded-for')
+async function recordAcknowledgement(
+  addendumId: string,
+  stakeholderId: string,
+  method: AcknowledgementMethod,
+  agentId?: string,
+) {
+  const headerList = await headers()
+  const forwarded = headerList.get('x-forwarded-for')?.split(',')[0]?.trim()
+  const ip = forwarded || headerList.get('x-real-ip')?.trim() || null
   await db.$transaction(async (tx) => {
-    const location = await tx.reportAddendum.findUniqueOrThrow({
+    const location = await tx.reportAddendum.findUnique({
       where: { id: addendumId },
       select: { inspectionId: true, inspection: { select: { tenancyId: true } } },
     })
+    if (!location) throw new Error('Addendum not found')
     await lockMoveInDefectTenancy(tx, location.inspectionId, location.inspection.tenancyId)
     await tx.$queryRaw`SELECT "id" FROM "ReportAddendum" WHERE "id" = ${addendumId} FOR UPDATE`
+    if (agentId) {
+      try {
+        await authorizeInspection(location.inspectionId, agentId, { client: tx })
+      } catch {
+        throw new Error('Addendum not found')
+      }
+    }
     const addendum = await tx.reportAddendum.findUniqueOrThrow({
       where: { id: addendumId },
       select: {
@@ -585,11 +603,13 @@ async function recordAcknowledgement(addendumId: string, stakeholderId: string, 
         disputedAt: true,
         acknowledgedAt: true,
         acknowledgements: { select: { stakeholderId: true } },
-        inspection: { select: { tenancy: { select: { landlordId: true, tenantId: true } } } },
+        inspection: { select: { tenancy: { select: { landlordId: true, tenantId: true, property: { select: { trashedAt: true } } } } } },
       },
     })
-    const { landlordId, tenantId } = addendum.inspection.tenancy
-    if (!addendum.publishedAt || (stakeholderId !== landlordId && stakeholderId !== tenantId)) throw new Error('Addendum not found')
+    const { landlordId, tenantId, property } = addendum.inspection.tenancy
+    if (!addendum.publishedAt || property.trashedAt !== null || (stakeholderId !== landlordId && stakeholderId !== tenantId)) {
+      throw new Error('Addendum not found')
+    }
     const done = new Set(addendum.acknowledgements.map((ack) => ack.stakeholderId))
     const snapshot = addendumSnapshotSchema.parse(addendum.snapshot)
     const isMoveInDefect = Boolean(snapshot.moveInDefect)
@@ -604,6 +624,8 @@ async function recordAcknowledgement(addendumId: string, stakeholderId: string, 
       if (snapshot.entries.some((entry) => entry.target && !agreedKeys.has(entry.target.key))) {
         throw new MoveInDefectStaleTargetError()
       }
+    } else if (addendum.disputedAt) {
+      throw new Error('This update has been disputed and can no longer be acknowledged')
     }
     if (!done.has(stakeholderId)) {
       await tx.addendumAcknowledgement.create({

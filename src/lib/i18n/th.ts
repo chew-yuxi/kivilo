@@ -31,6 +31,7 @@ export const th: Messages = {
     checkInSigned: 'ลงนามเช็กอินแล้ว',
     checkOutSigned: 'ลงนามเช็กเอาต์แล้ว',
     signedByBoth: 'ทั้งสองฝ่ายลงนามแล้ว',
+    signedByOneParty: 'ลงนามแล้วหนึ่งฝ่าย',
     assessmentPublished: 'เผยแพร่การประเมินเช็กเอาต์แล้ว',
     assessmentVersionPublished: (version) => `เผยแพร่การประเมินเช็กเอาต์ เวอร์ชัน ${version} แล้ว`,
     reportUpdated: (title) => `อัปเดตรายงานเช็กอิน: ${title}`,

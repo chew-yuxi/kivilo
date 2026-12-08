@@ -25,7 +25,7 @@ const DEMO_ROOMS: Array<{
   {
     slug: 'bedroom',
     label: 'Master bedroom',
-    propertyType: 'HDB 4-room · Japandi',
+    propertyType: 'HDB 4-room, Japandi',
     beforeLabel: 'Messy room',
     afterLabel: 'Japandi staged',
     caption: 'Walls, aircon, window view and beige tiles stay locked while clutter becomes a calm oak master suite.',
@@ -33,7 +33,7 @@ const DEMO_ROOMS: Array<{
   {
     slug: 'living',
     label: 'Living room',
-    propertyType: 'Condo · Modern Condo',
+    propertyType: 'Condo, Modern Condo',
     beforeLabel: 'Messy room',
     afterLabel: 'Modern staged',
     caption: 'Balcony glass and skyline stay untouched as boxes and laundry racks clear into a bright lounge.',
@@ -41,7 +41,7 @@ const DEMO_ROOMS: Array<{
   {
     slug: 'kitchen',
     label: 'Kitchen',
-    propertyType: 'HDB / Condo · Minimalist',
+    propertyType: 'HDB / Condo, Minimalist',
     beforeLabel: 'Cluttered',
     afterLabel: 'Decluttered',
     caption: 'Cabinets, quartz counters and cooker hood stay exact while dishes, bags and cords disappear.',
@@ -49,7 +49,7 @@ const DEMO_ROOMS: Array<{
   {
     slug: 'yard',
     label: 'Service yard',
-    propertyType: 'Condo / Landed · Declutter',
+    propertyType: 'Condo / Landed, Declutter',
     beforeLabel: 'Cluttered',
     afterLabel: 'Clean & bright',
     caption: 'Grilles, piping and washer alcove stay intact while pails and cartons clear into a bright utility nook.',
@@ -89,7 +89,7 @@ export function NewCampaignPicker({ properties }: { properties: DemoProperty[] }
             {properties.map((property) => (
               <Link
                 key={property.id}
-                href={`/properties/${property.id}/marketing`}
+                href={`/properties/${property.id}/marketing${property.totalPhotos === 0 ? '?kickoff=1' : ''}`}
                 className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2 text-xs text-ink hover:bg-gray-50"
               >
                 <span className="truncate font-medium">{property.address}</span>
@@ -392,7 +392,7 @@ export function MarketingDemoShowcase({
                           {properties.map((p) => (
                             <Link
                               key={p.id}
-                              href={`/properties/${p.id}/marketing`}
+                              href={`/properties/${p.id}/marketing${p.totalPhotos === 0 ? '?kickoff=1' : ''}`}
                               onClick={() => closeModal('start_campaign')}
                               className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2 text-xs text-ink hover:bg-gray-50"
                             >

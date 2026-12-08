@@ -285,7 +285,6 @@ class ProductEvents {
   bool _validEvent(Object? value) {
     if (value is! Map ||
         value.length != 5 ||
-        value['name'] != 'screen_viewed' ||
         !value.keys.toSet().containsAll(const {
           'id',
           'name',
@@ -295,24 +294,72 @@ class ProductEvents {
         })) {
       return false;
     }
+    final name = value['name'];
     final properties = value['properties'];
     final id = value['id'];
     final occurredAt = value['occurredAt'];
     final release = value['release'];
-    return id is String &&
-        RegExp(
+    if (id is! String ||
+        !RegExp(
           r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-        ).hasMatch(id) &&
-        properties is Map &&
+        ).hasMatch(id) ||
+        properties is! Map ||
+        (release != null && (release is! String || release.length > 64)) ||
+        occurredAt is! String ||
+        occurredAt.length > 40 ||
+        !occurredAt.endsWith('Z') ||
+        DateTime.tryParse(occurredAt) == null) {
+      return false;
+    }
+    return switch (name) {
+      'screen_viewed' =>
         properties.length == 1 &&
-        ProductScreenName.values.any(
-          (screen) => screen.value == properties['screen'],
-        ) &&
-        (release == null || release is String && release.length <= 64) &&
-        occurredAt is String &&
-        occurredAt.length <= 40 &&
-        occurredAt.endsWith('Z') &&
-        DateTime.tryParse(occurredAt) != null;
+            ProductScreenName.values.any(
+              (screen) => screen.value == properties['screen'],
+            ),
+      'marketing_walkthrough_viewed' =>
+        properties.length == 2 &&
+            const {
+              'first_visit',
+              'empty_state',
+              'guide',
+              'manual',
+            }.contains(properties['trigger']) &&
+            properties['slide'] is int &&
+            (properties['slide'] as int) >= 0 &&
+            (properties['slide'] as int) <= 5,
+      'marketing_walkthrough_completed' =>
+        properties.length == 2 &&
+            properties['slidesViewed'] is int &&
+            (properties['slidesViewed'] as int) >= 1 &&
+            (properties['slidesViewed'] as int) <= 10 &&
+            const {'start_campaign', 'dismiss'}.contains(properties['action']),
+      'guide_viewed' =>
+        properties.length == 2 &&
+            properties['slug'] is String &&
+            (properties['slug'] as String).isNotEmpty &&
+            (properties['slug'] as String).length <= 64 &&
+            const {
+              'home',
+              'drawer',
+              'settings',
+              'support',
+              'web',
+            }.contains(properties['source']),
+      'support_opened' =>
+        properties.length == 1 &&
+            const {
+              'home_footer',
+              'guides',
+              'settings',
+              'notification',
+              'web',
+            }.contains(properties['source']),
+      'support_message_sent' =>
+        properties.length == 1 &&
+            const {'new', 'reply'}.contains(properties['caseState']),
+      _ => false,
+    };
   }
 
   Future<void> _write(Map<String, List<Map<String, Object?>>> queues) async {

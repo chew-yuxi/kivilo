@@ -20,6 +20,7 @@ export const GET = authed(async (stakeholder, _params, request) => {
     agencyId: workspace.agencyId,
     isManager: workspace.isManager,
     canManageBilling: workspace.isManager,
+    needsMoreSeats: workspace.needsMoreSeats,
     seatsNeeded: workspace.seatsNeeded,
     provider: workspace.subscription?.applePurchaseId ? 'apple'
       : workspace.subscription?.googlePlayPurchaseId ? 'google_play'

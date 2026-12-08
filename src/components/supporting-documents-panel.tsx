@@ -315,7 +315,7 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
             <span className="mt-1 block text-xs text-gray-500">{w.optionalFilesRequestedForThisTenancy}</span>
           </span>
           <span className="text-xs text-gray-500">
-            {workspace.requests.length ? `${workspace.requests.length} ${workspace.requests.length === 1 ? w.request : w.requests}` : w.optionalLabel} ·{' '}
+            {workspace.requests.length ? `${workspace.requests.length} ${workspace.requests.length === 1 ? w.request : w.requests}` : w.optionalLabel},{' '}
             <span className="group-open:hidden">{w.show}</span><span className="hidden group-open:inline">{w.hide}</span>
           </span>
         </summary>
@@ -366,7 +366,7 @@ export function SupportingDocumentsPanel({ workspace, viewerId, requestedRequest
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="break-words text-sm font-medium">{request.title}</h3>
-                  <p className="mt-1 text-xs text-gray-500">{w.requestedBy} {request.requestedBy.name} · {dateLabel(request.requestedAt, workspace.country, locale)}</p>
+                  <p className="mt-1 text-xs text-gray-500">{w.requestedBy} {request.requestedBy.name}, {dateLabel(request.requestedAt, workspace.country, locale)}</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
                   {request.files.length ? w.filesSubmitted(request.files.length) : w.requested}
@@ -415,7 +415,7 @@ function DocumentFiles({ files, country, opening, onDownload }: {
         <li key={file.id} className="flex items-start justify-between gap-3 py-3 first:pt-0">
           <div className="min-w-0">
             <p className="break-words text-sm font-medium">{file.fileName}</p>
-            <p className="mt-1 text-xs text-gray-500">{w.submittedBy} {file.submittedBy.name} · {dateLabel(file.submittedAt, country, locale)}</p>
+            <p className="mt-1 text-xs text-gray-500">{w.submittedBy} {file.submittedBy.name}, {dateLabel(file.submittedAt, country, locale)}</p>
             <p className="mt-1 text-xs text-gray-500">{sizeLabel(file.byteSize)}</p>
           </div>
           <button type="button" aria-label={`Download ${file.fileName}`} disabled={opening !== null} className="action-secondary shrink-0" onClick={() => void onDownload(file)}>

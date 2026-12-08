@@ -29,6 +29,7 @@ import { queueSignatureRequests, queueSignedCopies, queueTenantHandover, signing
 import { currentState } from '@/lib/addenda'
 import { checkInPhotoUrls, roomBaselines } from '@/lib/check-in-reference'
 import { Prisma } from '@/generated/prisma'
+import { CATEGORIES, CHANGE_TYPES, CONDITIONS, VERDICTS } from '@/lib/inspection/schema'
 import { claimFindingPhotoDraft, retireFindingPhotos } from '@/lib/finding-photos'
 import { lockAgency, lockAgencyTenancy, requireAgencyMembership } from '@/lib/agency'
 import { binCapture, binFinding, binItem, binRoom, reinsert } from '@/lib/bin'
@@ -277,13 +278,17 @@ export async function createInspection(input: {
   let inspection
   try {
     inspection = await db.$transaction(async (tx) => {
-    if (visit && input.clientId) {
-      // Two devices or a lost response can submit the same walkthrough concurrently.
+    if (input.clientId) {
+      // Two devices or a lost response can submit the same check-in or walkthrough concurrently.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.clientId}, 0))`
       const saved = await tx.inspection.findFirst({ where: { clientId: input.clientId, ...inspectionScope(agent.id) } })
       if (saved) {
-        if (saved.kind !== 'CHECK_OUT' || saved.conductedById !== agent.id) throw new Error('Inspection not found')
-        if (saved.moveOutRequestHash !== requestHash) throw new Error('Walkthrough save conflict: open the original check-out from Properties')
+        if (saved.kind !== (visit ? 'CHECK_OUT' : 'CHECK_IN') || saved.conductedById !== agent.id) {
+          throw new Error('Inspection not found')
+        }
+        if (visit && saved.moveOutRequestHash !== requestHash) {
+          throw new Error('Walkthrough save conflict: open the original check-out from Properties')
+        }
         return saved
       }
     }
@@ -306,7 +311,12 @@ export async function createInspection(input: {
         },
         select: {
           agencyId: true,
-          tenancies: { orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }], take: 1, select: { agencyId: true, landlordId: true, landlord: { select: { email: true } } } },
+          tenancies: {
+            where: managedTenancies(agent.id),
+            orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+            take: 1,
+            select: { agencyId: true, landlordId: true, landlord: { select: { email: true } } },
+          },
         },
       })
       if (!managed) throw new Error('Property not found')
@@ -426,6 +436,24 @@ export async function createInspection(input: {
       await removeCaptures(copiedMediaPaths).catch((cleanupError) => {
         console.error('Failed to clean up copied as-is media after transaction error:', cleanupError)
       })
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002' && input.clientId) {
+      const saved = await db.inspection.findFirst({
+        where: { clientId: input.clientId, ...inspectionScope(agent.id) },
+        select: { id: true, conductedById: true, kind: true, moveOutRequestHash: true, tenancy: { select: { property: { select: { trashedAt: true } } } } },
+      })
+      if (saved) {
+        if (saved.conductedById !== agent.id || saved.tenancy.property.trashedAt || saved.kind !== (visit ? 'CHECK_OUT' : 'CHECK_IN')) {
+          throw new Error('Inspection not found')
+        }
+        if (visit && saved.moveOutRequestHash !== requestHash) {
+          throw new Error('Walkthrough save conflict: open the original check-out from Properties')
+        }
+        return saved.id
+      }
+      if (await db.inspection.findUnique({ where: { clientId: input.clientId }, select: { id: true } })) {
+        throw new Error('Inspection not found')
+      }
     }
     throw error
   }
@@ -639,9 +667,11 @@ export async function requestUploadUrl(
         throw new Error('Each room can hold up to 2 walkthrough videos')
       }
     }
-    // Check workspace storage quota for videos and new web uploads, while never blocking
-    // already-queued offline native photos (`clientId` present on a photo extension).
-    if (isVideo || !clientId) {
+    // Check workspace storage quota for new web uploads and fresh unqueued videos,
+    // while allowing offline-queued photos and already-authorized queued room videos to
+    // drain even after a Pro-to-Free downgrade (`acceptsQueuedVideo` was set beforehand).
+    const preAuthorizedQueuedVideo = isVideo && Boolean(clientId) && currentRoom.acceptsQueuedVideo
+    if ((isVideo && !preAuthorizedQueuedVideo) || !clientId) {
       const tenancy = await tx.tenancy.findUniqueOrThrow({
         where: { id: room.inspection.tenancyId },
         select: { agencyId: true, agent: { select: { id: true, teamId: true } } },
@@ -678,24 +708,84 @@ export async function registerCapture(input: {
   if (!input.storagePath.startsWith(`${input.roomId}/`)) {
     throw new Error('Capture path does not belong to room')
   }
+  const roomPrefix = `${input.roomId}/`
+  const relativeName = input.storagePath.startsWith(roomPrefix) ? input.storagePath.slice(roomPrefix.length) : ''
+  if (!relativeName || relativeName.includes('/') || relativeName.endsWith('.poster.webp')) {
+    throw new Error('Capture path does not match room')
+  }
+  const extension = relativeName.split('.').pop()?.toLowerCase() ?? ''
+  if (!/^(jpe?g|png|webp|heic|heif|mp4|mov|webm)$/.test(extension)) {
+    throw new Error('Capture path does not match room')
+  }
   if (input.clientId) {
     const prefix = `${input.roomId}/${input.clientId}.`
-    const extension = input.storagePath.startsWith(prefix)
+    const clientExtension = input.storagePath.startsWith(prefix)
       ? input.storagePath.slice(prefix.length)
       : ''
-    if (!/^(jpe?g|png|webp|heic|heif|mp4|mov|webm)$/.test(extension)) {
+    if (!/^(jpe?g|png|webp|heic|heif|mp4|mov|webm)$/.test(clientExtension)) {
       throw new Error('Capture path does not match client id')
     }
+  }
+  const videoPath = /\.(mp4|mov|webm)$/i.test(input.storagePath)
+  if (videoPath !== (input.kind === 'VIDEO') || (!videoPath && input.mimeType.toLowerCase().startsWith('video/'))) {
+    throw new Error('Capture type does not match its file')
+  }
+  const matchesStoredBytes = async (
+    existing: { storagePath: string; sizeBytes: number },
+    preloadedInfo?: { size: number } | null,
+  ) => {
+    if (existing.sizeBytes === input.sizeBytes) return true
+    const storedInfo =
+      preloadedInfo !== undefined
+        ? preloadedInfo
+        : typeof captureInfo === 'function'
+          ? await captureInfo(existing.storagePath)
+          : null
+    return Boolean(storedInfo && storedInfo.size > 0 && existing.sizeBytes === storedInfo.size)
+  }
+  const linkUnattachedCaptureItem = async (
+    existing: { id: string; processedAt: Date | null },
+  ) => {
+    const itemId = input.itemId
+    if (
+      !itemId ||
+      existing.processedAt !== null ||
+      room.inspection.status === 'AWAITING_SIGNATURE' ||
+      room.inspection.status === 'COMPLETED'
+    ) {
+      return
+    }
+    await db.$transaction(async (tx) => {
+      const currentInspection = await lockAgentInspection(tx, input.inspectionId, agent.id)
+      if (currentInspection.status === 'AWAITING_SIGNATURE' || currentInspection.status === 'COMPLETED') {
+        return
+      }
+      await tx.$queryRaw`SELECT "id" FROM "Capture" WHERE "id" = ${existing.id} FOR UPDATE`
+      const currentCapture = await tx.capture.findUnique({
+        where: { id: existing.id },
+        select: { processedAt: true, _count: { select: { itemEvidence: true } } },
+      })
+      if (!currentCapture || currentCapture.processedAt !== null || currentCapture._count.itemEvidence > 0) {
+        return
+      }
+      const item = await tx.inspectionItem.findFirst({
+        where: { id: itemId, roomId: input.roomId },
+        select: { id: true },
+      })
+      if (!item) throw new Error('Item not found')
+      await tx.itemEvidence.create({ data: { itemId, captureId: existing.id } })
+    })
   }
   if (input.clientId) {
     const existing = await db.capture.findUnique({ where: { clientId: input.clientId } })
     if (existing) {
       if (existing.roomId !== input.roomId) throw new Error('Capture not found')
       if (existing.storagePath !== input.storagePath || existing.kind !== input.kind ||
-          existing.mimeType !== input.mimeType || existing.sizeBytes !== input.sizeBytes ||
-          existing.durationSec !== input.durationSec) {
+          existing.mimeType !== input.mimeType || existing.durationSec !== input.durationSec ||
+          !(await matchesStoredBytes(existing))) {
         throw new Error('Capture client id already registered with different media')
       }
+      await linkUnattachedCaptureItem(existing)
       return existing.id
     }
   }
@@ -708,16 +798,33 @@ export async function registerCapture(input: {
   }
   const info = typeof captureInfo === 'function' ? await captureInfo(input.storagePath) : null
   const verifiedBytes = info && info.size > 0 ? info.size : input.sizeBytes
+  const removeUnownedOversizedObject = async () => {
+    if (room.inspection.status === 'AWAITING_SIGNATURE' || room.inspection.status === 'COMPLETED') {
+      return
+    }
+    const referenced =
+      await db.capture.findFirst({
+        where: { OR: [{ storagePath: input.storagePath }, { posterPath: input.storagePath }] },
+        select: { id: true },
+      }) ??
+      await db.storagePurge.findUnique({
+        where: { path: input.storagePath },
+        select: { id: true },
+      })
+    if (!referenced) {
+      await removeCaptures([input.storagePath]).catch(() => {})
+    }
+  }
   if (input.kind === 'VIDEO') {
     if (
       verifiedBytes > CAPTURE_VIDEO_MAX_BYTES ||
       (input.durationSec !== null && input.durationSec > CAPTURE_VIDEO_MAX_DURATION_SEC + 5)
     ) {
-      await removeCaptures([input.storagePath]).catch(() => {})
+      await removeUnownedOversizedObject()
       throw new Error('Walkthrough video must be 60 seconds or shorter and under 100 MB')
     }
   } else if (verifiedBytes > CAPTURE_PHOTO_MAX_BYTES) {
-    await removeCaptures([input.storagePath]).catch(() => {})
+    await removeUnownedOversizedObject()
     throw new Error('Photo must be under 15 MB')
   }
 
@@ -813,7 +920,9 @@ export async function registerCapture(input: {
       if (existing && existing.clientId === (input.clientId ?? null) &&
           existing.roomId === input.roomId && existing.storagePath === input.storagePath &&
           existing.kind === input.kind && existing.mimeType === input.mimeType &&
-          existing.sizeBytes === input.sizeBytes && existing.durationSec === input.durationSec) {
+          existing.durationSec === input.durationSec &&
+          await matchesStoredBytes(existing, info)) {
+        if (input.clientId) await linkUnattachedCaptureItem(existing)
         return existing.id
       }
       throw new Error('Capture is already registered with different media')
@@ -949,6 +1058,20 @@ export async function finishRoomCapture(roomId: string, inspectionId: string) {
 // Items
 // ---------------------------------------------------------------------------
 
+const updateItemSchema = z.object({
+  name: z.string().trim().min(1).max(200).optional(),
+  category: z.enum(CATEGORIES).optional(),
+  condition: z.enum(CONDITIONS).optional(),
+  quantity: z.number().int().positive().optional(),
+  notes: z.string().max(5000).nullable().optional(),
+  identifier: z.string().max(500).nullable().optional(),
+  meterReading: z.string().max(500).nullable().optional(),
+  evidenceCaptureIds: z.array(z.string().min(1)).max(12).refine(
+    (ids) => new Set(ids).size === ids.length,
+    'Evidence captures must be unique',
+  ).optional(),
+}).strict().refine((value) => Object.keys(value).length > 0)
+
 export async function updateItem(
   itemId: string,
   inspectionId: string,
@@ -965,7 +1088,29 @@ export async function updateItem(
 ) {
   const agent = await requireAgent()
   const item = await authorizeItem(itemId, inspectionId, agent.id)
-  const { evidenceCaptureIds, ...changes } = data
+  const parsed = updateItemSchema.parse(data)
+  const { evidenceCaptureIds } = parsed
+  const itemUpdateData: Prisma.InspectionItemUpdateInput = {
+    ...(parsed.name !== undefined && { name: parsed.name }),
+    ...(parsed.category !== undefined && { category: parsed.category }),
+    ...(parsed.condition !== undefined && { condition: parsed.condition }),
+    ...(parsed.quantity !== undefined && { quantity: parsed.quantity }),
+    ...(parsed.notes !== undefined && { notes: parsed.notes }),
+    ...(parsed.identifier !== undefined && { identifier: parsed.identifier }),
+    ...(parsed.meterReading !== undefined && { meterReading: parsed.meterReading }),
+    // A human has taken ownership of this line; the model's confidence no longer applies.
+    editedByHuman: true,
+    confidence: null,
+  }
+  const changeFields = {
+    ...(parsed.name !== undefined && { name: parsed.name }),
+    ...(parsed.category !== undefined && { category: parsed.category }),
+    ...(parsed.condition !== undefined && { condition: parsed.condition }),
+    ...(parsed.quantity !== undefined && { quantity: parsed.quantity }),
+    ...(parsed.notes !== undefined && { notes: parsed.notes }),
+    ...(parsed.identifier !== undefined && { identifier: parsed.identifier }),
+    ...(parsed.meterReading !== undefined && { meterReading: parsed.meterReading }),
+  }
 
   await editOpenInspection(inspectionId, agent.id, async (tx) => {
     const before = await tx.inspectionItem.findUniqueOrThrow({
@@ -986,10 +1131,9 @@ export async function updateItem(
     }
     await tx.inspectionItem.update({
       where: { id: itemId },
-      // A human has taken ownership of this line; the model's confidence no longer applies.
-      data: { ...changes, editedByHuman: true, confidence: null },
+      data: itemUpdateData,
     })
-    const fields = fieldChanges(before, changes, itemFieldLabels)
+    const fields = fieldChanges(before, changeFields, itemFieldLabels)
     if (evidenceCaptureIds !== undefined && new Set(evidenceCaptureIds).size !== before._count.evidence) {
       fields.push({ field: 'Linked photos', from: String(before._count.evidence), to: String(new Set(evidenceCaptureIds).size) })
     }
@@ -997,7 +1141,7 @@ export async function updateItem(
       await recordBurst(tx, {
         ...await inspectionPlace(tx, inspectionId), actorId: agent.id, kind: 'ITEM_EDITED',
         subjectKey: `item:${itemId}`, changes: fields,
-        summary: () => `edited ${changes.name ?? before.name} in ${before.room.name}`,
+        summary: () => `edited ${parsed.name ?? before.name} in ${before.room.name}`,
       })
     }
   })
@@ -1198,6 +1342,11 @@ export async function changeCheckOutSigning(inspectionId: string, action: 'finis
         await tx.inspection.update({ where: { id: inspectionId }, data: {
           status: 'REVIEW', signingRound: { increment: 1 }, shareToken: null, sharedAt: null,
         } })
+        // Any late capture that landed during AWAITING_SIGNATURE stayed unstamped while the room remained REVIEWED.
+        await tx.room.updateMany({
+          where: { inspectionId, status: 'REVIEWED', captures: { some: { processedAt: null } } },
+          data: { status: 'REVIEW' },
+        })
       } else {
         const report = await tx.inspection.update({ where: { id: inspectionId }, data: {
           status: 'COMPLETED', signingClosedByAgent: true,
@@ -1240,6 +1389,10 @@ export async function recallOrReopenInspection(inspectionId: string, round: numb
           shareToken: null,
           sharedAt: null,
         },
+      })
+      await tx.room.updateMany({
+        where: { inspectionId, status: 'REVIEWED', captures: { some: { processedAt: null } } },
+        data: { status: 'REVIEW' },
       })
       await tx.reportEmail.deleteMany({ where: { inspectionId, kind: 'SIGNATURE_REQUEST', sentAt: null } })
       await recordEvent(tx, {
@@ -1443,7 +1596,7 @@ export async function createFinding(
   const clientId = data.clientId ?? data.photoDraftId
   if (clientId) z.string().uuid().parse(clientId)
   const findingId = await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "Tenancy" WHERE "id" = ${inspection.tenancyId} FOR UPDATE`
+    await lockAgencyTenancy(inspection.tenancyId, tx)
     const current = await lockInspection(tx, inspectionId)
     if (!await tx.inspection.findFirst({ where: { id: inspectionId, ...inspectionScope(agent.id) }, select: { id: true } })) {
       throw new Error('Inspection not found')
@@ -1575,7 +1728,7 @@ export async function deleteFinding(findingId: string, inspectionId: string) {
   const inspection = await authorizeInspection(inspectionId, agent.id)
 
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "Tenancy" WHERE "id" = ${inspection.tenancyId} FOR UPDATE`
+    await lockAgencyTenancy(inspection.tenancyId, tx)
     await lockInspection(tx, inspectionId)
     if (!await tx.inspection.findFirst({ where: { id: inspectionId, ...inspectionScope(agent.id) }, select: { id: true } })) {
       throw new Error('Inspection not found')
@@ -1593,6 +1746,15 @@ export async function deleteFinding(findingId: string, inspectionId: string) {
   revalidate(inspectionId)
 }
 
+const updateFindingSchema = z.object({
+  changeType: z.enum(CHANGE_TYPES).optional(),
+  verdict: z.enum(VERDICTS).optional(),
+  rationale: z.string().trim().min(1).max(10000).optional(),
+  estimatedCost: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/).nullable().optional(),
+  maintenanceCaseId: z.string().min(1).nullable().optional(),
+  photoDraftId: z.string().uuid().optional(),
+}).strict().refine((value) => Object.keys(value).length > 0)
+
 export async function updateFinding(
   findingId: string,
   inspectionId: string,
@@ -1606,6 +1768,7 @@ export async function updateFinding(
   },
 ) {
   const agent = await requireAgent()
+  const parsed = updateFindingSchema.parse(data)
   const finding = await db.finding.findUnique({
     where: { id: findingId },
     select: { inspectionId: true, inspection: { select: { tenancyId: true } } },
@@ -1613,32 +1776,46 @@ export async function updateFinding(
   if (!finding || finding.inspectionId !== inspectionId) throw new Error('Finding not found')
   const inspection = await authorizeInspection(inspectionId, agent.id)
 
-  if (data.maintenanceCaseId) {
-    const maintenanceCase = await db.maintenanceCase.findFirst({
-      where: { id: data.maintenanceCaseId, tenancyId: finding.inspection.tenancyId, tenancy: tenancyScope(agent.id) },
-      select: { id: true },
-    })
-    if (!maintenanceCase) throw new Error('Maintenance case not found')
-  }
-
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "Tenancy" WHERE "id" = ${inspection.tenancyId} FOR UPDATE`
+    await lockAgencyTenancy(inspection.tenancyId, tx)
     await lockInspection(tx, inspectionId)
     if (!await tx.inspection.findFirst({ where: { id: inspectionId, ...inspectionScope(agent.id) }, select: { id: true } })) {
       throw new Error('Inspection not found')
+    }
+    if (parsed.maintenanceCaseId) {
+      const maintenanceCase = await tx.maintenanceCase.findFirst({
+        where: { id: parsed.maintenanceCaseId, tenancyId: finding.inspection.tenancyId, tenancy: tenancyScope(agent.id) },
+        select: { id: true },
+      })
+      if (!maintenanceCase) throw new Error('Maintenance case not found')
     }
     const before = await tx.finding.findFirst({
       where: { id: findingId, inspectionId },
       include: { item: { select: { name: true } }, baselineItem: { select: { name: true } } },
     })
     if (!before) throw new Error('Finding not found')
-    const { photoDraftId, ...fields } = data
+    const { photoDraftId } = parsed
     await claimFindingPhotoDraft(tx, inspectionId, photoDraftId, agent.id, findingId)
+    const findingUpdateData: Prisma.FindingUncheckedUpdateInput = {
+      ...(parsed.changeType !== undefined && { changeType: parsed.changeType }),
+      ...(parsed.verdict !== undefined && { verdict: parsed.verdict }),
+      ...(parsed.rationale !== undefined && { rationale: parsed.rationale }),
+      ...(parsed.estimatedCost !== undefined && { estimatedCost: parsed.estimatedCost }),
+      ...(parsed.maintenanceCaseId !== undefined && { maintenanceCaseId: parsed.maintenanceCaseId }),
+      editedByHuman: true,
+      confidence: null,
+    }
     await tx.finding.update({
       where: { id: findingId },
-      data: { ...fields, editedByHuman: true, confidence: null },
+      data: findingUpdateData,
     })
-    const changes = fieldChanges(before, fields, {
+    const changeFields = {
+      ...(parsed.changeType !== undefined && { changeType: parsed.changeType }),
+      ...(parsed.verdict !== undefined && { verdict: parsed.verdict }),
+      ...(parsed.rationale !== undefined && { rationale: parsed.rationale }),
+      ...(parsed.estimatedCost !== undefined && { estimatedCost: parsed.estimatedCost }),
+    }
+    const changes = fieldChanges(before, changeFields, {
       changeType: 'Change', verdict: 'Verdict', rationale: 'Rationale', estimatedCost: 'Estimated cost',
     })
     if (changes.length || photoDraftId) {

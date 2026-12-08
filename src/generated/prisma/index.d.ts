@@ -10428,8 +10428,18 @@ export namespace Prisma {
 
   export type AggregateStakeholder = {
     _count: StakeholderCountAggregateOutputType | null
+    _avg: StakeholderAvgAggregateOutputType | null
+    _sum: StakeholderSumAggregateOutputType | null
     _min: StakeholderMinAggregateOutputType | null
     _max: StakeholderMaxAggregateOutputType | null
+  }
+
+  export type StakeholderAvgAggregateOutputType = {
+    listingCopyDayCount: number | null
+  }
+
+  export type StakeholderSumAggregateOutputType = {
+    listingCopyDayCount: number | null
   }
 
   export type StakeholderMinAggregateOutputType = {
@@ -10443,6 +10453,8 @@ export namespace Prisma {
     country: $Enums.Country | null
     teamId: string | null
     locale: string | null
+    listingCopyDay: string | null
+    listingCopyDayCount: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -10458,6 +10470,8 @@ export namespace Prisma {
     country: $Enums.Country | null
     teamId: string | null
     locale: string | null
+    listingCopyDay: string | null
+    listingCopyDayCount: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -10473,11 +10487,21 @@ export namespace Prisma {
     country: number
     teamId: number
     locale: number
+    listingCopyDay: number
+    listingCopyDayCount: number
     createdAt: number
     updatedAt: number
     _all: number
   }
 
+
+  export type StakeholderAvgAggregateInputType = {
+    listingCopyDayCount?: true
+  }
+
+  export type StakeholderSumAggregateInputType = {
+    listingCopyDayCount?: true
+  }
 
   export type StakeholderMinAggregateInputType = {
     id?: true
@@ -10490,6 +10514,8 @@ export namespace Prisma {
     country?: true
     teamId?: true
     locale?: true
+    listingCopyDay?: true
+    listingCopyDayCount?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -10505,6 +10531,8 @@ export namespace Prisma {
     country?: true
     teamId?: true
     locale?: true
+    listingCopyDay?: true
+    listingCopyDayCount?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -10520,6 +10548,8 @@ export namespace Prisma {
     country?: true
     teamId?: true
     locale?: true
+    listingCopyDay?: true
+    listingCopyDayCount?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -10563,6 +10593,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: StakeholderAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StakeholderSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: StakeholderMinAggregateInputType
@@ -10593,6 +10635,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: StakeholderCountAggregateInputType | true
+    _avg?: StakeholderAvgAggregateInputType
+    _sum?: StakeholderSumAggregateInputType
     _min?: StakeholderMinAggregateInputType
     _max?: StakeholderMaxAggregateInputType
   }
@@ -10608,9 +10652,13 @@ export namespace Prisma {
     country: $Enums.Country | null
     teamId: string | null
     locale: string | null
+    listingCopyDay: string | null
+    listingCopyDayCount: number
     createdAt: Date
     updatedAt: Date
     _count: StakeholderCountAggregateOutputType | null
+    _avg: StakeholderAvgAggregateOutputType | null
+    _sum: StakeholderSumAggregateOutputType | null
     _min: StakeholderMinAggregateOutputType | null
     _max: StakeholderMaxAggregateOutputType | null
   }
@@ -10640,6 +10688,8 @@ export namespace Prisma {
     country?: boolean
     teamId?: boolean
     locale?: boolean
+    listingCopyDay?: boolean
+    listingCopyDayCount?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     team?: boolean | Stakeholder$teamArgs<ExtArgs>
@@ -10703,6 +10753,8 @@ export namespace Prisma {
     country?: boolean
     teamId?: boolean
     locale?: boolean
+    listingCopyDay?: boolean
+    listingCopyDayCount?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     team?: boolean | Stakeholder$teamArgs<ExtArgs>
@@ -10719,6 +10771,8 @@ export namespace Prisma {
     country?: boolean
     teamId?: boolean
     locale?: boolean
+    listingCopyDay?: boolean
+    listingCopyDayCount?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     team?: boolean | Stakeholder$teamArgs<ExtArgs>
@@ -10735,11 +10789,13 @@ export namespace Prisma {
     country?: boolean
     teamId?: boolean
     locale?: boolean
+    listingCopyDay?: boolean
+    listingCopyDayCount?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type StakeholderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "name" | "idNumber" | "email" | "phone" | "authUserId" | "country" | "teamId" | "locale" | "createdAt" | "updatedAt", ExtArgs["result"]["stakeholder"]>
+  export type StakeholderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "name" | "idNumber" | "email" | "phone" | "authUserId" | "country" | "teamId" | "locale" | "listingCopyDay" | "listingCopyDayCount" | "createdAt" | "updatedAt", ExtArgs["result"]["stakeholder"]>
   export type StakeholderInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     team?: boolean | Stakeholder$teamArgs<ExtArgs>
     agencyMemberships?: boolean | Stakeholder$agencyMembershipsArgs<ExtArgs>
@@ -10883,6 +10939,11 @@ export namespace Prisma {
        * emails to them are written in it.
        */
       locale: string | null
+      /**
+       * Daily verified listing copy usage (Singapore YYYY-MM-DD key + count) for Free 3/day cap.
+       */
+      listingCopyDay: string | null
+      listingCopyDayCount: number
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["stakeholder"]>
@@ -11365,6 +11426,8 @@ export namespace Prisma {
     readonly country: FieldRef<"Stakeholder", 'Country'>
     readonly teamId: FieldRef<"Stakeholder", 'String'>
     readonly locale: FieldRef<"Stakeholder", 'String'>
+    readonly listingCopyDay: FieldRef<"Stakeholder", 'String'>
+    readonly listingCopyDayCount: FieldRef<"Stakeholder", 'Int'>
     readonly createdAt: FieldRef<"Stakeholder", 'DateTime'>
     readonly updatedAt: FieldRef<"Stakeholder", 'DateTime'>
   }
@@ -104388,6 +104451,8 @@ export namespace Prisma {
     country: 'country',
     teamId: 'teamId',
     locale: 'locale',
+    listingCopyDay: 'listingCopyDay',
+    listingCopyDayCount: 'listingCopyDayCount',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -105752,6 +105817,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Int'
+   */
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
+   * Reference to a field of type 'Int[]'
+   */
+  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -105769,20 +105848,6 @@ export namespace Prisma {
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-  /**
-   * Reference to a field of type 'Int'
-   */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-  /**
-   * Reference to a field of type 'Int[]'
-   */
-  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -106503,6 +106568,8 @@ export namespace Prisma {
     country?: EnumCountryNullableFilter<"Stakeholder"> | $Enums.Country | null
     teamId?: StringNullableFilter<"Stakeholder"> | string | null
     locale?: StringNullableFilter<"Stakeholder"> | string | null
+    listingCopyDay?: StringNullableFilter<"Stakeholder"> | string | null
+    listingCopyDayCount?: IntFilter<"Stakeholder"> | number
     createdAt?: DateTimeFilter<"Stakeholder"> | Date | string
     updatedAt?: DateTimeFilter<"Stakeholder"> | Date | string
     team?: XOR<TeamNullableScalarRelationFilter, TeamWhereInput> | null
@@ -106565,6 +106632,8 @@ export namespace Prisma {
     country?: SortOrderInput | SortOrder
     teamId?: SortOrderInput | SortOrder
     locale?: SortOrderInput | SortOrder
+    listingCopyDay?: SortOrderInput | SortOrder
+    listingCopyDayCount?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     team?: TeamOrderByWithRelationInput
@@ -106630,6 +106699,8 @@ export namespace Prisma {
     country?: EnumCountryNullableFilter<"Stakeholder"> | $Enums.Country | null
     teamId?: StringNullableFilter<"Stakeholder"> | string | null
     locale?: StringNullableFilter<"Stakeholder"> | string | null
+    listingCopyDay?: StringNullableFilter<"Stakeholder"> | string | null
+    listingCopyDayCount?: IntFilter<"Stakeholder"> | number
     createdAt?: DateTimeFilter<"Stakeholder"> | Date | string
     updatedAt?: DateTimeFilter<"Stakeholder"> | Date | string
     team?: XOR<TeamNullableScalarRelationFilter, TeamWhereInput> | null
@@ -106692,11 +106763,15 @@ export namespace Prisma {
     country?: SortOrderInput | SortOrder
     teamId?: SortOrderInput | SortOrder
     locale?: SortOrderInput | SortOrder
+    listingCopyDay?: SortOrderInput | SortOrder
+    listingCopyDayCount?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: StakeholderCountOrderByAggregateInput
+    _avg?: StakeholderAvgOrderByAggregateInput
     _max?: StakeholderMaxOrderByAggregateInput
     _min?: StakeholderMinOrderByAggregateInput
+    _sum?: StakeholderSumOrderByAggregateInput
   }
 
   export type StakeholderScalarWhereWithAggregatesInput = {
@@ -106713,6 +106788,8 @@ export namespace Prisma {
     country?: EnumCountryNullableWithAggregatesFilter<"Stakeholder"> | $Enums.Country | null
     teamId?: StringNullableWithAggregatesFilter<"Stakeholder"> | string | null
     locale?: StringNullableWithAggregatesFilter<"Stakeholder"> | string | null
+    listingCopyDay?: StringNullableWithAggregatesFilter<"Stakeholder"> | string | null
+    listingCopyDayCount?: IntWithAggregatesFilter<"Stakeholder"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Stakeholder"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Stakeholder"> | Date | string
   }
@@ -113569,6 +113646,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -113631,6 +113710,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -113691,6 +113772,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -113753,6 +113836,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -113814,6 +113899,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -113828,6 +113915,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -113843,6 +113932,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -121350,6 +121441,17 @@ export namespace Prisma {
     not?: NestedEnumCountryNullableFilter<$PrismaModel> | $Enums.Country | null
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -121747,8 +121849,14 @@ export namespace Prisma {
     country?: SortOrder
     teamId?: SortOrder
     locale?: SortOrder
+    listingCopyDay?: SortOrder
+    listingCopyDayCount?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type StakeholderAvgOrderByAggregateInput = {
+    listingCopyDayCount?: SortOrder
   }
 
   export type StakeholderMaxOrderByAggregateInput = {
@@ -121762,6 +121870,8 @@ export namespace Prisma {
     country?: SortOrder
     teamId?: SortOrder
     locale?: SortOrder
+    listingCopyDay?: SortOrder
+    listingCopyDayCount?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -121777,8 +121887,14 @@ export namespace Prisma {
     country?: SortOrder
     teamId?: SortOrder
     locale?: SortOrder
+    listingCopyDay?: SortOrder
+    listingCopyDayCount?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type StakeholderSumOrderByAggregateInput = {
+    listingCopyDayCount?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -121835,6 +121951,22 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumCountryNullableFilter<$PrismaModel>
     _max?: NestedEnumCountryNullableFilter<$PrismaModel>
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -122197,17 +122329,6 @@ export namespace Prisma {
     not?: NestedEnumPlanFilter<$PrismaModel> | $Enums.Plan
   }
 
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
-  }
-
   export type AgencyNullableScalarRelationFilter = {
     is?: AgencyWhereInput | null
     isNot?: AgencyWhereInput | null
@@ -122301,22 +122422,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPlanFilter<$PrismaModel>
     _max?: NestedEnumPlanFilter<$PrismaModel>
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type ApplePurchaseListRelationFilter = {
@@ -127718,6 +127823,14 @@ export namespace Prisma {
     set?: $Enums.Country | null
   }
 
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
   }
@@ -129560,14 +129673,6 @@ export namespace Prisma {
 
   export type EnumPlanFieldUpdateOperationsInput = {
     set?: $Enums.Plan
-  }
-
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type TeamUpdateOneWithoutSubscriptionNestedInput = {
@@ -135044,6 +135149,17 @@ export namespace Prisma {
     not?: NestedEnumCountryNullableFilter<$PrismaModel> | $Enums.Country | null
   }
 
+  export type NestedIntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type NestedDateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -135070,17 +135186,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedStringFilter<$PrismaModel>
     _max?: NestedStringFilter<$PrismaModel>
-  }
-
-  export type NestedIntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
   }
 
   export type NestedEnumStakeholderKindWithAggregatesFilter<$PrismaModel = never> = {
@@ -135129,6 +135234,33 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumCountryNullableFilter<$PrismaModel>
     _max?: NestedEnumCountryNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -135259,33 +135391,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPlanFilter<$PrismaModel>
     _max?: NestedEnumPlanFilter<$PrismaModel>
-  }
-
-  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
-  }
-
-  export type NestedFloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type NestedEnumPropertyTypeFilter<$PrismaModel = never> = {
@@ -139797,6 +139902,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -139858,6 +139965,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -139933,6 +140042,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -139994,6 +140105,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -140053,6 +140166,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
@@ -140113,6 +140228,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -140244,6 +140361,8 @@ export namespace Prisma {
     country?: EnumCountryNullableFilter<"Stakeholder"> | $Enums.Country | null
     teamId?: StringNullableFilter<"Stakeholder"> | string | null
     locale?: StringNullableFilter<"Stakeholder"> | string | null
+    listingCopyDay?: StringNullableFilter<"Stakeholder"> | string | null
+    listingCopyDayCount?: IntFilter<"Stakeholder"> | number
     createdAt?: DateTimeFilter<"Stakeholder"> | Date | string
     updatedAt?: DateTimeFilter<"Stakeholder"> | Date | string
   }
@@ -141002,6 +141121,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -141063,6 +141184,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
@@ -141225,6 +141348,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -141286,6 +141411,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
@@ -141487,6 +141614,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -141548,6 +141677,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -141612,6 +141743,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -141673,6 +141806,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -141896,6 +142031,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -141957,6 +142094,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -142027,6 +142166,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -142088,6 +142229,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -142241,6 +142384,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -142302,6 +142447,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -142419,6 +142566,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -142480,6 +142629,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -142710,6 +142861,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -142771,6 +142924,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -142896,6 +143051,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -142957,6 +143114,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -143191,6 +143350,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -143252,6 +143413,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -143327,6 +143490,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -143388,6 +143553,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -143447,6 +143614,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -143508,6 +143677,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -144071,6 +144242,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -144132,6 +144305,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -144922,6 +145097,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -144983,6 +145160,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -145047,6 +145226,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -145108,6 +145289,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -145172,6 +145355,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -145233,6 +145418,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -145850,6 +146037,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -145911,6 +146100,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -145981,6 +146172,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -146042,6 +146235,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -146112,6 +146307,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -146173,6 +146370,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -146574,6 +146773,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -146635,6 +146836,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -146699,6 +146902,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -146760,6 +146965,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -146906,6 +147113,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -146967,6 +147176,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -147037,6 +147248,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -147098,6 +147311,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -147222,6 +147437,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -147283,6 +147500,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -147347,6 +147566,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -147408,6 +147629,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -148318,6 +148541,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -148379,6 +148604,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -148449,6 +148676,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -148510,6 +148739,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -149212,6 +149443,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -149273,6 +149506,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -149441,6 +149676,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -149502,6 +149739,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -151181,6 +151420,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -151242,6 +151483,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -151799,6 +152042,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -151860,6 +152105,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -152237,6 +152484,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -152298,6 +152547,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152438,6 +152689,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -152499,6 +152752,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -152946,6 +153201,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -153007,6 +153264,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -153184,6 +153443,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -153245,6 +153506,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153335,6 +153598,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -153396,6 +153661,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -153508,6 +153775,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -153569,6 +153838,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153687,6 +153958,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -153748,6 +154021,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -153812,6 +154087,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -153873,6 +154150,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -154013,6 +154292,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -154074,6 +154355,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -154144,6 +154427,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -154205,6 +154490,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -154377,6 +154664,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -154438,6 +154727,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -154610,6 +154901,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -154671,6 +154964,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -154921,6 +155216,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -154982,6 +155279,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -155162,6 +155461,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -155223,6 +155524,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -155323,6 +155626,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -155384,6 +155689,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -155490,6 +155797,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -155551,6 +155860,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -155610,6 +155921,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -155671,6 +155984,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -155778,6 +156093,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -155839,6 +156156,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -155929,6 +156248,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -155990,6 +156311,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -156195,6 +156518,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -156256,6 +156581,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -157315,6 +157642,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -157376,6 +157705,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -157625,6 +157956,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -157686,6 +158019,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -158043,6 +158378,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -158104,6 +158441,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -158272,6 +158611,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -158333,6 +158674,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -158479,6 +158822,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -158540,6 +158885,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -158708,6 +159055,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -158769,6 +159118,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -159143,6 +159494,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -159204,6 +159557,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -159268,6 +159623,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -159329,6 +159686,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -159526,6 +159885,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -159587,6 +159948,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -159755,6 +160118,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -159816,6 +160181,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -159886,6 +160253,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -159947,6 +160316,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -160114,6 +160485,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -160175,6 +160548,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -160737,6 +161112,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -160798,6 +161175,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -160928,6 +161307,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -160989,6 +161370,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161048,6 +161431,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -161109,6 +161494,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161208,6 +161595,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -161269,6 +161658,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161423,6 +161814,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -161484,6 +161877,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161559,6 +161954,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -161620,6 +162017,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161679,6 +162078,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -161740,6 +162141,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161815,6 +162218,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -161876,6 +162281,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -162140,6 +162547,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -162201,6 +162610,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -162307,6 +162718,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -162368,6 +162781,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -162427,6 +162842,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -162488,6 +162905,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -162552,6 +162971,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -162613,6 +163034,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -163009,6 +163432,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -163070,6 +163495,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -163140,6 +163567,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -163201,6 +163630,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -164436,6 +164867,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -164497,6 +164930,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -164841,6 +165276,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -164902,6 +165339,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -165162,6 +165601,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -165223,6 +165664,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -165423,6 +165866,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -165484,6 +165929,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -165842,6 +166289,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -165903,6 +166352,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -166008,6 +166459,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -166069,6 +166522,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -166183,6 +166638,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -166244,6 +166701,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -166364,6 +166823,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -166425,6 +166886,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -166759,6 +167222,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -166820,6 +167285,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -167108,6 +167575,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -167169,6 +167638,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -167244,6 +167715,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -167305,6 +167778,8 @@ export namespace Prisma {
     country?: $Enums.Country | null
     teamId?: string | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -167427,6 +167902,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -167488,6 +167965,8 @@ export namespace Prisma {
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     teamId?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -170382,6 +170861,8 @@ export namespace Prisma {
     authUserId?: string | null
     country?: $Enums.Country | null
     locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -170396,6 +170877,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
@@ -170456,6 +170939,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -170516,6 +171001,8 @@ export namespace Prisma {
     authUserId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
     locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

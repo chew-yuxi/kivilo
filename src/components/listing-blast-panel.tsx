@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { usePwa } from '@/components/locale'
 import { FloorPlanMap } from '@/components/floor-plan-map'
 import type { PropertyFloorPlanView } from '@/lib/floor-plan-schema'
@@ -92,12 +92,17 @@ export function ListingBlastPanel({
   const [saving, setSaving] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
+  const [verificationNote, setVerificationNote] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const inFlightRef = useRef<'generate' | 'save' | null>(null)
 
   async function generateCopy() {
+    if (inFlightRef.current !== null) return
+    inFlightRef.current = 'generate'
     setGenerating(true)
     setStatusMsg(null)
+    setVerificationNote(null)
     setErrorMsg(null)
     try {
       const response = await fetch(`/api/v1/properties/${data.propertyId}/listing/generate`, {
@@ -121,18 +126,30 @@ export function ListingBlastPanel({
       const generated = (await response.json()) as {
         headline: string
         description: string
+        verified?: boolean
+        verificationNote?: string | null
       }
       if (generated.headline) setTitle(generated.headline)
       if (generated.description) setDescription(generated.description)
-      setStatusMsg('Drafted headline, description and nearby MRT, schools and amenities. Review before publishing.')
+      if (!generated.verified && generated.verificationNote) {
+        setVerificationNote(generated.verificationNote)
+      }
+      setStatusMsg(
+        generated.verified
+          ? 'Verified with OneMap and MOE data. Review before publishing.'
+          : 'Drafted description from your property details. Review before publishing.',
+      )
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
     } finally {
+      inFlightRef.current = null
       setGenerating(false)
     }
   }
 
   async function saveListing(publishedOverride?: boolean) {
+    if (inFlightRef.current !== null) return
+    inFlightRef.current = 'save'
     setSaving(true)
     setStatusMsg(null)
     setErrorMsg(null)
@@ -169,6 +186,7 @@ export function ListingBlastPanel({
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : 'Could not reach the server. Check your connection and try again.')
     } finally {
+      inFlightRef.current = null
       setSaving(false)
     }
   }
@@ -287,7 +305,7 @@ export function ListingBlastPanel({
               onClick={() => void generateCopy()}
               className="text-link inline-flex min-h-11 items-center text-xs font-semibold disabled:opacity-50"
             >
-              {generating ? 'Drafting nearby MRT & schools...' : 'Generate description & nearby amenities'}
+              {generating ? 'Checking OneMap and MOE data...' : 'Generate verified description (free)'}
             </button>
           </div>
           <textarea
@@ -297,9 +315,17 @@ export function ListingBlastPanel({
             placeholder="Bright corner unit, 5 min walk to MRT, unblocked city view..."
             className="field mt-1 w-full"
           />
+          <p className="mt-1 text-[11px] text-gray-500">
+            Verified via OneMap and MOE data. Free: 3/day (0 staging credits), Pro: unlimited.
+          </p>
         </div>
       </div>
 
+      {verificationNote && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+          {verificationNote}
+        </p>
+      )}
       {errorMsg && (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
           {errorMsg}
@@ -314,7 +340,7 @@ export function ListingBlastPanel({
       <div className="action-group">
         <button
           type="button"
-          disabled={saving}
+          disabled={saving || generating}
           onClick={() => void saveListing(true)}
           className="action-primary"
         >
@@ -324,7 +350,7 @@ export function ListingBlastPanel({
           <>
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || generating}
               onClick={() => void saveListing(false)}
               className="action-secondary"
             >
@@ -344,7 +370,7 @@ export function ListingBlastPanel({
         ) : (
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || generating}
             onClick={() => void saveListing(false)}
             className="action-secondary"
           >

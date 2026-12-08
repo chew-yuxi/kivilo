@@ -34,6 +34,7 @@ import type { Stakeholder } from '@/generated/prisma'
 const people: string[] = []
 const agencies: string[] = []
 const accounts: string[] = []
+const playAccounts: string[] = []
 const future = () => new Date(Date.now() + 30 * 86400000)
 async function person() {
   const payer = await db.stakeholder.create({ data: { name: 'Apple payer', email: `apple-${randomUUID()}@example.test` } })
@@ -63,6 +64,8 @@ beforeEach(() => vi.clearAllMocks())
 afterAll(async () => {
   await db.errorEvent.deleteMany({ where: { stakeholderId: { in: people } } })
   await db.subscription.deleteMany({ where: { OR: [{ stakeholderId: { in: people } }, { agencyId: { in: agencies } }] } })
+  await db.googlePlayPurchase.deleteMany({ where: { accountId: { in: playAccounts } } })
+  await db.googlePlayBillingAccount.deleteMany({ where: { id: { in: playAccounts } } })
   await db.applePurchase.deleteMany({ where: { accountId: { in: accounts } } })
   await db.appleBillingAccount.deleteMany({ where: { id: { in: accounts } } })
   await db.agency.deleteMany({ where: { id: { in: agencies } } })
@@ -173,5 +176,43 @@ describe('Apple entitlement boundary', () => {
     expect((await workspacePlan(payer, agency.id)).plan).toBe('PRO')
     await db.subscription.update({ where: { agencyId: agency.id }, data: { currentPeriodEnd: new Date(Date.now() - 1000) } })
     expect((await workspacePlan(payer, agency.id)).plan).toBe('FREE')
+  })
+
+  it('enforces Subscription_payment_provider_check across Apple, Stripe, and Google Play', async () => {
+    const payer = await person()
+    const { id } = await purchase(payer)
+    await verifyApplePurchase(id)
+
+    await expect(
+      db.subscription.update({
+        where: { stakeholderId: payer.id },
+        data: { stripeSubscriptionId: `sub_conflict_${randomUUID()}` },
+      }),
+    ).rejects.toThrow(/Subscription_payment_provider_check|23514/)
+
+    const playAccount = await db.googlePlayBillingAccount.create({
+      data: { id: randomUUID(), workspaceKey: payer.id, stakeholderId: payer.id },
+    })
+    playAccounts.push(playAccount.id)
+    const playPurchase = await db.googlePlayPurchase.create({
+      data: {
+        purchaseToken: `tok_${randomUUID()}`,
+        accountId: playAccount.id,
+        productId: 'kivilo_pro',
+        basePlanId: 'monthly',
+        state: 'SUBSCRIPTION_STATE_ACTIVE',
+        expiresAt: future(),
+        autoRenewing: true,
+        acknowledged: true,
+        testPurchase: true,
+      },
+    })
+
+    await expect(
+      db.subscription.update({
+        where: { stakeholderId: payer.id },
+        data: { googlePlayPurchaseId: playPurchase.id },
+      }),
+    ).rejects.toThrow(/Subscription_payment_provider_check|23514/)
   })
 })

@@ -23,13 +23,17 @@ export async function appleBillingStatus(agent: Agent, agencyId?: string | null)
   // catalog so a team purchase made before this keeps verifying and renewing.
   const products = workspace.workspace.kind === 'stakeholder'
     ? APPLE_PRODUCTS.filter((product) => product.kind === 'personal') : []
-  const blockedProvider = !!subscription && (provider === 'stripe' || provider === 'google_play') && subscriptionCanResume(subscription)
+  const blockedProvider = !!subscription && (
+    ((provider === 'stripe' || provider === 'google_play') && subscriptionCanResume(subscription)) ||
+    subscription.status === 'comped'
+  )
   return {
     plan: workspace.plan, seats: workspace.seats, activeProperties: workspace.active,
     limit: workspace.limit, unlimitedProperties: workspace.unlimitedProperties,
     products, provider, currentProductId: current?.productId ?? null, seatsNeeded: workspace.seatsNeeded,
     canManageBilling: workspace.isManager,
-    canPurchase: appleBillingOpen() && workspace.isManager && !blockedProvider && products.length > 0,
+    canPurchase: appleBillingOpen() && workspace.isManager && !blockedProvider && products.length > 0 &&
+      (!current || subscriptionIsLive(subscription!) || !subscriptionCanResume(subscription!)),
     managedByName: subscription?.managedBy?.name ?? null, subscriptionStatus: subscription?.status ?? null,
     currentPeriodEnd: subscription?.currentPeriodEnd ?? null, cancelAtPeriodEnd: subscription?.cancelAtPeriodEnd ?? false,
   }
@@ -52,7 +56,11 @@ export async function prepareApplePurchase(productId: string, agencyId?: string 
     if (product.kind !== (context.kind === 'stakeholder' ? 'personal' : 'team') || product.seats < context.seatsNeeded) {
       throw new AppleBillingError('billing_conflict', 'Choose enough seats for the current team members.')
     }
-    if (current && (current.stripeSubscriptionId || current.googlePlayPurchaseId) && subscriptionCanResume(current)) {
+    if (current && (
+      ((current.stripeSubscriptionId || current.googlePlayPurchaseId) && subscriptionCanResume(current)) ||
+      (current.applePurchaseId && !subscriptionIsLive(current) && subscriptionCanResume(current)) ||
+      current.status === 'comped'
+    )) {
       throw new AppleBillingError('billing_conflict', 'You already have a subscription here. Manage your current plan before buying another.')
     }
     // An Apple account can hold one subscription per group. Bind the group to its
@@ -116,8 +124,10 @@ export async function reconcileApplePurchase(originalTransactionId: string, envi
       return { conflict: true }
     }
     if (current?.applePurchaseId !== row.id) {
+      const bound = await tx.subscription.findUnique({ where: { applePurchaseId: row.id }, select: { id: true } })
+      if (bound && bound.id !== current?.id) return reject()
       if (!subscriptionIsLive(candidate) && !subscriptionCanResume(candidate)) return { verified: true }
-      if (current && (current.stripeSubscriptionId || current.googlePlayPurchaseId || current.applePurchaseId) && subscriptionCanResume(current)) return reject()
+      if (current && (((current.stripeSubscriptionId || current.googlePlayPurchaseId || current.applePurchaseId) && subscriptionCanResume(current)) || current.status === 'comped')) return reject()
       const payer = await tx.stakeholder.findUniqueOrThrow({ where: { id: account.stakeholderId } })
       let authorized
       try { authorized = await resolveBillingWorkspace(payer, kind === 'agency' ? id : null, tx) }

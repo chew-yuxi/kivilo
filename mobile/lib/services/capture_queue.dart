@@ -427,6 +427,33 @@ class CaptureQueue extends _$CaptureQueue {
     });
   }
 
+  /// Updates the snapshot of what the server currently holds after a handover PATCH/PUT
+  /// succeeds so a later revert back to the original value still syncs cleanly.
+  Future<void> confirmRemoteNote(
+    int id,
+    String? note, {
+    required String leaseId,
+  }) async {
+    await (update(pendingCaptures)
+          ..where((row) => row.id.equals(id) & row.leaseId.equals(leaseId)))
+        .write(PendingCapturesCompanion(registrationNote: Value(note)));
+  }
+
+  Future<void> confirmRemoteAnnotations(
+    int id,
+    String? annotations, {
+    required String leaseId,
+  }) async {
+    await (update(pendingCaptures)
+          ..where((row) => row.id.equals(id) & row.leaseId.equals(leaseId)))
+        .write(
+          PendingCapturesCompanion(
+            registrationAnnotations: Value(annotations),
+            registrationAnnotationsApplied: const Value(true),
+          ),
+        );
+  }
+
   /// A failed attempt is a retry, never a discard. There is deliberately no maximum.
   Future<void> recordFailure(int id, String error, {String? leaseId}) async {
     final row = await byId(id);
@@ -448,15 +475,15 @@ class CaptureQueue extends _$CaptureQueue {
         );
   }
 
-  Future<void> setNote(int id, String? note) =>
-      (update(pendingCaptures)..where((row) => row.id.equals(id))).write(
-        PendingCapturesCompanion(note: Value(note)),
-      );
+  Future<bool> setNote(int id, String? note) async =>
+      (await (update(pendingCaptures)..where((row) => row.id.equals(id)))
+          .write(PendingCapturesCompanion(note: Value(note)))) >
+      0;
 
-  Future<void> setAnnotations(int id, String? annotations) =>
-      (update(pendingCaptures)..where((row) => row.id.equals(id))).write(
-        PendingCapturesCompanion(annotations: Value(annotations)),
-      );
+  Future<bool> setAnnotations(int id, String? annotations) async =>
+      (await (update(pendingCaptures)..where((row) => row.id.equals(id)))
+          .write(PendingCapturesCompanion(annotations: Value(annotations)))) >
+      0;
 
   /// Call only after the editor's pending note and mark writes have completed.
   /// Other queue handles and app launches must never release an unfinished draft.
@@ -495,13 +522,82 @@ class CaptureQueue extends _$CaptureQueue {
     });
   }
 
-  Future<void> requestDelete(int id) =>
-      (update(pendingCaptures)..where((row) => row.id.equals(id))).write(
+  Future<bool> requestDelete(int id) async =>
+      (await (update(pendingCaptures)..where((row) => row.id.equals(id))).write(
         const PendingCapturesCompanion(
           deleteRequested: Value(true),
           awaitingMarkup: Value(false),
         ),
-      );
+      )) >
+      0;
+
+  /// Atomically updates a queued note or falls back to a handed-over remote edit in
+  /// the same transaction so a concurrent finishIfUnchanged cannot drop edits.
+  Future<bool> saveNoteOrHandoff({
+    required int localId,
+    required String ownerId,
+    required String inspectionId,
+    required String? clientId,
+    required String? note,
+  }) => transaction(() async {
+    if (await setNote(localId, note)) return true;
+    if (clientId == null) return false;
+    final captureId = await serverIdForClient(ownerId, inspectionId, clientId);
+    if (captureId == null) return false;
+    await queueRemoteNote(ownerId, inspectionId, captureId, note);
+    return true;
+  });
+
+  Future<bool> saveAnnotationsOrHandoff({
+    required int localId,
+    required String ownerId,
+    required String inspectionId,
+    required String? clientId,
+    required String? annotations,
+  }) => transaction(() async {
+    if (await setAnnotations(localId, annotations)) return true;
+    if (clientId == null) return false;
+    final captureId = await serverIdForClient(ownerId, inspectionId, clientId);
+    if (captureId == null) return false;
+    await queueRemoteAnnotations(ownerId, inspectionId, captureId, annotations);
+    return true;
+  });
+
+  Future<bool> requestDeleteOrHandoff({
+    required int localId,
+    required String ownerId,
+    required String inspectionId,
+    required String? clientId,
+  }) => transaction(() async {
+    if (await requestDelete(localId)) return true;
+    if (clientId == null) return false;
+    final captureId = await serverIdForClient(ownerId, inspectionId, clientId);
+    if (captureId == null) return false;
+    await queueRemoteDelete(ownerId, inspectionId, captureId);
+    return true;
+  });
+
+  /// Returns every pending capture for [ownerId] and [inspectionId] (e.g. a draft addendum).
+  Future<List<PendingCapture>> forInspection(
+    String inspectionId,
+    String ownerId,
+  ) =>
+      (select(pendingCaptures)..where(
+            (row) =>
+                row.ownerId.equals(ownerId) &
+                row.inspectionId.equals(inspectionId),
+          ))
+          .get();
+
+  /// Deletes every pending capture for [ownerId] and [inspectionId]. Intake/journal cleanup runs at the caller.
+  Future<void> deleteForInspection(String ownerId, String inspectionId) async {
+    await (delete(pendingCaptures)..where(
+          (row) =>
+              row.ownerId.equals(ownerId) &
+              row.inspectionId.equals(inspectionId),
+        ))
+        .go();
+  }
 
   Future<PendingRemoteEdit?> remoteEdit(String captureId) => (select(
     pendingRemoteEdits,

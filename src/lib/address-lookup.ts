@@ -14,7 +14,7 @@ const ONEMAP = 'https://www.onemap.gov.sg'
 let token: { value: string; expiresAt: number } | null = null
 let pending: Promise<string> | null = null
 
-async function accessToken(now = Date.now()) {
+export async function getOneMapAccessToken(now = Date.now()): Promise<string> {
   if (token && token.expiresAt - now > 60 * 60 * 1000) return token.value
   pending ??= (async () => {
     const email = process.env.ONEMAP_EMAIL
@@ -83,7 +83,7 @@ export async function searchAddresses(stakeholderId: string, raw: string): Promi
   const url = new URL(`${ONEMAP}/api/common/elastic/search`)
   url.search = new URLSearchParams({ searchVal: query, returnGeom: 'Y', getAddrDetails: 'Y', pageNum: '1' }).toString()
   const response = await fetch(url, {
-    headers: { Authorization: await accessToken() },
+    headers: { Authorization: await getOneMapAccessToken() },
     signal: AbortSignal.timeout(8000),
   })
   if (!response.ok) throw new Error(`OneMap search failed with ${response.status}`)
@@ -106,4 +106,123 @@ export async function searchAddresses(stakeholderId: string, raw: string): Promi
     matches.set(key, { line1, postalCode: row.POSTAL, building, ...suggestion })
   }
   return [...matches.values()].slice(0, 10)
+}
+
+export type GeocodedSingaporeAddress = {
+  lat: number
+  lng: number
+  postalCode: string
+  building: string | null
+  roadName: string
+  blkNo: string
+}
+
+async function queryOneMapSearch(searchVal: string, authToken: string) {
+  const url = new URL(`${ONEMAP}/api/common/elastic/search`)
+  url.search = new URLSearchParams({ searchVal, returnGeom: 'Y', getAddrDetails: 'Y', pageNum: '1' }).toString()
+  const response = await fetch(url, {
+    headers: { Authorization: authToken },
+    signal: AbortSignal.timeout(8000),
+  })
+  if (!response.ok) return []
+  const parsed = z.object({ results: z.array(result) }).safeParse(await response.json())
+  return parsed.success ? parsed.data.results : []
+}
+
+function tokensForMatch(raw: string): string[] {
+  return raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((word) => word.length >= 3 && !/^(ROAD|STREET|AVENUE|DRIVE|LANE|CRESCENT|WALK|CLOSE|SINGAPORE)$/.test(word))
+}
+
+/// Resolves a Singapore property address to verified WGS84 coordinates using OneMap Search.
+/// Returns null instead of guessing when OneMap cannot match the postal code or street.
+export async function geocodeSingaporeAddress(input: {
+  postalCode?: string | null
+  line1?: string | null
+}): Promise<GeocodedSingaporeAddress | null> {
+  let authToken: string
+  try {
+    authToken = await getOneMapAccessToken()
+  } catch {
+    return null
+  }
+
+  const rawPostal = input.postalCode?.trim() ?? ''
+  const line1 = input.line1?.trim() ?? ''
+  const lineTokens = tokensForMatch(line1)
+
+  if (/^\d{6}$/.test(rawPostal)) {
+    try {
+      const rows = await queryOneMapSearch(rawPostal, authToken)
+      const exactRows = rows.filter(
+        (r) =>
+          r.POSTAL === rawPostal &&
+          typeof r.LATITUDE === 'number' &&
+          Number.isFinite(r.LATITUDE) &&
+          typeof r.LONGITUDE === 'number' &&
+          Number.isFinite(r.LONGITUDE),
+      )
+      if (exactRows.length > 0) {
+        const best =
+          (line1
+            ? exactRows.find((r) => {
+                const hay = `${r.BLK_NO} ${r.ROAD_NAME} ${r.BUILDING}`.toUpperCase()
+                return lineTokens.some((tok) => hay.includes(tok))
+              })
+            : undefined) ?? exactRows[0]
+        return {
+          lat: best.LATITUDE as number,
+          lng: best.LONGITUDE as number,
+          postalCode: best.POSTAL,
+          building: best.BUILDING === 'NIL' ? null : titleCase(best.BUILDING),
+          roadName: best.ROAD_NAME === 'NIL' ? '' : titleCase(best.ROAD_NAME),
+          blkNo: best.BLK_NO === 'NIL' ? '' : best.BLK_NO,
+        }
+      }
+      return null
+    } catch {
+      return null
+    }
+  }
+
+  if (line1.length >= 4 && lineTokens.length > 0) {
+    try {
+      const leadBlockMatch = /^\s*(?:BLK\s+)?(\d+[A-Z]?)\b/i.exec(line1)
+      const leadBlock = leadBlockMatch?.[1]?.toUpperCase() ?? null
+      const rows = await queryOneMapSearch(line1, authToken)
+      const matched = rows.find((r) => {
+        if (
+          typeof r.LATITUDE !== 'number' ||
+          !Number.isFinite(r.LATITUDE) ||
+          typeof r.LONGITUDE !== 'number' ||
+          !Number.isFinite(r.LONGITUDE) ||
+          !/^\d{6}$/.test(r.POSTAL)
+        ) {
+          return false
+        }
+        if (leadBlock && r.BLK_NO.toUpperCase() !== leadBlock) {
+          return false
+        }
+        const hay = `${r.BLK_NO} ${r.ROAD_NAME} ${r.BUILDING}`.toUpperCase()
+        return lineTokens.every((tok) => hay.includes(tok))
+      })
+      if (matched) {
+        return {
+          lat: matched.LATITUDE as number,
+          lng: matched.LONGITUDE as number,
+          postalCode: matched.POSTAL,
+          building: matched.BUILDING === 'NIL' ? null : titleCase(matched.BUILDING),
+          roadName: matched.ROAD_NAME === 'NIL' ? '' : titleCase(matched.ROAD_NAME),
+          blkNo: matched.BLK_NO === 'NIL' ? '' : matched.BLK_NO,
+        }
+      }
+    } catch {
+      return null
+    }
+  }
+
+  return null
 }

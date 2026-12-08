@@ -61,7 +61,7 @@ export default async function PropertyHistoryPage({ params, searchParams }: Page
                 <li key={event.id} className="px-5 py-4 text-sm">
                   <p>
                     <span className="font-medium">{event.actorName}</span> {event.summary}
-                    <span className="text-gray-500"> · {time(event.at)}</span>
+                    <span className="text-gray-500">, {time(event.at)}</span>
                   </p>
                   {event.changes.length > 0 && (
                     <ul className="mt-2 space-y-1 text-gray-600">

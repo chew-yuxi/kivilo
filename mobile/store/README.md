@@ -1,18 +1,16 @@
 # Store release materials
 
-`assets/` preserves the selected public listing images. Android Home and New
-check-in are unchanged, actual build-8 emulator screenshots at 1080×1920, using
-a separate fictional demo account; build 12 does not change these screens. The
-iOS Home image is the actual 1206×2622 build-4 simulator screenshot already
-accepted in App Store Connect; that screen is also unchanged in build 12. No
-customer media or review credentials appear in these images. The Android icon
-is 512×512 and its feature graphic is 1024×500.
+`assets/` preserves the current public listing media:
 
-On 12 October 2026, Play Console saved the complete default listing and showed
-**Ready to send for review**, with one icon, one feature graphic, and two phone
-screenshots. Its AI asset declaration labels the assistant-prepared icon and
-feature graphic; the actual app screenshots are not labelled as AI-generated.
-Saving the listing did not submit the app for public review.
+- **Google Play (`assets/android/`):** Updated 7 December 2026 via Android Publisher v3 API (`editId 17261643814204099413` for icon and Hero-Film Multi-World Editorial Cinema screenshots; `editId 12557037152135954424` for promo video and listing copy):
+  - `app-icon.png`: `512x512` opaque full-bleed Open Door brand icon
+  - `feature-graphic.png`: `1024x500` Open Door + staged living room split graphic
+  - `01-home-overview.png` through `06-offline-capture.png`: `1080x1920` bottom-bleed phone screenshots set across six hero-film visual worlds (split before/after living room opener with Open Door lockup, obsidian 3-room strip darkroom, golden dusk condo, midnight indigo 3D dripping aircon, emerald cafe handover check-out, and blush pearl tactile 3D loop), composited over current Light-mode and darkroom Flutter screens (`Harbour Homes` / `Rachel Tan`), real room photography, and crisp `9:41` status bars (`home.png` and `new-check-in.png` are retained from October 2026 only for historical reference).
+- **Apple App Store (`assets/ios/`):** Updated 7 December 2026 and staged on App Store Connect (`1.0.2`, `versionId 0f974e1d-caf6-4bf8-93c5-59de24a76a0b`, `PREPARE_FOR_SUBMISSION`, attached build `32` `49643502-30b1-47fc-9d02-3bb7ace49bf5`, Shorebird release `1050131`, globalized `en-GB` listing + `subtitle` `"Rental Handovers & AI Staging"`, `APP_IPHONE_61` removed, not yet submitted for review):
+  - `assets/ios/01-home-overview.png` through `06-offline-capture.png`: `APP_IPHONE_67` `6.9"` `1290x2796` set (`ce511f1a-3a49-40ea-a2bf-3f5d5f967e7f`, all `6/6` `COMPLETE`)
+  - `assets/ios/ipad/01-home-overview.png` through `06-offline-capture.png`: `APP_IPAD_PRO_3GEN_129` `13"` `2064x2752` set (`13696507-ea10-4819-ab51-03e671197711`, all `6/6` `COMPLETE`), matching QA sheet [store-screenshots-ipad-20261207.png](../../docs/ux/store-screenshots-ipad-20261207.png) (`home.jpg` and `ipad13-build24.png` are retained locally from October 2026 only for historical reference).
+
+Visual QA sheet: [store-screenshots-20261207.png](../../docs/ux/store-screenshots-20261207.png).
 
 [Submission requests](submission/README.md) contain the prepared store API bodies
 and current staging instructions. Staging or validating an edit does not mean

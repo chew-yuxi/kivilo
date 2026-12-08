@@ -83,16 +83,21 @@ async function withPropertyFloorPlanWrite<T>(
 ) {
   await authorizeFloorPlanWrite(propertyId, actorId)
   return db.$transaction(async (tx) => {
-    const agencies = await tx.tenancy.findMany({
-      where: { propertyId, agencyId: { not: null } },
-      select: { agencyId: true },
-      distinct: ['agencyId'],
-      orderBy: { agencyId: 'asc' },
-    })
-    for (const { agencyId } of agencies) {
-      if (agencyId) {
-        await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${agencyId} FOR SHARE`
-      }
+    const [propRow, agencies] = await Promise.all([
+      tx.property.findUnique({ where: { id: propertyId }, select: { agencyId: true } }),
+      tx.tenancy.findMany({
+        where: { propertyId, agencyId: { not: null } },
+        select: { agencyId: true },
+        distinct: ['agencyId'],
+        orderBy: { agencyId: 'asc' },
+      }),
+    ])
+    const agencyIds = [...new Set([
+      ...(propRow?.agencyId ? [propRow.agencyId] : []),
+      ...agencies.map((row) => row.agencyId).filter((id): id is string => Boolean(id)),
+    ])].sort()
+    for (const agencyId of agencyIds) {
+      await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${agencyId} FOR SHARE`
     }
     await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${propertyId} FOR UPDATE`
     if (await tx.accountDeletionRequest.findFirst({
@@ -284,6 +289,7 @@ async function verifyAndInspectStoredFloorPlan(plan: PropertyFloorPlan) {
 
 export async function registerFloorPlan(propertyId: string, actorId: string, raw: unknown) {
   const input = floorPlanRegisterInput.parse(raw)
+  await authorizeFloorPlanWrite(propertyId, actorId)
   const existing = await db.propertyFloorPlan.findUnique({ where: { clientId: input.clientId } })
   if (!existing) throw new Error('Floor plan not found')
   assertSameUploadIntent(existing, propertyId, actorId, input)

@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kivilo/models/agency.dart';
 import 'package:kivilo/models/inspection.dart';
+import 'package:kivilo/models/listing.dart';
+import 'package:kivilo/models/report.dart';
 
 void main() {
   test('detail carries native lifecycle, comparison and publication state', () {
@@ -196,6 +199,76 @@ void main() {
         'update': false,
       });
       expect(older.posterUrl, isNull);
+    },
+  );
+
+  test(
+    'null-safe fallbacks handle cached or partial inspection, agency, report and staging JSON',
+    () {
+      expect(ComparableItem.listFromJson(null), isEmpty);
+
+      final detail = InspectionDetail.fromJson({
+        'id': 'insp-old',
+        'tenancyRecordId': 'ten-1',
+        'kind': 'CHECK_OUT',
+        'status': 'REVIEW',
+        'property': '10 Anson Rd',
+        'landlord': 'Landlord',
+        'landlordId': 'll-1',
+        'tenant': 'Tenant',
+        'tenantId': 'tn-1',
+        'summary': null,
+        'baselineId': null,
+        'checkOutId': null,
+        'shareToken': null,
+        'shareUrl': null,
+        'rooms': const <dynamic>[],
+        'signatures': const <dynamic>[],
+        'findings': const <dynamic>[],
+      });
+      expect(detail.assessmentDraftChanged, isFalse);
+      expect(detail.checkOutItems, isEmpty);
+      expect(detail.checkInItems, isEmpty);
+
+      final agencyNullBranding = AgencyDetail.fromJson({
+        'id': 'ag-1',
+        'name': 'Harbour Homes',
+        'role': 'OWNER',
+        'canManage': true,
+        'members': const <dynamic>[],
+        'tenancies': const <dynamic>[],
+        'activity': const <dynamic>[],
+        'branding': null,
+      });
+      expect(agencyNullBranding.branding.agencyName, 'Harbour Homes');
+
+      final findingNoEvidence = ReportFinding.fromJson({
+        'id': 'f-1',
+        'itemLabel': 'Living room, Wall',
+        'verdict': 'FAIR_WEAR',
+        'rationale': 'Light scuff mark.',
+        'evidence': null,
+      });
+      expect(findingNoEvidence.evidenceImages, isEmpty);
+
+      final proUsageFallback = StagingUsage.fromJson({
+        'used': 5,
+        'remaining': 0,
+        'plan': 'PRO',
+        'needsMoreSeats': true,
+        'topupRemaining': 4,
+      });
+      expect(proUsageFallback.limit, 100);
+      expect(proUsageFallback.needsMoreSeats, isTrue);
+      expect(proUsageFallback.topupRemaining, 4);
+
+      final roomWithLateCapture = RoomDetail.fromJson({
+        'room': {'id': 'r-1', 'name': 'Kitchen', 'status': 'REVIEWED'},
+        'items': const <dynamic>[],
+        'captures': const <dynamic>[],
+        'hasUnstampedCaptures': true,
+      });
+      expect(roomWithLateCapture.hasUnstampedCaptures, isTrue);
     },
   );
 }

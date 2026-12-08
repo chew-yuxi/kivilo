@@ -136,7 +136,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
                       property.attention.openRepairs > 0
                         ? `${property.attention.openRepairs} open ${property.attention.openRepairs === 1 ? 'repair' : 'repairs'}`
                         : null,
-                    ].filter(Boolean).join(' · ')}
+                    ].filter(Boolean).join(', ')}
                   </p>
                   {property.trashExpiresAt && (
                     <p className="mt-1 text-xs text-red-700">{w.restoreBefore(new Date(property.trashExpiresAt).toLocaleDateString(m.intl, { dateStyle: 'long', timeZone: 'Asia/Singapore' }))}</p>

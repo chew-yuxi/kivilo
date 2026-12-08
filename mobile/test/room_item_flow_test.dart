@@ -29,6 +29,7 @@ class _RoomApi extends Api {
 
   final List<EvidenceCapture> captures;
   final bool empty;
+  bool hasUnstampedCaptures = false;
   String status = 'REVIEW';
   final reviewed = <({String roomId, bool nothingToRecord})>[];
   String? addedId;
@@ -41,6 +42,7 @@ class _RoomApi extends Api {
         id: roomId,
         name: 'Dining room',
         status: status,
+        hasUnstampedCaptures: hasUnstampedCaptures,
         items: [
           if (addedId != null)
             InventoryItem(
@@ -440,6 +442,51 @@ void main() {
       expect(api.updates['sofa']?['name'], 'Blue sofa');
       expect(api.updates['sofa']!.containsKey('evidenceCaptureIds'), isFalse);
       expect(await queue.forRoom('room', 'owner-a'), hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'REVIEWED room with unstamped late captures keeps review button visible',
+    (tester) async {
+      tester.view.physicalSize = const Size(393, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final api = _RoomApi(empty: true)
+        ..status = 'REVIEWED'
+        ..hasUnstampedCaptures = true;
+      final queue = CaptureQueue(NativeDatabase.memory());
+      final root = Directory.systemTemp.createTempSync('kivilo-reviewed-late-');
+      addTearDown(() async {
+        await queue.close();
+        root.deleteSync(recursive: true);
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: RoomScreen(
+            inspectionId: 'inspection',
+            roomId: 'room',
+            editable: true,
+            api: api,
+            queue: queue,
+            ownerId: 'owner-a',
+            supportDirectory: () async => root,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Nothing to record'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nothing to record'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm'));
+      await _waitForLocalWork(tester, () => api.reviewed.isNotEmpty);
+      expect(api.reviewed, [(roomId: 'room', nothingToRecord: true)]);
     },
   );
 }

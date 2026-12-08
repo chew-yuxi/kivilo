@@ -185,7 +185,18 @@ export function FindingsPanel({
   const [noDamage, setNoDamage] = useState(false)
   const [depositInput, setDepositInput] = useState('')
   const [publishError, setPublishError] = useState('')
+  const [editError, setEditError] = useState<string | null>(null)
   const empty = findings.length === 0
+
+  const mutateFinding = (run: () => Promise<unknown>) =>
+    startTransition(async () => {
+      setEditError(null)
+      try {
+        await run()
+      } catch (error) {
+        setEditError(error instanceof Error ? error.message : String(error))
+      }
+    })
 
   const liable = findings.filter((f) => f.verdict === 'TENANT_LIABLE')
   const claimTotal = liable.reduce((sum, f) => sum + Number(f.estimatedCost ?? 0), 0)
@@ -207,6 +218,12 @@ export function FindingsPanel({
         </div>
       </div>
 
+      {editError && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {editError}
+        </p>
+      )}
+
       {findings.length > 0 && (
         <ul className="divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
           {findings.map((finding) => (
@@ -225,8 +242,8 @@ export function FindingsPanel({
                 <select
                   defaultValue={finding.changeType}
                   onChange={(e) =>
-                    startTransition(() =>
-                      void updateFinding(finding.id, inspectionId, {
+                    mutateFinding(() =>
+                      updateFinding(finding.id, inspectionId, {
                         changeType: e.target.value as ChangeType,
                       }),
                     )
@@ -246,13 +263,12 @@ export function FindingsPanel({
                 defaultValue={finding.rationale}
                 rows={2}
                 aria-label={w.rationale}
-                onBlur={(e) =>
-                  e.target.value.trim() &&
-                  e.target.value.trim() !== finding.rationale &&
-                  startTransition(() =>
-                    void updateFinding(finding.id, inspectionId, { rationale: e.target.value.trim() }),
-                  )
-                }
+                onBlur={(e) => {
+                  const next = e.target.value.trim()
+                  if (next && next !== finding.rationale) {
+                    mutateFinding(() => updateFinding(finding.id, inspectionId, { rationale: next }))
+                  }
+                }}
                 className="mt-2 w-full rounded border border-transparent px-1.5 py-1 text-sm text-gray-600 hover:border-gray-200 focus:border-brand-500 focus:outline-none"
               />
 
@@ -262,9 +278,11 @@ export function FindingsPanel({
                   <button
                     type="button"
                     disabled={pending}
-                    onClick={() => startTransition(() =>
-                      void updateFinding(finding.id, inspectionId, { verdict: finding.verdict }),
-                    )}
+                    onClick={() =>
+                      mutateFinding(() =>
+                        updateFinding(finding.id, inspectionId, { verdict: finding.verdict }),
+                      )
+                    }
                     className="action-secondary px-3 text-xs"
                   >
                     {w.markReviewed}
@@ -273,8 +291,8 @@ export function FindingsPanel({
                 <select
                   defaultValue={finding.verdict}
                   onChange={(e) =>
-                    startTransition(() =>
-                      void updateFinding(finding.id, inspectionId, {
+                    mutateFinding(() =>
+                      updateFinding(finding.id, inspectionId, {
                         verdict: e.target.value as Verdict,
                       }),
                     )
@@ -290,24 +308,25 @@ export function FindingsPanel({
 
                 <input
                   type="number"
+                  min="0"
                   step="0.01"
                   defaultValue={finding.estimatedCost ?? ''}
                   placeholder={w.makeGoodCost}
-                  onBlur={(e) =>
-                    startTransition(() =>
-                      void updateFinding(finding.id, inspectionId, {
-                        estimatedCost: e.target.value || null,
-                      }),
+                  onBlur={(e) => {
+                    const next = e.target.value.trim() || null
+                    if (next === (finding.estimatedCost ?? null)) return
+                    mutateFinding(() =>
+                      updateFinding(finding.id, inspectionId, { estimatedCost: next }),
                     )
-                  }
+                  }}
                   className="w-36 rounded border border-gray-200 px-2 py-1 text-xs tabular-nums focus:border-brand-500 focus:outline-none"
                 />
 
                 <select
                   value={finding.maintenanceCaseId ?? ''}
                   onChange={(e) =>
-                    startTransition(() =>
-                      void updateFinding(finding.id, inspectionId, {
+                    mutateFinding(() =>
+                      updateFinding(finding.id, inspectionId, {
                         maintenanceCaseId: e.target.value || null,
                       }),
                     )
@@ -318,7 +337,7 @@ export function FindingsPanel({
                   <option value="">{w.noMaintenanceEvidence}</option>
                   {maintenanceCases.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.title} · {w.maintenanceStatus(item.status)}
+                      {item.title}, {w.maintenanceStatus(item.status)}
                     </option>
                   ))}
                 </select>
@@ -326,7 +345,7 @@ export function FindingsPanel({
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => startTransition(() => void deleteFinding(finding.id, inspectionId))}
+                  onClick={() => mutateFinding(() => deleteFinding(finding.id, inspectionId))}
                   className="action-danger ml-auto px-3 text-xs"
                 >
                   {w.remove}

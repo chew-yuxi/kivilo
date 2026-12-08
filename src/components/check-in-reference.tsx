@@ -65,7 +65,7 @@ export function CheckInReferencePanel({ roomId, reference }: { roomId: string; r
       }}
     >
       <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
-        {w.atCheckIn}{date && <span className="font-normal text-gray-500"> · {date}</span>}
+        {w.atCheckIn}{date && <span className="font-normal text-gray-500">, {date}</span>}
         {hasUpdates && <span className="font-normal text-gray-500">{w.withUpdates}</span>}
       </summary>
 
@@ -77,7 +77,7 @@ export function CheckInReferencePanel({ roomId, reference }: { roomId: string; r
             </p>
           ) : (
             reference.photos.map((photo) => {
-              const caption = [photo.update ? w.updateTag : null, photo.caption].filter(Boolean).join(' · ')
+              const caption = [photo.update ? w.updateTag : null, photo.caption].filter(Boolean).join(': ')
               // Numbered as the report numbers them, so a ring says what it points at.
               const markNotes =
                 photo.annotations?.marks.flatMap((mark, index) =>

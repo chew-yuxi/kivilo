@@ -113,12 +113,35 @@ abstract class CaptureBackend {
 }
 
 class HttpCaptureBackend implements CaptureBackend {
-  HttpCaptureBackend(this._dio, {Duration metadataDeadline = _metadataDeadline})
-    : _deadline = metadataDeadline;
+  HttpCaptureBackend(
+    this._dio, {
+    Duration metadataDeadline = _metadataDeadline,
+    this.stallTimeout = const Duration(minutes: 2),
+  }) : _deadline = metadataDeadline;
 
   final Dio _dio;
   final Duration _deadline;
+  final Duration stallTimeout;
+  String? _ownerId;
   static Future<void>? _downloaderReady;
+
+  void bindOwner(String ownerId) {
+    if (_ownerId != null && _ownerId != ownerId) {
+      throw StateError('Uploader account changed.');
+    }
+    _ownerId = ownerId;
+  }
+
+  Options get _options => Options(extra: {'expectedOwnerId': ?_ownerId});
+
+  void _guardOwner() {
+    final current = _dio.options.extra['currentOwnerId'];
+    if (_ownerId != null &&
+        current is String? Function() &&
+        current() != _ownerId) {
+      throw ApiFailure(t.accountChangedPage, 401);
+    }
+  }
 
   static Future<void> _prepareDownloader() async {
     final downloader = FileDownloader();
@@ -148,10 +171,12 @@ class HttpCaptureBackend implements CaptureBackend {
     String? mimeType,
     int? sizeBytes,
   }) async {
+    _guardOwner();
     final response = await _metadata(
       (cancel) => _dio.post<Map<String, dynamic>>(
         '/api/v1/inspections/$inspectionId/rooms/$roomId/upload-url',
         data: {'filename': filename, 'clientId': clientId},
+        options: _options,
         cancelToken: cancel,
       ),
       _deadline,
@@ -170,10 +195,18 @@ class HttpCaptureBackend implements CaptureBackend {
     String mimeType,
     String clientId,
   ) async {
+    _guardOwner();
     // Native URLSession / WorkManager owns the transfer after enqueue. Its persistent
     // task record lets the next launch recognize a completed upload even if Dart never
     // received the response. A new credential is requested only after a failed task.
-    await (_downloaderReady ??= _prepareDownloader());
+    final ready = _downloaderReady ??= _prepareDownloader();
+    try {
+      await ready;
+    } catch (_) {
+      if (identical(_downloaderReady, ready)) _downloaderReady = null;
+      rethrow;
+    }
+    _guardOwner();
     final downloader = FileDownloader();
     if (Platform.isAndroid) {
       if (await downloader.permissions.status(PermissionType.notifications) !=
@@ -205,13 +238,8 @@ class HttpCaptureBackend implements CaptureBackend {
       // with Content-Type; background_downloader streams from disk without loading
       // multi-megabyte walkthrough videos into Dart memory.
       headers: {'content-type': mimeType},
-      transferHints: {
-        // Android's plugin UIDT path can miss JobService's 10-second mandatory
-        // notification deadline during a queued burst. Foreground WorkManager
-        // keeps long uploads alive without that UIDT startup deadline.
-        if (!Platform.isAndroid) TransferHint.userInitiated,
-        TransferHint.largeFile,
-      },
+      priority: Platform.isAndroid ? 5 : 0,
+      transferHints: const {TransferHint.binaryUpload},
       notificationConfig: TaskNotificationConfig(
         running: TaskNotification(
           t.uploadingMedia,
@@ -222,9 +250,23 @@ class HttpCaptureBackend implements CaptureBackend {
       displayName: t.kiviloMedia,
       updates: Updates.statusAndProgress,
     );
+    _guardOwner();
     final transfer = await downloader.transfers.getOrStart(task);
+    final stalled = Completer<TaskStatusUpdate>();
+    Timer? stallTimer;
+    void resetStallTimer() {
+      stallTimer?.cancel();
+      stallTimer = Timer(stallTimeout, () {
+        if (!stalled.isCompleted) {
+          unawaited(transfer.cancel());
+          stalled.completeError(ApiFailure.noConnection);
+        }
+      });
+    }
+    resetStallTimer();
     final progress = transfer.progressUpdates.listen((update) {
       if (update.progress >= 0 && update.progress <= 1) {
+        resetStallTimer();
         reportEvidenceSync(
           clientId,
           EvidenceSyncStage.uploading,
@@ -234,8 +276,9 @@ class HttpCaptureBackend implements CaptureBackend {
     });
     late final TaskStatusUpdate result;
     try {
-      result = await transfer.result;
+      result = await Future.any([transfer.result, stalled.future]);
     } finally {
+      stallTimer?.cancel();
       await progress.cancel();
     }
     if (result.status != TaskStatus.complete) {
@@ -280,6 +323,7 @@ class HttpCaptureBackend implements CaptureBackend {
     String? note,
     Map<String, dynamic>? annotations,
   }) async {
+    _guardOwner();
     final response = await _metadata(
       (cancel) => _dio.post<Map<String, dynamic>>(
         '/api/v1/inspections/$inspectionId/rooms/$roomId/captures',
@@ -294,6 +338,7 @@ class HttpCaptureBackend implements CaptureBackend {
           'note': note,
           'annotations': annotations,
         },
+        options: _options,
         cancelToken: cancel,
       ),
       _deadline,
@@ -311,38 +356,49 @@ class HttpCaptureBackend implements CaptureBackend {
     String inspectionId,
     String captureId,
     String? note,
-  ) async => _metadata(
-    (cancel) => _dio.patch<void>(
-      '/api/v1/inspections/$inspectionId/captures/$captureId',
-      data: {'note': note},
-      cancelToken: cancel,
-    ),
-    _deadline,
-  );
+  ) async {
+    _guardOwner();
+    await _metadata(
+      (cancel) => _dio.patch<void>(
+        '/api/v1/inspections/$inspectionId/captures/$captureId',
+        data: {'note': note},
+        options: _options,
+        cancelToken: cancel,
+      ),
+      _deadline,
+    );
+  }
 
   @override
   Future<void> annotate(
     String inspectionId,
     String captureId,
     Map<String, dynamic>? annotations,
-  ) async => _metadata(
-    (cancel) => _dio.put<void>(
-      '/api/v1/inspections/$inspectionId/captures/$captureId/annotations',
-      data: {'annotations': annotations},
-      cancelToken: cancel,
-    ),
-    _deadline,
-  );
+  ) async {
+    _guardOwner();
+    await _metadata(
+      (cancel) => _dio.put<void>(
+        '/api/v1/inspections/$inspectionId/captures/$captureId/annotations',
+        data: {'annotations': annotations},
+        options: _options,
+        cancelToken: cancel,
+      ),
+      _deadline,
+    );
+  }
 
   @override
-  Future<void> deleteCapture(String inspectionId, String captureId) async =>
-      _metadata(
-        (cancel) => _dio.delete<void>(
-          '/api/v1/inspections/$inspectionId/captures/$captureId',
-          cancelToken: cancel,
-        ),
-        _deadline,
-      );
+  Future<void> deleteCapture(String inspectionId, String captureId) async {
+    _guardOwner();
+    await _metadata(
+      (cancel) => _dio.delete<void>(
+        '/api/v1/inspections/$inspectionId/captures/$captureId',
+        options: _options,
+        cancelToken: cancel,
+      ),
+      _deadline,
+    );
+  }
 }
 
 /// Routes the shared durable evidence queue without teaching it about product domains.
@@ -363,6 +419,9 @@ class RoutingEvidenceBackend implements CaptureBackend {
   final HttpSupportingDocumentBackend _documents;
 
   void bindOwner(String ownerId) {
+    _captures.bindOwner(ownerId);
+    _maintenance.bindOwner(ownerId);
+    _addenda.bindOwner(ownerId);
     _findings.bindOwner(ownerId);
     _documents.bindOwner(ownerId);
   }
@@ -628,8 +687,29 @@ class HttpSupportingDocumentBackend implements CaptureBackend {
 }
 
 class HttpMaintenanceEvidenceBackend implements CaptureBackend {
-  HttpMaintenanceEvidenceBackend(this._dio);
+  HttpMaintenanceEvidenceBackend(this._dio) : _captures = HttpCaptureBackend(_dio);
   final Dio _dio;
+  final HttpCaptureBackend _captures;
+  String? _ownerId;
+
+  void bindOwner(String ownerId) {
+    if (_ownerId != null && _ownerId != ownerId) {
+      throw StateError('Uploader account changed.');
+    }
+    _ownerId = ownerId;
+    _captures.bindOwner(ownerId);
+  }
+
+  Options get _options => Options(extra: {'expectedOwnerId': ?_ownerId});
+
+  void _guardOwner() {
+    final current = _dio.options.extra['currentOwnerId'];
+    if (_ownerId != null &&
+        current is String? Function() &&
+        current() != _ownerId) {
+      throw ApiFailure(t.accountChangedPage, 401);
+    }
+  }
 
   String _caseId(String ownerId) => ownerId.substring('maintenance:'.length);
   ({String purpose, String? visitId}) _target(String roomId) {
@@ -647,6 +727,8 @@ class HttpMaintenanceEvidenceBackend implements CaptureBackend {
     String? mimeType,
     int? sizeBytes,
   }) async {
+    _guardOwner();
+    final resolvedMime = mimeType ?? addendumPhotoMimeType(filename);
     final response = await _metadata(
       (cancel) => _dio.post<Map<String, dynamic>>(
         '/api/v1/maintenance/${_caseId(inspectionId)}/upload-url',
@@ -654,8 +736,9 @@ class HttpMaintenanceEvidenceBackend implements CaptureBackend {
           'clientId': clientId,
           'purpose': _target(roomId).purpose,
           'visitId': _target(roomId).visitId,
-          'mimeType': 'image/jpeg',
+          'mimeType': resolvedMime,
         },
+        options: _options,
         cancelToken: cancel,
       ),
       _metadataDeadline,
@@ -681,7 +764,10 @@ class HttpMaintenanceEvidenceBackend implements CaptureBackend {
     File file,
     String mimeType,
     String clientId,
-  ) => HttpCaptureBackend(_dio).putBytes(signedUrl, file, mimeType, clientId);
+  ) {
+    _guardOwner();
+    return _captures.putBytes(signedUrl, file, mimeType, clientId);
+  }
 
   @override
   Future<({bool annotationsApplied, bool itemApplied, String id})>
@@ -698,6 +784,7 @@ class HttpMaintenanceEvidenceBackend implements CaptureBackend {
     String? note,
     Map<String, dynamic>? annotations,
   }) async {
+    _guardOwner();
     final target = _target(roomId);
     final response = await _metadata(
       (cancel) => _dio.post<Map<String, dynamic>>(
@@ -712,6 +799,7 @@ class HttpMaintenanceEvidenceBackend implements CaptureBackend {
           'note': note,
           'annotations': annotations,
         },
+        options: _options,
         cancelToken: cancel,
       ),
       _metadataDeadline,
@@ -736,14 +824,18 @@ class HttpMaintenanceEvidenceBackend implements CaptureBackend {
     String inspectionId,
     String captureId,
     Map<String, dynamic>? annotations,
-  ) => _metadata(
-    (cancel) => _dio.patch<Map<String, dynamic>>(
-      '/api/v1/maintenance/${_caseId(inspectionId)}/evidence/$captureId',
-      data: {'annotations': annotations},
-      cancelToken: cancel,
-    ),
-    _metadataDeadline,
-  );
+  ) {
+    _guardOwner();
+    return _metadata(
+      (cancel) => _dio.patch<Map<String, dynamic>>(
+        '/api/v1/maintenance/${_caseId(inspectionId)}/evidence/$captureId',
+        data: {'annotations': annotations},
+        options: _options,
+        cancelToken: cancel,
+      ),
+      _metadataDeadline,
+    );
+  }
   @override
   Future<void> deleteCapture(String inspectionId, String captureId) async =>
       _immutable();
@@ -766,8 +858,29 @@ String addendumPhotoMimeType(String filename) {
 /// Like maintenance evidence, a registered photo is not edited; it is removed from the
 /// draft through the API instead.
 class HttpAddendumPhotoBackend implements CaptureBackend {
-  HttpAddendumPhotoBackend(this._dio);
+  HttpAddendumPhotoBackend(this._dio) : _captures = HttpCaptureBackend(_dio);
   final Dio _dio;
+  final HttpCaptureBackend _captures;
+  String? _ownerId;
+
+  void bindOwner(String ownerId) {
+    if (_ownerId != null && _ownerId != ownerId) {
+      throw StateError('Uploader account changed.');
+    }
+    _ownerId = ownerId;
+    _captures.bindOwner(ownerId);
+  }
+
+  Options get _options => Options(extra: {'expectedOwnerId': ?_ownerId});
+
+  void _guardOwner() {
+    final current = _dio.options.extra['currentOwnerId'];
+    if (_ownerId != null &&
+        current is String? Function() &&
+        current() != _ownerId) {
+      throw ApiFailure(t.accountChangedPage, 401);
+    }
+  }
 
   String _addendumId(String ownerId) =>
       ownerId.substring(addendumQueueOwnerPrefix.length);
@@ -782,13 +895,15 @@ class HttpAddendumPhotoBackend implements CaptureBackend {
     String? mimeType,
     int? sizeBytes,
   }) async {
+    _guardOwner();
     final response = await _metadata(
       (cancel) => _dio.post<Map<String, dynamic>>(
         '/api/v1/addenda/${_addendumId(inspectionId)}/entries/$roomId/upload-url',
         data: {
           'clientId': clientId,
-          'mimeType': addendumPhotoMimeType(filename),
+          'mimeType': mimeType ?? addendumPhotoMimeType(filename),
         },
+        options: _options,
         cancelToken: cancel,
       ),
       _metadataDeadline,
@@ -807,7 +922,10 @@ class HttpAddendumPhotoBackend implements CaptureBackend {
     File file,
     String mimeType,
     String clientId,
-  ) => HttpCaptureBackend(_dio).putBytes(signedUrl, file, mimeType, clientId);
+  ) {
+    _guardOwner();
+    return _captures.putBytes(signedUrl, file, mimeType, clientId);
+  }
 
   @override
   Future<({bool annotationsApplied, bool itemApplied, String id})>
@@ -824,6 +942,7 @@ class HttpAddendumPhotoBackend implements CaptureBackend {
     String? note,
     Map<String, dynamic>? annotations,
   }) async {
+    _guardOwner();
     final response = await _metadata(
       (cancel) => _dio.post<Map<String, dynamic>>(
         '/api/v1/addenda/${_addendumId(inspectionId)}/entries/$roomId/photos',
@@ -834,6 +953,7 @@ class HttpAddendumPhotoBackend implements CaptureBackend {
           'sizeBytes': sizeBytes,
           'note': note,
         },
+        options: _options,
         cancelToken: cancel,
       ),
       _metadataDeadline,

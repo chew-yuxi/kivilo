@@ -41,10 +41,14 @@ class PhotoCache {
   static final _inFlight = <(int, String), Future<Uint8List>>{};
   static int _generation = 0;
   static int? _cachedBytes;
+  @visibleForTesting
+  static int? get debugCachedBytes => _cachedBytes;
   static int _lastMaxBytes = maxBytes;
   static int _writeSeq = 0;
   static Future<void> _clearGate = Future.value();
   static Future<void> _pruneGate = Future.value();
+  static int _activeWrites = 0;
+  static Completer<void>? _writesDrained;
 
   static String key(String url) => url.split('?').first;
 
@@ -138,21 +142,53 @@ class PhotoCache {
       _checkGeneration(generation);
     }
 
-    final writeFolder = await (isPublic ? publicDirectory() : directory());
-    await writeFolder.create(recursive: true);
-    final target = File('${writeFolder.path}/$name');
-    // Atomic temp-file rename keeps readers off partial files without flush stalls.
-    final partial = File('${target.path}.$generation.${_writeSeq++}.part');
-    await partial.writeAsBytes(downloaded);
-    if (!isPublic && generation != _generation) {
+    if (isPublic) {
+      final writeFolder = await publicDirectory();
+      await writeFolder.create(recursive: true);
+      final target = File('${writeFolder.path}/$name');
+      final partial = File('${target.path}.$generation.${_writeSeq++}.part');
       try {
-        if (await partial.exists()) await partial.delete();
-      } catch (_) {}
-      _checkGeneration(generation);
+        await partial.writeAsBytes(downloaded);
+        await partial.rename(target.path);
+      } finally {
+        try {
+          if (await partial.exists()) await partial.delete();
+        } on FileSystemException catch (_) {}
+      }
+      return downloaded;
     }
-    await partial.rename(target.path);
 
-    if (!isPublic) {
+    var persisted = false;
+    _activeWrites++;
+    try {
+      _checkGeneration(generation);
+      final writeFolder = await directory();
+      await writeFolder.create(recursive: true);
+      final target = File('${writeFolder.path}/$name');
+      // Atomic temp-file rename keeps readers off partial files without flush stalls.
+      final partial = File('${target.path}.$generation.${_writeSeq++}.part');
+      try {
+        await partial.writeAsBytes(downloaded);
+        _checkGeneration(generation);
+        await partial.rename(target.path);
+        persisted = true;
+      } on FileSystemException {
+        await _clearGate;
+        _checkGeneration(generation);
+      } finally {
+        try {
+          if (await partial.exists()) await partial.delete();
+        } on FileSystemException catch (_) {}
+      }
+    } finally {
+      _activeWrites--;
+      if (_activeWrites == 0) {
+        _writesDrained?.complete();
+        _writesDrained = null;
+      }
+    }
+
+    if (persisted) {
       await _serializePrune(() async {
         if (generation != _generation) return;
         final folder = await directory();
@@ -166,8 +202,8 @@ class PhotoCache {
           }
         }
       });
-      _checkGeneration(generation);
     }
+    _checkGeneration(generation);
     return downloaded;
   }
 
@@ -205,15 +241,24 @@ class PhotoCache {
       _cachedBytes = 0;
       return;
     }
-    final files = [
-      for (final entry in await folder.list().toList())
-        if (entry is File && !entry.path.endsWith('.part'))
-          (file: entry, stat: await entry.stat()),
-    ]..sort((a, b) => a.stat.modified.compareTo(b.stat.modified));
+    final files = <({File file, FileStat stat})>[];
+    for (final entry in await folder.list().toList()) {
+      if (entry is File && !entry.path.endsWith('.part')) {
+        final stat = await entry.stat();
+        if (stat.type != FileSystemEntityType.notFound && stat.size >= 0) {
+          files.add((file: entry, stat: stat));
+        }
+      }
+    }
+    files.sort((a, b) => a.stat.modified.compareTo(b.stat.modified));
     var total = files.fold<int>(0, (sum, each) => sum + each.stat.size);
     for (final each in files) {
       if (total <= maxBytes) break;
-      await each.file.delete();
+      try {
+        await each.file.delete();
+      } on FileSystemException {
+        // OS evicted the file concurrently; still subtract its scanned size.
+      }
       total -= each.stat.size;
     }
     _cachedBytes = total;
@@ -232,6 +277,9 @@ class PhotoCache {
     return () async {
       try {
         await previousClear;
+        if (_activeWrites > 0) {
+          await (_writesDrained ??= Completer<void>()).future;
+        }
         await _serializePrune(() async {
           final folder = await directory();
           if (await folder.exists()) await folder.delete(recursive: true);

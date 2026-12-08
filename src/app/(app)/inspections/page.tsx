@@ -97,10 +97,10 @@ export default async function InspectionsPage({ searchParams }: PageProps<'/insp
                       {propertyLabel(inspection.tenancy.property)}
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500">
-                      {inspection.kind === 'CHECK_IN' ? w.checkIn : w.checkOut} ·{' '}
+                      {inspection.kind === 'CHECK_IN' ? w.checkIn : w.checkOut},{' '}
                       {inspection.tenancy.tenant.name}
                       {inspection._count.rooms > 0 &&
-                        ` · ${w.roomCount(inspection._count.rooms)}`}
+                        `, ${w.roomCount(inspection._count.rooms)}`}
                     </p>
                     <span className="mt-2 inline-block rounded-md bg-gray-100 px-2 py-1 text-xs break-words text-gray-600">
                       {accessLabel}

@@ -450,11 +450,15 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
     if (owner != cache.ownerId) {
       throw StateError('Sign in to the account that started this visit.');
     }
+    final savedIssueIds = issues.map((i) => i['id']).toSet();
     final visit = {
       'issues': issues,
       'visitedAt': ?visitedAt,
       'noIssues': issues.isEmpty,
-      'photoIds': photos.map((p) => p.clientId!).toList(),
+      'photoIds': photos
+          .where((p) => p.clientId != null && savedIssueIds.contains(p.itemId))
+          .map((p) => p.clientId!)
+          .toList(),
     };
     final id =
         reportId ??
@@ -870,7 +874,31 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                               child: const Text('Delete issue'),
                             ),
                           TextButton(
-                            onPressed: () => _change(() => editing = null),
+                            onPressed: () {
+                              final isNewIssue = !issues.any(
+                                (i) => i['id'] == issue['id'],
+                              );
+                              final draftPhotos = isNewIssue
+                                  ? photos
+                                        .where((p) => p.itemId == issue['id'])
+                                        .toList()
+                                  : const <PendingCapture>[];
+                              if (draftPhotos.isEmpty) {
+                                _change(() => editing = null);
+                                return;
+                              }
+                              _run(() async {
+                                for (final photo in draftPhotos) {
+                                  await queue.requestDelete(photo.id);
+                                }
+                                editing = null;
+                                photos = (await queue.forRoom(
+                                  stage,
+                                  owner!,
+                                )).where((p) => !p.deleteRequested).toList();
+                                await _persist();
+                              });
+                            },
                             child: const Text('Cancel'),
                           ),
                         ] else ...[

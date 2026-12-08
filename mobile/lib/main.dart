@@ -188,7 +188,13 @@ void _resumeUserServices() {
       ),
     );
   }
-  if (!Config.isPushComplete || KiviloAuth.instance.currentSession == null) {
+  if (!Config.isPushComplete) return;
+  if (KiviloAuth.instance.currentSession == null) {
+    unawaited(
+      PushNotifications.instance.discardSignedOutInitialMessage().catchError(
+        (Object error) => debugPrint('push cleanup error: $error'),
+      ),
+    );
     return;
   }
   unawaited(

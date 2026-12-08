@@ -33,6 +33,7 @@ class _BillingScreenState extends State<BillingScreen>
   String? _error;
   bool _loading = true;
   bool _refreshing = false;
+  bool _initialized = false;
   int _generation = 0;
   late final StreamSubscription<void> _changes;
 
@@ -57,6 +58,11 @@ class _BillingScreenState extends State<BillingScreen>
   }
 
   Future<void> _initialize() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final (teams, preference) = await (
         widget.api.agencies(),
@@ -67,6 +73,7 @@ class _BillingScreenState extends State<BillingScreen>
       _workspace = _teams.any((team) => team.id == preference)
           ? preference!
           : 'personal';
+      _initialized = true;
       await _load();
     } catch (error) {
       if (mounted) {
@@ -184,7 +191,7 @@ class _BillingScreenState extends State<BillingScreen>
                 children: [
                   KiviloSelectField<String>(
                     label: t.settingsWorkspace,
-                    sheetTitle: t.choosePlan,
+                    sheetTitle: t.workspaceChoose,
                     value: _workspace,
                     enabled: !busy,
                     options: [
@@ -196,7 +203,13 @@ class _BillingScreenState extends State<BillingScreen>
                         KiviloSelectOption(value: team.id, label: team.name),
                     ],
                     onChanged: (value) {
-                      setState(() => _workspace = value);
+                      setState(() {
+                        _workspace = value;
+                        _status = null;
+                        _products = const [];
+                        _selectedProduct = null;
+                        _error = null;
+                      });
                       unawaited(_load());
                     },
                   ),
@@ -216,7 +229,9 @@ class _BillingScreenState extends State<BillingScreen>
                     ),
                     const SizedBox(height: kiviloButtonGap),
                     TextButton(
-                      onPressed: busy ? null : _initialize,
+                      onPressed: busy
+                          ? null
+                          : (_initialized ? _load : _initialize),
                       child: Text(t.tryAgain),
                     ),
                     const SizedBox(height: kiviloSectionGap),

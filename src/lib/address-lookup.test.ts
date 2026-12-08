@@ -8,7 +8,7 @@ vi.stubGlobal('fetch', fetchMock)
 process.env.ONEMAP_EMAIL = 'kivilo@example.test'
 process.env.ONEMAP_PASSWORD = 'secret'
 
-const { searchAddresses } = await import('@/lib/address-lookup')
+const { searchAddresses, geocodeSingaporeAddress } = await import('@/lib/address-lookup')
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 })
 const login = () => json({ access_token: 'token-1', expiry_timestamp: String(Math.floor(Date.now() / 1000) + 3 * 86400) })
@@ -92,5 +92,24 @@ describe('address lookup', () => {
     for (let i = 0; i < 60; i++) await searchAddresses('agent-3', `query ${i}`)
     await expect(searchAddresses('agent-3', 'one more')).rejects.toThrow('Too many address lookups')
     await expect(searchAddresses('agent-4', 'someone else')).resolves.toEqual([])
+  })
+
+  it('geocodes an exact Singapore postal code and returns null when unverified', async () => {
+    fetchMock.mockResolvedValueOnce(results([
+      row('8', 'SCOTTS ROAD', 'SCOTTS SQUARE', '228238', '1.3058', '103.8331'),
+    ]))
+    expect(await geocodeSingaporeAddress({ postalCode: '228238', line1: '8 Scotts Road' })).toEqual({
+      lat: 1.3058,
+      lng: 103.8331,
+      postalCode: '228238',
+      building: 'Scotts Square',
+      roadName: 'Scotts Road',
+      blkNo: '8',
+    })
+
+    fetchMock.mockResolvedValueOnce(results([
+      row('1', 'OTHER ROAD', 'WRONG', '111111', '1.30', '103.80'),
+    ])).mockResolvedValueOnce(results([]))
+    expect(await geocodeSingaporeAddress({ postalCode: '999999', line1: '999 Nowhere Street' })).toBeNull()
   })
 })

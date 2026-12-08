@@ -86,7 +86,7 @@ const tag = randomUUID().slice(0, 8)
 const people: string[] = []
 const teams: string[] = []
 const agencies: string[] = []
-const periodEnd = Math.floor(new Date('2026-12-01T00:00:00Z').getTime() / 1000)
+const periodEnd = Math.floor(Date.now() / 1000) + 30 * 86400
 
 async function agent(name: string, teamId: string | null = null) {
   const person = await db.stakeholder.create({

@@ -6,7 +6,7 @@ import styles from '../resources.module.css'
 
 const title = 'Virtual staging & rental handover guides for Singapore agents | Kivilo'
 const description = 'Practical Singapore guides covering virtual staging for HDB and condo listings, CEA advertising compliance, 30-photo batch staging, handover checklists, and inspection software selection.'
-const socialImage = '/opengraph-image.png?v=20261206-staging'
+const socialImage = '/opengraph-image.png?v=20261207-hero'
 
 export const metadata: Metadata = {
   title,

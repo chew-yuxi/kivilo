@@ -25,6 +25,7 @@ import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/kivilo_view_tabs.dart';
 import '../ui/page_context_title.dart';
+import '../widgets/campaign_copy_kickoff_drawer.dart';
 import 'batch_staging_composer_screen.dart';
 import 'batch_staging_review_screen.dart';
 import 'billing_screen.dart';
@@ -48,6 +49,7 @@ class MarketingPhotosScreen extends StatefulWidget {
     this.api,
     this.billing,
     this.initialTab = 0,
+    this.promptListingCopy = false,
     this.imageProviderBuilder,
     this.bytesLoader,
     this.photoSaver,
@@ -61,6 +63,7 @@ class MarketingPhotosScreen extends StatefulWidget {
   final Api? api;
   final StoreBilling? billing;
   final int initialTab;
+  final bool promptListingCopy;
   final MarketingImageProviderBuilder? imageProviderBuilder;
   final MarketingBytesLoader? bytesLoader;
   final PhotoLibrarySaver? photoSaver;
@@ -96,18 +99,95 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
   String _batchQuality = 'STANDARD';
   Timer? _pollTimer;
   bool _pollingNow = false;
+  int _consecutivePollFailures = 0;
+  bool _editorOpen = false;
   final Map<String, RoomDetection> _cachedDetections = <String, RoomDetection>{};
   int _savedCount = 0;
   int _saveTotal = 0;
   String? _agentName;
   late int _activeTab = widget.initialTab.clamp(0, 1);
+  bool _kickoffPromptShown = false;
+  bool _draftSavedInSession = false;
+  int _listingRevision = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadAgentName();
-    unawaited(_loading.fresh.then(_syncPollForWorkspace).catchError((_) {}));
+    unawaited(
+      _loading.fresh
+          .then((workspace) {
+            _syncPollForWorkspace(workspace);
+            _maybePromptKickoff(workspace);
+          })
+          .catchError((_) {}),
+    );
+  }
+
+  void _maybePromptKickoff(MarketingWorkspace? workspace) {
+    if (!mounted || workspace == null) return;
+    if (!widget.promptListingCopy ||
+        _kickoffPromptShown ||
+        workspace.hasListingDescription ||
+        _draftSavedInSession ||
+        _activeTab != 0) {
+      return;
+    }
+    _kickoffPromptShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !(ModalRoute.of(context)?.isCurrent ?? false) ||
+          _activeTab != 0 ||
+          _uploading) {
+        return;
+      }
+      unawaited(_openCopyKickoff(workspace));
+    });
+  }
+
+  Future<void> _openCopyKickoff(MarketingWorkspace workspace) async {
+    var draftSavedDuringSheet = false;
+    final outcome = await showCampaignCopyKickoffDrawer(
+      context,
+      propertyId: widget.propertyId,
+      propertyAddress: workspace.propertyAddress,
+      country: workspace.country,
+      api: _api,
+      initialListingType: workspace.listingType,
+      initialAskingPrice: workspace.listingAskingPrice,
+      onDraftSaved: () {
+        draftSavedDuringSheet = true;
+        if (!mounted) return;
+        setState(() {
+          _draftSavedInSession = true;
+          _listingRevision++;
+        });
+      },
+    );
+    if (!mounted) return;
+    if (outcome == CampaignKickoffOutcome.savedContinuePhotos ||
+        (outcome == null && draftSavedDuringSheet)) {
+      if (!_draftSavedInSession) {
+        setState(() {
+          _draftSavedInSession = true;
+          _listingRevision++;
+        });
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Listing draft saved. Add photos whenever ready.'),
+        ),
+      );
+    } else if (outcome == CampaignKickoffOutcome.savedOpenListing) {
+      setState(() {
+        if (!draftSavedDuringSheet) {
+          _draftSavedInSession = true;
+          _listingRevision++;
+        }
+        _activeTab = 1;
+      });
+    }
   }
 
   Future<void> _loadAgentName() async {
@@ -128,15 +208,34 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted) {
-      unawaited(_silentPoll());
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+      return;
+    }
+    if (state == AppLifecycleState.resumed && mounted && !_editorOpen) {
+      _consecutivePollFailures = 0;
+      _syncPollForWorkspace(_loading.latest);
+      if (_loading.latest?.stagingJobs.any((j) => j.isActive) ?? false) {
+        unawaited(_silentPoll());
+      }
     }
   }
 
   void _syncPollForWorkspace(MarketingWorkspace? workspace) {
-    if (!mounted) return;
-    final hasActive =
-        workspace != null && workspace.stagingJobs.any((j) => j.isActive);
+    if (!mounted || _editorOpen) return;
+    if (workspace == null) {
+      _consecutivePollFailures += 1;
+      if (_consecutivePollFailures >= 8 && _pollTimer != null) {
+        _pollTimer?.cancel();
+        _pollTimer = null;
+      }
+      return;
+    }
+    _consecutivePollFailures = 0;
+    final hasActive = workspace.stagingJobs.any((j) => j.isActive);
     if (hasActive && _pollTimer == null) {
       _pollTimer = Timer.periodic(
         const Duration(seconds: 3),
@@ -147,6 +246,23 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       _pollTimer = null;
     }
   }
+
+  MarketingWorkspace _fallbackWorkspaceFromBatch(
+    MarketingStagingBatchResult batch,
+  ) => MarketingWorkspace(
+    propertyId: widget.propertyId,
+    propertyAddress:
+        _loading.latest?.propertyAddress ?? widget.propertyAddress ?? '',
+    country: _loading.latest?.country ?? 'SG',
+    stagingEnabled: _loading.latest?.stagingEnabled ?? true,
+    stagingUsage: batch.stagingUsage ?? _loading.latest?.stagingUsage,
+    assets: _loading.latest?.assets ?? const [],
+    stagingJobs: batch.jobs,
+    branding: _loading.latest?.branding,
+    listingType: _loading.latest?.listingType ?? 'RENT',
+    listingAskingPrice: _loading.latest?.listingAskingPrice,
+    hasListingDescription: _loading.latest?.hasListingDescription ?? false,
+  );
 
   Future<void> _silentPoll() async {
     if (!mounted || _pollingNow) return;
@@ -353,7 +469,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
           _selectedIds.clear();
           _dismissedBatchId = null;
         });
-        await _refresh();
+        final fresh = await _refresh();
+        _syncPollForWorkspace(
+          fresh ?? _fallbackWorkspaceFromBatch(outcome.batchResult),
+        );
         if (!mounted) return;
         final count = outcome.batchResult.jobs.length;
         final photoWord = count == 1 ? 'photo' : 'photos';
@@ -391,6 +510,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
         1;
     final uploadedAssets = <MarketingAsset>[];
     final failedFiles = <XFile>[];
+    Object? firstUploadError;
 
     Future<(XFile, MarketingAsset?)> tryUpload(
       XFile file,
@@ -403,7 +523,8 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
           sortOrder: sortOrder,
         );
         return (file, asset);
-      } catch (_) {
+      } catch (error) {
+        firstUploadError ??= error;
         return (file, null);
       }
     }
@@ -431,16 +552,30 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       if (!mounted) return;
 
       if (failedFiles.isNotEmpty) {
+        final err = firstUploadError;
+        final is403 = err is ApiFailure && err.statusCode == 403;
+        final usage = _loading.latest?.stagingUsage;
+        final canUpgrade =
+            usage == null ||
+            (!usage.needsMoreSeats && (usage.isTrial || usage.plan != 'PRO'));
+        final billing =
+            widget.billing ?? AppleBilling.current ?? PlayBilling.current;
         final photoWord = files.length == 1 ? 'photo' : 'photos';
+        final detail = err != null ? plainError(err) : null;
+        final message = files.length == 1 && detail != null
+            ? detail
+            : detail != null
+            ? 'Uploaded ${uploadedAssets.length} of ${files.length} $photoWord. ${failedFiles.length} failed: $detail'
+            : 'Uploaded ${uploadedAssets.length} of ${files.length} $photoWord. ${failedFiles.length} failed.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Uploaded ${uploadedAssets.length} of ${files.length} $photoWord. ${failedFiles.length} failed.',
-            ),
-            action: SnackBarAction(
-              label: t.retry,
-              onPressed: () => _uploadFiles(failedFiles, roomLabel),
-            ),
+            content: Text(message),
+            action: is403 && canUpgrade && billing != null
+                ? SnackBarAction(label: 'Upgrade', onPressed: _openUpgrade)
+                : SnackBarAction(
+                    label: t.retry,
+                    onPressed: () => _uploadFiles(failedFiles, roomLabel),
+                  ),
           ),
         );
         return;
@@ -737,35 +872,45 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
         }
       }
     }
-    await Navigator.of(context).push<void>(
-      kiviloMediaRoute(
-        (_) => PhotoStudioEditorScreen(
-          propertyId: widget.propertyId,
-          workspace: workspace,
-          groups: groups,
-          initialIndex: index,
-          api: _api,
-          billing:
-              widget.billing ?? AppleBilling.current ?? PlayBilling.current,
-          imageFor: _imageFor,
-          bytesFor: _bytesFor,
-          onWorkspaceChanged: _refresh,
-          agentName: _agentName,
-          photoSaver: widget.photoSaver,
-          photoSharer: widget.photoSharer,
-          watermarkComposer: widget.watermarkComposer,
-          initialHint: initialHint,
-          initialDetection: initialDetection,
-          initialDetections: {..._cachedDetections, ...initialDetections},
-          extraRoomPresets: floorPlanRooms,
+    _editorOpen = true;
+    _pollTimer?.cancel();
+    _pollTimer = null;
+    try {
+      await Navigator.of(context).push<void>(
+        kiviloMediaRoute(
+          (_) => PhotoStudioEditorScreen(
+            propertyId: widget.propertyId,
+            workspace: workspace,
+            groups: groups,
+            initialIndex: index,
+            api: _api,
+            billing:
+                widget.billing ?? AppleBilling.current ?? PlayBilling.current,
+            imageFor: _imageFor,
+            bytesFor: _bytesFor,
+            onWorkspaceChanged: _refresh,
+            agentName: _agentName,
+            photoSaver: widget.photoSaver,
+            photoSharer: widget.photoSharer,
+            watermarkComposer: widget.watermarkComposer,
+            initialHint: initialHint,
+            initialDetection: initialDetection,
+            initialDetections: {..._cachedDetections, ...initialDetections},
+            extraRoomPresets: floorPlanRooms,
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      _editorOpen = false;
+    }
     if (mounted) await _refresh();
   }
 
   String _usageSummary(StagingUsage usage) {
     if (usage.unlimited) return 'Unlimited staging';
+    if (usage.needsMoreSeats) {
+      return 'Seats needed';
+    }
     if (usage.isTrial) {
       return usage.remaining > 0
           ? (usage.remaining == 1
@@ -836,7 +981,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       _selectedIds.clear();
       _dismissedBatchId = null;
     });
-    await _refresh();
+    final fresh = await _refresh();
+    _syncPollForWorkspace(
+      fresh ?? _fallbackWorkspaceFromBatch(outcome.batchResult),
+    );
     if (!mounted) return;
     final count = outcome.batchResult.jobs.length;
     final photoWord = count == 1 ? 'photo' : 'photos';
@@ -865,25 +1013,37 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
         : stagedGroups;
     final targets = focused.isNotEmpty ? focused : stagedGroups;
 
-    final chosen = await Navigator.push<List<StudioPhotoGroup>>(
-      context,
-      kiviloMediaRoute(
-        (_) => BatchStagingReviewScreen(
-          propertyId: widget.propertyId,
-          workspace: workspace,
-          stagedGroups: targets,
-          api: _api,
-          imageFor: _imageFor,
-          onBatchQueued: () async {
-            if (!mounted) return;
-            setState(() => _dismissedBatchId = null);
-            await _refresh();
-          },
+    _editorOpen = true;
+    _pollTimer?.cancel();
+    _pollTimer = null;
+    final List<StudioPhotoGroup>? chosen;
+    try {
+      chosen = await Navigator.push<List<StudioPhotoGroup>>(
+        context,
+        kiviloMediaRoute(
+          (_) => BatchStagingReviewScreen(
+            propertyId: widget.propertyId,
+            workspace: workspace,
+            stagedGroups: targets,
+            api: _api,
+            imageFor: _imageFor,
+            billing:
+                widget.billing ?? AppleBilling.current ?? PlayBilling.current,
+            onRefreshWorkspace: _refresh,
+            onBatchQueued: () async {
+              if (!mounted) return;
+              setState(() => _dismissedBatchId = null);
+              await _refresh();
+            },
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      _editorOpen = false;
+    }
+    if (mounted) _syncPollForWorkspace(_loading.latest);
     if (chosen == null || chosen.isEmpty || !mounted) return;
-    await _confirmAndSaveAll(workspace, chosen);
+    await _confirmAndSaveAll(_loading.latest ?? workspace, chosen);
   }
 
   Future<void> _enqueueBatch(
@@ -911,22 +1071,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
         _dismissedBatchId = null;
       });
       final fresh = await _refresh();
-      _syncPollForWorkspace(
-        fresh ??
-            MarketingWorkspace(
-              propertyId: widget.propertyId,
-              propertyAddress:
-                  _loading.latest?.propertyAddress ??
-                  widget.propertyAddress ??
-                  '',
-              country: _loading.latest?.country ?? 'SG',
-              stagingEnabled: _loading.latest?.stagingEnabled ?? true,
-              stagingUsage: batch.stagingUsage ?? _loading.latest?.stagingUsage,
-              assets: _loading.latest?.assets ?? const [],
-              stagingJobs: batch.jobs,
-              branding: _loading.latest?.branding,
-            ),
-      );
+      _syncPollForWorkspace(fresh ?? _fallbackWorkspaceFromBatch(batch));
       if (!mounted) return;
       final count = batch.jobs.length;
       final photoWord = count == 1 ? 'photo' : 'photos';
@@ -942,10 +1087,16 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       final is403 = error is ApiFailure && error.statusCode == 403;
       if (is403) await _refresh();
       if (!mounted) return;
+      final usage = _loading.latest?.stagingUsage;
+      final canUpgrade =
+          usage == null ||
+          (!usage.needsMoreSeats && (usage.isTrial || usage.plan != 'PRO'));
+      final billing =
+          widget.billing ?? AppleBilling.current ?? PlayBilling.current;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(plainError(error)),
-          action: is403 && widget.billing != null
+          action: is403 && canUpgrade && billing != null
               ? SnackBarAction(label: 'Upgrade', onPressed: _openUpgrade)
               : null,
         ),
@@ -1637,6 +1788,21 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                           ).textTheme.bodyMedium,
                                           textAlign: TextAlign.center,
                                         ),
+                                        if (!workspace.hasListingDescription &&
+                                            !_draftSavedInSession) ...[
+                                          const SizedBox(height: 16),
+                                          OutlinedButton.icon(
+                                            onPressed: () =>
+                                                _openCopyKickoff(workspace),
+                                            icon: const Icon(
+                                              Icons.description_outlined,
+                                              size: 18,
+                                            ),
+                                            label: const Text(
+                                              'Draft listing copy & nearby MRT (free)',
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   ),
@@ -1742,8 +1908,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                 KiviloContent(
                   maxWidth: 840,
                   child: ListingBlastSection(
+                    key: ValueKey('listing-${widget.propertyId}-$_listingRevision'),
                     propertyId: widget.propertyId,
                     api: _api,
+                    freshOnly: _listingRevision > 0,
                   ),
                 ),
               ],

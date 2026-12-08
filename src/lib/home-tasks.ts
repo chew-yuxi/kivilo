@@ -414,26 +414,39 @@ export async function homeTasks(actorId: string, context: HomeContext, now = new
 /// the landlord or tenant has not answered, the only ones that make a row. Filtered
 /// before the bound, so years of settled check-outs never crowd out a new statement.
 async function pendingStatements(inspections: Prisma.InspectionWhereInput) {
-  const candidates = await db.inspection.findMany({
-    where: { AND: [inspections, { kind: 'CHECK_OUT', status: 'COMPLETED', assessments: { some: {} } }] },
-    select: { id: true },
-  })
-  if (candidates.length === 0) return []
-  const rows = await db.$queryRaw<{ inspectionId: string }[]>`
-    SELECT latest."inspectionId" FROM (
-      SELECT DISTINCT ON ("inspectionId") "id", "inspectionId", "snapshot"
-      FROM "AssessmentVersion"
-      WHERE "inspectionId" IN (${Prisma.join(candidates.map((row) => row.id))})
-      ORDER BY "inspectionId", "version" DESC
-    ) latest
-    JOIN "Inspection" i ON i."id" = latest."inspectionId"
-    JOIN "Tenancy" t ON t."id" = i."tenancyId"
-    WHERE latest."snapshot" ? 'deposit'
-      AND (
-        NOT EXISTS (SELECT 1 FROM "AssessmentResponse" r WHERE r."assessmentVersionId" = latest."id" AND r."stakeholderId" = t."landlordId")
-        OR NOT EXISTS (SELECT 1 FROM "AssessmentResponse" r WHERE r."assessmentVersionId" = latest."id" AND r."stakeholderId" = t."tenantId")
-      )`
-  return rows.map((row) => row.inspectionId)
+  const collected: string[] = []
+  let cursor: string | undefined
+  while (collected.length < HOME_SOURCE_LIMIT) {
+    const batch = await db.inspection.findMany({
+      where: { AND: [inspections, { kind: 'CHECK_OUT', status: 'COMPLETED', assessments: { some: {} } }] },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      take: 200,
+      select: { id: true },
+    })
+    if (batch.length === 0) break
+    cursor = batch[batch.length - 1].id
+    const rows = await db.$queryRaw<{ inspectionId: string }[]>`
+      SELECT latest."inspectionId" FROM (
+        SELECT DISTINCT ON ("inspectionId") "id", "inspectionId", "snapshot"
+        FROM "AssessmentVersion"
+        WHERE "inspectionId" IN (${Prisma.join(batch.map((row) => row.id))})
+        ORDER BY "inspectionId", "version" DESC
+      ) latest
+      JOIN "Inspection" i ON i."id" = latest."inspectionId"
+      JOIN "Tenancy" t ON t."id" = i."tenancyId"
+      WHERE latest."snapshot" ? 'deposit'
+        AND (
+          NOT EXISTS (SELECT 1 FROM "AssessmentResponse" r WHERE r."assessmentVersionId" = latest."id" AND r."stakeholderId" = t."landlordId")
+          OR NOT EXISTS (SELECT 1 FROM "AssessmentResponse" r WHERE r."assessmentVersionId" = latest."id" AND r."stakeholderId" = t."tenantId")
+        )`
+    for (const row of rows) {
+      collected.push(row.inspectionId)
+      if (collected.length >= HOME_SOURCE_LIMIT) break
+    }
+    if (batch.length < 200) break
+  }
+  return collected
 }
 
 /// Overdue deadlines, then dated rows soonest first, then undated work. A row's date

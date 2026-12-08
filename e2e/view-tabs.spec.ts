@@ -9,6 +9,7 @@ test('property tabs keep the selected view visible on a narrow phone', async ({ 
   const stages = page.locator('nav').filter({ has: page.getByRole('link', { name: 'Recently deleted', exact: true }) })
   const selected = stages.locator('a[aria-current="page"]')
   await expect(selected).toHaveText('Recently deleted')
+  await stages.scrollIntoViewIfNeeded()
   await expect(selected).toBeInViewport({ ratio: 1 })
   await expect(stages.locator('[data-measured]')).toBeVisible()
   const mark = await selected.evaluate(element => {
@@ -33,5 +34,6 @@ test('property tabs keep the selected view visible on a narrow phone', async ({ 
   await expect(page).toHaveURL(/filter=archived&q=Bayview/)
   await page.goBack()
   await expect(selected).toHaveText('Recently deleted')
+  await stages.scrollIntoViewIfNeeded()
   await expect(selected).toBeInViewport({ ratio: 1 })
 })

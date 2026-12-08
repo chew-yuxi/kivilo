@@ -48,17 +48,17 @@ export function ScrollScene({
       rafId = 0
       const vh = window.innerHeight || 900
       const trustEl = document.getElementById('trust')
-      const pricingEl = document.getElementById('pricing')
+      const lightResumeEl = document.getElementById('mobile-app') ?? document.getElementById('pricing')
       const startEl = document.getElementById('get-started')
 
       let targetDark = 0
-      if (trustEl && pricingEl) {
+      if (trustEl && lightResumeEl) {
         const trustRect = trustEl.getBoundingClientRect()
-        const pricingRect = pricingEl.getBoundingClientRect()
+        const lightResumeRect = lightResumeEl.getBoundingClientRect()
         const isNarrow = window.innerWidth < 1020
         const enterTrigger = isNarrow ? vh * 0.88 : vh * 0.56
         const enterDark = clamp((enterTrigger - trustRect.top) / (vh * 0.22))
-        const leaveDark = clamp((vh * 0.88 - pricingRect.top) / (vh * 0.22))
+        const leaveDark = clamp((vh * 0.88 - lightResumeRect.top) / (vh * 0.22))
         targetDark = clamp(enterDark - leaveDark)
       }
 

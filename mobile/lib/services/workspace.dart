@@ -58,6 +58,8 @@ class Workspace extends ChangeNotifier {
   AgencySummary? get agency =>
       index.agencies.where((team) => team.id == value).firstOrNull;
 
+  int _mutationSeq = 0;
+
   bool _valid(String? choice) =>
       choice == null ||
       switch (choice) {
@@ -68,7 +70,12 @@ class Workspace extends ChangeNotifier {
       };
 
   Future<void> refresh() async {
-    _choice = await api.workspacePreference();
+    final seq = ++_mutationSeq;
+    final previousProfile = profile;
+    final previousIndex = index;
+    final previousChoice = _choice;
+    final previousValue = value;
+    final savedChoice = await api.workspacePreference();
     UserProfile nextProfile;
     AgencyIndex next;
     try {
@@ -77,14 +84,40 @@ class Workspace extends ChangeNotifier {
     } on ApiFailure catch (error) {
       // An explicit All properties choice can reopen the existing offline library
       // on first launch after upgrading, before a team index was ever cached.
-      if (all && error.statusCode == null) return;
+      final offlineAll =
+          (savedChoice ?? (hasWork ? 'all' : null)) == 'all' || all;
+      if (offlineAll && error.statusCode == null) {
+        if (seq == _mutationSeq && previousValue == 'all' && _choice == null) {
+          _choice = savedChoice;
+        }
+        return;
+      }
       rethrow;
+    }
+    if (seq != _mutationSeq) {
+      if (previousProfile != nextProfile || previousIndex != next) {
+        profile = nextProfile;
+        index = next;
+        notifyListeners();
+      }
+      return;
     }
     profile = nextProfile;
     index = next;
-    final valid = _valid(_choice);
+    final valid = _valid(savedChoice);
     if (!valid) await api.saveWorkspacePreference(null);
-    _choice = valid ? _choice : null;
+    if (seq != _mutationSeq) {
+      notifyListeners();
+      return;
+    }
+    _choice = valid ? savedChoice : null;
+    api.rememberWorkspace(value);
+    if (previousProfile != profile ||
+        previousIndex != index ||
+        previousChoice != _choice ||
+        previousValue != value) {
+      notifyListeners();
+    }
   }
 
   Future<void> select(String value) async {
@@ -96,9 +129,12 @@ class Workspace extends ChangeNotifier {
         404,
       );
     }
+    final seq = ++_mutationSeq;
     final changed = value != this.value;
     await api.saveWorkspacePreference(value);
+    if (seq != _mutationSeq) return;
     _choice = value;
+    api.rememberWorkspace(this.value);
     if (changed) notifyListeners();
   }
 }

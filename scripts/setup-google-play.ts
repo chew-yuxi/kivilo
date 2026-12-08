@@ -2,6 +2,7 @@ import 'dotenv/config'
 import { readFile } from 'node:fs/promises'
 import { JWT } from 'google-auth-library'
 import { GOOGLE_PLAY_BASE_PLAN_ID, GOOGLE_PLAY_PACKAGE_NAME, GOOGLE_PLAY_PRODUCTS } from '@/lib/google-play-catalog'
+import { PRO_PRICE_SGD_PER_SEAT } from '@/lib/plan-limits'
 
 // Use an operator credential for catalog setup, never the deployed runtime key.
 // Default is read-only. Draft creation and activation are separate explicit steps.
@@ -23,7 +24,7 @@ function verify(product: Product, seats: number) {
   if (product.basePlans?.length !== 1 || plan?.autoRenewingBasePlanType?.billingPeriodDuration !== 'P1M' ||
       plan.autoRenewingBasePlanType.resubscribeState !== 'RESUBSCRIBE_STATE_INACTIVE' ||
       !region?.newSubscriberAvailability || region.price?.currencyCode !== 'SGD' ||
-      Number(region.price.units) !== 39 * seats || (region.price.nanos ?? 0) !== 0 ||
+      Number(region.price.units) !== PRO_PRICE_SGD_PER_SEAT * seats || (region.price.nanos ?? 0) !== 0 ||
       plan.regionalConfigs?.some((value) => value.regionCode !== 'SG' && value.newSubscriberAvailability)) {
     throw new Error(`${product.productId}: catalog differs from the reviewed monthly Singapore plan; review in Play Console`)
   }
@@ -58,7 +59,7 @@ async function main() {
             description: catalog.kind === 'personal'
               ? 'A monthly Kivilo Pro subscription for your personal workspace.'
               : `A monthly Kivilo Pro subscription for one team, with ${catalog.seats} ${catalog.seats === 1 ? 'seat' : 'seats'}.`,
-            benefits: [`${25 * catalog.seats} active properties`, ...(catalog.kind === 'team' ? ['Shared property allowance for your team'] : [])],
+            benefits: ['Unlimited active properties', ...(catalog.kind === 'team' ? ['Shared property allowance for your team'] : [])],
           }],
           basePlans: [{ basePlanId: GOOGLE_PLAY_BASE_PLAN_ID,
             autoRenewingBasePlanType: {
@@ -67,7 +68,7 @@ async function main() {
               resubscribeState: 'RESUBSCRIBE_STATE_INACTIVE',
             },
             regionalConfigs: [{ regionCode: 'SG', newSubscriberAvailability: true,
-              price: { currencyCode: 'SGD', units: String(39 * catalog.seats), nanos: 0 } }],
+              price: { currencyCode: 'SGD', units: String(PRO_PRICE_SGD_PER_SEAT * catalog.seats), nanos: 0 } }],
           }],
         },
       })
@@ -84,7 +85,7 @@ async function main() {
       state = verify(response.data, catalog.seats)
       if (state !== 'ACTIVE') throw new Error(`${catalog.productId}: activation was not confirmed`)
     }
-    console.log(`${catalog.productId}: ${state}, SGD ${39 * catalog.seats}/month, ${25 * catalog.seats} active properties`)
+    console.log(`${catalog.productId}: ${state}, SGD ${PRO_PRICE_SGD_PER_SEAT * catalog.seats}/month, unlimited active properties`)
   }
 }
 

@@ -21,8 +21,19 @@ type DilisenseRecord = {
 
 export type PepEntry = ListEntry & { pepType: string | null; positions: string[] }
 
-/// "07/10/1952" or "00/00/2019"; only the year is compared.
-const year = (date: string) => Number(date.slice(-4)) || null
+const YEAR_IN_DATE = /\b(1\d{3}|2\d{3})\b/
+
+/// "07/10/1952", "1964-06-19", or "00/00/2019"; only the 4-digit year is compared.
+const year = (date: unknown) => {
+  if (typeof date !== 'string') return null
+  const match = date.match(YEAR_IN_DATE)
+  return match ? Number(match[1]) : null
+}
+
+const cleanStrings = (values: unknown) =>
+  Array.isArray(values)
+    ? values.filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
+    : []
 
 export async function pepEntries(name: string, dateOfBirth: Date | null, fetcher: typeof fetch = fetch) {
   const key = process.env.DILISENSE_API_KEY
@@ -33,21 +44,44 @@ export async function pepEntries(name: string, dateOfBirth: Date | null, fetcher
     const iso = dateOfBirth.toISOString()
     url.searchParams.set('dob', `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`)
   }
-  const response = await fetcher(url, { headers: { 'x-api-key': key }, cache: 'no-store' })
+  const response = await fetcher(url, {
+    headers: { 'x-api-key': key },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
+  })
   if (!response.ok) throw new Error(`Dilisense answered HTTP ${response.status}`)
-  const body = (await response.json()) as { timestamp?: string; found_records?: DilisenseRecord[] }
-  const records = (body.found_records ?? []).filter((record) => record.source_type === 'PEP')
+  let body: { timestamp?: unknown; found_records?: unknown }
+  try {
+    body = (await response.json()) as { timestamp?: unknown; found_records?: unknown }
+  } catch {
+    throw new Error('Dilisense returned invalid JSON')
+  }
+  const rawRecords = Array.isArray(body?.found_records) ? body.found_records : []
+  const records = rawRecords.filter(
+    (record): record is DilisenseRecord =>
+      typeof record === 'object' &&
+      record !== null &&
+      (record as { source_type?: unknown }).source_type === 'PEP' &&
+      typeof (record as { name?: unknown }).name === 'string' &&
+      (record as { name: string }).name.trim().length > 0,
+  )
   const entries: PepEntry[] = records.map((record) => ({
     list: 'PEP',
-    reference: `Dilisense ${record.id}`,
+    reference: `Dilisense ${String(record.id ?? '')}`,
     kind: 'INDIVIDUAL',
-    names: [record.name, ...(record.alias_names ?? [])].map((listed) => ({ name: listed, weak: false })),
-    birthYears: [...new Set((record.date_of_birth ?? []).map(year).filter((value): value is number => value !== null))],
-    nationalities: record.citizenship ?? [],
+    names: [record.name, ...cleanStrings(record.alias_names)].map((listed) => ({ name: listed, weak: false })),
+    birthYears: [...new Set(cleanStrings(record.date_of_birth).map(year).filter((value): value is number => value !== null))],
+    nationalities: cleanStrings(record.citizenship),
     listedOn: null,
-    pepType: record.pep_type ?? null,
-    positions: (record.positions ?? []).slice(0, 3),
+    pepType: typeof record.pep_type === 'string' ? record.pep_type : null,
+    positions: cleanStrings(record.positions).slice(0, 3),
   }))
+  const timestamp =
+    typeof body?.timestamp === 'string' &&
+    body.timestamp.trim().length > 0 &&
+    !Number.isNaN(Date.parse(body.timestamp))
+      ? body.timestamp
+      : new Date().toISOString()
   return {
     entries,
     /// What the check was, for the record: when, and a fingerprint of what came back.
@@ -55,7 +89,7 @@ export async function pepEntries(name: string, dateOfBirth: Date | null, fetcher
       source: 'PEP' as const,
       publishedAt: null,
       checksum: createHash('sha256').update(JSON.stringify(records)).digest('hex'),
-      fetchedAt: body.timestamp ?? new Date().toISOString(),
+      fetchedAt: timestamp,
     },
   }
 }

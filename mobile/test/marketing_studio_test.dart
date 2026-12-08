@@ -31,6 +31,7 @@ import 'package:kivilo/services/watermark_exporter.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_format.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/widgets/campaign_copy_kickoff_drawer.dart';
 
 Future<Uint8List> _solidPng(int width, int height, Color color) async {
   final recorder = ui.PictureRecorder();
@@ -134,6 +135,11 @@ class _FakeMarketingApi extends Api {
   Object? stageError;
   Object? renameError;
   bool asyncBatchMode;
+  Future<MarketingStagingBatchResult> Function(
+    List<BatchStagingItem> items,
+    String quality,
+  )?
+  onStageBatch;
   final List<String> enhancedIds = [];
   final List<(String, String, String)> stagedCalls = [];
   final List<(List<String>, String, String)> batchStageCalls = [];
@@ -243,6 +249,10 @@ class _FakeMarketingApi extends Api {
       assets: List.unmodifiable(sorted),
       stagingJobs: List.unmodifiable(stagingJobs),
       branding: agencyBranding,
+      hasListingDescription:
+          listingWorkspace?.listing.description?.trim().isNotEmpty == true,
+      listingType: listingWorkspace?.listing.listingType ?? 'RENT',
+      listingAskingPrice: listingWorkspace?.listing.askingPrice,
     );
   }
 
@@ -320,14 +330,49 @@ class _FakeMarketingApi extends Api {
   }
 
   @override
-  Future<({String headline, String description})> generateListingCopy(
+  Future<GeneratedListingCopyResult> generateListingCopy(
     String propertyId,
     Map<String, dynamic> body,
   ) async {
     generatedCopyPayloads.add(body);
-    return (
-      headline: 'Bright Corner Marina Unit',
-      description: '2 mins to Marina Bay MRT.',
+    const headline = '2BR Condominium at Marina One (For Rent)';
+    const description =
+        'Bright 2-bedroom unit near Marina Bay MRT.\n\nNearby MRT / Transit:\n- Marina Bay MRT (NS27/CE2/TE20), 4 min walk (340 m)\n\nSchools Nearby:\n- Cantonment Primary School (within 2 km, 1.5 km)';
+    if (body['saveDraft'] == true) {
+      final current = listingWorkspace ?? await propertyListing(propertyId);
+      listingWorkspace = PropertyListingWorkspace(
+        propertyId: propertyId,
+        propertyAddress: current.propertyAddress,
+        country: current.country,
+        currency: current.currency,
+        listing: PropertyListingInfo(
+          id: current.listing.id ?? 'lst-draft',
+          slug: current.listing.slug,
+          published: current.listing.published,
+          listingType:
+              body['listingType'] as String? ?? current.listing.listingType,
+          title: headline,
+          askingPrice:
+              body['askingPrice'] as int? ?? current.listing.askingPrice,
+          bedrooms: current.listing.bedrooms,
+          bathrooms: current.listing.bathrooms,
+          areaSqft: current.listing.areaSqft,
+          description: description,
+        ),
+        channels: current.channels,
+        analytics: current.analytics,
+        enquiries: current.enquiries,
+      );
+    }
+    return const GeneratedListingCopyResult(
+      headline: headline,
+      description: description,
+      summary: 'Bright 2-bedroom unit near Marina Bay MRT.',
+      mrt: ['Marina Bay MRT (NS27/CE2/TE20), 4 min walk (340 m)'],
+      schools: ['Cantonment Primary School (within 2 km, 1.5 km)'],
+      verified: true,
+      sources: ['OneMap Search', 'OneMap Walking Route', 'MOE Schools'],
+      savedDraft: true,
     );
   }
 
@@ -405,6 +450,9 @@ class _FakeMarketingApi extends Api {
               style: style ?? 'MODERN_CONDO',
             ),
         ];
+    if (onStageBatch != null) {
+      return onStageBatch!(effectiveItems, quality);
+    }
     batchStageItemCalls.add((List.of(effectiveItems), quality));
     batchStageCalls.add((
       [for (final i in effectiveItems) i.assetId],
@@ -3728,7 +3776,479 @@ void main() {
       // Confirm save drawer.
       await tester.tap(find.widgetWithText(FilledButton, 'Save 1 photo'));
       await tester.pumpAndSettle();
-      expect(savedUrls, ['mem://s1']);
+      expect(savedUrls, ['mem://staged']);
+    },
+  );
+
+  testWidgets(
+    'MarketingPhotosScreen with promptListingCopy immediately opens kickoff drawer, saves draft, and hydrates Listing & blast',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final api = _FakeMarketingApi();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: api,
+            promptListingCopy: true,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CampaignCopyKickoffSheet), findsOneWidget);
+      expect(find.text('Draft your listing description?'), findsOneWidget);
+      expect(find.text('Generate listing copy'), findsOneWidget);
+
+      await tester.tap(find.text('Generate listing copy'));
+      await tester.pumpAndSettle();
+
+      expect(api.generatedCopyPayloads.length, 1);
+      expect(api.generatedCopyPayloads.single['saveDraft'], true);
+      expect(find.text('Verified with OneMap & MOE data'), findsOneWidget);
+      expect(
+        find.text('2BR Condominium at Marina One (For Rent)'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Edit listing & publish'));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.text('Draft your listing description?'), findsNothing);
+      expect(find.byType(ListingBlastSection), findsOneWidget);
+      expect(
+        find.text('2BR Condominium at Marina One (For Rent)'),
+        findsWidgets,
+      );
+    },
+  );
+
+  testWidgets(
+    'MarketingPhotosScreen with promptListingCopy does not pop drawer when listing description already exists, and Skip reveals inline button',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final apiWithDesc = _FakeMarketingApi(
+        listingWorkspace: const PropertyListingWorkspace(
+          propertyId: 'prop-1',
+          propertyAddress: '12 Marina Way #18-04',
+          country: 'SG',
+          currency: 'SGD',
+          listing: PropertyListingInfo(
+            published: false,
+            listingType: 'RENT',
+            title: 'Existing headline',
+            description: 'Existing verified description',
+          ),
+          channels: [],
+          analytics: ListingAnalytics(),
+          enquiries: [],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            key: const ValueKey('with-desc'),
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: apiWithDesc,
+            promptListingCopy: true,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Draft your listing description?'), findsNothing);
+
+      // Fresh campaign skipped shows inline button on empty Photos card.
+      final apiEmpty = _FakeMarketingApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            key: const ValueKey('without-desc'),
+            propertyId: 'prop-2',
+            propertyAddress: '8 Scotts Road #10-01',
+            api: apiEmpty,
+            promptListingCopy: true,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.text('Draft your listing description?'), findsOneWidget);
+      await tester.tap(find.text('Skip for now'));
+      await tester.pumpAndSettle();
+      expect(find.text('Draft your listing description?'), findsNothing);
+      expect(
+        find.text('Draft listing copy & nearby MRT (free)'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'MarketingPhotosScreen barrier dismiss of Stage 2 kickoff drawer refreshes Listing & blast, and StudioScreen shows needsMoreSeats copy',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final api = _FakeMarketingApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: MarketingPhotosScreen(
+            propertyId: 'prop-1',
+            propertyAddress: '12 Marina Way #18-04',
+            api: api,
+            promptListingCopy: true,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.text('Draft your listing description?'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Asking price (S\$, optional)'),
+        '6500',
+      );
+      await tester.tap(find.text('Generate listing copy'));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Verified with OneMap & MOE data'), findsOneWidget);
+
+      // Dismiss bottom sheet by tapping modal barrier/scrim outside sheet.
+      await tester.tapAt(const Offset(10, 40));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+
+      // Switching to Listing & blast shows the drafted listing immediately.
+      await tester.tap(find.text('Listing & blast'));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(
+          TextField,
+          '2BR Condominium at Marina One (For Rent)',
+        ),
+        findsOneWidget,
+      );
+
+      // StudioScreen renders seat guidance when needsMoreSeats is true.
+      final seatsApi = _FakeMarketingApi(
+        overview: const StudioOverview(
+          stagingEnabled: true,
+          stagingUsage: StagingUsage(
+            used: 0,
+            limit: 0,
+            remaining: 0,
+            plan: 'PRO',
+            needsMoreSeats: true,
+          ),
+          origin: 'https://my.kivilo.app',
+          properties: [],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: StudioScreen(api: seatsApi),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Add Pro seats for active team members to unlock staging, HDR free',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'BatchStagingReviewScreen keeps in-flight restage tracking across overlapping polls and ignores older failures',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final bytes = (await tester.runAsync(
+        () => _solidPng(300, 400, const Color(0xFF9CA3AF)),
+      ))!;
+      const usage = StagingUsage(
+        used: 1,
+        limit: 60,
+        remaining: 59,
+        plan: 'PRO',
+      );
+      const orig1 = MarketingAsset(
+        id: 'orig-1',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-05T00:00:00Z',
+        url: 'mem://o1',
+      );
+      const stg1 = MarketingAsset(
+        id: 'stg-1',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'STAGED',
+        stagingStyle: 'MODERN_CONDO',
+        sourceAssetId: 'orig-1',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-05T00:01:00Z',
+        url: 'mem://s1',
+      );
+      const orig2 = MarketingAsset(
+        id: 'orig-2',
+        propertyId: 'prop-1',
+        roomLabel: 'Balcony',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 1,
+        createdAt: '2026-12-05T00:02:00Z',
+        url: 'mem://o2',
+      );
+      const stg2 = MarketingAsset(
+        id: 'stg-2',
+        propertyId: 'prop-1',
+        roomLabel: 'Balcony',
+        variant: 'STAGED',
+        stagingStyle: 'DAY_TO_DUSK',
+        sourceAssetId: 'orig-2',
+        mimeType: 'image/jpeg',
+        sortOrder: 1,
+        createdAt: '2026-12-05T00:03:00Z',
+        url: 'mem://s2',
+      );
+      const oldFailOrig1 = MarketingStagingJob(
+        id: 'j-old-fail',
+        batchId: 'b-old',
+        sourceAssetId: 'orig-1',
+        style: 'MINIMALIST',
+        qualityTier: 'STANDARD',
+        creditsCost: 1,
+        status: 'FAILED',
+        errorMessage: 'Old failure',
+        createdAt: '2026-12-05T00:00:30Z',
+      );
+      const queuedBalcony = MarketingStagingJob(
+        id: 'j-b2',
+        batchId: 'b-2',
+        sourceAssetId: 'orig-2',
+        style: 'DAY_TO_DUSK',
+        qualityTier: 'STANDARD',
+        creditsCost: 1,
+        status: 'QUEUED',
+        createdAt: '2026-12-05T00:05:00Z',
+      );
+      const queuedLiving = MarketingStagingJob(
+        id: 'j-l1-new',
+        batchId: 'b-3',
+        sourceAssetId: 'orig-1',
+        style: 'JAPANDI',
+        qualityTier: 'STANDARD',
+        creditsCost: 1,
+        status: 'QUEUED',
+        createdAt: '2026-12-05T00:06:00Z',
+      );
+
+      final api = _FakeMarketingApi(
+        stagingUsage: usage,
+        initial: const [orig1, stg1, orig2, stg2],
+        initialJobs: const [oldFailOrig1],
+      );
+      final initialWorkspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way #18-04',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: usage,
+        assets: const [orig1, stg1, orig2, stg2],
+        stagingJobs: const [oldFailOrig1],
+      );
+
+      var pollReturnsCompleted = false;
+      var pollCalls = 0;
+      final livingCompleter = Completer<MarketingStagingBatchResult>();
+      api.onStageBatch = (items, quality) async {
+        final item = items.single;
+        if (item.assetId == 'orig-2') {
+          return const MarketingStagingBatchResult(
+            batchId: 'b-2',
+            jobs: [queuedBalcony],
+            stagingUsage: usage,
+          );
+        }
+        return livingCompleter.future;
+      };
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: BatchStagingReviewScreen(
+            propertyId: 'prop-1',
+            workspace: initialWorkspace,
+            stagedGroups: buildStudioPhotoGroups(initialWorkspace.assets),
+            api: api,
+            imageFor: (_) => MemoryImage(bytes),
+            onRefreshWorkspace: () async {
+              pollCalls++;
+              if (!pollReturnsCompleted) {
+                return const MarketingWorkspace(
+                  propertyId: 'prop-1',
+                  propertyAddress: '12 Marina Way #18-04',
+                  country: 'SG',
+                  stagingEnabled: true,
+                  stagingUsage: usage,
+                  assets: [orig1, stg1, orig2, stg2],
+                  stagingJobs: [queuedBalcony, oldFailOrig1],
+                );
+              }
+              return const MarketingWorkspace(
+                propertyId: 'prop-1',
+                propertyAddress: '12 Marina Way #18-04',
+                country: 'SG',
+                stagingEnabled: true,
+                stagingUsage: usage,
+                assets: [
+                  orig1,
+                  stg1,
+                  MarketingAsset(
+                    id: 'stg-1-japandi',
+                    propertyId: 'prop-1',
+                    roomLabel: 'Living room',
+                    variant: 'STAGED',
+                    stagingStyle: 'JAPANDI',
+                    sourceAssetId: 'orig-1',
+                    mimeType: 'image/jpeg',
+                    sortOrder: 0,
+                    createdAt: '2026-12-05T00:07:00Z',
+                    url: 'mem://s1-j',
+                  ),
+                  orig2,
+                  stg2,
+                ],
+                stagingJobs: [
+                  MarketingStagingJob(
+                    id: 'j-l1-new',
+                    batchId: 'b-3',
+                    sourceAssetId: 'orig-1',
+                    style: 'JAPANDI',
+                    qualityTier: 'STANDARD',
+                    creditsCost: 1,
+                    status: 'COMPLETED',
+                    resultAssetId: 'stg-1-japandi',
+                    createdAt: '2026-12-05T00:06:00Z',
+                    completedAt: '2026-12-05T00:07:00Z',
+                  ),
+                  MarketingStagingJob(
+                    id: 'j-b2',
+                    batchId: 'b-2',
+                    sourceAssetId: 'orig-2',
+                    style: 'DAY_TO_DUSK',
+                    qualityTier: 'STANDARD',
+                    creditsCost: 1,
+                    status: 'COMPLETED',
+                    resultAssetId: 'stg-2',
+                    createdAt: '2026-12-05T00:05:00Z',
+                    completedAt: '2026-12-05T00:06:00Z',
+                  ),
+                  oldFailOrig1,
+                ],
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Start an active poll timer via orig-2 first so ticks run while orig-1 submits.
+      await tester.tap(find.byTooltip('Next staged'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Regenerate'));
+      await tester.pumpAndSettle();
+      final duskLabel = marketingStagingStyleLabel('DAY_TO_DUSK');
+      await tester.ensureVisible(find.text(duskLabel).last);
+      await tester.tap(find.text(duskLabel).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Regenerate (1 credit)').last);
+      await tester.pumpAndSettle();
+
+      // Navigate back to orig-1 and start a second restage whose POST stays in flight.
+      await tester.tap(find.byTooltip('Previous staged'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Regenerate'));
+      await tester.pumpAndSettle();
+      final japandiLabel = marketingStagingStyleLabel('JAPANDI');
+      await tester.ensureVisible(find.text(japandiLabel).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(japandiLabel).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Regenerate (1 credit)').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // Trigger poll tick while orig-1 POST is still in flight.
+      await tester.pump(const Duration(seconds: 2));
+      expect(pollCalls, greaterThanOrEqualTo(1));
+      expect(find.text('Old failure'), findsNothing);
+
+      // Complete orig-1 POST and verify follow-up poll tracks j-l1-new cleanly.
+      pollReturnsCompleted = true;
+      livingCompleter.complete(
+        const MarketingStagingBatchResult(
+          batchId: 'b-3',
+          jobs: [queuedLiving],
+          stagingUsage: usage,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Old failure'), findsNothing);
+      final callsBeforeIdle = pollCalls;
+      await tester.pump(const Duration(seconds: 4));
+      expect(pollCalls, callsBeforeIdle);
     },
   );
 }

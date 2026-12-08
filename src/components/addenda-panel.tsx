@@ -80,7 +80,7 @@ export function AddendaPanel({
               </a>
               <span className="text-xs text-gray-500">
                 {row.acknowledgements.map((ack) =>
-                  w.ackStatus(ack.role, Boolean(ack.acknowledgedAt), ack.inPerson)).join(' · ')}
+                  w.ackStatus(ack.role, Boolean(ack.acknowledgedAt), ack.inPerson)).join(', ')}
               </span>
             </li>
           ))}

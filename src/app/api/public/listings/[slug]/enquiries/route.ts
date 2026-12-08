@@ -12,7 +12,7 @@ export async function POST(
     const { slug } = await context.params
     const body = await request.json()
     const ip =
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       request.headers.get('x-real-ip')
     const userAgent = request.headers.get('user-agent')
     const result = await submitListingEnquiry(slug, body, { ip, userAgent })

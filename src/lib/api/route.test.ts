@@ -83,5 +83,19 @@ describe('API error mapping', () => {
       error: 'listing_copy_failed',
       message: 'Could not generate listing copy right now. Please try again in a moment.',
     })
+
+    const copyLimitMsg =
+      'Daily limit reached (3 free listing descriptions per day). Resets tomorrow, or upgrade to Pro for unlimited listing copy.'
+    const copyLimited = authed(async () => {
+      throw new Error(copyLimitMsg)
+    })
+    const copyLimitedRes = await copyLimited(new Request('https://kivilo.example/api/v1/synthetic'), {
+      params: Promise.resolve({}),
+    })
+    expect(copyLimitedRes.status).toBe(429)
+    expect(await copyLimitedRes.json()).toEqual({
+      error: 'rate_limited',
+      message: copyLimitMsg,
+    })
   })
 })

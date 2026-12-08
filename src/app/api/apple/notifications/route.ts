@@ -27,6 +27,9 @@ export async function POST(request: Request) {
         (error instanceof AppleBillingError && error.code === 'invalid_purchase')) {
       return Response.json({ error: 'invalid_notification' }, { status: 400 })
     }
+    if (error instanceof AppleBillingError && (error.code === 'purchase_not_found' || error.code === 'billing_conflict')) {
+      return Response.json({ received: true })
+    }
     // Apple retries delivery. Provider errors are already converted to safe text;
     // do not attach the signed payload to the operational failure report.
     await recordServerError(error, { context: 'apple_notification', path: '/api/apple/notifications', userAgent: null })

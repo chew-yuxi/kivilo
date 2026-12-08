@@ -41,9 +41,10 @@ async function deleteOwnedDraft(inspectionId: string, stakeholderId: string, req
       landlordId: string
       tenantId: string
       agentId: string | null
+      agencyId: string | null
     }[]>`
       SELECT i."id", i."status", i."conductedById",
-             t."landlordId", t."tenantId", t."agentId"
+             t."landlordId", t."tenantId", t."agentId", t."agencyId"
       FROM "Inspection" i JOIN "Tenancy" t ON t."id" = i."tenancyId"
       WHERE i."id" = ${inspectionId}
       FOR UPDATE OF i
@@ -60,6 +61,7 @@ async function deleteOwnedDraft(inspectionId: string, stakeholderId: string, req
       ],
     } })
     if (current.conductedById !== stakeholderId || !draftStatuses.includes(current.status) ||
+        current.agencyId !== null ||
         current.landlordId !== stakeholderId || current.tenantId !== stakeholderId ||
         (current.agentId !== null && current.agentId !== stakeholderId) || sharedAccess) {
       throw new Error(`Inspection ${inspectionId} changed status, parties or access; review it before resuming deletion`)
@@ -173,6 +175,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
         status: { in: draftStatuses },
         accessGrants: { none: { stakeholderId: { not: person.id } } },
         tenancy: {
+          agencyId: null,
           landlordId: person.id,
           tenantId: person.id,
           OR: [{ agentId: null }, { agentId: person.id }],
@@ -226,6 +229,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
           status: { in: draftStatuses },
           accessGrants: { none: { stakeholderId: { not: person.id } } },
           tenancy: {
+            agencyId: null,
             landlordId: person.id,
             tenantId: person.id,
             OR: [{ agentId: null }, { agentId: person.id }],
@@ -301,6 +305,15 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
 
       // These belong only to the account, not to other parties' tenancy history.
       // The notification cascade also removes queued push deliveries and emailTo.
+      if (await tx.agencyMembership.count({ where: { stakeholderId: person.id, role: 'OWNER', status: 'ACTIVE' } })) {
+        throw new Error('Transfer team ownership and step down as owner before fulfilling this account deletion request')
+      }
+      await tx.agencyMembership.deleteMany({ where: { stakeholderId: person.id, status: 'INVITED' } })
+      await tx.agencyMembership.updateMany({
+        where: { stakeholderId: person.id, status: 'ACTIVE' },
+        data: { status: 'REMOVED', removedAt: new Date() },
+      })
+
       await tx.deviceInstallation.deleteMany({ where: { stakeholderId: person.id } })
       await tx.notification.deleteMany({ where: { recipientId: person.id } })
       await tx.accountAcquisition.deleteMany({ where: { stakeholderId: person.id } })

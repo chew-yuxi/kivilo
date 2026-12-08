@@ -383,62 +383,117 @@ async function buildClips() {
       `,
     },
 
-    // 7. Handover: Kivilo authentic room pin pills on tilted floor plan (#FADCEB)
+    // 7. Handover: Clean unobstructed multi-level floor plan + LiDAR switcher (#FADCEB)
     {
       slug: 'handover-floorplan',
       width: 600,
       height: 800,
-      duration: 4.0,
-      posterFrame: 112,
+      duration: 4.2,
+      posterFrame: 30,
       bg: '#FADCEB',
       styles: `
-        svg { position: absolute; left: 40px; top: 300px; width: 520px; height: 420px; overflow: visible; }
-        .badge { position: absolute; left: 146px; bottom: 54px; padding: 13px 26px; border-radius: 999px; background: #16141C; color: #FFFFFF; font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 18px 36px rgba(22,20,28,.22); }
-        .dot { width: 11px; height: 11px; border-radius: 999px; background: #4ADE80; }
+        .segWrap { position: absolute; left: 165px; top: 232px; width: 270px; height: 48px; padding: 4px; border-radius: 999px; background: rgba(22, 20, 28, 0.08); display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+        .segThumb { position: absolute; left: 4px; top: 4px; width: 131px; height: 40px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 4px 12px rgba(22, 20, 28, 0.12); }
+        .segLbl { position: relative; z-index: 2; text-align: center; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+        .planFrame { position: absolute; left: 44px; right: 44px; top: 302px; height: 356px; border-radius: 28px; background: #FFFDF9; border: 2px solid #F0B8D4; box-shadow: 0 22px 46px rgba(157, 23, 77, 0.09); overflow: hidden; }
+        .planLayer { position: absolute; inset: 0; }
+        .planLayer svg { width: 100%; height: 100%; display: block; }
+        .badge { position: absolute; left: 152px; right: 152px; bottom: 52px; padding: 14px 24px; border-radius: 999px; background: #16141C; color: #FFFFFF; font-size: 18px; font-weight: 650; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 18px 36px rgba(22, 20, 28, 0.22); }
+        .sqm { color: #F9A8D4; font-family: ui-monospace, Menlo, monospace; font-size: 16px; }
       `,
       bodyHtml: `
-        <svg viewBox="0 0 520 420" fill="none">
-          <g id="plan" transform="rotate(-3 260 200)">
-            <rect x="24" y="38" width="472" height="304" rx="30" fill="#FFFDF9" stroke="#F0B8D4" stroke-width="4" />
-            <line x1="252" y1="38" x2="252" y2="342" stroke="#E9DCE4" stroke-width="4" />
-            <line x1="252" y1="190" x2="496" y2="190" stroke="#E9DCE4" stroke-width="4" />
-            <g id="pin1" transform="translate(138 188)">
-              <rect x="-86" y="-24" width="172" height="48" rx="24" fill="#FFFFFF" stroke="#16A34A" stroke-width="3" />
-              <path d="M-64 1 L-58 7 L-47 -6" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-              <text x="-34" y="6" font-size="18" font-weight="700" fill="#14532D">Living room</text>
-            </g>
-            <g id="pin2" transform="translate(374 114)">
-              <rect x="-98" y="-24" width="196" height="48" rx="24" fill="#FFFFFF" stroke="#DB2777" stroke-width="3" />
-              <text x="-80" y="6" font-size="17" font-weight="700" fill="#9D174D">Master bed</text>
-              <circle cx="70" cy="0" r="14" fill="#DB2777" />
-              <text x="65" y="5" font-size="15" font-weight="800" fill="#FFFFFF">3</text>
-            </g>
-            <g id="pin3" transform="translate(374 266)">
-              <rect x="-78" y="-24" width="156" height="48" rx="24" fill="#FFFFFF" stroke="#16A34A" stroke-width="3" />
-              <path d="M-56 1 L-50 7 L-39 -6" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-              <text x="-26" y="6" font-size="18" font-weight="700" fill="#14532D">Kitchen</text>
-            </g>
-          </g>
-        </svg>
-        <div class="badge"><span class="dot"></span><span id="txt">3 of 3 rooms pinned &amp; checked</span></div>
+        <div class="segWrap">
+          <div id="segThumb" class="segThumb"></div>
+          <span id="segL1" class="segLbl" style="color:#DB2777;">Level 1</span>
+          <span id="segL2" class="segLbl" style="color:#52525B;">Level 2</span>
+        </div>
+        <div id="planCard" class="planFrame">
+          <div id="plan1" class="planLayer">
+            <svg viewBox="0 0 512 356" fill="none">
+              <rect x="28" y="28" width="456" height="300" rx="14" fill="#FBF8F3" />
+              <rect x="372" y="186" width="112" height="142" fill="#F1ECE4" />
+              <g stroke="#DDD6CA" stroke-width="2">
+                <line x1="392" y1="186" x2="392" y2="328" />
+                <line x1="414" y1="186" x2="414" y2="328" />
+                <line x1="436" y1="186" x2="436" y2="328" />
+                <line x1="458" y1="186" x2="458" y2="328" />
+              </g>
+              <g stroke="#272230" stroke-width="4" stroke-linejoin="round">
+                <rect x="28" y="28" width="456" height="300" rx="14" />
+                <line x1="234" y1="28" x2="234" y2="328" />
+                <line x1="234" y1="186" x2="484" y2="186" />
+                <line x1="372" y1="186" x2="372" y2="328" />
+              </g>
+              <g stroke="#94A3B8" stroke-width="6" stroke-linecap="round">
+                <line x1="76" y1="28" x2="186" y2="28" />
+                <line x1="304" y1="28" x2="424" y2="28" />
+                <line x1="28" y1="126" x2="28" y2="226" />
+              </g>
+              <g stroke="#B8B0A4" stroke-width="2" stroke-dasharray="4 4">
+                <path d="M234 110 A34 34 0 0 0 268 76" />
+                <path d="M234 252 A32 32 0 0 1 266 284" />
+              </g>
+              <text x="131" y="184" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1.4" fill="#3F3A46">LIVING</text>
+              <text x="359" y="114" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1.4" fill="#3F3A46">MASTER BED</text>
+              <text x="303" y="264" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1.3" fill="#3F3A46">KITCHEN</text>
+              <text x="428" y="264" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="1.1" fill="#52525B">BALCONY</text>
+            </svg>
+          </div>
+          <div id="plan2" class="planLayer" style="opacity:0;">
+            <svg viewBox="0 0 512 356" fill="none">
+              <defs>
+                <pattern id="lgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(219, 39, 119, 0.08)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect x="28" y="28" width="456" height="300" rx="14" fill="url(#lgrid)" />
+              <rect x="334" y="28" width="150" height="300" rx="10" fill="#F1ECE4" />
+              <g stroke="#DDD6CA" stroke-width="2">
+                <line x1="358" y1="28" x2="358" y2="328" />
+                <line x1="386" y1="28" x2="386" y2="328" />
+                <line x1="414" y1="28" x2="414" y2="328" />
+                <line x1="442" y1="28" x2="442" y2="328" />
+              </g>
+              <g stroke="#272230" stroke-width="4" stroke-linejoin="round">
+                <rect x="28" y="28" width="456" height="300" rx="14" />
+                <line x1="334" y1="28" x2="334" y2="328" />
+                <line x1="28" y1="202" x2="334" y2="202" />
+              </g>
+              <g stroke="#DB2777" stroke-width="4.5" stroke-linecap="round" opacity="0.72">
+                <line x1="94" y1="28" x2="240" y2="28" />
+                <line x1="334" y1="96" x2="334" y2="220" />
+              </g>
+              <text x="181" y="122" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1.4" fill="#3F3A46">MASTER SUITE</text>
+              <text x="181" y="272" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1.4" fill="#3F3A46">STUDY</text>
+              <text x="409" y="184" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1.3" fill="#52525B">TERRACE</text>
+            </svg>
+          </div>
+        </div>
+        <div class="badge"><span id="pillL">Level 1</span><span id="pillR" class="sqm">118 sqm</span></div>
       `,
       renderFnBody: `
-        const ret = easeInOutCubic(seg(t, 3.35, 0.6));
-        const p1 = easeOutBack(seg(t, 0.05, 0.35)) * (1 - ret * 0.65);
-        const p2 = easeOutBack(seg(t, 0.35, 0.38)) * (1 - ret);
-        const p3 = easeOutBack(seg(t, 0.68, 0.38)) * (1 - ret);
-        for (const [id, x, y, val] of [
-          ['pin1', 138, 188, p1],
-          ['pin2', 374, 114, p2],
-          ['pin3', 374, 266, p3],
-        ]) {
-          const el = document.getElementById(id);
-          const s = lerp(0.55, 1, val);
-          el.setAttribute('transform', \`translate(\${x} \${(y - (1 - clamp(val)) * 28).toFixed(1)}) scale(\${s.toFixed(3)})\`);
-          el.setAttribute('opacity', String(lerp(0.2, 1, val)));
-        }
-        const n = p3 > 0.55 ? 3 : p2 > 0.55 ? 2 : 1;
-        document.getElementById('txt').textContent = \`\${n} of 3 rooms pinned & checked\`;
+        const swFwd = easeInOutCubic(seg(t, 1.85, 0.40));
+        const swBack = easeInOutCubic(seg(t, 3.70, 0.44));
+        const mix = clamp(swFwd - swBack);
+
+        document.getElementById('segThumb').style.transform = \`translate3d(\${(mix * 131).toFixed(2)}px, 0, 0)\`;
+        document.getElementById('segL1').style.color = mix >= 0.5 ? '#52525B' : '#DB2777';
+        document.getElementById('segL2').style.color = mix >= 0.5 ? '#DB2777' : '#52525B';
+
+        const p1 = document.getElementById('plan1');
+        const p2 = document.getElementById('plan2');
+        p1.style.opacity = (1 - mix).toFixed(3);
+        p1.style.transform = \`translate3d(\${(-18 * mix).toFixed(2)}px, 0, 0)\`;
+        p2.style.opacity = mix.toFixed(3);
+        p2.style.transform = \`translate3d(\${(18 * (1 - mix)).toFixed(2)}px, 0, 0)\`;
+
+        const breath = t >= 2.25 && t <= 3.70
+          ? 1 + 0.018 * Math.sin(((t - 2.25) / 1.45) * Math.PI)
+          : 1;
+        document.getElementById('planCard').style.transform = \`scale(\${breath.toFixed(4)})\`;
+
+        document.getElementById('pillL').textContent = mix >= 0.5 ? 'LiDAR scan' : 'Level 1';
+        document.getElementById('pillR').textContent = mix >= 0.5 ? '46 sqm' : '118 sqm';
       `,
     },
 
@@ -564,58 +619,138 @@ async function buildClips() {
       `,
     },
 
-    // 11. Trust: Calligraphic dual signatures + rotating pink rosette directly on warm ivory #FFFDF7
+    // 11. Trust: Clean unsigned state -> Landlord signs -> Tenant signs -> upright SHA-256 seal -> clean loop reset
     {
       slug: 'trust-sha256',
       width: 600,
       height: 800,
       duration: 4.2,
-      posterFrame: 152,
+      posterFrame: 170,
       bg: '#FFFDF7',
       styles: `
         .sigs { position: absolute; left: 42px; right: 42px; top: 320px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
         .sigBlock { background: #F4EFE6; border-radius: 26px; padding: 26px 20px 18px; }
         .sigBlock svg { width: 100%; height: 92px; display: block; }
-        .sigBlock span { display: block; margin-top: 10px; font-size: 16px; font-weight: 650; color: #52525B; }
-        .rosette { position: absolute; left: 238px; top: 534px; width: 124px; height: 124px; }
-        .sealPill { position: absolute; left: 108px; right: 108px; bottom: 52px; padding: 15px 22px; border-radius: 999px; background: #16141C; color: #FFFFFF; font-size: 18px; font-weight: 650; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 18px 36px rgba(22,20,28,.16); }
-        .hash { color: #F9A8D4; font-family: ui-monospace, Menlo, monospace; font-size: 15px; }
+        .sigLabelRow { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 16px; font-weight: 650; color: #52525B; }
+        .sigCheck { width: 20px; height: 20px; border-radius: 999px; background: #16A34A; color: #FFFFFF; font-size: 12px; font-weight: 800; display: grid; place-items: center; opacity: 0; transform: scale(0.6); }
+        .sealSlot { position: absolute; left: 238px; top: 534px; width: 124px; height: 124px; display: grid; place-items: center; }
+        .unsealedRing { position: absolute; width: 104px; height: 104px; border-radius: 999px; border: 2.5px dashed #DDD6CA; display: grid; place-items: center; }
+        .rosette { position: relative; width: 124px; height: 124px; opacity: 0; transform: scale(0.55); }
+        .sealPill { position: absolute; left: 96px; right: 96px; bottom: 52px; padding: 15px 22px; border-radius: 999px; background: #EFEAE0; color: #52525B; font-size: 18px; font-weight: 650; display: flex; justify-content: space-between; align-items: center; }
+        .sealRight { font-family: ui-monospace, Menlo, monospace; font-size: 15px; color: #71717A; }
       `,
       bodyHtml: `
         <div class="sigs">
           <div class="sigBlock">
             <svg viewBox="0 0 180 80" fill="none">
+              <line x1="14" y1="68" x2="166" y2="68" stroke="rgba(22,20,28,0.14)" stroke-width="2" stroke-dasharray="5 5" />
               <path id="sigA" d="M16 56 C28 24, 46 14, 52 44 C56 64, 76 26, 92 36 C106 44, 128 28, 164 38" stroke="#16141C" stroke-width="6.5" stroke-linecap="round" />
             </svg>
-            <span>Landlord</span>
+            <div class="sigLabelRow"><span>Landlord</span><span id="chkA" class="sigCheck">✓</span></div>
           </div>
           <div class="sigBlock">
             <svg viewBox="0 0 180 80" fill="none">
+              <line x1="14" y1="68" x2="166" y2="68" stroke="rgba(22,20,28,0.14)" stroke-width="2" stroke-dasharray="5 5" />
               <path id="sigB" d="M18 36 C48 16, 68 58, 88 36 C104 18, 126 52, 162 28" stroke="#16141C" stroke-width="6.5" stroke-linecap="round" />
             </svg>
-            <span>Tenant</span>
+            <div class="sigLabelRow"><span>Tenant</span><span id="chkB" class="sigCheck">✓</span></div>
           </div>
         </div>
-        <svg id="ros" class="rosette" viewBox="0 0 100 100" fill="none">
-          <circle cx="50" cy="50" r="44" fill="#DB2777" />
-          <path d="M33 51 L45 63 L69 37" stroke="#FFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <div id="pill" class="sealPill"><span>SHA-256 verified</span><span class="hash">e4a9...7c2f</span></div>
+        <div class="sealSlot">
+          <div id="unsealed" class="unsealedRing">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B8B0A4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="9" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </div>
+          <svg id="ros" class="rosette" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="44" fill="#DB2777" />
+            <path d="M33 51 L45 63 L69 37" stroke="#FFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div id="pill" class="sealPill"><span id="pillL">Awaiting signatures</span><span id="pillR" class="sealRight">0 / 2</span></div>
       `,
       renderFnBody: `
-        const len = 280;
-        const ret = easeInOutCubic(seg(t, 3.55, 0.6));
-        const pA = easeInOutCubic(seg(t, 0.08, 0.85)) * (1 - ret * 0.72);
-        const pB = easeInOutCubic(seg(t, 0.85, 0.85)) * (1 - ret * 0.78);
         const sA = document.getElementById('sigA');
         const sB = document.getElementById('sigB');
-        sA.style.strokeDasharray = len;
-        sA.style.strokeDashoffset = len * (1 - clamp(0.28 + pA * 0.72));
-        sB.style.strokeDasharray = len;
-        sB.style.strokeDashoffset = len * (1 - clamp(0.22 + pB * 0.78));
-        const rP = easeOutBack(seg(t, 1.55, 0.55)) * (1 - ret * 0.82);
-        document.getElementById('ros').style.transform = \`scale(\${lerp(0.75, 1.05, rP)}) rotate(\${lerp(-14, 6, rP)}deg)\`;
-        document.getElementById('pill').style.transform = \`translate3d(0, \${lerp(12, 0, rP)}px, 0)\`;
+        const chkA = document.getElementById('chkA');
+        const chkB = document.getElementById('chkB');
+        const unsealed = document.getElementById('unsealed');
+        const ros = document.getElementById('ros');
+        const pill = document.getElementById('pill');
+        const pillL = document.getElementById('pillL');
+        const pillR = document.getElementById('pillR');
+
+        const lenA = sA.getTotalLength();
+        const lenB = sB.getTotalLength();
+        const ret = easeInOutCubic(seg(t, 3.62, 0.52));
+
+        const rawA = easeInOutCubic(seg(t, 0.18, 0.84));
+        const rawB = easeInOutCubic(seg(t, 1.06, 0.84));
+        const sigFade = 1 - ret;
+
+        sA.style.strokeDasharray = lenA;
+        sA.style.strokeDashoffset = rawA <= 0 ? lenA : lenA * (1 - rawA);
+        sA.style.strokeOpacity = rawA <= 0.005 ? '0' : sigFade.toFixed(3);
+
+        sB.style.strokeDasharray = lenB;
+        sB.style.strokeDashoffset = rawB <= 0 ? lenB : lenB * (1 - rawB);
+        sB.style.strokeOpacity = rawB <= 0.005 ? '0' : sigFade.toFixed(3);
+
+        const doneA = rawA >= 0.96 ? 1 - ret : 0;
+        const doneB = rawB >= 0.96 ? 1 - ret : 0;
+        chkA.style.opacity = doneA.toFixed(3);
+        chkA.style.transform = \`scale(\${lerp(0.6, 1, doneA)})\`;
+        chkB.style.opacity = doneB.toFixed(3);
+        chkB.style.transform = \`scale(\${lerp(0.6, 1, doneB)})\`;
+
+        const sealPop = easeOutBack(seg(t, 1.94, 0.42));
+        const sealOp = clamp(seg(t, 1.94, 0.24)) * (1 - ret);
+        const sealScale = ret > 0 ? lerp(1, 0.55, ret) : lerp(0.55, 1, sealPop);
+        ros.style.opacity = sealOp.toFixed(3);
+        ros.style.transform = \`scale(\${sealScale.toFixed(3)}) rotate(0deg)\`;
+        unsealed.style.opacity = (1 - sealOp).toFixed(3);
+
+        if (t < 1.94) {
+          pill.style.opacity = '1';
+          pill.style.background = '#EFEAE0';
+          pill.style.color = '#52525B';
+          pill.style.boxShadow = 'none';
+          pill.style.transform = 'translate3d(0, 0, 0)';
+          pillL.textContent = 'Awaiting signatures';
+          pillR.style.color = '#71717A';
+          pillR.textContent = rawB >= 0.96 ? '2 / 2 signed' : rawA >= 0.96 ? '1 / 2 signed' : '0 / 2';
+        } else if (t < 3.62) {
+          const popP = easeOutBack(seg(t, 1.94, 0.36));
+          pill.style.opacity = '1';
+          pill.style.background = '#16141C';
+          pill.style.color = '#FFFFFF';
+          pill.style.boxShadow = '0 18px 36px rgba(22,20,28,.16)';
+          pill.style.transform = \`translate3d(0, \${lerp(8, 0, popP).toFixed(2)}px, 0)\`;
+          pillL.textContent = 'SHA-256 verified';
+          pillR.style.color = '#F9A8D4';
+          pillR.textContent = 'e4a9...7c2f';
+        } else if (t < 3.88) {
+          const fadeOut = 1 - easeInOutCubic(seg(t, 3.62, 0.26));
+          pill.style.opacity = fadeOut.toFixed(3);
+          pill.style.background = '#16141C';
+          pill.style.color = '#FFFFFF';
+          pill.style.boxShadow = '0 18px 36px rgba(22,20,28,.16)';
+          pill.style.transform = 'translate3d(0, 0, 0)';
+          pillL.textContent = 'SHA-256 verified';
+          pillR.style.color = '#F9A8D4';
+          pillR.textContent = 'e4a9...7c2f';
+        } else {
+          const fadeIn = easeInOutCubic(seg(t, 3.88, 0.26));
+          pill.style.opacity = fadeIn.toFixed(3);
+          pill.style.background = '#EFEAE0';
+          pill.style.color = '#52525B';
+          pill.style.boxShadow = 'none';
+          pill.style.transform = 'translate3d(0, 0, 0)';
+          pillL.textContent = 'Awaiting signatures';
+          pillR.style.color = '#71717A';
+          pillR.textContent = '0 / 2';
+        }
       `,
     },
 

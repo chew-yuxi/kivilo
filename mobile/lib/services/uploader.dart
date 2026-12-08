@@ -15,6 +15,7 @@ class Uploader {
     required this.backend,
     required this.root,
     required this.ownerId,
+    this.uploadStallTimeout = const Duration(minutes: 5),
   }) {
     final transport = backend;
     if (transport is RoutingEvidenceBackend) transport.bindOwner(ownerId);
@@ -24,6 +25,7 @@ class Uploader {
   final CaptureBackend backend;
   final Directory root;
   final String ownerId;
+  final Duration uploadStallTimeout;
 
   bool _running = false;
 
@@ -103,8 +105,11 @@ class Uploader {
 
   Future<bool> _carry(PendingCapture capture, DateTime Function() now) async {
     final leaseId = capture.leaseId!;
+    var stalled = false;
     final heartbeat = Timer.periodic(const Duration(minutes: 1), (_) {
-      unawaited(queue.renewLease(capture.id, leaseId, now()));
+      if (!stalled) {
+        unawaited(queue.renewLease(capture.id, leaseId, now()));
+      }
     });
     try {
       var serverId = capture.uploadedId;
@@ -162,11 +167,18 @@ class Uploader {
               EvidenceSyncStage.uploading,
               progress: 0,
             );
-            await backend.putBytes(
-              credential.signedUrl!,
-              file,
-              capture.mimeType,
-              clientId,
+            await _putBytesWithStallWatchdog(
+              clientId: clientId,
+              run: () => backend.putBytes(
+                credential.signedUrl!,
+                file,
+                capture.mimeType,
+                clientId,
+              ),
+              onStall: () {
+                stalled = true;
+                heartbeat.cancel();
+              },
             );
           }
           prepared = await queue.prepareRegistration(capture.id, leaseId);
@@ -222,21 +234,33 @@ class Uploader {
           }
           // Unchanged late evidence may register after Send for Signature, when
           // report edits are frozen. Only a change since registration needs PATCH.
-          if (current.note != current.registrationNote) {
+          final sentNote = current.note;
+          if (sentNote != current.registrationNote) {
             await backend.updateNote(
               capture.inspectionId,
               serverId,
-              current.note,
+              sentNote,
+            );
+            await queue.confirmRemoteNote(
+              capture.id,
+              sentNote,
+              leaseId: leaseId,
             );
           }
+          final sentAnnotations = current.annotations;
           final marksNeedSending = current.registrationAnnotationsApplied
-              ? current.annotations != current.registrationAnnotations
-              : current.annotations != null;
+              ? sentAnnotations != current.registrationAnnotations
+              : sentAnnotations != null;
           if (marksNeedSending) {
             await backend.annotate(
               capture.inspectionId,
               serverId,
-              _decode(current.annotations),
+              _decode(sentAnnotations),
+            );
+            await queue.confirmRemoteAnnotations(
+              capture.id,
+              sentAnnotations,
+              leaseId: leaseId,
             );
           }
         }
@@ -265,6 +289,40 @@ class Uploader {
       return false;
     } finally {
       heartbeat.cancel();
+    }
+  }
+
+  Future<void> _putBytesWithStallWatchdog({
+    required String clientId,
+    required Future<void> Function() run,
+    required void Function() onStall,
+  }) async {
+    final stalled = Completer<void>();
+    Timer? timer;
+    void resetTimer() {
+      timer?.cancel();
+      timer = Timer(uploadStallTimeout, () {
+        onStall();
+        if (!stalled.isCompleted) {
+          stalled.completeError(ApiFailure.noConnection);
+        }
+      });
+    }
+    resetTimer();
+    final updates = evidenceSyncUpdates.listen((update) {
+      if (update.clientId == clientId &&
+          update.stage == EvidenceSyncStage.uploading) {
+        resetTimer();
+      }
+    });
+    final transfer = run();
+    // Avoid an unhandled async error if putBytes fails later after stall already aborted wait.
+    unawaited(transfer.catchError((Object _, StackTrace _) {}));
+    try {
+      await Future.any([transfer, stalled.future]);
+    } finally {
+      timer?.cancel();
+      await updates.cancel();
     }
   }
 

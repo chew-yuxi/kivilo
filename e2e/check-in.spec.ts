@@ -11,7 +11,7 @@ test('check-in from capture to countersigned report', async ({ page, browser }) 
 
   // Create the deal.
   await page.getByRole('link', { name: 'New check-in' }).first().click()
-  await page.getByLabel('Address').fill('2 Marina Boulevard')
+  await page.getByRole('textbox', { name: 'Address (required)' }).fill('2 Marina Boulevard')
   await page.getByLabel('Unit').fill('#28-05')
   await page.getByLabel('Postal code').fill('018987')
   await page.getByLabel('Fully furnished', { exact: true }).check()
@@ -89,23 +89,29 @@ test('check-in from capture to countersigned report', async ({ page, browser }) 
   // Two items, typed by hand. Each new line arrives as "New item" at the bottom and is
   // renamed in place.
   await page.getByRole('button', { name: '+ Add an item' }).click()
-  const fridge = page.locator('input[value="New item"]')
+  await expect(page.locator('[data-item-row] > button', { hasText: 'New item' })).toBeVisible()
+  const fridge = page.getByRole('textbox', { name: 'Item name' })
+  await expect(fridge).toHaveValue('')
   await fridge.fill('Refrigerator')
   await fridge.blur()
-  await expect(page.locator('input[value="Refrigerator"]')).toBeVisible()
+  await expect(page.locator('[data-item-row] > button', { hasText: 'Refrigerator' })).toBeVisible()
   const serial = page.getByPlaceholder('Make / model / serial').last()
   await serial.fill('SAMSUNG RF48A4000S9/SS SERIAL 0KM74BDT200341N')
   await serial.blur()
-  await expect(page.locator('input[value="SAMSUNG RF48A4000S9/SS SERIAL 0KM74BDT200341N"]')).toBeVisible()
+  await expect(
+    page.locator('[data-item-row] > button', { hasText: 'SAMSUNG RF48A4000S9/SS SERIAL 0KM74BDT200341N' }),
+  ).toBeVisible()
   // Which photo shows the fridge, so the report can point at it from the line.
   const fridgePhoto = page.getByRole('button', { name: 'Photo 1', exact: true })
   await fridgePhoto.click()
   await expect(fridgePhoto).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: '+ Add an item' }).click()
-  const worktop = page.locator('input[value="New item"]')
+  await expect(page.locator('[data-item-row] > button', { hasText: 'New item' })).toBeVisible()
+  const worktop = page.getByRole('textbox', { name: 'Item name' })
+  await expect(worktop).toHaveValue('')
   await worktop.fill('Quartz worktop')
   await worktop.blur()
-  await expect(page.locator('input[value="Quartz worktop"]')).toBeVisible()
+  await expect(page.locator('[data-item-row] > button', { hasText: 'Quartz worktop' })).toBeVisible()
   await expect(page.getByText('13 items', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Mark room reviewed' }).click()
   await expect(page).toHaveURL(inspectionUrl)
@@ -124,7 +130,8 @@ test('check-in from capture to countersigned report', async ({ page, browser }) 
   await expect(lines).toHaveCount(5)
   for (let left = 4; left >= 0; left--) {
     await lines.first().click()
-    await page.getByRole('button', { name: 'Remove' }).click()
+    await page.getByRole('button', { name: 'Remove', exact: true }).click()
+    await page.getByRole('button', { name: /^Remove / }).click()
     await expect(lines).toHaveCount(left)
   }
   await expect(
@@ -137,6 +144,8 @@ test('check-in from capture to countersigned report', async ({ page, browser }) 
   await expect(page.getByText('Reviewed', { exact: true })).toHaveCount(2)
 
   // Freeze the report and collect both signatures.
+  await page.getByRole('button', { name: 'Send for signature' }).click()
+  await expect(page.getByText('Send this report for signatures?')).toBeVisible()
   await page.getByRole('button', { name: 'Send for signature' }).click()
   await expect(page.getByText('Awaiting signatures')).toBeVisible()
   await expect(page.getByText('Quartz worktop')).toBeVisible()

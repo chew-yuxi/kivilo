@@ -30,9 +30,9 @@ import type { MarketingStagingStyle } from '@/generated/prisma'
 
 export const MAX_STAGING_BATCH_SIZE = 30
 export const STAGING_JOB_MAX_ATTEMPTS = 2
-export const STAGING_JOB_LEASE_MS = 95_000
+export const STAGING_JOB_LEASE_MS = 140_000
 export const STAGING_WORKER_CONCURRENCY = 4
-export const STAGING_WORKER_BUDGET_MS = 82_000
+export const STAGING_WORKER_BUDGET_MS = 55_000
 
 const stageBatchItemSchema = z.object({
   assetId: z.string().trim().min(1).max(64),
@@ -119,6 +119,15 @@ function appOrigin(): string {
   return 'https://my.kivilo.app'
 }
 
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 'P2002'
+  )
+}
+
 export async function enqueueMarketingStagingBatch(
   propertyId: string,
   actorId: string,
@@ -153,8 +162,10 @@ export async function enqueueMarketingStagingBatch(
     )
   }
 
-  return db.$transaction(
-    async (tx) => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await db.$transaction(
+        async (tx) => {
       if (
         await tx.accountDeletionRequest.findFirst({
           where: {
@@ -374,9 +385,15 @@ export async function enqueueMarketingStagingBatch(
         stagingUsage: updatedUsage,
         skippedDuplicateCount: existingActive.length,
       }
-    },
-    { timeout: 30_000 },
-  )
+        },
+        { timeout: 30_000 },
+      )
+    } catch (error) {
+      if (isUniqueViolation(error) && attempt < 2) continue
+      throw error
+    }
+  }
+  throw new Error('Could not queue staging batch.')
 }
 
 export async function notifyIfBatchComplete(batchId: string): Promise<boolean> {
@@ -572,6 +589,20 @@ async function executeClaimedStagingJob(
           },
         })
 
+        const updated = await tx.marketingStagingJob.updateMany({
+          where: { id: job.id, status: 'PROCESSING', attempts: job.attempts },
+          data: {
+            status: 'COMPLETED',
+            resultAssetId: newId,
+            errorMessage: null,
+            leaseUntil: null,
+            completedAt: new Date(),
+          },
+        })
+        if (updated.count === 0) {
+          throw new StaleStagingLeaseError('Staging job lease lost before commit')
+        }
+
         const reservedRows = await tx.stagingCreditLedger.findMany({
           where: { stagingJobId: job.id, status: 'RESERVED' },
           orderBy: { createdAt: 'asc' },
@@ -588,20 +619,6 @@ async function executeClaimedStagingJob(
             where: { id: { in: reservedRows.slice(1).map((r) => r.id) } },
             data: { status: 'COMMITTED', reason: 'STAGE_COMMIT' },
           })
-        }
-
-        const updated = await tx.marketingStagingJob.updateMany({
-          where: { id: job.id, status: 'PROCESSING', attempts: job.attempts },
-          data: {
-            status: 'COMPLETED',
-            resultAssetId: newId,
-            errorMessage: null,
-            leaseUntil: null,
-            completedAt: new Date(),
-          },
-        })
-        if (updated.count === 0) {
-          throw new StaleStagingLeaseError('Staging job lease lost before commit')
         }
 
         await recordEvent(tx, {
@@ -670,19 +687,23 @@ export async function processStagingJobs(
     take: 50,
   })
   for (const job of expired) {
-    if (job.attempts >= STAGING_JOB_MAX_ATTEMPTS) {
-      const didTimeout = await failClaimedJob(
-        job.id,
-        job.batchId,
-        'Virtual staging timed out. Your credit was refunded.',
-      )
-      if (didTimeout) timedOut += 1
-    } else {
-      const updated = await db.marketingStagingJob.updateMany({
-        where: { id: job.id, status: 'PROCESSING', leaseUntil: { lt: now } },
-        data: { status: 'QUEUED', leaseUntil: null },
-      })
-      if (updated.count > 0) rescued += 1
+    try {
+      if (job.attempts >= STAGING_JOB_MAX_ATTEMPTS) {
+        const didTimeout = await failClaimedJob(
+          job.id,
+          job.batchId,
+          'Virtual staging timed out. Your credit was refunded.',
+        )
+        if (didTimeout) timedOut += 1
+      } else {
+        const updated = await db.marketingStagingJob.updateMany({
+          where: { id: job.id, status: 'PROCESSING', leaseUntil: { lt: now } },
+          data: { status: 'QUEUED', leaseUntil: null },
+        })
+        if (updated.count > 0) rescued += 1
+      }
+    } catch (error) {
+      console.error('Failed to recover expired staging job:', job.id, error)
     }
   }
 

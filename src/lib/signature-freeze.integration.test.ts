@@ -13,6 +13,8 @@ vi.mock('@/lib/capture-poster', () => ({ makePhotoCapturePoster: vi.fn() }))
 vi.mock('@/lib/storage', () => ({
   createUploadUrl: vi.fn(async () => ({ signedUrl: 'https://x/y', token: 'tok' })),
   captureExists: vi.fn(async () => false),
+  captureInfo: vi.fn(async () => null),
+  removeCaptures: vi.fn(async () => {}),
 }))
 vi.mock('@/lib/auth', async (importActual) => {
   // Only the session lookup is faked. The authorization boundary itself, which is what

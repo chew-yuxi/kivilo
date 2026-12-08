@@ -10,6 +10,8 @@ export const FREE_CLIENT_CHECKS = 3
 /// Virtual staging credits: 1 free one-time trial credit on Free; 100/month on Pro (SG time).
 export const FREE_MONTHLY_STAGINGS = 1
 export const PRO_MONTHLY_STAGINGS = 100
+/// Verified listing copy drafts: 3/day on Free (SG time), unlimited on Pro.
+export const FREE_DAILY_LISTING_COPIES = 3
 export const STAGING_CREDIT_COST = {
   STANDARD: 1,
   STUDIO_HD: 2,

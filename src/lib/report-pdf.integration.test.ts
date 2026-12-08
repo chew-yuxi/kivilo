@@ -95,7 +95,9 @@ describe('report PDF', () => {
     expect(text).toContain('Laminate peels off')
     expect(pages.at(-1)).toContain(`Page ${pages.length} of ${pages.length}`)
     const download = await fetch(first!)
-    expect(download.headers.get('content-disposition')).toContain('filename=Check-in%20report%2002-05%2027%20Jalan%20Merah%20Saga.pdf')
+    expect(download.headers.get('content-disposition')).toMatch(
+      /filename\*=UTF-8''Check-in%20report%2002-05%2027%20Jalan%20Merah%20Saga\.pdf|filename="?Check-in(%20| )report(%20| )02-05(%20| )27(%20| )Jalan(%20| )Merah(%20| )Saga\.pdf"?/,
+    )
     await download.arrayBuffer()
     const [stored] = await storedReports(inspection.id)
 

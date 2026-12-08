@@ -369,9 +369,9 @@ class ReportFinding {
     photos: ((json['photos'] as List<dynamic>?) ?? const [])
         .map((photo) => ReportPhoto.fromJson(photo as Map<String, dynamic>))
         .toList(),
-    evidenceImages: (json['evidence'] as List<dynamic>)
+    evidenceImages: (json['evidence'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>()
-        .where((e) => (e['mimeType'] as String).startsWith('image/'))
+        .where((e) => (e['mimeType'] as String?)?.startsWith('image/') == true)
         .map(
           (e) => (
             url: (e['posterUrl'] as String?) ?? e['url'] as String,

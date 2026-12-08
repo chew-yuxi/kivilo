@@ -222,6 +222,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
   String? _error;
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     final next = _api.load(
       () => _api.maintenanceCase(widget.caseId),
       savedFirst: false,
@@ -230,16 +231,22 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
     setState(() {
       _loading = next;
     });
-    await next.fresh;
+    try {
+      await next.fresh;
+    } catch (_) {
+      // StreamBuilder renders the error state cleanly without an uncaught rejection.
+    }
   }
 
   Future<void> _run(Future<void> Function() operation) async {
+    if (!mounted) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
       await operation();
+      if (!mounted) return;
       await _refresh();
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
@@ -264,7 +271,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
         ),
       ),
     );
-    if (result == null) return;
+    if (result == null || !mounted) return;
     await _run(
       () => _api.annotateMaintenanceEvidence(
         caseId,
@@ -354,71 +361,19 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
   }
 
   Future<void> _recordRepair(String caseId, String currency) async {
-    final notes = TextEditingController();
-    final cost = TextEditingController();
-    final saved = await showKiviloDrawer<bool>(
+    final draft = await showKiviloDrawer<({String note, String cost})>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDrawerState) {
-          final amount = cost.text.trim();
-          final valid =
-              amount.isEmpty || RegExp(r'^\d+(?:\.\d{1,2})?$').hasMatch(amount);
-          return KiviloDrawer(
-            title: Text(t.recordCompletedRepair),
-            content: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: notes,
-                  autofocus: true,
-                  minLines: 2,
-                  maxLines: 5,
-                  decoration: InputDecoration(labelText: t.whatWasRepaired),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: cost,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: t.costOptional,
-                    prefixText: '${currencySymbol(currency)} ',
-                    helperText: t.costHelper,
-                    errorText: valid ? null : t.costInvalidExample,
-                  ),
-                  onChanged: (_) => setDrawerState(() {}),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(t.cancel),
-              ),
-              FilledButton(
-                onPressed: valid ? () => Navigator.pop(context, true) : null,
-                child: Text(t.save),
-              ),
-            ],
-          );
-        },
-      ),
+      builder: (_) => _RecordRepairDrawer(currency: currency),
     );
-    if (saved == true) {
-      final note = notes.text.trim();
-      final amount = cost.text.trim();
-      await _run(() async {
-        await _api.addMaintenanceVisit(
-          caseId,
-          completedAt: DateTime.now(),
-          notes: note.isEmpty ? null : note,
-          cost: amount.isEmpty ? null : amount,
-        );
-      });
-    }
-    notes.dispose();
-    cost.dispose();
+    if (draft == null || !mounted) return;
+    await _run(() async {
+      await _api.addMaintenanceVisit(
+        caseId,
+        completedAt: DateTime.now(),
+        notes: draft.note.isEmpty ? null : draft.note,
+        cost: draft.cost.isEmpty ? null : draft.cost,
+      );
+    });
   }
 
   Future<void> _addEvidence(
@@ -432,6 +387,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
           caseId: caseId,
           purpose: purpose,
           visitId: visitId,
+          api: _api,
         ),
       ),
     );
@@ -440,13 +396,13 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
 
   Future<void> _comment(String caseId) async {
     final body = await _ask(t.addComment);
-    if (body == null || body.isEmpty) return;
+    if (body == null || body.isEmpty || !mounted) return;
     await _run(() => _api.addMaintenanceComment(caseId, body));
   }
 
   Future<void> _close(String caseId) async {
     final reason = await _ask(t.closeWithoutAction, hint: t.closeReasonHint);
-    if (reason == null || reason.isEmpty) return;
+    if (reason == null || reason.isEmpty || !mounted) return;
     await _run(
       () => _api.updateMaintenanceCase(
         caseId,
@@ -458,7 +414,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
 
   Future<void> _notFixed(String caseId, String visitId) async {
     final note = await _ask(t.whatIsStillWrong);
-    if (note == null) return;
+    if (note == null || !mounted) return;
     await _run(
       () =>
           _api.verifyMaintenanceVisit(caseId, visitId, 'NOT_FIXED', note: note),
@@ -470,7 +426,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
       context: context,
       builder: (context) => _MoveInDefectComposer(item: item),
     );
-    if (body == null) return;
+    if (body == null || !mounted) return;
     await _run(() async {
       final ownerId = KiviloAuth.instance.currentUser?.id;
       if (ownerId == null) {
@@ -495,7 +451,7 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
 
   Future<void> _disputeMoveInDefect(String addendumId) async {
     final reason = await _ask(t.disputeMoveIn, hint: t.disputeMoveInHint);
-    if (reason == null || reason.isEmpty) return;
+    if (reason == null || reason.isEmpty || !mounted) return;
     await _run(() => _api.disputeAddendum(addendumId, reason));
   }
 
@@ -1304,6 +1260,76 @@ class _HistoryRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RecordRepairDrawer extends StatefulWidget {
+  const _RecordRepairDrawer({required this.currency});
+
+  final String currency;
+
+  @override
+  State<_RecordRepairDrawer> createState() => _RecordRepairDrawerState();
+}
+
+class _RecordRepairDrawerState extends State<_RecordRepairDrawer> {
+  final _notes = TextEditingController();
+  final _cost = TextEditingController();
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    _cost.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final amount = _cost.text.trim();
+    final valid =
+        amount.isEmpty || RegExp(r'^\d+(?:\.\d{1,2})?$').hasMatch(amount);
+    return KiviloDrawer(
+      title: Text(t.recordCompletedRepair),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _notes,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 5,
+            decoration: InputDecoration(labelText: t.whatWasRepaired),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _cost,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: t.costOptional,
+              prefixText: '${currencySymbol(widget.currency)} ',
+              helperText: t.costHelper,
+              errorText: valid ? null : t.costInvalidExample,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(t.cancel),
+        ),
+        FilledButton(
+          onPressed: valid
+              ? () => Navigator.pop(context, (
+                  note: _notes.text.trim(),
+                  cost: _cost.text.trim(),
+                ))
+              : null,
+          child: Text(t.save),
+        ),
+      ],
     );
   }
 }

@@ -84,7 +84,7 @@ def main():
                 sub = create('subscriptions', {
                     'name': name, 'productId': product, 'subscriptionPeriod': 'ONE_MONTH',
                     'familySharable': False, 'groupLevel': 1 if kind == 'personal' else 21 - seats,
-                    'reviewNote': f'Account > Plan > {"Personal" if kind == "personal" else "choose a team"}. {seats} seat(s), {25 * seats} active properties. Apple verifies and bills the monthly subscription. Restore purchases is on the same screen.',
+                    'reviewNote': f'Account > Plan > {"Personal" if kind == "personal" else "choose a team"}. {seats} seat(s), unlimited active properties. Apple verifies and bills the monthly subscription. Restore purchases is on the same screen.',
                 }, {'group': relation('subscriptionGroups', gid)})
                 # Each SKU already represents its complete workspace seat tier.
                 # Apple's default bulk quantities require a different entitlement
@@ -104,7 +104,7 @@ def main():
             localizations = items(f'/v1/subscriptions/{sid}/subscriptionLocalizations')
             if not localizations and args.create_drafts:
                 create('subscriptionLocalizations', {'name': name, 'locale': 'en-GB',
-                       'description': f'{25 * seats} active properties. Reports, evidence and signing.'},
+                       'description': 'Unlimited active properties. Reports, evidence and signing.'},
                        {'subscription': relation('subscriptions', sid)})
             availability = items(f'/v1/subscriptions/{sid}/planAvailabilities')
             if not availability and args.create_drafts:
@@ -116,7 +116,7 @@ def main():
                 })
             all_prices = items(f'/v1/subscriptions/{sid}/prices?include=territory,subscriptionPricePoint&limit=200')
             prices = [p for p in all_prices if p['relationships']['territory']['data']['id'] == 'SGP']
-            desired_price = Decimal(39 * seats)
+            desired_price = Decimal(49 * seats)
             points = items(f'/v1/subscriptions/{sid}/pricePoints?filter[territory]=SGP&limit=200')
             point = next((p for p in points if Decimal(p['attributes']['customerPrice']) == desired_price), None)
             selected_point = point

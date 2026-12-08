@@ -700,7 +700,7 @@ export const comparisons: ResourceArticle[] = [
     description:
       "Compare Kivilo and InventoryBase for Singapore agencies: inspections, signatures, tenancy records, team workflows and practical trial criteria.",
     published: "2026-10-25",
-    updated: "2026-10-25",
+    updated: "2026-12-07",
     summary:
       "InventoryBase covers residential inspections alongside scheduling, client portals, invoicing and outsourced reporting. Kivilo focuses on the rental tenancy record: signed condition reports, agreed updates, repairs and check-out findings. For a Singapore agency, the choice depends on which operations the software needs to organize.",
     summarySources: [inventoryBaseResidential],
@@ -814,7 +814,7 @@ export const comparisons: ResourceArticle[] = [
     description:
       "Compare Kivilo and Inventory Hive for Singapore rental agents: inventory, tenant feedback, check-out comparisons, evidence and agency trial questions.",
     published: "2026-10-25",
-    updated: "2026-10-25",
+    updated: "2026-12-07",
     summary:
       "Inventory Hive combines rental inventory reports, tenant feedback and comparative check-outs with features including UK regional checklists and 360-degree photography. Kivilo connects a Singapore rental agent's signed check-in, agreed tenancy changes and check-out findings. Evaluate the report and the surrounding workflow against your own agency's needs.",
     summarySources: [inventoryHiveProduct],
@@ -1052,7 +1052,7 @@ export const comparisons: ResourceArticle[] = [
     description:
       "Compare Kivilo and SnapInspect for Singapore agencies: rental reports, configurable checklists, video, signatures, maintenance and portfolio workflows.",
     published: "2026-10-25",
-    updated: "2026-10-25",
+    updated: "2026-12-07",
     summary:
       "SnapInspect combines configurable property inspections with reporting, scheduling and maintenance tools across several property types. Kivilo organizes the rental tenancy around signed condition reports, agreed updates, repairs and check-out findings. The practical choice is which work your agency needs to organize beyond the visit itself.",
     summarySources: [snapInspectWorkflow, snapInspectPlans],
@@ -1071,7 +1071,7 @@ export const comparisons: ResourceArticle[] = [
         },
         {
           topic: "Evidence at the property",
-          kivilo: "Item-linked photos and marks, with photos queued on the device.",
+          kivilo: "Item-linked photos and marks, with Pro room walkthrough videos queued on the device.",
           competitor: "Photo annotations, video capture and offline inspections with later synchronization.",
           source: snapInspectApp,
         },
@@ -1152,7 +1152,7 @@ export const comparisons: ResourceArticle[] = [
       {
         question: "Can both products retain video from a property visit?",
         answer:
-          "No. Kivilo records deliberate still photos only, linked to inventory lines. SnapInspect documents in-app video capture and video links in its reports. If your recipients need video, trial how each product delivers it.",
+          "Yes. On Kivilo Pro workspaces, inspectors can record up to two room walkthrough videos per room (up to 60 seconds and 100 MB each) alongside item-linked still photos; printed PDF reports use photos while the verification fingerprint covers reviewed videos. SnapInspect documents in-app video capture and video links in its reports. Trial how each product delivers video for your recipients.",
       },
       {
         question: "Which should a Singapore agency shortlist?",
@@ -1174,7 +1174,7 @@ export const comparisons: ResourceArticle[] = [
     description:
       "Compare Kivilo and RentCheck for Singapore rentals: agent and tenant inspection workflows, photo review, signatures, maintenance and check-out records.",
     published: "2026-10-25",
-    updated: "2026-10-25",
+    updated: "2026-12-07",
     summary:
       "RentCheck emphasizes tenant-guided inspections, automated invitations and manager review, while also supporting staff inspections. Kivilo starts with an inspector-written rental inventory and connects it to signatures, agreed changes and check-out findings. Start by deciding who will record the condition and how your agency will review it.",
     summarySources: [rentCheckTenant, rentCheckAutomation],

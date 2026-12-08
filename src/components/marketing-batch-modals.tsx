@@ -55,6 +55,7 @@ export function BatchComposerModal({
   stagingEnabled,
   autoSubmitArmed,
   submitting,
+  error,
   onChangeDefaultStyle,
   onChangeQuality,
   onToggleSmartMode,
@@ -73,6 +74,7 @@ export function BatchComposerModal({
   stagingEnabled: boolean
   autoSubmitArmed: boolean
   submitting: boolean
+  error?: string | null
   onChangeDefaultStyle: (style: MarketingStagingStyle) => void
   onChangeQuality: (quality: StagingQualityTier) => void
   onToggleSmartMode: (smart: boolean) => void
@@ -140,6 +142,7 @@ export function BatchComposerModal({
               </label>
               <select
                 id="batch-default-style"
+                disabled={submitting}
                 value={defaultStyle}
                 onChange={(event) =>
                   onChangeDefaultStyle(event.target.value as MarketingStagingStyle)
@@ -159,6 +162,7 @@ export function BatchComposerModal({
               </label>
               <select
                 id="batch-quality"
+                disabled={submitting}
                 value={quality}
                 onChange={(event) => onChangeQuality(event.target.value as StagingQualityTier)}
                 className="field mt-1"
@@ -176,6 +180,7 @@ export function BatchComposerModal({
               <div className="mt-1 inline-flex rounded-xl border border-gray-200 bg-white p-1">
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => onToggleSmartMode(true)}
                   className={`flex-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                     smartMode ? 'bg-ink text-white' : 'text-gray-700 hover:bg-gray-100'
@@ -185,6 +190,7 @@ export function BatchComposerModal({
                 </button>
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => onToggleSmartMode(false)}
                   className={`flex-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                     !smartMode ? 'bg-ink text-white' : 'text-gray-700 hover:bg-gray-100'
@@ -246,6 +252,7 @@ export function BatchComposerModal({
                     ) : (
                       <select
                         aria-label={`Action for ${slot.roomLabel}`}
+                        disabled={submitting}
                         value={selectValue}
                         onChange={(event) => {
                           const val = event.target.value
@@ -273,6 +280,11 @@ export function BatchComposerModal({
         </div>
 
         <div className="space-y-3 border-t border-gray-200 bg-white px-5 py-4">
+          {error && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+              {error}
+            </div>
+          )}
           {hasShortfall && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
               <span>
@@ -285,6 +297,7 @@ export function BatchComposerModal({
               {maxAffordable > 0 ? (
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => onCapToAffordable(maxAffordable)}
                   className="rounded-lg border border-amber-400 bg-white px-2.5 py-1 font-semibold text-amber-950 hover:bg-amber-100"
                 >
@@ -373,6 +386,7 @@ export function BatchReviewModal({
   stagingEnabled,
   canAffordActive,
   zipProgress,
+  error,
   onRegenerate,
   onDownloadZip,
   onClose,
@@ -383,6 +397,7 @@ export function BatchReviewModal({
   stagingEnabled: boolean
   canAffordActive: boolean
   zipProgress: { done: number; total: number } | null
+  error?: string | null
   onRegenerate: (rootId: string, style: MarketingStagingStyle) => Promise<void>
   onDownloadZip: (includedAssets: MarketingAssetView[]) => Promise<void>
   onClose: () => void
@@ -476,6 +491,11 @@ export function BatchReviewModal({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          {error && (
+            <div role="alert" className="rounded-xl border border-red-400/50 bg-red-950/70 px-3.5 py-2.5 text-xs text-red-100">
+              {error}
+            </div>
+          )}
           <div
             onPointerDown={(event) => {
               event.currentTarget.setPointerCapture(event.pointerId)

@@ -121,4 +121,43 @@ void main() {
     expect(KiviloAuth.instance.currentSession, isNull);
     expect(store.containsKey('kivilo.session'), isFalse);
   });
+
+  test('session epoch ignores stale refresh completions after signOut or switch', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://kivilo.test'))
+      ..httpClientAdapter = _AuthAdapter((options) async {
+        if (options.path == '/api/auth/password') {
+          return _json(200, {
+            'accessToken': 'jwt-a',
+            'refreshToken': 'ref-a',
+            'expiresAt': 2000000000,
+            'user': {'id': 'user-a', 'email': 'a@kivilo.test'},
+          });
+        }
+        if (options.path == '/api/auth/refresh') {
+          await Future<void>.delayed(const Duration(milliseconds: 40));
+          return _json(200, {
+            'accessToken': 'jwt-a-stale',
+            'refreshToken': 'ref-a-stale',
+            'expiresAt': 2000003600,
+            'user': {'id': 'user-a', 'email': 'a@kivilo.test'},
+          });
+        }
+        if (options.path == '/api/auth/logout') {
+          return _json(200, {'ok': true});
+        }
+        return _json(404, {'error': 'Not found'});
+      });
+
+    await KiviloAuth.instance.initialize(dio: dio, useSecureStorage: false);
+    await KiviloAuth.instance.signInWithPassword(
+      email: 'a@kivilo.test',
+      password: 'password-1234',
+    );
+    final refreshFuture = KiviloAuth.instance.refreshSession();
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await KiviloAuth.instance.signOut();
+    final resolved = await refreshFuture;
+    expect(resolved, isNull);
+    expect(KiviloAuth.instance.currentSession, isNull);
+  });
 }

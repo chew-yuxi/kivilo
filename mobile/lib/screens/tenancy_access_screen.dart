@@ -33,6 +33,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
   bool _refreshing = false;
   bool _busy = false;
   String? _error;
+  int _loadSeq = 0;
 
   String get _retainKey => 'tenancy-access:${widget.tenancyId}';
 
@@ -69,6 +70,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
 
   Future<void> _load() async {
     if (_busy) return;
+    final seq = ++_loadSeq;
     setState(() {
       _loading = _access == null;
       _refreshing = _access != null;
@@ -76,15 +78,16 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
     });
     try {
       final access = await _api.tenancyAccess(widget.tenancyId);
+      if (!mounted || seq != _loadSeq || _busy) return;
       _api.retainView(_retainKey, access);
-      if (!mounted) return;
       setState(() {
         _access = access;
       });
     } catch (error) {
+      if (!mounted || seq != _loadSeq || _busy) return;
       _showError(error);
     } finally {
-      if (mounted) {
+      if (mounted && seq == _loadSeq) {
         setState(() {
           _loading = false;
           _refreshing = false;
@@ -98,6 +101,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
     bool clearEmail = false,
   }) async {
     if (_busy || _loading) return;
+    _loadSeq += 1;
     setState(() {
       _busy = true;
       _error = null;
@@ -105,8 +109,8 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
     try {
       await operation();
       final access = await _api.tenancyAccess(widget.tenancyId);
-      _api.retainView(_retainKey, access);
       if (!mounted) return;
+      _api.retainView(_retainKey, access);
       setState(() {
         _access = access;
         if (clearEmail) _email.clear();
@@ -162,6 +166,7 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
 
   Future<void> _applyAssignment(Map<String, dynamic> changes) async {
     if (_busy || _loading) return;
+    _loadSeq += 1;
     setState(() {
       _busy = true;
       _error = null;
@@ -170,12 +175,14 @@ class _TenancyAccessScreenState extends State<TenancyAccessScreen> {
       final accessRemoved = await _api.assignTenancy(widget.tenancyId, changes);
       if (!mounted) return;
       if (accessRemoved) {
+        _api.forgetRetainedView(_retainKey);
         Navigator.of(context).popUntil((route) => route.isFirst);
         return;
       }
       final access = await _api.tenancyAccess(widget.tenancyId);
+      if (!mounted) return;
       _api.retainView(_retainKey, access);
-      if (mounted) setState(() => _access = access);
+      setState(() => _access = access);
     } catch (error) {
       _showError(error);
     } finally {

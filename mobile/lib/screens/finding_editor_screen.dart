@@ -417,7 +417,7 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
         ),
       ),
     );
-    if (result != null) await _photos!.finishMarkup(photo.id);
+    if (result != null && mounted) await _photos!.finishMarkup(photo.id);
   }
 
   Future<void> _viewFindingPhoto(FindingEvidence photo) async {
@@ -471,30 +471,11 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
   }
 
   Future<void> _caption(FindingEvidence photo) async {
-    final controller = TextEditingController(text: photo.note);
     final value = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(t.photoCaption),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLines: 3,
-          decoration: InputDecoration(labelText: t.caption),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(t.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: Text(t.saveCaption),
-          ),
-        ],
-      ),
+      builder: (context) => _PhotoCaptionDialog(initialNote: photo.note),
     );
-    // A dialog can still be disposing its TextField on the next frame.
+    if (!mounted) return;
     if (value != null) {
       await _photos!.setNote(photo.id, value.isEmpty ? null : value);
     }
@@ -519,7 +500,7 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
         ],
       ),
     );
-    if (discard == true) await _persist(() => _photos!.discard());
+    if (discard == true && mounted) await _persist(() => _photos!.discard());
   }
 
   Widget _photoEvidence() {
@@ -1390,4 +1371,46 @@ class _LocalFindingPhoto extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PhotoCaptionDialog extends StatefulWidget {
+  const _PhotoCaptionDialog({this.initialNote});
+
+  final String? initialNote;
+
+  @override
+  State<_PhotoCaptionDialog> createState() => _PhotoCaptionDialogState();
+}
+
+class _PhotoCaptionDialogState extends State<_PhotoCaptionDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialNote,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(t.photoCaption),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLines: 3,
+      decoration: InputDecoration(labelText: t.caption),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(t.cancel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, _controller.text.trim()),
+        child: Text(t.saveCaption),
+      ),
+    ],
+  );
 }

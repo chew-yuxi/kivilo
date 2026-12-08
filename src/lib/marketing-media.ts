@@ -184,6 +184,9 @@ export type MarketingWorkspaceView = {
   stagingUsage: StagingUsageView
   assets: MarketingAssetView[]
   stagingJobs: StagingJobView[]
+  hasListingDescription: boolean
+  listingType: string
+  listingAskingPrice: number | null
   floorPlans?: PropertyFloorPlanView[]
   canEditFloorPlans?: boolean
 }
@@ -290,6 +293,7 @@ export async function stagingUsageForActor(
       _sum: { delta: true },
       where: {
         stakeholderId: actorId,
+        agencyId: agencyId ?? null,
         bucket: 'ALLOWANCE',
         status: { in: ['RESERVED', 'COMMITTED'] },
         delta: { lt: 0 },
@@ -1149,7 +1153,7 @@ export async function listMarketingAssets(
 ): Promise<MarketingWorkspaceView & { branding: Awaited<ReturnType<typeof getBranding>> }> {
   const property = await authorizeMarketingProperty(propertyId, actorId)
   const twelveHoursAgo = new Date(Date.now() - 12 * 3600_000)
-  const [rows, jobRows, agentBranding, stagingUsage, floorPlanData] = await Promise.all([
+  const [rows, jobRows, agentBranding, stagingUsage, floorPlanData, listingMeta] = await Promise.all([
     db.marketingAsset.findMany({
       where: { propertyId },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
@@ -1168,6 +1172,10 @@ export async function listMarketingAssets(
     db.agentBranding.findUnique({ where: { stakeholderId: property.responsibleAgentId } }),
     stagingUsageForActor(actorId, property.effectiveAgencyId),
     listPropertyFloorPlans(propertyId, actorId).catch(() => ({ floorPlans: [], canEdit: false })),
+    db.propertyListing.findUnique({
+      where: { propertyId },
+      select: { description: true, listingType: true, askingPrice: true },
+    }),
   ])
   const logoPath = property.effectiveAgency
     ? (property.effectiveAgency.branding?.logoPath ?? null)
@@ -1198,6 +1206,9 @@ export async function listMarketingAssets(
       createdAt: job.createdAt.toISOString(),
       completedAt: job.completedAt ? job.completedAt.toISOString() : null,
     })),
+    hasListingDescription: Boolean(listingMeta?.description?.trim()),
+    listingType: listingMeta?.listingType ?? 'RENT',
+    listingAskingPrice: listingMeta?.askingPrice ?? null,
     floorPlans: floorPlanData.floorPlans,
     canEditFloorPlans: floorPlanData.canEdit,
     branding,
@@ -1307,11 +1318,36 @@ export async function registerMarketingAsset(
     : undefined
   const resolvedRoomLabel = roomDetection ? roomDetection.label : input.roomLabel
 
-  const created = await withMarketingProperty(propertyId, actorId, async (tx) => {
+  const created = await withMarketingProperty(propertyId, actorId, async (tx, property) => {
     const existing = await tx.marketingAsset.findUnique({ where: { id: input.assetId } })
     if (existing) {
       if (existing.propertyId !== propertyId) throw new Error('Property not found')
       return existing
+    }
+    const actor = await tx.stakeholder.findUnique({
+      where: { id: actorId },
+      select: { id: true, teamId: true },
+    })
+    const planInfo = actor
+      ? await workspacePlan(actor, property.effectiveAgencyId, tx).catch(() => ({ plan: 'FREE' as const }))
+      : { plan: 'FREE' as const }
+    const maxOriginals =
+      planInfo.plan === 'PRO'
+        ? PRO_MARKETING_ORIGINALS_PER_PROPERTY
+        : FREE_MARKETING_ORIGINALS_PER_PROPERTY
+    const existingOriginals = await tx.marketingAsset.count({
+      where: { propertyId, variant: 'ORIGINAL' },
+    })
+    if (existingOriginals >= maxOriginals) {
+      throw new MarketingMediaError(
+        'marketing_photo_limit',
+        planInfo.plan === 'PRO'
+          ? `This property has reached the ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} original marketing photo limit.`
+          : `Free workspaces support up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} original marketing photos per property. Upgrade to Pro for ${PRO_MARKETING_ORIGINALS_PER_PROPERTY}.`,
+      )
+    }
+    if (actor) {
+      await assertWithinStorageQuota(actor, property.effectiveAgencyId, bytes.length + posterBytes.length, tx)
     }
     const maxSort = await tx.marketingAsset.aggregate({
       where: { propertyId },
@@ -1530,43 +1566,54 @@ export async function enhanceMarketingAsset(
   const posterPath = marketingPosterPath(propertyId, newId)
   const posterBytes = await makeMarketingPoster(enhanced.bytes)
 
-  await uploadBytes(storagePath, enhanced.bytes, enhanced.mimeType)
-  await uploadBytes(posterPath, posterBytes, 'image/webp')
+  const uploadedPaths: string[] = []
+  let created
+  try {
+    await uploadBytes(storagePath, enhanced.bytes, enhanced.mimeType)
+    uploadedPaths.push(storagePath)
+    await uploadBytes(posterPath, posterBytes, 'image/webp')
+    uploadedPaths.push(posterPath)
 
-  const created = await withMarketingProperty(propertyId, actorId, async (tx) => {
-    const stillThere = await tx.marketingAsset.findFirst({
-      where: { id: original.id, propertyId },
-      select: { id: true, roomLabel: true, sortOrder: true },
-    })
-    if (!stillThere) throw new Error('Marketing photo not found')
+    created = await withMarketingProperty(propertyId, actorId, async (tx) => {
+      const stillThere = await tx.marketingAsset.findFirst({
+        where: { id: original.id, propertyId },
+        select: { id: true, roomLabel: true, sortOrder: true },
+      })
+      if (!stillThere) throw new Error('Marketing photo not found')
 
-    const asset = await tx.marketingAsset.create({
-      data: {
-        id: newId,
+      const asset = await tx.marketingAsset.create({
+        data: {
+          id: newId,
+          propertyId,
+          uploadedById: actorId,
+          roomLabel: stillThere.roomLabel,
+          variant: 'ENHANCED',
+          sourceAssetId: stillThere.id,
+          storagePath,
+          posterPath,
+          mimeType: enhanced.mimeType,
+          sizeBytes: enhanced.bytes.length + posterBytes.length,
+          width: enhanced.width,
+          height: enhanced.height,
+          sortOrder: stillThere.sortOrder,
+        },
+      })
+      await recordEvent(tx, {
         propertyId,
-        uploadedById: actorId,
-        roomLabel: stillThere.roomLabel,
-        variant: 'ENHANCED',
-        sourceAssetId: stillThere.id,
-        storagePath,
-        posterPath,
-        mimeType: enhanced.mimeType,
-        sizeBytes: enhanced.bytes.length + posterBytes.length,
-        width: enhanced.width,
-        height: enhanced.height,
-        sortOrder: stillThere.sortOrder,
-      },
+        tenancyId: null,
+        inspectionId: null,
+        actorId,
+        kind: 'MARKETING_PHOTO_ENHANCED',
+        summary: `enhanced lighting on marketing photo (${stillThere.roomLabel})`,
+      })
+      return asset
     })
-    await recordEvent(tx, {
-      propertyId,
-      tenancyId: null,
-      inspectionId: null,
-      actorId,
-      kind: 'MARKETING_PHOTO_ENHANCED',
-      summary: `enhanced lighting on marketing photo (${stillThere.roomLabel})`,
-    })
-    return asset
-  })
+  } catch (error) {
+    if (uploadedPaths.length) {
+      await removeCaptures(uploadedPaths).catch(() => {})
+    }
+    throw error
+  }
 
   const [view] = await signAssets([created])
   return view
@@ -1793,6 +1840,7 @@ export async function stageMarketingAsset(
   })
 
   const uploadedPaths: string[] = []
+  let created
   try {
     const rawSourceBytes = await downloadCapture(original.storagePath)
     const rendered = await runStagedImagePipeline({
@@ -1813,7 +1861,7 @@ export async function stageMarketingAsset(
     await uploadBytes(posterPath, rendered.posterBytes, 'image/webp')
     uploadedPaths.push(posterPath)
 
-    const created = await withMarketingProperty(propertyId, actorId, async (tx) => {
+    created = await withMarketingProperty(propertyId, actorId, async (tx) => {
       const stillThere = await tx.marketingAsset.findFirst({
         where: { id: original.id, propertyId },
         select: { id: true, roomLabel: true, sortOrder: true },
@@ -1862,9 +1910,6 @@ export async function stageMarketingAsset(
       })
       return asset
     })
-
-    const [view] = await signAssets([created])
-    return view
   } catch (error) {
     if (reservationIds.length) {
       await db.stagingCreditLedger
@@ -1879,4 +1924,7 @@ export async function stageMarketingAsset(
     }
     throw error
   }
+
+  const [view] = await signAssets([created])
+  return view
 }

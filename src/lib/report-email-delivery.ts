@@ -83,22 +83,39 @@ export async function deliverReportEmails(limit = 20) {
     const address = propertyLabel(tenancy.property)
     const m = messages(recipient.locale)
     try {
+      const withdraw = async () => {
+        await db.reportEmail.deleteMany({ where: { id: row.id, sentAt: null } })
+        withdrawn += 1
+      }
+      const liveRow = () =>
+        db.reportEmail.findUnique({
+          where: { id: row.id },
+          select: {
+            sentAt: true,
+            inspection: {
+              select: { status: true, signingRound: true, signatures: { select: { stakeholderId: true } } },
+            },
+          },
+        })
       if (row.kind === 'SIGNATURE_REQUEST') {
         const role = recipient.id === tenancy.landlordId ? 'landlord' as const
           : recipient.id === tenancy.tenantId ? 'tenant' as const : null
+        const live = await liveRow()
+        if (!live || live.sentAt) continue
         if (
-          inspection.status !== 'AWAITING_SIGNATURE' || !role ||
-          inspection.signatures.some((signature) => signature.stakeholderId === recipient.id)
+          live.inspection.status !== 'AWAITING_SIGNATURE' ||
+          live.inspection.signingRound !== inspection.signingRound ||
+          !role ||
+          live.inspection.signatures.some((signature) => signature.stakeholderId === recipient.id)
         ) {
-          await db.reportEmail.delete({ where: { id: row.id } })
-          withdrawn += 1
+          await withdraw()
           continue
         }
         const agent = reportAgent(inspection) ?? inspection.conductedBy
         const branding = reportBranding(inspection)
         const link = new URL(`/sign/${inspection.id}`, appUrl())
         link.searchParams.set('email', to)
-        if (inspection.signingRound) link.searchParams.set('round', String(inspection.signingRound))
+        if (live.inspection.signingRound) link.searchParams.set('round', String(live.inspection.signingRound))
         await sendSignatureRequest(to, {
           id: row.id,
           recipientName: recipient.name,
@@ -109,13 +126,14 @@ export async function deliverReportEmails(limit = 20) {
           link: link.toString(),
         }, m)
       } else if (row.kind === 'TENANT_HANDOVER') {
+        const live = await liveRow()
+        if (!live || live.sentAt) continue
         if (
           inspection.kind !== 'CHECK_IN' || recipient.id !== tenancy.tenantId ||
-          !['AWAITING_SIGNATURE', 'COMPLETED'].includes(inspection.status) ||
-          !inspection.signatures.some((signature) => signature.stakeholderId === recipient.id)
+          !['AWAITING_SIGNATURE', 'COMPLETED'].includes(live.inspection.status) ||
+          !live.inspection.signatures.some((signature) => signature.stakeholderId === recipient.id)
         ) {
-          await db.reportEmail.delete({ where: { id: row.id } })
-          withdrawn += 1
+          await withdraw()
           continue
         }
         const link = new URL(handoverUrl(inspection.id))
@@ -129,21 +147,22 @@ export async function deliverReportEmails(limit = 20) {
           deadline: window.deadline,
           windowDays: window.windowDays,
           country: tenancy.property.country,
-          countersigned: inspection.status === 'COMPLETED',
+          countersigned: live.inspection.status === 'COMPLETED',
         }, m)
       } else {
         // Too large to attach: a link to where the recipient can download it once signed
         // in, which for a party is the signing page and for the agent the inspection.
         const party = recipient.id === tenancy.landlordId || recipient.id === tenancy.tenantId
         const pdf = await pdfFor(inspection.id)
+        const live = await liveRow()
+        if (!live || live.sentAt) continue
         // An outbox row is not an access grant. A collaborator may have been removed
         // while a large PDF was rendering or downloading, so check once it is ready.
         if (!party && !await db.inspection.findFirst({
           where: { id: inspection.id, ...inspectionScope(recipient.id) },
           select: { id: true },
         })) {
-          await db.reportEmail.delete({ where: { id: row.id } })
-          withdrawn += 1
+          await withdraw()
           continue
         }
         const link = new URL(party ? `/sign/${inspection.id}` : `/inspections/${inspection.id}`, appUrl())
@@ -160,15 +179,15 @@ export async function deliverReportEmails(limit = 20) {
           })),
         }, pdf ?? { link: link.toString() }, m)
       }
-      await db.reportEmail.update({
-        where: { id: row.id },
+      const updated = await db.reportEmail.updateMany({
+        where: { id: row.id, sentAt: null },
         data: { emailTo: to, sentAt: new Date(), attempts: { increment: 1 }, error: null },
       })
-      sent += 1
+      if (updated.count > 0) sent += 1
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      await db.reportEmail.update({
-        where: { id: row.id },
+      const updated = await db.reportEmail.updateMany({
+        where: { id: row.id, sentAt: null },
         data: {
           emailTo: to,
           attempts: { increment: 1 },
@@ -176,7 +195,7 @@ export async function deliverReportEmails(limit = 20) {
           retryAt: new Date(Date.now() + 2 ** row.attempts * 60_000),
         },
       })
-      failed.push(row.id)
+      if (updated.count > 0) failed.push(row.id)
     }
   }
   return { attempted: due.length, sent, withdrawn, failed }

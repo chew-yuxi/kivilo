@@ -4,10 +4,12 @@ class CameraStartup {
   Future<void>? _opening;
   bool _permissionDenied = false;
   bool _resumeRequested = false;
+  bool _explicitRetryRequested = false;
 
   void markPermissionDenied() {
     _permissionDenied = true;
     _resumeRequested = false;
+    _explicitRetryRequested = false;
   }
 
   Future<void> open(
@@ -18,7 +20,11 @@ class CameraStartup {
     if (_permissionDenied) return Future<void>.value();
     final opening = _opening;
     if (opening != null) {
-      _resumeRequested = true;
+      if (explicitRetry) {
+        _explicitRetryRequested = true;
+      } else {
+        _resumeRequested = true;
+      }
       return opening;
     }
     late final Future<void> next;
@@ -31,13 +37,16 @@ class CameraStartup {
 
   Future<void> _run(Future<bool> Function() attempt) async {
     try {
-      final opened = await attempt();
-      if (!opened && _resumeRequested && !_permissionDenied) {
+      var opened = await attempt();
+      while (!_permissionDenied &&
+          (_explicitRetryRequested || (!opened && _resumeRequested))) {
+        _explicitRetryRequested = false;
         _resumeRequested = false;
-        await attempt();
+        opened = await attempt();
       }
     } finally {
       _resumeRequested = false;
+      _explicitRetryRequested = false;
     }
   }
 }

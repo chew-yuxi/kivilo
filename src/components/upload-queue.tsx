@@ -4,10 +4,13 @@ import { createContext, useCallback, useContext, useEffect, useRef, useSyncExter
 import { useRouter } from 'next/navigation'
 import { usePwa } from '@/components/locale'
 import {
+  clearPendingDelete,
   enqueue,
   listPending,
+  listPendingDeletes,
   patch,
-  take,
+  queueDelete,
+  takeIfUnchanged,
   subscribeToQueue,
   getQueueSnapshot,
   getServerQueueSnapshot,
@@ -85,8 +88,33 @@ export function UploadQueueProvider({ children }: { children: React.ReactNode })
     try {
       let uploadedAny = false
 
+      const runPendingDelete = async (
+        captureId: string,
+        inspectionId: string,
+        enqueueFirst: boolean,
+      ): Promise<boolean> => {
+        if (enqueueFirst) await queueDelete(captureId, inspectionId)
+        try {
+          await deleteCapture(captureId, inspectionId)
+          await clearPendingDelete(captureId)
+          return true
+        } catch (deleteError) {
+          if (deleteError instanceof Error && /not found/i.test(deleteError.message)) {
+            await clearPendingDelete(captureId)
+            return false
+          }
+          if (!enqueueFirst) return false
+          throw deleteError
+        }
+      }
+
       do {
         again.current = false
+        for (const pendingDel of await listPendingDeletes()) {
+          if (await runPendingDelete(pendingDel.captureId, pendingDel.inspectionId, false)) {
+            uploadedAny = true
+          }
+        }
         // Nothing is ever given up on. A capture that keeps failing goes to the back of
         // the line so it cannot hold up the ones taken after it.
         const queue = (await listPending()).sort(
@@ -137,38 +165,47 @@ export function UploadQueueProvider({ children }: { children: React.ReactNode })
             // no server id to fall back to.
             uploaded.current.set(id, captureId)
 
-            // Hand over. The record as it is at the moment of removal is the truth about
-            // what the inspector did while the bytes were in flight: a note typed
-            // against the phone's copy follows it to the server row, and a copy they
-            // deleted takes the server row with it.
-            const taken = await take(id)
-            if (!taken) {
-              await deleteCapture(captureId, capture.inspectionId)
-            } else {
-              if (resumed || taken.note !== capture.note) {
-                await updateCaptureNote(captureId, capture.inspectionId, taken.note)
+            // Hand over before deleting from IndexedDB so transient note/mark failures
+            // preserve the row and retry without re-uploading bytes.
+            const latest = (await listPending()).find((row) => row.id === id)
+            if (!latest) {
+              if (await runPendingDelete(captureId, capture.inspectionId, true)) {
+                uploadedAny = true
               }
-              // Presence on either copy, not inequality: two IndexedDB reads of the
-              // same record are separate structured clones and never ===, so an
-              // inequality would fire on every upload of every marked photo anyway.
-              // Checking both copies is what makes "the inspector cleared the marks
-              // while this was uploading" reach the server instead of being reverted by
-              // the marks registerCapture already wrote. Gated on PHOTO because
-              // annotateCapture refuses anything else.
+            } else {
+              if (resumed || latest.note !== capture.note) {
+                await updateCaptureNote(captureId, capture.inspectionId, latest.note)
+              }
               if (
                 capture.kind === 'PHOTO' &&
-                (resumed || capture.annotations || taken.annotations)
+                (resumed || capture.annotations || latest.annotations)
               ) {
-                await annotateCapture(captureId, capture.inspectionId, taken.annotations)
+                await annotateCapture(captureId, capture.inspectionId, latest.annotations)
+              }
+              const outcome = await takeIfUnchanged(id, {
+                note: latest.note,
+                annotations: latest.annotations,
+              })
+              if (outcome === 'removed') {
+                uploadedAny = true
+              } else if (outcome === 'missing') {
+                if (await runPendingDelete(captureId, capture.inspectionId, true)) {
+                  uploadedAny = true
+                }
+              } else {
+                again.current = true
               }
             }
-            uploadedAny = true
           } catch (error) {
             // Keep the capture. A failed attempt is a retry, never a discard.
-            await patch(id, {
+            const patched = await patch(id, {
               attempts: capture.attempts + 1,
               lastError: error instanceof Error ? error.message : String(error),
             })
+            if (!patched) {
+              const serverId = capture.uploadedId ?? uploaded.current.get(id) ?? null
+              if (serverId) await queueDelete(serverId, capture.inspectionId)
+            }
           }
         }
       } while (again.current)

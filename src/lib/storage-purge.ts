@@ -54,25 +54,35 @@ export async function purgeStorageEntry(purge: StoragePurge) {
     // Their posters sat beside them and went with the prefix.
     await db.photoPoster.deleteMany({ where: { sourcePath: { startsWith: `${purge.path}/` } } })
   } else {
-    // The path may be a video's poster or a draft update's photo.
+    // The path may be a video's poster, a draft update's photo, or a cropped poster derivative.
+    const paths = purge.path.endsWith('.poster.webp')
+      ? [purge.path, purge.path.slice(0, -'.poster.webp'.length)]
+      : [purge.path]
     const inUse = async () =>
       await db.capture.findFirst({
-        where: { OR: [{ storagePath: purge.path }, { posterPath: purge.path }] },
+        where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] },
         select: { id: true },
       }) ?? await db.reportAddendumPhoto.findFirst({
-        where: { storagePath: purge.path }, select: { id: true },
+        where: { storagePath: { in: paths } }, select: { id: true },
       }) ?? await db.findingPhoto.findFirst({
-        where: { storagePath: purge.path, OR: [{ deletedAt: null }, { publishedAt: { not: null } }] },
+        where: { storagePath: { in: paths }, OR: [{ deletedAt: null }, { publishedAt: { not: null } }] },
         select: { clientId: true },
+      }) ?? await db.maintenanceEvidence.findFirst({
+        where: { storagePath: { in: paths } }, select: { id: true },
       }) ?? await db.supportingDocumentFile.findFirst({
-        where: { storagePath: purge.path }, select: { id: true },
+        where: { storagePath: { in: paths } }, select: { id: true },
       }) ?? await db.propertyFloorPlan.findFirst({
-        where: { OR: [{ storagePath: purge.path }, { posterPath: purge.path }] }, select: { id: true },
+        where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] }, select: { id: true },
       }) ?? await db.marketingAsset.findFirst({
-        where: { OR: [{ storagePath: purge.path }, { posterPath: purge.path }] },
+        where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] },
         select: { id: true },
       }) ?? await db.assessmentVersion.findFirst({
-        where: { snapshot: { path: ['findings'], array_contains: [{ photos: [{ storagePath: purge.path }] }] } },
+        where: {
+          OR: paths.flatMap((path) => [
+            { snapshot: { path: ['findings'], array_contains: [{ photos: [{ storagePath: path }] }] } },
+            { snapshot: { path: ['findings'], array_contains: [{ maintenanceEvidence: { evidence: [{ storagePath: path }] } }] } },
+          ]),
+        },
         select: { id: true },
       })
     if (await inUse()) {

@@ -58,6 +58,7 @@ class _HomeSnapshot {
     this.partyHomes = const [],
     this.teamDetail,
     this.propertiesError,
+    this.partyHomesError,
   });
 
   final HomeTasks tasks;
@@ -65,6 +66,7 @@ class _HomeSnapshot {
   final List<TenancySummary> partyHomes;
   final AgencyDetail? teamDetail;
   final String? propertiesError;
+  final String? partyHomesError;
 }
 
 class HomeScreen extends StatefulWidget {
@@ -95,6 +97,10 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _hasActiveWork = false;
   bool _welcomeShown = false;
   int _scope = 0;
+  int _loadSeq = 0;
+  late String _knownWorkspace = _workspace.value;
+  late String? _knownParty = _workspace.party;
+  _HomeSnapshot? _lastSnapshot;
   List<PropertyWorkItem> _latestProperties = const [];
   List<PropertyWorkItem> _activeProperties = const [];
   late final _reminderOwner = _api.currentOwnerId;
@@ -106,9 +112,17 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _reminderWrites = Future.value();
   String get _homeRetainKey =>
       'home:${_workspace.value}:${_filter.state}:${_assigneeId ?? ''}';
+  String? get _initialHomeRetainKey {
+    final workspace = _workspace.profile != null
+        ? _workspace.value
+        : _api.rememberedWorkspace;
+    if (workspace == null) return null;
+    return 'home:$workspace:${_filter.state}:${_assigneeId ?? ''}';
+  }
   late Loading<_HomeSnapshot> _loading = _api.load(
     _load,
-    retainKey: _homeRetainKey,
+    retainKey: _initialHomeRetainKey,
+    writeRetained: false,
   );
 
   int _tab = 0;
@@ -121,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     final cached = _loading.latest;
+    _lastSnapshot = cached;
     _hasActiveWork =
         _workspace.contexts.work ||
         (cached != null &&
@@ -165,19 +180,35 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<_HomeSnapshot> _load() async {
+    final seq = _loadSeq;
+    final readingSaved = _api.readingSavedCopy;
     await _remindersReady;
     final previousWorkspace = _workspace.value;
     final previousParty = _workspace.party;
     await _workspace.refresh();
-    if (_workspace.value != previousWorkspace) _assigneeId = null;
+    if (!readingSaved && seq == _loadSeq) {
+      _knownWorkspace = _workspace.value;
+    }
+    if (seq == _loadSeq && _workspace.value != previousWorkspace) {
+      _assigneeId = null;
+    }
     // Only a profile that was read, fresh or saved, can say the question is unanswered;
     // one that could not be read at all leaves Home as it always was.
     final profile = _workspace.profile;
     final ask =
         profile != null && profile.country == null && _workspace.hasWork;
-    if (mounted && (ask != _askCountry || _workspace.party != previousParty)) {
-      setState(() => _askCountry = ask);
-      if (_workspace.party != previousParty && _pageController.hasClients) {
+    final partyChanged =
+        _workspace.party != previousParty || _workspace.party != _knownParty;
+    if (mounted && seq == _loadSeq && (ask != _askCountry || partyChanged)) {
+      setState(() {
+        _askCountry = ask;
+        if (partyChanged) {
+          _knownParty = _workspace.party;
+          _tab = 0;
+          _visitedTabs.add(_tabs[0]);
+        }
+      });
+      if (partyChanged && _pageController.hasClients) {
         final target = _activeTabIndex;
         if (_pageController.page?.round() != target) {
           _pageController.jumpToPage(target);
@@ -190,69 +221,100 @@ class _HomeScreenState extends State<HomeScreen> {
       final tasksFuture = _fetchTasks();
       final homesFuture = _fetchPartyHomes(party);
       final tasks = await tasksFuture;
-      final homes = await homesFuture;
-      _dueDiligence = false;
-      _verifyNeedsYou = 0;
-      _maintenanceOpen = 0;
-      _latestProperties = const [];
-      _activeProperties = const [];
-      if (mounted && _hasActiveWork) {
-        setState(() => _hasActiveWork = false);
+      final (homes, partyHomesError) = await homesFuture;
+      final snapshot = _HomeSnapshot(
+        tasks: tasks,
+        partyHomes: homes,
+        partyHomesError: partyHomesError,
+      );
+      if (seq == _loadSeq) {
+        _dueDiligence = false;
+        _verifyNeedsYou = 0;
+        _maintenanceOpen = 0;
+        _latestProperties = const [];
+        _activeProperties = const [];
+        if (mounted && _hasActiveWork) {
+          setState(() => _hasActiveWork = false);
+        }
+        if (!readingSaved) {
+          _lastSnapshot = snapshot;
+          _api.retainView(_homeRetainKey, snapshot);
+        }
       }
-      return _HomeSnapshot(tasks: tasks, partyHomes: homes);
+      return snapshot;
     }
 
     final agency = _workspace.agency;
     AgencyDetail? teamDetail;
+    var teamLoadFailed = false;
     if (agency != null) {
       try {
         teamDetail = await _api.agency(agency.id);
+      } on StateError {
+        teamDetail = null;
+        teamLoadFailed = true;
       } catch (_) {
         teamDetail = null;
+        teamLoadFailed = true;
       }
     }
-    if (teamDetail?.canManage != true) {
-      _assigneeId = null;
-    } else if (_assigneeId != null &&
-        !teamDetail!.members.any(
-          (member) => member.active && member.stakeholderId == _assigneeId,
-        )) {
-      _assigneeId = null;
+    if (seq == _loadSeq) {
+      if (agency == null) {
+        _assigneeId = null;
+      } else if (teamDetail != null) {
+        if (!teamDetail.canManage) {
+          _assigneeId = null;
+        } else if (_assigneeId != null &&
+            !teamDetail.members.any(
+              (member) => member.active && member.stakeholderId == _assigneeId,
+            )) {
+          _assigneeId = null;
+        }
+      } else if (!readingSaved && !teamLoadFailed) {
+        _assigneeId = null;
+      }
     }
 
     final tasksFuture = _fetchTasks();
     final propertiesFuture = _fetchProperties(agencyId: agency?.id);
     final tasks = await tasksFuture;
     final (properties, propertiesError) = await propertiesFuture;
-    _latestProperties = properties;
-    if (_filter.state == 'active') {
-      _activeProperties = properties;
-    }
-    _dueDiligence = tasks.dueDiligence && _workspace.profile?.country != 'MY';
-    _verifyNeedsYou =
-        _dueDiligence ? (tasks.dueDiligenceCounts?.needsYou ?? 0) : 0;
-    final nextMaintenance = tasks.effectiveSummary.maintenanceOpen;
-    _freeChecksLeft = tasks.dueDiligenceCounts?.freeLeft;
-    final activeWork =
-        _workspace.contexts.work ||
-        properties.isNotEmpty ||
-        tasks.tasks.isNotEmpty;
-    if (mounted &&
-        (activeWork != _hasActiveWork ||
-            nextMaintenance != _maintenanceOpen)) {
-      setState(() {
-        _hasActiveWork = activeWork;
-        _maintenanceOpen = nextMaintenance;
-      });
-    } else {
-      _maintenanceOpen = nextMaintenance;
-    }
-    return _HomeSnapshot(
+    final snapshot = _HomeSnapshot(
       tasks: tasks,
       properties: properties,
       teamDetail: teamDetail,
       propertiesError: propertiesError,
     );
+    if (seq == _loadSeq) {
+      _latestProperties = properties;
+      if (_filter.state == 'active') {
+        _activeProperties = properties;
+      }
+      _dueDiligence = tasks.dueDiligence && _workspace.profile?.country != 'MY';
+      _verifyNeedsYou =
+          _dueDiligence ? (tasks.dueDiligenceCounts?.needsYou ?? 0) : 0;
+      final nextMaintenance = tasks.effectiveSummary.maintenanceOpen;
+      _freeChecksLeft = tasks.dueDiligenceCounts?.freeLeft;
+      final activeWork =
+          _workspace.contexts.work ||
+          properties.isNotEmpty ||
+          tasks.tasks.isNotEmpty;
+      if (mounted &&
+          (activeWork != _hasActiveWork ||
+              nextMaintenance != _maintenanceOpen)) {
+        setState(() {
+          _hasActiveWork = activeWork;
+          _maintenanceOpen = nextMaintenance;
+        });
+      } else {
+        _maintenanceOpen = nextMaintenance;
+      }
+      if (!readingSaved) {
+        _lastSnapshot = snapshot;
+        _api.retainView(_homeRetainKey, snapshot);
+      }
+    }
+    return snapshot;
   }
 
   /// Where the agent works, asked once before Home and kept from then on.
@@ -316,31 +378,39 @@ class _HomeScreenState extends State<HomeScreen> {
     } on StateError {
       return (const <PropertyWorkItem>[], null);
     } catch (error) {
-      if (_api.offlineCopy) {
-        return (const <PropertyWorkItem>[], null);
-      }
       return (const <PropertyWorkItem>[], plainError(error));
     }
   }
 
-  Future<List<TenancySummary>> _fetchPartyHomes(String party) async {
+  Future<(List<TenancySummary>, String?)> _fetchPartyHomes(String party) async {
     try {
-      return await _api.tenancyWork(party: party);
-    } catch (_) {
-      return const <TenancySummary>[];
+      return (await _api.tenancyWork(party: party), null);
+    } on StateError {
+      return (const <TenancySummary>[], null);
+    } catch (error) {
+      return (const <TenancySummary>[], plainError(error));
     }
   }
 
   void _contextChanged() {
-    if (mounted) {
-      setState(() {
-        _assigneeId = null;
-        _filter = PropertyFilter.all;
-        _dialOpen = false;
-        _activeProperties = const [];
-      });
-      _refresh(newScope: true);
+    if (!mounted || _workspace.value == _knownWorkspace) return;
+    _knownWorkspace = _workspace.value;
+    final partySwitched = _workspace.party != _knownParty;
+    setState(() {
+      _assigneeId = null;
+      _filter = PropertyFilter.all;
+      _dialOpen = false;
+      _activeProperties = const [];
+      if (partySwitched) {
+        _knownParty = _workspace.party;
+        _tab = 0;
+        _visitedTabs.add(_tabs[0]);
+      }
+    });
+    if (partySwitched && _pageController.hasClients) {
+      _pageController.jumpToPage(0);
     }
+    _refresh(newScope: true);
   }
 
   Future<void> _openSettings() async {
@@ -487,13 +557,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _refresh({bool newScope = false}) async {
+    final hadContent =
+        !newScope && (_lastSnapshot != null || _loading.latest != null);
+    _loadSeq++;
     final next = _api.load(
       _load,
       savedFirst: newScope,
-      retainKey: _homeRetainKey,
+      retainKey: _initialHomeRetainKey,
+      writeRetained: false,
     );
     setState(() {
-      if (newScope) _scope++;
+      if (newScope) {
+        _scope++;
+        _lastSnapshot = null;
+      }
       _loading = next;
     });
     try {
@@ -502,7 +579,10 @@ class _HomeScreenState extends State<HomeScreen> {
       final refusal =
           error is ApiFailure &&
           const {401, 403, 404}.contains(error.statusCode);
-      if (mounted && next.latest != null && !refusal) {
+      if (mounted &&
+          identical(_loading, next) &&
+          hadContent &&
+          !refusal) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(plainError(error))));
@@ -622,6 +702,7 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyAddress: result.address,
               api: _api,
               billing: AppleBilling.current ?? PlayBilling.current,
+              promptListingCopy: true,
             ),
           ),
         );
@@ -1189,8 +1270,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       const {401, 403, 404}.contains(
                         (snapshot.error as ApiFailure).statusCode,
                       );
+                  if (snapshot.hasData && snapshot.data != null) {
+                    _lastSnapshot = snapshot.data;
+                  }
+                  final effectiveHome =
+                      snapshot.data ??
+                      (snapshot.hasError && !refusal ? _lastSnapshot : null);
                   // A failure is never shown as an empty list: there is no all-clear here.
-                  if (snapshot.hasError && (!snapshot.hasData || refusal)) {
+                  if (snapshot.hasError && (effectiveHome == null || refusal)) {
                     return KiviloMessage(
                       icon: Icons.cloud_off_outlined,
                       title: t.couldNotLoadYourTasks,
@@ -1209,11 +1296,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   }
 
-                  if (!snapshot.hasData) {
+                  if (effectiveHome == null) {
                     return const KiviloHomeSkeleton();
                   }
                   _maybeShowWelcome();
-                  final home = snapshot.data!;
+                  final home = effectiveHome;
                   final data = home.tasks;
                   final properties = home.properties;
                   final partyHomes = home.partyHomes;
@@ -1379,7 +1466,32 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ),
                               ],
-                              if (partyGroups.isEmpty && !hasProperties) ...[
+                              if (home.partyHomesError != null &&
+                                  partyHomes.isEmpty) ...[
+                                const SizedBox(height: kiviloSectionGap),
+                                KiviloNotice(
+                                  tone: KiviloTone.error,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(home.partyHomesError!),
+                                      const SizedBox(height: 8),
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: TextButton(
+                                          style: kiviloTertiaryStyle(context),
+                                          onPressed: _refresh,
+                                          child: Text(t.tryAgain),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              if (partyGroups.isEmpty &&
+                                  !hasProperties &&
+                                  home.partyHomesError == null) ...[
                                 const SizedBox(height: kiviloSectionGap),
                                 _allClear(),
                               ],

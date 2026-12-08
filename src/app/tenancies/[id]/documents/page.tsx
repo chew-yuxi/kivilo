@@ -49,8 +49,8 @@ export default async function SupportingDocumentsPage({ params, searchParams }: 
           <h1 className="text-2xl font-semibold tracking-tight">{w.documents}</h1>
           <p className="mt-2 break-words text-sm text-gray-600">{workspace.propertyLabel}</p>
           <p data-testid="tenancy-context" className="mt-1 break-words text-sm text-gray-600">
-            {workspace.tenantName} · {new Date(workspace.startDate).toLocaleDateString(m.intl, { dateStyle: 'medium', timeZone: 'Asia/Singapore' })}
-            {' – '}{new Date(workspace.endDate).toLocaleDateString(m.intl, { dateStyle: 'medium', timeZone: 'Asia/Singapore' })}
+            {workspace.tenantName}, {new Date(workspace.startDate).toLocaleDateString(m.intl, { dateStyle: 'medium', timeZone: 'Asia/Singapore' })}
+            {' to '}{new Date(workspace.endDate).toLocaleDateString(m.intl, { dateStyle: 'medium', timeZone: 'Asia/Singapore' })}
           </p>
           <p className="mt-1 break-words text-xs text-gray-500">{m.web.signedInAs(viewer.email ?? viewer.name)}</p>
         </div>

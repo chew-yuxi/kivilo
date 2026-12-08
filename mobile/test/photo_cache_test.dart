@@ -205,4 +205,31 @@ void main() {
       completes,
     );
   });
+
+  test(
+    'write FileSystemException returns downloaded bytes without inflating _cachedBytes',
+    () async {
+      PhotoCache.maxBytes = 2500;
+      final first = await PhotoCache.bytes(link('room/a.webp', 'one'));
+      expect(first, hasLength(1000));
+      expect(PhotoCache.debugCachedBytes, 1000);
+
+      final folder = await PhotoCache.directory();
+      final chmodDown = Process.runSync('chmod', ['0500', folder.path]);
+      expect(chmodDown.exitCode, 0);
+      addTearDown(() => Process.runSync('chmod', ['0700', folder.path]));
+
+      final second = await PhotoCache.bytes(link('room/b.webp', 'one'));
+      expect(second, hasLength(1000));
+      expect(PhotoCache.debugCachedBytes, 1000);
+      expect(folder.listSync(), hasLength(1));
+
+      final chmodUp = Process.runSync('chmod', ['0700', folder.path]);
+      expect(chmodUp.exitCode, 0);
+      final third = await PhotoCache.bytes(link('room/c.webp', 'one'));
+      expect(third, hasLength(1000));
+      expect(PhotoCache.debugCachedBytes, 2000);
+      expect(folder.listSync(), hasLength(2));
+    },
+  );
 }

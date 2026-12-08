@@ -97,6 +97,8 @@ class WorkspacePlan {
     required this.activeProperties,
     required this.limit,
     required this.seats,
+    this.seatsNeeded = 0,
+    this.needsMoreSeats = false,
     this.unlimitedProperties = false,
     this.team,
   });
@@ -104,6 +106,8 @@ class WorkspacePlan {
   final int activeProperties;
   final int limit;
   final int seats;
+  final int seatsNeeded;
+  final bool needsMoreSeats;
   final bool unlimitedProperties;
   final String? team;
 
@@ -114,6 +118,8 @@ class WorkspacePlan {
     activeProperties: json['activeProperties'] as int,
     limit: json['limit'] as int,
     seats: json['seats'] as int,
+    seatsNeeded: (json['seatsNeeded'] as num?)?.toInt() ?? 0,
+    needsMoreSeats: json['needsMoreSeats'] == true,
     unlimitedProperties:
         json['unlimitedProperties'] == true || json['plan'] == 'PRO',
     team: json['team'] as String?,

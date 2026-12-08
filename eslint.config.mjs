@@ -22,8 +22,11 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Prisma's generated client.
     "src/generated/**",
-    // Other checkouts of this repo (git worktrees), each with its own build output.
+    // Worktrees, local store caches, and scratch temp outputs.
     ".claude/**",
+    ".worktrees/**",
+    ".pnpm-store/**",
+    "tmp/**",
   ]),
 ]);
 

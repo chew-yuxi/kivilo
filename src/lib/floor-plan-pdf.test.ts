@@ -234,4 +234,19 @@ describe('extractFloorPlanPdf', () => {
     const result = await extractFloorPlanPdf(new Uint8Array([1, 2, 3, 4]))
     expect(result).toEqual({ width: null, height: null, pins: [] })
   })
+
+  test('ignores NaN or Infinity coordinates and handles empty spans safely', () => {
+    const pins = extractPinsFromTextSpans(
+      [
+        { str: 'LIVING ROOM', x: Number.NaN, y: 100, width: 60, height: 12 },
+        { str: 'KITCHEN', x: 100, y: Number.POSITIVE_INFINITY, width: 50, height: 12 },
+        { str: 'MASTER BEDROOM', x: 200, y: 200, width: 80, height: 12 },
+      ],
+      800,
+      600,
+    )
+    expect(pins.map((pin) => pin.roomKey)).toEqual(['master bedroom'])
+    expect(pins[0].x).toBeGreaterThanOrEqual(0.04)
+    expect(pins[0].y).toBeGreaterThanOrEqual(0.04)
+  })
 })

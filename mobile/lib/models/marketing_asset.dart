@@ -259,6 +259,9 @@ class MarketingWorkspace {
     this.stagingJobs = const [],
     this.stagingUsage,
     this.branding,
+    this.hasListingDescription = false,
+    this.listingType = 'RENT',
+    this.listingAskingPrice,
     this.floorPlans = const [],
     this.canEditFloorPlans = false,
   });
@@ -271,6 +274,9 @@ class MarketingWorkspace {
   final List<MarketingAsset> assets;
   final List<MarketingStagingJob> stagingJobs;
   final AgentBranding? branding;
+  final bool hasListingDescription;
+  final String listingType;
+  final int? listingAskingPrice;
   final List<PropertyFloorPlan> floorPlans;
   final bool canEditFloorPlans;
 
@@ -297,6 +303,9 @@ class MarketingWorkspace {
             )
             .toList(),
         branding: AgentBranding.fromResponse(json),
+        hasListingDescription: json['hasListingDescription'] == true,
+        listingType: json['listingType'] as String? ?? 'RENT',
+        listingAskingPrice: (json['listingAskingPrice'] as num?)?.toInt(),
         floorPlans: ((json['floorPlans'] as List<dynamic>?) ?? const [])
             .map((p) => PropertyFloorPlan.fromJson(p as Map<String, dynamic>))
             .toList(),

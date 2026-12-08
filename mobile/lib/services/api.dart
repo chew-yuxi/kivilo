@@ -34,7 +34,16 @@ export 'api_failure.dart';
 /// Every mutation delegates to the web app's authorized action through /api/v1.
 class Api {
   Api({Dio? dio, ReadCache? cache, bool attachAuth = true})
-    : _dio = dio ?? Dio(BaseOptions(baseUrl: Config.apiBase)),
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: Config.apiBase,
+              connectTimeout: const Duration(seconds: 15),
+              sendTimeout: const Duration(seconds: 30),
+              receiveTimeout: const Duration(seconds: 30),
+            ),
+          ),
       _cache = cache ?? ReadCache() {
     if (!attachAuth) return;
     _dio.options.extra['currentOwnerId'] = () =>
@@ -42,9 +51,9 @@ class Api {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
+          final currentOwner = KiviloAuth.instance.currentUser?.id;
           final expected = options.extra['expectedOwnerId'] as String?;
-          if (expected != null &&
-              KiviloAuth.instance.currentUser?.id != expected) {
+          if (expected != null && currentOwner != expected) {
             return handler.reject(
               DioException(
                 requestOptions: options,
@@ -55,6 +64,10 @@ class Api {
                 ),
               ),
             );
+          }
+          if (!options.extra.containsKey('expectedOwnerId') &&
+              !options.extra.containsKey('ownerAtStart')) {
+            options.extra['ownerAtStart'] = currentOwner;
           }
           final token = KiviloAuth.instance.currentSession?.accessToken;
           if (token != null) {
@@ -88,17 +101,37 @@ class Api {
         onError: (error, handler) async {
           final expected =
               error.requestOptions.extra['expectedOwnerId'] as String?;
-          if (expected != null &&
-              KiviloAuth.instance.currentUser?.id != expected) {
+          final ownerAtStart =
+              error.requestOptions.extra['ownerAtStart'] as String?;
+          final ownerNow = KiviloAuth.instance.currentUser?.id;
+          if (expected != null && ownerNow != expected) {
+            return handler.next(error);
+          }
+          if (expected == null &&
+              error.requestOptions.extra.containsKey('ownerAtStart') &&
+              ownerNow != ownerAtStart) {
             return handler.next(error);
           }
           if (error.response?.statusCode == 401 &&
               error.requestOptions.extra['retried'] != true) {
             try {
+              final sentAuth =
+                  error.requestOptions.headers['Authorization'] as String?;
+              final currentToken =
+                  KiviloAuth.instance.currentSession?.accessToken;
+              if (currentToken != null &&
+                  sentAuth != null &&
+                  sentAuth != 'Bearer $currentToken') {
+                final options = error.requestOptions..extra['retried'] = true;
+                return handler.resolve(await _dio.fetch(options));
+              }
               final refreshed = await KiviloAuth.instance.refreshSession();
+              final ownerAfter = KiviloAuth.instance.currentUser?.id;
               if (refreshed == null ||
-                  (expected != null &&
-                      KiviloAuth.instance.currentUser?.id != expected)) {
+                  (expected != null && ownerAfter != expected) ||
+                  (expected == null &&
+                      error.requestOptions.extra.containsKey('ownerAtStart') &&
+                      ownerAfter != ownerAtStart)) {
                 return handler.next(error);
               }
               final options = error.requestOptions..extra['retried'] = true;
@@ -234,9 +267,19 @@ class Api {
     return response.data!;
   }
 
-  /// True during [load]'s saved-copy pass. A test double that overrides a read
-  /// should act as if nothing is saved here, as the real read would with an empty cache.
-  @visibleForTesting
+  String? _rememberedWorkspace;
+  String? _rememberedWorkspaceOwner;
+
+  String? get rememberedWorkspace =>
+      _rememberedWorkspaceOwner == _cache.ownerId ? _rememberedWorkspace : null;
+
+  void rememberWorkspace(String? value) {
+    _rememberedWorkspaceOwner = _cache.ownerId;
+    _rememberedWorkspace = value;
+  }
+
+  /// True during [load]'s saved-copy pass. Callers and test doubles can check
+  /// this so saved-copy reads do not overwrite fresh-only view state or caches.
   bool get readingSavedCopy => _savedOnly;
 
   /// Loads a screen's data the way [fetch] does, but first runs [fetch] against the
@@ -248,6 +291,7 @@ class Api {
     Future<T> Function() fetch, {
     bool savedFirst = true,
     String? retainKey,
+    bool writeRetained = true,
   }) {
     // Starts now, not when a screen subscribes: [Loading.fresh] must complete for
     // callers such as pull-to-refresh even before the next frame listens.
@@ -280,7 +324,7 @@ class Api {
       }
       try {
         final fresh = await fetch();
-        if (retainKey != null && _cache.ownerId == owner) {
+        if (writeRetained && retainKey != null && _cache.ownerId == owner) {
           _retainedViews[(owner, retainKey)] = fresh;
         }
         loading._complete(fresh);
@@ -378,21 +422,34 @@ class Api {
     return MarketingUploadTarget.fromJson(response.data!);
   });
 
+  Dio _signedUrlClient() => Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      sendTimeout: const Duration(seconds: 60),
+      receiveTimeout: const Duration(seconds: 60),
+    ),
+  );
+
   Future<void> uploadBytesToSignedUrl(
     String signedUrl,
     Uint8List bytes,
     String mimeType,
   ) => _call(() async {
-    await Dio().put<void>(
-      signedUrl,
-      data: Stream.fromIterable([bytes]),
-      options: Options(
-        headers: {
-          'content-type': mimeType,
-          'content-length': bytes.length,
-        },
-      ),
-    );
+    final client = _signedUrlClient();
+    try {
+      await client.put<void>(
+        signedUrl,
+        data: bytes,
+        options: Options(
+          headers: {
+            'content-type': mimeType,
+            'content-length': bytes.length,
+          },
+        ),
+      );
+    } finally {
+      client.close(force: true);
+    }
   });
 
   Future<MarketingAsset> registerMarketingAsset(
@@ -423,6 +480,7 @@ class Api {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/properties/$propertyId/marketing/$assetId/enhance',
       data: const <String, dynamic>{},
+      options: Options(receiveTimeout: const Duration(seconds: 75)),
     );
     return MarketingAsset.fromJson(response.data!);
   });
@@ -436,6 +494,7 @@ class Api {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/properties/$propertyId/marketing/$assetId/stage',
       data: {'style': style, 'quality': quality},
+      options: Options(receiveTimeout: const Duration(seconds: 130)),
     );
     return MarketingAsset.fromJson(response.data!);
   });
@@ -460,6 +519,7 @@ class Api {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/properties/$propertyId/marketing/stage-batch',
       data: data,
+      options: Options(receiveTimeout: const Duration(seconds: 130)),
     );
     return MarketingStagingBatchResult.fromJson(response.data!);
   });
@@ -502,6 +562,7 @@ class Api {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/properties/$propertyId/marketing/$assetId/detect-room',
       data: const <String, dynamic>{},
+      options: Options(receiveTimeout: const Duration(seconds: 75)),
     );
     return RoomDetection.fromJson(response.data!);
   });
@@ -706,16 +767,25 @@ class Api {
 
   Future<WorkspacePlan> selectedWorkspacePlan() async {
     final preference = await workspacePreference();
-    final agencyId = preference == null || preference == 'all'
-        ? 'personal'
-        : preference;
-    return WorkspacePlan.fromJson(
+    final agencyId = switch (preference) {
+      null || 'all' || 'personal' || 'landlord' || 'tenant' => 'personal',
+      _ => preference,
+    };
+    Future<WorkspacePlan> fetch(String target) async => WorkspacePlan.fromJson(
       await _read(
-            '/api/v1/me/plan?agencyId=${Uri.encodeQueryComponent(agencyId)}',
-            'plan:$agencyId',
+            '/api/v1/me/plan?agencyId=${Uri.encodeQueryComponent(target)}',
+            'plan:$target',
           )
           as Map<String, dynamic>,
     );
+    try {
+      return await fetch(agencyId);
+    } on ApiFailure catch (error) {
+      if (agencyId != 'personal' && error.statusCode == 404) {
+        return fetch('personal');
+      }
+      rethrow;
+    }
   }
 
   Future<StoreBillingStatus> playBillingStatus(String agencyId) async =>
@@ -824,7 +894,7 @@ class Api {
   Future<AgentBranding?> uploadBrandingLogo(Uint8List bytes) => _call(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/me/branding/logo',
-      data: Stream.fromIterable([bytes]),
+      data: bytes,
       options: Options(
         contentType: 'application/octet-stream',
         headers: {'content-length': bytes.length},
@@ -844,6 +914,7 @@ class Api {
   Future<String> reportPdf(String inspectionId) => _call(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/inspections/$inspectionId/pdf',
+      options: Options(receiveTimeout: const Duration(seconds: 180)),
     );
     return response.data!['url'] as String;
   });
@@ -972,7 +1043,7 @@ class Api {
       _call(() async {
         final response = await _dio.post<Map<String, dynamic>>(
           '/api/v1/agencies/$id/branding/logo',
-          data: Stream.fromIterable([bytes]),
+          data: bytes,
           options: Options(
             contentType: 'application/octet-stream',
             headers: {'content-length': bytes.length},
@@ -1410,15 +1481,15 @@ class Api {
   }
 
   /// Never saved on the phone: a lookup is only useful with a connection.
-  Future<List<AddressMatch>> searchAddresses(String query) => _call(() async {
-    final response = await _dio.get<List<dynamic>>(
+  Future<List<AddressMatch>> searchAddresses(String query) async {
+    final response = await _get<List<dynamic>>(
       '/api/v1/addresses',
       queryParameters: {'q': query},
     );
     return response.data!
         .map((json) => AddressMatch.fromJson(json as Map<String, dynamic>))
         .toList();
-  });
+  }
 
   Future<List<Contact>> contacts() async {
     const route = '/api/v1/contacts';
@@ -1551,12 +1622,12 @@ class Api {
 
   /// The report a published update belongs to, for a notification that names only the
   /// update.
-  Future<String> addendumReport(String addendumId) => _call(() async {
-    final response = await _dio.get<Map<String, dynamic>>(
+  Future<String> addendumReport(String addendumId) async {
+    final response = await _get<Map<String, dynamic>>(
       '/api/v1/addenda/$addendumId',
     );
     return response.data!['inspectionId'] as String;
-  });
+  }
 
   /// The landlord or tenant acknowledges on this (the agent's) phone. The server checks
   /// the party belongs to the tenancy.
@@ -1729,11 +1800,16 @@ class Api {
         if (signedUrl == null) {
           throw const ApiFailure('Could not start upload. Try again.', null);
         }
-        await Dio().put<void>(
-          signedUrl,
-          data: bytes,
-          options: Options(headers: {'Content-Type': mimeType}),
-        );
+        final client = _signedUrlClient();
+        try {
+          await client.put<void>(
+            signedUrl,
+            data: bytes,
+            options: Options(headers: {'Content-Type': mimeType}),
+          );
+        } finally {
+          client.close(force: true);
+        }
       }
       await _dio.post<Map<String, dynamic>>(
         '/api/v1/tenancies/$tenancyId/documents/$requestId/files',
@@ -1788,11 +1864,16 @@ class Api {
         if (signedUrl == null) {
           throw const ApiFailure('Could not start floor plan upload.', null);
         }
-        await Dio().put<void>(
-          signedUrl,
-          data: bytes,
-          options: Options(headers: {'Content-Type': mimeType}),
-        );
+        final client = _signedUrlClient();
+        try {
+          await client.put<void>(
+            signedUrl,
+            data: bytes,
+            options: Options(headers: {'Content-Type': mimeType}),
+          );
+        } finally {
+          client.close(force: true);
+        }
       }
       final registerRes = await _dio.post<Map<String, dynamic>>(
         '/api/v1/properties/$propertyId/floor-plans',
@@ -1928,11 +2009,13 @@ class Api {
     await _dio.delete('/api/v1/inspections/$inspectionId/share');
   });
 
-  Future<List<Map<String,dynamic>>> moveOutTargets(String? agencyId) => _call(() async {
-    final result = await _dio.get<List<dynamic>>('/api/v1/move-out',
-      queryParameters: {'agencyId': ?agencyId});
-    return result.data!.cast<Map<String,dynamic>>();
-  });
+  Future<List<Map<String, dynamic>>> moveOutTargets(String? agencyId) async {
+    final result = await _get<List<dynamic>>(
+      '/api/v1/move-out',
+      queryParameters: {'agencyId': ?agencyId},
+    );
+    return result.data!.cast<Map<String, dynamic>>();
+  }
 
   Future<String> saveTenancyMoveOut(String tenancyId, String clientId, Map<String,dynamic> visit) => _call(() async {
     final result = await _dio.post<Map<String,dynamic>>('/api/v1/move-out',
@@ -2118,19 +2201,16 @@ class Api {
   });
 
   /// Generates a listing headline, description, and nearby MRT/schools/amenities for a property.
-  Future<({String headline, String description})> generateListingCopy(
+  Future<GeneratedListingCopyResult> generateListingCopy(
     String propertyId,
     Map<String, dynamic> body,
   ) => _call(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/properties/$propertyId/listing/generate',
       data: body,
+      options: Options(receiveTimeout: const Duration(seconds: 70)),
     );
-    final data = response.data!;
-    return (
-      headline: data['headline'] as String? ?? '',
-      description: data['description'] as String? ?? '',
-    );
+    return GeneratedListingCopyResult.fromJson(response.data!);
   });
 
   /// Recalls an unsigned check-in or check-out, or reopens a 0-signature finished check-out.

@@ -270,6 +270,9 @@ describe('report PDF', () => {
 
     expect(pages[0]).toContain('Updated 11 September 2025')
     expect(update).toContain('Updated 11 September 2025')
+    expect(update).toContain('Recorded beside the signed report, which it does not change.')
+    expect(update).not.toMatch(/[\u2014\u2013\u00b7]/)
+    expect(pages.join(' ')).not.toMatch(/[\u2014\u2013\u00b7]/)
     expect(update).toContain('Replaced: Dishwasher with Dishwasher')
     expect(update).toContain('Miele G7100 SN 123')
     expect(update).toContain('Rating plate')

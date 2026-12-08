@@ -102,8 +102,10 @@ class IllustrationCache {
   final Dio _downloads;
   final Future<Directory> Function() _temporaryDirectory;
   final Duration timeout;
+  static final _activeParts = <String>{};
   final _pending = <String, Future<File>>{};
   Future<Directory>? _directory;
+  int _writeSeq = 0;
 
   bool get available =>
       _origin != null &&
@@ -124,8 +126,15 @@ class IllustrationCache {
         ],
       };
       await for (final entry in directory.list()) {
-        if (entry is File && !current.contains(entry.uri.pathSegments.last)) {
-          await entry.delete();
+        final name = entry.uri.pathSegments.last;
+        if (entry is File &&
+            !_activeParts.contains(entry.path) &&
+            !current.contains(name)) {
+          try {
+            await entry.delete();
+          } on FileSystemException {
+            // Concurrent eviction or sibling cache cleanup already removed this file.
+          }
         }
       }
       return directory;
@@ -158,13 +167,19 @@ class IllustrationCache {
     final directory = await (_directory ??= _prepare());
     await directory.create(recursive: true);
     final file = File('${directory.path}/${variant.filename}');
-    if (await file.exists()) {
-      try {
+    try {
+      if (await file.exists()) {
         await _validate(await file.readAsBytes(), variant);
         return file;
-      } on FormatException {
-        await file.delete();
       }
+    } on FormatException {
+      try {
+        await file.delete();
+      } on FileSystemException {
+        // OS evicted the corrupt file before delete completed.
+      }
+    } on FileSystemException {
+      // OS evicted the file between exists() and readAsBytes(); fall back to network.
     }
 
     final cancel = CancelToken();
@@ -189,13 +204,22 @@ class IllustrationCache {
         );
     final bytes = Uint8List.fromList(response.data!);
     await _validate(bytes, variant);
-    final partial = File('${file.path}.part');
+    final partial = File(
+      '${file.path}.${identityHashCode(this)}.${_writeSeq++}.part',
+    );
+    _activeParts.add(partial.path);
     try {
       await partial.writeAsBytes(bytes, flush: true);
       return await partial.rename(file.path);
     } catch (_) {
-      if (await partial.exists()) await partial.delete();
+      try {
+        if (await partial.exists()) await partial.delete();
+      } on FileSystemException {
+        // Ignore temp cleanup error when directory or file was already removed.
+      }
       rethrow;
+    } finally {
+      _activeParts.remove(partial.path);
     }
   }
 

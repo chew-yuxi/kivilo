@@ -196,10 +196,45 @@ export async function changeAgencyMember(agencyId: string, memberId: string, raw
           await freezeReportsBeforeHandover(tx, tenancy.id, member.stakeholderId, agencyId)
         }
         await tx.tenancy.updateMany({ where: { agencyId, agentId: member.stakeholderId }, data: { agentId: input.reassignToId } })
+        const ownedIds = owned.map((tenancy) => tenancy.id)
+        await tx.tenancyCollaborator.deleteMany({
+          where: { stakeholderId: input.reassignToId, tenancyId: { in: ownedIds } },
+        })
+        const replacement = await tx.stakeholder.findUnique({ where: { id: input.reassignToId }, select: { name: true } })
+        for (const tenancy of owned) {
+          await recordEvent(tx, {
+            ...await tenancyPlace(tx, tenancy.id),
+            actorId: actor.id,
+            kind: 'ACCESS_CHANGED',
+            summary: `transferred lead responsibility from ${member.stakeholder.name} to ${replacement?.name ?? 'another member'}`,
+          })
+        }
         await audit(tx, agencyId, actor, 'Reassigned departing member’s properties', member.stakeholder)
       }
+      const [removedCollabs, removedGrants] = await Promise.all([
+        tx.tenancyCollaborator.findMany({
+          where: { stakeholderId: member.stakeholderId, tenancy: { agencyId } },
+          select: { tenancyId: true },
+        }),
+        tx.inspectionAccessGrant.findMany({
+          where: { stakeholderId: member.stakeholderId, inspection: { tenancy: { agencyId } } },
+          select: { inspection: { select: { tenancyId: true } } },
+        }),
+      ])
+      const revokedTenancyIds = [...new Set([
+        ...removedCollabs.map((row) => row.tenancyId),
+        ...removedGrants.map((row) => row.inspection.tenancyId),
+      ])]
       await tx.tenancyCollaborator.deleteMany({ where: { stakeholderId: member.stakeholderId, tenancy: { agencyId } } })
       await tx.inspectionAccessGrant.deleteMany({ where: { stakeholderId: member.stakeholderId, inspection: { tenancy: { agencyId } } } })
+      for (const revokedTenancyId of revokedTenancyIds) {
+        await recordEvent(tx, {
+          ...await tenancyPlace(tx, revokedTenancyId),
+          actorId: actor.id,
+          kind: 'ACCESS_REMOVED',
+          summary: `removed ${member.stakeholder.name}'s access`,
+        })
+      }
       await tx.notification.deleteMany({ where: { recipientId: member.stakeholderId, tenancy: { agencyId, landlordId: { not: member.stakeholderId }, tenantId: { not: member.stakeholderId } } } })
     }
     await tx.agencyMembership.update({ where: { id: memberId }, data: { status: 'REMOVED', removedAt: new Date(), expiresAt: null } })
@@ -218,6 +253,7 @@ const assignmentInput = z.object({
 export async function assignTenancy(tenancyId: string, raw: z.input<typeof assignmentInput>) {
   const actor = await requireAgent()
   const input = assignmentInput.parse(raw)
+  await authorizeLeadTenancy(tenancyId, actor.id)
   let changedAgencyId: string | undefined
   await db.$transaction(async (tx) => {
     const before = await tx.tenancy.findUnique({ where: { id: tenancyId }, select: { agencyId: true } })

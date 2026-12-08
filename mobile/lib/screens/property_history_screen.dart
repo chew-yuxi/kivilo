@@ -40,6 +40,7 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
       _api.propertyHistory(widget.propertyId, deletions: _deletions);
 
   Future<void> _refresh() async {
+    final hadData = _loading.latest != null;
     final next = _api.load(
       _load,
       savedFirst: false,
@@ -48,7 +49,18 @@ class _PropertyHistoryScreenState extends State<PropertyHistoryScreen> {
     setState(() {
       _loading = next;
     });
-    await next.fresh;
+    try {
+      await next.fresh;
+    } catch (error) {
+      final refusal =
+          error is ApiFailure &&
+          const {401, 403, 404}.contains(error.statusCode);
+      if (mounted && identical(_loading, next) && hadData && !refusal) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
   }
 
   Future<void> _restore(HistoryEvent event) async {

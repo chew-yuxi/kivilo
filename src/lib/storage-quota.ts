@@ -34,8 +34,8 @@ function workspacePropertyFilter(
     ? { agencyId: null, agent: { teamId: agent.teamId } }
     : { agencyId: null, agentId: agent.id }
   const ownerProperty: Prisma.PropertyWhereInput = agent.teamId
-    ? { agencyId: null, createdBy: { teamId: agent.teamId } }
-    : { agencyId: null, createdById: agent.id }
+    ? { agencyId: null, tenancies: { none: {} }, createdBy: { teamId: agent.teamId } }
+    : { agencyId: null, tenancies: { none: {} }, createdById: agent.id }
   return {
     trashedAt: null,
     OR: [{ tenancies: { some: ownerTenancy } }, ownerProperty],

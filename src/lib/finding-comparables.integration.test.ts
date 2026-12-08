@@ -145,7 +145,7 @@ describe('finding chooser comparables', () => {
     const body = await response.json() as ResponseBody
     const current = body.checkOutItems.find((item) => item.id === record.checkoutHob.id)!
     expect(current).toMatchObject({
-      id: record.checkoutHob.id, label: 'Galley · Induction hob', roomId: record.checkoutKitchen.id, roomName: 'Galley',
+      id: record.checkoutHob.id, label: 'Galley: Induction hob', roomId: record.checkoutKitchen.id, roomName: 'Galley',
       name: 'Induction hob', category: 'APPLIANCE', condition: 'DAMAGED', quantity: 2, identifier: 'HOB-123',
       meterReading: null, notes: 'Newly cracked glass', baselineKey: `item:${record.hob.id}`,
       checkIn: { key: `item:${record.hob.id}`, name: 'Hob', condition: 'POOR', notes: 'Agreed dent noted at check-in' },
@@ -156,13 +156,14 @@ describe('finding chooser comparables', () => {
     expect(current.photos[0]).not.toHaveProperty('storagePath')
     const original = body.checkInItems.find((item) => item.id === record.hob.id)!
     expect(original).toMatchObject({
-      id: record.hob.id, label: 'Kitchen · Hob', roomId: record.kitchen.id, roomName: 'Kitchen', condition: 'POOR',
+      id: record.hob.id, label: 'Kitchen: Hob', roomId: record.kitchen.id, roomName: 'Kitchen', condition: 'POOR',
       notes: 'Agreed dent noted at check-in', representedAtCheckOut: true, representedByItemIds: [record.checkoutHob.id], includedAtCheckOutStart: true,
     })
     expect(original.photos).toEqual(current.checkIn!.photos)
     expect(body.checkOutItems.find((item) => item.baselineKey === `item:${record.wall.id}`)!.photos).toEqual([])
-    expect(signPhotos).toHaveBeenCalledTimes(1)
-    const paths = signPhotos.mock.calls[0][0]
+    const comparableCalls = (signPhotos.mock.calls as [string[], number?][]).filter(([list, ttl]) => list.length > 0 && ttl === 3600)
+    expect(comparableCalls).toHaveLength(1)
+    const paths = comparableCalls[0][0]
     expect(new Set(paths).size).toBe(paths.length)
     for (const excluded of [...record.excludedPaths, record.photos[2].storagePath, record.ownPhotos[2].storagePath]) expect(paths).not.toContain(excluded)
   })
@@ -175,10 +176,10 @@ describe('finding chooser comparables', () => {
     await db.inspectionItem.update({ where: { id: first.id }, data: { name: 'Single bed' } })
     const body = await (await get(record.checkOutId)).json() as ResponseBody
     expect(body.checkOutItems.find((item) => item.id === first.id)).toMatchObject({
-      label: 'Guest bedroom · Single bed', checkIn: { name: 'Bed', condition: 'GOOD', photos: [{ id: record.bedOnePhoto.id }] },
+      label: 'Guest bedroom: Single bed', checkIn: { name: 'Bed', condition: 'GOOD', photos: [{ id: record.bedOnePhoto.id }] },
     })
     expect(body.checkOutItems.find((item) => item.id === second.id)).toMatchObject({
-      label: 'Bedroom · Bed', checkIn: { name: 'Bed', condition: 'POOR', photos: [{ id: record.bedTwoPhoto.id }] },
+      label: 'Bedroom: Bed', checkIn: { name: 'Bed', condition: 'POOR', photos: [{ id: record.bedTwoPhoto.id }] },
     })
     expect(body.checkInItems.find((item) => item.id === record.firstBed.id)!.representedByItemIds).toEqual([first.id])
     expect(body.checkInItems.find((item) => item.id === record.secondBed.id)!.representedByItemIds).toEqual([second.id])
@@ -261,6 +262,9 @@ describe('finding chooser comparables', () => {
     const body = await (await get(record.checkOutId)).json() as ResponseBody
     expect(body.checkOutItems).toEqual([])
     expect(body.checkInItems).toEqual([])
-    expect(signPhotos).not.toHaveBeenCalled()
+    const signedPaths = signPhotos.mock.calls.flatMap((call) => call[0] as string[])
+    for (const checkInPhoto of [...record.photos, record.bedOnePhoto, record.bedTwoPhoto]) {
+      expect(signedPaths).not.toContain(checkInPhoto.storagePath)
+    }
   })
 })

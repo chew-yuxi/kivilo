@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { actsAsAgent, inspectionScope, managedStandalonePropertyScope, managedTenancies, standalonePropertyScope, supportingDocumentTenancies } from '@/lib/auth'
 import { inspectionWorkScope, type InspectionWorkFilters } from '@/lib/inspection-work'
 import { listTenancies } from '@/lib/maintenance'
-import { propertyState } from '@/lib/property-management'
+import { manageableProperty, propertyState } from '@/lib/property-management'
 import { propertyLabel } from '@/lib/format'
 import { currency } from '@/lib/country'
 import { createDownloadUrl } from '@/lib/storage'
@@ -107,9 +107,10 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
   const where: Prisma.InspectionWhereInput = state === 'trash'
     ? {
       tenancy: {
-        AND: [managedTenancies(actorId), { property: { trashedAt: { not: null } } }],
+        property: { AND: [{ trashedAt: { not: null } }, manageableProperty(actorId)] },
         ...(narrow.agencyId ? { agencyId: narrow.agencyId } : {}),
         ...(narrow.personal ? { agencyId: null } : {}),
+        ...(narrow.assigneeId ? { agentId: narrow.assigneeId } : {}),
       },
     }
     : inspectionWorkScope(actorId, { ...narrow, state })
@@ -125,6 +126,7 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
     ...(narrow.agencyId ? { agencyId: narrow.agencyId } : {}),
     ...(narrow.personal ? { agencyId: null } : {}),
     ...(narrow.assigneeId ? { createdById: narrow.assigneeId } : {}),
+    ...(state !== 'trash' && (narrow.mine ?? !narrow.agencyId) ? { createdById: actorId } : {}),
   }
 
   const [inspections, standaloneProperties] = await Promise.all([
@@ -150,8 +152,10 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
         agency: { select: { name: true } },
         createdBy: { select: { name: true } },
         listing: { select: { slug: true, published: true, _count: { select: { events: { where: { kind: 'VIEW' } }, enquiries: true } } } },
+        _count: { select: { marketingAssets: true } },
         marketingAssets: {
           orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+          take: 3,
           select: { id: true, variant: true, storagePath: true, posterPath: true },
         },
       },
@@ -252,13 +256,13 @@ export async function propertyWork(actorId: string, filters: PropertyWorkFilters
   })
 
   const standaloneCards = standaloneProperties.map((property) => {
-    const photos = property.marketingAssets.length
+    const photos = property._count.marketingAssets
     const listingLive = property.listing?.published ?? false
     const views = property.listing?._count.events ?? 0
     const nextStep = listingLive
-      ? `Listing live · ${views} ${views === 1 ? 'view' : 'views'}`
+      ? `Listing live, ${views} ${views === 1 ? 'view' : 'views'}`
       : photos > 0
-        ? `${photos} marketing ${photos === 1 ? 'photo' : 'photos'} · ready to publish`
+        ? `${photos} marketing ${photos === 1 ? 'photo' : 'photos'}, ready to publish`
         : 'Add marketing photos or start check-in'
     return {
       id: property.id,
@@ -325,7 +329,7 @@ async function cardDetails(actorId: string, rows: WorkRow[]) {
       where: { inspectionId: { in: ofStatus('AWAITING_SIGNATURE') } },
       select: { inspectionId: true, stakeholderId: true },
     }),
-    listTenancies(actorId),
+    listTenancies(actorId, { tenancyIds: [...new Set(rows.map((row) => row.tenancy.id))] }),
     db.reportAddendum.groupBy({
       by: ['inspectionId'],
       where: { inspectionId: { in: ids }, publishedAt: { not: null }, acknowledgedAt: null, disputedAt: null },
@@ -395,6 +399,7 @@ export async function startableProperties(actorId: string) {
       id: true, line1: true, unit: true, postalCode: true, type: true, country: true,
       agency: { select: { id: true, name: true } },
       tenancies: {
+        where: managedTenancies(actorId),
         orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
         take: 1,
         select: {
@@ -414,7 +419,7 @@ export async function startableProperties(actorId: string) {
   })
   const propertyIds = properties.map((property) => property.id)
   const [rooms, completedCheckOuts] = await Promise.all([
-    previousRoomNames(db, propertyIds),
+    previousRoomNames(db, propertyIds, actorId),
     propertyIds.length === 0
       ? []
       : db.inspection.findMany({
@@ -519,7 +524,13 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       where: {
         AND: [
           { tenancy: { propertyId } },
-          { OR: [inspectionScope(actorId), { tenancy: managedTenancies(actorId) }] },
+          {
+            OR: [
+              inspectionScope(actorId),
+              { tenancy: { AND: [managedTenancies(actorId), { property: { trashedAt: null } }] } },
+              { tenancy: { property: { trashedAt: { not: null }, AND: [manageableProperty(actorId)] } } },
+            ],
+          },
         ],
       },
       orderBy: { createdAt: 'desc' },
@@ -580,9 +591,9 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       stage: 'PRE_LEASE' as PropertyStage,
       stageLabel: stageLabels.PRE_LEASE,
       nextStep: listingLive
-        ? `Listing live · ${views} ${views === 1 ? 'view' : 'views'}`
+        ? `Listing live, ${views} ${views === 1 ? 'view' : 'views'}`
         : marketingCount > 0
-          ? `${marketingCount} marketing ${marketingCount === 1 ? 'photo' : 'photos'} · ready to publish`
+          ? `${marketingCount} marketing ${marketingCount === 1 ? 'photo' : 'photos'}, ready to publish`
           : 'Add marketing photos or start check-in',
       attention: { openRepairs: 0, pendingUpdates: 0, depositAnswersMissing: 0 },
       nextInspectionId: null as string | null,
@@ -614,8 +625,7 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
 
   // Repairs, assets and the timeline are tenancy screens with their own rule (a running
   // term), so each term says whether it can be opened rather than failing when tapped.
-  const openable = new Map((await listTenancies(actorId)).filter((row) => row.propertyId === propertyId)
-    .map((row) => [row.id, row]))
+  const openable = new Map((await listTenancies(actorId, { propertyId })).map((row) => [row.id, row]))
   // Documents also exist before signing and after a term ends. Do not reuse the
   // running-tenancy permission used by repairs, or an exact inspection grant.
   const documentTenancies = new Set((await db.tenancy.findMany({
@@ -664,7 +674,7 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
     canEditFloorPlans: floorPlanData.canEdit,
     canOpenTimeline: openable.size > 0,
     canOpenMarketing: editableTenancies.size > 0 && !property.trashedAt,
-    canEditPropertyDetails: editableTenancies.has(ordered[0].id) && !propertyDetailsFrozen,
+    canEditPropertyDetails: !property.trashedAt && editableTenancies.has(ordered[0].id) && !propertyDetailsFrozen,
     bedrooms: property.bedrooms,
     bathrooms: property.bathrooms,
     areaSqft: property.areaSqft,
@@ -682,9 +692,11 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
           enquiries: listingSummary._count.enquiries,
         }
       : null,
-    propertyDetailsLockedReason: !editableTenancies.has(ordered[0].id)
-      ? 'Only an agent working this tenancy can edit the property details.'
-      : propertyDetailsFrozen ? 'Property details are fixed because a report was sent for signature.' : null,
+    propertyDetailsLockedReason: property.trashedAt
+      ? 'Restore this property before editing its details.'
+      : !editableTenancies.has(ordered[0].id)
+        ? 'Only an agent working this tenancy can edit the property details.'
+        : propertyDetailsFrozen ? 'Property details are fixed because a report was sent for signature.' : null,
     terms: ordered.map((term) => {
       const fullAccess = editableTenancies.has(term.id)
       const detailsFrozen = inspections.some((inspection) => inspection.tenancy.id === term.id &&

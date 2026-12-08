@@ -107,16 +107,31 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   String? _assigneeId;
   String? _workError;
   int _scope = 0;
+  int _loadSeq = 0;
+  late String _knownWorkspace = _workspace.value;
+  List<PropertyWorkItem>? _lastProperties;
 
   String get _retainKey =>
       'properties:${_workspace.value}:${_assigneeId ?? 'all'}:${_filter.state}';
+  String? get _initialRetainKey {
+    final workspace = _workspace.profile != null
+        ? _workspace.value
+        : _api.rememberedWorkspace;
+    if (workspace == null) return null;
+    return 'properties:$workspace:${_assigneeId ?? 'all'}:${_filter.state}';
+  }
 
   @override
   void initState() {
     super.initState();
     _workspace.addListener(_workspaceChanged);
     widget.filterController?.addListener(_externalFilterChanged);
-    _loading = _api.load(_load, retainKey: _retainKey);
+    _loading = _api.load(
+      _load,
+      retainKey: _initialRetainKey,
+      writeRetained: false,
+    );
+    _lastProperties = _loading.latest;
   }
 
   @override
@@ -137,41 +152,79 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   /// Home and this tab share the selection; Home swaps this tab out for a party's
   /// homes, so only a change between work workspaces reloads here.
   void _workspaceChanged() {
-    if (!mounted) return;
+    if (!mounted || _workspace.value == _knownWorkspace) return;
+    _knownWorkspace = _workspace.value;
     if (_workspace.party != null) return setState(() {});
     _assigneeId = null;
     _refresh(newScope: true);
   }
 
   Future<List<PropertyWorkItem>> _load() async {
+    final seq = _loadSeq;
+    final readingSaved = _api.readingSavedCopy;
     final previous = _workspace.value;
     await _workspace.refresh();
-    if (_workspace.value != previous) _assigneeId = null;
-    final agency = _agency;
-    _teamDetail = agency == null ? null : await _api.agency(agency.id);
-    if (_teamDetail?.canManage != true) {
-      _assigneeId = null;
-    } else if (_assigneeId != null &&
-        !_teamDetail!.members.any(
-          (member) => member.active && member.stakeholderId == _assigneeId,
-        )) {
-      _assigneeId = null;
+    if (!readingSaved && seq == _loadSeq) {
+      _knownWorkspace = _workspace.value;
     }
-    return _api.propertyWork(
+    if (seq == _loadSeq && _workspace.value != previous) _assigneeId = null;
+    final agency = _agency;
+    AgencyDetail? detail;
+    var detailFailed = false;
+    if (agency != null) {
+      try {
+        detail = await _api.agency(agency.id);
+      } on StateError {
+        detail = null;
+        detailFailed = true;
+      }
+    }
+    if (seq == _loadSeq) {
+      if (detail != null || agency == null || !readingSaved && !detailFailed) {
+        _teamDetail = detail;
+      }
+      if (agency == null) {
+        _assigneeId = null;
+      } else if (detail != null) {
+        if (!detail.canManage) {
+          _assigneeId = null;
+        } else if (_assigneeId != null &&
+            !detail.members.any(
+              (member) => member.active && member.stakeholderId == _assigneeId,
+            )) {
+          _assigneeId = null;
+        }
+      }
+    }
+    final rows = await _api.propertyWork(
       agencyId: agency?.id,
       personal: _workspace.personal,
       assigneeId: _assigneeId,
       state: _filter.state,
     );
+    if (!readingSaved && seq == _loadSeq) {
+      _lastProperties = rows;
+      _api.retainView(_retainKey, rows);
+    }
+    return rows;
   }
 
   /// The same list keeps showing while it refreshes; a different list starts blank
   /// and shows its own saved copy, if there is one.
   Future<void> _refresh({bool newScope = false}) async {
-    final next = _api.load(_load, savedFirst: newScope, retainKey: _retainKey);
+    _loadSeq++;
+    final next = _api.load(
+      _load,
+      savedFirst: newScope,
+      retainKey: _initialRetainKey,
+      writeRetained: false,
+    );
     _renewalsTick.value += 1;
     setState(() {
-      if (newScope) _scope++;
+      if (newScope) {
+        _scope++;
+        _lastProperties = null;
+      }
       _loading = next;
       _workError = null;
     });
@@ -239,6 +292,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 propertyId: result.propertyId,
                 propertyAddress: result.address,
                 api: _api,
+                promptListingCopy: true,
               ),
             ),
           );
@@ -470,7 +524,14 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                     const {401, 403, 404}.contains(
                       (snapshot.error as ApiFailure).statusCode,
                     );
-                if (snapshot.hasError && (!snapshot.hasData || refusal)) {
+                if (snapshot.hasData && snapshot.data != null) {
+                  _lastProperties = snapshot.data;
+                }
+                final effectiveProperties =
+                    snapshot.data ??
+                    (snapshot.hasError && !refusal ? _lastProperties : null);
+                if (snapshot.hasError &&
+                    (effectiveProperties == null || refusal)) {
                   return KiviloMessage(
                     icon: Icons.cloud_off_outlined,
                     title: t.couldNotLoadProperties,
@@ -491,11 +552,11 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                   );
                 }
 
-                if (!snapshot.hasData) {
+                if (effectiveProperties == null) {
                   return const KiviloListSkeleton(rows: 4);
                 }
                 final kivilo = context.kivilo;
-                final properties = snapshot.data!;
+                final properties = effectiveProperties;
                 final query = _search.text.trim().toLowerCase().replaceAll(
                   RegExp(r'[\s_-]+'),
                   ' ',

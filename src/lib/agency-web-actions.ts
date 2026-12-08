@@ -72,6 +72,12 @@ export async function manageAgencyFromWeb(command: AgencyCommand) {
     if (error instanceof AgencyActionError) return { ok: false as const, error: refusalText(error.message, m) }
     if (error instanceof ZodError)
       return { ok: false as const, error: error.issues.map((issue) => issue.message).join(' ') }
+    if (error instanceof Error && /^Plan limit reached/.test(error.message)) {
+      return {
+        ok: false as const,
+        error: 'You have reached your plan limit. Upgrade your plan or archive an inactive property to continue.',
+      }
+    }
     if (error instanceof Error && /not found/i.test(error.message)) {
       return {
         ok: false as const,

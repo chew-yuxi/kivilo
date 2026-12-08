@@ -21,6 +21,8 @@ const REFUSALS = [
   'agencyErrTeamChanged',
   'agencyErrUseRemove',
   'agencyErrWaitAccept',
+  'agencyErrSeatLimit',
+  'agencyErrBillingManager',
   'noLongerAvailableTenancy',
   'noLongerAvailableWork',
 ] as const

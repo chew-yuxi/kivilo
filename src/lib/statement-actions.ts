@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { authorizeInspection, requireAgent, requireStakeholder } from '@/lib/auth'
+import { lockAgencyTenancy } from '@/lib/agency'
 import { db } from '@/lib/db'
 import { assessmentSnapshotSchema, depositStatement } from '@/lib/assessment-schema'
 import type { AcknowledgementMethod } from '@/generated/prisma'
@@ -31,7 +32,7 @@ export async function answerDepositStatement(inspectionId: string, raw: unknown)
 export async function answerDepositStatementInPerson(inspectionId: string, stakeholderId: string, raw: unknown) {
   const agent = await requireAgent()
   await authorizeInspection(inspectionId, agent.id)
-  await recordAnswer(inspectionId, z.string().min(1).parse(stakeholderId), answerInput.parse(raw), 'IN_PERSON')
+  await recordAnswer(inspectionId, z.string().min(1).parse(stakeholderId), answerInput.parse(raw), 'IN_PERSON', agent.id)
   revalidatePath(`/sign/${inspectionId}`)
   revalidatePath(`/inspections/${inspectionId}`)
 }
@@ -43,16 +44,36 @@ async function recordAnswer(
   stakeholderId: string,
   input: z.infer<typeof answerInput>,
   method: AcknowledgementMethod,
+  agentId?: string,
 ) {
-  const ip = (await headers()).get('x-forwarded-for')
+  const headerList = await headers()
+  const forwarded = headerList.get('x-forwarded-for')?.split(',')[0]?.trim()
+  const ip = forwarded || headerList.get('x-real-ip')?.trim() || null
   await db.$transaction(async (tx) => {
+    const location = await tx.inspection.findUnique({
+      where: { id: inspectionId },
+      select: { tenancyId: true },
+    })
+    if (!location) throw new Error('Statement not found')
+    await lockAgencyTenancy(location.tenancyId, tx)
+    await tx.$queryRaw`SELECT "id" FROM "Inspection" WHERE "id" = ${inspectionId} FOR UPDATE`
+    if (agentId) {
+      try {
+        await authorizeInspection(inspectionId, agentId, { client: tx })
+      } catch {
+        throw new Error('Statement not found')
+      }
+    }
     const latest = await tx.assessmentVersion.findFirst({
       where: {
         inspectionId,
         inspection: {
           kind: 'CHECK_OUT',
           status: 'COMPLETED',
-          tenancy: { OR: [{ landlordId: stakeholderId }, { tenantId: stakeholderId }] },
+          tenancy: {
+            OR: [{ landlordId: stakeholderId }, { tenantId: stakeholderId }],
+            property: { trashedAt: null },
+          },
         },
       },
       orderBy: { version: 'desc' },

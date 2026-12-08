@@ -107,7 +107,7 @@ export function authed<P>(
           message: 'Address lookup is temporarily unavailable. Enter the street and postal code manually.',
         }, { status: 502 })
       }
-      if (/^Too many address lookups/.test(message)) {
+      if (/^(Too many address lookups|Daily limit reached|Too many listing descriptions generated today)/.test(message)) {
         return Response.json({ error: 'rate_limited', message }, { status: 429 })
       }
       if (/^Plan limit reached/.test(message)) {

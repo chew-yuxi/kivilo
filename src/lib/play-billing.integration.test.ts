@@ -31,7 +31,7 @@ vi.mock('@/lib/auth', async (importActual) => ({
 import { db } from '@/lib/db'
 import { requireAgent } from '@/lib/auth'
 import { playBillingStatus, preparePlayPurchase, reconcilePlayPurchase, retirePlayBilling, verifyPlayPurchase } from '@/lib/play-billing'
-import { workspacePlan } from '@/lib/plan'
+import { workspacePlan, PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT } from '@/lib/plan'
 import { setTeam } from '../../scripts/set-team'
 import { POST as rtdn } from '@/app/api/google-play/rtdn/route'
 import type { GooglePlaySubscription } from '@/lib/google-play'
@@ -96,7 +96,7 @@ describe('Play entitlement verification', () => {
     const payer = await person()
     const { token } = await purchase(payer)
     client.acknowledgeSubscription.mockImplementationOnce(async () => {
-      expect(await workspacePlan(payer, null)).toMatchObject({ plan: 'PRO', limit: 25 })
+      expect(await workspacePlan(payer, null)).toMatchObject({ plan: 'PRO', limit: PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT })
       expect(await db.googlePlayPurchase.count({ where: { purchaseToken: token } })).toBe(1)
     })
     expect(await verifyPlayPurchase(token)).toMatchObject({ provider: 'google_play', plan: 'PRO', acknowledged: true })
@@ -288,8 +288,8 @@ describe('Play team bindings and replacements', () => {
     as(owner)
     await expect(preparePlayPurchase('kivilo_pro_team_1', group.id)).rejects.toMatchObject({ code: 'billing_conflict' })
     const { token } = await purchase(owner, { agencyId: group.id, productId: 'kivilo_pro_team_2' })
-    expect(await verifyPlayPurchase(token)).toMatchObject({ plan: 'PRO', seats: 2, limit: 50 })
-    expect(await workspacePlan(member, group.id)).toMatchObject({ plan: 'PRO', limit: 50 })
+    expect(await verifyPlayPurchase(token)).toMatchObject({ plan: 'PRO', seats: 2, limit: PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT * 2 })
+    expect(await workspacePlan(member, group.id)).toMatchObject({ plan: 'PRO', limit: PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT * 2 })
     expect(await workspacePlan(owner, null)).toMatchObject({ plan: 'FREE' })
     expect(await playBillingStatus(member, group.id)).toMatchObject({ canPurchase: false, replacementTokenHash: null })
   })

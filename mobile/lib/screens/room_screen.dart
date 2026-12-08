@@ -330,6 +330,8 @@ class _RoomScreenState extends State<RoomScreen> {
       status: fresh.status,
       items: fresh.items,
       captures: captures,
+      canRecordVideo: fresh.canRecordVideo,
+      hasUnstampedCaptures: fresh.hasUnstampedCaptures,
       checkIn: checkIn == null
           ? null
           : CheckInReference(
@@ -1469,12 +1471,17 @@ class _RoomScreenState extends State<RoomScreen> {
                             },
                           ),
                         ),
-                    if (widget.editable && room.status != 'REVIEWED') ...[
+                    if (widget.editable &&
+                        (room.status != 'REVIEWED' ||
+                            room.hasUnstampedCaptures)) ...[
                       Builder(
                         builder: (context) {
                           final guideStep = _guideStep ?? _initialGuideStep(room);
                           final suppressBottomCta =
-                              !_guideDismissed && !_selecting && guideStep == 3;
+                              room.status != 'REVIEWED' &&
+                              !_guideDismissed &&
+                              !_selecting &&
+                              guideStep == 3;
                           final missing = _missingDetails(room);
                           if (suppressBottomCta && missing.isEmpty) {
                             return const SizedBox.shrink();

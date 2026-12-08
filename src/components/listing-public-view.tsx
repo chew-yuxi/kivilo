@@ -192,7 +192,7 @@ export function ListingPublicView({
             <KiviloMark size={24} />
             <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
             {listing.agencyName && (
-              <span className="text-xs text-[#52525b]">· {listing.agencyName}</span>
+              <span className="text-xs text-[#52525b]">, {listing.agencyName}</span>
             )}
           </div>
           <button
@@ -460,7 +460,7 @@ export function ListingPublicView({
                     listing.agentCea ? `${listing.country === 'MY' ? 'REN' : 'CEA'} ${listing.agentCea}` : null,
                   ]
                     .filter(Boolean)
-                    .join(' · ')}
+                    .join(', ')}
                 </p>
               )}
 

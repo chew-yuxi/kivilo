@@ -2,6 +2,7 @@ import Flutter
 import UIKit
 #if canImport(RoomPlan)
 import RoomPlan
+import simd
 #endif
 
 /// Native iOS bridge for progressive LiDAR floor-plan scanning using Apple's RoomPlan.
@@ -45,7 +46,18 @@ final class RoomPlanBridge: NSObject {
     #if canImport(RoomPlan)
     if #available(iOS 16.0, *), RoomCaptureSession.isSupported {
       DispatchQueue.main.async {
-        guard let presenter = Self.topViewController() else {
+        guard Self.activeSession == nil else {
+          result(FlutterError(
+            code: "scan_in_progress",
+            message: "A room scan is already open.",
+            details: nil
+          ))
+          return
+        }
+        guard let presenter = Self.topViewController(),
+              presenter.presentedViewController == nil,
+              !presenter.isBeingDismissed,
+              presenter.viewIfLoaded?.window != nil else {
           result(FlutterError(
             code: "no_presenter",
             message: "Could not open the room scanner from this screen.",
@@ -69,6 +81,17 @@ final class RoomPlanBridge: NSObject {
         let nav = UINavigationController(rootViewController: controller)
         nav.modalPresentationStyle = .fullScreen
         presenter.present(nav, animated: true)
+        if nav.presentingViewController == nil {
+          controller.abortPresentation(
+            NSError(
+              domain: "RoomPlanBridge",
+              code: 2,
+              userInfo: [
+                NSLocalizedDescriptionKey: "Could not present the room scanner.",
+              ]
+            )
+          )
+        }
       }
       return
     }
@@ -92,9 +115,9 @@ final class RoomPlanBridge: NSObject {
 
 #if canImport(RoomPlan)
 @available(iOS 16.0, *)
-private final class RoomPlanScanViewController: UIViewController, RoomCaptureViewDelegate, NSCoding {
+private final class RoomPlanScanViewController: UIViewController, RoomCaptureViewDelegate {
   private let completion: ([String: Any]?, Error?) -> Void
-  private var captureView: RoomCaptureView!
+  private var captureView: RoomCaptureView?
   private var finished = false
   private var capturedRoom: CapturedRoom?
 
@@ -105,6 +128,20 @@ private final class RoomPlanScanViewController: UIViewController, RoomCaptureVie
 
   required init?(coder: NSCoder) {
     return nil
+  }
+
+  deinit {
+    if !finished {
+      finished = true
+      let done = completion
+      if Thread.isMainThread {
+        done(nil, nil)
+      } else {
+        DispatchQueue.main.async {
+          done(nil, nil)
+        }
+      }
+    }
   }
 
   override func viewDidLoad() {
@@ -122,43 +159,66 @@ private final class RoomPlanScanViewController: UIViewController, RoomCaptureVie
       action: #selector(finishScan)
     )
 
-    captureView = RoomCaptureView(frame: view.bounds)
-    captureView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    captureView.delegate = self
-    view.addSubview(captureView)
+    let roomView = RoomCaptureView(frame: view.bounds)
+    roomView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    roomView.delegate = self
+    view.addSubview(roomView)
+    captureView = roomView
   }
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     let configuration = RoomCaptureSession.Configuration()
-    captureView.captureSession.run(configuration: configuration)
+    captureView?.captureSession.run(configuration: configuration)
   }
 
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
-    captureView.captureSession.stop()
+    captureView?.captureSession.stop()
+  }
+
+  override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    if isBeingDismissed || navigationController?.isBeingDismissed == true || isMovingFromParent {
+      completeOnce(payload: nil, error: nil)
+    }
+  }
+
+  func abortPresentation(_ error: Error) {
+    completeOnce(payload: nil, error: error)
+  }
+
+  private func completeOnce(payload: [String: Any]?, error: Error?) {
+    guard !finished else { return }
+    finished = true
+    if let captureView {
+      captureView.delegate = nil
+      captureView.captureSession.stop()
+    }
+    if presentingViewController != nil {
+      dismiss(animated: true) {
+        self.completion(payload, error)
+      }
+    } else {
+      completion(payload, error)
+    }
   }
 
   @objc private func cancelScan() {
-    guard !finished else { return }
-    finished = true
-    captureView.captureSession.stop()
-    dismiss(animated: true) {
-      self.completion(nil, nil)
-    }
+    completeOnce(payload: nil, error: nil)
   }
 
   @objc private func finishScan() {
     navigationItem.rightBarButtonItem?.isEnabled = false
-    captureView.captureSession.stop()
+    captureView?.captureSession.stop()
   }
 
   func captureView(shouldPresent roomDataForProcessing: CapturedRoomData, error: Error?) -> Bool {
-    if let error, !finished {
-      finished = true
-      dismiss(animated: true) {
-        self.completion(nil, error)
-      }
+    if finished {
+      return false
+    }
+    if let error {
+      completeOnce(payload: nil, error: error)
       return false
     }
     return true
@@ -166,23 +226,16 @@ private final class RoomPlanScanViewController: UIViewController, RoomCaptureVie
 
   func captureView(didPresent processedResult: CapturedRoom, error: Error?) {
     guard !finished else { return }
-    finished = true
     if let error {
-      dismiss(animated: true) {
-        self.completion(nil, error)
-      }
+      completeOnce(payload: nil, error: error)
       return
     }
     self.capturedRoom = processedResult
     do {
       let exported = try RoomPlanProjector.project(room: processedResult)
-      dismiss(animated: true) {
-        self.completion(exported, nil)
-      }
+      completeOnce(payload: exported, error: nil)
     } catch {
-      dismiss(animated: true) {
-        self.completion(nil, error)
-      }
+      completeOnce(payload: nil, error: error)
     }
   }
 }
@@ -313,7 +366,7 @@ private enum RoomPlanProjector {
       }
 
       // Footer scale + area readout
-      let footer = String(format: "LiDAR scan · %.1f m × %.1f m (approx. %.0f sqm)", spanX, spanY, areaSqm)
+      let footer = String(format: "LiDAR scan, %.1f m × %.1f m (approx. %.0f sqm)", spanX, spanY, areaSqm)
       let footerAttrs: [NSAttributedString.Key: Any] = [
         .font: UIFont.systemFont(ofSize: 22, weight: .semibold),
         .foregroundColor: UIColor(red: 0.22, green: 0.25, blue: 0.32, alpha: 1),

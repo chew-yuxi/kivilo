@@ -16,7 +16,9 @@ export async function deliverNotificationOutbox(limit = 25) {
     where: {
       status: 'REPORTED',
       createdAt: { lte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      tenancy: { property: { trashedAt: null } },
     },
+    orderBy: { createdAt: 'desc' },
     include: { tenancy: { include: { collaborators: { select: { stakeholderId: true } } } } },
     take: 100,
   })
@@ -69,7 +71,7 @@ export async function deliverNotificationOutbox(limit = 25) {
       if (notification.kind === 'CDD_REQUEST') {
         // Sent their particulars already, perhaps through the WhatsApp link: nothing to ask.
         if (!await particularsStillWanted(notification.href!.split('/')[2])) {
-          await db.notification.delete({ where: { id: notification.id } })
+          await db.notification.deleteMany({ where: { id: notification.id } })
           continue
         }
         await sendCddRequest(notification.recipient.email!, { ...notification, href: notification.href! })
@@ -91,7 +93,7 @@ export async function deliverNotificationOutbox(limit = 25) {
           href: notification.href ?? '/inspections',
         })
       } else if (notification.kind === 'STAGING_COMPLETE') {
-        await db.notification.update({
+        await db.notification.updateMany({
           where: { id: notification.id },
           data: { emailSentAt: new Date(), emailError: null },
         })
@@ -99,7 +101,7 @@ export async function deliverNotificationOutbox(limit = 25) {
       } else {
         await sendMaintenanceNotification(notification.recipient.email!, notification, m)
       }
-      await db.notification.update({
+      const updated = await db.notification.updateMany({
         where: { id: notification.id },
         data: {
           emailTo: notification.recipient.email,
@@ -108,10 +110,10 @@ export async function deliverNotificationOutbox(limit = 25) {
           emailError: null,
         },
       })
-      sent += 1
+      if (updated.count > 0) sent += 1
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      await db.notification.update({
+      await db.notification.updateMany({
         where: { id: notification.id },
         data: {
           emailTo: notification.recipient.email,

@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
   return (
     <LocaleProvider locale={locale}>
     <UploadQueueProvider>
-      <ErrorReporter />
+      <ErrorReporter owner={agent.id} />
       <ProductEventReporter owner={agent.id} />
       <div lang={locale} className="app-shell flex min-h-full flex-col bg-white text-ink">
         <header className="border-b border-black/[0.06] bg-white">

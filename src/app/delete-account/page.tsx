@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { revalidatePath } from 'next/cache'
 import { currentAgent } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { requestAccountDeletion } from '@/lib/account-actions'
+import { DeleteAccountForm } from './delete-account-form'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
@@ -21,9 +23,17 @@ export default async function DeleteAccountPage() {
       })
     : null
 
-  async function submit() {
+  async function submit(): Promise<{ error?: string }> {
     'use server'
-    await requestAccountDeletion()
+    try {
+      await requestAccountDeletion()
+      revalidatePath('/delete-account')
+      return {}
+    } catch (error) {
+      return {
+        error: error instanceof Error ? error.message : 'Could not request account deletion right now.',
+      }
+    }
   }
 
   return (
@@ -100,14 +110,7 @@ export default async function DeleteAccountPage() {
           </p>
         </div>
       ) : (
-        <form action={submit} className="mt-8">
-          <button
-            type="submit"
-            className="action-danger-confirm"
-          >
-            Request account deletion
-          </button>
-        </form>
+        <DeleteAccountForm action={submit} />
       )}
     </main>
   )

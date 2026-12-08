@@ -111,7 +111,7 @@ export function NewPropertyForm({
         return
       }
       if (goal === 'marketing') {
-        router.push(`/properties/${data.id}/marketing`)
+        router.push(`/properties/${data.id}/marketing?kickoff=1`)
       } else if (goal === 'check_in') {
         const workspace = agencyId || 'personal'
         router.push(`/inspections/new?propertyId=${encodeURIComponent(data.id)}&workspace=${encodeURIComponent(workspace)}`)
@@ -203,7 +203,7 @@ export function NewPropertyForm({
                   >
                     <span className="font-medium text-gray-900">{item.line1}</span>
                     <span className="text-xs text-gray-500">
-                      {[item.building, item.suggestionReason, item.postalCode].filter(Boolean).join(' · ')}
+                      {[item.building, item.suggestionReason, item.postalCode].filter(Boolean).join(', ')}
                     </span>
                   </button>
                 </li>

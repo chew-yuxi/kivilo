@@ -3,9 +3,10 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { ArticleFigure, ResourceArticle } from '../content/types'
 import { FREE_ACTIVE_PROPERTIES, FREE_MONTHLY_STAGINGS } from '../../src/lib/plan-limits'
+import { AppInstallTrigger } from './app-install-drawer'
 import styles from '../app/(resources)/resources.module.css'
 
-const socialImage = '/opengraph-image.png?v=20261206-staging'
+const socialImage = '/opengraph-image.png?v=20261207-hero'
 
 function FigureBlock({ figure }: { figure: ArticleFigure }) {
   return (
@@ -164,9 +165,9 @@ export function ResourcePage({ article, path, collection }: {
               ? `${FREE_MONTHLY_STAGINGS} free staging credit, unlimited HDR polish, and ${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`
               : `${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`}
           </p>
-          <a className={styles.button} href={isStaging ? 'https://my.kivilo.app/studio' : 'https://my.kivilo.app/login'}>
-            Start free in your browser
-          </a>
+          <AppInstallTrigger className={styles.button}>
+            Get the free Kivilo app
+          </AppInstallTrigger>
         </div>
       </article>
     </>

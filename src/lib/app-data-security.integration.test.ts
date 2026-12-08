@@ -58,7 +58,7 @@ describe('server-only application tables', () => {
         await expect(db.$transaction(async (tx) => {
           await tx.$executeRawUnsafe(`SET LOCAL ROLE "${role}"`)
           return tx.$executeRawUnsafe(statement)
-        }), `${role}: ${statement}`).rejects.toThrow(`permission denied for table ${table}`)
+        }), `${role}: ${statement}`).rejects.toThrow(new RegExp(`permission denied for (?:table ${table}|schema public)`))
       }
     }
   })

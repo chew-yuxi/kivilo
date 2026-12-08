@@ -119,7 +119,9 @@ class AgencyDetail {
     tenancies: (json['tenancies'] as List<dynamic>)
         .cast<Map<String, dynamic>>(),
     activity: (json['activity'] as List<dynamic>).cast<Map<String, dynamic>>(),
-    branding: AgentBranding.fromResponse({'branding': json['branding']})!,
+    branding:
+        AgentBranding.fromResponse({'branding': json['branding']}) ??
+        AgentBranding(agencyName: json['name'] as String? ?? ''),
   );
 }
 

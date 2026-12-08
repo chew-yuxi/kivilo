@@ -39,11 +39,24 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
   late final Workspace _workspace = widget.workspace ?? Workspace(_api);
   late Loading<List<TenancySummary>> _loading = _api.load(
     _load,
-    retainKey: 'maintenance-hub:${_workspace.value}',
+    retainKey: _initialRetainKey,
+    writeRetained: false,
   );
   bool _autoOpened = false;
   bool _busy = false;
   int _scope = 0;
+  int _loadSeq = 0;
+  bool _hydratingWorkspace = false;
+  late String _knownWorkspace = _workspace.value;
+
+  String get _retainKey => 'maintenance-hub:${_workspace.value}';
+  String? get _initialRetainKey {
+    final workspace = _workspace.profile != null
+        ? _workspace.value
+        : _api.rememberedWorkspace;
+    if (workspace == null) return null;
+    return 'maintenance-hub:$workspace';
+  }
 
   @override
   void initState() {
@@ -58,14 +71,25 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
   }
 
   void _workspaceChanged() {
-    if (!mounted) return;
+    if (!mounted || _hydratingWorkspace || _workspace.value == _knownWorkspace) {
+      return;
+    }
+    _knownWorkspace = _workspace.value;
     _refresh(newScope: true);
   }
 
   Future<List<TenancySummary>> _load() async {
+    final seq = _loadSeq;
+    final readingSaved = _api.readingSavedCopy;
     late final List<TenancySummary> rows;
     if (_workspace.profile == null) {
-      await _workspace.refresh();
+      _hydratingWorkspace = true;
+      try {
+        await _workspace.refresh();
+      } finally {
+        _hydratingWorkspace = false;
+        _knownWorkspace = _workspace.value;
+      }
       rows = await _api.tenancyWork(
         agencyId: _workspace.agency?.id,
         personal: _workspace.personal,
@@ -86,6 +110,9 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
         if (caseCmp != 0) return caseCmp;
         return a.property.toLowerCase().compareTo(b.property.toLowerCase());
       });
+    if (!readingSaved && seq == _loadSeq) {
+      _api.retainView(_retainKey, sorted);
+    }
     if (widget.startNewRepair && !_autoOpened && sorted.isNotEmpty) {
       _autoOpened = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -96,10 +123,12 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
   }
 
   Future<void> _refresh({bool newScope = false}) async {
+    _loadSeq++;
     final next = _api.load(
       _load,
       savedFirst: newScope,
-      retainKey: 'maintenance-hub:${_workspace.value}',
+      retainKey: _initialRetainKey,
+      writeRetained: false,
     );
     setState(() {
       if (newScope) _scope++;

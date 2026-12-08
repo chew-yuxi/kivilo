@@ -30,7 +30,7 @@ const status = z.enum([
 const evidencePurpose = z.enum(['BEFORE', 'AFTER', 'RECEIPT'])
 const verificationOutcome = z.enum(['FIXED', 'NOT_FIXED'])
 const clientId = z.string().uuid()
-const money = z.string().regex(/^\d+(?:\.\d{1,2})?$/)
+const money = z.string().regex(/^\d{1,8}(?:\.\d{1,2})?$/)
 const party = z.enum(['LANDLORD', 'TENANT'])
 const payer = z.enum(['LANDLORD', 'TENANT', 'SHARED'])
 const basis = z.enum([
@@ -310,6 +310,31 @@ export async function authorizeMaintenanceCase(caseId: string, stakeholderId: st
   return { maintenanceCase, role }
 }
 
+async function lockMaintenanceCase(
+  tx: Prisma.TransactionClient,
+  caseId: string,
+  stakeholderId: string,
+  tenancyIdHint?: string,
+) {
+  const target = tenancyIdHint
+    ? { tenancyId: tenancyIdHint }
+    : await tx.maintenanceCase.findUnique({ where: { id: caseId }, select: { tenancyId: true } })
+  if (!target) throw new Error('Maintenance case not found')
+  await lockAgencyTenancy(target.tenancyId, tx)
+  await tx.$queryRaw`SELECT "id" FROM "MaintenanceCase" WHERE "id" = ${caseId} FOR UPDATE`
+  const maintenanceCase = await tx.maintenanceCase.findFirst({
+    where: { id: caseId, tenancy: tenancyScope(stakeholderId) },
+    include: caseInclude(),
+  })
+  if (!maintenanceCase) throw new Error('Maintenance case not found')
+  const role: TenancyRole = maintenanceCase.tenancy.landlordId === stakeholderId
+    ? 'LANDLORD'
+    : maintenanceCase.tenancy.tenantId === stakeholderId
+      ? 'TENANT'
+      : 'AGENT'
+  return { maintenanceCase, role }
+}
+
 function notificationRows(
   tenancy: { id: string; landlordId: string; tenantId: string; agentId: string | null; endDate: Date; collaborators: { stakeholderId: string }[] },
   excludeId: string,
@@ -345,12 +370,15 @@ async function createNotificationRows(
 
 export async function listTenancies(
   stakeholderId: string,
-  filters: { agencyId?: string; personal?: boolean; party?: 'LANDLORD' | 'TENANT' } = {},
+  filters: { agencyId?: string; personal?: boolean; party?: 'LANDLORD' | 'TENANT'; propertyId?: string; tenancyIds?: string[] } = {},
   now = new Date(),
 ) {
+  if (filters.tenancyIds && filters.tenancyIds.length === 0) return []
   const scope: Prisma.TenancyWhereInput[] = [tenancyScope(stakeholderId, now)]
   if (filters.party === 'LANDLORD') scope.push({ landlordId: stakeholderId })
   if (filters.party === 'TENANT') scope.push({ tenantId: stakeholderId })
+  if (filters.propertyId) scope.push({ propertyId: filters.propertyId })
+  if (filters.tenancyIds) scope.push({ id: { in: filters.tenancyIds } })
   if (filters.agencyId) scope.push({
     agencyId: filters.agencyId,
     agency: { members: { some: { stakeholderId, status: 'ACTIVE' } } },
@@ -639,27 +667,29 @@ export async function updateMaintenanceCase(caseId: string, stakeholderId: strin
   assertMaintenanceTransition(maintenanceCase.status, input.status, input.resolutionReason)
   const now = new Date()
   await db.$transaction(async (tx) => {
-    const advanced = await tx.maintenanceCase.updateMany({
-      where: { id: caseId, status: maintenanceCase.status },
+    const { maintenanceCase: current, role: currentRole } = await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
+    if (!canManage(currentRole)) throw new Error('Maintenance case not found')
+    assertMaintenanceTransition(current.status, input.status, input.resolutionReason)
+    await tx.maintenanceCase.update({
+      where: { id: caseId },
       data: {
         status: input.status,
         resolutionReason: input.status === 'CLOSED_NO_ACTION' ? input.resolutionReason : null,
-        acknowledgedAt: input.status === 'ACKNOWLEDGED' && !maintenanceCase.acknowledgedAt ? now : undefined,
+        acknowledgedAt: input.status === 'ACKNOWLEDGED' && !current.acknowledgedAt ? now : undefined,
         resolvedAt: ['RESOLVED', 'CLOSED_NO_ACTION'].includes(input.status) ? now : null,
       },
     })
-    if (advanced.count !== 1) throw new Error('Invalid maintenance status transition')
     await tx.maintenanceEvent.create({
       data: {
         caseId, actorId: stakeholderId, kind: 'STATUS_CHANGED',
         body: input.resolutionReason ?? null,
-        metadata: { from: maintenanceCase.status, to: input.status },
+        metadata: { from: current.status, to: input.status },
       },
     })
-    const rows = notificationRows(maintenanceCase.tenancy, stakeholderId, {
+    const rows = notificationRows(current.tenancy, stakeholderId, {
       kind: 'MAINTENANCE_STATUS',
       words: (m) => ({
-        title: maintenanceCase.title,
+        title: current.title,
         body: m.notification.maintenanceStatus(m.maintenanceStatus[input.status] ?? input.status),
       }),
       href: `/maintenance/${caseId}`,
@@ -750,17 +780,23 @@ export async function addMaintenanceVisit(caseId: string, stakeholderId: string,
   if (!['ACKNOWLEDGED', 'SCHEDULED'].includes(maintenanceCase.status)) {
     throw new Error('Invalid maintenance status transition')
   }
-  if (input.providerId) {
-    const provider = await db.serviceProvider.findFirst({ where: { id: input.providerId, active: true } })
-    if (!provider) throw new Error('Service provider not found')
-  }
   const nextStatus = input.completedAt ? 'AWAITING_CONFIRMATION' : 'SCHEDULED'
-  const visit = await db.$transaction(async (tx) => {
-    const advanced = await tx.maintenanceCase.updateMany({
-      where: { id: caseId, status: maintenanceCase.status },
+  const { visit, propertyAssetId, tenancyId } = await db.$transaction(async (tx) => {
+    const { maintenanceCase: current, role: currentRole } = await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
+    if (!repairRoles(currentRole, current.responsibilityProposals).canLogVisit) {
+      throw new Error('Maintenance case not found')
+    }
+    if (!['ACKNOWLEDGED', 'SCHEDULED'].includes(current.status)) {
+      throw new Error('Invalid maintenance status transition')
+    }
+    if (input.providerId) {
+      const provider = await tx.serviceProvider.findFirst({ where: { id: input.providerId, active: true }, select: { id: true } })
+      if (!provider) throw new Error('Service provider not found')
+    }
+    await tx.maintenanceCase.update({
+      where: { id: caseId },
       data: { status: nextStatus },
     })
-    if (advanced.count !== 1) throw new Error('Invalid maintenance status transition')
     const created = await tx.maintenanceVisit.create({
       data: {
         caseId, providerId: input.providerId,
@@ -772,19 +808,19 @@ export async function addMaintenanceVisit(caseId: string, stakeholderId: string,
     await tx.maintenanceEvent.create({
       data: { caseId, actorId: stakeholderId, kind: 'VISIT_RECORDED', metadata: { visitId: created.id, completed: Boolean(input.completedAt) } },
     })
-    const rows = notificationRows(maintenanceCase.tenancy, stakeholderId, {
+    const rows = notificationRows(current.tenancy, stakeholderId, {
       kind: input.completedAt ? 'MAINTENANCE_VERIFICATION' : 'MAINTENANCE_VISIT',
       words: (m) => ({
-        title: maintenanceCase.title,
+        title: current.title,
         body: input.completedAt ? m.notification.visitCompleted : m.notification.visitScheduled,
       }),
       href: `/maintenance/${caseId}`,
     })
     await createNotificationRows(tx, rows)
-    return created
+    return { visit: created, propertyAssetId: current.propertyAssetId, tenancyId: current.tenancyId }
   })
-  if (input.completedAt && maintenanceCase.propertyAssetId) {
-    await createRepeatRepairAlerts(maintenanceCase.propertyAssetId, maintenanceCase.tenancyId, caseId)
+  if (input.completedAt && propertyAssetId) {
+    await createRepeatRepairAlerts(propertyAssetId, tenancyId, caseId)
   }
   scheduleNotificationDelivery(10)
   return { id: visit.id }
@@ -838,11 +874,26 @@ export async function verifyMaintenanceVisit(caseId: string, visitId: string, st
   }
   const nextStatus = input.outcome === 'FIXED' ? 'RESOLVED' : 'ACKNOWLEDGED'
   const result = await db.$transaction(async (tx) => {
-    const advanced = await tx.maintenanceCase.updateMany({
-      where: { id: caseId, status: 'AWAITING_CONFIRMATION' },
+    const { maintenanceCase: current, role: currentRole } = await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
+    if (!repairRoles(currentRole, current.responsibilityProposals).canVerify) {
+      throw new Error('Maintenance case not found')
+    }
+    const currentVisit = current.visits.find((candidate) => candidate.id === visitId)
+    if (!currentVisit) throw new Error('Maintenance visit not found')
+    if (!currentVisit.completedAt) throw new Error('Only a completed visit can be verified')
+    if (currentVisit.verification) {
+      if (currentVisit.verification.outcome !== input.outcome || currentVisit.verification.note !== input.note) {
+        throw new Error('Maintenance visit already verified')
+      }
+      return { id: currentVisit.verification.id }
+    }
+    if (current.status !== 'AWAITING_CONFIRMATION') {
+      throw new Error('Invalid maintenance status transition')
+    }
+    await tx.maintenanceCase.update({
+      where: { id: caseId },
       data: { status: nextStatus, resolvedAt: input.outcome === 'FIXED' ? new Date() : null },
     })
-    if (advanced.count !== 1) throw new Error('Invalid maintenance status transition')
     const verification = await tx.maintenanceVerification.create({
       data: { visitId, verifiedById: stakeholderId, outcome: input.outcome, note: input.note },
     })
@@ -853,13 +904,13 @@ export async function verifyMaintenanceVisit(caseId: string, visitId: string, st
         body: input.note, metadata: { visitId, outcome: input.outcome },
       },
     })
-    const rows = notificationRows(maintenanceCase.tenancy, stakeholderId, {
+    const rows = notificationRows(current.tenancy, stakeholderId, {
       kind: 'MAINTENANCE_VERIFICATION',
       words: (m) => ({
-        title: maintenanceCase.title,
+        title: current.title,
         body: input.outcome === 'FIXED'
-          ? m.notification.verifiedFixed(m.party[sideOf(role)])
-          : m.notification.verifiedNotFixed(m.party[sideOf(role)]),
+          ? m.notification.verifiedFixed(m.party[sideOf(currentRole)])
+          : m.notification.verifiedNotFixed(m.party[sideOf(currentRole)]),
       }),
       href: `/maintenance/${caseId}`,
     })
@@ -884,10 +935,18 @@ export async function proposeResponsibility(caseId: string, stakeholderId: strin
   const counters = pending && proposalSide(pending.proposedById, tenancy) !== sideOf(role)
   if (counters && !mayAnswerFor(role, tenancy)) throw new Error('Maintenance case not found')
   const result = await db.$transaction(async (tx) => {
-    if (pending) {
+    const { maintenanceCase: current, role: currentRole } = await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
+    if (current.status === 'CLOSED_NO_ACTION') {
+      throw new Error('Invalid maintenance status transition')
+    }
+    const currentTenancy = current.tenancy
+    const currentPending = current.responsibilityProposals.find((proposal) => proposal.status === 'PENDING')
+    const currentCounters = currentPending && proposalSide(currentPending.proposedById, currentTenancy) !== sideOf(currentRole)
+    if (currentCounters && !mayAnswerFor(currentRole, currentTenancy)) throw new Error('Maintenance case not found')
+    if (currentPending) {
       const closed = await tx.responsibilityProposal.updateMany({
-        where: { id: pending.id, status: 'PENDING' },
-        data: counters
+        where: { id: currentPending.id, status: 'PENDING' },
+        data: currentCounters
           ? { status: 'REJECTED', respondedById: stakeholderId, respondedAt: new Date() }
           : { status: 'SUPERSEDED' },
       })
@@ -902,18 +961,18 @@ export async function proposeResponsibility(caseId: string, stakeholderId: strin
       }
       throw error
     })
-    const summary = describeProposal(input, tenancy.property.country)
+    const summary = describeProposal(input, currentTenancy.property.country)
     await tx.maintenanceEvent.create({
       data: {
         caseId, actorId: stakeholderId, kind: 'RESPONSIBILITY_PROPOSED', body: input.reason,
-        metadata: { proposalId: proposal.id, summary, replaces: pending?.id ?? null, counter: Boolean(counters) },
+        metadata: { proposalId: proposal.id, summary, replaces: currentPending?.id ?? null, counter: Boolean(currentCounters) },
       },
     })
-    await createNotificationRows(tx, notificationRows(tenancy, stakeholderId, {
+    await createNotificationRows(tx, notificationRows(currentTenancy, stakeholderId, {
       kind: 'MAINTENANCE_RESPONSIBILITY',
       words: (m) => ({
-        title: maintenanceCase.title,
-        body: m.notification.costProposed(m.party[sideOf(role)], describeProposal(input, tenancy.property.country, m)),
+        title: current.title,
+        body: m.notification.costProposed(m.party[sideOf(currentRole)], describeProposal(input, currentTenancy.property.country, m)),
       }),
       href: `/maintenance/${caseId}`,
     }))
@@ -944,8 +1003,19 @@ export async function answerResponsibility(
 
   const now = new Date()
   const note = input.decision === 'WITHDRAW' ? null : input.note
-  const acknowledges = input.decision === 'ACCEPT' && maintenanceCase.status === 'REPORTED'
   await db.$transaction(async (tx) => {
+    const { maintenanceCase: current, role: currentRole } = await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
+    const currentTenancy = current.tenancy
+    const currentProposal = current.responsibilityProposals.find((candidate) => candidate.id === proposalId)
+    if (!currentProposal) throw new Error('Responsibility proposal not found')
+    const currentOwnSide = proposalSide(currentProposal.proposedById, currentTenancy) === sideOf(currentRole)
+    const currentPermitted = input.decision === 'WITHDRAW' ? currentOwnSide : !currentOwnSide && mayAnswerFor(currentRole, currentTenancy)
+    if (!currentPermitted) throw new Error('Responsibility proposal not found')
+    if (currentProposal.status !== 'PENDING') throw new Error('Maintenance responsibility conflict')
+    if (input.decision !== 'WITHDRAW' && current.status === 'CLOSED_NO_ACTION') {
+      throw new Error('Invalid maintenance status transition')
+    }
+    const acknowledges = input.decision === 'ACCEPT' && current.status === 'REPORTED'
     if (input.decision === 'ACCEPT') {
       await tx.responsibilityProposal.updateMany({
         where: { caseId, status: 'ACCEPTED' },
@@ -969,15 +1039,14 @@ export async function answerResponsibility(
           ? 'RESPONSIBILITY_ACCEPTED'
           : input.decision === 'REJECT' ? 'RESPONSIBILITY_REJECTED' : 'RESPONSIBILITY_WITHDRAWN',
         body: note,
-        metadata: { proposalId, summary: describeProposal(proposal, tenancy.property.country) },
+        metadata: { proposalId, summary: describeProposal(currentProposal, currentTenancy.property.country) },
       },
     })
     if (acknowledges) {
-      const advanced = await tx.maintenanceCase.updateMany({
-        where: { id: caseId, status: 'REPORTED' },
+      await tx.maintenanceCase.update({
+        where: { id: caseId },
         data: { status: 'ACKNOWLEDGED', acknowledgedAt: now },
       })
-      if (advanced.count !== 1) throw new Error('Maintenance responsibility conflict')
       await tx.maintenanceEvent.create({
         data: {
           caseId, actorId: stakeholderId, kind: 'STATUS_CHANGED',
@@ -985,15 +1054,15 @@ export async function answerResponsibility(
         },
       })
     }
-    await createNotificationRows(tx, notificationRows(tenancy, stakeholderId, {
+    await createNotificationRows(tx, notificationRows(currentTenancy, stakeholderId, {
       kind: 'MAINTENANCE_RESPONSIBILITY',
       words: (m) => ({
-        title: maintenanceCase.title,
+        title: current.title,
         body: input.decision === 'WITHDRAW'
-          ? m.notification.costWithdrawn(m.party[sideOf(role)])
+          ? m.notification.costWithdrawn(m.party[sideOf(currentRole)])
           : input.decision === 'ACCEPT'
-            ? m.notification.costAccepted(m.party[sideOf(role)], describeProposal(proposal, tenancy.property.country, m))
-            : m.notification.costRejected(m.party[sideOf(role)], describeProposal(proposal, tenancy.property.country, m)),
+            ? m.notification.costAccepted(m.party[sideOf(currentRole)], describeProposal(currentProposal, currentTenancy.property.country, m))
+            : m.notification.costRejected(m.party[sideOf(currentRole)], describeProposal(currentProposal, currentTenancy.property.country, m)),
       }),
       href: `/maintenance/${caseId}`,
     }))
@@ -1085,23 +1154,47 @@ export async function registerMaintenanceEvidence(caseId: string, stakeholderId:
     const visit = maintenanceCase.visits.find((candidate) => candidate.id === input.visitId)
     if (!visit?.completedAt) throw new Error('After evidence requires a completed visit')
   }
-  const existing = await db.maintenanceEvidence.findUnique({ where: { clientId: input.clientId } })
-  if (existing) {
-    if (existing.caseId !== caseId || existing.storagePath !== input.storagePath) {
+  const existingResult = (row: { id: string; caseId: string; storagePath: string; annotations: unknown }) => {
+    if (row.caseId !== caseId || row.storagePath !== input.storagePath) {
       throw new Error('Maintenance case not found')
     }
     // A retry whose first response was lost. The phone sends any differing marks next.
-    const stored = toAnnotations(existing.annotations)
+    const stored = toAnnotations(row.annotations)
     const geometry = stored ? { w: stored.w, h: stored.h, marks: stored.marks } : null
-    return { id: existing.id, annotationsApplied: isDeepStrictEqual(geometry, input.annotations) }
+    return { id: row.id, annotationsApplied: isDeepStrictEqual(geometry, input.annotations) }
   }
-  const created = await db.maintenanceEvidence.create({
-    data: {
-      ...input, caseId, uploadedById: stakeholderId,
-      annotations: evidenceAnnotations(input.annotations, input.mimeType, stakeholderId),
-    },
-  })
-  return { id: created.id, annotationsApplied: true }
+  const existing = await db.maintenanceEvidence.findUnique({ where: { clientId: input.clientId } })
+  if (existing) return existingResult(existing)
+  try {
+    return await db.$transaction(async (tx) => {
+      const { maintenanceCase: current } = await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
+      if (input.visitId && !current.visits.some((visit) => visit.id === input.visitId)) {
+        throw new Error('Maintenance visit not found')
+      }
+      if (input.purpose === 'AFTER') {
+        const visit = current.visits.find((candidate) => candidate.id === input.visitId)
+        if (!visit?.completedAt) throw new Error('After evidence requires a completed visit')
+      }
+      if (await tx.storagePurge.findUnique({ where: { path: input.storagePath }, select: { id: true } })) {
+        throw new Error('Maintenance evidence was deleted')
+      }
+      const inTx = await tx.maintenanceEvidence.findUnique({ where: { clientId: input.clientId } })
+      if (inTx) return existingResult(inTx)
+      const created = await tx.maintenanceEvidence.create({
+        data: {
+          ...input, caseId, uploadedById: stakeholderId,
+          annotations: evidenceAnnotations(input.annotations, input.mimeType, stakeholderId),
+        },
+      })
+      return { id: created.id, annotationsApplied: true }
+    })
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const raced = await db.maintenanceEvidence.findUnique({ where: { clientId: input.clientId } })
+      if (raced) return existingResult(raced)
+    }
+    throw error
+  }
 }
 
 /// Only the person who took a photo marks it. Reports and updates that already used it
@@ -1130,10 +1223,7 @@ export async function listPropertyAssets(propertyId: string, stakeholderId: stri
     select: { id: true },
   })
   if (!property) throw new Error('Property not found')
-  const landlord = await db.tenancy.findFirst({ where: { propertyId, landlordId: stakeholderId }, select: { id: true } })
-  const casesWhere: Prisma.MaintenanceCaseWhereInput = landlord
-    ? {}
-    : { tenancy: tenancyScope(stakeholderId) }
+  const casesWhere: Prisma.MaintenanceCaseWhereInput = { tenancy: tenancyScope(stakeholderId) }
   const since = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000)
   const assets = await db.propertyAsset.findMany({
     where: { propertyId, active: true },

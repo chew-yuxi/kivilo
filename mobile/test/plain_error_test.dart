@@ -138,5 +138,23 @@ void main() {
     final unknown = plainError(err(409, {'error': 'mystery_code'}));
     expect(unknown, isNot(contains('mystery_code')));
     expect(unknown, contains('Error 409'));
+
+    // DioException carrying an ApiFailure preserves it directly.
+    final embedded = DioException(
+      requestOptions: RequestOptions(path: '/api/v1/x'),
+      error: const ApiFailure('Custom service failure.', 503),
+    );
+    expect(plainError(embedded), 'Custom service failure.');
+
+    // Quota / billing server messages mentioning store-restricted upgrade copy are redacted.
+    final restricted = plainError(
+      err(403, {
+        'error': 'staging_limit_reached',
+        'message': 'Upgrade on my.kivilo.app for Pro access.',
+      }),
+    );
+    expect(restricted, isNot(contains('my.kivilo.app')));
+    expect(restricted, isNot(contains('Upgrade')));
+    expect(restricted, contains('staging credit'));
   });
 }

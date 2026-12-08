@@ -156,7 +156,7 @@ class KiviloPalette extends ThemeExtension<KiviloPalette> {
     pillIdleFg: Color(0xFF52525B),
     ctaBg: KiviloColors.actionPink,
     ctaFg: Color(0xFFFFFFFF),
-    accent: KiviloColors.actionPink,
+    accent: KiviloColors.pinkDark,
     roseBlush: KiviloColors.roseBlush,
     green: Color(0xFF15803D),
     greenSoft: Color(0xFFECFDF3),

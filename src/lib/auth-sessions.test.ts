@@ -35,6 +35,11 @@ const state = vi.hoisted(() => ({
     authUserId: string | null
     locale: string | null
   }>,
+  deletionRequests: [] as Array<{
+    id: string
+    stakeholderId: string
+    status: string
+  }>,
 }))
 
 vi.mock('@/lib/db', () => {
@@ -47,6 +52,14 @@ vi.mock('@/lib/db', () => {
         return state.stakeholders.find((s) =>
           (where.email !== undefined && s.email === where.email) ||
           (where.authUserId !== undefined && s.authUserId === where.authUserId),
+        ) ?? null
+      }),
+    },
+    accountDeletionRequest: {
+      findFirst: vi.fn(async ({ where }: { where: { stakeholderId: string; status?: { in: string[] } } }) => {
+        return state.deletionRequests.find((r) =>
+          r.stakeholderId === where.stakeholderId &&
+          (!where.status || where.status.in.includes(r.status)),
         ) ?? null
       }),
     },
@@ -75,6 +88,11 @@ vi.mock('@/lib/db', () => {
         const row = state.otpCodes.find((r) => r.id === where.id)!
         Object.assign(row, data)
         return row
+      }),
+      delete: vi.fn(async ({ where }: { where: { id: string } }) => {
+        const idx = state.otpCodes.findIndex((r) => r.id === where.id)
+        if (idx >= 0) state.otpCodes.splice(idx, 1)
+        return null
       }),
       updateMany: vi.fn(async ({ where, data }: { where: { email: string; consumedAt: null }; data: Record<string, unknown> }) => {
         let count = 0
@@ -178,6 +196,7 @@ describe('self-hosted auth tokens, passwords and sessions', () => {
     state.authUsers = []
     state.sessions = []
     state.stakeholders = []
+    state.deletionRequests = []
   })
 
   it('signs and verifies HS256 JWTs and rejects tampering or expiry', async () => {
@@ -201,6 +220,44 @@ describe('self-hosted auth tokens, passwords and sessions', () => {
     expect(hashed.startsWith('scrypt$')).toBe(true)
     expect(verifyPassword('ReviewPass-2026!', hashed)).toBe(true)
     expect(verifyPassword('wrong-password', hashed)).toBe(false)
+    // Malformed non-hex / short digests must never collapse to 0-byte timingSafeEqual.
+    expect(verifyPassword('anything', 'scrypt$somesalt$zzzz')).toBe(false)
+    expect(verifyPassword('anything', 'scrypt$somesalt$abcd')).toBe(false)
+  })
+
+  it('invalidates older unconsumed OTPs on resend and blocks accounts in deletion', async () => {
+    state.stakeholders.push({
+      id: 'st_otp',
+      email: 'otp@kivilo.test',
+      authUserId: null,
+      locale: 'en',
+    })
+    const codes: string[] = []
+    const sendMail = vi.fn(async (_to: string, code: string) => {
+      codes.push(code)
+    })
+
+    const t0 = new Date('2026-12-01T00:00:00Z')
+    await requestEmailOtp('otp@kivilo.test', { sendMail, now: t0 })
+    const t1 = new Date('2026-12-01T00:02:00Z')
+    await requestEmailOtp('otp@kivilo.test', { sendMail, now: t1 })
+
+    const wrong = codes[1] === '000000' ? '111111' : '000000'
+    for (let i = 0; i < 5; i++) {
+      await expect(verifyEmailOtp('otp@kivilo.test', wrong, 'WEB', t1)).rejects.toMatchObject({
+        code: 'invalid_code',
+      })
+    }
+    // 6th attempt using first OTP must still fail (cannot fall back).
+    await expect(verifyEmailOtp('otp@kivilo.test', codes[0], 'WEB', t1)).rejects.toMatchObject({
+      code: 'invalid_code',
+    })
+
+    // Deleting account refuses new OTP requests and logins.
+    state.deletionRequests.push({ id: 'del_1', stakeholderId: 'st_otp', status: 'PROCESSING' })
+    await expect(
+      requestEmailOtp('otp@kivilo.test', { sendMail, now: new Date('2026-12-01T01:00:00Z') }),
+    ).rejects.toMatchObject({ code: 'account_deleted', status: 403 })
   })
 
   it('sends 6-digit OTP, enforces cooldown & 5-attempt lockout, and preserves Stakeholder.authUserId', async () => {

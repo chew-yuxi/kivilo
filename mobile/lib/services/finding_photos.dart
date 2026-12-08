@@ -429,37 +429,50 @@ class FindingPhotos extends ChangeNotifier {
     List<Map<String, dynamic>> files,
   ) async {
     final ids = <String>[];
-    for (final file in files) {
+    final validFiles = files.map((entry) => Map<String, dynamic>.from(entry)).toList();
+    for (var i = 0; i < validFiles.length; i++) {
+      final file = validFiles[i];
       final mime =
           file['mimeType'] as String? ??
           await photoMimeType(File(file['path'] as String));
       if (mime == null) {
+        final remaining = [...validFiles.take(i), ...validFiles.skip(i + 1)];
+        if (remaining.isEmpty) {
+          if (await _pickerFile.exists()) await _pickerFile.delete();
+        } else {
+          await _writePicker({...intent, 'files': remaining});
+        }
         throw ApiFailure(
           t.chooseImageFormat,
           null,
         );
       }
       file['mimeType'] = mime;
-      await _writePicker({...intent, 'files': files});
+      await _writePicker({...intent, 'files': validFiles});
       final id = file['clientId'] as String;
-      await CaptureStore(queue: queue, root: root).save(
-        source: File(file['path'] as String),
-        ownerId: ownerId,
-        inspectionId: namespace,
-        roomId: draftId,
-        kind: 'PHOTO',
-        extension: mime == 'image/png'
-            ? 'png'
-            : mime == 'image/webp'
-            ? 'webp'
-            : 'jpg',
-        mimeType: mime,
-        clientId: id,
-        awaitingMarkup: true,
-      );
+      final alreadyQueued = await queue.byClientId(id) != null;
+      final alreadyHandedOver =
+          await queue.serverIdForClient(ownerId, namespace, id) != null;
+      if (!alreadyQueued && !alreadyHandedOver) {
+        await CaptureStore(queue: queue, root: root).save(
+          source: File(file['path'] as String),
+          ownerId: ownerId,
+          inspectionId: namespace,
+          roomId: draftId,
+          kind: 'PHOTO',
+          extension: mime == 'image/png'
+              ? 'png'
+              : mime == 'image/webp'
+              ? 'webp'
+              : 'jpg',
+          mimeType: mime,
+          clientId: id,
+          awaitingMarkup: true,
+        );
+      }
       ids.add(id);
     }
-    await _pickerFile.delete();
+    if (await _pickerFile.exists()) await _pickerFile.delete();
     _pending = await queue.forRoom(draftId, ownerId);
     _changed();
     return ids;
@@ -497,16 +510,26 @@ class FindingPhotos extends ChangeNotifier {
     final encoded = annotations == null ? null : jsonEncode(annotations);
     final row = await queue.byClientId(id);
     if (row != null) {
-      if (row.ownerId != ownerId || row.inspectionId != namespace) {
-        throw StateError('Photo belongs to another draft.');
+      _validate(row);
+      final updated = await queue.saveAnnotationsOrHandoff(
+        localId: row.id,
+        ownerId: ownerId,
+        inspectionId: namespace,
+        clientId: id,
+        annotations: encoded,
+      );
+      if (!updated) {
+        await queue.queueRemoteAnnotations(ownerId, namespace, id, encoded);
       }
-      await queue.setAnnotations(row.id, encoded);
     } else {
       final saved = savedPhotos.any((photo) => photo.id == id);
+      final targetId = saved
+          ? id
+          : (await queue.serverIdForClient(ownerId, namespace, id) ?? id);
       await queue.queueRemoteAnnotations(
         ownerId,
         saved ? savedNamespace : namespace,
-        id,
+        targetId,
         encoded,
       );
       if (saved) {
@@ -540,13 +563,25 @@ class FindingPhotos extends ChangeNotifier {
     final row = await queue.byClientId(id);
     if (row != null) {
       _validate(row);
-      await queue.setNote(row.id, note);
+      final updated = await queue.saveNoteOrHandoff(
+        localId: row.id,
+        ownerId: ownerId,
+        inspectionId: namespace,
+        clientId: id,
+        note: note,
+      );
+      if (!updated) {
+        await queue.queueRemoteNote(ownerId, namespace, id, note);
+      }
     } else {
       final saved = savedPhotos.any((photo) => photo.id == id);
+      final targetId = saved
+          ? id
+          : (await queue.serverIdForClient(ownerId, namespace, id) ?? id);
       await queue.queueRemoteNote(
         ownerId,
         saved ? savedNamespace : namespace,
-        id,
+        targetId,
         note,
       );
       if (saved) {
@@ -570,12 +605,24 @@ class FindingPhotos extends ChangeNotifier {
     final row = await queue.byClientId(id);
     if (row != null) {
       _validate(row);
-      await queue.requestDelete(row.id);
+      final updated = await queue.requestDeleteOrHandoff(
+        localId: row.id,
+        ownerId: ownerId,
+        inspectionId: namespace,
+        clientId: id,
+      );
+      if (!updated) {
+        await queue.queueRemoteDelete(ownerId, namespace, id);
+      }
     } else {
+      final saved = savedPhotos.any((photo) => photo.id == id);
+      final targetId = saved
+          ? id
+          : (await queue.serverIdForClient(ownerId, namespace, id) ?? id);
       await queue.queueRemoteDelete(
         ownerId,
-        savedPhotos.any((photo) => photo.id == id) ? savedNamespace : namespace,
-        id,
+        saved ? savedNamespace : namespace,
+        targetId,
       );
     }
     _removed.add(id);

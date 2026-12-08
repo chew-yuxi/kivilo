@@ -108,6 +108,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -222,6 +223,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (!_sent || _passwordMode)
                     TextField(
                       controller: _email,
+                      enabled: !_busy,
                       autofocus: true,
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
@@ -285,6 +287,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     const SizedBox(height: 10),
                     TextField(
                       controller: _password,
+                      enabled: !_busy,
                       obscureText: !_showPassword,
                       autofillHints: const [AutofillHints.password],
                       decoration: InputDecoration(

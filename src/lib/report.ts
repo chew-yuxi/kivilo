@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { reportScope } from '@/lib/auth'
-import { createDownloadUrl, createDownloadUrls } from '@/lib/storage'
+import { createDownloadUrls } from '@/lib/storage'
 import type { PropertyFloorPlanView } from '@/lib/floor-plan-schema'
 import { posterUrls } from '@/lib/poster-urls'
 import { propertyLabel } from '@/lib/format'
@@ -100,6 +100,28 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
     })),
   }))
 
+  const addendaViews = inspection.addenda.map((row) => addendumView(row, tenancy))
+  const roomPaths = inspection.rooms.flatMap((room) =>
+    room.captures.flatMap((capture) =>
+      capture.posterPath ? [capture.storagePath, capture.posterPath] : [capture.storagePath],
+    ),
+  )
+  const addendumPaths = addendaViews.flatMap((view) =>
+    view.entries.flatMap((entry) => entry.photos.map((photo) => photo.storagePath)),
+  )
+  const assessmentPhotoPaths = assessment
+    ? assessment.findings.flatMap((finding) => [
+        ...(finding.photos ?? []).map((photo) => photo.storagePath),
+        ...(finding.maintenanceEvidence?.evidence ?? []).map((item) => item.storagePath),
+      ])
+    : []
+  const allDownloadPaths = [...new Set([...roomPaths, ...addendumPaths, ...assessmentPhotoPaths])]
+  const allPosterSourcePaths = [...new Set([...addendumPaths, ...assessmentPhotoPaths])]
+  const [signedUrls, posterMap] = await Promise.all([
+    allDownloadPaths.length > 0 ? createDownloadUrls(allDownloadPaths) : Promise.resolve(new Map<string, string>()),
+    allPosterSourcePaths.length > 0 ? posterUrls(allPosterSourcePaths) : Promise.resolve(new Map<string, string>()),
+  ])
+
   return {
     id: inspection.id,
     kind: inspection.kind,
@@ -123,7 +145,7 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
     conductedAt: inspection.conductedAt?.toISOString() ?? null,
     conductedBy: inspection.conductedBy?.name ?? null,
     floorPlans,
-    rooms: await Promise.all(inspection.rooms.map(async (room) => ({
+    rooms: inspection.rooms.map((room) => ({
       id: room.id,
       name: room.name,
       items: room.items.map((item) => ({
@@ -135,15 +157,15 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
         meterReading: item.meterReading,
         notes: item.notes,
       })),
-      photos: await Promise.all(room.captures.map(async (capture) => ({
+      photos: room.captures.map((capture) => ({
         id: capture.id,
-        url: await createDownloadUrl(capture.storagePath),
+        url: signedUrls.get(capture.storagePath)!,
         // For the app's photo tiles; null until the poster cron has made it.
-        posterUrl: capture.posterPath ? await createDownloadUrl(capture.posterPath) : null,
+        posterUrl: capture.posterPath ? signedUrls.get(capture.posterPath) ?? null : null,
         note: capture.note,
         annotations: toAnnotations(capture.annotations),
-      }))),
-    }))),
+      })),
+    })),
     signatures: inspection.signatures.map((signature) => ({
       name: signature.stakeholder.name,
       signedAt: signature.signedAt.toISOString(),
@@ -153,8 +175,7 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
     // Updates since signing, oldest first. A party sees `acknowledgeAs` on each one still
     // waiting for them. The agent, who is no party, sees `acknowledgeInPerson` while
     // either party is still pending, to take it on their phone.
-    addenda: await Promise.all(inspection.addenda.map(async (row) => {
-      const view = addendumView(row, tenancy)
+    addenda: addendaViews.map((view) => {
       const mine = view.acknowledgements.find((ack) => ack.role.toUpperCase() === party)
       const isMoveInDefect = view.source === 'MOVE_IN_DEFECT'
       const canAnswer = !view.dispute && (!isMoveInDefect || inspection.checkOut?.status !== 'COMPLETED')
@@ -163,43 +184,43 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
         acknowledgeAs: canAnswer && party && mine && !mine.acknowledgedAt && (!isMoveInDefect || party === 'LANDLORD') ? party : null,
         acknowledgeInPerson: !isMoveInDefect && !party && view.acknowledgements.some((ack) => !ack.acknowledgedAt),
         disputeAs: isMoveInDefect && canAnswer && party === 'LANDLORD' && !view.acknowledgedAt ? party : null,
-        entries: await Promise.all(view.entries.map(async (entry) => ({
+        entries: view.entries.map((entry) => ({
           ...entry,
-          photos: await Promise.all(entry.photos.map(async ({ storagePath, ...photo }) => ({
+          photos: entry.photos.map(({ storagePath, ...photo }) => ({
             ...photo,
-            url: await createDownloadUrl(storagePath),
-            posterUrl: (await posterUrls([storagePath])).get(storagePath) ?? null,
-          }))),
-        }))),
+            url: signedUrls.get(storagePath)!,
+            posterUrl: posterMap.get(storagePath) ?? null,
+          })),
+        })),
       }
-    })),
+    }),
     assessment: assessment && published && {
       version: published.version,
       publishedAt: published.publishedAt.toISOString(),
       summary: assessment.summary,
       statement: depositStatementView(assessment, published.responses, tenancy, party),
-      findings: await Promise.all(assessment.findings.map(async (finding) => ({
+      findings: assessment.findings.map((finding) => ({
         id: finding.id,
         itemLabel: finding.itemLabel,
         verdict: finding.verdict,
         estimatedCost: finding.estimatedCost,
         rationale: finding.rationale,
         maintenanceTitle: finding.maintenanceEvidence?.title ?? null,
-        photos: await Promise.all((finding.photos ?? []).map(async ({ storagePath, ...photo }) => ({
+        photos: (finding.photos ?? []).map(({ storagePath, ...photo }) => ({
           ...photo,
-          url: await createDownloadUrl(storagePath),
-          posterUrl: (await posterUrls([storagePath])).get(storagePath) ?? null,
-        }))),
-        evidence: await Promise.all((finding.maintenanceEvidence?.evidence ?? []).map(async (item) => ({
+          url: signedUrls.get(storagePath)!,
+          posterUrl: posterMap.get(storagePath) ?? null,
+        })),
+        evidence: (finding.maintenanceEvidence?.evidence ?? []).map((item) => ({
           id: item.id,
           purpose: item.purpose,
           mimeType: item.mimeType,
           note: item.note,
           annotations: item.annotations ?? null,
-          url: await createDownloadUrl(item.storagePath),
-          posterUrl: (await posterUrls([item.storagePath])).get(item.storagePath) ?? null,
-        }))),
-      }))),
+          url: signedUrls.get(item.storagePath)!,
+          posterUrl: posterMap.get(item.storagePath) ?? null,
+        })),
+      })),
     },
   }
 }

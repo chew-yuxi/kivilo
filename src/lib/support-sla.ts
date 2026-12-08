@@ -185,25 +185,33 @@ export async function rescueStuckAssistantCases(
 
     const claimed = await db.$transaction(async (tx) => {
       const updated = await tx.supportCase.updateMany({
-        where: { id: c.id, status: 'OPEN', assistantHandedOffAt: null },
+        where: {
+          id: c.id,
+          status: 'OPEN',
+          assistantHandedOffAt: null,
+          lastCustomerAt: c.lastCustomerAt,
+          messages: {
+            none: {
+              author: { in: ['ASSISTANT', 'STAFF'] },
+              createdAt: { gte: c.lastCustomerAt },
+            },
+          },
+        },
         data: { assistantHandedOffAt: now, handoffReason: 'assistant_timeout' },
       })
       if (updated.count === 0) return false
 
-      try {
-        await tx.supportMessage.create({
-          data: {
+      await tx.supportMessage.createMany({
+        data: [
+          {
             caseId: c.id,
             author: 'ASSISTANT',
             body: supportFallbackReply(),
             clientId: `assistant-timeout:${c.id}:${c.lastCustomerAt.toISOString()}`,
           },
-        })
-      } catch (error) {
-        if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
-          throw error
-        }
-      }
+        ],
+        skipDuplicates: true,
+      })
       return true
     })
 
@@ -269,15 +277,18 @@ export async function checkSupportSlaAndAlert(
     const match = evaluateSupportSla(c, now)
     if (!match) continue
 
+    let noteId: string
     try {
-      await db.supportMessage.create({
+      const created = await db.supportMessage.create({
         data: {
           caseId: c.id,
           author: 'INTERNAL_NOTE',
           body: `Telegram SLA reminder sent (${match.tier} waiting without staff reply).`,
           clientId: match.dedupeClientId,
         },
+        select: { id: true },
       })
+      noteId = created.id
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         continue
@@ -288,18 +299,26 @@ export async function checkSupportSlaAndAlert(
     const latestCustomerBody =
       c.messages.find((m) => m.author === 'CUSTOMER')?.body?.trim() || c.subject
 
-    await sendSupportOwnerPing({
-      heading: `Support SLA: waiting ${match.waitHours}h without staff reply`,
-      caseId: c.id,
-      agentName: c.stakeholder.name,
-      agentEmail: c.stakeholder.email,
-      excerpt: latestCustomerBody,
-      reason: c.handoffReason ?? `sla_${match.tier}`,
-      urgent: match.tier === '24h' || c.urgent,
-    })
-
-    if (match.tier === '24h') alerted24h += 1
-    else alerted4h += 1
+    try {
+      const delivered = await sendSupportOwnerPing({
+        heading: `Support SLA: waiting ${match.waitHours}h without staff reply`,
+        caseId: c.id,
+        agentName: c.stakeholder.name,
+        agentEmail: c.stakeholder.email,
+        excerpt: latestCustomerBody,
+        reason: c.handoffReason ?? `sla_${match.tier}`,
+        urgent: match.tier === '24h' || c.urgent,
+      })
+      if (delivered === false) {
+        await db.supportMessage.delete({ where: { id: noteId } }).catch(() => {})
+        continue
+      }
+      if (match.tier === '24h') alerted24h += 1
+      else alerted4h += 1
+    } catch (error) {
+      console.error('Support SLA Telegram ping failed:', c.id, error)
+      await db.supportMessage.delete({ where: { id: noteId } }).catch(() => {})
+    }
   }
 
   return { checked: cases.length, alerted4h, alerted24h, rescued: rescue.rescued }

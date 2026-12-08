@@ -9,6 +9,7 @@ import { listPropertyFloorPlans } from '@/lib/floor-plans'
 import { createDownloadUrls } from '@/lib/storage'
 import { recordEvent } from '@/lib/property-history'
 import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
+import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import type { Prisma } from '@/generated/prisma'
 
 export const LISTING_CHANNELS = [
@@ -79,7 +80,15 @@ export const upsertListingSchema = z.object({
   bathrooms: z.number().int().min(0).max(20).nullable().optional(),
   areaSqft: z.number().int().min(100).max(100_000).nullable().optional(),
   furnishing: z.enum(['FULLY_FURNISHED', 'PARTIALLY_FURNISHED', 'UNFURNISHED']).nullable().optional(),
-  availableFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  availableFrom: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .refine((value) => {
+      const parsed = new Date(`${value}T00:00:00.000Z`)
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+    }, 'Enter a valid calendar date')
+    .nullable()
+    .optional(),
   description: z.string().trim().max(4000).nullable().optional(),
   whatsappNumber: z.string().trim().max(32).nullable().optional(),
   agentName: z.string().trim().max(120).nullable().optional(),
@@ -162,7 +171,7 @@ export function formatPortalCopy(input: {
         : input.furnishing === 'UNFURNISHED'
           ? 'Unfurnished'
           : null,
-  ].filter(Boolean).join(' · ')
+  ].filter(Boolean).join(', ')
 
   const lines = [
     `${input.title}`,
@@ -363,11 +372,6 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
     db.propertyListing.findUnique({
       where: { propertyId },
       include: {
-        events: {
-          orderBy: { createdAt: 'desc' },
-          take: 5000,
-          select: { kind: true, source: true, visitorHash: true, createdAt: true },
-        },
         enquiries: {
           orderBy: { createdAt: 'desc' },
           take: 50,
@@ -379,6 +383,28 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
     listPropertyFloorPlans(propertyId, actorId).catch(() => ({ floorPlans: [], canEdit: false })),
   ])
 
+  const [groupedEvents, uniqueAllRows, uniqueBySourceRows, totalEnquiriesCount] = listing
+    ? await Promise.all([
+        db.listingEvent.groupBy({
+          by: ['kind', 'source'],
+          where: { listingId: listing.id },
+          _count: { _all: true },
+        }),
+        db.$queryRaw<[{ count: bigint }]>`
+          SELECT COUNT(DISTINCT "visitorHash")::bigint AS "count"
+          FROM "ListingEvent"
+          WHERE "listingId" = ${listing.id} AND "kind" = 'VIEW' AND "visitorHash" IS NOT NULL
+        `,
+        db.$queryRaw<Array<{ source: string; count: bigint }>>`
+          SELECT "source", COUNT(DISTINCT "visitorHash")::bigint AS "count"
+          FROM "ListingEvent"
+          WHERE "listingId" = ${listing.id} AND "kind" = 'VIEW' AND "visitorHash" IS NOT NULL
+          GROUP BY "source"
+        `,
+        db.listingEnquiry.count({ where: { listingId: listing.id } }),
+      ])
+    : [[], [{ count: BigInt(0) }], [], 0]
+
   const address = propertyLabel(property)
   const origin = listingOrigin()
   const agencyName = property.tenancies[0]?.agency?.name ?? property.agency?.name ?? branding?.agencyName ?? null
@@ -386,22 +412,27 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
 
   const channelStatsMap = new Map<
     string,
-    { source: string; views: number; uniqueVisitors: Set<string>; whatsappClicks: number; callClicks: number; photoClicks: number; enquiries: number }
+    { source: string; views: number; uniqueVisitors: number; whatsappClicks: number; callClicks: number; photoClicks: number; enquiries: number }
   >()
-  const uniqueAll = new Set<string>()
+  const uniqueBySource = new Map<string, number>()
+  for (const row of uniqueBySourceRows) {
+    const src = sanitizeListingSource(row.source)
+    uniqueBySource.set(src, (uniqueBySource.get(src) ?? 0) + Number(row.count))
+  }
   let totalViews = 0
   let totalWhatsappClicks = 0
   let totalCallClicks = 0
   let totalPhotoClicks = 0
 
-  for (const ev of listing?.events ?? []) {
+  for (const ev of groupedEvents) {
+    const count = ev._count._all
     const src = sanitizeListingSource(ev.source)
     let row = channelStatsMap.get(src)
     if (!row) {
       row = {
         source: src,
         views: 0,
-        uniqueVisitors: new Set<string>(),
+        uniqueVisitors: uniqueBySource.get(src) ?? 0,
         whatsappClicks: 0,
         callClicks: 0,
         photoClicks: 0,
@@ -410,25 +441,22 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
       channelStatsMap.set(src, row)
     }
     if (ev.kind === 'VIEW') {
-      totalViews += 1
-      row.views += 1
-      if (ev.visitorHash) {
-        uniqueAll.add(ev.visitorHash)
-        row.uniqueVisitors.add(ev.visitorHash)
-      }
+      totalViews += count
+      row.views += count
     } else if (ev.kind === 'WHATSAPP_CLICK') {
-      totalWhatsappClicks += 1
-      row.whatsappClicks += 1
+      totalWhatsappClicks += count
+      row.whatsappClicks += count
     } else if (ev.kind === 'CALL_CLICK') {
-      totalCallClicks += 1
-      row.callClicks += 1
+      totalCallClicks += count
+      row.callClicks += count
     } else if (ev.kind === 'PHOTO_CLICK') {
-      totalPhotoClicks += 1
-      row.photoClicks += 1
+      totalPhotoClicks += count
+      row.photoClicks += count
     } else if (ev.kind === 'ENQUIRY_SUBMIT') {
-      row.enquiries += 1
+      row.enquiries += count
     }
   }
+  const uniqueVisitorsTotal = Number(uniqueAllRows[0]?.count ?? 0)
 
   const slug = listing?.slug ?? null
   const publicUrl = slug ? `${origin}/l/${slug}` : null
@@ -508,17 +536,17 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
     canEditFloorPlans: floorPlanData.canEdit,
     analytics: {
       totalViews,
-      uniqueVisitors: uniqueAll.size,
+      uniqueVisitors: uniqueVisitorsTotal,
       photoClicks: totalPhotoClicks,
       whatsappClicks: totalWhatsappClicks,
       callClicks: totalCallClicks,
-      enquiriesCount: listing?.enquiries.length ?? 0,
+      enquiriesCount: totalEnquiriesCount,
       bySource: [...channelStatsMap.values()]
         .map((row) => ({
           source: row.source,
           label: LISTING_CHANNELS.find((c) => c.key === row.source)?.label ?? row.source,
           views: row.views,
-          uniqueVisitors: row.uniqueVisitors.size,
+          uniqueVisitors: row.uniqueVisitors,
           photoClicks: row.photoClicks,
           whatsappClicks: row.whatsappClicks,
           callClicks: row.callClicks,
@@ -748,11 +776,26 @@ export async function recordListingEvent(
     }
   }
 
+  const cleanSource = sanitizeListingSource(input.source)
+  if (input.kind === 'VIEW' && visitorHash) {
+    const recentView = await db.listingEvent.findFirst({
+      where: {
+        listingId: listing.id,
+        kind: 'VIEW',
+        source: cleanSource,
+        visitorHash,
+        createdAt: { gte: new Date(Date.now() - 60_000) },
+      },
+      select: { id: true },
+    })
+    if (recentView) return { ok: true }
+  }
+
   await db.listingEvent.create({
     data: {
       listingId: listing.id,
       kind: input.kind,
-      source: sanitizeListingSource(input.source),
+      source: cleanSource,
       visitorHash,
       referrerHost,
       meta: input.assetId ? { assetId: input.assetId } : undefined,
@@ -830,8 +873,9 @@ export async function submitListingEnquiry(
     listing.property.createdById,
   ].filter((id): id is string => Boolean(id)))]
 
+  const activeCandidates = await activeNotificationRecipients(db, candidates)
   let recipientId: string | null = null
-  for (const candidateId of candidates) {
+  for (const candidateId of activeCandidates) {
     const active = await db.property.findFirst({
       where: { id: listing.propertyId, ...marketingPropertyScope(candidateId) },
       select: { id: true },
@@ -842,6 +886,7 @@ export async function submitListingEnquiry(
     }
   }
 
+  let notified = false
   const enquiry = await db.$transaction(async (tx) => {
     const created = await tx.listingEnquiry.create({
       data: {
@@ -860,7 +905,8 @@ export async function submitListingEnquiry(
         visitorHash,
       },
     })
-    if (recipientId) {
+    if (recipientId && (await activeNotificationRecipients(tx, [recipientId])).length > 0) {
+      notified = true
       await tx.notification.create({
         data: {
           recipientId,
@@ -874,7 +920,7 @@ export async function submitListingEnquiry(
     return created
   })
 
-  if (recipientId) {
+  if (notified) {
     scheduleNotificationDelivery(10)
   }
 

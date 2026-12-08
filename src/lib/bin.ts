@@ -194,7 +194,32 @@ export async function reinsert(tx: Prisma.TransactionClient, binItemId: string) 
       skipDuplicates: true,
     })
   }
-  if (rows.findings?.length) await tx.finding.createMany({ data: rows.findings as Prisma.FindingCreateManyInput[] })
+  if (rows.findings?.length) {
+    const itemIdsToCheck = [
+      ...new Set(rows.findings.flatMap((row) => [row.itemId, row.baselineItemId].filter((id): id is string => typeof id === 'string'))),
+    ]
+    const caseIdsToCheck = [
+      ...new Set(rows.findings.map((row) => row.maintenanceCaseId).filter((id): id is string => typeof id === 'string')),
+    ]
+    const [survivingItems, survivingCases] = await Promise.all([
+      itemIdsToCheck.length
+        ? tx.inspectionItem.findMany({ where: { id: { in: itemIdsToCheck } }, select: { id: true } })
+        : Promise.resolve([]),
+      caseIdsToCheck.length
+        ? tx.maintenanceCase.findMany({ where: { id: { in: caseIdsToCheck } }, select: { id: true } })
+        : Promise.resolve([]),
+    ])
+    const validItemIds = new Set(survivingItems.map((item) => item.id))
+    const validCaseIds = new Set(survivingCases.map((entry) => entry.id))
+    await tx.finding.createMany({
+      data: rows.findings.map((row) => ({
+        ...row,
+        itemId: typeof row.itemId === 'string' && validItemIds.has(row.itemId) ? row.itemId : null,
+        baselineItemId: typeof row.baselineItemId === 'string' && validItemIds.has(row.baselineItemId) ? row.baselineItemId : null,
+        maintenanceCaseId: typeof row.maintenanceCaseId === 'string' && validCaseIds.has(row.maintenanceCaseId) ? row.maintenanceCaseId : null,
+      })) as Prisma.FindingCreateManyInput[],
+    })
+  }
 
   // Relink rows that survived the delete, only where nothing has replaced the link since.
   for (const link of rows.findingLinks ?? []) {

@@ -50,8 +50,8 @@ export default async function UpdatePage({ params }: PageProps<'/updates/[addend
   const words = m.web.updates
   const { tenancy, conductedAt } = row.inspection
   const addendum = addendumView(row, tenancy)
-  const role = viewer.id === tenancy.landlordId ? w.landlord : viewer.id === tenancy.tenantId ? w.tenant : null
-  const mine = addendum.acknowledgements.find((ack) => ack.role === role)
+  const party = viewer.id === tenancy.landlordId ? 'LANDLORD' : viewer.id === tenancy.tenantId ? 'TENANT' : null
+  const mine = addendum.acknowledgements.find((ack) => ack.stakeholderId === viewer.id)
   const isMoveInDefect = addendum.source === 'MOVE_IN_DEFECT'
   const checkOutComplete = row.inspection.checkOut?.status === 'COMPLETED'
 
@@ -79,7 +79,7 @@ export default async function UpdatePage({ params }: PageProps<'/updates/[addend
 
       {/* Anyone else the read scope admits is the deal's agent or a teammate, on whose
           device a party who is present acknowledges in person. */}
-      {!role && !isMoveInDefect && addendum.acknowledgements.filter((ack) => !ack.acknowledgedAt).map((ack) => (
+      {!party && !isMoveInDefect && addendum.acknowledgements.filter((ack) => !ack.acknowledgedAt).map((ack) => (
         <div key={ack.role} lang={locale} className="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-5 print:hidden">
           <AcknowledgeButton
             addendumId={addendumId}
@@ -98,7 +98,7 @@ export default async function UpdatePage({ params }: PageProps<'/updates/[addend
           )}
         </div>
       )}
-      {isMoveInDefect && role === 'Landlord' && !addendum.acknowledgedAt && !addendum.dispute && (
+      {isMoveInDefect && party === 'LANDLORD' && !addendum.acknowledgedAt && !addendum.dispute && (
         <div lang={locale} className="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-5 print:hidden">
           {checkOutComplete
             ? <p className="text-sm text-gray-700">{words.checkOutSigned}</p>

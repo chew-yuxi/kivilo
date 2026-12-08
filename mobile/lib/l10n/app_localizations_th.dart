@@ -4304,6 +4304,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get agencyErrWaitAccept => 'รอให้ตอบรับคำเชิญก่อนเปลี่ยนบทบาทนี้';
 
   @override
+  String get agencyErrSeatLimit =>
+      'ทีมนี้ต้องเพิ่มที่นั่งอีก โปรดขอให้ผู้จัดการการเรียกเก็บเงินเพิ่มที่นั่งก่อนตอบรับ';
+
+  @override
+  String get agencyErrBillingManager =>
+      'สมาชิกคนนี้จัดการการสมัครสมาชิกของทีมอยู่ โปรดยกเลิกและรอให้สิ้นสุดก่อนนำสิทธิ์การเรียกเก็บเงินออก';
+
+  @override
   String get showing => 'แสดง';
 
   @override
@@ -6072,6 +6080,22 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get errorRateLimited =>
       'มีคำขอมากเกินไปในขณะนี้ กรุณารอสักครู่แล้วลองอีกครั้ง';
+
+  @override
+  String get errorListingCopyLimit =>
+      'ถึงขีดจำกัดรายวันแล้ว (สร้างคำอธิบายประกาศได้ 3 ครั้งต่อวัน) คุณยังแก้ไขข้อความด้วยตนเองได้วันนี้ หรือสร้างใหม่อีกครั้งในวันพรุ่งนี้';
+
+  @override
+  String get errorStagingLimit =>
+      'เครดิตการจัดแต่งห้องเสมือนจริงที่ใช้ได้สำหรับพื้นที่ทำงานนี้ถูกใช้หมดแล้ว';
+
+  @override
+  String get errorMarketingPhotoLimit =>
+      'ทรัพย์สินนี้มีจำนวนรูปภาพการตลาดครบตามขีดจำกัดของแพ็กเกจปัจจุบันแล้ว';
+
+  @override
+  String get errorStorageQuota =>
+      'พื้นที่เก็บข้อมูลสำหรับพื้นที่ทำงานนี้เต็มแล้ว โปรดลบร่างที่ไม่ได้ใช้หรือรอให้รายงานที่เปิดอยู่เสร็จสิ้น';
 
   @override
   String get errorFindingPhotosPending =>

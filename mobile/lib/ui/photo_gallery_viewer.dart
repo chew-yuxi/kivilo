@@ -150,6 +150,7 @@ class _PhotoGalleryViewerState extends State<PhotoGalleryViewer> {
               ),
             if (widget.allowSaveCopy)
               SavePhotoCopy(
+                key: ValueKey((_index, current.url)),
                 bytes: () => PhotoCache.bytes(current.url),
                 onDark: true,
               ),

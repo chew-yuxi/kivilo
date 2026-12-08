@@ -137,7 +137,7 @@ describe('due diligence cases', () => {
     const [candidate] = (await caseForAgent(started.id, agent.id)).screeningRuns[0].candidates
     await expect(decideCandidate(candidate.id, agent.id, 'NOT_A_MATCH', '  ')).rejects.toThrow('reason')
     await decideCandidate(candidate.id, agent.id, 'CONFIRMED_MATCH', 'Same name and date of birth as the designation')
-    await expect(decideCandidate(candidate.id, agent.id, 'NOT_A_MATCH', 'Changed my mind')).rejects.toThrow('Match not found')
+    await expect(decideCandidate(candidate.id, agent.id, 'NOT_A_MATCH', 'Changed my mind')).rejects.toThrow('This deal is escalated and cannot continue here')
     const view = await caseForAgent(started.id, agent.id)
     expect(view.status).toBe('ESCALATED')
     expect(view.particulars).toMatchObject({ submittedInPerson: true, idSighted: true })

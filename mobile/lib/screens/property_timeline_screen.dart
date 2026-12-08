@@ -38,6 +38,7 @@ class _PropertyTimelineScreenState extends State<PropertyTimelineScreen> {
   );
 
   Future<void> _refresh() async {
+    final hadData = _loading.latest != null;
     final next = _api.load(
       () => _api.propertyTimeline(widget.propertyId),
       savedFirst: false,
@@ -46,7 +47,18 @@ class _PropertyTimelineScreenState extends State<PropertyTimelineScreen> {
     setState(() {
       _loading = next;
     });
-    await next.fresh;
+    try {
+      await next.fresh;
+    } catch (error) {
+      final refusal =
+          error is ApiFailure &&
+          const {401, 403, 404}.contains(error.statusCode);
+      if (mounted && identical(_loading, next) && hadData && !refusal) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
   }
 
   bool _canOpen(TimelineEvent event) => switch (event.linkType) {

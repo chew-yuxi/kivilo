@@ -516,8 +516,8 @@ export function TeamWorkspace({ data, viewerId }: { data: Workspace; viewerId: s
             {data.activity.map((event) => (
               <li className="py-3 text-sm" key={event.id}>
                 <p>
-                  {event.actorName} · {w.activity(event.action)}
-                  {event.subjectName && ` · ${event.subjectName}`}
+                  {event.actorName}, {w.activity(event.action)}
+                  {event.subjectName && `: ${event.subjectName}`}
                 </p>
                 <p className="mt-1 text-xs text-gray-500">{date(m, event.createdAt)}</p>
               </li>

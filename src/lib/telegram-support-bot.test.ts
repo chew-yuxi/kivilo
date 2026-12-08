@@ -23,6 +23,7 @@ const mockDb = vi.hoisted(() => ({
   adminAiDigest: {
     findFirst: vi.fn(),
   },
+  $queryRaw: vi.fn(),
   $transaction: vi.fn(),
 }))
 

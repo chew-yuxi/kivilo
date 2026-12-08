@@ -485,6 +485,10 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                           propertyId: property.id,
                                           propertyAddress: property.address,
                                           api: _api,
+                                          promptListingCopy:
+                                              property.marketingPhotoCount ==
+                                                  0 &&
+                                              property.listing == null,
                                         ),
                                       ),
                                       icon: const Icon(
@@ -507,6 +511,10 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                           propertyId: property.id,
                                           propertyAddress: property.address,
                                           api: _api,
+                                          promptListingCopy:
+                                              property.marketingPhotoCount ==
+                                                  0 &&
+                                              property.listing == null,
                                         ),
                                       ),
                                       icon: const Icon(
@@ -590,6 +598,9 @@ class _PropertyScreenState extends State<PropertyScreen> {
                               propertyId: property.id,
                               propertyAddress: property.address,
                               api: _api,
+                              promptListingCopy:
+                                  property.marketingPhotoCount == 0 &&
+                                  property.listing == null,
                             ),
                           ),
                         ),

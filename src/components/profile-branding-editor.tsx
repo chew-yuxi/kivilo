@@ -100,11 +100,13 @@ export function ProfileBrandingEditor({
     const cleanAgency = agencyName.trim()
     const wantsBrandingSave =
       Boolean(cleanAgency) ||
+      Boolean(agencyLicence.trim()) ||
+      Boolean(ceaRegistration.trim()) ||
       Boolean(initialBranding) ||
       pendingLogoBlob !== null ||
       removeLogo
     if (wantsBrandingSave && !cleanAgency) {
-      setError('Enter an agency name to save report branding and logo.')
+      setError('Enter an agency name to save report branding, licence or logo.')
       return
     }
 
@@ -170,7 +172,7 @@ export function ProfileBrandingEditor({
         setRemoveLogo(false)
       }
 
-      setNotice('Profile and branding saved.')
+      setNotice(cleanAgency ? 'Profile and branding saved.' : 'Profile saved.')
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Save failed. Please try again.')

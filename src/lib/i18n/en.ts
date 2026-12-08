@@ -36,6 +36,7 @@ export const en = {
     checkInSigned: 'Check-in signed',
     checkOutSigned: 'Check-out signed',
     signedByBoth: 'Signed by both parties',
+    signedByOneParty: 'Signed by one party',
     assessmentPublished: 'Check-out assessment published',
     assessmentVersionPublished: (version: number) => `Check-out assessment version ${version} published`,
     reportUpdated: (title: string) => `Check-in report updated: ${title}`,

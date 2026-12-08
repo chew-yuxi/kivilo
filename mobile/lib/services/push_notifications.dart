@@ -22,14 +22,43 @@ class PushNotifications {
   StreamSubscription<RemoteMessage>? _openedSubscription;
   final Set<Future<void>> _pendingRegistrations = {};
   String? _currentToken;
+  String? _initializedOwnerId;
+  bool _initialMessageHandled = false;
   int _initializationId = 0;
 
+  /// Consumes any cold-launch notification payload while signed out so a later
+  /// sign-in on another account cannot inherit an older session's push link.
+  Future<void> discardSignedOutInitialMessage() async {
+    if (_initialMessageHandled || KiviloAuth.instance.currentSession != null) {
+      return;
+    }
+    _initialMessageHandled = true;
+    try {
+      await FirebaseMessaging.instance.getInitialMessage();
+    } catch (error) {
+      debugPrint('push initial message cleanup error: $error');
+    }
+  }
+
   Future<void> initialize() async {
+    final ownerId = KiviloAuth.instance.currentUser?.id;
+    if (ownerId == null) {
+      await discardSignedOutInitialMessage();
+      return;
+    }
+    if (_initializedOwnerId == ownerId &&
+        _tokenSubscription != null &&
+        _currentToken != null) {
+      return;
+    }
     final initializationId = ++_initializationId;
     await _tokenSubscription?.cancel();
     await _messageSubscription?.cancel();
     await _openedSubscription?.cancel();
-    if (initializationId != _initializationId) return;
+    if (initializationId != _initializationId ||
+        KiviloAuth.instance.currentUser?.id != ownerId) {
+      return;
+    }
 
     final messaging = FirebaseMessaging.instance;
     final permission = await messaging.requestPermission(
@@ -38,6 +67,7 @@ class PushNotifications {
       sound: true,
     );
     if (initializationId != _initializationId ||
+        KiviloAuth.instance.currentUser?.id != ownerId ||
         permission.authorizationStatus == AuthorizationStatus.denied) {
       return;
     }
@@ -47,7 +77,11 @@ class PushNotifications {
       badge: true,
       sound: true,
     );
-    if (initializationId != _initializationId) return;
+    if (initializationId != _initializationId ||
+        KiviloAuth.instance.currentUser?.id != ownerId) {
+      return;
+    }
+    _initializedOwnerId = ownerId;
     _tokenSubscription = messaging.onTokenRefresh.listen(
       (token) {
         if (initializationId != _initializationId) return;
@@ -64,11 +98,21 @@ class PushNotifications {
     _openedSubscription = FirebaseMessaging.onMessageOpenedApp.listen(
       _openMessage,
     );
-    final initial = await messaging.getInitialMessage();
-    if (initial != null) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _openMessage(initial),
-      );
+    if (!_initialMessageHandled) {
+      _initialMessageHandled = true;
+      final initial = await messaging.getInitialMessage();
+      if (initializationId != _initializationId ||
+          KiviloAuth.instance.currentUser?.id != ownerId) {
+        return;
+      }
+      if (initial != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (initializationId == _initializationId &&
+              KiviloAuth.instance.currentUser?.id == ownerId) {
+            _openMessage(initial);
+          }
+        });
+      }
     }
 
     try {
@@ -102,9 +146,13 @@ class PushNotifications {
 
   Future<void> disableBeforeSignOut() async {
     ++_initializationId;
+    _initializedOwnerId = null;
     await _tokenSubscription?.cancel();
+    _tokenSubscription = null;
     await _messageSubscription?.cancel();
+    _messageSubscription = null;
     await _openedSubscription?.cancel();
+    _openedSubscription = null;
     try {
       await Future.wait(_pendingRegistrations.toList());
     } catch (error) {
@@ -113,8 +161,11 @@ class PushNotifications {
     // An unregistered token has no server record to disable. In particular, do
     // not ask FCM for a token while iOS is still waiting for its APNs token.
     final token = _currentToken;
-    if (token != null) await Api().disablePushDevice(token);
-    _currentToken = null;
+    try {
+      if (token != null) await Api().disablePushDevice(token);
+    } finally {
+      _currentToken = null;
+    }
   }
 
   Future<void> _register(String token) async {
@@ -149,7 +200,8 @@ class PushNotifications {
   void _openMessage(RemoteMessage message) {
     // A notification can arrive after this account has signed out. The next
     // account must never be taken into the previous account's private case.
-    if (KiviloAuth.instance.currentSession == null) return;
+    final ownerId = KiviloAuth.instance.currentUser?.id;
+    if (KiviloAuth.instance.currentSession == null || ownerId == null) return;
     final notificationId = message.data['notificationId'];
     if (notificationId is String && notificationId.isNotEmpty) {
       unawaited(
@@ -159,20 +211,23 @@ class PushNotifications {
       );
     }
     final href = message.data['href'];
-    unawaited(_openHref(href is String ? href : null));
+    unawaited(_openHref(href is String ? href : null, ownerId));
   }
 
   /// Straight to what the push is about, such as the report an update belongs to, and
   /// to the notifications list when the app has no screen for it or cannot reach it.
-  Future<void> _openHref(String? href) async {
+  Future<void> _openHref(String? href, String ownerId) async {
     Widget? screen;
     try {
       screen = await notificationScreen(href, Api());
     } catch (error) {
       debugPrint('notification route error: $error');
     }
-    // The lookup took a round trip; the account may have signed out meanwhile.
-    if (KiviloAuth.instance.currentSession == null) return;
+    // The lookup took a round trip; the account may have signed out or switched meanwhile.
+    if (KiviloAuth.instance.currentSession == null ||
+        KiviloAuth.instance.currentUser?.id != ownerId) {
+      return;
+    }
     final destination = screen ?? const NotificationsScreen();
     navigatorKey.currentState?.push(
       MaterialPageRoute<void>(builder: (_) => destination),

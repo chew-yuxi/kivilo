@@ -49,6 +49,9 @@ export async function createStandaloneProperty(actorId: string, raw: unknown) {
   if (!actor) throw new Error('Account not found')
 
   const country = input.country ?? actor.country ?? 'SG'
+  if (!allowsPropertyType(country, input.propertyType)) {
+    throw new Error(`That property type is not offered in ${countryName(country)}`)
+  }
   if (!validPostcode(country, input.postalCode)) {
     throw new Error(country === 'MY' ? 'Enter a 5-digit postcode' : 'Enter a 6-digit postal code')
   }
@@ -124,6 +127,15 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
   const input = propertyDetailsInput.parse(raw)
 
   return db.$transaction(async (tx) => {
+    if (
+      await tx.accountDeletionRequest.findFirst({
+        where: { stakeholderId: actorId, status: { in: ['PROCESSING', 'COMPLETED'] } },
+        select: { id: true },
+      })
+    ) {
+      throw new Error('Account is scheduled for deletion')
+    }
+
     const [propAgency, tenancyAgencies] = await Promise.all([
       tx.property.findUnique({ where: { id: propertyId }, select: { agencyId: true } }),
       tx.tenancy.findMany({
@@ -147,15 +159,6 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
       SELECT i."id" FROM "Inspection" i JOIN "Tenancy" t ON i."tenancyId" = t."id"
       WHERE t."propertyId" = ${propertyId} ORDER BY i."id" FOR UPDATE OF i
     `
-
-    if (
-      await tx.accountDeletionRequest.findFirst({
-        where: { stakeholderId: actorId, status: { in: ['PROCESSING', 'COMPLETED'] } },
-        select: { id: true },
-      })
-    ) {
-      throw new Error('Account is scheduled for deletion')
-    }
 
     const [current, latestTenancy] = await Promise.all([
       tx.property.findUnique({
@@ -202,7 +205,7 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
       throw new Error(`That property type is not offered in ${countryName(current.country)}`)
     }
     if (!validPostcode(current.country, input.postalCode)) {
-      throw new Error('A Malaysian postcode has 5 digits')
+      throw new Error(current.country === 'MY' ? 'A Malaysian postcode has 5 digits' : 'Enter a 6-digit postal code')
     }
 
     const hasSentReport = (await tx.inspection.count({

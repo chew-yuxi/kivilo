@@ -445,6 +445,53 @@ void main() {
       ]);
     },
   );
+
+  test(
+    'all 6 product event types pass local validation and persist through flush',
+    () async {
+      final posted = <String>[];
+      final adapter = _Adapter((request) async {
+        if (request.path == '/api/v1/me') {
+          return _response(200, {'id': 'stakeholder-a'});
+        }
+        for (final event in ((request.data as Map)['events'] as List)) {
+          posted.add((event as Map)['name'] as String);
+        }
+        return _response(200, {'ok': true});
+      });
+
+      final events = reporter(_dio(adapter));
+      await events.record(ProductScreenName.inspections);
+      await events.recordAction('marketing_walkthrough_viewed', const {
+        'trigger': 'first_visit',
+        'slide': 0,
+      });
+      await events.recordAction('marketing_walkthrough_completed', const {
+        'slidesViewed': 4,
+        'action': 'start_campaign',
+      });
+      await events.recordAction('guide_viewed', const {
+        'slug': 'rental-handover',
+        'source': 'home',
+      });
+      await events.recordAction('support_opened', const {
+        'source': 'home_footer',
+      });
+      await events.recordAction('support_message_sent', const {
+        'caseState': 'new',
+      });
+      await events.flush();
+
+      expect(posted, containsAll(<String>[
+        'screen_viewed',
+        'marketing_walkthrough_viewed',
+        'marketing_walkthrough_completed',
+        'guide_viewed',
+        'support_opened',
+        'support_message_sent',
+      ]));
+    },
+  );
 }
 
 class _RecordingEvents extends ProductEvents {

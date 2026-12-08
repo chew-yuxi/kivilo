@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { timecode } from '@/lib/format'
 import { usePwa } from '@/components/locale'
@@ -75,6 +75,9 @@ function ItemRow({
   open,
   onToggle,
   onShowEvidence,
+  onError,
+  checkInPhotoError,
+  onRetryCheckInPhotos,
 }: {
   item: EditableItem
   /// The check-in line this check-out row was copied from, so what it was stays in view
@@ -91,6 +94,9 @@ function ItemRow({
   open: boolean
   onToggle: () => void
   onShowEvidence: (captureId: string, seconds: number | null) => void
+  onError: (message: string | null) => void
+  checkInPhotoError: string | null
+  onRetryCheckInPhotos: () => void
 }) {
   const w = usePwa()
   const [pending, startTransition] = useTransition()
@@ -99,18 +105,27 @@ function ItemRow({
   const [evidence, setEvidence] = useState(item.evidenceCaptureIds)
   const [confirmRemove, setConfirmRemove] = useState(false)
 
-  const save = (data: Parameters<typeof updateItem>[2]) =>
-    startTransition(() => void updateItem(item.id, inspectionId, data))
+  const save = (data: Parameters<typeof updateItem>[2], rollback?: () => void) =>
+    startTransition(async () => {
+      onError(null)
+      try {
+        await updateItem(item.id, inspectionId, data)
+      } catch (error) {
+        rollback?.()
+        onError(error instanceof Error ? error.message : String(error))
+      }
+    })
 
   const toggleEvidence = (captureId: string) => {
     // Only captures still in the room: one deleted since the page opened would be
     // refused as evidence that does not exist.
+    const previous = evidence
     const current = evidence.filter((id) => captures.some((capture) => capture.id === id))
     const next = current.includes(captureId)
       ? current.filter((id) => id !== captureId)
       : [...current, captureId]
     setEvidence(next)
-    save({ evidenceCaptureIds: next })
+    save({ evidenceCaptureIds: next }, () => setEvidence(previous))
   }
 
   const changed = baseline ? changedSince({ ...item, condition }, baseline) : false
@@ -138,8 +153,8 @@ function ItemRow({
           {(summary.length > 0 || flag) && (
             <span className="mt-0.5 block truncate text-xs text-gray-500">
               {flag && <span className="font-medium text-amber-700">{flag}</span>}
-              {flag && summary.length > 0 && ' · '}
-              {summary.join(' · ')}
+              {flag && summary.length > 0 && ', '}
+              {summary.join(', ')}
             </span>
           )}
         </span>
@@ -172,8 +187,9 @@ function ItemRow({
                 aria-checked={condition === c}
                 onClick={() => {
                   if (c === condition) return
+                  const previous = condition
                   setCondition(c)
-                  save({ condition: c })
+                  save({ condition: c }, () => setCondition(previous))
                 }}
                 className={`min-w-[4.25rem] flex-1 rounded px-2 py-2 text-xs font-medium ${
                   condition === c ? `${CONDITION_TONE[c]} ring-1 ring-current` : 'bg-gray-50 text-gray-600'
@@ -282,7 +298,7 @@ function ItemRow({
             </button>
           )}
 
-          {checkInPhotos.length > 0 && (
+          {checkInPhotos.length > 0 ? (
             // What this line looked like when both parties signed, beside the line now.
             // Each overlay wraps its picture alone, so a check-in ring stays on its spot.
             <div>
@@ -296,6 +312,13 @@ function ItemRow({
                   </a>
                 ))}
               </div>
+            </div>
+          ) : checkInPhotoError && (baseline?.photoIds?.length ?? 0) > 0 && (
+            <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-amber-800">
+              <span>{checkInPhotoError}</span>
+              <button type="button" onClick={onRetryCheckInPhotos} className="text-link">
+                Retry
+              </button>
             </div>
           )}
 
@@ -314,7 +337,7 @@ function ItemRow({
                 differs(baseline.notes, item.notes) ? quoted(w.wasNotes, w.noNotes, baseline.notes) : null,
               ]
                 .filter(Boolean)
-                .join(' · ')}
+                .join(', ')}
             </p>
           )}
 
@@ -324,7 +347,16 @@ function ItemRow({
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => startTransition(() => void deleteItem(item.id, inspectionId))}
+                  onClick={() =>
+                    startTransition(async () => {
+                      onError(null)
+                      try {
+                        await deleteItem(item.id, inspectionId)
+                      } catch (error) {
+                        onError(error instanceof Error ? error.message : String(error))
+                      }
+                    })
+                  }
                   className="action-danger-confirm px-3 text-xs"
                 >
                   {w.remove} {item.name}
@@ -388,14 +420,39 @@ export function ReviewEditor({
   const [pending, startTransition] = useTransition()
   const [confirmEmpty, setConfirmEmpty] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [checkInError, setCheckInError] = useState<string | null>(null)
+  const checkInSeqRef = useRef(0)
   // Check-in photo links, signed when a row that has some is first opened rather than
   // on every render, as the check-in panel does.
   const [checkInUrls, setCheckInUrls] = useState<Record<string, string> | null>(null)
+  const [checkInExpired, setCheckInExpired] = useState(false)
+  useEffect(() => {
+    if (!checkInUrls) return
+    const timer = setTimeout(() => setCheckInExpired(true), 45 * 60_000)
+    return () => clearTimeout(timer)
+  }, [checkInUrls])
+  const loadCheckInUrls = () => {
+    const seq = ++checkInSeqRef.current
+    setCheckInError(null)
+    void checkInPhotoLinks(roomId)
+      .then((urls) => {
+        if (seq !== checkInSeqRef.current) return
+        setCheckInExpired(false)
+        setCheckInUrls(urls)
+      })
+      .catch((error) => {
+        if (seq !== checkInSeqRef.current) return
+        setCheckInError(
+          error instanceof Error ? error.message : 'Could not load check-in photos. Please try again.',
+        )
+      })
+  }
   const toggle = (item: EditableItem) => {
     const opening = openId !== item.id
     setOpenId(opening ? item.id : null)
-    if (opening && checkInUrls === null && baselineOf(item)?.photoIds?.length) {
-      void checkInPhotoLinks(roomId).then(setCheckInUrls)
+    if (opening && (checkInUrls === null || checkInExpired) && baselineOf(item)?.photoIds?.length) {
+      loadCheckInUrls()
     }
   }
   const [showUnchanged, setShowUnchanged] = useState(false)
@@ -464,13 +521,21 @@ export function ReviewEditor({
       open={openId === item.id}
       onToggle={() => toggle(item)}
       onShowEvidence={showEvidence}
+      onError={setActionError}
+      checkInPhotoError={checkInError}
+      onRetryCheckInPhotos={loadCheckInUrls}
     />
   )
 
   const review = (options?: { nothingToRecord: boolean }) =>
     startTransition(async () => {
-      await markRoomReviewed(roomId, inspectionId, options)
-      router.push(alreadyReviewed ? `/inspections/${inspectionId}` : nextHref)
+      setActionError(null)
+      try {
+        await markRoomReviewed(roomId, inspectionId, options)
+        router.push(alreadyReviewed ? `/inspections/${inspectionId}` : nextHref)
+      } catch (error) {
+        setActionError(error instanceof Error ? error.message : String(error))
+      }
     })
 
   const showEvidence = (captureId: string, seconds: number | null) => {
@@ -579,7 +644,7 @@ export function ReviewEditor({
                     <p className="text-sm font-medium text-gray-900">
                       {nextGuideItem.name}
                       <span className="ml-2 text-xs font-normal text-gray-500">
-                        {w.itemCategory(nextGuideItem.category)} · {w.conditionTag(nextGuideItem.condition)}
+                        {w.itemCategory(nextGuideItem.category)}, {w.conditionTag(nextGuideItem.condition)}
                       </span>
                     </p>
                     <div className="action-group">
@@ -741,8 +806,13 @@ export function ReviewEditor({
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
-                // Opened, since the first thing to do with a new line is name it.
-                setOpenId(await addItem(roomId, inspectionId))
+                setActionError(null)
+                try {
+                  // Opened, since the first thing to do with a new line is name it.
+                  setOpenId(await addItem(roomId, inspectionId))
+                } catch (error) {
+                  setActionError(error instanceof Error ? error.message : String(error))
+                }
               })
             }
             className="action-secondary"
@@ -751,6 +821,12 @@ export function ReviewEditor({
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {actionError}
+        </div>
+      )}
 
       {unchanged.length > 0 && (
         <p className="text-right text-sm text-gray-600">

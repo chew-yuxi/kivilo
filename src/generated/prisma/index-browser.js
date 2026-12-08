@@ -131,6 +131,8 @@ exports.Prisma.StakeholderScalarFieldEnum = {
   country: 'country',
   teamId: 'teamId',
   locale: 'locale',
+  listingCopyDay: 'listingCopyDay',
+  listingCopyDayCount: 'listingCopyDayCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

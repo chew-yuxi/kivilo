@@ -10,7 +10,13 @@ import type { AnnotationInput } from '@/lib/annotations'
 
 const DB_NAME = 'kivilo-captures'
 const STORE = 'pending'
-const VERSION = 1
+const DELETE_STORE = 'deletes'
+const VERSION = 2
+
+export type PendingDelete = {
+  captureId: string
+  inspectionId: string
+}
 
 export type PendingCapture = {
   id?: number
@@ -42,6 +48,9 @@ function open(): Promise<IDBDatabase> {
       const database = request.result
       if (!database.objectStoreNames.contains(STORE)) {
         database.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true })
+      }
+      if (!database.objectStoreNames.contains(DELETE_STORE)) {
+        database.createObjectStore(DELETE_STORE, { keyPath: 'captureId' })
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -161,6 +170,90 @@ export async function take(id: number) {
   const record = await withRecord(id, (store) => void store.delete(id))
   await refreshSnapshot()
   return record
+}
+
+export async function takeIfUnchanged(
+  id: number,
+  expected: { note: string | null; annotations: AnnotationInput | null },
+): Promise<'removed' | 'changed' | 'missing'> {
+  const database = await open()
+  let outcome: 'removed' | 'changed' | 'missing' = 'missing'
+  try {
+    outcome = await new Promise<'removed' | 'changed' | 'missing'>((resolve, reject) => {
+      let innerOutcome: 'removed' | 'changed' | 'missing' = 'missing'
+      const tx = database.transaction(STORE, 'readwrite')
+      const store = tx.objectStore(STORE)
+      const request = store.get(id) as IDBRequest<PendingCapture | undefined>
+      request.onsuccess = () => {
+        const current = request.result
+        if (!current) {
+          innerOutcome = 'missing'
+          return
+        }
+        const same =
+          current.note === expected.note &&
+          JSON.stringify(current.annotations) === JSON.stringify(expected.annotations)
+        if (!same) {
+          innerOutcome = 'changed'
+          return
+        }
+        store.delete(id)
+        innerOutcome = 'removed'
+      }
+      tx.oncomplete = () => resolve(innerOutcome)
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
+    })
+  } finally {
+    database.close()
+  }
+  if (outcome === 'removed') await refreshSnapshot()
+  return outcome
+}
+
+export async function listPendingDeletes(): Promise<PendingDelete[]> {
+  const database = await open()
+  try {
+    return await new Promise<PendingDelete[]>((resolve, reject) => {
+      const tx = database.transaction(DELETE_STORE, 'readonly')
+      const req = tx.objectStore(DELETE_STORE).getAll() as IDBRequest<PendingDelete[]>
+      req.onsuccess = () => resolve(req.result ?? [])
+      tx.onabort = () => reject(tx.error)
+      tx.onerror = () => reject(tx.error)
+    })
+  } finally {
+    database.close()
+  }
+}
+
+export async function queueDelete(captureId: string, inspectionId: string): Promise<void> {
+  const database = await open()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = database.transaction(DELETE_STORE, 'readwrite')
+      tx.objectStore(DELETE_STORE).put({ captureId, inspectionId })
+      tx.oncomplete = () => resolve()
+      tx.onabort = () => reject(tx.error)
+      tx.onerror = () => reject(tx.error)
+    })
+  } finally {
+    database.close()
+  }
+}
+
+export async function clearPendingDelete(captureId: string): Promise<void> {
+  const database = await open()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = database.transaction(DELETE_STORE, 'readwrite')
+      tx.objectStore(DELETE_STORE).delete(captureId)
+      tx.oncomplete = () => resolve()
+      tx.onabort = () => reject(tx.error)
+      tx.onerror = () => reject(tx.error)
+    })
+  } finally {
+    database.close()
+  }
 }
 
 /// Hand an offline walkthrough's photos to the normal uploader together. Its staged

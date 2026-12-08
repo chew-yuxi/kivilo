@@ -150,20 +150,20 @@ describe('property-first, trackable listings, staging cap, and recall/reopen', (
     })
 
     const workspace = await getPropertyListingWorkspace(prop.id, owner.id)
-    expect(workspace.analytics.totalViews).toBe(3)
+    expect(workspace.analytics.totalViews).toBe(2)
     expect(workspace.analytics.uniqueVisitors).toBe(2)
     expect(workspace.analytics.whatsappClicks).toBe(1)
     expect(workspace.analytics.enquiriesCount).toBe(1)
     const pgRow = workspace.analytics.bySource.find((r) => r.source === 'propertyguru')
     const pnRow = workspace.analytics.bySource.find((r) => r.source === 'propnex')
-    expect(pgRow?.views).toBe(2)
+    expect(pgRow?.views).toBe(1)
     expect(pgRow?.uniqueVisitors).toBe(1)
     expect(pnRow?.enquiries).toBe(1)
 
     const studio = await getStudioOverview(owner.id)
     const card = studio.properties.find((p) => p.id === prop.id)
     expect(card?.stagedCount).toBe(1)
-    expect(card?.listing?.views).toBe(3)
+    expect(card?.listing?.views).toBe(2)
     expect(card?.listing?.enquiries).toBe(1)
   })
 
@@ -193,15 +193,13 @@ describe('property-first, trackable listings, staging cap, and recall/reopen', (
     )
     const fakeTransport = async () => ({ bytes: fakeJpg, mimeType: 'image/jpeg' })
 
-    // 3 free stagings succeed
+    // 1 free staging credit succeeds
     await stageMarketingAsset(prop.id, orig.id, agent.id, { style: 'MODERN_CONDO' }, { transport: fakeTransport })
-    await stageMarketingAsset(prop.id, orig.id, agent.id, { style: 'JAPANDI' }, { transport: fakeTransport })
-    await stageMarketingAsset(prop.id, orig.id, agent.id, { style: 'MINIMALIST' }, { transport: fakeTransport })
 
-    // 4th staging hits the Free monthly cap of 3
+    // 2nd staging hits the Free cap of 1 credit
     await expect(
-      stageMarketingAsset(prop.id, orig.id, agent.id, { style: 'LUXURY_GCB' }, { transport: fakeTransport }),
-    ).rejects.toThrow(/3 free virtual stagings/)
+      stageMarketingAsset(prop.id, orig.id, agent.id, { style: 'JAPANDI' }, { transport: fakeTransport }),
+    ).rejects.toThrow(/free staging credit/)
   })
 
   it('recalls an unsigned check-in and reopens a 0-signature finished check-out', async () => {

@@ -54,7 +54,7 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
               <p className="truncate text-sm text-gray-500">
                 {[found.agencyName && found.agentName, found.ceaRegistration && `CEA ${found.ceaRegistration}`, found.agencyLicence && `Licence ${found.agencyLicence}`]
                   .filter(Boolean)
-                  .join(' · ') || 'Property agent'}
+                  .join(', ') || 'Property agent'}
               </p>
             </div>
           </header>

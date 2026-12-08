@@ -40,6 +40,9 @@ model Stakeholder {
   /// last reported it. Null when never chosen, read as English. Notifications and
   /// emails to them are written in it.
   locale    String?
+  /// Daily verified listing copy usage (Singapore YYYY-MM-DD key + count) for Free 3/day cap.
+  listingCopyDay      String?
+  listingCopyDayCount Int      @default(0)
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 
@@ -496,6 +499,9 @@ model Tenancy {
 
   @@index([propertyId])
   @@index([agencyId])
+  @@index([agentId])
+  @@index([landlordId])
+  @@index([tenantId])
 }
 
 /// Full working access to one tenancy. Inspection conductors remain attribution only;
@@ -1466,7 +1472,7 @@ model ReportAddendum {
   entries          ReportAddendumEntry[]
   acknowledgements AddendumAcknowledgement[]
   sourceMaintenanceCase MaintenanceCase? @relation("MoveInDefectSource", fields: [sourceMaintenanceCaseId], references: [id], onDelete: SetNull)
-  disputedBy Stakeholder? @relation("AddendumDisputer", fields: [disputedById], references: [id])
+  disputedBy Stakeholder? @relation("AddendumDisputer", fields: [disputedById], references: [id], onDelete: Restrict)
 
   @@unique([inspectionId, number])
   @@index([inspectionId, createdAt])

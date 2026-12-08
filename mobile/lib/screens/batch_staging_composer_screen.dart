@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../l10n/l10n.dart';
+import '../models/listing.dart';
 import '../models/marketing_asset.dart';
 import '../services/api.dart';
 import '../ui/kivilo_components.dart';
@@ -119,9 +122,18 @@ class _BatchStagingComposerScreenState
   final Map<String, RoomDetection> _uploadedDetections =
       <String, RoomDetection>{};
   int _uploadFinishedCount = 0;
+  StagingUsage? _usageOverride;
 
   bool get _isDropMode =>
       widget.initialFiles != null && widget.initialFiles!.isNotEmpty;
+
+  @override
+  void dispose() {
+    for (final slot in _slots) {
+      slot.previewBytes = null;
+    }
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -162,11 +174,16 @@ class _BatchStagingComposerScreenState
 
   Future<void> _preloadPreviews() async {
     for (final slot in _slots) {
+      if (slot.asset != null) continue;
       final file = slot.file;
       if (file == null) continue;
+      if (!kIsWeb && file.path.isNotEmpty && File(file.path).existsSync()) {
+        // Real gallery files render via downsampled FileImage without holding full bytes.
+        continue;
+      }
       try {
         final bytes = await file.readAsBytes();
-        if (!mounted) return;
+        if (!mounted || slot.asset != null) return;
         setState(() => slot.previewBytes = bytes);
       } catch (_) {
         // Upload worker or network image still populates preview when ready.
@@ -221,6 +238,7 @@ class _BatchStagingComposerScreenState
             _uploadFinishedCount += 1;
             slot.uploadState = _UploadState.ready;
             slot.asset = asset;
+            slot.previewBytes = null;
             slot.roomLabel = asset.roomLabel;
             if (!slot.manualOverride) {
               if (_smartMode) {
@@ -486,13 +504,27 @@ class _BatchStagingComposerScreenState
     } catch (error) {
       if (!mounted) return;
       final is403 = error is ApiFailure && error.statusCode == 403;
+      if (is403) {
+        try {
+          final fresh = await widget.api.marketingAssets(widget.propertyId);
+          if (mounted && fresh.stagingUsage != null) {
+            setState(() => _usageOverride = fresh.stagingUsage);
+          }
+        } catch (_) {}
+        if (!mounted) return;
+      }
+      final usage = _usageOverride ?? widget.workspace.stagingUsage;
+      final canUpgrade =
+          usage == null ||
+          (!usage.needsMoreSeats && (usage.isTrial || usage.plan != 'PRO'));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(plainError(error)),
-          action: is403
+          action: is403 && canUpgrade
               ? SnackBarAction(
                   label: 'Upgrade',
                   onPressed: () {
+                    if (!mounted) return;
                     Navigator.pop(context);
                     unawaited(widget.onUpgrade());
                   },
@@ -510,7 +542,8 @@ class _BatchStagingComposerScreenState
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final usage = widget.workspace.stagingUsage;
+    final usage = _usageOverride ?? widget.workspace.stagingUsage;
+    final needsMoreSeats = usage?.needsMoreSeats == true;
     final canStandard =
         usage == null || usage.unlimited || usage.remaining >= 1;
     final canHd = usage == null || usage.unlimited || usage.remaining >= 2;
@@ -535,7 +568,8 @@ class _BatchStagingComposerScreenState
     final skippedCount = _slots
         .where((s) => s.uploadState != _UploadState.error && !s.stage)
         .length;
-    final canUpgrade = !unlimited && (usage.isTrial || usage.plan != 'PRO');
+    final canUpgrade =
+        !unlimited && !needsMoreSeats && (usage.isTrial || usage.plan != 'PRO');
 
     final selectedScopeCount = widget.preselectedIds?.length ?? 0;
     final unstagedScopeCount = widget.initialGroups
@@ -584,14 +618,16 @@ class _BatchStagingComposerScreenState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        maxAffordable > 0
+                        needsMoreSeats
+                            ? 'Add Pro seats for active team members in Plans & billing before staging.'
+                            : maxAffordable > 0
                             ? 'Needs $totalCost credits and you have $remaining left.'
                             : usage.isTrial
                             ? 'Your free staging credit is used. Upgrade to Pro for 100 credits every month.'
                             : 'Needs $costPerPhoto credits per photo and you have $remaining left this month.',
                       ),
                       const SizedBox(height: 8),
-                      if (maxAffordable > 0)
+                      if (maxAffordable > 0 && !needsMoreSeats)
                         OutlinedButton(
                           onPressed: () => _capFirstN(maxAffordable),
                           child: Text(
@@ -601,6 +637,7 @@ class _BatchStagingComposerScreenState
                       else if (canUpgrade)
                         OutlinedButton(
                           onPressed: () {
+                            if (!mounted) return;
                             Navigator.pop(context);
                             unawaited(widget.onUpgrade());
                           },
@@ -1030,7 +1067,20 @@ class _ComposerTile extends StatelessWidget {
     if (slot.asset != null) {
       provider = imageFor(slot.asset!.posterUrl ?? slot.asset!.url);
     } else if (slot.previewBytes != null) {
-      provider = MemoryImage(slot.previewBytes!);
+      provider = ResizeImage.resizeIfNeeded(
+        240,
+        null,
+        MemoryImage(slot.previewBytes!),
+      );
+    } else if (slot.file != null &&
+        !kIsWeb &&
+        slot.file!.path.isNotEmpty &&
+        File(slot.file!.path).existsSync()) {
+      provider = ResizeImage.resizeIfNeeded(
+        240,
+        null,
+        FileImage(File(slot.file!.path)),
+      );
     }
 
     return Opacity(

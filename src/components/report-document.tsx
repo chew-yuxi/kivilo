@@ -415,7 +415,7 @@ export async function ReportDocument({
       {isCheckOut && assessment && published && (
         <section className="mt-10 break-inside-avoid border-t border-gray-300 pt-6">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-            Separate post-signature assessment · version {published.version}
+            Separate post-signature assessment, version {published.version}
           </h2>
           <p className="mt-2 text-xs text-gray-500">
             Reviewed and published {published.publishedAt.toLocaleString('en-SG', { timeZone: 'Asia/Singapore' })}.
@@ -628,7 +628,7 @@ function ReportPhoto({
   // the reader gets the sentence rather than marks floating over a broken image.
   const caption = [photo.ref, photo.note, marks > 0 && `${marks} area${marks === 1 ? '' : 's'} marked`]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
 
   return (
     <figure id={`photo-${photo.ref.replace('.', '-')}`} className="break-inside-avoid scroll-mt-4">

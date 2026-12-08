@@ -151,11 +151,19 @@ class _MultiShotCameraScreenState extends State<MultiShotCameraScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.inactive) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       _foreground = false;
       final camera = _camera;
-      _camera = null;
-      unawaited(camera?.dispose());
+      if (camera != null) {
+        if (mounted) {
+          setState(() => _camera = null);
+        } else {
+          _camera = null;
+        }
+        unawaited(camera.dispose());
+      }
     } else if (state == AppLifecycleState.resumed) {
       _foreground = true;
       unawaited(_startup.open(_openCamera));
@@ -356,19 +364,29 @@ class _MultiShotCameraScreenState extends State<MultiShotCameraScreen>
         )
         .closed;
     if (closed == SnackBarClosedReason.action) {
-      _removing.remove(draft.id);
-      if (retake) _replacementNote = null;
-      if (mounted) await _loadDrafts();
+      if (_removing.remove(draft.id)) {
+        if (retake) _replacementNote = null;
+        if (mounted) await _loadDrafts();
+      }
       return;
     }
-    await widget.queue.requestDelete(draft.id);
-    _removing.remove(draft.id);
+    if (_removing.remove(draft.id)) {
+      await widget.queue.requestDelete(draft.id);
+    }
   }
 
   Future<void> _finish() async {
     if (_saving || _closing) return;
     setState(() => _closing = true);
     try {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+      }
+      if (_removing.isNotEmpty) {
+        final pendingDeletes = _removing.toList();
+        _removing.clear();
+        await widget.queue.requestDeleteMany(pendingDeletes);
+      }
       await widget.queue.finishMarkupMany(_drafts.map((draft) => draft.id));
       if (mounted) Navigator.pop(context, true);
     } finally {

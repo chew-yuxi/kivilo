@@ -18,6 +18,9 @@ const OTP_EXPIRY_MS = 15 * 60_000
 const OTP_HOURLY_LIMIT = 8
 const OTP_MAX_ATTEMPTS = 5
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Constant valid scrypt hash used to equalize password-verify timing on missing/OTP accounts.
+const DUMMY_PASSWORD_HASH =
+  'scrypt$00000000000000000000000000000000$' + '0'.repeat(128)
 
 export class AuthError extends Error {
   readonly code: string
@@ -75,6 +78,36 @@ function toVerifiedUser(user: {
   }
 }
 
+async function assertEmailNotDeleting(
+  tx: {
+    stakeholder: { findUnique: typeof db.stakeholder.findUnique }
+    accountDeletionRequest?: { findFirst: typeof db.accountDeletionRequest.findFirst }
+  },
+  email: string,
+): Promise<{ locale: string | null } | null> {
+  const person = await tx.stakeholder.findUnique({
+    where: { email },
+    select: { id: true, locale: true },
+  })
+  if (person && tx.accountDeletionRequest) {
+    const blocked = await tx.accountDeletionRequest.findFirst({
+      where: {
+        stakeholderId: person.id,
+        status: { in: ['PROCESSING', 'COMPLETED'] },
+      },
+      select: { id: true },
+    })
+    if (blocked) {
+      throw new AuthError(
+        'account_deleted',
+        'This account is scheduled for deletion and cannot sign in.',
+        403,
+      )
+    }
+  }
+  return person ? { locale: person.locale } : null
+}
+
 export async function requestEmailOtp(
   rawEmail: string,
   options?: { sendMail?: typeof sendSignInCode; now?: Date },
@@ -82,42 +115,55 @@ export async function requestEmailOtp(
   const email = normalizeEmail(rawEmail)
   const now = options?.now ?? new Date()
   const cooldownMs = otpCooldownMs()
-
-  const recent = await db.authOtpCode.findMany({
-    where: {
-      email,
-      createdAt: { gte: new Date(now.getTime() - 3_600_000) },
-    },
-    orderBy: { createdAt: 'desc' },
-    select: { createdAt: true },
-  })
-
-  if (recent[0] && now.getTime() - recent[0].createdAt.getTime() < cooldownMs) {
-    throw new AuthError('rate_limited', 'Please wait a moment before requesting another code.', 429)
-  }
-  if (recent.length >= OTP_HOURLY_LIMIT) {
-    throw new AuthError('rate_limited', 'Too many code requests. Try again in an hour.', 429)
-  }
-
   const code = randomInt(0, 1_000_000).toString().padStart(6, '0')
   const codeHash = sha256Hex(`${email}:${code}`)
 
-  const person = await db.stakeholder.findUnique({
-    where: { email },
-    select: { locale: true },
-  })
+  const { otpId, locale } = await db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`auth-otp:${email}`}))`
+    const person = await assertEmailNotDeleting(tx, email)
 
-  await db.authOtpCode.create({
-    data: {
-      email,
-      codeHash,
-      attempts: 0,
-      expiresAt: new Date(now.getTime() + OTP_EXPIRY_MS),
-    },
+    const recent = await tx.authOtpCode.findMany({
+      where: {
+        email,
+        createdAt: { gte: new Date(now.getTime() - 3_600_000) },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    })
+
+    if (recent[0] && now.getTime() - recent[0].createdAt.getTime() < cooldownMs) {
+      throw new AuthError('rate_limited', 'Please wait a moment before requesting another code.', 429)
+    }
+    if (recent.length >= OTP_HOURLY_LIMIT) {
+      throw new AuthError('rate_limited', 'Too many code requests. Try again in an hour.', 429)
+    }
+
+    // Consume any older unconsumed codes for this email so OTP lockouts cannot fall back.
+    await tx.authOtpCode.updateMany({
+      where: { email, consumedAt: null },
+      data: { consumedAt: now },
+    })
+
+    const created = await tx.authOtpCode.create({
+      data: {
+        email,
+        codeHash,
+        attempts: 0,
+        createdAt: now,
+        expiresAt: new Date(now.getTime() + OTP_EXPIRY_MS),
+      },
+    })
+    return { otpId: created.id, locale: person?.locale ?? null }
   })
 
   const sendMail = options?.sendMail ?? sendSignInCode
-  await sendMail(email, code, messages(person?.locale))
+  try {
+    await sendMail(email, code, messages(locale))
+  } catch (error) {
+    // Do not strand a 60s cooldown row if outbound mail transport failed.
+    await db.authOtpCode.delete({ where: { id: otpId } }).catch(() => {})
+    throw error
+  }
   return { ok: true }
 }
 
@@ -177,6 +223,7 @@ export async function verifyEmailOtp(
 
   const authUser = await db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`auth-otp:${email}`}))`
+    await assertEmailNotDeleting(tx, email)
 
     const latest = await tx.authOtpCode.findFirst({
       where: { email, consumedAt: null, expiresAt: { gt: now } },
@@ -194,13 +241,21 @@ export async function verifyEmailOtp(
 
     if (!matches) {
       const nextAttempts = latest.attempts + 1
-      await tx.authOtpCode.update({
-        where: { id: latest.id },
-        data: {
-          attempts: nextAttempts,
-          ...(nextAttempts >= OTP_MAX_ATTEMPTS ? { consumedAt: now } : {}),
-        },
-      })
+      if (nextAttempts >= OTP_MAX_ATTEMPTS) {
+        await tx.authOtpCode.update({
+          where: { id: latest.id },
+          data: { attempts: nextAttempts, consumedAt: now },
+        })
+        await tx.authOtpCode.updateMany({
+          where: { email, consumedAt: null },
+          data: { consumedAt: now },
+        })
+      } else {
+        await tx.authOtpCode.update({
+          where: { id: latest.id },
+          data: { attempts: nextAttempts },
+        })
+      }
       throw new AuthError('invalid_code', 'Invalid or expired sign-in code.', 400)
     }
 
@@ -245,9 +300,13 @@ export async function signInWithPassword(
 ): Promise<SessionResult> {
   const email = normalizeEmail(rawEmail)
   const user = await db.authUser.findUnique({ where: { email } })
-  if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
+  const passwordValid = user?.passwordHash
+    ? verifyPassword(password, user.passwordHash)
+    : (verifyPassword(password, DUMMY_PASSWORD_HASH), false)
+  if (!user || !user.passwordHash || !passwordValid) {
     throw new AuthError('invalid_credentials', 'Invalid email or password.', 401)
   }
+  await assertEmailNotDeleting(db, email)
   const confirmed = user.emailConfirmedAt
     ? user
     : await db.authUser.update({
@@ -336,13 +395,21 @@ export async function refreshWebAccessToken(
     throw new AuthError('invalid_session', 'Session expired. Please sign in again.', 401)
   }
 
-  await db.authSession.updateMany({
-    where: { id: existing.id, revokedAt: null },
+  const updated = await db.authSession.updateMany({
+    where: {
+      id: existing.id,
+      refreshTokenHash: tokenHash,
+      revokedAt: null,
+      expiresAt: { gt: now },
+    },
     data: {
       expiresAt: new Date(now.getTime() + REFRESH_TTL_SECONDS * 1000),
       lastUsedAt: now,
     },
   })
+  if (updated.count === 0) {
+    throw new AuthError('invalid_session', 'Session expired. Please sign in again.', 401)
+  }
 
   const { token: accessToken, expiresAt } = await signAccessToken(
     {

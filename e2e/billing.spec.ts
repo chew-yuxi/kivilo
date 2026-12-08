@@ -2,37 +2,74 @@ import { test, expect } from '@playwright/test'
 import { db } from '../src/lib/db'
 import { freshEmail, signIn } from './helpers'
 
-/// Buying Pro, against the Stripe sandbox in `.env.local` (`pnpm billing:setup` once).
-/// The real path: Upgrade sends a Free agent to Stripe Checkout, a test card pays, and
-/// Stripe returns them to /account, which refreshes the subscription. A sandbox webhook
-/// listener and its signing secret are required for checkout and later lifecycle events.
-test('a Free agent upgrades to Pro through Stripe Checkout and can then manage billing', async ({ page }) => {
-  test.setTimeout(180_000)
+/// Checks Free and Pro plan states rendered on /account without calling external Stripe Checkout.
+test('a Free agent sees Free plan limits on /account, and an App Store Pro subscription unlocks Pro', async ({ page }) => {
   const email = freshEmail('billing')
   await signIn(page, email)
 
   await page.goto('/account')
+  await expect(page.getByText('Free', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('plan-usage')).toHaveText('0 of 5 active properties')
   await expect(page.getByText('Pro is S$49 each month')).toBeVisible()
-  await page.getByRole('button', { name: 'Upgrade to Pro' }).click()
-  await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//, { timeout: 30_000 })
-
-  const checkout = page.frameLocator('iframe[title="Secure embedded form frame"]')
-  await checkout.getByRole('textbox', { name: 'Card number' }).fill('4242 4242 4242 4242')
-  await checkout.getByRole('textbox', { name: /Expiration/ }).fill('12 / 34')
-  await checkout.getByRole('textbox', { name: 'Security code' }).fill('123')
-  await checkout.getByRole('textbox', { name: 'Name on card' }).fill('Kivilo Test')
-  await checkout.getByRole('combobox', { name: 'Country', exact: true }).selectOption('SG')
-  await checkout.getByRole('button', { name: 'Subscribe' }).click()
-
-  await page.waitForURL(/\/account\?checkout=cs_test_/, { timeout: 60_000 })
-  await expect(page.getByText('Pro', { exact: true })).toBeVisible()
-  await expect(page.getByTestId('plan-usage')).toHaveText('0 active properties (unlimited on Pro)')
+  await expect(page.getByRole('link', { name: 'hello@nottoosweetlabs.com' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Upgrade to Pro' })).toHaveCount(0)
 
   const payer = await db.stakeholder.findUniqueOrThrow({ where: { email } })
-  const acquisition = await db.accountAcquisition.findUniqueOrThrow({ where: { stakeholderId: payer.id } })
-  expect(acquisition.firstPaidAt).toBeNull() // A real sandbox checkout is still not real revenue.
+  const future = new Date(Date.now() + 30 * 86400 * 1000)
+  let accountId: string | undefined
+  let purchaseId: string | undefined
+  let subscriptionId: string | undefined
 
-  await page.getByRole('button', { name: 'Manage billing' }).click()
-  await page.waitForURL(/^https:\/\/billing\.stripe\.com\//, { timeout: 30_000 })
+  try {
+    const account = await db.appleBillingAccount.create({
+      data: {
+        workspaceKey: `stakeholder:${payer.id}`,
+        stakeholderId: payer.id,
+      },
+    })
+    accountId = account.id
+
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    const purchase = await db.applePurchase.create({
+      data: {
+        originalTransactionId: `e2e-orig-${stamp}`,
+        transactionId: `e2e-tx-${stamp}`,
+        accountId: account.id,
+        productId: 'app.kivilo.pro.monthly',
+        environment: 'Sandbox',
+        state: 'ACTIVE',
+        expiresAt: future,
+        autoRenewing: true,
+        grantedAt: new Date(),
+      },
+    })
+    purchaseId = purchase.id
+
+    const subscription = await db.subscription.create({
+      data: {
+        stakeholderId: payer.id,
+        plan: 'PRO',
+        seats: 1,
+        status: 'APPLE_ACTIVE',
+        applePurchaseId: purchase.id,
+        currentPeriodEnd: future,
+        managedById: payer.id,
+      },
+    })
+    subscriptionId = subscription.id
+
+    await page.reload()
+    await expect(page.getByText('Pro', { exact: true })).toBeVisible()
+    await expect(page.getByTestId('plan-usage')).toHaveText('0 active properties (unlimited on Pro)')
+    await expect(page.getByText(', paid through the App Store')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Manage in the App Store' })).toHaveAttribute(
+      'href',
+      'https://apps.apple.com/account/subscriptions',
+    )
+    await expect(page.getByRole('button', { name: 'Upgrade to Pro' })).toHaveCount(0)
+  } finally {
+    if (subscriptionId) await db.subscription.deleteMany({ where: { id: subscriptionId } })
+    if (purchaseId) await db.applePurchase.deleteMany({ where: { id: purchaseId } })
+    if (accountId) await db.appleBillingAccount.deleteMany({ where: { id: accountId } })
+  }
 })

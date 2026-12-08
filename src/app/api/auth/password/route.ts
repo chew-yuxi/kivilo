@@ -3,8 +3,8 @@ import { z } from 'zod'
 import { AuthError, setAuthCookies, signInWithPassword } from '@/lib/auth-sessions'
 
 const schema = z.object({
-  email: z.string().trim().min(1),
-  password: z.string().min(1),
+  email: z.string().trim().min(1).max(320),
+  password: z.string().min(1).max(256),
   entryPoint: z.enum(['WEB', 'NATIVE']).optional(),
 })
 

@@ -1,15 +1,8 @@
 .card {
-  border-radius: 30px;
+  border-radius: 26px;
   overflow: hidden;
-  border: 1px solid rgba(17, 17, 20, 0.08);
-  transform: translate3d(var(--fan-x, 0px), var(--fan-y, 0px), 0) rotate(var(--fan-rot, 0deg));
-  will-change: transform;
-  box-shadow: 0 14px 36px rgba(17, 17, 20, 0.05);
-}
-
-.cardLightBorder {
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+  border: 0;
+  box-shadow: none;
 }
 
 .inner {
@@ -19,9 +12,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
-    translate3d(0, var(--lift, 0px), 0) scale(var(--sc, 1));
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, var(--lift, 0px), 0) scale(var(--sc, 1));
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .video {

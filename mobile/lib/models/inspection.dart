@@ -204,7 +204,7 @@ class InspectionDetail {
             : AssessmentVersion.fromJson(
                 json['latestAssessment'] as Map<String, dynamic>,
               ),
-        assessmentDraftChanged: json['assessmentDraftChanged'] as bool,
+        assessmentDraftChanged: json['assessmentDraftChanged'] == true,
         maintenanceHistory:
             (json['maintenanceHistory'] as List<dynamic>? ?? const [])
                 .cast<Map<String, dynamic>>(),
@@ -302,6 +302,7 @@ class RoomDetail {
     required this.captures,
     this.checkIn,
     this.canRecordVideo = false,
+    this.hasUnstampedCaptures = false,
   });
 
   final String id;
@@ -315,11 +316,13 @@ class RoomDetail {
   /// check-in, and from a server older than the field.
   final CheckInReference? checkIn;
   final bool canRecordVideo;
+  final bool hasUnstampedCaptures;
 
   factory RoomDetail.fromJson(Map<String, dynamic> json) {
     final room = json['room'] as Map<String, dynamic>;
     return RoomDetail(
       canRecordVideo: json['canRecordVideo'] == true,
+      hasUnstampedCaptures: json['hasUnstampedCaptures'] == true,
       id: room['id'] as String,
       name: room['name'] as String,
       status: room['status'] as String,
@@ -758,7 +761,7 @@ class ComparableItem {
   String get displayName => name ?? label;
 
   static List<ComparableItem> listFromJson(Object? json) =>
-      (json as List<dynamic>)
+      (json as List<dynamic>? ?? const [])
           .map((entry) => entry as Map<String, dynamic>)
           .map(
             (entry) => ComparableItem(

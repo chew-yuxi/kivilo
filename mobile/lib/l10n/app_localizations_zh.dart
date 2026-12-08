@@ -4117,6 +4117,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agencyErrWaitAccept => '请等邀请被接受后再更改这个角色。';
 
   @override
+  String get agencyErrSeatLimit => '此团队需要增加席位。请先让账单管理员添加席位后再接受邀请。';
+
+  @override
+  String get agencyErrBillingManager => '该成员正在管理团队订阅。请先取消订阅并等其结束后再移除账单权限。';
+
+  @override
   String get showing => '显示';
 
   @override
@@ -5790,6 +5796,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorRateLimited => '当前请求过于频繁，请稍后再试。';
+
+  @override
+  String get errorListingCopyLimit =>
+      '已达到每日上限（每天最多生成 3 次房源描述）。今天仍可手动编辑，或明天再重新生成。';
+
+  @override
+  String get errorStagingLimit => '此工作区可用的虚拟软装额度已全部使用。';
+
+  @override
+  String get errorMarketingPhotoLimit => '此房产已达到当前方案允许的推广照片数量上限。';
+
+  @override
+  String get errorStorageQuota => '此工作区的存储空间已满。请移除未使用的草稿或等待现有报告结束。';
 
   @override
   String get errorFindingPhotosPending => '请等待所有发现项照片上传完成后再继续。';

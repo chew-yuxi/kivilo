@@ -518,3 +518,37 @@
     border-radius: 20px;
   }
 }
+
+.closingDark {
+  background: #0d0d12;
+  color: #ffffff;
+  padding: 100px clamp(20px, 3.2vw, 52px) 44px;
+  text-align: center;
+}
+
+.closingDark h2 {
+  color: #ffffff;
+}
+
+.closingEyebrow {
+  margin: 0 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #d4d4d8;
+}
+
+.inlineMark {
+  display: inline-flex;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+
+.closingSubNote {
+  margin: 16px 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #d4d4d8;
+  max-width: 520px;
+}

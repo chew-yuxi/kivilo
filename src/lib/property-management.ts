@@ -89,7 +89,13 @@ export async function propertyManagement(
 ) {
   const property = await client.property.findFirst({
     where: { AND: [{ id: propertyId }, visibleProperty(stakeholderId)] },
-    include: { tenancies: {
+    include: {
+      createdBy: { select: { id: true, name: true } },
+      agency: { select: { name: true, members: {
+        where: { status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } },
+        select: { stakeholderId: true, stakeholder: { select: { name: true } } },
+      } } },
+      tenancies: {
       where: { OR: [tenancyAccessScope(stakeholderId), managedTenancies(stakeholderId)] },
       orderBy: { startDate: 'desc' },
       select: {
@@ -118,10 +124,16 @@ export async function propertyManagement(
       ? 'This property has sent or signed reports, shared history, supporting documents, or repair records. Archive it to preserve those records.'
       : null
   // Who to ask when this viewer cannot manage it: each visible tenancy's personal lead,
-  // or its team's owners and managers. Never names from tenancies the viewer cannot see.
-  const askNames = canManage ? [] : [...new Set(property.tenancies.flatMap((tenancy) => tenancy.agency
-    ? tenancy.agency.members.filter((member) => member.stakeholderId !== stakeholderId).map((member) => member.stakeholder.name)
-    : tenancy.agentId && tenancy.agentId !== stakeholderId && tenancy.agent ? [tenancy.agent.name] : []))]
+  // or its team's owners and managers (or standalone creator/team managers before any tenancy).
+  const askNames = canManage ? [] : [...new Set(
+    property.tenancies.length > 0
+      ? property.tenancies.flatMap((tenancy) => tenancy.agency
+        ? tenancy.agency.members.filter((member) => member.stakeholderId !== stakeholderId).map((member) => member.stakeholder.name)
+        : tenancy.agentId && tenancy.agentId !== stakeholderId && tenancy.agent ? [tenancy.agent.name] : [])
+      : property.agency
+        ? property.agency.members.filter((member) => member.stakeholderId !== stakeholderId).map((member) => member.stakeholder.name)
+        : property.createdBy && property.createdBy.id !== stakeholderId ? [property.createdBy.name] : [],
+  )]
   return {
     id: property.id,
     label: propertyLabel(property),
@@ -147,9 +159,23 @@ export async function propertyManagement(
   }
 }
 
-// All lifecycle changes take the same locks, in order. Tenancy creation (renewal)
-// and inspection completion already use these parent locks too.
+// All lifecycle changes take the same locks, in order: agency (FOR SHARE), property, tenancy, inspection.
 export async function lockPropertyRecords(tx: Prisma.TransactionClient, propertyId: string) {
+  const [propAgency, tenancyAgencies] = await Promise.all([
+    tx.property.findUnique({ where: { id: propertyId }, select: { agencyId: true } }),
+    tx.tenancy.findMany({
+      where: { propertyId, agencyId: { not: null } },
+      select: { agencyId: true },
+      distinct: ['agencyId'],
+    }),
+  ])
+  const agencyIds = [...new Set([
+    ...(propAgency?.agencyId ? [propAgency.agencyId] : []),
+    ...tenancyAgencies.map((tenancy) => tenancy.agencyId!),
+  ])].sort()
+  for (const agencyId of agencyIds) {
+    await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${agencyId} FOR SHARE`
+  }
   await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${propertyId} FOR UPDATE`
   await tx.$queryRaw`SELECT "id" FROM "Tenancy" WHERE "propertyId" = ${propertyId} ORDER BY "id" FOR UPDATE`
   await tx.$queryRaw`

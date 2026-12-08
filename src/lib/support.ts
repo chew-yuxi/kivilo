@@ -49,7 +49,7 @@ export async function getCustomerSupportOverview(stakeholderId: string) {
     include: {
       messages: {
         where: { author: { not: 'INTERNAL_NOTE' } },
-        orderBy: { createdAt: 'asc' },
+        orderBy: { createdAt: 'desc' },
         take: 100,
         select: {
           id: true,
@@ -96,7 +96,7 @@ function serializeCustomerCase(c: {
     handedOffAt: c.assistantHandedOffAt?.toISOString() ?? null,
     createdAt: c.createdAt.toISOString(),
     updatedAt: c.updatedAt.toISOString(),
-    messages: c.messages.map((m) => ({
+    messages: [...c.messages].reverse().map((m) => ({
       id: m.id,
       author: m.author,
       body: m.body,
@@ -204,6 +204,7 @@ export async function runSupportAssistantTurn(params: {
 
   const now = new Date()
   const savedTurn = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "SupportCase" WHERE "id" = ${supportCase.id} FOR UPDATE`
     const current = await tx.supportCase.findUnique({
       where: { id: supportCase.id },
       include: {
@@ -215,7 +216,14 @@ export async function runSupportAssistantTurn(params: {
         },
       },
     })
-    if (!current || current.messages[0]?.id !== params.triggerMessageId) return false
+    if (
+      !current ||
+      current.status !== 'OPEN' ||
+      current.assistantHandedOffAt !== null ||
+      current.messages[0]?.id !== params.triggerMessageId
+    ) {
+      return false
+    }
     await tx.supportMessage.create({
       data: {
         caseId: supportCase.id,
@@ -277,57 +285,82 @@ export async function sendCustomerSupportMessage(
       where: { clientId: input.clientId },
       include: { supportCase: true },
     })
-    if (existing && existing.supportCase.stakeholderId === stakeholderId) {
+    if (existing) {
+      if (existing.supportCase.stakeholderId !== stakeholderId) {
+        throw new Error('Invalid support message request')
+      }
       const overview = await getCustomerSupportOverview(stakeholderId)
       return { ...overview, messageId: existing.id }
     }
   }
 
-  const saved = await db.$transaction(async (tx) => {
-    let targetCase = input.caseId
-      ? await tx.supportCase.findFirst({
-          where: { id: input.caseId, stakeholderId, status: { not: 'CLOSED' } },
-        })
-      : await tx.supportCase.findFirst({
-          where: { stakeholderId, status: { not: 'CLOSED' } },
-          orderBy: { updatedAt: 'desc' },
-        })
+  let saved: { caseId: string; messageId: string; locale: string | null }
+  try {
+    saved = await db.$transaction(async (tx) => {
+      let targetCase = input.caseId
+        ? await tx.supportCase.findFirst({
+            where: { id: input.caseId, stakeholderId, status: { not: 'CLOSED' } },
+          })
+        : await tx.supportCase.findFirst({
+            where: { stakeholderId, status: { not: 'CLOSED' } },
+            orderBy: { updatedAt: 'desc' },
+          })
 
-    if (!targetCase) {
-      targetCase = await tx.supportCase.create({
+      if (!targetCase) {
+        targetCase = await tx.supportCase.create({
+          data: {
+            stakeholderId,
+            subject: deriveSupportSubject(input.body),
+            status: 'OPEN',
+            source: input.source,
+            locale: input.locale ?? null,
+            lastCustomerAt: now,
+          },
+        })
+      } else {
+        targetCase = await tx.supportCase.update({
+          where: { id: targetCase.id },
+          data: {
+            status: 'OPEN',
+            lastCustomerAt: now,
+            resolvedAt: null,
+            ...(input.locale ? { locale: input.locale } : {}),
+          },
+        })
+      }
+
+      const message = await tx.supportMessage.create({
         data: {
-          stakeholderId,
-          subject: deriveSupportSubject(input.body),
-          status: 'OPEN',
-          source: input.source,
-          locale: input.locale ?? null,
-          lastCustomerAt: now,
+          caseId: targetCase.id,
+          author: 'CUSTOMER',
+          authorId: stakeholderId,
+          body: input.body,
+          clientId: input.clientId ?? null,
         },
       })
-    } else {
-      targetCase = await tx.supportCase.update({
-        where: { id: targetCase.id },
-        data: {
-          status: 'OPEN',
-          lastCustomerAt: now,
-          resolvedAt: null,
-          ...(input.locale ? { locale: input.locale } : {}),
-        },
-      })
-    }
 
-    const message = await tx.supportMessage.create({
-      data: {
-        caseId: targetCase.id,
-        author: 'CUSTOMER',
-        authorId: stakeholderId,
-        body: input.body,
-        clientId: input.clientId ?? null,
-      },
+      return { caseId: targetCase.id, messageId: message.id, locale: targetCase.locale }
     })
-
-    return { caseId: targetCase.id, messageId: message.id, locale: targetCase.locale }
-  })
+  } catch (error) {
+    if (
+      input.clientId &&
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2002'
+    ) {
+      const raced = await db.supportMessage.findUnique({
+        where: { clientId: input.clientId },
+        include: { supportCase: true },
+      })
+      if (raced?.supportCase.stakeholderId === stakeholderId) {
+        const overview = await getCustomerSupportOverview(stakeholderId)
+        return { ...overview, messageId: raced.id }
+      }
+      throw new Error('Invalid support message request')
+    }
+    throw error
+  }
 
   const runTask = () =>
     runSupportAssistantTurn({
@@ -436,6 +469,7 @@ export async function postSupportStaffReply(
   const now = new Date()
 
   const result = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "SupportCase" WHERE "id" = ${caseId} FOR UPDATE`
     const existing = await tx.supportCase.findUnique({
       where: { id: caseId },
       select: {

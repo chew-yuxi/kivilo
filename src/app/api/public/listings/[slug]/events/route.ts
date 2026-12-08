@@ -11,8 +11,9 @@ export async function POST(
   try {
     const { slug } = await context.params
     const body = await request.json()
-    const forwarded = request.headers.get('x-forwarded-for')
-    const ip = forwarded ? forwarded.split(',')[0]?.trim() : request.headers.get('x-real-ip')
+    const ip =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers.get('x-real-ip')
     const result = await recordListingEvent(slug, body, {
       ip,
       userAgent: request.headers.get('user-agent'),

@@ -97,17 +97,25 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     screening: {
       ranAt: run.ranAt,
       earlierRuns: found.screeningRuns.length - 1,
-      sources: (run.listVersions as { source: string; publishedAt: string | null; checksum: string; fetchedAt: string }[]).map((version) => ({
-        name: SOURCES[version.source] ?? version.source,
-        version: version.publishedAt ? `Published ${version.publishedAt.slice(0, 10)}` : `Checked ${when.format(new Date(version.fetchedAt))}`,
-        fingerprint: version.checksum.slice(0, 12),
-      })),
+      sources: (run.listVersions as { source: string; publishedAt: string | null; checksum: string; fetchedAt: string }[]).map((version) => {
+        const fetched = new Date(version.fetchedAt)
+        const checkedLabel = Number.isNaN(fetched.getTime()) ? 'Checked on file' : `Checked ${when.format(fetched)}`
+        return {
+          name: SOURCES[version.source] ?? version.source,
+          version: version.publishedAt ? `Published ${version.publishedAt.slice(0, 10)}` : checkedLabel,
+          fingerprint: version.checksum.slice(0, 12),
+        }
+      }),
       matches: run.candidates.map((candidate) => ({
         source: SOURCES[candidate.source] ?? candidate.source,
         reference: candidate.reference,
         name: candidate.matchedName,
         score: Math.round(candidate.score * 100),
-        decision: candidate.decision === 'CONFIRMED_MATCH' ? 'Confirmed: same person' : 'Not the same person',
+        decision: candidate.decision === 'CONFIRMED_MATCH'
+          ? 'Confirmed: same person'
+          : candidate.decision === 'NOT_A_MATCH'
+            ? 'Not the same person'
+            : 'Pending review',
         reason: candidate.reason ?? '',
         decided: candidate.decidedAt ? `${name(candidate.decidedById)}, ${when.format(candidate.decidedAt)}` : '',
       })),
@@ -159,12 +167,12 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
   return (
     <Document title={`Customer due diligence record ${m.reference}`} author={m.agency ?? m.agent}>
       <Page size="A4" style={s.page}>
-        <Text style={s.eyebrow}>{m.agency ?? 'Kivilo'}{m.agencyLicence ? `  ·  Licence ${m.agencyLicence}` : ''}</Text>
+        <Text style={s.eyebrow}>{m.agency ?? 'Kivilo'}{m.agencyLicence ? `, Licence ${m.agencyLicence}` : ''}</Text>
         <Text style={s.title}>Customer due diligence record</Text>
         <Text style={s.small}>Under the Estate Agents (Prevention of Money Laundering and Financing of Terrorism) Regulations 2021</Text>
 
         <View style={s.section}>
-          <Row label="Reference" value={`${m.reference}  ·  version ${m.version}`} />
+          <Row label="Reference" value={`${m.reference}, version ${m.version}`} />
           <Row label="Completed" value={`${when.format(m.completedAt)} by ${m.completedBy}`} />
           <Row label="Agent" value={[m.agent, m.ceaRegistration && `CEA ${m.ceaRegistration}`].filter(Boolean).join(', ')} />
           <Row label="Client acting as" value={m.clientRole} />
@@ -189,12 +197,12 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
 
         <View style={s.section}>
           <Text style={s.heading} minPresenceAhead={48}>3. Screening</Text>
-          <Row label="Screened" value={`${when.format(m.screening.ranAt)}${m.screening.earlierRuns ? `  ·  ${m.screening.earlierRuns} earlier run(s) superseded` : ''}`} />
+          <Row label="Screened" value={`${when.format(m.screening.ranAt)}${m.screening.earlierRuns ? `, ${m.screening.earlierRuns} earlier run(s) superseded` : ''}`} />
           {m.screening.sources.map((source) => (
             <View key={source.name} style={s.row} wrap={false}>
               <View style={s.value}>
                 <Text style={s.bold}>{source.name}</Text>
-                <Text style={s.small}>{source.version}  ·  version fingerprint {source.fingerprint}</Text>
+                <Text style={s.small}>{source.version}, version fingerprint {source.fingerprint}</Text>
               </View>
             </View>
           ))}
@@ -204,7 +212,7 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
             m.screening.matches.map((match) => (
               <View key={match.reference} style={s.card} wrap={false}>
                 <Text style={s.bold}>{match.name}  ({match.score}% name similarity)</Text>
-                <Text style={s.small}>{match.source}  ·  {match.reference}</Text>
+                <Text style={s.small}>{match.source}, {match.reference}</Text>
                 <Text style={{ marginTop: 4, color: match.decision.startsWith('Confirmed') ? RED : INK }}>{match.decision}: {match.reason}</Text>
                 <Text style={s.small}>Decided by {match.decided}</Text>
               </View>
@@ -222,12 +230,12 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
           ))}
           <Row label="Result" value={m.risk.level} />
           {m.risk.sourceOfFunds && <Row label="Source of funds" value={m.risk.sourceOfFunds} />}
-          <Row label="Assessed by" value={`${m.risk.assessed}  ·  checklist ${m.risk.version}`} />
+          <Row label="Assessed by" value={`${m.risk.assessed}, checklist ${m.risk.version}`} />
         </View>
 
         <View style={s.section}>
           <Text style={s.heading} minPresenceAhead={48}>5. Audit trail</Text>
-          {m.trail.map((event, i) => <Row key={i} label={when.format(event.at)} value={`${event.what}  ·  ${event.by}`} />)}
+          {m.trail.map((event, i) => <Row key={i} label={when.format(event.at)} value={`${event.what}, ${event.by}`} />)}
         </View>
 
         <View style={s.section} wrap={false}>
@@ -246,7 +254,7 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
         </View>
 
         <View fixed style={s.footer}>
-          <Text>{m.reference}  ·  {m.contentHash.slice(0, 16)}  ·  Prepared with Kivilo</Text>
+          <Text>{m.reference}, {m.contentHash.slice(0, 16)}, Prepared with Kivilo</Text>
           <Text fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>
       </Page>

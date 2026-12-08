@@ -5,6 +5,7 @@ import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_inte
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 
+import '../l10n/l10n.dart';
 import '../models/billing.dart';
 import 'api.dart';
 import 'store_billing.dart';
@@ -172,7 +173,9 @@ class AppleBilling extends StoreBilling {
           );
         }
       }
-      if (api.currentOwnerId != owner || _disposed) return;
+      if (api.currentOwnerId != owner || _disposed) {
+        throw ApiFailure(t.accountChangedPage, 401);
+      }
       final launched = await store.buyNonConsumable(
         purchaseParam: Sk2PurchaseParam(
           productDetails: product,
@@ -186,8 +189,12 @@ class AppleBilling extends StoreBilling {
         );
       }
     } catch (error) {
-      if (api.currentOwnerId != owner || _disposed) return;
       _purchasing = false;
+      if (api.currentOwnerId != owner) {
+        _syncOwner();
+        return;
+      }
+      if (_disposed) return;
       errorMessage = _safeError(error);
       notifyListeners();
     }
@@ -203,6 +210,7 @@ class AppleBilling extends StoreBilling {
       _unresolved.clear();
       errorMessage = null;
       message = null;
+      if (!_disposed) notifyListeners();
     }
     return owner;
   }
@@ -242,12 +250,31 @@ class AppleBilling extends StoreBilling {
   }
 
   Future<void> _restore(String owner, bool quiet) async {
+    var restoreCallFailed = false;
+    var ownedCheckSucceeded = false;
+    if (!quiet && !_disposed) {
+      errorMessage = null;
+      message = null;
+      notifyListeners();
+    }
     try {
       // Only an explicit Restore tap asks for signed current entitlements.
       // Quiet resumption retries unfinished transactions without a login prompt.
-      if (!quiet) await store.restorePurchases();
+      if (!quiet) {
+        try {
+          await store.restorePurchases();
+        } catch (error) {
+          restoreCallFailed = true;
+          rethrow;
+        }
+      }
       final purchases = await ownedPurchases();
-      if (api.currentOwnerId != owner || _disposed) return;
+      ownedCheckSucceeded = true;
+      if (api.currentOwnerId != owner) {
+        _syncOwner();
+        return;
+      }
+      if (_disposed) return;
       final pending = {
         ..._unresolved,
         // Transaction.all supplies ownership metadata without a JWS in this
@@ -262,16 +289,25 @@ class AppleBilling extends StoreBilling {
         (_) => _process(pending.values.toList(), owner),
       );
       await _processing;
-      if (!quiet &&
-          purchases.isEmpty &&
-          api.currentOwnerId == owner &&
-          !_disposed) {
+      if (api.currentOwnerId != owner) {
+        _syncOwner();
+        return;
+      }
+      if (!quiet && pending.isEmpty && !_disposed) {
         message = 'No purchases found for this Apple Account.';
       }
     } catch (error) {
-      if (api.currentOwnerId != owner || _disposed) return;
+      if (api.currentOwnerId != owner) {
+        _syncOwner();
+        return;
+      }
+      if (_disposed) return;
       errorMessage = _safeError(error);
-      _scheduleRetry();
+      message = null;
+      if (_unresolved.isNotEmpty ||
+          (!restoreCallFailed && !ownedCheckSucceeded)) {
+        _scheduleRetry();
+      }
     }
   }
 

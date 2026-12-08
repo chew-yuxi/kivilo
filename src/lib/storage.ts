@@ -247,7 +247,11 @@ export async function removeCaptures(storagePaths: string[]) {
       }),
     )
     if (result.Errors && result.Errors.length > 0) {
-      throw new Error(`Could not remove storage object ${result.Errors[0]?.Key ?? ''}`)
+      for (const err of result.Errors) {
+        if (!err.Key || (await captureExists(err.Key))) {
+          throw new Error(`Could not remove storage object ${err.Key ?? ''}`)
+        }
+      }
     }
   }
 }

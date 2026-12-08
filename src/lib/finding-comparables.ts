@@ -140,7 +140,7 @@ export async function findingComparables(inspection: Source) {
   })
   const itemView = (item: Item, room: { id: string; name: string }) => ({
     id: item.id,
-    label: `${room.name} · ${item.name}`,
+    label: `${room.name}: ${item.name}`,
     roomId: room.id,
     roomName: room.name,
     name: item.name,

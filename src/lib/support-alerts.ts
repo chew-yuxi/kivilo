@@ -322,8 +322,8 @@ async function sendOwnerAlertEmail(subject: string, text: string): Promise<boole
  * or ops Telegram env vars are set), with automatic Resend fallback to ERROR_ALERT_TO
  * so support escalations never vanish silently.
  */
-export async function sendSupportOwnerPing(payload: SupportAlertPayload): Promise<void> {
-  if (!isProdAlertsEnabled()) return
+export async function sendSupportOwnerPing(payload: SupportAlertPayload): Promise<boolean> {
+  if (!isProdAlertsEnabled()) return true
   const { text, url } = formatSupportTelegramText(payload)
   const target = supportTelegramTarget()
   if (target) {
@@ -331,15 +331,16 @@ export async function sendSupportOwnerPing(payload: SupportAlertPayload): Promis
       parseMode: 'HTML',
       buttons: supportCaseButtons(payload.caseId),
     })
-    if (ok) return
+    if (ok) return true
   }
   try {
-    await sendOwnerAlertEmail(
+    return await sendOwnerAlertEmail(
       payload.urgent ? `URGENT ${payload.heading}` : payload.heading,
       `${stripTelegramHtmlTags(text)}\n\n${url}`,
     )
   } catch (error) {
     console.error('Support email ping failed:', error instanceof Error ? error.message : 'unknown')
+    return false
   }
 }
 

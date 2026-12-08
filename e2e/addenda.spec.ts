@@ -88,7 +88,7 @@ test('an update to a signed check-in is published on the web and acknowledged by
 
   const change = page.getByRole('form', { name: 'New change' })
   await change.getByLabel('Change').selectOption('REPLACED')
-  await change.getByLabel('Item it changes').selectOption({ label: 'Kitchen · Hob' })
+  await change.getByLabel('Item it changes').selectOption({ label: 'Kitchen: Hob' })
   await change.getByLabel('New item').fill('Induction hob')
   await change.getByLabel('Make, model and serial').fill('Bosch PUE611 SN 9921')
   await change.getByLabel('Notes').fill('Installed by the landlord')
@@ -104,7 +104,7 @@ test('an update to a signed check-in is published on the web and acknowledged by
   await page.getByRole('button', { name: 'Publish update' }).click()
   const published = page.getByRole('link', { name: 'Update 1: New induction hob' })
   await expect(published).toBeVisible()
-  await expect(page.getByText('Landlord pending · Tenant pending')).toBeVisible()
+  await expect(page.getByText('Landlord pending, Tenant pending')).toBeVisible()
   const updatePath = (await published.getAttribute('href'))!
   expect(updatePath).toMatch(/^\/updates\/c[a-z0-9]{20,}$/)
   const addendumId = updatePath.split('/').pop()!
@@ -134,7 +134,7 @@ test('an update to a signed check-in is published on the web and acknowledged by
   const tenant = { Authorization: `Bearer ${await accessTokenFor(tenantEmail)}` }
   const before = await (await request.get(`/api/v1/inspections/${id}/report`, { headers: tenant })).json()
   expect(before.addenda).toMatchObject([{ number: 1, title: 'New induction hob', acknowledgeAs: 'TENANT', acknowledgedAt: null }])
-  expect(before.addenda[0].entries[0].photos[0].url).toContain('token=')
+  expect(before.addenda[0].entries[0].photos[0].url).toMatch(/X-Amz-Signature=|token=/)
   // A notification names only the update; the app finds its report from it.
   expect(await (await request.get(`/api/v1/addenda/${addendumId}`, { headers: tenant })).json()).toEqual({ inspectionId: id })
   expect((await request.post(`/api/v1/addenda/${addendumId}/acknowledgement`, { headers: tenant })).status()).toBe(200)
@@ -171,7 +171,7 @@ test('a party who is present acknowledges in person on the agent\'s phone, and a
     headers, data: { title: 'Kitchen hob replaced', reason: null, effectiveDate: '2026-10-01' },
   })).status()).toBe(200)
   const workspace = await (await request.get(`/api/v1/inspections/${id}/addenda`, { headers })).json()
-  const hob = (workspace.targets as { key: string; label: string }[]).find((target) => target.label === 'Kitchen · Hob')!
+  const hob = (workspace.targets as { key: string; label: string }[]).find((target) => target.label === 'Kitchen: Hob')!
   expect((await request.post(`/api/v1/addenda/${draft}/entries`, {
     headers, data: { change: 'REPLACED', targetKey: hob.key, name: 'Gas hob', category: 'APPLIANCE', condition: 'NEW' },
   })).status()).toBe(200)
@@ -200,7 +200,7 @@ test('a party who is present acknowledges in person on the agent\'s phone, and a
   expect(report.addenda[0].acknowledgedAt).not.toBeNull()
   expect(report.addenda[0].acknowledgements.map((ack: { inPerson: boolean }) => ack.inPerson)).toEqual([true, true])
   await page.goto(`/inspections/${id}`)
-  await expect(page.getByText('Landlord acknowledged in person · Tenant acknowledged in person')).toBeVisible()
+  await expect(page.getByText('Landlord acknowledged in person, Tenant acknowledged in person')).toBeVisible()
 
   // A draft the agent no longer wants is thrown away.
   await page.getByRole('button', { name: 'Start an update' }).click()

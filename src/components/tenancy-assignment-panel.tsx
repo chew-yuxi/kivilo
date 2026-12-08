@@ -68,7 +68,7 @@ export function TenancyAssignmentPanel({
         <span>
           <span className="block text-sm font-medium">{w.teamAndAssignment}</span>
           <span className="mt-1 block text-sm text-gray-600">
-            {access.agency?.name ?? w.personalTenancy} ·{' '}
+            {access.agency?.name ?? w.personalTenancy},{' '}
             {access.leadAgent?.name ?? w.noResponsibleAgent}
           </span>
         </span>

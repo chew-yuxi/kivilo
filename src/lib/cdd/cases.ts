@@ -2,7 +2,7 @@ import { clientChecksEnabled, requireClientChecksEnabled } from './availability'
 import { createHash } from 'node:crypto'
 import type { CddClientRole, CddIdType, CddParticulars, CddStatus, Prisma, ScreeningDecision, StakeholderKind } from '@/generated/prisma'
 import { actsAsAgent } from '@/lib/auth'
-import { requireAgencyMembership } from '@/lib/agency'
+import { lockAgencyTenancy, requireAgencyMembership } from '@/lib/agency'
 import { db } from '@/lib/db'
 import { screen } from '@/lib/screening/match'
 import { currentSanctionsLists } from '@/lib/screening/lists'
@@ -32,7 +32,8 @@ const NOT_SINGAPORE = 'Client checks are CEA due diligence, for Singapore proper
 export function cddCaseScope(actorId: string): Prisma.CddCaseWhereInput {
   return {
     OR: [
-      { agentId: actorId },
+      { agentId: actorId, agencyId: null, OR: [{ tenancyId: null }, { tenancy: actsAsAgent(actorId) }] },
+      { agentId: actorId, agency: { members: { some: { stakeholderId: actorId, status: 'ACTIVE' } } } },
       { tenancy: actsAsAgent(actorId) },
       { agency: { members: { some: { stakeholderId: actorId, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } } } } },
     ],
@@ -100,8 +101,9 @@ export async function startDeal(actorId: string, input: StartDeal) {
 /// row lock serializes two taps at once.
 export async function verifyTenancyParties(actorId: string, tenancyId: string, roles: CddClientRole[] = ['LANDLORD', 'TENANT']) {
   requireClientChecksEnabled()
+  const uniqueRoles = [...new Set(roles)]
   const started = await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "Tenancy" WHERE id = ${tenancyId} FOR UPDATE`
+    await lockAgencyTenancy(tenancyId, tx)
     const tenancy = await tx.tenancy.findFirst({
       where: { id: tenancyId, ...actsAsAgent(actorId) },
       select: {
@@ -112,12 +114,12 @@ export async function verifyTenancyParties(actorId: string, tenancyId: string, r
     })
     if (!tenancy) throw new Error('Tenancy not found')
     if (!dueDiligenceApplies(tenancy.property.country)) throw new CddInputError(NOT_SINGAPORE)
-    const missing = roles.filter((role) => !tenancy.cddCases.some((existing) => existing.clientRole === role))
+    const missing = uniqueRoles.filter((role) => !tenancy.cddCases.some((existing) => existing.clientRole === role))
     if (missing.length) {
       await assertCanStartClientChecks(await tx.stakeholder.findUniqueOrThrow({ where: { id: actorId } }), tenancy.agencyId, missing.length, tx)
     }
     const created: { role: CddClientRole; caseId: string }[] = []
-    for (const role of roles) {
+    for (const role of uniqueRoles) {
       if (tenancy.cddCases.some((existing) => existing.clientRole === role)) continue
       const found = await tx.cddCase.create({
         data: {
@@ -223,6 +225,7 @@ export function particularsPath(caseId: string, email?: string | null) {
 export async function requestParticulars(caseId: string, agentId: string, options: { reminder?: boolean; now?: Date } = {}) {
   requireClientChecksEnabled()
   return db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
     const found = await caseInScope(caseId, agentId, tx)
     if (found.status !== 'WAITING_FOR_CLIENT') throw new CddStateError('The client has already sent their particulars')
     const [client, agent] = await Promise.all([
@@ -279,6 +282,7 @@ export function storedParticularsProblem(p: CddParticulars) {
 export async function submitOwnParticulars(caseId: string, clientId: string, input: Particulars) {
   const data = checkedParticulars(input)
   await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
     const found = await tx.cddCase.findFirst({ where: { id: caseId, clientId, status: 'WAITING_FOR_CLIENT', particulars: null } })
     if (!found) throw new Error(NOT_FOUND)
     await tx.cddParticulars.create({ data: { ...data, caseId, submittedById: clientId, submittedInPerson: false } })
@@ -293,6 +297,7 @@ export async function submitOwnParticulars(caseId: string, clientId: string, inp
 export async function submitParticularsInPerson(caseId: string, agentId: string, input: Particulars) {
   const data = checkedParticulars(input)
   await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
     const found = await caseInScope(caseId, agentId, tx)
     if (found.status !== 'WAITING_FOR_CLIENT') throw new CddStateError('Particulars are already in')
     await tx.cddParticulars.create({
@@ -311,6 +316,7 @@ async function screenAfterSubmission(caseId: string) {
   try {
     await screenCase(caseId)
   } catch (error) {
+    if (error instanceof CddStateError) return
     await db.cddEvent.create({ data: { caseId, kind: 'SCREENING_FAILED' } })
     await recordServerError(error, { context: 'cdd-screening', path: `/cdd/${caseId}`, userAgent: null })
   }
@@ -320,12 +326,27 @@ async function screenAfterSubmission(caseId: string) {
 /// and again at renewal; each run records the exact list versions it used.
 export async function screenCase(caseId: string) {
   const particulars = await db.cddParticulars.findUniqueOrThrow({ where: { caseId } })
+  const expectedSubmittedAt = particulars.submittedAt.getTime()
   const { entries, versions } = await currentSanctionsLists()
   // One run covers both checks, so a case is never screened against one and not the other.
   const pep = await pepEntries(particulars.legalName, particulars.dateOfBirth)
   const birthYear = particulars.dateOfBirth?.getUTCFullYear() ?? null
   const candidates = screen({ kind: particulars.kind, name: particulars.legalName, birthYear }, [...entries, ...pep.entries])
   await db.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ status: CddStatus }[]>`
+      SELECT "status" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE
+    `
+    if (locked.length !== 1) throw new Error(NOT_FOUND)
+    if (locked[0].status !== 'NEEDS_REVIEW') {
+      throw new CddStateError('Case state changed during screening')
+    }
+    const currentParticulars = await tx.cddParticulars.findUnique({
+      where: { caseId },
+      select: { submittedAt: true },
+    })
+    if (!currentParticulars || currentParticulars.submittedAt.getTime() !== expectedSubmittedAt) {
+      throw new CddStateError('Client particulars changed during screening')
+    }
     const run = await tx.screeningRun.create({
       data: {
         caseId,
@@ -365,6 +386,11 @@ export async function rescreen(caseId: string, agentId: string) {
   const found = await caseInScope(caseId, agentId)
   if (found.status === 'WAITING_FOR_CLIENT') throw new CddStateError('The client has not sent their particulars yet')
   if (found.status === 'COMPLETE') throw new CddStateError('This due diligence is complete and locked')
+  if (found.status === 'ESCALATED') throw new CddStateError('This deal is escalated and cannot continue here')
+  const particulars = await db.cddParticulars.findUnique({ where: { caseId } })
+  if (particulars && storedParticularsProblem(particulars)) {
+    throw new CddStateError('The particulars need correcting first')
+  }
   await screenCase(caseId)
 }
 
@@ -374,16 +400,39 @@ export async function decideCandidate(candidateId: string, agentId: string, deci
   const why = reason.trim()
   if (!why) throw new CddInputError('Give the reason for this decision')
   await db.$transaction(async (tx) => {
-    const candidate = await tx.screeningCandidate.findFirst({
-      where: { id: candidateId, decision: null, run: { case: cddCaseScope(agentId) } },
-      select: { id: true, source: true, run: { select: { caseId: true } } },
+    const candidate = await tx.screeningCandidate.findUnique({
+      where: { id: candidateId },
+      select: { id: true, source: true, runId: true, run: { select: { caseId: true } } },
     })
     if (!candidate) throw new Error('Match not found')
-    await tx.screeningCandidate.update({
-      where: { id: candidate.id },
+    const caseId = candidate.run.caseId
+    await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
+    const found = await tx.cddCase.findFirst({
+      where: { id: caseId, ...cddCaseScope(agentId) },
+      select: {
+        id: true,
+        status: true,
+        screeningRuns: { orderBy: { ranAt: 'desc' }, take: 1, select: { id: true } },
+      },
+    })
+    if (!found) throw new Error('Match not found')
+    if (found.status !== 'NEEDS_REVIEW') {
+      throw new CddStateError(
+        found.status === 'COMPLETE'
+          ? 'This due diligence is complete and locked'
+          : found.status === 'ESCALATED'
+            ? 'This deal is escalated and cannot continue here'
+            : 'The client has not sent their particulars yet',
+      )
+    }
+    if (found.screeningRuns[0]?.id !== candidate.runId) {
+      throw new CddStateError('A newer screening run has superseded this match')
+    }
+    const updated = await tx.screeningCandidate.updateMany({
+      where: { id: candidate.id, decision: null },
       data: { decision, reason: why, decidedById: agentId, decidedAt: new Date() },
     })
-    const caseId = candidate.run.caseId
+    if (updated.count !== 1) throw new Error('Match not found')
     await tx.cddEvent.create({ data: { caseId, actorId: agentId, kind: 'MATCH_DECIDED', detail: { candidateId, decision } } })
     // A confirmed sanctions match stops the deal. A confirmed politically exposed person does
     // not: they are a higher-risk client, which the risk assessment then has to record.
@@ -546,28 +595,71 @@ export async function caseCounts(agentId: string) {
 /// agent has already asked, by email, are reminded.
 export const REMINDER_AFTER_HOURS = [24, 48]
 
-export async function sendDueReminders(now = new Date()) {
+export async function sendDueReminders(now = new Date(), limit = 50) {
   if (!clientChecksEnabled()) return []
+  const minElapsedMs = REMINDER_AFTER_HOURS[0] * 60 * 60 * 1000
   const waiting = await db.cddCase.findMany({
-    where: { status: 'WAITING_FOR_CLIENT', particulars: null, client: { email: { not: null } }, events: { some: { kind: 'REQUEST_SENT' } } },
+    where: {
+      status: 'WAITING_FOR_CLIENT',
+      particulars: null,
+      client: { email: { not: null } },
+      events: { some: { kind: 'REQUEST_SENT', createdAt: { lte: new Date(now.getTime() - minElapsedMs) } } },
+    },
+    orderBy: { createdAt: 'asc' },
+    take: limit,
     select: {
       id: true,
       agentId: true,
-      events: { where: { kind: { in: ['REQUEST_SENT', 'PARTICULARS_REJECTED'] } }, orderBy: { createdAt: 'desc' }, select: { kind: true, createdAt: true, detail: true } },
+      agencyId: true,
+      tenancy: { select: { agentId: true } },
+      agency: {
+        select: {
+          members: {
+            where: { status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } },
+            take: 1,
+            select: { stakeholderId: true },
+          },
+        },
+      },
+      events: {
+        where: { kind: { in: ['REQUEST_SENT', 'PARTICULARS_REJECTED'] } },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        select: { kind: true, createdAt: true, detail: true },
+      },
     },
   })
-  const sent: string[] = []
-  for (const found of waiting) {
+  const dueCases = waiting.filter((found) => {
     // Reminders count from the latest request; a correction starts the count again.
     const since = found.events.findIndex((event) => event.kind === 'PARTICULARS_REJECTED')
     const requests = (since < 0 ? found.events : found.events.slice(0, since)).filter((event) => event.kind === 'REQUEST_SENT')
-    if (requests.length === 0) continue
+    if (requests.length === 0) return false
     const reminders = requests.filter((event) => (event.detail as { reminder?: boolean } | null)?.reminder).length
-    if (reminders >= REMINDER_AFTER_HOURS.length) continue
+    if (reminders >= REMINDER_AFTER_HOURS.length) return false
     const due = requests[0].createdAt.getTime() + REMINDER_AFTER_HOURS[reminders] * 60 * 60 * 1000
-    if (now.getTime() < due) continue
-    const { emailed } = await requestParticulars(found.id, found.agentId, { reminder: true, now })
-    if (emailed) sent.push(found.id)
-  }
+    return now.getTime() >= due
+  })
+  const sent: string[] = []
+  const concurrency = 4
+  let nextIndex = 0
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, dueCases.length) }, async () => {
+      while (true) {
+        const index = nextIndex++
+        if (index >= dueCases.length) break
+        const found = dueCases[index]
+        const actorId = found.tenancy?.agentId ?? found.agency?.members[0]?.stakeholderId ?? found.agentId
+        try {
+          const { emailed } = await requestParticulars(found.id, actorId, { reminder: true, now })
+          if (emailed) sent.push(found.id)
+        } catch (error) {
+          if (error instanceof Error && (error.message === NOT_FOUND || error instanceof CddStateError)) {
+            continue
+          }
+          throw error
+        }
+      }
+    }),
+  )
   return sent
 }

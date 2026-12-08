@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,6 +10,30 @@ import 'kivilo_auth.dart';
 /// Keeps previously viewed inspection metadata available on the same account's phone.
 /// Captured media uses the separate durable capture journal.
 class ReadCache {
+  static final _keyLocks = <(String, String), Future<void>>{};
+  static int _writeSeq = 0;
+
+  static Future<T> _synchronized<T>(
+    String owner,
+    String key,
+    Future<T> Function() operation,
+  ) async {
+    final lockKey = (owner, key);
+    final previous = _keyLocks[lockKey] ?? Future<void>.value();
+    final gate = Completer<void>();
+    final current = gate.future;
+    _keyLocks[lockKey] = current;
+    try {
+      await previous;
+      return await operation();
+    } finally {
+      if (identical(_keyLocks[lockKey], current)) {
+        _keyLocks.remove(lockKey);
+      }
+      if (!gate.isCompleted) gate.complete();
+    }
+  }
+
   String? get ownerId => KiviloAuth.instance.currentUser?.id;
 
   Future<File> _file(String owner, String key) async {
@@ -45,35 +70,44 @@ class ReadCache {
   }
 
   /// Forgets a saved copy, e.g. once the server says this account can no longer see it.
-  Future<void> deleteForOwner(String owner, String key) async {
-    final file = await _file(owner, key);
-    try {
-      if (await file.exists()) await file.delete();
-    } on FileSystemException catch (error) {
-      debugPrint('Could not delete inspection cache $key: $error');
-    }
-  }
+  Future<void> deleteForOwner(String owner, String key) =>
+      _synchronized(owner, key, () async {
+        final file = await _file(owner, key);
+        try {
+          if (await file.exists()) await file.delete();
+        } on FileSystemException catch (error) {
+          debugPrint('Could not delete inspection cache $key: $error');
+        }
+      });
 
-  Future<bool> writeForOwner(String owner, String key, Object? value) async {
-    final file = await _file(owner, key);
-    try {
-      await file.parent.create(recursive: true);
-      final temp = File(
-        '${file.path}.${DateTime.now().microsecondsSinceEpoch}.tmp',
-      );
-      await temp.writeAsString(jsonEncode(value), flush: true);
-      await temp.rename(file.path);
-      return true;
-    } on FileSystemException catch (error) {
-      debugPrint('Could not save inspection cache $key: $error');
-      return false;
-    }
-  }
+  Future<bool> writeForOwner(String owner, String key, Object? value) =>
+      _synchronized(owner, key, () async {
+        final file = await _file(owner, key);
+        File? temp;
+        try {
+          await file.parent.create(recursive: true);
+          temp = File(
+            '${file.path}.${DateTime.now().microsecondsSinceEpoch}.${_writeSeq++}.tmp',
+          );
+          await temp.writeAsString(jsonEncode(value), flush: true);
+          await temp.rename(file.path);
+          temp = null;
+          return true;
+        } on FileSystemException catch (error) {
+          debugPrint('Could not save inspection cache $key: $error');
+          return false;
+        } finally {
+          if (temp != null) {
+            try {
+              if (await temp.exists()) await temp.delete();
+            } on FileSystemException catch (_) {}
+          }
+        }
+      });
 
   Future<void> remove(String key) async {
     final owner = ownerId;
     if (owner == null) return;
-    final file = await _file(owner, key);
-    if (await file.exists()) await file.delete();
+    await deleteForOwner(owner, key);
   }
 }

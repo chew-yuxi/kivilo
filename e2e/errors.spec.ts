@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { db } from '../src/lib/db'
 import { accessTokenFor, freshEmail, signIn } from './helpers'
 
 /// The browser half of error tracking, on the real path. A report left over from an
@@ -6,25 +7,28 @@ import { accessTokenFor, freshEmail, signIn } from './helpers'
 /// signed-in agent, and one raised with no signal waits on the phone until it returns.
 const KEY = 'kivilo:error-reports'
 
-const pendingReports = (page: Page) =>
-  page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '[]').length, KEY)
+const pendingReports = (page: Page, key: string) =>
+  page.evaluate((storageKey) => JSON.parse(localStorage.getItem(storageKey) ?? '[]').length, key)
 
 const nextReport = (page: Page, message: string) =>
   page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/errors' &&
     response.request().postDataJSON().errors.some((error: { message: string }) => error.message === message))
 
 test('error reports reach the server, and wait out a lost connection', async ({ page, context }) => {
-  await signIn(page, freshEmail('errors'))
+  const email = freshEmail('errors')
+  await signIn(page, email)
+  const agent = await db.stakeholder.findUniqueOrThrow({ where: { email } })
+  const ownerKey = `${KEY}:${agent.id}`
   const tag = `e2e-${Date.now().toString(36)}`
 
   await page.evaluate(({ key, message }) => localStorage.setItem(key, JSON.stringify([{
     id: crypto.randomUUID(), context: 'window', name: 'TypeError', message, stack: null,
     path: '/inspections', release: null, occurredAt: new Date().toISOString(),
-  }])), { key: KEY, message: `left over ${tag}` })
+  }])), { key: ownerKey, message: `left over ${tag}` })
   let posted = nextReport(page, `left over ${tag}`)
   await page.reload()
   expect([0, 1]).toContain((await (await posted).json()).recorded)
-  await expect.poll(() => pendingReports(page)).toBe(0)
+  await expect.poll(() => pendingReports(page, ownerKey)).toBe(0)
 
   posted = nextReport(page, `uncaught ${tag}`)
   await page.evaluate((message) => { setTimeout(() => { throw new Error(message) }) }, `uncaught ${tag}`)
@@ -38,12 +42,12 @@ test('error reports reach the server, and wait out a lost connection', async ({ 
 
   await context.setOffline(true)
   await page.evaluate((message) => { void Promise.reject(new Error(message)) }, `offline ${tag}`)
-  await expect.poll(() => pendingReports(page)).toBe(1)
+  await expect.poll(() => pendingReports(page, ownerKey)).toBe(1)
 
   posted = nextReport(page, `offline ${tag}`)
   await context.setOffline(false)
   expect([0, 1]).toContain((await (await posted).json()).recorded)
-  await expect.poll(() => pendingReports(page)).toBe(0)
+  await expect.poll(() => pendingReports(page, ownerKey)).toBe(0)
 })
 
 /// The app has no cookie, only its access token, exactly as for every other /api/v1 call.

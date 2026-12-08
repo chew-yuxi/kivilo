@@ -24,16 +24,35 @@ class VideoScreen extends StatefulWidget {
   State<VideoScreen> createState() => _VideoScreenState();
 }
 
-class _VideoScreenState extends State<VideoScreen> {
+class _VideoScreenState extends State<VideoScreen> with WidgetsBindingObserver {
   late final VideoPlayerController _controller = widget.file != null
       ? VideoPlayerController.file(widget.file!)
       : VideoPlayerController.networkUrl(Uri.parse(widget.url!));
   late final Future<void> _ready = _controller.initialize().then((_) {
+    if (!mounted) return;
     _controller.play();
   });
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if ((state == AppLifecycleState.inactive ||
+            state == AppLifecycleState.paused ||
+            state == AppLifecycleState.hidden) &&
+        _controller.value.isInitialized &&
+        _controller.value.isPlaying) {
+      _controller.pause();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }

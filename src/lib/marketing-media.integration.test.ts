@@ -10,6 +10,7 @@ import {
   requestMarketingUpload,
   stageMarketingAsset,
 } from '@/lib/marketing-media'
+import { enqueueMarketingStagingBatch } from '@/lib/marketing-staging-jobs'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
 
 const storageObjects = new Map<string, { bytes: Uint8Array; contentType: string }>()
@@ -84,8 +85,9 @@ async function seedPropertyWithTenancy() {
   return { agent, outsider, landlord, tenant, property, tenancy }
 }
 
-const cleanupIds: { properties: string[]; stakeholders: string[] } = {
+const cleanupIds: { properties: string[]; agencies: string[]; stakeholders: string[] } = {
   properties: [],
+  agencies: [],
   stakeholders: [],
 }
 
@@ -100,7 +102,14 @@ afterAll(async () => {
     })
     await db.property.deleteMany({ where: { id: { in: cleanupIds.properties } } })
   }
+  if (cleanupIds.agencies.length) {
+    await db.subscription.deleteMany({ where: { agencyId: { in: cleanupIds.agencies } } })
+    await db.agency.deleteMany({ where: { id: { in: cleanupIds.agencies } } })
+  }
   if (cleanupIds.stakeholders.length) {
+    await db.stagingCreditLedger.deleteMany({
+      where: { stakeholderId: { in: cleanupIds.stakeholders } },
+    })
     await db.stakeholder.deleteMany({ where: { id: { in: cleanupIds.stakeholders } } })
   }
   await db.$disconnect()
@@ -131,7 +140,7 @@ describe('marketing media integration', () => {
           await tx.$executeRawUnsafe(`SET LOCAL ROLE "${role}"`)
           return tx.$executeRawUnsafe('SELECT "id" FROM public."MarketingAsset" LIMIT 0')
         }),
-      ).rejects.toThrow('permission denied for table MarketingAsset')
+      ).rejects.toThrow(/permission denied for (?:table MarketingAsset|schema public)/)
     }
   })
 
@@ -246,6 +255,108 @@ describe('marketing media integration', () => {
       'MARKETING_PHOTO_ENHANCED',
       'MARKETING_PHOTO_STAGED',
       'MARKETING_PHOTO_DELETED',
+    ])
+  })
+
+  it('deduplicates concurrent team staging batches via partial unique index without double-charging and exposes Tenancy FK indexes', async () => {
+    const suffix = randomUUID().slice(0, 8)
+    const [agentA, agentB] = await Promise.all([
+      db.stakeholder.create({ data: { name: 'Team Owner', email: `mkt-owner-${suffix}@test.local` } }),
+      db.stakeholder.create({ data: { name: 'Team Agent', email: `mkt-member-${suffix}@test.local` } }),
+    ])
+    cleanupIds.stakeholders.push(agentA.id, agentB.id)
+
+    const agency = await db.agency.create({
+      data: {
+        name: `Staging Team ${suffix}`,
+        members: {
+          create: [
+            { stakeholderId: agentA.id, role: 'OWNER', status: 'ACTIVE' },
+            { stakeholderId: agentB.id, role: 'MANAGER', status: 'ACTIVE' },
+          ],
+        },
+      },
+    })
+    cleanupIds.agencies.push(agency.id)
+
+    await db.subscription.create({
+      data: {
+        agencyId: agency.id,
+        managedById: agentA.id,
+        plan: 'PRO',
+        seats: 2,
+        status: 'active',
+        stripeSubscriptionId: `sub_test_${suffix}`,
+      },
+    })
+
+    const property = await db.property.create({
+      data: {
+        line1: `88 Concierge Way ${suffix}`,
+        postalCode: '018956',
+        type: 'PRIVATE_NON_LANDED',
+        agencyId: agency.id,
+        createdById: agentA.id,
+      },
+    })
+    cleanupIds.properties.push(property.id)
+
+    const upload = await requestMarketingUpload(property.id, agentA.id, {
+      mimeType: 'image/jpeg',
+      roomLabel: 'Living room',
+    })
+    const originalBytes = await sampleJpeg(90, 95, 100)
+    storageObjects.set(upload.storagePath, { bytes: originalBytes, contentType: 'image/jpeg' })
+    const registered = await registerMarketingAsset(property.id, agentA.id, {
+      assetId: upload.assetId,
+      storagePath: upload.storagePath,
+      mimeType: 'image/jpeg',
+      roomLabel: 'Living room',
+    })
+
+    const [resA, resB] = await Promise.all([
+      enqueueMarketingStagingBatch(
+        property.id,
+        agentA.id,
+        { items: [{ assetId: registered.id, style: 'JAPANDI' }], quality: 'STANDARD' },
+        { allowWithoutApiKey: true },
+      ),
+      enqueueMarketingStagingBatch(
+        property.id,
+        agentB.id,
+        { items: [{ assetId: registered.id, style: 'JAPANDI' }], quality: 'STANDARD' },
+        { allowWithoutApiKey: true },
+      ),
+    ])
+
+    expect(resA.jobs).toHaveLength(1)
+    expect(resB.jobs).toHaveLength(1)
+    expect(resA.jobs[0].id).toBe(resB.jobs[0].id)
+    expect(resA.skippedDuplicateCount + resB.skippedDuplicateCount).toBe(1)
+
+    const [jobCount, ledgerCount, indexRows] = await Promise.all([
+      db.marketingStagingJob.count({ where: { sourceAssetId: registered.id } }),
+      db.stagingCreditLedger.count({ where: { stagingJob: { sourceAssetId: registered.id } } }),
+      db.$queryRaw<{ indexname: string }[]>`
+        SELECT indexname
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname IN (
+            'MarketingStagingJob_one_active_per_variant',
+            'Tenancy_agentId_idx',
+            'Tenancy_landlordId_idx',
+            'Tenancy_tenantId_idx'
+          )
+        ORDER BY indexname
+      `,
+    ])
+    expect(jobCount).toBe(1)
+    expect(ledgerCount).toBe(1)
+    expect(indexRows.map((row) => row.indexname)).toEqual([
+      'MarketingStagingJob_one_active_per_variant',
+      'Tenancy_agentId_idx',
+      'Tenancy_landlordId_idx',
+      'Tenancy_tenantId_idx',
     ])
   })
 })

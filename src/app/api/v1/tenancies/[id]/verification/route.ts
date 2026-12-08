@@ -21,6 +21,8 @@ export const GET = authed(async (agent, { id }: { id: string }) => {
 
 /// Starts the checks this tenancy is missing and emails each party with an address.
 export const POST = authed(async (agent, { id }: { id: string }, request) => {
-  const { roles } = z.object({ roles: z.array(z.enum(['LANDLORD', 'TENANT'])).min(1).optional() }).strict().parse(await request.json())
+  const rawBody = await request.text()
+  const parsed: unknown = rawBody.trim() ? JSON.parse(rawBody) : {}
+  const { roles } = z.object({ roles: z.array(z.enum(['LANDLORD', 'TENANT'])).min(1).optional() }).strict().parse(parsed)
   return { started: await verifyTenancyParties(agent.id, id, roles) }
 })

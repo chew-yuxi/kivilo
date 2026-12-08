@@ -37,7 +37,7 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
         <Link href="/properties" className="text-link inline-flex min-h-11 items-center text-sm">{w.backToProperties}</Link>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight break-words">{property.address}</h1>
         <p className="mt-1 text-sm text-gray-500">
-          {[current?.tenant ?? null, current?.agencyName ?? property.agencyName ?? 'Personal'].filter(Boolean).join(' · ')}
+          {[current?.tenant ?? null, current?.agencyName ?? property.agencyName ?? 'Personal'].filter(Boolean).join(', ')}
         </p>
         <div className="mt-3">
           <PropertyStagePill stage={property.stage} label={w.propertyStageLabels[property.stage]} />
@@ -49,7 +49,10 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
             </Link>
           )}
           {property.canOpenMarketing && (
-            <Link href={`/properties/${property.id}/marketing`} className={property.nextInspectionId ? 'action-secondary' : 'action-primary'}>
+            <Link
+              href={`/properties/${property.id}/marketing${property.marketingPhotoCount === 0 && !property.listing ? '?kickoff=1' : ''}`}
+              className={property.nextInspectionId ? 'action-secondary' : 'action-primary'}
+            >
               Marketing &amp; listing
             </Link>
           )}
@@ -77,7 +80,19 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
         }}
       />
 
-      {!current && (
+      {property.state === 'TRASHED' && (
+        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5" role="status">
+          <h2 className="font-semibold text-ink">In Recently deleted</h2>
+          <p className="mt-1 text-sm text-amber-950">
+            This property is hidden from active work and its reports cannot be opened until it is restored.
+          </p>
+          <Link href={`/properties/${property.id}/settings`} className="action-primary mt-3 inline-flex w-auto">
+            {w.propertySettings}
+          </Link>
+        </section>
+      )}
+
+      {!current && property.state !== 'TRASHED' && (
         <section className="rounded-2xl bg-[#f5f5f7] p-5">
           <h2 className="font-semibold text-ink">Ready to market &amp; lease</h2>
           <p className="mt-1 text-sm text-[#52525b]">
@@ -87,7 +102,7 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
             <span>{property.marketingPhotoCount} marketing {property.marketingPhotoCount === 1 ? 'photo' : 'photos'}</span>
             {property.listing?.published && (
               <span className="font-semibold text-emerald-700">
-                Listing live · {property.listing.views} views · {property.listing.enquiries} enquiries
+                Listing live, {property.listing.views} views, {property.listing.enquiries} enquiries
               </span>
             )}
           </div>
@@ -98,19 +113,27 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
         <section key={term.tenancyId} aria-label={term === current ? 'Current tenancy' : 'Earlier tenancy'}>
           <h2 className="font-semibold">{term === current ? w.currentTenancy : w.earlierTenancy}</h2>
           <p className="mt-1 text-sm text-[#52525b]">
-            {term.tenant} · {shortDate(term.startDate)} {w.labelTo} {shortDate(term.endDate)}
-            {term.leadAgentName && ` · ${term.leadAgentName}`}
+            {[term.tenant, `${shortDate(term.startDate)} ${w.labelTo} ${shortDate(term.endDate)}`, term.leadAgentName].filter(Boolean).join(', ')}
           </p>
           <ul className="mt-3 divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f5f5f7]">
             {term.reports.map((report) => (
               <li key={report.id}>
-                <Link href={`/inspections/${report.id}`} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#ececf0]">
-                  <span className="min-w-0 flex-1 text-sm font-medium">
-                    {report.kind === 'CHECK_IN' ? 'Check-in' : 'Check-out'}
-                  </span>
-                  <StatusBadge status={report.status} />
-                  <span aria-hidden="true" className="text-xl text-gray-500">›</span>
-                </Link>
+                {property.state === 'TRASHED' ? (
+                  <div className="flex items-center gap-4 px-5 py-4 text-gray-500">
+                    <span className="min-w-0 flex-1 text-sm font-medium">
+                      {report.kind === 'CHECK_IN' ? 'Check-in' : 'Check-out'}
+                    </span>
+                    <StatusBadge status={report.status} />
+                  </div>
+                ) : (
+                  <Link href={`/inspections/${report.id}`} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#ececf0]">
+                    <span className="min-w-0 flex-1 text-sm font-medium">
+                      {report.kind === 'CHECK_IN' ? 'Check-in' : 'Check-out'}
+                    </span>
+                    <StatusBadge status={report.status} />
+                    <span aria-hidden="true" className="text-xl text-gray-500">›</span>
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

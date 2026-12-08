@@ -4545,6 +4545,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Wait for the invitation to be accepted before changing this role.';
 
   @override
+  String get agencyErrSeatLimit =>
+      'This team needs another seat. Ask its billing manager to add a seat before accepting.';
+
+  @override
+  String get agencyErrBillingManager =>
+      'This member manages the team’s subscription. Cancel it and wait until it ends before removing their billing access.';
+
+  @override
   String get showing => 'Showing';
 
   @override
@@ -6331,6 +6339,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorRateLimited =>
       'Too many requests right now. Please wait a moment and try again.';
+
+  @override
+  String get errorListingCopyLimit =>
+      'Daily limit reached (3 listing descriptions per day). You can still edit the text manually today, or generate again tomorrow.';
+
+  @override
+  String get errorStagingLimit =>
+      'All available staging credits for this workspace have been used.';
+
+  @override
+  String get errorMarketingPhotoLimit =>
+      'This property has reached the maximum number of marketing photos allowed on its current plan.';
+
+  @override
+  String get errorStorageQuota =>
+      'Storage quota reached for this workspace. Remove unused drafts or wait for existing reports to close.';
 
   @override
   String get errorFindingPhotosPending =>

@@ -28,6 +28,7 @@ describe('proxy auth redirect', () => {
 
   it('matches /admin/:path* and preserves ?case= across login redirect on /admin/support', async () => {
     expect(config.matcher).toContain('/admin/:path*')
+    expect(config.matcher).toContain('/account/:path*')
 
     const req = new NextRequest('https://my.kivilo.app/admin/support?case=case_abc123&extra=drop')
     const res = await proxy(req)
@@ -35,6 +36,15 @@ describe('proxy auth redirect', () => {
     const location = new URL(res.headers.get('location')!)
     expect(location.pathname).toBe('/login')
     expect(location.searchParams.get('next')).toBe('/admin/support?case=case_abc123')
+  })
+
+  it('matches /account/profile in config.matcher and redirects with next', async () => {
+    const req = new NextRequest('https://my.kivilo.app/account/profile')
+    const res = await proxy(req)
+    expect(res.status).toBe(307)
+    const location = new URL(res.headers.get('location')!)
+    expect(location.pathname).toBe('/login')
+    expect(location.searchParams.get('next')).toBe('/account/profile')
   })
 
   it('allows requests with a valid signed access cookie without touching the DB', async () => {

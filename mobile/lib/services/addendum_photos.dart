@@ -55,12 +55,22 @@ class AddendumPhotos {
     required String entryId,
     required ImageSource source,
   }) async {
+    final ownerId = KiviloAuth.instance.currentUser?.id;
+    if (ownerId == null) {
+      throw ApiFailure(t.accountChangedPage, 401);
+    }
     final root = await getApplicationSupportDirectory();
-    if (await File('${root.path}/$supportingDocumentPickerFilename').exists()) {
-      throw const ApiFailure(
-        'Reopen Supporting documents to recover the previous photo before taking another.',
-        null,
-      );
+    for (final blocker in [
+      supportingDocumentPickerFilename,
+      'capture-picker.json',
+      'finding-picker.json',
+    ]) {
+      if (await File('${root.path}/$blocker').exists()) {
+        throw const ApiFailure(
+          'Finish or retry your previous photo selection before taking another.',
+          null,
+        );
+      }
     }
     // A quality below 100 makes both platforms re-encode: iOS writes a HEIC out as JPEG
     // and Android decodes and compresses it to JPEG (or PNG, with transparency).
@@ -72,6 +82,9 @@ class AddendumPhotos {
       requestFullMetadata: false,
     );
     if (photo == null) return null;
+    if (KiviloAuth.instance.currentUser?.id != ownerId) {
+      throw ApiFailure(t.accountChangedPage, 401);
+    }
     final file = File(photo.path);
     final mimeType = await photoMimeType(file);
     if (mimeType == null) {
@@ -80,13 +93,14 @@ class AddendumPhotos {
         null,
       );
     }
-    final ownerId = KiviloAuth.instance.currentUser!.id;
+    final clientId = newCaptureId();
+    final queueOwnerId = queueOwner(addendumId);
     final queue = CaptureQueue();
     try {
       await CaptureStore(queue: queue, root: root).save(
         source: file,
         ownerId: ownerId,
-        inspectionId: queueOwner(addendumId),
+        inspectionId: queueOwnerId,
         roomId: entryId,
         kind: 'PHOTO',
         extension: switch (mimeType) {
@@ -95,13 +109,56 @@ class AddendumPhotos {
           _ => 'jpg',
         },
         mimeType: mimeType,
+        clientId: clientId,
       );
+      if (KiviloAuth.instance.currentUser?.id != ownerId) {
+        throw ApiFailure(t.accountChangedPage, 401);
+      }
+      await Uploader(
+        queue: queue,
+        backend: RoutingEvidenceBackend(_api.dio),
+        root: root,
+        ownerId: ownerId,
+      ).drain();
+      return await queue.byClientId(clientId) == null;
+    } finally {
+      await queue.close();
+    }
+  }
+
+  /// Retries queued photos for [addendumId] and returns whether any finished uploading.
+  Future<bool> retry(String addendumId) async {
+    final ownerId = KiviloAuth.instance.currentUser?.id;
+    if (ownerId == null) return false;
+    final root = await getApplicationSupportDirectory();
+    final queue = CaptureQueue();
+    try {
+      await CaptureStore(queue: queue, root: root).reconcile(ownerId);
+      if (KiviloAuth.instance.currentUser?.id != ownerId) return false;
       return await Uploader(
         queue: queue,
         backend: RoutingEvidenceBackend(_api.dio),
         root: root,
         ownerId: ownerId,
       ).drain();
+    } finally {
+      await queue.close();
+    }
+  }
+
+  /// Purges local queued photos and capture files belonging to a discarded draft addendum.
+  Future<void> clearDraftQueue(String addendumId) async {
+    final ownerId = KiviloAuth.instance.currentUser?.id;
+    if (ownerId == null) return;
+    final root = await getApplicationSupportDirectory();
+    final queueOwnerId = queueOwner(addendumId);
+    final queue = CaptureQueue();
+    try {
+      final rows = await queue.forInspection(queueOwnerId, ownerId);
+      for (final row in rows) {
+        await queue.discardFile(root, row);
+      }
+      await queue.deleteForInspection(ownerId, queueOwnerId);
     } finally {
       await queue.close();
     }

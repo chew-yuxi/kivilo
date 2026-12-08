@@ -9,7 +9,7 @@ export async function adminUsage(now = new Date()) {
   const cohort = { createdAt: { gte: since } }
   const [active, screens, sources, created, captured, reviewed, sent, completed, errors] = await Promise.all([
     db.productEvent.findMany({ where: cohort, distinct: ['stakeholderId'], select: { stakeholderId: true } }),
-    db.productEvent.groupBy({ by: ['properties'], where: cohort, _count: true, orderBy: { _count: { id: 'desc' } } }),
+    db.productEvent.groupBy({ by: ['properties'], where: { ...cohort, name: 'screen_viewed' }, _count: true, orderBy: { _count: { id: 'desc' } } }),
     db.productEvent.groupBy({ by: ['source'], where: cohort, _count: true }),
     db.inspection.count({ where: cohort }),
     db.inspection.count({ where: { ...cohort, rooms: { some: { captures: { some: {} } } } } }),

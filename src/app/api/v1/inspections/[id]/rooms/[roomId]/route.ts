@@ -51,6 +51,7 @@ export const GET = authed(async (agent, { id, roomId }: { id: string; roomId: st
   return {
     room,
     canRecordVideo,
+    hasUnstampedCaptures: stored.some((capture) => capture.processedAt === null),
     position: { index: index + 1, total: rooms.length },
     next: rooms[index + 1] ? { id: rooms[index + 1].id, name: rooms[index + 1].name } : null,
     items: items.map((item) => ({

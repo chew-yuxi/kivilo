@@ -57,8 +57,18 @@ class _StudioScreenState extends State<StudioScreen> {
   late final _workspace = widget.workspace ?? Workspace(_api);
   late Loading<StudioOverview> _loading;
   bool _walkthroughOpenedThisSession = false;
+  late String _knownWorkspace = _workspace.value;
+  bool _hydratingWorkspace = false;
+  int _loadSeq = 0;
 
   String get _retainKey => 'studio:${_workspace.value}';
+  String? get _initialRetainKey {
+    final workspace = _workspace.profile != null
+        ? _workspace.value
+        : _api.rememberedWorkspace;
+    if (workspace == null) return null;
+    return 'studio:$workspace';
+  }
 
   ImageProvider _imageFor(String url) =>
       widget.demoImageProviderBuilder?.call(url) ?? StoredNetworkImage(url);
@@ -68,7 +78,11 @@ class _StudioScreenState extends State<StudioScreen> {
     super.initState();
     ProductEvents.current?.record(ProductScreenName.studio);
     _workspace.addListener(_workspaceChanged);
-    _loading = _api.load(_load, retainKey: _retainKey);
+    _loading = _api.load(
+      _load,
+      retainKey: _initialRetainKey,
+      writeRetained: false,
+    );
   }
 
   @override
@@ -78,30 +92,53 @@ class _StudioScreenState extends State<StudioScreen> {
   }
 
   void _workspaceChanged() {
-    if (!mounted) return;
+    if (!mounted || _hydratingWorkspace || _workspace.value == _knownWorkspace) {
+      return;
+    }
+    _knownWorkspace = _workspace.value;
     _refresh(newScope: true);
   }
 
   Future<StudioOverview> _load() async {
+    final seq = _loadSeq;
+    final readingSaved = _api.readingSavedCopy;
+    late final StudioOverview overview;
     if (_workspace.profile == null) {
-      await _workspace.refresh();
-      return _api.studioOverview(
+      _hydratingWorkspace = true;
+      try {
+        await _workspace.refresh();
+      } finally {
+        _hydratingWorkspace = false;
+        _knownWorkspace = _workspace.value;
+      }
+      overview = await _api.studioOverview(
         agencyId: _workspace.agency?.id,
         personal: _workspace.personal,
       );
+    } else {
+      final (_, loaded) = await (
+        _workspace.refresh(),
+        _api.studioOverview(
+          agencyId: _workspace.agency?.id,
+          personal: _workspace.personal,
+        ),
+      ).wait;
+      overview = loaded;
     }
-    final (_, overview) = await (
-      _workspace.refresh(),
-      _api.studioOverview(
-        agencyId: _workspace.agency?.id,
-        personal: _workspace.personal,
-      ),
-    ).wait;
+    if (!readingSaved && seq == _loadSeq) {
+      _api.retainView(_retainKey, overview);
+    }
     return overview;
   }
 
   Future<void> _refresh({bool newScope = false}) async {
-    final next = _api.load(_load, savedFirst: newScope, retainKey: _retainKey);
+    _loadSeq++;
+    final next = _api.load(
+      _load,
+      savedFirst: newScope,
+      retainKey: _initialRetainKey,
+      writeRetained: false,
+    );
     setState(() {
       _loading = next;
     });
@@ -115,6 +152,7 @@ class _StudioScreenState extends State<StudioScreen> {
   Future<void> _openCampaign(
     StudioPropertyCard property, {
     int initialTab = 0,
+    bool promptListingCopy = false,
   }) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -124,6 +162,7 @@ class _StudioScreenState extends State<StudioScreen> {
           api: _api,
           billing: widget.billing,
           initialTab: initialTab,
+          promptListingCopy: promptListingCopy,
         ),
       ),
     );
@@ -161,7 +200,10 @@ class _StudioScreenState extends State<StudioScreen> {
     }
     final target = ordered.where((p) => p.id == chosen).firstOrNull;
     if (target != null) {
-      await _openCampaign(target);
+      await _openCampaign(
+        target,
+        promptListingCopy: target.totalPhotos == 0 && target.listing == null,
+      );
     }
   }
 
@@ -188,6 +230,7 @@ class _StudioScreenState extends State<StudioScreen> {
               propertyAddress: result.address,
               api: _api,
               billing: widget.billing,
+              promptListingCopy: true,
             ),
           ),
         );
@@ -288,6 +331,9 @@ class _StudioScreenState extends State<StudioScreen> {
   String _creditHeadline(StagingUsage usage) {
     if (usage.unlimited) {
       return 'Unlimited staging credits, HDR free';
+    }
+    if (usage.needsMoreSeats) {
+      return 'Add Pro seats for active team members to unlock staging, HDR free';
     }
     if (usage.isTrial) {
       if (usage.remaining > 0) {

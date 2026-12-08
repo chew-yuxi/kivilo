@@ -56,35 +56,58 @@ export async function purgeExpiredProperty(propertyId: string, now = new Date())
 }
 
 export async function emptyExpiredPropertyTrash(now = new Date()) {
-  const expired = await db.property.findMany({
-    where: { trashedAt: { not: null }, trashExpiresAt: { lte: now } },
-    orderBy: [{ trashExpiresAt: 'asc' }, { id: 'asc' }], take: 50, select: { id: true },
-  })
   const result = { deleted: 0, protected: 0, binExpired: 0, mediaDeleted: 0, failed: [] as string[] }
-  for (const property of expired) {
-    try {
-      const outcome = await purgeExpiredProperty(property.id, now)
-      if (outcome === 'deleted') result.deleted++
-      if (outcome === 'protected') result.protected++
-    } catch (error) {
-      console.error('Property trash cleanup failed:', property.id, error)
-      result.failed.push(property.id)
+  let propertyCursor: string | undefined
+  for (let page = 0; page < 10; page++) {
+    const expired = await db.property.findMany({
+      where: {
+        AND: [
+          { trashedAt: { not: null }, trashExpiresAt: { lte: now } },
+          { NOT: protectedPropertyHistory },
+        ],
+      },
+      orderBy: [{ trashExpiresAt: 'asc' }, { id: 'asc' }],
+      ...(propertyCursor ? { cursor: { id: propertyCursor }, skip: 1 } : {}),
+      take: 50,
+      select: { id: true },
+    })
+    if (expired.length === 0) break
+    for (const property of expired) {
+      try {
+        const outcome = await purgeExpiredProperty(property.id, now)
+        if (outcome === 'deleted') result.deleted++
+        if (outcome === 'protected') result.protected++
+      } catch (error) {
+        console.error('Property trash cleanup failed:', property.id, error)
+        result.failed.push(property.id)
+      }
     }
+    if (expired.length < 50) break
+    propertyCursor = expired[expired.length - 1].id
   }
   // A bin item past its 30 days can no longer be restored. Its media tombstones fall
   // due at the same moment and are removed below like any other.
   result.binExpired = (await db.binItem.deleteMany({ where: { expiresAt: { lte: now } } })).count
-  const media = await db.storagePurge.findMany({
-    where: { completedAt: null, readyAt: { lte: now }, createdAt: { lte: new Date(now.getTime() - 3 * 3600_000) } },
-    orderBy: [{ readyAt: 'asc' }, { id: 'asc' }], take: 100,
-  })
-  for (const purge of media) {
-    try {
-      if (await purgeStorageEntry(purge) === 'completed') result.mediaDeleted++
-    } catch (error) {
-      console.error('Property media cleanup failed:', purge.id, error)
-      result.failed.push(purge.id)
+  const cutoff = new Date(now.getTime() - 3 * 3600_000)
+  let mediaCursor: string | undefined
+  for (let page = 0; page < 10; page++) {
+    const media = await db.storagePurge.findMany({
+      where: { completedAt: null, readyAt: { lte: now }, createdAt: { lte: cutoff } },
+      orderBy: [{ readyAt: 'asc' }, { id: 'asc' }],
+      ...(mediaCursor ? { cursor: { id: mediaCursor }, skip: 1 } : {}),
+      take: 100,
+    })
+    if (media.length === 0) break
+    for (const purge of media) {
+      try {
+        if (await purgeStorageEntry(purge) === 'completed') result.mediaDeleted++
+      } catch (error) {
+        console.error('Property media cleanup failed:', purge.id, error)
+        result.failed.push(purge.id)
+      }
     }
+    if (media.length < 100) break
+    mediaCursor = media[media.length - 1].id
   }
   return result
 }

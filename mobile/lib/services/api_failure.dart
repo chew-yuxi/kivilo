@@ -26,7 +26,17 @@ Map<String, String> get _agencyMessages => {
   'This tenancy’s team changed. Refresh and try again.': t.agencyErrTeamChanged,
   'Use Remove member to remove an active team member.': t.agencyErrUseRemove,
   'Wait for the invitation to be accepted before changing this role.': t.agencyErrWaitAccept,
+  'This team needs another paid seat. Ask its billing manager to add a seat before accepting.': t.agencyErrSeatLimit,
+  'This member manages the team’s paid subscription. Cancel it and wait until it ends before removing their billing access.': t.agencyErrBillingManager,
 };
+
+final _storeRestrictedCopy = RegExp(
+  r'upgrade|buy|purchase|subscribe|website|my\.kivilo\.app|\bpro\b|S\$',
+  caseSensitive: false,
+);
+
+String? _safeServerMessage(String? message) =>
+    message != null && !_storeRestrictedCopy.hasMatch(message) ? message : null;
 
 class ApiFailure implements Exception {
   const ApiFailure(this.message, this.statusCode);
@@ -34,6 +44,9 @@ class ApiFailure implements Exception {
   static ApiFailure get noConnection => ApiFailure(t.errorNoConnection, null);
 
   factory ApiFailure.fromDio(DioException error) {
+    if (error.error case final ApiFailure failure) {
+      return failure;
+    }
     final status = error.response?.statusCode;
     final data = error.response?.data;
     final code = data is Map ? data['error'] : null;
@@ -62,7 +75,16 @@ class ApiFailure implements Exception {
       'statement_changed' =>
         serverMessage ?? t.errorStatementChanged,
       'rate_limited' =>
-        serverMessage ?? t.errorRateLimited,
+        serverMessage != null &&
+                (serverMessage.startsWith('Daily limit reached') ||
+                    serverMessage.startsWith('Too many listing descriptions'))
+            ? t.errorListingCopyLimit
+            : _safeServerMessage(serverMessage) ?? t.errorRateLimited,
+      'listing_copy_limit' => t.errorListingCopyLimit,
+      'marketing_photo_limit' =>
+        _safeServerMessage(serverMessage) ?? t.errorMarketingPhotoLimit,
+      'storage_quota_exceeded' =>
+        _safeServerMessage(serverMessage) ?? t.errorStorageQuota,
       'capture_conflict' => serverMessage ?? t.errorCaptureConflict,
       'capture_missing' => t.errorCaptureMissing,
       'evidence_missing' => t.errorEvidenceMissing,
@@ -78,13 +100,14 @@ class ApiFailure implements Exception {
         serverMessage ?? t.errorInvalidFloorPlan,
       'floor_plan_missing' || 'floor_plan_conflict' =>
         serverMessage ?? t.errorFloorPlanConflict,
-      'staging_limit_reached' ||
-          'staging_unavailable' ||
+      'staging_limit_reached' =>
+        _safeServerMessage(serverMessage) ?? t.errorStagingLimit,
+      'staging_unavailable' ||
           'staging_rate_limited' ||
           'staging_failed' ||
           'invalid_marketing_media' ||
           'marketing_media_missing' =>
-        serverMessage ?? t.errorStagingFailed,
+        _safeServerMessage(serverMessage) ?? t.errorStagingFailed,
       // Says what happened and nothing about buying: store rules forbid pointing an
       // app user at a purchase made outside the store.
       'plan_limit' => t.errorPlanLimit,

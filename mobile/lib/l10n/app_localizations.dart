@@ -7447,6 +7447,18 @@ abstract class AppLocalizations {
   /// **'Wait for the invitation to be accepted before changing this role.'**
   String get agencyErrWaitAccept;
 
+  /// No description provided for @agencyErrSeatLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This team needs another seat. Ask its billing manager to add a seat before accepting.'**
+  String get agencyErrSeatLimit;
+
+  /// No description provided for @agencyErrBillingManager.
+  ///
+  /// In en, this message translates to:
+  /// **'This member manages the team’s subscription. Cancel it and wait until it ends before removing their billing access.'**
+  String get agencyErrBillingManager;
+
   /// No description provided for @showing.
   ///
   /// In en, this message translates to:
@@ -10638,6 +10650,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many requests right now. Please wait a moment and try again.'**
   String get errorRateLimited;
+
+  /// No description provided for @errorListingCopyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit reached (3 listing descriptions per day). You can still edit the text manually today, or generate again tomorrow.'**
+  String get errorListingCopyLimit;
+
+  /// No description provided for @errorStagingLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'All available staging credits for this workspace have been used.'**
+  String get errorStagingLimit;
+
+  /// No description provided for @errorMarketingPhotoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This property has reached the maximum number of marketing photos allowed on its current plan.'**
+  String get errorMarketingPhotoLimit;
+
+  /// No description provided for @errorStorageQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage quota reached for this workspace. Remove unused drafts or wait for existing reports to close.'**
+  String get errorStorageQuota;
 
   /// No description provided for @errorFindingPhotosPending.
   ///

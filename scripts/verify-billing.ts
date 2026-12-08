@@ -1,5 +1,6 @@
 import { config } from 'dotenv'
 import Stripe from 'stripe'
+import { PRO_PRICE_SGD_PER_SEAT } from '../src/lib/plan-limits'
 import { PORTAL_METADATA, PRO_PRICE_LOOKUP_KEY, PRO_PRODUCT_ID, assertStripeMode, stripe } from '../src/lib/stripe'
 
 /// An operator check, never part of the ordinary build. Reads the configured account,
@@ -50,11 +51,11 @@ async function main() {
   assertStripeMode(price)
   const productId = typeof price.product === 'string' ? price.product : price.product.id
   requireValue(productId === PRO_PRODUCT_ID && price.active && price.currency === 'sgd' &&
-    price.unit_amount === 3900 && price.type === 'recurring' && price.billing_scheme === 'per_unit' &&
+    price.unit_amount === PRO_PRICE_SGD_PER_SEAT * 100 && price.type === 'recurring' && price.billing_scheme === 'per_unit' &&
     price.recurring?.interval === 'month' && price.recurring.interval_count === 1 &&
     price.recurring.usage_type === 'licensed' && price.transform_quantity === null,
-  'Kivilo Pro must be SGD 39 per licensed seat each month, without quantity transformation')
-  console.log('PASS Pro price: SGD 39 per seat per month')
+  `Kivilo Pro must be SGD ${PRO_PRICE_SGD_PER_SEAT} per licensed seat each month, without quantity transformation`)
+  console.log(`PASS Pro price: SGD ${PRO_PRICE_SGD_PER_SEAT} per seat per month`)
 
   begin('Customer Portal configuration', 'Customer Portal Read')
   let portal: Stripe.BillingPortal.Configuration | undefined

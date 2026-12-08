@@ -93,6 +93,7 @@ class KiviloAuth {
   final _controller = StreamController<KiviloAuthState>.broadcast();
   KiviloAuthSession? _session;
   Future<KiviloAuthSession?>? _refreshing;
+  int _sessionEpoch = 0;
   Dio? _dio;
   bool _useSecureStorage = true;
 
@@ -201,6 +202,8 @@ class KiviloAuth {
         },
       );
       final session = KiviloAuthSession.fromJson(response.data!);
+      _sessionEpoch++;
+      _refreshing = null;
       await _persistSession(session);
       _controller.add(
         KiviloAuthState(event: KiviloAuthEvent.signedIn, session: session),
@@ -225,6 +228,8 @@ class KiviloAuth {
         },
       );
       final session = KiviloAuthSession.fromJson(response.data!);
+      _sessionEpoch++;
+      _refreshing = null;
       await _persistSession(session);
       _controller.add(
         KiviloAuthState(event: KiviloAuthEvent.signedIn, session: session),
@@ -240,14 +245,16 @@ class KiviloAuth {
   Future<KiviloAuthSession?> refreshSession() {
     final active = _refreshing;
     if (active != null) return active;
-    final run = _doRefreshSession().whenComplete(() {
-      _refreshing = null;
+    final epoch = _sessionEpoch;
+    late final Future<KiviloAuthSession?> run;
+    run = _doRefreshSession(epoch).whenComplete(() {
+      if (identical(_refreshing, run)) _refreshing = null;
     });
     _refreshing = run;
     return run;
   }
 
-  Future<KiviloAuthSession?> _doRefreshSession() async {
+  Future<KiviloAuthSession?> _doRefreshSession(int epoch) async {
     final current = _session;
     if (current == null) return null;
     try {
@@ -255,13 +262,25 @@ class KiviloAuth {
         '/api/auth/refresh',
         data: {'refreshToken': current.refreshToken},
       );
+      if (epoch != _sessionEpoch ||
+          _session?.refreshToken != current.refreshToken) {
+        return null;
+      }
       final next = KiviloAuthSession.fromJson(response.data!);
       await _persistSession(next);
+      if (epoch != _sessionEpoch ||
+          _session?.refreshToken != next.refreshToken) {
+        return null;
+      }
       _controller.add(
         KiviloAuthState(event: KiviloAuthEvent.tokenRefreshed, session: next),
       );
       return next;
     } on DioException catch (error) {
+      if (epoch != _sessionEpoch ||
+          _session?.refreshToken != current.refreshToken) {
+        return null;
+      }
       final status = error.response?.statusCode;
       if (status == 401) {
         await _clearLocalSession();
@@ -275,6 +294,8 @@ class KiviloAuth {
 
   Future<void> signOut({bool notifyServer = true}) async {
     final snapshot = _session;
+    _sessionEpoch++;
+    _refreshing = null;
     await _clearLocalSession();
     _controller.add(const KiviloAuthState(event: KiviloAuthEvent.signedOut));
     if (!notifyServer || snapshot == null) return;
@@ -299,6 +320,7 @@ class KiviloAuth {
   }) {
     if (dio != null) _dio = dio;
     _useSecureStorage = useSecureStorage;
+    _sessionEpoch++;
     _refreshing = null;
     _session = session;
     _controller.add(
@@ -313,6 +335,7 @@ class KiviloAuth {
 
   @visibleForTesting
   Future<void> resetForTest({Dio? dio, bool useSecureStorage = false}) async {
+    _sessionEpoch++;
     _refreshing = null;
     _dio = dio;
     _useSecureStorage = useSecureStorage;

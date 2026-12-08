@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../l10n/l10n.dart';
+import '../services/addendum_photos.dart' show photoMimeType;
 import '../services/api.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
@@ -149,25 +150,15 @@ class _MaintenanceEvidenceScreenState extends State<MaintenanceEvidenceScreen> {
 
   Future<void> _savePhoto(XFile photo, {bool mark = true}) async {
     final root = _root!;
-    final path = photo.path.toLowerCase();
-    final extension = path.endsWith('.png')
-        ? 'png'
-        : path.endsWith('.webp')
-        ? 'webp'
-        : path.endsWith('.heic')
-        ? 'heic'
-        : path.endsWith('.heif')
-        ? 'heif'
-        : 'jpg';
-    final mimeType =
-        photo.mimeType ??
-        switch (extension) {
-          'png' => 'image/png',
-          'webp' => 'image/webp',
-          'heic' => 'image/heic',
-          'heif' => 'image/heif',
-          _ => 'image/jpeg',
-        };
+    final mimeType = await photoMimeType(File(photo.path));
+    if (mimeType == null) {
+      throw ApiFailure(t.chooseImageFormat, null);
+    }
+    final extension = switch (mimeType) {
+      'image/png' => 'png',
+      'image/webp' => 'webp',
+      _ => 'jpg',
+    };
     // Held back from upload until the Mark screen closes, so the marks register with
     // the photo. The original is already durable on this phone.
     final id = await CaptureStore(queue: _queue, root: root).save(

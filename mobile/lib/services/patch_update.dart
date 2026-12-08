@@ -43,7 +43,11 @@ class DevicePatchUpdate implements PatchUpdate {
     if (status == UpdateStatus.outdated) {
       await _updater.update();
     }
-    if (await _updater.checkForUpdate() != UpdateStatus.restartRequired) {
+    final (current, next) = await (
+      _updater.readCurrentPatch(),
+      _updater.readNextPatch(),
+    ).wait;
+    if (next == null || next.number == current?.number) {
       throw StateError('Shorebird did not stage the downloaded patch');
     }
   }

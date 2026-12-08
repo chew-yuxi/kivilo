@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import { getDocument, Util } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import type { TextContent } from 'pdfjs-dist/types/src/display/api'
 import { normalizeRoomKey } from '@/lib/floor-plan-schema'
 
@@ -89,6 +89,7 @@ function matchRoomLabel(text: string): string | null {
 }
 
 function clampCoord(value: number): number {
+  if (!Number.isFinite(value)) return 0.5
   return Math.round(Math.min(0.96, Math.max(0.04, value)) * 10_000) / 10_000
 }
 
@@ -110,8 +111,11 @@ export function extractPinsFromTextSpans(
   pageWidth: number,
   pageHeight: number,
 ): ExtractedFloorPlanPin[] {
-  if (pageWidth <= 0 || pageHeight <= 0 || spans.length === 0) return []
+  if (!Number.isFinite(pageWidth) || !Number.isFinite(pageHeight) || pageWidth <= 0 || pageHeight <= 0 || spans.length === 0) {
+    return []
+  }
   const cleaned = spans
+    .filter((span) => Number.isFinite(span.x) && Number.isFinite(span.y) && Number.isFinite(span.width) && Number.isFinite(span.height))
     .map((span) => ({
       ...span,
       str: span.str.replace(/\s+/g, ' ').trim(),
@@ -230,6 +234,10 @@ export async function extractFloorPlanPdf(bytes: Uint8Array): Promise<FloorPlanP
     for (let pageNumber = 1; pageNumber <= pagesToInspect; pageNumber++) {
       const page = await pdf.getPage(pageNumber)
       const viewport = page.getViewport({ scale: 1 })
+      if (!Number.isFinite(viewport.width) || !Number.isFinite(viewport.height) || viewport.width <= 0 || viewport.height <= 0) {
+        page.cleanup()
+        continue
+      }
       const width = Math.round(viewport.width)
       const height = Math.round(viewport.height)
       if (fallbackWidth === null) {
@@ -245,13 +253,26 @@ export async function extractFloorPlanPdf(bytes: Uint8Array): Promise<FloorPlanP
           for (const item of chunk.value.items) {
             if (!('str' in item) || !item.str.trim()) continue
             const transform = item.transform as number[]
-            const heightPx = Math.hypot(transform[2] ?? 0, transform[3] ?? 0) || item.height || 10
+            const transformed = Util.transform(viewport.transform, transform)
+            const x = transformed[4]
+            const topY = transformed[5]
+            const heightPx = Math.hypot(transformed[2] ?? 0, transformed[3] ?? 0) || item.height || 10
+            const itemWidth = item.width ?? 0
+            if (
+              !Number.isFinite(x) ||
+              !Number.isFinite(topY) ||
+              !Number.isFinite(heightPx) ||
+              !Number.isFinite(itemWidth)
+            ) {
+              continue
+            }
+            const y = viewport.height - topY
             spans.push({
               str: item.str,
-              x: transform[4] ?? 0,
-              y: transform[5] ?? 0,
-              width: item.width ?? 0,
-              height: heightPx,
+              x,
+              y,
+              width: Math.max(0, itemWidth),
+              height: Math.max(1, heightPx),
             })
           }
         }

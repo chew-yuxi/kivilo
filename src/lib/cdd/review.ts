@@ -113,9 +113,13 @@ export async function completeCase(caseId: string, agentId: string) {
   return db.$transaction(async (tx) => {
     const { found, particulars } = await openCase(tx, caseId, agentId)
     if (!particulars.idSightedAt) throw new CddStateError('Check the client’s ID first')
-    await screeningClear(tx, caseId)
+    const run = await screeningClear(tx, caseId)
     const risk = await tx.cddRiskAssessment.findUnique({ where: { caseId } })
     if (!risk) throw new CddStateError('Assess the client’s risk first')
+    const riskAnswers = risk.answers as Record<string, unknown> | null
+    if (!riskAnswers?.pep && run.candidates.some((candidate) => candidate.source === 'PEP' && candidate.decision === 'CONFIRMED_MATCH')) {
+      throw new CddInputError('You confirmed the client is a politically exposed person. Answer yes to that question')
+    }
     const completedAt = new Date()
     await tx.cddCase.update({ where: { id: caseId }, data: { status: 'COMPLETE', completedAt } })
     const contentHash = addendumHash(await completedRecord(tx, caseId, agentId))

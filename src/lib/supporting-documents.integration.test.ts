@@ -311,7 +311,11 @@ describe('private supporting documents', () => {
     await db.inspection.update({ where: { id: record.inspection.id }, data: { status: 'DRAFT' } })
     expect((await propertyOverview(record.property.id, record.agent.id)).terms[0].canOpenDocuments).toBe(true)
     await db.property.update({ where: { id: record.property.id }, data: { trashedAt: new Date() } })
-    expect((await propertyOverview(record.property.id, record.agent.id)).terms[0].canOpenDocuments).toBe(false)
+    await expect(propertyOverview(record.property.id, record.agent.id)).rejects.toThrow('Property not found')
+    await expect(propertyOverview(record.property.id, record.manager.id)).rejects.toThrow('Property not found')
+    await db.tenancy.deleteMany({ where: { propertyId: record.property.id, agentId: record.billing.id } })
+    await expect(propertyOverview(record.property.id, record.agent.id)).rejects.toThrow('Property not found')
+    expect((await propertyOverview(record.property.id, record.manager.id)).terms[0].canOpenDocuments).toBe(false)
   })
 })
 

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { adminUsage } from '@/lib/admin-usage'
 import { adminAcquisition } from '@/lib/admin-acquisition'
-import { adminBillingIncidents } from '@/lib/admin'
+import { adminBillingIncidents, requireAdmin } from '@/lib/admin'
 import { adminExpandedAnalytics } from '@/lib/admin-analytics'
 import { listAdminAiDigests } from '@/lib/admin-ai-review'
 import { isSupportAiConfigured } from '@/lib/ai-provider'
@@ -12,6 +12,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Usage and errors', robots: { index: false, follow: false } }
 
 export default async function AdminPage() {
+  await requireAdmin()
   const [data, acquisition, billing, expanded, digests] = await Promise.all([
     adminUsage(),
     adminAcquisition(),

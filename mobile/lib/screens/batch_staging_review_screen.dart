@@ -6,9 +6,13 @@ import 'package:flutter/services.dart';
 import '../l10n/l10n.dart';
 import '../models/marketing_asset.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
+import '../services/play_billing.dart';
+import '../services/store_billing.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
+import 'billing_screen.dart';
 import 'marketing_photos_screen.dart';
 import 'photo_studio_editor_screen.dart';
 
@@ -20,7 +24,9 @@ class BatchStagingReviewScreen extends StatefulWidget {
     required this.stagedGroups,
     required this.api,
     required this.imageFor,
+    this.billing,
     this.onBatchQueued,
+    this.onRefreshWorkspace,
   });
 
   final String propertyId;
@@ -28,7 +34,9 @@ class BatchStagingReviewScreen extends StatefulWidget {
   final List<StudioPhotoGroup> stagedGroups;
   final Api api;
   final ImageProvider Function(String url) imageFor;
+  final StoreBilling? billing;
   final Future<void> Function()? onBatchQueued;
+  final Future<MarketingWorkspace?> Function()? onRefreshWorkspace;
 
   @override
   State<BatchStagingReviewScreen> createState() =>
@@ -36,12 +44,159 @@ class BatchStagingReviewScreen extends StatefulWidget {
 }
 
 class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
+  late MarketingWorkspace _workspace = widget.workspace;
+  late List<StudioPhotoGroup> _stagedGroups = List.of(widget.stagedGroups);
   int _index = 0;
   double _split = 0.5;
   final Set<String> _excludedOriginalIds = <String>{};
   final Set<String> _restagingOriginalIds = <String>{};
+  final Set<String> _restageSubmittingOriginalIds = <String>{};
+  final Map<String, String> _restagingJobIds = <String, String>{};
+  Timer? _pollTimer;
+  bool _polling = false;
+  int _consecutivePollFailures = 0;
 
-  StudioPhotoGroup get _current => widget.stagedGroups[_index];
+  StudioPhotoGroup get _current => _stagedGroups[_index];
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
+  }
+
+  void _syncPollTimer() {
+    if (_restagingOriginalIds.isNotEmpty && _pollTimer == null) {
+      _pollTimer = Timer.periodic(
+        const Duration(seconds: 2),
+        (_) => unawaited(_pollRestaging()),
+      );
+    } else if (_restagingOriginalIds.isEmpty && _pollTimer != null) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+    }
+  }
+
+  Future<void> _pollRestaging() async {
+    if (!mounted || _polling || _restagingOriginalIds.isEmpty) return;
+    _polling = true;
+    try {
+      final fresh = widget.onRefreshWorkspace != null
+          ? await widget.onRefreshWorkspace!()
+          : await widget.api.marketingAssets(widget.propertyId);
+      if (!mounted) return;
+      if (fresh == null) {
+        _consecutivePollFailures += 1;
+        if (_consecutivePollFailures >= 6) {
+          setState(() {
+            _restagingOriginalIds.clear();
+            _restagingJobIds.clear();
+          });
+          _syncPollTimer();
+        }
+        return;
+      }
+      _consecutivePollFailures = 0;
+      _applyWorkspace(fresh);
+    } catch (_) {
+      _consecutivePollFailures += 1;
+      if (mounted && _consecutivePollFailures >= 6) {
+        setState(() {
+          _restagingOriginalIds.clear();
+          _restagingJobIds.clear();
+        });
+        _syncPollTimer();
+      }
+    } finally {
+      _polling = false;
+    }
+  }
+
+  void _applyWorkspace(MarketingWorkspace fresh) {
+    final allGroups = buildStudioPhotoGroups(fresh.assets);
+    final byOriginalId = <String, StudioPhotoGroup>{
+      for (final group in allGroups) group.original.id: group,
+    };
+    final nextGroups = <StudioPhotoGroup>[
+      for (final existing in _stagedGroups)
+        if ((byOriginalId[existing.original.id] ?? existing)
+            .variants
+            .any((v) => v.isStaged))
+          byOriginalId[existing.original.id] ?? existing,
+    ];
+    final failedMessages = <String>[];
+    final doneOriginals = <String>[];
+    for (final originalId in _restagingOriginalIds) {
+      if (_restageSubmittingOriginalIds.contains(originalId)) {
+        continue;
+      }
+      final trackedJobId = _restagingJobIds[originalId];
+      MarketingStagingJob? match;
+      if (trackedJobId != null) {
+        for (final job in fresh.stagingJobs) {
+          if (job.id == trackedJobId) {
+            match = job;
+            break;
+          }
+        }
+      }
+      if (match == null) {
+        MarketingStagingJob? activeMatch;
+        MarketingStagingJob? latestMatch;
+        for (final job in fresh.stagingJobs) {
+          if (job.sourceAssetId != originalId) continue;
+          latestMatch ??= job;
+          if (job.isActive) {
+            activeMatch ??= job;
+          }
+        }
+        match = activeMatch ?? latestMatch;
+      }
+      if (match == null || !match.isActive) {
+        doneOriginals.add(originalId);
+        if (match != null && match.isFailed) {
+          failedMessages.add(
+            match.errorMessage ?? 'Virtual staging could not finish.',
+          );
+        }
+      }
+    }
+
+    setState(() {
+      _workspace = fresh;
+      if (nextGroups.isNotEmpty) {
+        final previousId = _current.original.id;
+        _stagedGroups = nextGroups;
+        final nextIdx = _stagedGroups.indexWhere(
+          (g) => g.original.id == previousId,
+        );
+        _index = nextIdx >= 0
+            ? nextIdx
+            : _index.clamp(0, _stagedGroups.length - 1);
+      }
+      for (final id in doneOriginals) {
+        _restagingOriginalIds.remove(id);
+        _restagingJobIds.remove(id);
+      }
+    });
+    _syncPollTimer();
+
+    if (failedMessages.isNotEmpty && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(failedMessages.first)),
+      );
+    }
+  }
+
+  Future<void> _openUpgrade() async {
+    final billing =
+        widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(api: widget.api, billing: billing),
+      ),
+    );
+  }
 
   MarketingAsset _latestStagedFor(StudioPhotoGroup group) =>
       group.variants.lastWhere(
@@ -65,9 +220,9 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
             final kivilo = sheetContext.kivilo;
             final text = Theme.of(sheetContext).textTheme;
             final quality = currentStaged.qualityTier == 'STUDIO_HD' &&
-                    (widget.workspace.stagingUsage == null ||
-                        widget.workspace.stagingUsage!.unlimited ||
-                        widget.workspace.stagingUsage!.remaining >= 2)
+                    (_workspace.stagingUsage == null ||
+                        _workspace.stagingUsage!.unlimited ||
+                        _workspace.stagingUsage!.remaining >= 2)
                 ? 'STUDIO_HD'
                 : 'STANDARD';
             final cost = marketingQualityCreditCost(quality);
@@ -149,21 +304,58 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
     );
     if (picked == null || !mounted) return;
 
-    setState(() => _restagingOriginalIds.add(original.id));
+    setState(() {
+      _restageSubmittingOriginalIds.add(original.id);
+      _restagingOriginalIds.add(original.id);
+      _restagingJobIds.remove(original.id);
+      _consecutivePollFailures = 0;
+    });
     try {
       final quality = currentStaged.qualityTier == 'STUDIO_HD' &&
-              (widget.workspace.stagingUsage == null ||
-                  widget.workspace.stagingUsage!.unlimited ||
-                  widget.workspace.stagingUsage!.remaining >= 2)
+              (_workspace.stagingUsage == null ||
+                  _workspace.stagingUsage!.unlimited ||
+                  _workspace.stagingUsage!.remaining >= 2)
           ? 'STUDIO_HD'
           : 'STANDARD';
-      await widget.api.stageMarketingBatch(
+      final batch = await widget.api.stageMarketingBatch(
         widget.propertyId,
         items: [BatchStagingItem(assetId: original.id, style: picked)],
         quality: quality,
       );
+      if (!mounted) return;
+      setState(() {
+        _restageSubmittingOriginalIds.remove(original.id);
+        _restagingOriginalIds.add(original.id);
+        for (final job in batch.jobs) {
+          if (job.sourceAssetId == original.id) {
+            _restagingJobIds[original.id] = job.id;
+          }
+        }
+        final newJobIds = {for (final job in batch.jobs) job.id};
+        _workspace = MarketingWorkspace(
+          propertyId: _workspace.propertyId,
+          propertyAddress: _workspace.propertyAddress,
+          country: _workspace.country,
+          stagingEnabled: _workspace.stagingEnabled,
+          stagingUsage: batch.stagingUsage ?? _workspace.stagingUsage,
+          assets: _workspace.assets,
+          stagingJobs: [
+            ...batch.jobs,
+            ..._workspace.stagingJobs.where((j) => !newJobIds.contains(j.id)),
+          ],
+          branding: _workspace.branding,
+          listingType: _workspace.listingType,
+          listingAskingPrice: _workspace.listingAskingPrice,
+          hasListingDescription: _workspace.hasListingDescription,
+        );
+      });
       if (widget.onBatchQueued != null) {
         unawaited(widget.onBatchQueued!());
+      }
+      if (batch.jobs.any((j) => j.isActive)) {
+        _syncPollTimer();
+      } else {
+        unawaited(_pollRestaging());
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -175,10 +367,30 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
       );
     } catch (err) {
       if (mounted) {
-        setState(() => _restagingOriginalIds.remove(original.id));
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(plainError(err))));
+        setState(() {
+          _restageSubmittingOriginalIds.remove(original.id);
+          _restagingOriginalIds.remove(original.id);
+          _restagingJobIds.remove(original.id);
+        });
+        _syncPollTimer();
+        final is403 = err is ApiFailure && err.statusCode == 403;
+        final usage = _workspace.stagingUsage;
+        final canUpgrade =
+            usage == null ||
+            (!usage.needsMoreSeats && (usage.isTrial || usage.plan != 'PRO'));
+        final billing =
+            widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(plainError(err)),
+            action: is403 && canUpgrade && billing != null
+                ? SnackBarAction(
+                    label: 'Upgrade',
+                    onPressed: () => unawaited(_openUpgrade()),
+                  )
+                : null,
+          ),
+        );
       }
     }
   }
@@ -192,7 +404,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
     final staged = _latestStagedFor(group);
     final isIncluded = !_excludedOriginalIds.contains(original.id);
     final isRestaging = _restagingOriginalIds.contains(original.id);
-    final includedGroups = widget.stagedGroups
+    final includedGroups = _stagedGroups
         .where((g) => !_excludedOriginalIds.contains(g.original.id))
         .toList();
     final includedCount = includedGroups.length;
@@ -219,7 +431,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
               style: TextStyle(color: Colors.white),
             ),
             Text(
-              '${_index + 1} of ${widget.stagedGroups.length}, ${original.roomLabel}',
+              '${_index + 1} of ${_stagedGroups.length}, ${original.roomLabel}',
               style: text.bodySmall?.copyWith(
                 color: Colors.white70,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -228,7 +440,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
           ],
         ),
         actions: [
-          if (widget.stagedGroups.length > 1) ...[
+          if (_stagedGroups.length > 1) ...[
             IconButton(
               tooltip: 'Previous staged',
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -238,8 +450,8 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
               ),
               onPressed: () => setState(() {
                 _index =
-                    (_index - 1 + widget.stagedGroups.length) %
-                    widget.stagedGroups.length;
+                    (_index - 1 + _stagedGroups.length) %
+                    _stagedGroups.length;
               }),
             ),
             IconButton(
@@ -247,7 +459,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               icon: const Icon(Icons.chevron_right, color: Colors.white),
               onPressed: () => setState(() {
-                _index = (_index + 1) % widget.stagedGroups.length;
+                _index = (_index + 1) % _stagedGroups.length;
               }),
             ),
           ],
@@ -331,7 +543,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
               ],
             ),
           ),
-          if (widget.stagedGroups.length > 1)
+          if (_stagedGroups.length > 1)
             SizedBox(
               height: 76,
               child: ListView.separated(
@@ -340,10 +552,10 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
                   horizontal: 16,
                   vertical: 8,
                 ),
-                itemCount: widget.stagedGroups.length,
+                itemCount: _stagedGroups.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, idx) {
-                  final item = widget.stagedGroups[idx];
+                  final item = _stagedGroups[idx];
                   final itemStaged = _latestStagedFor(item);
                   final active = idx == _index;
                   final excluded = _excludedOriginalIds.contains(

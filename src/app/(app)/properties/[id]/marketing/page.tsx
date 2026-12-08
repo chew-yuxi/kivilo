@@ -6,6 +6,7 @@ import { getPropertyListingWorkspace } from '@/lib/listings'
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 import { MarketingStudio } from '@/components/marketing-studio'
+import { CampaignCopyKickoff } from '@/components/campaign-copy-kickoff'
 import { ListingBlastPanel } from '@/components/listing-blast-panel'
 import { DeleteCampaignButton } from '@/components/delete-campaign-button'
 import { ViewTabs } from '@/components/view-tabs'
@@ -79,21 +80,36 @@ export default async function PropertyMarketingPage({
       </ViewTabs>
 
       {tab === 'photos' ? (
-        <MarketingStudio
-          propertyId={workspace.propertyId}
-          propertyAddress={workspace.propertyAddress}
-          agentName={agent.name}
-          country={workspace.country}
-          initialAssets={workspace.assets}
-          initialStagingJobs={workspace.stagingJobs}
-          initialUsage={workspace.stagingUsage}
-          initialFloorPlans={workspace.floorPlans ?? []}
-          canEditFloorPlans={workspace.canEditFloorPlans ?? false}
-          branding={workspace.branding}
-          stagingEnabled={workspace.stagingEnabled}
-        />
+        <div className="space-y-6">
+          <CampaignCopyKickoff
+            propertyId={workspace.propertyId}
+            propertyAddress={workspace.propertyAddress}
+            country={workspace.country}
+            currency={listingWorkspace.currency}
+            hasDescription={workspace.hasListingDescription}
+            autoOpen={query.kickoff === '1'}
+            initialListingType={workspace.listingType}
+            initialAskingPrice={workspace.listingAskingPrice}
+          />
+          <MarketingStudio
+            propertyId={workspace.propertyId}
+            propertyAddress={workspace.propertyAddress}
+            agentName={agent.name}
+            country={workspace.country}
+            initialAssets={workspace.assets}
+            initialStagingJobs={workspace.stagingJobs}
+            initialUsage={workspace.stagingUsage}
+            initialFloorPlans={workspace.floorPlans ?? []}
+            canEditFloorPlans={workspace.canEditFloorPlans ?? false}
+            branding={workspace.branding}
+            stagingEnabled={workspace.stagingEnabled}
+          />
+        </div>
       ) : (
-        <ListingBlastPanel initial={listingWorkspace} />
+        <ListingBlastPanel
+          key={`${listingWorkspace.listing.id ?? 'new'}:${listingWorkspace.listing.description ?? ''}`}
+          initial={listingWorkspace}
+        />
       )}
     </div>
   )

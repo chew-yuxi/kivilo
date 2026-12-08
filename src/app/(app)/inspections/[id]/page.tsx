@@ -118,9 +118,9 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
     rationale: finding.rationale,
     estimatedCost: finding.estimatedCost?.toString() ?? null,
     editedByHuman: finding.editedByHuman,
-    itemLabel: finding.item ? `${finding.item.room.name} · ${finding.item.name}` : null,
+    itemLabel: finding.item ? `${finding.item.room.name}: ${finding.item.name}` : null,
     baselineLabel: inspection.baseline && finding.baselineItem
-      ? `${finding.baselineItem.room.name} · ${finding.baselineItem.name}`
+      ? `${finding.baselineItem.room.name}: ${finding.baselineItem.name}`
       : null,
     baselineCondition: inspection.baseline
       ? checkInConditions?.get(finding.baselineItemId ? `item:${finding.baselineItemId}` : finding.item?.baselineKey ?? '')
@@ -140,7 +140,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
             orderBy: [{ room: { order: 'asc' } }, { createdAt: 'asc' }],
             include: { room: { select: { name: true } } },
           })
-        ).map((item) => ({ id: item.id, label: `${item.room.name} · ${item.name}` }))
+        ).map((item) => ({ id: item.id, label: `${item.room.name}: ${item.name}` }))
       : []
   const checkOutItems = await comparable(id)
   const checkInItems = await comparable(inspection.baseline?.id ?? null)
@@ -227,7 +227,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
               {kind === 'CHECK_IN' ? w.checkIn : w.checkOut}
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              {propertyLabel(tenancy.property)} · {tenancy.tenant.name}
+              {propertyLabel(tenancy.property)}, {tenancy.tenant.name}
             </p>
             {inspection.baseline && (
               <p className="mt-1 text-sm text-gray-500">
@@ -258,7 +258,11 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
       </div>
 
       <TenancyAccessPanel access={access} viewerId={agent.id} />
-      <TenancyAssignmentPanel key={`${tenancy.id}-${access.agency?.id ?? 'personal'}-${access.leadAgent?.id}`} access={access} agencies={agencies} />
+      <TenancyAssignmentPanel
+        key={`${tenancy.id}-${access.agency?.id ?? 'personal'}-${access.leadAgent?.id ?? ''}-${access.collaborators.map((c) => c.stakeholderId).sort().join(',')}-${access.availableMembers.map((m) => m.stakeholderId).sort().join(',')}`}
+        access={access}
+        agencies={agencies}
+      />
 
       {access.scope === 'TENANCY' && (
         <Link href={`/tenancies/${tenancy.id}/documents`} className="nav-row">
@@ -326,7 +330,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
               <span>
                 <span className="font-medium">{w.agreedInventory}</span>
                 <span className="text-gray-500">
-                  {' '}· {w.roomsItems(inspection.rooms.length, itemCount)}
+                  , {w.roomsItems(inspection.rooms.length, itemCount)}
                 </span>
               </span>
               <span className="text-xs font-medium text-brand-600 group-open:hidden">{w.show}</span>
@@ -362,7 +366,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
               {parties.map((party) => (
                 <div key={party.stakeholderId}>
                   {inspection.signingClosedByAgent && !party.signedAt
-                    ? <p>{party.name} · {w.noSignatureRecorded}</p>
+                    ? <p>{party.name}, {w.noSignatureRecorded}</p>
                     : <SignaturePad round={inspection.signingRound}
                     inspectionId={id}
                     stakeholderId={party.stakeholderId}

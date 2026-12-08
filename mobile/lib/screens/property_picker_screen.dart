@@ -135,8 +135,15 @@ class _PropertyPickerScreenState extends State<PropertyPickerScreen> {
                           title: Text(property.address),
                           subtitle: Text(
                             [
-                              t.previousTenantName(property.lastTenant),
-                              'until ${calendarDate(property.lastEndDate)}',
+                              if (property.lastTenant.isNotEmpty)
+                                t.previousTenantName(property.lastTenant),
+                              if (DateTime.tryParse(property.lastEndDate) !=
+                                  null)
+                                'until ${calendarDate(property.lastEndDate)}',
+                              if (property.lastTenant.isEmpty &&
+                                  DateTime.tryParse(property.lastEndDate) ==
+                                      null)
+                                'No prior tenancy',
                               property.agencyName ?? t.workNoTeam,
                             ].join(', '),
                           ),

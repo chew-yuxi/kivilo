@@ -358,6 +358,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       }
       await _saveSelection(picked == null ? [] : [picked], video: video);
     } catch (error) {
+      await _clearUnpopulatedPickerJournal();
       if (mounted) {
         setState(
           () => _error = video
@@ -411,6 +412,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       );
       await _saveSelection(picked, video: false);
     } catch (error) {
+      await _clearUnpopulatedPickerJournal();
       if (mounted) {
         setState(
           () => _error = 'Could not add those photos. ${plainError(error)}',
@@ -466,6 +468,20 @@ class _CaptureScreenState extends State<CaptureScreen> {
       });
     }
     await _saveSelection(response.files ?? const <XFile>[], video: video);
+  }
+
+  Future<void> _clearUnpopulatedPickerJournal() async {
+    if (!await _pickerJournal.exists()) return;
+    try {
+      final decoded = jsonDecode(await _pickerJournal.readAsString());
+      if (decoded is Map<String, dynamic> &&
+          decoded['ownerId'] == _ownerId &&
+          decoded['files'] == null) {
+        await _pickerJournal.delete();
+      }
+    } catch (_) {
+      // Corrupt/incomplete unpopulated journal should not wedge subsequent picks.
+    }
   }
 
   File get _pickerJournal => File('${_root!.path}/capture-picker.json');
@@ -795,10 +811,14 @@ class _CaptureScreenState extends State<CaptureScreen> {
     if (result.returnToActions) return true;
     final note = result.note!;
     final value = note.trim().isEmpty ? null : note.trim();
-    final current = await _queue.byId(capture.id);
-    if (current != null) {
-      await _queue.setNote(capture.id, value);
-    } else {
+    final handled = await _queue.saveNoteOrHandoff(
+      localId: capture.id,
+      ownerId: _ownerId,
+      inspectionId: widget.inspectionId,
+      clientId: capture.clientId,
+      note: value,
+    );
+    if (!handled) {
       final serverId = await _idForQueuedCapture(capture);
       if (serverId == null) {
         if (mounted) {
@@ -866,10 +886,14 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final encoded = result.annotations == null
         ? null
         : jsonEncode(result.annotations);
-    final current = await _queue.byId(capture.id);
-    if (current != null) {
-      await _queue.setAnnotations(capture.id, encoded);
-    } else {
+    final handled = await _queue.saveAnnotationsOrHandoff(
+      localId: capture.id,
+      ownerId: _ownerId,
+      inspectionId: widget.inspectionId,
+      clientId: capture.clientId,
+      annotations: encoded,
+    );
+    if (!handled) {
       final serverId = await _idForQueuedCapture(capture);
       if (serverId == null) {
         if (mounted) {
@@ -909,10 +933,13 @@ class _CaptureScreenState extends State<CaptureScreen> {
   }
 
   Future<void> _deleteQueued(PendingCapture capture) async {
-    final current = await _queue.byId(capture.id);
-    if (current != null) {
-      await _queue.requestDelete(capture.id);
-    } else {
+    final handled = await _queue.requestDeleteOrHandoff(
+      localId: capture.id,
+      ownerId: _ownerId,
+      inspectionId: widget.inspectionId,
+      clientId: capture.clientId,
+    );
+    if (!handled) {
       final serverId = await _idForQueuedCapture(capture);
       if (serverId == null) {
         if (mounted) {

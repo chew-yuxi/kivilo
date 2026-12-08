@@ -71,7 +71,7 @@ function RoomListRow({
           <p className="truncate text-sm font-medium">{room.name}</p>
           <p className="mt-0.5 text-xs text-gray-600">
             {counts.length > 0 ? counts.join(w.listSeparator) : w.nothingCaptured}
-            {room.itemCount > 0 && ` · ${w.itemCount(room.itemCount)}`}
+            {room.itemCount > 0 && `, ${w.itemCount(room.itemCount)}`}
           </p>
         </div>
         <span

@@ -50,8 +50,8 @@ export function AgreementTermsPanel({ tenancyId, viewerId, file, agreement, curr
           </p>
           <blockquote className="whitespace-pre-wrap border-l-2 border-gray-300 pl-3 text-gray-600">{agreement.terms.quote}</blockquote>
           {agreement.terms.notes && <p className="whitespace-pre-wrap text-gray-600">{agreement.terms.notes}</p>}
-          <p className="break-words text-xs text-gray-500">{agreement.terms.sourceFileName ?? 'Tenancy agreement'} {w.page} {agreement.terms.page}</p>
-          <p className="text-xs text-gray-500">{w.confirmedBy} {agreement.terms.confirmedBy.name} · {new Date(agreement.terms.confirmedAt).toLocaleString('en-SG', {
+          <p className="break-words text-xs text-gray-500">{agreement.terms.sourceFileName ?? 'Tenancy agreement'}, {w.page} {agreement.terms.page}</p>
+          <p className="text-xs text-gray-500">{w.confirmedBy} {agreement.terms.confirmedBy.name}, {new Date(agreement.terms.confirmedAt).toLocaleString('en-SG', {
               dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Singapore',
             })} {zoneLabel(country)}
           </p>

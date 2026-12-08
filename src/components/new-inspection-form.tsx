@@ -196,7 +196,7 @@ export function NewInspectionForm({
               <div>
                 <p className="text-sm font-semibold text-gray-900">{selectedProperty.address}</p>
                 <p className="mt-1 text-xs text-gray-600">
-                  {w.propertyType(selectedProperty.propertyType)} · {selectedProperty.agencyName ?? w.personal}
+                  {w.propertyType(selectedProperty.propertyType)}, {selectedProperty.agencyName ?? w.personal}
                 </p>
               </div>
               <button
@@ -236,7 +236,7 @@ export function NewInspectionForm({
                           <span className="text-xs text-gray-500">
                             {[match.building, `Singapore ${match.postalCode}`, match.suggestionReason]
                               .filter(Boolean)
-                              .join(' · ')}
+                              .join(', ')}
                           </span>
                         </button>
                       </li>

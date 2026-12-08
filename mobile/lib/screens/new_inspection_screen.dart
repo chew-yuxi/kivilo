@@ -222,6 +222,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   int _termYears = 2;
   late DateTime _endDate = tenancyEndDate(_startDate, _termYears);
   bool _busy = false;
+  bool _restoringDraft = false;
   String? _error;
 
   @override
@@ -324,70 +325,75 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     if (!mounted || revision != _draftRevision || value is! Map) return;
     final draft = value.cast<String, dynamic>();
     final fields = (draft['fields'] as Map?)?.cast<String, dynamic>() ?? {};
-    for (final entry in _fields.entries) {
-      entry.value.text = fields[entry.key] as String? ?? '';
-    }
-    setState(() {
-      _clientId = draft['clientId'] as String? ?? _clientId;
-      final savedProfile = WalkthroughProfile.fromCode(
-        draft['profile'] as String?,
-        allowHdb: widget.country != 'MY',
-      );
-      final type = draft['propertyType'] as String? ?? _propertyType;
-      final profile =
-          savedProfile ??
-          WalkthroughProfile.fromSuggestion(
-            propertyType: type,
-            allowHdb: widget.country != 'MY',
-          );
-      _applyProfile(
-        profile,
-        guessedReason: draft['guessedReason'] as String?,
-        hdbPrefilled: draft['hdbPrefilled'] as bool? ?? false,
-      );
-      _furnishingLevel = draft['furnishingLevel'] as String?;
-      _startDate =
-          DateTime.tryParse(draft['startDate'] as String? ?? '') ?? _startDate;
-      _endDate =
-          DateTime.tryParse(draft['endDate'] as String? ?? '') ?? _endDate;
-      final savedYears = draft['termYears'];
-      _termYears = savedYears == 0 ? 0 : matchingTenancyYears(_startDate, _endDate);
-      _bedrooms = draft['bedrooms'] as int? ?? _bedrooms;
-      _bathrooms = draft['bathrooms'] as int? ?? _bathrooms;
-      final savedLevels = (draft['levels'] as List?)?.cast<String>();
-      if (savedLevels != null) {
-        _levels
-          ..clear()
-          ..addAll(savedLevels);
+    _restoringDraft = true;
+    try {
+      for (final entry in _fields.entries) {
+        entry.value.text = fields[entry.key] as String? ?? '';
       }
-      final savedSpaces =
-          (draft['spaces'] as Map?)?.cast<String, dynamic>() ??
-          (draft['extras'] as Map?)?.cast<String, dynamic>() ??
-          {};
-      for (final name in _spaces.keys) {
-        _spaces[name] = savedSpaces[name] as bool? ?? _spaces[name]!;
-      }
-      _custom
-        ..clear()
-        ..addAll(((draft['custom'] as List?) ?? const []).cast<String>());
-      _choosingExisting = draft['choosingExisting'] as bool? ?? false;
-      final existing = draft['existing'];
-      _existing = existing is Map
-          ? StartableProperty.fromJson(existing.cast<String, dynamic>())
-          : null;
-      _previousRooms
-        ..clear()
-        ..addAll(
-          ((draft['previousRooms'] as List?) ?? const []).cast<String>(),
+      setState(() {
+        _clientId = draft['clientId'] as String? ?? _clientId;
+        final savedProfile = WalkthroughProfile.fromCode(
+          draft['profile'] as String?,
+          allowHdb: widget.country != 'MY',
         );
-      _usePreviousRooms = draft['usePreviousRooms'] as bool? ?? true;
-      _sameLandlord = draft['sameLandlord'] as bool? ?? true;
-      _asIs = _existing?.hasCompletedCheckOut == true &&
-          (draft['asIs'] as bool? ?? false);
-      _assigned
-        ..clear()
-        ..addAll(((draft['assigned'] as List?) ?? const []).cast<String>());
-    });
+        final type = draft['propertyType'] as String? ?? _propertyType;
+        final profile =
+            savedProfile ??
+            WalkthroughProfile.fromSuggestion(
+              propertyType: type,
+              allowHdb: widget.country != 'MY',
+            );
+        _applyProfile(
+          profile,
+          guessedReason: draft['guessedReason'] as String?,
+          hdbPrefilled: draft['hdbPrefilled'] as bool? ?? false,
+        );
+        _furnishingLevel = draft['furnishingLevel'] as String?;
+        _startDate =
+            DateTime.tryParse(draft['startDate'] as String? ?? '') ?? _startDate;
+        _endDate =
+            DateTime.tryParse(draft['endDate'] as String? ?? '') ?? _endDate;
+        final savedYears = draft['termYears'];
+        _termYears = savedYears == 0 ? 0 : matchingTenancyYears(_startDate, _endDate);
+        _bedrooms = draft['bedrooms'] as int? ?? _bedrooms;
+        _bathrooms = draft['bathrooms'] as int? ?? _bathrooms;
+        final savedLevels = (draft['levels'] as List?)?.cast<String>();
+        if (savedLevels != null) {
+          _levels
+            ..clear()
+            ..addAll(savedLevels);
+        }
+        final savedSpaces =
+            (draft['spaces'] as Map?)?.cast<String, dynamic>() ??
+            (draft['extras'] as Map?)?.cast<String, dynamic>() ??
+            {};
+        for (final name in _spaces.keys) {
+          _spaces[name] = savedSpaces[name] as bool? ?? _spaces[name]!;
+        }
+        _custom
+          ..clear()
+          ..addAll(((draft['custom'] as List?) ?? const []).cast<String>());
+        _choosingExisting = draft['choosingExisting'] as bool? ?? false;
+        final existing = draft['existing'];
+        _existing = existing is Map
+            ? StartableProperty.fromJson(existing.cast<String, dynamic>())
+            : null;
+        _previousRooms
+          ..clear()
+          ..addAll(
+            ((draft['previousRooms'] as List?) ?? const []).cast<String>(),
+          );
+        _usePreviousRooms = draft['usePreviousRooms'] as bool? ?? true;
+        _sameLandlord = draft['sameLandlord'] as bool? ?? true;
+        _asIs = _existing?.hasCompletedCheckOut == true &&
+            (draft['asIs'] as bool? ?? false);
+        _assigned
+          ..clear()
+          ..addAll(((draft['assigned'] as List?) ?? const []).cast<String>());
+      });
+    } finally {
+      _restoringDraft = false;
+    }
   }
 
   /// A later answer replaces an earlier one, never the reverse. Failing to load leaves
@@ -417,6 +423,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   }
 
   void _saveDraft() {
+    if (_restoringDraft) return;
     _draftRevision++;
     final snapshot = {
       'clientId': _clientId,

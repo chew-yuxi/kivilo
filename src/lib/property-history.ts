@@ -115,7 +115,16 @@ export function fieldChanges(
     const from = before[key] == null ? null : String(before[key])
     const to = after[key] == null ? null : String(after[key])
     if (from === to) continue
-    if (from !== null && to !== null && from.trim() !== '' && Number(from) === Number(to)) continue
+    const numericValue = /^-?(0|[1-9]\d*)(\.\d+)?$/
+    if (
+      from !== null &&
+      to !== null &&
+      numericValue.test(from.trim()) &&
+      numericValue.test(to.trim()) &&
+      Number(from) === Number(to)
+    ) {
+      continue
+    }
     changes.push({ field: label, from, to })
   }
   return changes

@@ -23,9 +23,41 @@ type PendingReport = {
 
 /// One report per message per page load, so a render loop is one report, not thousands.
 const reported = new Set<string>()
+let currentOwner: string | null = null
 
-function pending(): PendingReport[] {
-  return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+export function setErrorReporterOwner(owner: string | null) {
+  currentOwner = owner
+  reported.clear()
+}
+
+function storageKey(owner: string | null = currentOwner) {
+  return owner ? `${STORAGE_KEY}:${owner}` : STORAGE_KEY
+}
+
+function sanitizeText(text: string) {
+  return text
+    .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, ':jwt')
+    .replace(/(https?:\/\/[^\s?#]+)\?[^\s#]+/gi, '$1')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, ':email')
+}
+
+function pending(owner: string | null = currentOwner): PendingReport[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const parsed = JSON.parse(localStorage.getItem(storageKey(owner)) ?? '[]')
+    return Array.isArray(parsed) ? (parsed as PendingReport[]) : []
+  } catch {
+    return []
+  }
+}
+
+function writePending(reports: PendingReport[], owner: string | null = currentOwner) {
+  if (typeof window === 'undefined') return
+  try {
+    localStorage.setItem(storageKey(owner), JSON.stringify(reports))
+  } catch {
+    // Restricted or full storage cannot break the UI boundary.
+  }
 }
 
 export function reportError(error: unknown, context: Context) {
@@ -37,33 +69,40 @@ export function reportError(error: unknown, context: Context) {
   const { name, message, stack } = error instanceof Error
     ? error
     : { name: 'NonError', message: String(error), stack: undefined }
-  const key = `${name}: ${message}`
+  const cleanName = name.replace(/[\r\n]+/g, ' ').trim().slice(0, 200) || 'Error'
+  const cleanMessage = sanitizeText(message).slice(0, 2000)
+  const key = `${cleanName}: ${cleanMessage}`
   if (reported.has(key)) return
   reported.add(key)
 
+  const path = typeof location !== 'undefined' ? location.pathname.slice(0, 500) : '/'
+  const owner = currentOwner
   const report: PendingReport = {
     id: crypto.randomUUID(),
     context,
-    name: name.slice(0, 200),
-    message: message.slice(0, 2000),
-    stack: stack?.slice(0, 8000) ?? null,
-    path: location.pathname.slice(0, 500),
+    name: cleanName,
+    message: cleanMessage,
+    stack: stack ? sanitizeText(stack).slice(0, 8000) : null,
+    path,
     release: process.env.NEXT_PUBLIC_BUILD_ID ?? null,
     occurredAt: new Date().toISOString(),
   }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...pending(), report].slice(-MAX_PENDING)))
-  void flushErrorReports()
+  writePending([...pending(owner), report].slice(-MAX_PENDING), owner)
+  void flushErrorReports(owner)
 }
 
-export async function flushErrorReports() {
-  const reports = pending()
+export async function flushErrorReports(owner: string | null = currentOwner) {
+  const reports = pending(owner)
   if (reports.length === 0) return
 
   let response: Response
   try {
     response = await fetch('/api/v1/errors', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        ...(owner ? { 'x-kivilo-owner': owner } : {}),
+      },
       body: JSON.stringify({ errors: reports }),
     })
   } catch {
@@ -75,8 +114,5 @@ export async function flushErrorReports() {
   // failure keeps the reports for next time.
   if (!response.ok && response.status !== 400) return
   const sent = new Set(reports.map((report) => report.id))
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(pending().filter((report) => !sent.has(report.id))),
-  )
+  writePending(pending(owner).filter((report) => !sent.has(report.id)), owner)
 }

@@ -101,8 +101,14 @@ export function SignatureCanvas({
   }
 
   function position(event: React.PointerEvent<HTMLCanvasElement>) {
-    const rect = event.currentTarget.getBoundingClientRect()
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+    const canvas = event.currentTarget
+    const rect = canvas.getBoundingClientRect()
+    const scaleX = rect.width > 0 ? canvas.width / rect.width : 1
+    const scaleY = rect.height > 0 ? canvas.height / rect.height : 1
+    return {
+      x: (event.clientX - rect.left) * scaleX,
+      y: (event.clientY - rect.top) * scaleY,
+    }
   }
 
   function start(event: React.PointerEvent<HTMLCanvasElement>) {
@@ -144,6 +150,8 @@ export function SignatureCanvas({
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={() => (drawing.current = false)}
+        onPointerCancel={() => (drawing.current = false)}
+        onLostPointerCapture={() => (drawing.current = false)}
         className="mt-3 w-full touch-none rounded border border-dashed border-gray-300 bg-gray-50"
       />
       <div className="mt-3 flex items-center justify-between">

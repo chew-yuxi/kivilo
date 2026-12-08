@@ -5,6 +5,7 @@ import { LandingHeader } from '../../components/landing-header'
 import { KiviloMark } from '../../components/kivilo-mark'
 import { StagingShowcase } from '../../components/staging-showcase'
 import { StoreButtons } from '../../components/app-downloads'
+import { AppInstallTrigger } from '../../components/app-install-drawer'
 import {
   DROP_AND_GO_STEPS,
   STAGING_COST_COMPARISON,
@@ -23,7 +24,7 @@ import styles from './virtual-staging.module.css'
 
 const title = 'Virtual Staging for Singapore Agents | Batch 30 Photos | Kivilo'
 const description = `Stage up to 30 property photos at once with pixel-locked windows, unlimited free HDR, CEA labels, and tracked listing links. ${FREE_MONTHLY_STAGINGS} free trial credit, or ${PRO_MONTHLY_STAGINGS} credits/mo on Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo).`
-const socialImage = '/opengraph-image.png?v=20261206-staging'
+const socialImage = '/opengraph-image.png?v=20261207-hero'
 
 export const metadata: Metadata = {
   title,
@@ -139,7 +140,7 @@ export default function VirtualStagingPage() {
         </nav>
         <div className={landing.headerActions}>
           <Link className={landing.loginPill} href="https://my.kivilo.app/login">Log in</Link>
-          <Link href="https://my.kivilo.app/studio" prefetch={false} className={landing.startPill}>Start free</Link>
+          <AppInstallTrigger className={landing.startPill}>Get the app</AppInstallTrigger>
         </div>
       </LandingHeader>
 
@@ -157,9 +158,9 @@ export default function VirtualStagingPage() {
               Built for Singapore and Malaysia property listings. Stage up to 30 photos in one Drop &amp; Go batch, lock windows and room scale automatically, and publish CEA-ready listings straight into signed handovers.
             </p>
             <div className={styles.heroCtas}>
-              <Link href="https://my.kivilo.app/studio" prefetch={false} className={landing.primaryButton}>
-                Stage your first room free
-              </Link>
+              <AppInstallTrigger className={landing.primaryButton}>
+                Stage free in the app
+              </AppInstallTrigger>
               <a href="#pricing" className={styles.secondaryButton}>Compare pricing</a>
             </div>
             <p className={styles.heroNote}>
@@ -318,7 +319,7 @@ export default function VirtualStagingPage() {
                   <li><strong>Clear CEA labeling:</strong> Export ZIP bundles or publish links with a crisp &ldquo;Virtually staged&rdquo; badge and your agency watermark while keeping unedited originals grouped beside every render.</li>
                   <li><strong>One-tap Singapore listing copy:</strong> Generate headlines, unit summaries, nearby MRT stations, 1 km primary schools, and local amenities grounded to the property address.</li>
                   <li><strong>Channel-tracked microsites:</strong> Publish a branded listing page and track real views, WhatsApp clicks, and enquiries across PropertyGuru, 99.co, PropNex, EdgeProp, Instagram, and Facebook.</li>
-                  <li><strong>Ready for handover:</strong> When your listing signs a lease, map floor plans and move straight into human-written check-in reports in the same property record.</li>
+                  <li><strong>Ready for handover:</strong> When your listing signs a lease, keep floor plans and move straight into human-written check-in reports in the same property record.</li>
                 </ul>
               </div>
 
@@ -416,18 +417,18 @@ export default function VirtualStagingPage() {
           </nav>
         </section>
 
-        <section id="get-started" className={landing.closingDark} aria-labelledby="staging-start-title">
+        <section id="get-started" className={styles.closingDark} aria-labelledby="staging-start-title">
           <div className={landing.closingInner}>
-            <p className={landing.closingEyebrow}>Stage every room. Keep every handover tight.</p>
+            <p className={styles.closingEyebrow}>Stage every room. Keep every handover tight.</p>
             <h2 id="staging-start-title">
               Start free.<br />
-              Try <span className={landing.inlineMark} aria-hidden="true"><KiviloMark size={52} /></span> Kivilo.
+              Try <span className={styles.inlineMark} aria-hidden="true"><KiviloMark size={52} /></span> Kivilo.
             </h2>
             <div className={landing.closingActions}>
-              <Link href="https://my.kivilo.app/studio" prefetch={false} className={landing.closingWhiteBtn}>
-                Start free in your browser
-              </Link>
-              <span className={landing.closingSubNote}>
+              <AppInstallTrigger className={landing.closingWhiteBtn}>
+                Get Kivilo free
+              </AppInstallTrigger>
+              <span className={styles.closingSubNote}>
                 {FREE_MONTHLY_STAGINGS} free staging credit, unlimited HDR, and {FREE_ACTIVE_PROPERTIES} active properties free.
               </span>
               <StoreButtons dark />
@@ -447,7 +448,7 @@ export default function VirtualStagingPage() {
                 <Link href="/compare">Compare</Link>
                 <Link href="/guides">Guides</Link>
                 <Link href="/product">Product facts</Link>
-                <Link href="/app">Get the app</Link>
+                <AppInstallTrigger>Get the app</AppInstallTrigger>
                 <Link href="https://my.kivilo.app/support">Support</Link>
                 <Link href="https://my.kivilo.app/verify">Verify a report</Link>
                 <Link href="https://my.kivilo.app/privacy">Privacy</Link>

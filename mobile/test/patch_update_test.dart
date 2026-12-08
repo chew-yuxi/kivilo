@@ -9,6 +9,7 @@ class Updater implements ShorebirdUpdater {
   bool fails = false;
   bool stages = true;
   int downloads = 0;
+  int? currentPatchNumber;
 
   @override
   bool get isAvailable => true;
@@ -27,7 +28,8 @@ class Updater implements ShorebirdUpdater {
   }
 
   @override
-  Future<Patch?> readCurrentPatch() async => null;
+  Future<Patch?> readCurrentPatch() async =>
+      currentPatchNumber == null ? null : Patch(number: currentPatchNumber!);
 
   @override
   Future<Patch?> readNextPatch() async =>
@@ -155,6 +157,14 @@ void main() {
     final broken = Updater()..stages = false;
     await expectLater(
       DevicePatchUpdate(updater: broken).install(),
+      throwsStateError,
+    );
+
+    final samePatch = Updater()
+      ..status = UpdateStatus.restartRequired
+      ..currentPatchNumber = 2;
+    await expectLater(
+      DevicePatchUpdate(updater: samePatch).install(),
       throwsStateError,
     );
   });

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { requireAdmin } from '@/lib/admin'
 import { listAdminSupportCases } from '@/lib/support'
 import { getTelegramBotHealth, TELEGRAM_BOT_COMMANDS } from '@/lib/telegram-bot-admin'
 import { AdminSupportDesk } from '@/components/admin-support-desk'
@@ -13,6 +14,7 @@ export default async function AdminSupportPage({
 }: {
   searchParams: Promise<{ case?: string; tab?: string }>
 }) {
+  await requireAdmin()
   const [inbox, botHealth, query] = await Promise.all([
     listAdminSupportCases(),
     getTelegramBotHealth(),

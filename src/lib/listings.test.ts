@@ -43,7 +43,8 @@ describe('listings and property-first helpers', () => {
       agencyName: 'PropNex',
     })
     expect(text).toContain('SGD 6,800/month')
-    expect(text).toContain('2 Bed · 2 Bath · 950 sqft · Fully furnished')
+    expect(text).toContain('2 Bed, 2 Bath, 950 sqft, Fully furnished')
+    expect(text).not.toContain('\u00b7')
     expect(text).toContain('Photos and viewing enquiry:')
     expect(text).not.toContain('floor plan')
     expect(text).toContain('https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru')
@@ -121,5 +122,34 @@ describe('listings and property-first helpers', () => {
         source: 'propnex',
       }).name,
     ).toBe('Alex')
+
+    expect(() =>
+      upsertListingSchema.parse({
+        title: '8 Scotts Road',
+        listingType: 'RENT',
+        askingPrice: 6800,
+        availableFrom: '2026-02-31',
+      }),
+    ).toThrow()
+
+    const sgCopy = formatPortalCopy({
+      country: 'SG',
+      title: '8 Scotts Road #16-06',
+      address: '8 Scotts Road #16-06, 228238',
+      listingType: 'RENT',
+      askingPrice: 6800,
+      bedrooms: 2,
+      bathrooms: 2,
+      areaSqft: 900,
+      furnishing: 'FULLY_FURNISHED',
+      description: null,
+      trackedUrl: 'https://my.kivilo.app/l/scotts',
+      agentName: 'Rachel',
+      agentCea: 'R012345A',
+      agencyName: 'Kivilo SG',
+    })
+    expect(sgCopy).not.toContain('\u00b7')
+    expect(sgCopy).not.toContain('\u2014')
+    expect(sgCopy).not.toContain('\u2013')
   })
 })

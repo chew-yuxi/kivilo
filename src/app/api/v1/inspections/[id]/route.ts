@@ -7,12 +7,12 @@ import { currency } from '@/lib/country'
 import { authed } from '@/lib/api/route'
 import { assessmentSnapshotSchema } from '@/lib/assessment-schema'
 import { costStanding, describeProposal } from '@/lib/maintenance'
-import { createDownloadUrl } from '@/lib/storage'
+import { createDownloadUrls } from '@/lib/storage'
 import { toAnnotations } from '@/lib/annotations'
 import { signingParties } from '@/lib/report-email'
 import { findingCheckInConditions } from '@/lib/check-in-reference'
 import { comparableItemSelect, findingComparables } from '@/lib/finding-comparables'
-import { findingPhotoView } from '@/lib/finding-photos'
+import { findingPhotoViews } from '@/lib/finding-photos'
 import { tenancyAccess } from '@/lib/tenancy-access'
 import { propertyState } from '@/lib/property-management'
 import { listPropertyFloorPlans } from '@/lib/floor-plans'
@@ -121,6 +121,23 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
       : listPropertyFloorPlans(inspection.tenancy.propertyId, agent.id),
     priorConditionReportSummary(inspection.tenancyId, agent.id),
   ])
+  const allFindingPhotos = inspection.findings.flatMap((finding) => finding.photos)
+  const roomPreviewLists = inspection.rooms.map((room) =>
+    room.captures
+      .map((capture) => ({
+        path: capture.posterPath ?? (capture.kind === 'PHOTO' ? capture.storagePath : null),
+        annotations: capture.kind === 'PHOTO' ? toAnnotations(capture.annotations) : null,
+      }))
+      .filter((preview): preview is typeof preview & { path: string } => preview.path !== null)
+      .slice(0, 4),
+  )
+  const allPreviewPaths = [...new Set(roomPreviewLists.flatMap((list) => list.map((preview) => preview.path)))]
+  const [findingViewsList, previewSigned] = await Promise.all([
+    allFindingPhotos.length > 0 ? findingPhotoViews(allFindingPhotos) : Promise.resolve([]),
+    allPreviewPaths.length > 0 ? createDownloadUrls(allPreviewPaths) : Promise.resolve(new Map<string, string>()),
+  ])
+  const findingViewById = new Map(findingViewsList.map((view) => [view.id, view]))
+
   return {
     id: inspection.id,
     tenancyRecordId: inspection.tenancyId,
@@ -204,7 +221,7 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
           : null,
       }
     }),
-    findings: await Promise.all(inspection.findings.map(async (finding) => ({
+    findings: inspection.findings.map((finding) => ({
       id: finding.id,
       changeType: finding.changeType,
       verdict: finding.verdict,
@@ -214,9 +231,9 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
       editedByHuman: finding.editedByHuman,
       itemId: finding.itemId,
       baselineItemId: inspection.baseline ? finding.baselineItem?.id ?? null : null,
-      itemLabel: finding.item ? `${finding.item.room.name} · ${finding.item.name}` : null,
+      itemLabel: finding.item ? `${finding.item.room.name}: ${finding.item.name}` : null,
       baselineLabel: inspection.baseline && finding.baselineItem
-        ? `${finding.baselineItem.room.name} · ${finding.baselineItem.name}`
+        ? `${finding.baselineItem.room.name}: ${finding.baselineItem.name}`
         : null,
       baselineCondition: inspection.baseline
         ? checkInConditions?.get(finding.baselineItemId ? `item:${finding.baselineItemId}` : finding.item?.baselineKey ?? '')
@@ -225,25 +242,15 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
       currentCondition: finding.item?.condition ?? null,
       maintenanceCaseId: finding.maintenanceCase?.id ?? null,
       maintenanceCaseTitle: finding.maintenanceCase?.title ?? null,
-      photos: await Promise.all(finding.photos.map(findingPhotoView)),
-    }))),
+      photos: finding.photos.map((photo) => findingViewById.get(photo.clientId)!),
+    })),
     checkOutItems: comparable.checkOutItems,
     checkInItems: comparable.checkInItems,
-    rooms: await Promise.all(inspection.rooms.map(async (room) => {
-      const previews = room.captures
-        .map((capture) => ({
-          // The strip's tiles are 92px wide, so a photo's poster whenever it has one.
-          path: capture.posterPath ?? (capture.kind === 'PHOTO' ? capture.storagePath : null),
-          annotations: capture.kind === 'PHOTO' ? toAnnotations(capture.annotations) : null,
-        }))
-        .filter((preview): preview is typeof preview & { path: string } => preview.path !== null)
-        .slice(0, 4)
-      const previewMedia = await Promise.all(
-        previews.map(async (preview) => ({
-          url: await createDownloadUrl(preview.path),
-          annotations: preview.annotations,
-        })),
-      )
+    rooms: inspection.rooms.map((room, roomIndex) => {
+      const previewMedia = roomPreviewLists[roomIndex].map((preview) => ({
+        url: previewSigned.get(preview.path)!,
+        annotations: preview.annotations,
+      }))
       const previewUrls = previewMedia.map((preview) => preview.url)
       return {
         id: room.id,
@@ -262,6 +269,6 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
         newSinceDraft: 0,
         processingError: null,
       }
-    })),
+    }),
   }
 })

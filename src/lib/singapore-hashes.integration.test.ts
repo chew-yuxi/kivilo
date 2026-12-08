@@ -99,7 +99,7 @@ describe('a Singapore report keeps its hashes', () => {
   it('uses stable cache keys within the current PDF layout', async () => {
     const checkIn = await loadReportRow('sgpin-checkin')
     const checkOut = await loadReportRow('sgpin-checkout')
-    expect(reportHash(buildReportModel(checkIn!))).toBe('650a8f72b41d15b64b656d1ea84478f0')
-    expect(reportHash(buildReportModel(checkOut!))).toBe('6fd4095730443433faa86f32546f384d')
+    expect(reportHash(buildReportModel(checkIn!))).toBe('ef505938b12c1cbeac15feb89fd4fb8e')
+    expect(reportHash(buildReportModel(checkOut!))).toBe('4ee62fdca09bf95bc61ccb58a967b268')
   })
 })

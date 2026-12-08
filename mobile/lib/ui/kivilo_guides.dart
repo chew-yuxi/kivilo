@@ -264,7 +264,7 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
         'Account settings for appearance and teams alongside CEA agency branding.',
     steps: [
       'Open the top-left account drawer and tap Edit profile & branding to update CEA number, agency branding, and Dark/Light appearance.',
-      'Open Plans & billing to upgrade to Pro for walkthrough video recording and 60 monthly staging credits.',
+      'Open Plans & billing to upgrade to Pro for walkthrough video recording and 100 monthly staging credits.',
       'Request account deletion anytime under Privacy & support inside Settings.',
     ],
     tips: [

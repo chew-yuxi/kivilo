@@ -303,8 +303,9 @@ export async function sendReportUpdateNotification(
 /// To the operator, not an agent: one message per run of the error cron, listing each
 /// kind of error seen for the first time. Plain text, because it is read to fix a bug.
 export async function sendErrorAlert(to: string, errors: { count: number; latest: ErrorEvent }[]) {
+  const safeName = errors[0]?.latest.name.replace(/[\r\n]+/g, ' ').trim() || 'Error'
   const subject = errors.length === 1
-    ? `New Kivilo error: ${errors[0].latest.name}`
+    ? `New Kivilo error: ${safeName}`
     : `${errors.length} new Kivilo errors`
   const text = errors.map(({ count, latest }) => [
     `${latest.source} ${latest.name}: ${latest.message.slice(0, 300)}`,

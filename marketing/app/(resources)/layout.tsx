@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { KiviloMark } from '../../components/kivilo-mark'
+import { AppInstallTrigger } from '../../components/app-install-drawer'
 import styles from './resources.module.css'
 
 export default function ResourcesLayout({ children }: { children: ReactNode }) {
@@ -18,7 +19,7 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
           </nav>
           <div className={styles.headerActions}>
             <a className={styles.loginLink} href="https://my.kivilo.app/login">Log in</a>
-            <a className={styles.button} href="https://my.kivilo.app/inspections">Start free</a>
+            <AppInstallTrigger className={styles.button}>Get the app</AppInstallTrigger>
           </div>
         </header>
       </div>
@@ -27,6 +28,7 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
         <p>Kivilo, NotTooSweetLabs Pte. Ltd.<br />Made in Singapore. Built for property agents.</p>
         <nav aria-label="Footer navigation">
           <Link href="/virtual-staging">Virtual staging</Link>
+          <AppInstallTrigger>Get the app</AppInstallTrigger>
           <Link href="/product">Product facts</Link>
           <Link href="/compare">Comparisons</Link>
           <Link href="/guides">Guides</Link>

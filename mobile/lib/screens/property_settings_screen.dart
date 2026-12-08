@@ -35,9 +35,16 @@ class _PropertySettingsScreenState extends State<PropertySettingsScreen> {
       retainKey: 'property-settings:${widget.propertyId}',
     );
     setState(() {
+      _error = null;
       _loading = next;
     });
-    await next.fresh;
+    try {
+      await next.fresh;
+    } catch (error) {
+      if (mounted && identical(_loading, next)) {
+        setState(() => _error = plainError(error));
+      }
+    }
   }
 
   void _locked(PropertySettings property, String action) => showLockedAction(
