@@ -16,16 +16,20 @@ function addLeaseYears(startIso: string, years: number): string {
   return base.toISOString().slice(0, 10)
 }
 
+type ContactOption = { name: string; email: string | null; roles: string[] }
+
 export function NewTenancyCard({
   propertyId,
   currency,
   defaultLandlordName,
   defaultLandlordEmail,
+  contacts = [],
 }: {
   propertyId: string
   currency: string
   defaultLandlordName: string | null
   defaultLandlordEmail: string | null
+  contacts?: ContactOption[]
 }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -127,6 +131,62 @@ export function NewTenancyCard({
       </div>
 
       <form onSubmit={(event) => void handleSubmit(event)} className="mt-4 space-y-4 border-t border-black/[0.06] pt-4">
+        {contacts.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="new-tenancy-landlord-contact" className="block text-xs font-medium text-gray-600">
+                Choose landlord from your contacts
+              </label>
+              <select
+                id="new-tenancy-landlord-contact"
+                disabled={saving}
+                defaultValue=""
+                onChange={(event) => {
+                  const picked = contacts[Number(event.target.value)]
+                  if (!picked) return
+                  setLandlordName(picked.name)
+                  setLandlordEmail(picked.email ?? '')
+                }}
+                className="field mt-1 w-full bg-white"
+              >
+                <option value="">Select a contact...</option>
+                {[...contacts]
+                  .sort((a, b) => Number(b.roles.includes('LANDLORD')) - Number(a.roles.includes('LANDLORD')))
+                  .map((contact, idx) => (
+                    <option key={`ll-${contact.name}-${contact.email ?? idx}`} value={contacts.indexOf(contact)}>
+                      {contact.email ? `${contact.name} (${contact.email})` : contact.name}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="new-tenancy-tenant-contact" className="block text-xs font-medium text-gray-600">
+                Choose tenant from your contacts
+              </label>
+              <select
+                id="new-tenancy-tenant-contact"
+                disabled={saving}
+                defaultValue=""
+                onChange={(event) => {
+                  const picked = contacts[Number(event.target.value)]
+                  if (!picked) return
+                  setTenantName(picked.name)
+                  setTenantEmail(picked.email ?? '')
+                }}
+                className="field mt-1 w-full bg-white"
+              >
+                <option value="">Select a contact...</option>
+                {[...contacts]
+                  .sort((a, b) => Number(b.roles.includes('TENANT')) - Number(a.roles.includes('TENANT')))
+                  .map((contact, idx) => (
+                    <option key={`tt-${contact.name}-${contact.email ?? idx}`} value={contacts.indexOf(contact)}>
+                      {contact.email ? `${contact.name} (${contact.email})` : contact.name}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="new-tenancy-landlord-name" className="block text-sm font-medium text-gray-700">

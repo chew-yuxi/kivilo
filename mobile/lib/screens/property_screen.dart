@@ -1,5 +1,6 @@
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../models/cdd.dart';
@@ -94,6 +95,7 @@ class PropertyScreen extends StatefulWidget {
 
 class _PropertyScreenState extends State<PropertyScreen> {
   late final _api = widget.api ?? Api();
+  bool _invitingLandlord = false;
   late Loading<PropertyOverview> _loading = _api.load(
     () => _api.propertyOverview(widget.propertyId),
     retainKey: 'property:${widget.propertyId}',
@@ -268,6 +270,44 @@ class _PropertyScreenState extends State<PropertyScreen> {
     }
   }
 
+  Future<void> _inviteLandlord(PropertyOverview property) async {
+    if (_invitingLandlord) return;
+    setState(() => _invitingLandlord = true);
+    try {
+      final result = await _api.invitePropertyLandlord(property.id);
+      if (!mounted) return;
+      final sentTo =
+          result['sentTo'] as String? ??
+          property.terms.firstOrNull?.landlordEmail ??
+          property.landlordEmail ??
+          'the landlord';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Invite sent to $sentTo.')),
+      );
+      await _refresh();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _invitingLandlord = false);
+    }
+  }
+
+  Future<void> _shareLandlordInvite(
+    PropertyOverview property,
+    String landlordName,
+    String landlordEmail,
+  ) async {
+    final message =
+        'Hi $landlordName, I added ${property.address} on Kivilo. '
+        'Sign in with $landlordEmail on the Kivilo app (https://kivilo.app) '
+        'or at https://my.kivilo.app/login to see it under Homes I own.';
+    await SharePlus.instance.share(ShareParams(text: message));
+  }
+
   Future<void> _startNewCheckIn(PropertyOverview property) async {
     final current = property.terms.firstOrNull;
     final id = await Navigator.of(context).push<String>(
@@ -422,6 +462,94 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                   style: text.bodyMedium,
                                 ),
                               ],
+                              Builder(
+                                builder: (context) {
+                                  final landlordEmail =
+                                      current?.landlordEmail ??
+                                      property.landlordEmail;
+                                  final landlordName =
+                                      current?.landlord ??
+                                      property.landlordName;
+                                  final viewerIsAgent =
+                                      current?.tenancy?.role == 'AGENT' ||
+                                      property.canInviteLandlord ||
+                                      property.canEditPropertyDetails;
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (viewerIsAgent &&
+                                          landlordEmail != null) ...[
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Appears in their Homes I own when they sign in with $landlordEmail.',
+                                          style: text.bodySmall,
+                                        ),
+                                        if (property.landlordInvitedAt !=
+                                            null) ...[
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Invite sent ${shortDate(property.landlordInvitedAt!)}.',
+                                            style: text.bodySmall,
+                                          ),
+                                        ],
+                                      ] else if (viewerIsAgent &&
+                                          current == null &&
+                                          landlordName != null &&
+                                          property.canEditPropertyDetails) ...[
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Add their email in Property details so this home appears in their Homes I own.',
+                                          style: text.bodySmall,
+                                        ),
+                                      ],
+                                      if (property.canInviteLandlord &&
+                                          landlordEmail != null) ...[
+                                        const SizedBox(height: 10),
+                                        Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          children: [
+                                            OutlinedButton.icon(
+                                              onPressed: _invitingLandlord
+                                                  ? null
+                                                  : () => _inviteLandlord(
+                                                      property,
+                                                    ),
+                                              icon: const Icon(
+                                                Icons.mail_outline,
+                                                size: 18,
+                                              ),
+                                              label: Text(
+                                                _invitingLandlord
+                                                    ? 'Sending...'
+                                                    : property.landlordInvitedAt !=
+                                                          null
+                                                    ? 'Resend invite email'
+                                                    : 'Send invite email',
+                                              ),
+                                            ),
+                                            OutlinedButton.icon(
+                                              onPressed: _invitingLandlord
+                                                  ? null
+                                                  : () => _shareLandlordInvite(
+                                                      property,
+                                                      landlordName ?? 'there',
+                                                      landlordEmail,
+                                                    ),
+                                              icon: const Icon(
+                                                Icons.share_outlined,
+                                                size: 18,
+                                              ),
+                                              label: const Text('Share invite'),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ],
+                                  );
+                                },
+                              ),
                               const SizedBox(height: 12),
                               PropertyNextStep(
                                 stage: property.state == 'TRASHED' ? 'ENDED' : property.stage,

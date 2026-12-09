@@ -1,11 +1,13 @@
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 import { CheckOutButton } from '@/components/check-out-button'
+import { LandlordInviteButton } from '@/components/landlord-invite-button'
 import { NewTenancyCard } from '@/components/new-tenancy-card'
 import { StartTenancyInspectionButton } from '@/components/start-tenancy-inspection-button'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAgent } from '@/lib/auth'
+import { contactSuggestions } from '@/lib/contacts'
 import { propertyOverview } from '@/lib/property-work'
 import { StatusBadge } from '@/components/status-badge'
 import { PropertyStagePill } from '@/components/property-stage-pill'
@@ -25,8 +27,12 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
   const shortDate = (iso: string) => new Date(iso).toLocaleDateString(m.intl, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Singapore' })
   const { id } = await params
   let property
+  let contacts
   try {
-    property = await propertyOverview(id, agent.id)
+    ;[property, contacts] = await Promise.all([
+      propertyOverview(id, agent.id),
+      contactSuggestions(agent.id),
+    ])
   } catch (error) {
     if (error instanceof Error && /not found/i.test(error.message)) notFound()
     throw error
@@ -44,6 +50,24 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
             current?.agencyName ?? property.agencyName ?? 'Personal',
           ].filter(Boolean).join(', ')}
         </p>
+        {property.landlordEmail ? (
+          <p className="mt-1 text-xs text-gray-500">
+            Appears in their Homes I own when they sign in with {property.landlordEmail}.
+          </p>
+        ) : !current && property.landlordName ? (
+          <p className="mt-1 text-xs text-gray-500">
+            Add their email in Property details so this home appears in their Homes I own.
+          </p>
+        ) : null}
+        {property.canInviteLandlord && property.landlordEmail && property.landlordName && (
+          <LandlordInviteButton
+            propertyId={property.id}
+            address={property.address}
+            landlordName={property.landlordName}
+            landlordEmail={property.landlordEmail}
+            initialInvitedAt={property.landlordInvitedAt}
+          />
+        )}
         <div className="mt-3">
           <PropertyStagePill stage={property.stage} label={w.propertyStageLabels[property.stage]} />
         </div>
@@ -86,6 +110,7 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
           canEditPropertyDetails: property.canEditPropertyDetails,
           propertyDetailsLockedReason: property.propertyDetailsLockedReason,
         }}
+        contacts={contacts}
       />
 
       {property.state === 'TRASHED' && (
@@ -106,6 +131,7 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
           currency={property.currency}
           defaultLandlordName={property.landlordName}
           defaultLandlordEmail={property.landlordEmail}
+          contacts={contacts}
         />
       )}
 

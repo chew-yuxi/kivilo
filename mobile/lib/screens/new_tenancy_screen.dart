@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../models/property_work.dart';
 import '../services/api.dart';
+import 'contact_picker_screen.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
@@ -108,6 +110,23 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
     return null;
   }
 
+  Future<void> _chooseContact(
+    String role,
+    TextEditingController name,
+    TextEditingController email,
+  ) async {
+    final chosen = await Navigator.of(context).push<Contact>(
+      MaterialPageRoute(
+        builder: (_) => ContactPickerScreen(api: _api, role: role),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() {
+      name.text = chosen.name;
+      email.text = chosen.email ?? '';
+    });
+  }
+
   Future<void> _save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (_saving || !_form.currentState!.validate()) return;
@@ -206,6 +225,21 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                   keyboardType: TextInputType.emailAddress,
                   validator: _emailError,
                 ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _saving
+                        ? null
+                        : () => _chooseContact(
+                            'LANDLORD',
+                            _landlordName,
+                            _landlordEmail,
+                          ),
+                    icon: const Icon(Icons.person_outline, size: 18),
+                    label: Text(t.chooseFromYourContacts),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _tenantName,
@@ -225,6 +259,21 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                   ),
                   keyboardType: TextInputType.emailAddress,
                   validator: _emailError,
+                ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _saving
+                        ? null
+                        : () => _chooseContact(
+                            'TENANT',
+                            _tenantName,
+                            _tenantEmail,
+                          ),
+                    icon: const Icon(Icons.person_outline, size: 18),
+                    label: Text(t.chooseFromYourContacts),
+                  ),
                 ),
                 const SizedBox(height: 28),
                 const KiviloSectionHeading(title: 'Lease dates'),

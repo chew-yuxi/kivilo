@@ -83,7 +83,7 @@ export function authed<P>(
         return Response.json({ error: 'agency_conflict', message: error.message }, { status: 409 })
       }
       if (error instanceof ZodError || error instanceof SyntaxError ||
-          /^(Invalid signature image|Invalid capture client id|Unsupported capture file type|Capture path|Capture type does not match|Walkthrough video must be|Photo must be under 15 MB|Photo path|Maintenance evidence path|Unsupported logo|The landlord and tenant need different email addresses|The landlord and tenant must be different people|A landlord or tenant cannot also be an agent|This party name belongs to an existing account|That email belongs to a person with a different name|That property type is not offered|A Malaysian postcode has 5 digits|Enter a 5-digit postcode|Enter a 6-digit postal code|As-is check-in|Select the tenancy for this check-out|Same landlord needs an existing property|Address, postal code, landlord, and tenant are all required|Tenancy dates are not valid|The tenancy must end after it starts|A new tenancy keeps the same team|No previous landlord on file|Room name is required|Only photos can be marked up|Only a photo can be marked|Identity number is too short|Choose enough seats for every active team member)/.test(message)) {
+          /^(Invalid signature image|Invalid capture client id|Unsupported capture file type|Capture path|Capture type does not match|Walkthrough video must be|Photo must be under 15 MB|Photo path|Maintenance evidence path|Unsupported logo|The landlord and tenant need different email addresses|The landlord and tenant must be different people|A landlord or tenant cannot also be an agent|This party name belongs to an existing account|That email belongs to a person with a different name|That property type is not offered|A Malaysian postcode has 5 digits|Enter a 5-digit postcode|Enter a 6-digit postal code|As-is check-in|Select the tenancy for this check-out|Same landlord needs an existing property|Address, postal code, landlord, and tenant are all required|Tenancy dates are not valid|The tenancy must end after it starts|A new tenancy keeps the same team|No previous landlord on file|Room name is required|Only photos can be marked up|Only a photo can be marked|Identity number is too short|Choose enough seats for every active team member|Add the landlord email before sending an invite)/.test(message)) {
         return Response.json({ error: 'invalid_request', ...(message && !(error instanceof ZodError) && !(error instanceof SyntaxError) ? { message } : {}) }, { status: 400 })
       }
       if (/^(A Pro plan is needed to add room videos|Each room can hold up to 2 walkthrough videos)/.test(message)) {
@@ -107,7 +107,7 @@ export function authed<P>(
           message: 'Address lookup is temporarily unavailable. Enter the street and postal code manually.',
         }, { status: 502 })
       }
-      if (/^(Too many address lookups|Daily limit reached|Too many listing descriptions generated today)/.test(message)) {
+      if (/^(Too many address lookups|Daily limit reached|Too many listing descriptions generated today|An invite was just sent\.)/.test(message)) {
         return Response.json({ error: 'rate_limited', message }, { status: 429 })
       }
       if (/^Plan limit reached/.test(message)) {

@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { usePwa } from '@/components/locale'
 
+type ContactOption = { name: string; email: string | null; roles: string[] }
+
 type PropertyDetailsProps = {
   property: {
     id: string
@@ -21,6 +23,7 @@ type PropertyDetailsProps = {
     canEditPropertyDetails: boolean
     propertyDetailsLockedReason: string | null
   }
+  contacts?: ContactOption[]
 }
 
 const PROPERTY_TYPE_OPTIONS = ['PRIVATE_NON_LANDED', 'HDB', 'LANDED', 'COMMERCIAL'] as const
@@ -34,7 +37,7 @@ function parseOptionalInt(raw: string, min: number, max: number, label: string):
   return { value: parsed }
 }
 
-export function PropertyDetailsCard({ property }: PropertyDetailsProps) {
+export function PropertyDetailsCard({ property, contacts = [] }: PropertyDetailsProps) {
   const w = usePwa()
   const router = useRouter()
   const [expanded, setExpanded] = useState(false)
@@ -306,32 +309,62 @@ export function PropertyDetailsCard({ property }: PropertyDetailsProps) {
           </div>
 
           {canEditLandlord && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="property-details-landlord-name" className="block text-sm font-medium text-gray-700">
-                  Landlord name {w.optional}
-                </label>
-                <input
-                  id="property-details-landlord-name"
-                  type="text"
-                  disabled={!canEdit || saving}
-                  value={landlordName}
-                  onChange={(event) => setLandlordName(event.target.value)}
-                  className="field mt-1 w-full bg-white"
-                />
-              </div>
-              <div>
-                <label htmlFor="property-details-landlord-email" className="block text-sm font-medium text-gray-700">
-                  Landlord email {w.optional}
-                </label>
-                <input
-                  id="property-details-landlord-email"
-                  type="email"
-                  disabled={!canEdit || saving}
-                  value={landlordEmail}
-                  onChange={(event) => setLandlordEmail(event.target.value)}
-                  className="field mt-1 w-full bg-white"
-                />
+            <div className="space-y-3">
+              {canEdit && contacts.length > 0 && (
+                <div>
+                  <label htmlFor="property-details-landlord-contact" className="block text-sm font-medium text-gray-700">
+                    Choose from your contacts
+                  </label>
+                  <select
+                    id="property-details-landlord-contact"
+                    disabled={saving}
+                    defaultValue=""
+                    onChange={(event) => {
+                      const picked = contacts[Number(event.target.value)]
+                      if (!picked) return
+                      setLandlordName(picked.name)
+                      setLandlordEmail(picked.email ?? '')
+                    }}
+                    className="field mt-1 w-full bg-white"
+                  >
+                    <option value="">Select a landlord contact...</option>
+                    {[...contacts]
+                      .sort((a, b) => Number(b.roles.includes('LANDLORD')) - Number(a.roles.includes('LANDLORD')))
+                      .map((contact, idx) => (
+                        <option key={`${contact.name}-${contact.email ?? idx}`} value={contacts.indexOf(contact)}>
+                          {contact.email ? `${contact.name} (${contact.email})` : contact.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="property-details-landlord-name" className="block text-sm font-medium text-gray-700">
+                    Landlord name {w.optional}
+                  </label>
+                  <input
+                    id="property-details-landlord-name"
+                    type="text"
+                    disabled={!canEdit || saving}
+                    value={landlordName}
+                    onChange={(event) => setLandlordName(event.target.value)}
+                    className="field mt-1 w-full bg-white"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="property-details-landlord-email" className="block text-sm font-medium text-gray-700">
+                    Landlord email {w.optional}
+                  </label>
+                  <input
+                    id="property-details-landlord-email"
+                    type="email"
+                    disabled={!canEdit || saving}
+                    value={landlordEmail}
+                    onChange={(event) => setLandlordEmail(event.target.value)}
+                    className="field mt-1 w-full bg-white"
+                  />
+                </div>
               </div>
             </div>
           )}

@@ -5,6 +5,7 @@ import '../models/property_work.dart';
 import '../services/api.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
+import 'contact_picker_screen.dart';
 
 class PropertyDetailsScreen extends StatefulWidget {
   const PropertyDetailsScreen({
@@ -85,6 +86,19 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   int? _parsedOptionalInt(TextEditingController controller) {
     final raw = controller.text.trim();
     return raw.isEmpty ? null : int.parse(raw);
+  }
+
+  Future<void> _chooseLandlordContact() async {
+    final chosen = await Navigator.of(context).push<Contact>(
+      MaterialPageRoute(
+        builder: (_) => ContactPickerScreen(api: _api, role: 'LANDLORD'),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() {
+      _landlordName.text = chosen.name;
+      _landlordEmail.text = chosen.email ?? '';
+    });
   }
 
   Future<void> _save() async {
@@ -330,6 +344,17 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       return null;
                     },
                   ),
+                  if (canEdit) ...[
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _busy ? null : _chooseLandlordContact,
+                        icon: const Icon(Icons.person_outline, size: 18),
+                        label: Text(t.chooseFromYourContacts),
+                      ),
+                    ),
+                  ],
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 16),

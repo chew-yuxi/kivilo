@@ -492,6 +492,65 @@ export async function sendSignedCopy(to: string, copy: SignedCopy, pdf: SignedCo
   if (error) throw new Error(`Resend refused the signed copy: ${error.message}`)
 }
 
+export function landlordInviteEmail(input: {
+  landlordName: string
+  agentName: string
+  agencyName: string | null
+  address: string
+  email: string
+}) {
+  const origin = (process.env.KIVILO_APP_URL?.trim() || 'https://my.kivilo.app').replace(/\/$/u, '')
+  const loginUrl = `${origin}/login`
+  const managedBy = input.agencyName ? `${input.agentName} (${input.agencyName})` : input.agentName
+  const subject = `${input.agentName} added ${input.address} on Kivilo`
+  const text = [
+    `Hi ${input.landlordName},`,
+    '',
+    `${managedBy} added ${input.address} to your portfolio on Kivilo.`,
+    '',
+    `Sign in with ${input.email} to view this home under Homes I own:`,
+    `Mobile app: https://kivilo.app`,
+    `Web browser: ${loginUrl}`,
+    '',
+    'Kivilo uses a six-digit sign-in code sent to your email when you open the app or website.',
+  ].join('\n')
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;padding:24px;background:#f9fafb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#111827">
+    <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:32px">
+      <h1 style="margin:0 0 12px;font-size:18px;font-weight:600">${escapeHtml(subject)}</h1>
+      <p style="margin:0 0 16px;font-size:14px;line-height:22px;color:#374151">
+        Hi ${escapeHtml(input.landlordName)}, ${escapeHtml(managedBy)} added <strong>${escapeHtml(input.address)}</strong> to your portfolio on Kivilo.
+      </p>
+      <p style="margin:0 0 20px;font-size:14px;line-height:22px;color:#374151">
+        Sign in with <strong>${escapeHtml(input.email)}</strong> to see this property under <strong>Homes I own</strong>.
+      </p>
+      <div style="margin:0 0 20px">
+        <a href="https://kivilo.app" style="display:inline-block;background:#db2777;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 18px;border-radius:999px">Get the Kivilo app</a>
+        <a href="${escapeHtml(loginUrl)}" style="display:inline-block;margin-left:10px;color:#be185d;text-decoration:none;font-weight:600;font-size:14px;padding:11px 12px">Open on web</a>
+      </div>
+      <p style="margin:0;font-size:12px;line-height:18px;color:#6b7280">
+        Sign in using the six-digit email code for ${escapeHtml(input.email)}.
+      </p>
+    </div>
+  </body>
+</html>`
+  return { subject, text, html }
+}
+
+export async function sendLandlordInvite(
+  to: string,
+  input: Parameters<typeof landlordInviteEmail>[0],
+  idempotencyKey: string,
+) {
+  const { subject, text, html } = landlordInviteEmail(input)
+  const { error } = await resend().emails.send(
+    { from: sender(), to, subject, text, html },
+    { idempotencyKey },
+  )
+  if (error) throw new Error(`Resend refused the landlord invite email: ${error.message}`)
+}
+
 function escapeHtml(value: string) {
   return value
     .replaceAll('&', '&amp;')

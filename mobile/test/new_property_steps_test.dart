@@ -16,6 +16,16 @@ class _PropertyApi extends Api {
   _PropertyApi() : super(attachAuth: false);
   final submissions = <Map<String, Object?>>[];
   bool failOnce = false;
+  List<Contact> contactList = const [
+    Contact(
+      name: 'Owner Lim',
+      email: 'owner@example.com',
+      roles: ['LANDLORD'],
+    ),
+  ];
+
+  @override
+  Future<List<Contact>> contacts() async => contactList;
   @override
   Future<List<AddressMatch>> searchAddresses(String query) async => [
     const AddressMatch(
@@ -232,6 +242,34 @@ void main() {
       expect(created!.goal, NewPropertyGoal.ongoingTenancy);
       expect(created!.landlordName, 'Owner Tan');
       expect(created!.landlordEmail, 'owner@example.com');
+    },
+  );
+  testWidgets(
+    'tapping Choose from your contacts fills Step 2 landlord fields',
+    (t) async {
+      final api = _PropertyApi();
+      await _open(t, api, hasTeam: false);
+      await t.enterText(_field('Street address'), '25 Orchard Road');
+      await t.enterText(_field('Postal code'), '238801');
+      await _tap(t, 'Next');
+      final contactsButton = find.text('Choose from your contacts');
+      await t.ensureVisible(contactsButton);
+      await t.tap(contactsButton);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Owner Lim'));
+      await t.pumpAndSettle();
+      await _tap(t, 'Next');
+      await _tap(t, 'Property record only');
+      await _tap(t, 'Create property');
+      expect(api.submissions.single, {
+        'line1': '25 Orchard Road',
+        'postal': '238801',
+        'type': 'PRIVATE_NON_LANDED',
+        'team': null,
+        'bedrooms': null,
+        'landlordName': 'Owner Lim',
+        'landlordEmail': 'owner@example.com',
+      });
     },
   );
 }

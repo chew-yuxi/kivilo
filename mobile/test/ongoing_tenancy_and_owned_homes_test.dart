@@ -6,16 +6,21 @@ import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/screens/new_tenancy_screen.dart';
 import 'package:kivilo/screens/party_homes_screen.dart';
+import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/workspace.dart';
+import 'package:kivilo/ui/kivilo_theme.dart';
 
 class _FakeTenancyApi extends Api {
   _FakeTenancyApi({
     this.owned = const [],
+    this.overview,
   }) : super(attachAuth: false);
 
   final List<OwnedPropertySummary> owned;
+  PropertyOverview? overview;
   final submittedTenancies = <Map<String, dynamic>>[];
+  int inviteCalls = 0;
 
   @override
   Future<UserProfile> me() async => const UserProfile(
@@ -55,6 +60,57 @@ class _FakeTenancyApi extends Api {
   ) async {
     submittedTenancies.add({'propertyId': propertyId, ...body});
     return {'id': 'tenancy-created', 'propertyId': propertyId};
+  }
+
+  @override
+  Future<List<Contact>> contacts() async => const [
+    Contact(
+      name: 'Saved Landlord',
+      email: 'saved-landlord@example.com',
+      roles: ['LANDLORD'],
+    ),
+    Contact(
+      name: 'Saved Tenant',
+      email: 'saved-tenant@example.com',
+      roles: ['TENANT'],
+    ),
+  ];
+
+  @override
+  Future<PropertyOverview> propertyOverview(String id) async {
+    if (readingSavedCopy) throw StateError('nothing saved');
+    return overview!;
+  }
+
+  @override
+  Future<Map<String, dynamic>> invitePropertyLandlord(String propertyId) async {
+    inviteCalls++;
+    const invitedAt = '2026-12-08T10:00:00.000Z';
+    if (overview != null) {
+      overview = PropertyOverview(
+        id: overview!.id,
+        address: overview!.address,
+        line1: overview!.line1,
+        unit: overview!.unit,
+        postalCode: overview!.postalCode,
+        propertyType: overview!.propertyType,
+        state: overview!.state,
+        stage: overview!.stage,
+        stageLabel: overview!.stageLabel,
+        canOpenTimeline: overview!.canOpenTimeline,
+        canEditPropertyDetails: overview!.canEditPropertyDetails,
+        landlordId: overview!.landlordId,
+        landlordName: overview!.landlordName,
+        landlordEmail: overview!.landlordEmail,
+        canInviteLandlord: overview!.canInviteLandlord,
+        landlordInvitedAt: invitedAt,
+        terms: overview!.terms,
+      );
+    }
+    return {
+      'sentTo': overview?.landlordEmail ?? 'owner@example.com',
+      'invitedAt': invitedAt,
+    };
   }
 }
 
@@ -215,6 +271,117 @@ void main() {
         find.text('Active tenancy, no handover report attached.'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'NewTenancyScreen contact pickers fill landlord and tenant fields',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 900);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeTenancyApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NewTenancyScreen(
+            api: api,
+            propertyId: 'prop-1',
+            address: '18 Cairnhill Circle',
+            currency: 'SGD',
+          ),
+        ),
+      );
+
+      final buttons = find.text('Choose from your contacts');
+      expect(buttons, findsNWidgets(2));
+
+      await tester.ensureVisible(buttons.at(0));
+      await tester.tap(buttons.at(0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved Landlord'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(buttons.at(1));
+      await tester.tap(buttons.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved Tenant'));
+      await tester.pumpAndSettle();
+
+      final saveButton = find.widgetWithText(FilledButton, 'Add ongoing tenancy');
+      await tester.dragUntilVisible(
+        saveButton,
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      expect(api.submittedTenancies.single, containsPair('landlordName', 'Saved Landlord'));
+      expect(
+        api.submittedTenancies.single,
+        containsPair('landlordEmail', 'saved-landlord@example.com'),
+      );
+      expect(api.submittedTenancies.single, containsPair('tenantName', 'Saved Tenant'));
+      expect(
+        api.submittedTenancies.single,
+        containsPair('tenantEmail', 'saved-tenant@example.com'),
+      );
+    },
+  );
+
+  testWidgets(
+    'PropertyScreen shows landlord status cue, sends invite email, and shows Resend with sent date',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 900);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeTenancyApi(
+        overview: const PropertyOverview(
+          id: 'prop-1',
+          address: '#08-01, 18 Cairnhill Circle, Singapore 229767',
+          line1: '18 Cairnhill Circle',
+          unit: '#08-01',
+          postalCode: '229767',
+          propertyType: 'PRIVATE_NON_LANDED',
+          state: 'ACTIVE',
+          stage: 'PRE_LEASE',
+          stageLabel: 'Ready to lease',
+          canOpenTimeline: false,
+          canEditPropertyDetails: true,
+          landlordId: 'landlord-1',
+          landlordName: 'Owner Tan',
+          landlordEmail: 'owner@example.com',
+          canInviteLandlord: true,
+          terms: [],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PropertyScreen(propertyId: 'prop-1', api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Appears in their Homes I own when they sign in with owner@example.com.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Send invite email'), findsOneWidget);
+      expect(find.text('Share invite'), findsOneWidget);
+
+      await tester.tap(find.text('Send invite email'));
+      await tester.pumpAndSettle();
+
+      expect(api.inviteCalls, 1);
+      expect(find.text('Invite sent to owner@example.com.'), findsOneWidget);
+      expect(find.text('Resend invite email'), findsOneWidget);
+      expect(find.textContaining('Invite sent 8 Dec 2026'), findsOneWidget);
     },
   );
 }

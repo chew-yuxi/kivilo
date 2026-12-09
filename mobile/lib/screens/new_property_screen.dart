@@ -9,6 +9,7 @@ import '../services/api.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
+import 'contact_picker_screen.dart';
 
 enum _PropertyStep { team, address, details, goal }
 
@@ -234,6 +235,19 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _chooseLandlordContact() async {
+    final chosen = await Navigator.of(context).push<Contact>(
+      MaterialPageRoute(
+        builder: (_) => ContactPickerScreen(api: _api, role: 'LANDLORD'),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() {
+      _landlordName.text = chosen.name;
+      _landlordEmail.text = chosen.email ?? '';
+    });
   }
 
   void _moveTo(_PropertyStep step) {
@@ -612,6 +626,15 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                       labelText: t.landlordEmailOptional,
                     ),
                     validator: _optionalEmail,
+                  ),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _saving ? null : _chooseLandlordContact,
+                      icon: const Icon(Icons.person_outline, size: 18),
+                      label: Text(t.chooseFromYourContacts),
+                    ),
                   ),
                 ],
                 if (_step == _PropertyStep.goal) ...[

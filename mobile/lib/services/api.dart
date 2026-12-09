@@ -1182,6 +1182,14 @@ class Api {
     await _dio.patch('/api/v1/properties/$propertyId/details', data: body);
   });
 
+  Future<Map<String, dynamic>> invitePropertyLandlord(String propertyId) =>
+      _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>(
+          '/api/v1/properties/$propertyId/landlord-invite',
+        );
+        return response.data ?? const {};
+      });
+
   Future<List<MaintenanceCaseSummary>> maintenanceCases(
     String tenancyId,
   ) async {

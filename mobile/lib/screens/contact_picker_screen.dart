@@ -77,7 +77,7 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
             return KiviloMessage(
               icon: Icons.person_outline,
               title: t.noContactsYet,
-              body: 'Landlords and tenants on your tenancies appear here.',
+              body: 'Landlords and tenants on your properties appear here.',
               actionLabel: 'Back to form',
               onAction: () => Navigator.maybePop(context),
             );
