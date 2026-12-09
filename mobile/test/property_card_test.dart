@@ -50,9 +50,10 @@ void main() {
         }),
       ),
     );
+    expect(find.text('Check-in'), findsOneWidget);
     expect(find.text('Waiting on Lee and Tan to sign'), findsOneWidget);
     expect(find.text('Check-in awaiting signatures'), findsNothing);
-    expect(find.text('4 months left'), findsOneWidget);
+    expect(find.text('4 mo left'), findsOneWidget);
     expect(find.text('2 open repairs'), findsOneWidget);
     expect(find.text('1 update to acknowledge'), findsOneWidget);
     expect(find.text('Deposit: 1 answer pending'), findsOneWidget);
@@ -64,13 +65,14 @@ void main() {
     tester,
   ) async {
     await _show(tester, PropertyWorkItem.fromJson(_json({})));
-    expect(find.text('Tenancy running'), findsOneWidget);
+    expect(find.text('Running'), findsOneWidget);
+    expect(find.text('Tan Wei Ling'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.textContaining('open repair'), findsNothing);
   });
 
   testWidgets(
-    'an early check-out shows repair pills below metadata without a countdown',
+    'an early check-out promotes a single open repair inline beside Ended without a countdown',
     (tester) async {
       await _show(
         tester,
@@ -92,34 +94,36 @@ void main() {
       );
       expect(
         top('1 open repair'),
-        greaterThan(top('Ended')),
+        greaterThan(top('12 Marina Boulevard #23-01, 018982')),
       );
       expect(find.byType(LinearProgressIndicator), findsNothing);
     },
   );
 
-  testWidgets('published listing renders single live views micro-pill without duplicate line', (
-    tester,
-  ) async {
-    await _show(
-      tester,
-      PropertyWorkItem.fromJson(
-        _json({
-          'tenant': '',
-          'stage': 'PRE_LEASE',
-          'stageLabel': 'Ready to lease',
-          'nextStep': 'Listing live · 24 views',
-          'marketingPhotoCount': 6,
-          'listingPublished': true,
-          'listingViews': 24,
-          'listingEnquiries': 2,
-        }),
-      ),
-    );
-    expect(find.text('Ready to lease'), findsOneWidget);
-    expect(find.text('Listing live · 24 views'), findsNothing);
-    expect(find.text('Live, 24 views, 2 enquiries'), findsOneWidget);
-  });
+  testWidgets(
+    'published listing renders inline views and enquiries with Live badge and no duplicate line',
+    (tester) async {
+      await _show(
+        tester,
+        PropertyWorkItem.fromJson(
+          _json({
+            'tenant': '',
+            'stage': 'PRE_LEASE',
+            'stageLabel': 'Ready to lease',
+            'nextStep': 'Listing live · 24 views',
+            'marketingPhotoCount': 6,
+            'listingPublished': true,
+            'listingViews': 24,
+            'listingEnquiries': 2,
+          }),
+        ),
+      );
+      expect(find.text('Live'), findsOneWidget);
+      expect(find.text('24 views, 2 enquiries'), findsOneWidget);
+      expect(find.text('Listing live · 24 views'), findsNothing);
+      expect(find.text('Ready to lease'), findsNothing);
+    },
+  );
 
   testWidgets('attention labels wrap cleanly on a narrow phone with large text', (
     tester,
@@ -174,10 +178,31 @@ void main() {
     );
     await lease('2026-11-01T00:00:00Z', '2028-10-31T00:00:00Z');
     expect(find.text('Starts 1 Nov 2026'), findsOneWidget);
+    await lease('2025-11-01T00:00:00Z', '2027-03-01T00:00:00Z');
+    expect(find.text('4 mo left'), findsOneWidget);
     await lease('2024-11-15T00:00:00Z', '2026-11-14T00:00:00Z');
     expect(find.text('16 days left'), findsOneWidget);
     await lease('2024-10-01T00:00:00Z', '2026-09-30T00:00:00Z');
     expect(find.textContaining('Ended 30 Sep 2026'), findsOneWidget);
+  });
+
+  test('propertyDisplayAddress strips redundant country and postcode suffixes', () {
+    expect(
+      propertyDisplayAddress('141B Mcnair Road, Singapore 322141'),
+      '141B Mcnair Road',
+    );
+    expect(
+      propertyDisplayAddress('05-04, 8 Farrer Road, Singapore 268820'),
+      '05-04, 8 Farrer Road',
+    );
+    expect(
+      propertyDisplayAddress('yu, Singapore 12358'),
+      'yu, Singapore 12358',
+    );
+    expect(
+      propertyDisplayAddress('12 Marina Boulevard #23-01, 018982'),
+      '12 Marina Boulevard #23-01, 018982',
+    );
   });
 
   test('propertyMonogram builds crisp 2-letter building codes from addresses', () {

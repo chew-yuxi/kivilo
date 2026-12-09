@@ -29,6 +29,7 @@ import '../ui/kivilo_search_sheet.dart';
 import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_speed_dial.dart';
 import '../ui/kivilo_theme.dart';
+import '../ui/kivilo_view_tabs.dart';
 import '../ui/marketing_icon.dart';
 import 'cdd_screen.dart';
 import 'country_screen.dart';
@@ -1484,6 +1485,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 properties: properties,
                                 propertiesError: home.propertiesError,
                                 teamDetail: teamDetail,
+                                columns: columns,
                                 cardWidth: cardWidth,
                               ),
                             if (work) ...[
@@ -1934,6 +1936,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required List<PropertyWorkItem> properties,
     required String? propertiesError,
     required AgencyDetail? teamDetail,
+    required int columns,
     required double cardWidth,
   }) {
     final visible = properties.where(_filter.includes).toList();
@@ -2015,9 +2018,19 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           )
         : null;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dividerColor = dark
+        ? Colors.white.withValues(alpha: 0.08)
+        : context.kivilo.hairline;
     final largeHeader = MediaQuery.textScalerOf(context).scale(14) >= 22;
-    final filterPills = KiviloFilterPills(
+    final filterTabs = KiviloViewTabs(
       labels: [for (final filter in visibleFilters) filter.label],
+      counts: [
+        for (final filter in visibleFilters)
+          filter.state != 'active' || _filter.state != 'active'
+              ? null
+              : '${properties.where(filter.includes).length}',
+      ],
       selected: selectedFilterIndex < 0 ? 0 : selectedFilterIndex,
       onChanged: (index) => _selectFilter(visibleFilters[index]),
     );
@@ -2028,29 +2041,30 @@ class _HomeScreenState extends State<HomeScreen> {
         'Portfolio',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 4),
       KeyedSubtree(
         key: _propertiesKey,
         child: agentPill == null
-            ? filterPills
+            ? filterTabs
             : largeHeader
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Align(alignment: Alignment.centerLeft, child: agentPill),
                   const SizedBox(height: 8),
-                  filterPills,
+                  filterTabs,
                 ],
               )
             : Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Expanded(child: filterPills),
+                  Expanded(child: filterTabs),
                   const SizedBox(width: 8),
                   agentPill,
                 ],
               ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 4),
       AnimatedSwitcher(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
@@ -2114,9 +2128,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 )
+              : columns == 1
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < visible.length; i++) ...[
+                      if (i > 0)
+                        Divider(
+                          height: 1,
+                          thickness: 0.6,
+                          indent: 86,
+                          color: dividerColor,
+                        ),
+                      PropertyCard(
+                        property: visible[i],
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          _openProperty(visible[i].id);
+                        },
+                      ),
+                    ],
+                  ],
+                )
               : Wrap(
-                  spacing: 12,
-                  runSpacing: 2,
+                  spacing: 16,
+                  runSpacing: 12,
                   children: [
                     for (final property in visible)
                       SizedBox(

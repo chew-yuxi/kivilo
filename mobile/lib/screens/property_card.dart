@@ -6,8 +6,8 @@ import '../ui/kivilo_format.dart';
 import '../ui/kivilo_theme.dart';
 import 'property_screen.dart';
 
-/// One property in the portfolio list: scannable at a glance with photo, stage
-/// signal, countdown and attention micro-pills.
+/// Editorial property row in the portfolio list: 4:3 cover, street-first title,
+/// compact stage badge, concise metric, tabular lease countdown and attention pills.
 class PropertyCard extends StatelessWidget {
   const PropertyCard({
     super.key,
@@ -26,21 +26,27 @@ class PropertyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final currentTime = now ?? DateTime.now();
     final trashed = property.state == 'TRASHED';
+    final archived = !trashed && property.state == 'ARCHIVED';
     final effectiveStage = trashed ? 'ENDED' : property.stage;
-    final (stageColor, _) = propertyStageColors(
+    final (stageColor, stageBgColor) = propertyStageColors(
       effectiveStage,
       palette: kivilo,
     );
-    final rawStep = property.nextStep ?? property.stageLabel;
-    final step = trashed
-        ? 'Recently deleted'
-        : property.state == 'ARCHIVED'
-        ? 'Archived, ${property.stageLabel}'
-        : property.listingPublished && rawStep.startsWith('Listing live')
-        ? property.stageLabel
-        : rawStep;
+
+    final (stageBadgeLabel, stageFg, stageBg) = trashed
+        ? ('Deleted', kivilo.inkSecondary, kivilo.surface)
+        : archived
+        ? ('Archived', kivilo.inkSecondary, kivilo.surface)
+        : property.listingPublished
+        ? ('Live', kivilo.green, kivilo.greenSoft)
+        : (
+            _stageBadgeLabel(effectiveStage, property.stageLabel),
+            stageColor,
+            stageBgColor,
+          );
 
     final lease = (!trashed &&
             property.stage != 'ENDED' &&
@@ -54,65 +60,88 @@ class PropertyCard extends StatelessWidget {
         : null;
 
     final attention = property.attention;
-    final microPills = <Widget>[
+    final attentionEntries = <({IconData icon, String label})>[
       if (attention.openRepairs > 0)
-        _MicroPill(
+        (
           icon: Icons.build_outlined,
           label: attention.openRepairs == 1
               ? '1 open repair'
               : '${attention.openRepairs} open repairs',
-          foreground: kivilo.amber,
-          background: kivilo.amberSoft,
         ),
       if (attention.pendingUpdates > 0)
-        _MicroPill(
+        (
           icon: Icons.description_outlined,
           label: attention.pendingUpdates == 1
               ? '1 update to acknowledge'
               : '${attention.pendingUpdates} updates to acknowledge',
-          foreground: kivilo.amber,
-          background: kivilo.amberSoft,
         ),
       if (attention.depositAnswersMissing > 0)
-        _MicroPill(
+        (
           icon: Icons.handshake_outlined,
           label: attention.depositAnswersMissing == 1
               ? 'Deposit: 1 answer pending'
               : 'Deposit: ${attention.depositAnswersMissing} answers pending',
-          foreground: kivilo.amber,
-          background: kivilo.amberSoft,
-        ),
-      if (property.listingPublished)
-        _MicroPill(
-          dotColor: kivilo.green,
-          label: [
-            'Live',
-            '${property.listingViews} ${property.listingViews == 1 ? 'view' : 'views'}',
-            if (property.listingEnquiries > 0)
-              '${property.listingEnquiries} ${property.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}',
-          ].join(', '),
-          foreground: kivilo.green,
-          background: kivilo.greenSoft,
-        )
-      else if (property.stage == 'PRE_LEASE' && property.marketingPhotoCount > 0)
-        _MicroPill(
-          icon: Icons.photo_camera_outlined,
-          label:
-              '${property.marketingPhotoCount} ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'}',
-          foreground: kivilo.accent,
-          background: kivilo.roseBlush,
         ),
     ];
 
+    final detail = _rowDetail(
+      property: property,
+      effectiveStage: effectiveStage,
+      trashed: trashed,
+      archived: archived,
+      attentionEntries: attentionEntries,
+    );
+
+    final microPills = <Widget>[
+      if (!detail.consumedAttention)
+        for (final entry in attentionEntries)
+          _MicroPill(
+            icon: entry.icon,
+            label: entry.label,
+            foreground: kivilo.amber,
+            background: kivilo.amberSoft,
+          ),
+    ];
+
     final largeText = MediaQuery.textScalerOf(context).scale(14) >= 21;
+    final mutedInk = dark ? const Color(0xFFA1A1AA) : kivilo.inkSecondary;
+
+    final stageBadge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+      decoration: BoxDecoration(
+        color: stageBg,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        stageBadgeLabel,
+        style: text.labelSmall?.copyWith(
+          color: stageFg,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+
+    final detailText = detail.text == null
+        ? null
+        : Text(
+            detail.text!,
+            maxLines: largeText ? 2 : 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.copyWith(
+              fontSize: 13,
+              color: detail.urgent ? kivilo.amber : mutedInk,
+              fontWeight: FontWeight.w500,
+              height: 1.2,
+            ),
+          );
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 13),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -132,7 +161,7 @@ class PropertyCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            property.address,
+                            propertyDisplayAddress(property.address),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.titleMedium?.copyWith(color: kivilo.ink),
@@ -147,20 +176,13 @@ class PropertyCard extends StatelessWidget {
                                   ? kivilo.amber
                                   : kivilo.inkSecondary,
                               fontWeight: FontWeight.w500,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
                       ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      step,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyMedium?.copyWith(
-                        color: stageColor,
-                        fontWeight: FontWeight.w500,
-                      ),
                     ),
                     if (lease != null && largeText) ...[
                       const SizedBox(height: 2),
@@ -171,9 +193,32 @@ class PropertyCard extends StatelessWidget {
                               ? kivilo.amber
                               : kivilo.inkSecondary,
                           fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
+                    const SizedBox(height: 6),
+                    if (largeText)
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          stageBadge,
+                          ?detailText,
+                        ],
+                      )
+                    else
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          stageBadge,
+                          if (detailText != null) ...[
+                            const SizedBox(width: 8),
+                            Expanded(child: detailText),
+                          ],
+                        ],
+                      ),
                     if (microPills.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Wrap(spacing: 6, runSpacing: 4, children: microPills),
@@ -186,6 +231,157 @@ class PropertyCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Strips redundant country and postcode suffixes (e.g. `, Singapore 322141`)
+/// when the street prefix stays clearly identifiable on its own.
+String propertyDisplayAddress(String address) {
+  final stripped = address
+      .replaceFirst(
+        RegExp(
+          r',\s*(?:Singapore(?:\s+\d{5,6})?|Malaysia(?:\s+\d{5})?)$',
+          caseSensitive: false,
+        ),
+        '',
+      )
+      .trim();
+  return stripped.length >= 4 ? stripped : address;
+}
+
+String _stageBadgeLabel(String stage, String fallback) => switch (stage) {
+  'PRE_LEASE' => 'Ready to lease',
+  'CHECK_IN' || 'CHECK_IN_IN_PROGRESS' || 'CHECK_IN_AWAITING' => 'Check-in',
+  'RUNNING' => 'Running',
+  'CHECK_OUT_DUE' => 'Check-out due',
+  'CHECK_OUT' || 'CHECK_OUT_IN_PROGRESS' || 'CHECK_OUT_AWAITING' => 'Check-out',
+  'ENDED' => 'Ended',
+  _ => fallback,
+};
+
+({String? text, bool urgent, bool consumedAttention}) _rowDetail({
+  required PropertyWorkItem property,
+  required String effectiveStage,
+  required bool trashed,
+  required bool archived,
+  required List<({IconData icon, String label})> attentionEntries,
+}) {
+  if (trashed) {
+    return (text: 'Recently deleted', urgent: false, consumedAttention: false);
+  }
+  if (archived) {
+    return (
+      text: property.stageLabel,
+      urgent: false,
+      consumedAttention: false,
+    );
+  }
+  if (property.listingPublished) {
+    final views =
+        '${property.listingViews} ${property.listingViews == 1 ? 'view' : 'views'}';
+    final enquiries = property.listingEnquiries > 0
+        ? ', ${property.listingEnquiries} ${property.listingEnquiries == 1 ? 'enquiry' : 'enquiries'}'
+        : '';
+    return (
+      text: '$views$enquiries',
+      urgent: false,
+      consumedAttention: false,
+    );
+  }
+  final nextStep = property.nextStep;
+  switch (effectiveStage) {
+    case 'PRE_LEASE':
+      if (property.marketingPhotoCount > 0) {
+        return (
+          text:
+              '${property.marketingPhotoCount} ${property.marketingPhotoCount == 1 ? 'photo' : 'photos'} ready',
+          urgent: false,
+          consumedAttention: false,
+        );
+      }
+      if (nextStep == null ||
+          nextStep == 'Add marketing photos, tenancy, or check-in') {
+        return (
+          text: 'Add photos or tenancy',
+          urgent: false,
+          consumedAttention: false,
+        );
+      }
+      return (
+        text: nextStep.replaceAll(' · ', ', '),
+        urgent: false,
+        consumedAttention: false,
+      );
+    case 'CHECK_IN':
+    case 'CHECK_IN_IN_PROGRESS':
+    case 'CHECK_OUT':
+    case 'CHECK_OUT_IN_PROGRESS':
+      final match = RegExp(
+        r'^(?:Check-in|Check-out):\s*(\d+)\s+of\s+(\d+)\s+rooms?\s+reviewed$',
+        caseSensitive: false,
+      ).firstMatch(nextStep ?? '');
+      if (match != null) {
+        final reviewed = match.group(1)!;
+        final total = match.group(2)!;
+        return (
+          text: '$reviewed of $total ${total == '1' ? 'room' : 'rooms'}',
+          urgent: false,
+          consumedAttention: false,
+        );
+      }
+      if (RegExp(
+        r'^(?:Check-in|Check-out)\s+started,\s*no rooms yet$',
+        caseSensitive: false,
+      ).hasMatch(nextStep ?? '')) {
+        return (text: 'No rooms yet', urgent: false, consumedAttention: false);
+      }
+      return (
+        text: nextStep != null && nextStep != property.stageLabel
+            ? nextStep.replaceAll(' · ', ', ')
+            : null,
+        urgent: false,
+        consumedAttention: false,
+      );
+    case 'CHECK_IN_AWAITING':
+    case 'CHECK_OUT_AWAITING':
+      return (
+        text: (nextStep ?? 'Awaiting signatures').replaceAll(' · ', ', '),
+        urgent: false,
+        consumedAttention: false,
+      );
+    case 'CHECK_OUT_DUE':
+      if (nextStep == null) {
+        return (text: null, urgent: false, consumedAttention: false);
+      }
+      final trimmed = nextStep
+          .replaceFirst(RegExp(r'^Check-out\s+', caseSensitive: false), '')
+          .trim();
+      final detail = trimmed.isEmpty
+          ? null
+          : '${trimmed[0].toUpperCase()}${trimmed.substring(1)}'.replaceAll(
+              ' · ',
+              ', ',
+            );
+      return (text: detail, urgent: false, consumedAttention: false);
+    default:
+      if (nextStep != null && nextStep != property.stageLabel) {
+        return (
+          text: nextStep.replaceAll(' · ', ', '),
+          urgent: false,
+          consumedAttention: false,
+        );
+      }
+      if (attentionEntries.length == 1) {
+        return (
+          text: attentionEntries.single.label,
+          urgent: true,
+          consumedAttention: true,
+        );
+      }
+      if (effectiveStage == 'RUNNING' && property.tenant.isNotEmpty) {
+        return (text: property.tenant, urgent: false, consumedAttention: false);
+      }
+      return (text: null, urgent: false, consumedAttention: false);
   }
 }
 
@@ -212,20 +408,18 @@ class PropertyCard extends StatelessWidget {
     );
   }
   final months = days ~/ 30;
-  return (label: '$months months left', urgent: false);
+  return (label: '$months mo left', urgent: false);
 }
 
 class _MicroPill extends StatelessWidget {
   const _MicroPill({
-    this.icon,
-    this.dotColor,
+    required this.icon,
     required this.label,
     required this.foreground,
     required this.background,
   });
 
-  final IconData? icon;
-  final Color? dotColor;
+  final IconData icon;
   final String label;
   final Color foreground;
   final Color background;
@@ -240,17 +434,8 @@ class _MicroPill extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[
-          Icon(icon, size: 13, color: foreground),
-          const SizedBox(width: 4),
-        ] else if (dotColor != null) ...[
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 5),
-        ],
+        Icon(icon, size: 13, color: foreground),
+        const SizedBox(width: 4),
         Flexible(
           child: Text(
             label,
@@ -431,16 +616,19 @@ class _Cover extends StatelessWidget {
   final String address;
   final String seed;
 
-  static const _size = 48.0;
+  static const _width = 72.0;
+  static const _height = 54.0;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final tint = _monogramTint(seed, dark: dark);
     final placeholder = Container(
+      width: _width,
+      height: _height,
       decoration: BoxDecoration(
         color: tint.bg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: tint.border, width: 1),
       ),
       alignment: Alignment.center,
@@ -455,22 +643,30 @@ class _Cover extends StatelessWidget {
         ),
       ),
     );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: SizedBox.square(
-        dimension: _size,
-        child: url == null
-            ? placeholder
-            : Image(
-                image: ResizeImage.resizeIfNeeded(
-                  (_size * MediaQuery.devicePixelRatioOf(context)).round(),
-                  null,
-                  StoredNetworkImage(url!),
-                ),
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => placeholder,
-              ),
+    if (url == null) return placeholder;
+
+    final photoRingColor = dark
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.07);
+    return Container(
+      width: _width,
+      height: _height,
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: photoRingColor, width: 1),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image(
+          image: ResizeImage.resizeIfNeeded(
+            (_width * MediaQuery.devicePixelRatioOf(context)).round(),
+            null,
+            StoredNetworkImage(url!),
+          ),
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => placeholder,
+        ),
       ),
     );
   }

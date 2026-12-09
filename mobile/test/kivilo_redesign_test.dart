@@ -28,6 +28,7 @@ import 'package:kivilo/ui/kivilo_drawer.dart';
 import 'package:kivilo/ui/kivilo_guides.dart';
 import 'package:kivilo/ui/kivilo_icons.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/ui/kivilo_view_tabs.dart';
 import 'package:kivilo/ui/marketing_walkthrough_drawer.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -525,21 +526,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Calm 2-section Home: Up next carousel + Portfolio section + monochrome All filter, without 2x2 KPI wall.
+    // Calm 2-section Home: Up next carousel + Portfolio section + view-tab filters, without 2x2 KPI wall.
     expect(find.text('Up next'), findsOneWidget);
     expect(find.text('Properties'), findsOneWidget);
     expect(find.text('Portfolio'), findsOneWidget);
     expect(find.text('Renewals'), findsNothing);
     expect(find.text('Signatures'), findsNothing);
-    expect(find.text('All'), findsOneWidget);
-    final allPillContainer = tester.widget<AnimatedContainer>(
-      find
-          .ancestor(of: find.text('All'), matching: find.byType(AnimatedContainer))
-          .first,
-    );
     expect(
-      (allPillContainer.decoration! as BoxDecoration).color,
-      Colors.white,
+      find.descendant(
+        of: find.byType(KiviloViewTabs),
+        matching: find.text('All'),
+      ),
+      findsOneWidget,
     );
     await tester.scrollUntilVisible(
       find.text('Privacy & terms'),

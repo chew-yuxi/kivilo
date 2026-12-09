@@ -788,17 +788,40 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                               ),
                             ),
                           if (visible.isNotEmpty)
-                            Wrap(
-                              spacing: 16,
-                              runSpacing: 16,
-                              children: [
-                                for (final property in visible)
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _propertyCard(property),
+                            columns == 1
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (var i = 0; i < visible.length; i++) ...[
+                                        if (i > 0)
+                                          Divider(
+                                            height: 1,
+                                            thickness: 0.6,
+                                            indent: 86,
+                                            color:
+                                                Theme.of(context).brightness ==
+                                                    Brightness.dark
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.08,
+                                                  )
+                                                : kivilo.hairline,
+                                          ),
+                                        _propertyCard(visible[i]),
+                                      ],
+                                    ],
+                                  )
+                                : Wrap(
+                                    spacing: 16,
+                                    runSpacing: 16,
+                                    children: [
+                                      for (final property in visible)
+                                        SizedBox(
+                                          width: cardWidth,
+                                          child: _propertyCard(property),
+                                        ),
+                                    ],
                                   ),
-                              ],
-                            ),
                         ],
                       ],
                     );

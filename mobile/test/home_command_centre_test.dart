@@ -12,6 +12,7 @@ import 'package:kivilo/screens/home_tasks.dart';
 import 'package:kivilo/screens/inspection_screen.dart';
 import 'package:kivilo/screens/maintenance_case_screen.dart';
 import 'package:kivilo/screens/party_homes_screen.dart';
+import 'package:kivilo/screens/property_card.dart';
 import 'package:kivilo/screens/report_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/ui/handover_guide.dart';
@@ -639,12 +640,15 @@ void main() {
       expect(find.text('Portfolio'), findsOneWidget);
       expect(find.text('Repairs'), findsOneWidget);
       expect(find.text('Marketing'), findsOneWidget);
-      expect(find.text('05-04, 8 Farrer Road, Singapore 268820'), findsOneWidget);
+      expect(find.text('05-04, 8 Farrer Road'), findsOneWidget);
       expect(
-        find.text('6 marketing photos · ready to publish'),
+        find.descendant(
+          of: find.byType(PropertyCard),
+          matching: find.text('Ready to lease'),
+        ),
         findsOneWidget,
       );
-      expect(find.text('6 photos'), findsOneWidget);
+      expect(find.text('6 photos ready'), findsOneWidget);
       expect(find.text('You’re all caught up'), findsNothing);
 
       // Speed-dial Stage photo opens the property picker sheet cleanly.

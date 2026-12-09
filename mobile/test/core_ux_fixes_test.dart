@@ -27,6 +27,7 @@ import 'package:kivilo/services/read_cache.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_layout.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/ui/kivilo_view_tabs.dart';
 import 'package:kivilo/ui/workspace_picker.dart';
 
 class _MemCache extends ReadCache {
@@ -622,7 +623,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final filterY = tester.getTopLeft(find.byType(KiviloFilterPills)).dy;
+    final filterY = tester.getTopLeft(find.byType(KiviloViewTabs)).dy;
     final thumbSearchY = tester.getTopLeft(find.text('Search Kivilo')).dy;
     expect(thumbSearchY, greaterThan(filterY));
 

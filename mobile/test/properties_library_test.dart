@@ -8,6 +8,7 @@ import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/models/renewal.dart';
 import 'package:kivilo/screens/cdd_screen.dart';
 import 'package:kivilo/screens/properties_screen.dart';
+import 'package:kivilo/screens/property_card.dart';
 import 'package:kivilo/screens/property_details_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
 import 'package:kivilo/services/api.dart';
@@ -284,8 +285,12 @@ Future<void> _open(WidgetTester tester, _LibraryApi api) async {
 }
 
 Future<void> _chip(WidgetTester tester, String label) async {
-  await tester.ensureVisible(find.text(label));
-  await tester.tap(find.text(label));
+  final target = find.descendant(
+    of: find.byType(KiviloViewTabs),
+    matching: find.text(label),
+  );
+  await tester.ensureVisible(target);
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
@@ -376,7 +381,13 @@ void main() {
       final api = _LibraryApi();
       await _open(tester, api);
       expect(find.text('Properties'), findsOneWidget);
-      expect(find.text('Check-in awaiting signatures'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PropertyCard),
+          matching: find.text('Awaiting signatures'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('5 properties'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '  BAYVIEW  ');
@@ -440,7 +451,20 @@ void main() {
     await _chip(tester, 'Archived');
     expect(api.states.last, 'archived');
     expect(find.text('1 Archive Walk'), findsOneWidget);
-    expect(find.text('Archived, Ended'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PropertyCard),
+        matching: find.text('Archived'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(PropertyCard),
+        matching: find.text('Ended'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('12 Bayview Road'), findsNothing);
 
     await _chip(tester, 'Recently deleted');
