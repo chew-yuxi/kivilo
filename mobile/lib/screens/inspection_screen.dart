@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:number_flow_flutter/number_flow_flutter.dart';
@@ -9,6 +11,7 @@ import '../l10n/l10n.dart';
 import '../models/inspection.dart';
 import '../models/maintenance.dart' show describeProposal;
 import '../services/api.dart';
+import '../services/app_review_prompt.dart';
 import '../services/document_file.dart';
 import '../services/kivilo_auth.dart';
 import '../services/lidar_scanner.dart';
@@ -320,6 +323,11 @@ class _InspectionScreenState extends State<InspectionScreen> {
       final inspection = await _loading.fresh;
       if (mounted && role == 'Tenant' && inspection.kind == 'CHECK_IN') {
         await showTenantHandover(context, inspectionId: widget.id, api: _api);
+      }
+      if (mounted && inspection.status == 'COMPLETED') {
+        unawaited(
+          AppReviewPrompt.maybeRequest(trigger: ReviewTrigger.signedReport),
+        );
       }
     }
   }

@@ -13,6 +13,7 @@ import '../models/listing.dart';
 import '../models/maintenance.dart';
 import '../models/marketing_asset.dart';
 import '../services/api.dart';
+import '../services/app_review_prompt.dart';
 import '../services/apple_billing.dart';
 import '../services/photo_cache.dart';
 import '../services/play_billing.dart';
@@ -95,6 +96,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
   bool _selectMode = false;
   final Set<String> _selectedIds = <String>{};
   String? _dismissedBatchId;
+  String? _watchingBatchId;
   String _batchStyle = marketingStagingStyles.first;
   String _batchQuality = 'STANDARD';
   Timer? _pollTimer;
@@ -235,6 +237,22 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       return;
     }
     _consecutivePollFailures = 0;
+    final summary = _latestBatchSummary(workspace);
+    if (summary != null && summary.hasActive) {
+      _watchingBatchId = summary.batchId;
+    } else if (_watchingBatchId != null) {
+      final watched = _watchingBatchId;
+      _watchingBatchId = null;
+      if (summary != null &&
+          summary.batchId == watched &&
+          !summary.hasActive &&
+          summary.failed == 0 &&
+          summary.completed > 0) {
+        unawaited(
+          AppReviewPrompt.maybeRequest(trigger: ReviewTrigger.stagingBatch),
+        );
+      }
+    }
     final hasActive = workspace.stagingJobs.any((j) => j.isActive);
     if (hasActive && _pollTimer == null) {
       _pollTimer = Timer.periodic(

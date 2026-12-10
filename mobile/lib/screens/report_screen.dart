@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../models/inspection.dart' show itemConditionLabels;
 import '../models/report.dart';
 import '../services/api.dart';
+import '../services/app_review_prompt.dart';
 import '../services/document_file.dart';
 import '../services/kivilo_auth.dart';
 import '../services/product_events.dart';
@@ -447,6 +449,12 @@ class _ReportScreenState extends State<ReportScreen> {
     );
     if (signed == true && mounted) {
       await _refresh();
+      final fresh = await _loading.fresh;
+      if (mounted && fresh.status == 'COMPLETED') {
+        unawaited(
+          AppReviewPrompt.maybeRequest(trigger: ReviewTrigger.signedReport),
+        );
+      }
     }
   }
 
