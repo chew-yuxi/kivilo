@@ -2,15 +2,15 @@
   "track": "production",
   "releases": [
     {
-      "name": "Kivilo 1.0.2 (35)",
+      "name": "Kivilo 1.0.3 (36)",
       "versionCodes": [
-        "35"
+        "36"
       ],
       "status": "completed",
       "releaseNotes": [
         {
           "language": "en-US",
-          "text": "Add landlords to pre-lease properties, track ongoing tenancies without requiring a check-in report first, and view owned pre-lease homes under Homes I own. Includes updated Open Door app icons, Drop & Go virtual staging and batch review upgrades, offline capture hardening, and stability improvements."
+          "text": "Send tenant invites by email or share sheet, see landlord and tenant invite status at a glance, browse refreshed editorial property cards with portfolio view tabs, and get optional in-app review prompts after completed handovers or clean staging batches."
         }
       ]
     }
