@@ -1,11 +1,11 @@
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../models/maintenance.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
+import '../services/external_url.dart';
 import '../services/workspace.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -404,17 +404,12 @@ class OwnedHomeCard extends StatelessWidget {
 
   Future<void> _openListing(BuildContext context, Uri uri) async {
     try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
-          context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open $uri')),
-        );
-      }
+      await openWebUrl(uri, failureMessage: t.couldNotOpenLink);
     } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(plainError(error))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     }
   }

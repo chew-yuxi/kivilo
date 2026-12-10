@@ -2,11 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../config.dart';
 import '../l10n/l10n.dart';
 import '../services/api_failure.dart';
+import '../services/external_url.dart';
 import '../services/kivilo_auth.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_theme.dart';
@@ -97,11 +96,11 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _openLegal(String path) async {
-    final uri = Uri.parse(Config.apiBase).resolve(path);
     try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw ApiFailure(t.couldNotOpenLink, null);
-      }
+      await openWebUrl(
+        kiviloWebUri(path),
+        failureMessage: t.couldNotOpenLink,
+      );
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
     }
