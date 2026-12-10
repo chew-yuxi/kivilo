@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../l10n/l10n.dart';
@@ -12,6 +11,7 @@ import '../models/maintenance.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
 import '../services/apple_billing.dart';
+import '../services/external_url.dart';
 import '../services/photo_cache.dart';
 import '../services/play_billing.dart';
 import '../services/product_events.dart';
@@ -535,14 +535,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openSupportPath(String path) async {
-    final base = Config.apiBase.trim().isEmpty
-        ? 'https://my.kivilo.app'
-        : Config.apiBase;
-    final uri = Uri.parse(base).resolve(path);
     try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw StateError('Could not open $uri');
-      }
+      await openWebUrl(
+        kiviloWebUri(path),
+        failureMessage: t.couldNotOpenLink,
+      );
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(

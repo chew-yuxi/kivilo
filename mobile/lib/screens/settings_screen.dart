@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../services/external_url.dart';
 import '../services/kivilo_auth.dart';
 
 import '../config.dart';
@@ -131,11 +131,11 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Future<void> _openPage(String path) async {
-    final uri = Uri.parse(Config.apiBase).resolve(path);
     try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw StateError('Could not open $uri');
-      }
+      await openWebUrl(
+        kiviloWebUri(path),
+        failureMessage: t.couldNotOpenLink,
+      );
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
     }

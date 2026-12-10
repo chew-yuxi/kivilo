@@ -5,13 +5,13 @@ import 'package:dio/dio.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/supporting_documents.dart';
 import '../services/api.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
 import '../services/document_file.dart';
+import '../services/external_url.dart';
 import '../services/supporting_document_photos.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -189,9 +189,10 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
       throw const ApiFailure('Account changed. Open this page again.', 401);
     }
     if (widget.openUrl != null) return widget.openUrl!(uri);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      throw const ApiFailure('Could not open this file. Try again.', null);
-    }
+    await openWebUrl(
+      uri,
+      failureMessage: 'Could not open this file. Try again.',
+    );
   }
 
   Future<void> _request() async {

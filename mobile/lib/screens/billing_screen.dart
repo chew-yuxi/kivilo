@@ -3,12 +3,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 import '../models/agency.dart';
 import '../models/billing.dart';
 import '../services/api.dart';
-import '../config.dart';
+import '../services/external_url.dart';
 import '../services/store_billing.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_components.dart';
@@ -133,12 +131,11 @@ class _BillingScreenState extends State<BillingScreen>
             if (_status?.currentProductId case final String id) 'sku': id,
           });
     try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw ApiFailure(
-          t.billingOpenStoreFailed(widget.billing.storeName),
-          null,
-        );
-      }
+      await openWebUrl(
+        uri,
+        failureMessage: t.billingOpenStoreFailed(widget.billing.storeName),
+        allowInAppFallback: false,
+      );
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
     }
@@ -146,12 +143,10 @@ class _BillingScreenState extends State<BillingScreen>
 
   Future<void> _openTerms(String url) async {
     try {
-      if (!await launchUrl(
+      await openWebUrl(
         Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      )) {
-        throw ApiFailure(t.couldNotOpenPageTryAgain, null);
-      }
+        failureMessage: t.couldNotOpenPageTryAgain,
+      );
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
     }
@@ -429,9 +424,7 @@ class _BillingScreenState extends State<BillingScreen>
                     onPressed: () => _openTerms(
                       widget.billing.provider == 'apple'
                           ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
-                          : Uri.parse(
-                              Config.apiBase,
-                            ).resolve('/terms').toString(),
+                          : kiviloWebUri('/terms').toString(),
                     ),
                     child: Text(t.termsOfUse),
                   ),
@@ -439,9 +432,7 @@ class _BillingScreenState extends State<BillingScreen>
                   TextButton(
                     style: kiviloTertiaryStyle(context),
                     onPressed: () => _openTerms(
-                      Uri.parse(
-                        Config.apiBase,
-                      ).resolve('/privacy').toString(),
+                      kiviloWebUri('/privacy').toString(),
                     ),
                     child: Text(t.settingsPrivacyPolicy),
                   ),

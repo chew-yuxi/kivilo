@@ -4,13 +4,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
 import '../models/floor_plan.dart';
 import '../models/listing.dart';
 import '../models/maintenance.dart';
 import '../services/api.dart';
+import '../services/external_url.dart';
 import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -472,7 +472,15 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   Future<void> _openExternal(String rawUrl) async {
     final uri = Uri.tryParse(rawUrl);
     if (uri == null) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      await openWebUrl(uri, failureMessage: t.couldNotOpenLink);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
   }
 
   Future<Uint8List> _floorPlanBytes(
