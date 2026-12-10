@@ -21,6 +21,7 @@ const {
   mockFindFirstPropertyEvent,
   mockCreatePropertyEvent,
   mockSendLandlordInvite,
+  mockSendTenantInvite,
 } = vi.hoisted(() => ({
   mockFindUniqueProperty: vi.fn(),
   mockFindFirstProperty: vi.fn(),
@@ -42,6 +43,7 @@ const {
   mockFindFirstPropertyEvent: vi.fn(),
   mockCreatePropertyEvent: vi.fn(),
   mockSendLandlordInvite: vi.fn(),
+  mockSendTenantInvite: vi.fn(),
 }))
 
 const mockTx = {
@@ -95,6 +97,7 @@ vi.mock('@/lib/db', () => ({
 
 vi.mock('@/lib/email', () => ({
   sendLandlordInvite: mockSendLandlordInvite,
+  sendTenantInvite: mockSendTenantInvite,
 }))
 
 vi.mock('@/lib/property-history', async () => {
@@ -108,6 +111,7 @@ vi.mock('@/lib/property-history', async () => {
 import {
   createStandaloneProperty,
   invitePropertyLandlord,
+  invitePropertyTenant,
   updatePropertyDetails,
 } from '@/lib/properties'
 
@@ -579,5 +583,138 @@ describe('invitePropertyLandlord', () => {
 
     await expect(invitePropertyLandlord('prop-1', 'stranger-1')).rejects.toThrow('Property not found')
     expect(mockSendLandlordInvite).not.toHaveBeenCalled()
+  })
+})
+
+describe('invitePropertyTenant', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockFindFirstAccountDeletion.mockResolvedValue(null)
+    mockFindUniqueActorStakeholder.mockResolvedValue({ name: 'Sarah Lim' })
+    mockFindFirstPropertyEvent.mockResolvedValue(null)
+    mockSendTenantInvite.mockResolvedValue(undefined)
+    mockCreatePropertyEvent.mockResolvedValue({
+      createdAt: new Date('2026-12-10T03:00:00.000Z'),
+    })
+  })
+
+  it('sends an invite email to the newest tenancy tenant and records TENANT_INVITED', async () => {
+    mockFindFirstProperty.mockResolvedValue({
+      id: 'prop-1',
+      line1: '18 Cairnhill Circle',
+      unit: '#08-01',
+      postalCode: '229767',
+      country: 'SG',
+      agency: { name: 'Cairnhill Realty' },
+      landlord: null,
+      tenancies: [
+        {
+          id: 'tenancy-1',
+          agency: { name: 'Cairnhill Realty' },
+          landlord: { id: 'landlord-1', name: 'Owner Tan', email: 'owner@example.com' },
+          tenant: { id: 'tenant-1', name: 'Tenant Ng', email: 'tenant@example.com' },
+        },
+      ],
+    })
+
+    const result = await invitePropertyTenant('prop-1', 'agent-1')
+
+    expect(mockSendTenantInvite).toHaveBeenCalledWith(
+      'tenant@example.com',
+      {
+        tenantName: 'Tenant Ng',
+        agentName: 'Sarah Lim',
+        agencyName: 'Cairnhill Realty',
+        address: '#08-01, 18 Cairnhill Circle, Singapore 229767',
+        email: 'tenant@example.com',
+      },
+      expect.stringMatching(/^tenant-invite-prop-1-\d+$/),
+    )
+    expect(mockCreatePropertyEvent).toHaveBeenCalledWith({
+      data: {
+        propertyId: 'prop-1',
+        tenancyId: 'tenancy-1',
+        inspectionId: null,
+        actorId: 'agent-1',
+        actorName: 'Sarah Lim',
+        kind: 'TENANT_INVITED',
+        summary: 'sent a Kivilo invite to Tenant Ng',
+        detail: { email: 'tenant@example.com' },
+      },
+      select: { createdAt: true },
+    })
+    expect(result).toEqual({
+      sentTo: 'tenant@example.com',
+      invitedAt: '2026-12-10T03:00:00.000Z',
+    })
+  })
+
+  it('refuses when the tenant has no email address', async () => {
+    mockFindFirstProperty.mockResolvedValue({
+      id: 'prop-1',
+      line1: '18 Cairnhill Circle',
+      unit: null,
+      postalCode: '229767',
+      country: 'SG',
+      agency: null,
+      landlord: null,
+      tenancies: [
+        {
+          id: 'tenancy-1',
+          agency: null,
+          landlord: { id: 'landlord-1', name: 'Owner Tan', email: 'owner@example.com' },
+          tenant: { id: 'tenant-1', name: 'Tenant Ng', email: null },
+        },
+      ],
+    })
+
+    await expect(invitePropertyTenant('prop-1', 'agent-1')).rejects.toThrow(
+      'Add the tenant email before sending an invite',
+    )
+    expect(mockSendTenantInvite).not.toHaveBeenCalled()
+  })
+
+  it('enforces the 5-minute cooldown between tenant invites', async () => {
+    mockFindFirstProperty.mockResolvedValue({
+      id: 'prop-1',
+      line1: '18 Cairnhill Circle',
+      unit: null,
+      postalCode: '229767',
+      country: 'SG',
+      agency: null,
+      landlord: null,
+      tenancies: [
+        {
+          id: 'tenancy-1',
+          agency: null,
+          landlord: { id: 'landlord-1', name: 'Owner Tan', email: 'owner@example.com' },
+          tenant: { id: 'tenant-1', name: 'Tenant Ng', email: 'tenant@example.com' },
+        },
+      ],
+    })
+    mockFindFirstPropertyEvent.mockResolvedValue({ id: 'evt-recent' })
+
+    await expect(invitePropertyTenant('prop-1', 'agent-1')).rejects.toThrow(
+      'An invite was just sent. Wait a few minutes before sending another.',
+    )
+    expect(mockSendTenantInvite).not.toHaveBeenCalled()
+  })
+
+  it('refuses pre-lease properties or unauthorized actors with Property not found', async () => {
+    mockFindFirstProperty.mockResolvedValue({
+      id: 'prop-pre',
+      line1: '18 Cairnhill Circle',
+      unit: null,
+      postalCode: '229767',
+      country: 'SG',
+      agency: null,
+      landlord: { id: 'landlord-1', name: 'Owner Tan', email: 'owner@example.com' },
+      tenancies: [],
+    })
+
+    await expect(invitePropertyTenant('prop-pre', 'agent-1')).rejects.toThrow('Property not found')
+    mockFindFirstProperty.mockResolvedValue(null)
+    await expect(invitePropertyTenant('prop-1', 'stranger-1')).rejects.toThrow('Property not found')
+    expect(mockSendTenantInvite).not.toHaveBeenCalled()
   })
 })

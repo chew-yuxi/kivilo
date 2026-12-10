@@ -4,7 +4,7 @@ import { actsAsAgent, standalonePropertyScope } from '@/lib/auth'
 import { allowsPropertyType, countryName, validPostcode } from '@/lib/country'
 import { propertyLabel } from '@/lib/format'
 import { fieldChanges, recordEvent } from '@/lib/property-history'
-import { sendLandlordInvite } from '@/lib/email'
+import { sendLandlordInvite, sendTenantInvite } from '@/lib/email'
 import { PropertyType, type Prisma } from '@/generated/prisma'
 
 const optionalText = (max: number) => z.preprocess(
@@ -414,11 +414,15 @@ export async function updatePropertyDetails(propertyId: string, actorId: string,
   })
 }
 
-const LANDLORD_INVITE_COOLDOWN_MS = 5 * 60 * 1000
+const PARTY_INVITE_COOLDOWN_MS = 5 * 60 * 1000
 
-/// Sends a privacy-safe Kivilo invite email to the property's assigned landlord without
-/// disclosing whether an account already existed, rate-limited to once every 5 minutes.
-export async function invitePropertyLandlord(propertyId: string, actorId: string) {
+async function invitePropertyParty(
+  propertyId: string,
+  actorId: string,
+  role: 'LANDLORD' | 'TENANT',
+) {
+  const isLandlord = role === 'LANDLORD'
+  const eventKind = isLandlord ? 'LANDLORD_INVITED' : 'TENANT_INVITED'
   const [deletion, actor, property, recentInvite] = await Promise.all([
     db.accountDeletionRequest.findFirst({
       where: { stakeholderId: actorId, status: { in: ['PROCESSING', 'COMPLETED'] } },
@@ -433,7 +437,9 @@ export async function invitePropertyLandlord(propertyId: string, actorId: string
         id: propertyId,
         trashedAt: null,
         archivedAt: null,
-        OR: [{ tenancies: { some: actsAsAgent(actorId) } }, standalonePropertyScope(actorId)],
+        ...(isLandlord
+          ? { OR: [{ tenancies: { some: actsAsAgent(actorId) } }, standalonePropertyScope(actorId)] }
+          : { tenancies: { some: actsAsAgent(actorId) } }),
       },
       select: {
         id: true,
@@ -451,6 +457,7 @@ export async function invitePropertyLandlord(propertyId: string, actorId: string
             id: true,
             agency: { select: { name: true } },
             landlord: { select: { id: true, name: true, email: true } },
+            tenant: { select: { id: true, name: true, email: true } },
           },
         },
       },
@@ -458,38 +465,58 @@ export async function invitePropertyLandlord(propertyId: string, actorId: string
     db.propertyEvent.findFirst({
       where: {
         propertyId,
-        kind: 'LANDLORD_INVITED',
-        createdAt: { gt: new Date(Date.now() - LANDLORD_INVITE_COOLDOWN_MS) },
+        kind: eventKind,
+        createdAt: { gt: new Date(Date.now() - PARTY_INVITE_COOLDOWN_MS) },
       },
       select: { id: true },
     }),
   ])
 
   if (deletion) throw new Error('Account is scheduled for deletion')
-  if (!property) throw new Error('Property not found')
+  const latestTenancy = property?.tenancies[0] ?? null
+  if (!property || (!isLandlord && !latestTenancy)) throw new Error('Property not found')
   if (!actor) throw new Error('Account not found')
 
-  const latestTenancy = property.tenancies[0] ?? null
-  const landlord = latestTenancy?.landlord ?? property.landlord
-  if (!landlord?.email) {
-    throw new Error('Add the landlord email before sending an invite')
+  const target = isLandlord ? (latestTenancy?.landlord ?? property.landlord) : latestTenancy?.tenant ?? null
+  if (!target?.email) {
+    throw new Error(
+      isLandlord
+        ? 'Add the landlord email before sending an invite'
+        : 'Add the tenant email before sending an invite',
+    )
   }
   if (recentInvite) {
     throw new Error('An invite was just sent. Wait a few minutes before sending another.')
   }
 
-  const bucket = Math.floor(Date.now() / LANDLORD_INVITE_COOLDOWN_MS)
-  await sendLandlordInvite(
-    landlord.email,
-    {
-      landlordName: landlord.name,
-      agentName: actor.name,
-      agencyName: latestTenancy?.agency?.name ?? property.agency?.name ?? null,
-      address: propertyLabel(property),
-      email: landlord.email,
-    },
-    `landlord-invite-${propertyId}-${bucket}`,
-  )
+  const bucket = Math.floor(Date.now() / PARTY_INVITE_COOLDOWN_MS)
+  const agencyName = latestTenancy?.agency?.name ?? property.agency?.name ?? null
+  const address = propertyLabel(property)
+  if (isLandlord) {
+    await sendLandlordInvite(
+      target.email,
+      {
+        landlordName: target.name,
+        agentName: actor.name,
+        agencyName,
+        address,
+        email: target.email,
+      },
+      `landlord-invite-${propertyId}-${bucket}`,
+    )
+  } else {
+    await sendTenantInvite(
+      target.email,
+      {
+        tenantName: target.name,
+        agentName: actor.name,
+        agencyName,
+        address,
+        email: target.email,
+      },
+      `tenant-invite-${propertyId}-${bucket}`,
+    )
+  }
 
   const event = await db.propertyEvent.create({
     data: {
@@ -498,15 +525,27 @@ export async function invitePropertyLandlord(propertyId: string, actorId: string
       inspectionId: null,
       actorId,
       actorName: actor.name,
-      kind: 'LANDLORD_INVITED',
-      summary: `sent a Kivilo invite to ${landlord.name}`,
-      detail: { email: landlord.email },
+      kind: eventKind,
+      summary: `sent a Kivilo invite to ${target.name}`,
+      detail: { email: target.email },
     },
     select: { createdAt: true },
   })
 
   return {
-    sentTo: landlord.email,
+    sentTo: target.email,
     invitedAt: event.createdAt.toISOString(),
   }
+}
+
+/// Sends a privacy-safe Kivilo invite email to the property's assigned landlord without
+/// disclosing whether an account already existed, rate-limited to once every 5 minutes.
+export async function invitePropertyLandlord(propertyId: string, actorId: string) {
+  return invitePropertyParty(propertyId, actorId, 'LANDLORD')
+}
+
+/// Sends a privacy-safe Kivilo invite email to the property's newest visible tenancy's tenant
+/// without disclosing whether an account already existed, rate-limited to once every 5 minutes.
+export async function invitePropertyTenant(propertyId: string, actorId: string) {
+  return invitePropertyParty(propertyId, actorId, 'TENANT')
 }

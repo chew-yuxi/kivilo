@@ -21,6 +21,7 @@ class _FakeTenancyApi extends Api {
   PropertyOverview? overview;
   final submittedTenancies = <Map<String, dynamic>>[];
   int inviteCalls = 0;
+  int tenantInviteCalls = 0;
 
   @override
   Future<UserProfile> me() async => const UserProfile(
@@ -104,11 +105,46 @@ class _FakeTenancyApi extends Api {
         landlordEmail: overview!.landlordEmail,
         canInviteLandlord: overview!.canInviteLandlord,
         landlordInvitedAt: invitedAt,
+        canInviteTenant: overview!.canInviteTenant,
+        tenantInvitedAt: overview!.tenantInvitedAt,
         terms: overview!.terms,
       );
     }
     return {
       'sentTo': overview?.landlordEmail ?? 'owner@example.com',
+      'invitedAt': invitedAt,
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> invitePropertyTenant(String propertyId) async {
+    tenantInviteCalls++;
+    const invitedAt = '2026-12-10T03:00:00.000Z';
+    if (overview != null) {
+      overview = PropertyOverview(
+        id: overview!.id,
+        address: overview!.address,
+        line1: overview!.line1,
+        unit: overview!.unit,
+        postalCode: overview!.postalCode,
+        propertyType: overview!.propertyType,
+        state: overview!.state,
+        stage: overview!.stage,
+        stageLabel: overview!.stageLabel,
+        canOpenTimeline: overview!.canOpenTimeline,
+        canEditPropertyDetails: overview!.canEditPropertyDetails,
+        landlordId: overview!.landlordId,
+        landlordName: overview!.landlordName,
+        landlordEmail: overview!.landlordEmail,
+        canInviteLandlord: overview!.canInviteLandlord,
+        landlordInvitedAt: overview!.landlordInvitedAt,
+        canInviteTenant: overview!.canInviteTenant,
+        tenantInvitedAt: invitedAt,
+        terms: overview!.terms,
+      );
+    }
+    return {
+      'sentTo': overview?.terms.firstOrNull?.tenantEmail ?? 'tenant@example.com',
       'invitedAt': invitedAt,
     };
   }
@@ -382,6 +418,75 @@ void main() {
       expect(find.text('Invite sent to owner@example.com.'), findsOneWidget);
       expect(find.text('Resend invite email'), findsOneWidget);
       expect(find.textContaining('Invite sent 8 Dec 2026'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'PropertyScreen shows tenant status cue, sends tenant invite, and shows Resend with sent date',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 900);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeTenancyApi(
+        overview: PropertyOverview(
+          id: 'prop-2',
+          address: '#10-02, 20 Marina Way, Singapore 018984',
+          line1: '20 Marina Way',
+          unit: '#10-02',
+          postalCode: '018984',
+          propertyType: 'PRIVATE_NON_LANDED',
+          state: 'ACTIVE',
+          stage: 'RUNNING',
+          stageLabel: 'Ongoing tenancy',
+          canOpenTimeline: false,
+          canEditPropertyDetails: true,
+          landlordId: 'landlord-1',
+          landlordName: 'Owner Tan',
+          landlordEmail: 'owner@example.com',
+          canInviteLandlord: true,
+          canInviteTenant: true,
+          terms: const [
+            PropertyTerm(
+              tenancyId: 'tenancy-2',
+              startDate: '2026-12-01T00:00:00.000Z',
+              endDate: '2027-11-30T00:00:00.000Z',
+              tenant: 'Tenant Ng',
+              landlord: 'Owner Tan',
+              landlordEmail: 'owner@example.com',
+              tenantEmail: 'tenant@example.com',
+              canEditDetails: true,
+              reports: [],
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PropertyScreen(propertyId: 'prop-2', api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Appears in their Homes I rent when they sign in with tenant@example.com.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Send tenant invite'), findsOneWidget);
+      expect(find.text('Share tenant invite'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Send tenant invite'));
+      await tester.tap(find.text('Send tenant invite'));
+      await tester.pumpAndSettle();
+
+      expect(api.tenantInviteCalls, 1);
+      expect(find.text('Invite sent to tenant@example.com.'), findsOneWidget);
+      expect(find.text('Resend tenant invite'), findsOneWidget);
+      expect(find.textContaining('Tenant invite sent 10 Dec 2026'), findsOneWidget);
     },
   );
 }

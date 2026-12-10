@@ -249,6 +249,8 @@ class PropertyOverview {
     this.landlordEmail,
     this.canInviteLandlord = false,
     this.landlordInvitedAt,
+    this.canInviteTenant = false,
+    this.tenantInvitedAt,
     this.marketingPhotoCount = 0,
     this.listing,
   });
@@ -270,6 +272,8 @@ class PropertyOverview {
   final String? landlordEmail;
   final bool canInviteLandlord;
   final String? landlordInvitedAt;
+  final bool canInviteTenant;
+  final String? tenantInvitedAt;
   final int marketingPhotoCount;
   final PropertyListingSummary? listing;
   final String line1;
@@ -310,6 +314,8 @@ class PropertyOverview {
     landlordEmail: json['landlordEmail'] as String?,
     canInviteLandlord: json['canInviteLandlord'] == true,
     landlordInvitedAt: json['landlordInvitedAt'] as String?,
+    canInviteTenant: json['canInviteTenant'] == true,
+    tenantInvitedAt: json['tenantInvitedAt'] as String?,
     marketingPhotoCount: (json['marketingPhotoCount'] as num?)?.toInt() ?? 0,
     listing: json['listing'] == null
         ? null

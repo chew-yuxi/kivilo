@@ -492,8 +492,9 @@ export async function sendSignedCopy(to: string, copy: SignedCopy, pdf: SignedCo
   if (error) throw new Error(`Resend refused the signed copy: ${error.message}`)
 }
 
-export function landlordInviteEmail(input: {
-  landlordName: string
+function partyInviteEmail(input: {
+  role: 'LANDLORD' | 'TENANT'
+  partyName: string
   agentName: string
   agencyName: string | null
   address: string
@@ -502,14 +503,26 @@ export function landlordInviteEmail(input: {
   const origin = (process.env.KIVILO_APP_URL?.trim() || 'https://my.kivilo.app').replace(/\/$/u, '')
   const loginUrl = `${origin}/login`
   const managedBy = input.agencyName ? `${input.agentName} (${input.agencyName})` : input.agentName
-  const subject = `${input.agentName} added ${input.address} on Kivilo`
+  const isLandlord = input.role === 'LANDLORD'
+  const subject = isLandlord
+    ? `${input.agentName} added ${input.address} on Kivilo`
+    : `${input.agentName} added your tenancy at ${input.address} on Kivilo`
+  const introText = isLandlord
+    ? `${managedBy} added ${input.address} to your portfolio on Kivilo.`
+    : `${managedBy} added your tenancy at ${input.address} on Kivilo.`
+  const introHtml = isLandlord
+    ? `Hi ${escapeHtml(input.partyName)}, ${escapeHtml(managedBy)} added <strong>${escapeHtml(input.address)}</strong> to your portfolio on Kivilo.`
+    : `Hi ${escapeHtml(input.partyName)}, ${escapeHtml(managedBy)} added your tenancy at <strong>${escapeHtml(input.address)}</strong> on Kivilo.`
+  const homeSection = isLandlord ? 'Homes I own' : 'Homes I rent'
+  const actionLine = isLandlord ? 'view this home under Homes I own' : 'view your home, documents, and repairs under Homes I rent'
+  const htmlActionLine = isLandlord ? 'see this property' : 'see your home'
   const text = [
-    `Hi ${input.landlordName},`,
+    `Hi ${input.partyName},`,
     '',
-    `${managedBy} added ${input.address} to your portfolio on Kivilo.`,
+    introText,
     '',
-    `Sign in with ${input.email} to view this home under Homes I own:`,
-    `Mobile app: https://kivilo.app`,
+    `Sign in with ${input.email} to ${actionLine}:`,
+    'Mobile app: https://kivilo.app',
     `Web browser: ${loginUrl}`,
     '',
     'Kivilo uses a six-digit sign-in code sent to your email when you open the app or website.',
@@ -520,10 +533,10 @@ export function landlordInviteEmail(input: {
     <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:32px">
       <h1 style="margin:0 0 12px;font-size:18px;font-weight:600">${escapeHtml(subject)}</h1>
       <p style="margin:0 0 16px;font-size:14px;line-height:22px;color:#374151">
-        Hi ${escapeHtml(input.landlordName)}, ${escapeHtml(managedBy)} added <strong>${escapeHtml(input.address)}</strong> to your portfolio on Kivilo.
+        ${introHtml}
       </p>
       <p style="margin:0 0 20px;font-size:14px;line-height:22px;color:#374151">
-        Sign in with <strong>${escapeHtml(input.email)}</strong> to see this property under <strong>Homes I own</strong>.
+        Sign in with <strong>${escapeHtml(input.email)}</strong> to ${htmlActionLine} under <strong>${homeSection}</strong>.
       </p>
       <div style="margin:0 0 20px">
         <a href="https://kivilo.app" style="display:inline-block;background:#db2777;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 18px;border-radius:999px">Get the Kivilo app</a>
@@ -538,17 +551,90 @@ export function landlordInviteEmail(input: {
   return { subject, text, html }
 }
 
+async function sendPartyInvite(
+  to: string,
+  input: Parameters<typeof partyInviteEmail>[0],
+  idempotencyKey: string,
+) {
+  const { subject, text, html } = partyInviteEmail(input)
+  const { error } = await resend().emails.send(
+    { from: sender(), to, subject, text, html },
+    { idempotencyKey },
+  )
+  const label = input.role === 'LANDLORD' ? 'landlord' : 'tenant'
+  if (error) throw new Error(`Resend refused the ${label} invite email: ${error.message}`)
+}
+
+export function landlordInviteEmail(input: {
+  landlordName: string
+  agentName: string
+  agencyName: string | null
+  address: string
+  email: string
+}) {
+  return partyInviteEmail({
+    role: 'LANDLORD',
+    partyName: input.landlordName,
+    agentName: input.agentName,
+    agencyName: input.agencyName,
+    address: input.address,
+    email: input.email,
+  })
+}
+
 export async function sendLandlordInvite(
   to: string,
   input: Parameters<typeof landlordInviteEmail>[0],
   idempotencyKey: string,
 ) {
-  const { subject, text, html } = landlordInviteEmail(input)
-  const { error } = await resend().emails.send(
-    { from: sender(), to, subject, text, html },
-    { idempotencyKey },
+  return sendPartyInvite(
+    to,
+    {
+      role: 'LANDLORD',
+      partyName: input.landlordName,
+      agentName: input.agentName,
+      agencyName: input.agencyName,
+      address: input.address,
+      email: input.email,
+    },
+    idempotencyKey,
   )
-  if (error) throw new Error(`Resend refused the landlord invite email: ${error.message}`)
+}
+
+export function tenantInviteEmail(input: {
+  tenantName: string
+  agentName: string
+  agencyName: string | null
+  address: string
+  email: string
+}) {
+  return partyInviteEmail({
+    role: 'TENANT',
+    partyName: input.tenantName,
+    agentName: input.agentName,
+    agencyName: input.agencyName,
+    address: input.address,
+    email: input.email,
+  })
+}
+
+export async function sendTenantInvite(
+  to: string,
+  input: Parameters<typeof tenantInviteEmail>[0],
+  idempotencyKey: string,
+) {
+  return sendPartyInvite(
+    to,
+    {
+      role: 'TENANT',
+      partyName: input.tenantName,
+      agentName: input.agentName,
+      agencyName: input.agencyName,
+      address: input.address,
+      email: input.email,
+    },
+    idempotencyKey,
+  )
 }
 
 function escapeHtml(value: string) {

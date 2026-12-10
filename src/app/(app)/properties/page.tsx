@@ -8,6 +8,9 @@ import { dueRenewals } from '@/lib/renewals'
 import { RenewalCards } from '@/components/renewal-cards'
 import { PropertyStagePill } from '@/components/property-stage-pill'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
+import { PartyHomesSection } from '@/components/party-homes-section'
+import { listTenancies } from '@/lib/maintenance'
+import { listOwnedProperties } from '@/lib/owned-properties'
 
 export const dynamic = 'force-dynamic'
 export async function generateMetadata() {
@@ -38,15 +41,20 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
   const filter = filters.find((option) => option.key === query.filter) ?? filters[0]
   const search = typeof query.q === 'string' ? query.q.trim() : ''
   const state = 'state' in filter ? filter.state : 'active'
-  const [rows, renewals] = await Promise.all([
+  const [rows, renewals, owned, landlordTenancies, tenantTenancies] = await Promise.all([
     propertyWork(agent.id, { ...chosen.filters, state }),
     dueRenewals(agent.id, new Date(), chosen.filters),
+    listOwnedProperties(agent.id),
+    listTenancies(agent.id, { party: 'LANDLORD' }),
+    listTenancies(agent.id, { party: 'TENANT' }),
   ])
   const needle = search.toLowerCase()
   const properties = rows.filter((row) =>
     (!('stages' in filter) || (filter.stages as readonly string[]).includes(row.stage)) &&
     (!('openRepairs' in filter) || row.attention.openRepairs > 0) &&
     (!needle || [row.address, row.tenant, row.leadAgentName ?? ''].some((text) => text.toLowerCase().includes(needle))))
+  const hasPartyHomes = owned.length > 0 || landlordTenancies.length > 0 || tenantTenancies.length > 0
+  const partyOnly = hasPartyHomes && rows.length === 0 && chosen.directory.agencies.length === 0 && filter.key === 'all' && !search
   const href = (key: string, qValue = search) => {
     const params = new URLSearchParams({
       ...(chosen.asked && { workspace: chosen.asked }),
@@ -54,6 +62,31 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
       ...(qValue && { q: qValue }),
     })
     return `/properties${params.size ? `?${params}` : ''}`
+  }
+
+  if (partyOnly) {
+    return (
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Your homes</h1>
+          <p className="mt-1 text-sm text-gray-500">Homes linked to {agent.email}.</p>
+        </div>
+
+        <PartyHomesSection
+          owned={owned}
+          landlordTenancies={landlordTenancies}
+          tenantTenancies={tenantTenancies}
+          intl={m.intl}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white px-5 py-4">
+          <p className="text-sm text-gray-600">Managing properties as an agent?</p>
+          <Link href="/properties/new" className="action-secondary">
+            New property
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -148,6 +181,16 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
             </li>
           ))}
         </ul>
+      )}
+      {hasPartyHomes && (
+        <div className="mt-10">
+          <PartyHomesSection
+            owned={owned}
+            landlordTenancies={landlordTenancies}
+            tenantTenancies={tenantTenancies}
+            intl={m.intl}
+          />
+        </div>
       )}
     </div>
   )

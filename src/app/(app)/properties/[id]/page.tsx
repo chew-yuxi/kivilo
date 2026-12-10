@@ -1,7 +1,7 @@
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 import { CheckOutButton } from '@/components/check-out-button'
-import { LandlordInviteButton } from '@/components/landlord-invite-button'
+import { LandlordInviteButton, PartyInviteButton } from '@/components/landlord-invite-button'
 import { NewTenancyCard } from '@/components/new-tenancy-card'
 import { StartTenancyInspectionButton } from '@/components/start-tenancy-inspection-button'
 import Link from 'next/link'
@@ -66,6 +66,27 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
             landlordName={property.landlordName}
             landlordEmail={property.landlordEmail}
             initialInvitedAt={property.landlordInvitedAt}
+          />
+        )}
+        {current && (
+          property.tenantEmail ? (
+            <p className="mt-1 text-xs text-gray-500">
+              Appears in their Homes I rent when they sign in with {property.tenantEmail}.
+            </p>
+          ) : current.canEditDetails ? (
+            <p className="mt-1 text-xs text-gray-500">
+              Add the tenant email in Tenancy details so this home appears in their Homes I rent.
+            </p>
+          ) : null
+        )}
+        {property.canInviteTenant && property.tenantEmail && property.tenantName && (
+          <PartyInviteButton
+            role="TENANT"
+            propertyId={property.id}
+            address={property.address}
+            partyName={property.tenantName}
+            partyEmail={property.tenantEmail}
+            initialInvitedAt={property.tenantInvitedAt}
           />
         )}
         <div className="mt-3">

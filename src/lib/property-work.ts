@@ -564,7 +564,7 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
     agent: { select: { name: true } },
   } satisfies Prisma.TenancySelect
 
-  const [property, inspections, visibleTenancies, standaloneMatch, marketingCount, listingSummary, latestLandlordInvite] = await Promise.all([
+  const [property, inspections, visibleTenancies, standaloneMatch, marketingCount, listingSummary, latestLandlordInvite, latestTenantInvite] = await Promise.all([
     db.property.findUnique({
       where: { id: propertyId },
       include: {
@@ -624,6 +624,11 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       orderBy: { createdAt: 'desc' },
       select: { createdAt: true, detail: true },
     }),
+    db.propertyEvent.findFirst({
+      where: { propertyId, kind: 'TENANT_INVITED' },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true, detail: true },
+    }),
   ])
   if (!property || (inspections.length === 0 && visibleTenancies.length === 0 && !standaloneMatch)) {
     throw new Error('Property not found')
@@ -631,6 +636,9 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
 
   const invitedEmail = typeof (latestLandlordInvite?.detail as { email?: unknown } | null)?.email === 'string'
     ? (latestLandlordInvite!.detail as { email: string }).email
+    : null
+  const invitedTenantEmail = typeof (latestTenantInvite?.detail as { email?: unknown } | null)?.email === 'string'
+    ? (latestTenantInvite!.detail as { email: string }).email
     : null
 
   if (inspections.length === 0 && visibleTenancies.length === 0) {
@@ -658,6 +666,10 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       landlordInvitedAt: property.landlord?.email && invitedEmail === property.landlord.email && latestLandlordInvite
         ? latestLandlordInvite.createdAt.toISOString()
         : null,
+      tenantName: null,
+      tenantEmail: null,
+      canInviteTenant: false,
+      tenantInvitedAt: null,
       country: property.country,
       currency: currency(property.country),
       state: propertyState(property),
@@ -768,6 +780,18 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
       && invitedEmail === ordered[0].landlord.email
       && latestLandlordInvite
       ? latestLandlordInvite.createdAt.toISOString()
+      : null,
+    tenantName: ordered[0].tenant.name,
+    tenantEmail: editableTenancies.has(ordered[0].id)
+      ? ordered[0].tenant.email
+      : null,
+    canInviteTenant: !property.trashedAt && !property.archivedAt && editableTenancies.has(ordered[0].id)
+      && Boolean(ordered[0].tenant.email),
+    tenantInvitedAt: editableTenancies.has(ordered[0].id)
+      && Boolean(ordered[0].tenant.email)
+      && invitedTenantEmail === ordered[0].tenant.email
+      && latestTenantInvite
+      ? latestTenantInvite.createdAt.toISOString()
       : null,
     marketingPhotoCount: marketingCount,
     listing: listingSummary
