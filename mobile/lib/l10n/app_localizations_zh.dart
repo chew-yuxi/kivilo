@@ -3785,6 +3785,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get renewTenancy => '续租';
 
   @override
+  String get renewTenancyHint => '开始下一期租约，并生成入住报告草稿';
+
+  @override
   String sameParties(String tenant) {
     return '同一房东和租客：$tenant';
   }
@@ -5975,6 +5978,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bedsLabel => '卧室';
 
   @override
+  String get findingsAfterFinish => '退租验房完成后即可添加变更。如不再等待其他签名，请点按“完成退租验房”。';
+
+  @override
+  String get roomReviewAgain => '审核后又有新照片，请重新审核。';
+
+  @override
+  String roomsNeedReviewAgain(int count, String rooms) {
+    return '有 $count 个房间在审核后又有新照片：$rooms。请逐一打开并重新审核。';
+  }
+
+  @override
   String get bathsLabel => '浴室';
 
   @override
@@ -6010,4 +6024,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get floorPlanSavedToPhotos => '平面图已保存到相册。';
+
+  @override
+  String get newPropertyTypeSuggested => '已根据地址推荐，点按即可更改。';
+
+  @override
+  String get newPropertyLandlordHelp =>
+      '现在不会发送任何信息。房东用这个电邮登录 Kivilo 后，就能看到这个房产。';
 }

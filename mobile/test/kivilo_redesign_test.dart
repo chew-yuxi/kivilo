@@ -363,7 +363,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Choose your look'), findsOneWidget);
-    expect(find.text('You can switch anytime in Settings.'), findsOneWidget);
+    expect(
+      find.text('You can change this anytime in Account.'),
+      findsOneWidget,
+    );
     expect(find.byType(KiviloOpenDoorMark), findsOneWidget);
 
     await tester.tap(find.text('Light'));

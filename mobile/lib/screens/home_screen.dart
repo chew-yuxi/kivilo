@@ -516,7 +516,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _maybeShowWelcome() {
-    if (_welcomeShown || _askCountry || _tab != 0) return;
+    // The tour pitches agent work, so landlord and tenant accounts never see it.
+    if (_welcomeShown || _askCountry || _tab != 0 || !_workspace.hasWork) {
+      return;
+    }
     final shouldShow = widget.autoShowWelcome ?? AppWalkthrough.needsAppWelcome;
     if (!shouldShow) return;
     _welcomeShown = true;
@@ -1261,7 +1264,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     KiviloFloatingSpeedDial(
                       open: _dialOpen,
                       query: '',
-                      dueDiligence: _showClientChecks,
                       verifyNeedsYou: _verifyNeedsYou,
                       leftInset: tablet ? 80 : 0,
                       onSearchTap: _openSearchSheet,
@@ -1280,14 +1282,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _dialOpen = false);
                         _quickStage(_latestProperties);
                       },
-                      onVerifyOrCheckOut: () {
+                      onCheckOut: () {
                         setState(() => _dialOpen = false);
-                        if (_showClientChecks) {
-                          _clientChecks();
-                        } else {
-                          _create(moveOut: true);
-                        }
+                        _create(moveOut: true);
                       },
+                      onClientCheck: _showClientChecks
+                          ? () {
+                              setState(() => _dialOpen = false);
+                              _clientChecks();
+                            }
+                          : null,
                       onLogRepair: () {
                         setState(() => _dialOpen = false);
                         _openMaintenance(logNew: true);
@@ -1974,13 +1978,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ];
     }
 
-    if (properties.isEmpty && !hasNonDefaultFilter) {
-      return [
-        const SizedBox(height: 14),
-        _firstPropertyCard(),
-      ];
-    }
-
     final selectedMember = _assigneeId == null
         ? null
         : teamDetail?.members
@@ -2070,7 +2067,9 @@ class _HomeScreenState extends State<HomeScreen> {
         switchOutCurve: Curves.easeInCubic,
         child: KeyedSubtree(
           key: ValueKey<bool>(visible.isEmpty),
-          child: visible.isEmpty
+          child: visible.isEmpty && !hasNonDefaultFilter
+              ? _firstPropertyCard()
+              : visible.isEmpty
               ? Card(
                   child: Padding(
                     padding: const EdgeInsets.all(24),

@@ -195,6 +195,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Quick actions'));
       await tester.pumpAndSettle();
       expect(find.text('Client check'), findsOneWidget);
+      expect(find.text('Start check-out'), findsOneWidget);
       expect(api.saves, isEmpty);
     },
   );

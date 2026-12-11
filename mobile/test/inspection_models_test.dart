@@ -271,4 +271,37 @@ void main() {
       expect(roomWithLateCapture.hasUnstampedCaptures, isTrue);
     },
   );
+
+  test('a reviewed room with a later photo is not counted as reviewed', () {
+    RoomSummary summary(Map<String, dynamic> extra) => RoomSummary.fromJson({
+      'id': 'r-1',
+      'name': 'Kitchen',
+      'status': 'REVIEWED',
+      'items': 2,
+      'photos': 3,
+      'videos': 0,
+      ...extra,
+    });
+
+    final late = summary({'hasUnstampedCaptures': true});
+    expect(late.needsReviewAgain, isTrue);
+    expect(late.reviewed, isFalse);
+
+    // An older server sends no field; the room reads as it always did.
+    final older = summary({});
+    expect(older.hasUnstampedCaptures, isFalse);
+    expect(older.reviewed, isTrue);
+
+    final waiting = RoomSummary.fromJson({
+      'id': 'r-2',
+      'name': 'Bedroom',
+      'status': 'REVIEW',
+      'items': 1,
+      'photos': 1,
+      'videos': 0,
+      'hasUnstampedCaptures': true,
+    });
+    expect(waiting.needsReviewAgain, isFalse);
+    expect(waiting.reviewed, isFalse);
+  });
 }

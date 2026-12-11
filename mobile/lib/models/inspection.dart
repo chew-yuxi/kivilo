@@ -214,7 +214,7 @@ class InspectionDetail {
 
   bool get isOpen => !['AWAITING_SIGNATURE', 'COMPLETED'].contains(status);
   bool get allRoomsReviewed =>
-      rooms.isNotEmpty && rooms.every((room) => room.status == 'REVIEWED');
+      rooms.isNotEmpty && rooms.every((room) => room.reviewed);
   bool signedBy(String stakeholderId) =>
       signatures.any((signature) => signature.stakeholderId == stakeholderId);
   SigningParty? signingParty(String stakeholderId) => signingParties
@@ -231,6 +231,7 @@ class RoomSummary {
     required this.photos,
     required this.videos,
     this.previews = const [],
+    this.hasUnstampedCaptures = false,
   });
 
   final String id;
@@ -240,6 +241,15 @@ class RoomSummary {
   final int photos;
   final int videos;
   final List<RoomPreview> previews;
+
+  /// A photo nobody has reviewed this room with yet. Older servers do not send it.
+  final bool hasUnstampedCaptures;
+
+  /// A photo arrived after the room was reviewed, so the server will not send the
+  /// report until someone reviews this room again.
+  bool get needsReviewAgain => status == 'REVIEWED' && hasUnstampedCaptures;
+
+  bool get reviewed => status == 'REVIEWED' && !hasUnstampedCaptures;
 
   factory RoomSummary.fromJson(Map<String, dynamic> json) {
     final previewMedia = (json['previewMedia'] as List<dynamic>?)
@@ -260,6 +270,7 @@ class RoomSummary {
           (previewUrls ?? [?previousPreview])
               .map((url) => RoomPreview(url: url))
               .toList(),
+      hasUnstampedCaptures: json['hasUnstampedCaptures'] == true,
     );
   }
 

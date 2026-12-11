@@ -75,7 +75,7 @@ class _AppearanceOnboardingScreenState
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'You can switch anytime in Settings.',
+                          'You can change this anytime in Account.',
                           textAlign: TextAlign.center,
                           style: text.bodyMedium?.copyWith(
                             color: kivilo.inkSecondary,

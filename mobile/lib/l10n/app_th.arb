@@ -1119,6 +1119,7 @@
   "timelineEmpty": "ยังไม่มีอะไรสรุปที่นี่ รายงานที่ลงนามแล้วและงานซ่อมจะแสดงเมื่อเกิดขึ้น",
   "amountInvalid": "ป้อนจำนวนเงิน SGD ที่ถูกต้อง",
   "renewTenancy": "ต่อสัญญาเช่า",
+  "renewTenancyHint": "เริ่มสัญญาเช่ารอบถัดไปพร้อมร่างรายงานเข้าพัก",
   "sameParties": "ผู้ให้เช่าและผู้เช่าเดิม: {tenant}",
   "startsOn": "เริ่ม {date}",
   "endsOn": "สิ้นสุด {date}",
@@ -1808,6 +1809,9 @@
   "theseDetailsIdentifyThePropertyAndIts": "ข้อมูลนี้ใช้ระบุทรัพย์สินในรายงานและประกาศเช่า",
   "unitDetailsOptional": "รายละเอียดห้อง (ไม่บังคับ)",
   "bedsLabel": "ห้องนอน",
+  "findingsAfterFinish": "เพิ่มการเปลี่ยนแปลงได้เมื่อการตรวจย้ายออกเสร็จสิ้น หากไม่ต้องรอลายเซ็นเพิ่ม ให้แตะ “เสร็จสิ้นการตรวจย้ายออก”",
+  "roomReviewAgain": "มีรูปใหม่หลังตรวจทาน โปรดตรวจทานอีกครั้ง",
+  "roomsNeedReviewAgain": "มีรูปใหม่หลังตรวจทานแล้วใน {count} ห้อง: {rooms} เปิดแต่ละห้องแล้วตรวจทานอีกครั้ง",
   "bathsLabel": "ห้องน้ำ",
   "sqftLabel": "ตร.ฟุต",
   "addRoomsFromFloorPlan": "เพิ่ม {count} ห้องจากผังห้อง",
@@ -1818,5 +1822,7 @@
   "floorPlanSwitchRoom": "จีบนิ้วเพื่อซูมหรือเปิดดูภาพเต็มระหว่างตรวจห้อง",
   "shareFloorPlan": "แชร์ผังห้อง",
   "saveFloorPlanToPhotos": "บันทึกลงรูปภาพ",
-  "floorPlanSavedToPhotos": "บันทึกผังห้องลงในรูปภาพแล้ว"
+  "floorPlanSavedToPhotos": "บันทึกผังห้องลงในรูปภาพแล้ว",
+  "newPropertyTypeSuggested": "แนะนำจากที่อยู่ แตะเพื่อเปลี่ยน",
+  "newPropertyLandlordHelp": "ตอนนี้ยังไม่มีการส่งอะไรถึงผู้ให้เช่า เมื่อผู้ให้เช่าเข้าสู่ระบบ Kivilo ด้วยอีเมลนี้ จะเห็นทรัพย์สินนี้"
 }

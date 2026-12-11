@@ -143,32 +143,17 @@ class _RoomScreenState extends State<RoomScreen> {
 
   /// Calm, dismissible 4-step walkthrough guide state (session-local).
   /// Step 0: confirm/rename room, 1: wide shots, 2: items in order, 3: review & next room.
+  /// Step 2 walks `room.items` in the Inventory list's own order.
   bool _guideDismissed = false;
   int? _guideStep;
   final Set<String> _checkedItemIds = <String>{};
   String? _focusedItemId;
   String? _error;
 
-  static const _categoryOrder = <String, int>{
-    'SURFACE': 0,
-    'FIXTURE': 1,
-    'APPLIANCE': 2,
-    'METER': 2,
-    'SYSTEM': 2,
-    'FURNITURE': 3,
-    'OTHER': 4,
-  };
-
-  List<InventoryItem> _orderedWalkthroughItems(RoomDetail room) {
-    final indexed = room.items.indexed.toList();
-    indexed.sort((a, b) {
-      final catA = _categoryOrder[a.$2.category] ?? 4;
-      final catB = _categoryOrder[b.$2.category] ?? 4;
-      if (catA != catB) return catA.compareTo(catB);
-      return a.$1.compareTo(b.$1);
-    });
-    return [for (final entry in indexed) entry.$2];
-  }
+  /// A line with its own close-up stays checked when the room is reopened. Next item
+  /// and Same as check-in save nothing, so those ticks last only while it is open.
+  bool _itemChecked(InventoryItem item) =>
+      _checkedItemIds.contains(item.id) || item.evidenceCaptureIds.isNotEmpty;
 
   List<EvidenceCapture> _wideRoomPhotos(RoomDetail room) {
     final linked = {for (final item in room.items) ...item.evidenceCaptureIds};
@@ -181,6 +166,7 @@ class _RoomScreenState extends State<RoomScreen> {
   int _initialGuideStep(RoomDetail room) {
     if (room.status == 'PENDING' && room.captures.isEmpty) return 0;
     if (_wideRoomPhotos(room).length < 2) return 1;
+    if (room.items.isNotEmpty && room.items.every(_itemChecked)) return 3;
     return 2;
   }
 
@@ -190,15 +176,15 @@ class _RoomScreenState extends State<RoomScreen> {
     final currentIndex = rooms.indexWhere((room) => room.id == widget.roomId);
     if (currentIndex >= 0) {
       for (var i = currentIndex + 1; i < rooms.length; i++) {
-        if (rooms[i].status != 'REVIEWED') return rooms[i];
+        if (!rooms[i].reviewed) return rooms[i];
       }
       for (var i = 0; i < currentIndex; i++) {
-        if (rooms[i].status != 'REVIEWED') return rooms[i];
+        if (!rooms[i].reviewed) return rooms[i];
       }
       return null;
     }
     for (final room in rooms) {
-      if (room.id != widget.roomId && room.status != 'REVIEWED') return room;
+      if (room.id != widget.roomId && !room.reviewed) return room;
     }
     return null;
   }
@@ -637,12 +623,11 @@ class _RoomScreenState extends State<RoomScreen> {
     if (!mounted) return;
     final step = _guideStep ?? _initialGuideStep(room);
     if (step == 2) {
-      final ordered = _orderedWalkthroughItems(room);
-      final next = ordered
-          .where((candidate) => !_checkedItemIds.contains(candidate.id))
+      final next = room.items
+          .where((candidate) => !_itemChecked(candidate))
           .firstOrNull;
       setState(() {
-        if (ordered.isNotEmpty && next == null) {
+        if (room.items.isNotEmpty && next == null) {
           _focusedItemId = null;
           _guideStep = 3;
         } else {
@@ -1880,10 +1865,8 @@ class _RoomScreenState extends State<RoomScreen> {
     final isCheckOut =
         widget.inspectionKind == 'CHECK_OUT' || room.checkIn != null;
     final widePhotos = _wideRoomPhotos(room);
-    final orderedItems = _orderedWalkthroughItems(room);
-    final checkedCount = orderedItems
-        .where((item) => _checkedItemIds.contains(item.id))
-        .length;
+    final orderedItems = room.items;
+    final checkedCount = orderedItems.where(_itemChecked).length;
     final checkInPhotos = room.checkIn?.photos ?? const <CheckInPhoto>[];
     final nextRoom = _nextUnreviewedRoom;
 
@@ -1894,14 +1877,14 @@ class _RoomScreenState extends State<RoomScreen> {
         final found = orderedItems.indexWhere(
           (item) => item.id == _focusedItemId,
         );
-        if (found >= 0 && !_checkedItemIds.contains(orderedItems[found].id)) {
+        if (found >= 0 && !_itemChecked(orderedItems[found])) {
           currentItem = orderedItems[found];
           currentItemIndex = found;
         }
       }
       if (currentItem == null) {
         final nextUnchecked = orderedItems.indexWhere(
-          (item) => !_checkedItemIds.contains(item.id),
+          (item) => !_itemChecked(item),
         );
         currentItemIndex = nextUnchecked >= 0 ? nextUnchecked : 0;
         currentItem = orderedItems[currentItemIndex];
@@ -1918,7 +1901,7 @@ class _RoomScreenState extends State<RoomScreen> {
       setState(() {
         _checkedItemIds.add(item.id);
         final next = orderedItems
-            .where((candidate) => !_checkedItemIds.contains(candidate.id))
+            .where((candidate) => !_itemChecked(candidate))
             .firstOrNull;
         if (next != null) {
           _focusedItemId = next.id;
