@@ -127,6 +127,21 @@ describe('home tasks', () => {
     expect(await homeContexts(helper.id)).toMatchObject({ work: false })
   })
 
+  it('keeps the work view while the agent only has properties in Recently deleted', async () => {
+    const agent = await person('Agent HOME-TRASH')
+    const draft = await db.property.create({
+      data: { line1: 'HOME-TRASH Road', postalCode, type: 'HDB', createdById: agent.id },
+    })
+    expect(await homeContexts(agent.id)).toMatchObject({ work: true })
+    await db.property.update({
+      where: { id: draft.id },
+      data: { trashedAt: now, trashExpiresAt: new Date(now.getTime() + 30 * DAY) },
+    })
+    expect(await homeContexts(agent.id)).toMatchObject({ work: true })
+    await db.property.delete({ where: { id: draft.id } })
+    expect(await homeContexts(agent.id)).toMatchObject({ work: false })
+  })
+
   it('puts each repair decision with the side that can take it', async () => {
     const agent = await person('Agent HOME-REPAIR')
     const tenancy = await term('HOME-REPAIR', { agentId: agent.id })

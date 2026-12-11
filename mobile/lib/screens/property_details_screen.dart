@@ -345,14 +345,11 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                     },
                   ),
                   if (canEdit) ...[
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        onPressed: _busy ? null : _chooseLandlordContact,
-                        icon: const Icon(Icons.person_outline, size: 18),
-                        label: Text(t.chooseFromYourContacts),
-                      ),
+                    const SizedBox(height: kiviloButtonGap),
+                    TextButton.icon(
+                      onPressed: _busy ? null : _chooseLandlordContact,
+                      icon: const Icon(Icons.person_outline, size: 18),
+                      label: Text(t.chooseFromYourContacts),
                     ),
                   ],
                 ],

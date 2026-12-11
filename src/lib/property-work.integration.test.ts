@@ -166,6 +166,32 @@ describe('property work', () => {
     expect(overview.terms[1].reports.map((r) => r.status)).toEqual(['COMPLETED'])
   })
 
+  it('offers Renew tenancy on the running term to whoever createRenewal accepts', async () => {
+    const lead = await person('Lead WORK-RENEW')
+    const helper = await person('Helper WORK-RENEW')
+    const home = await property('WORK-RENEW')
+    const current = await term(home.id, lead.id, '2026-01-01', '2027-06-30')
+    await db.tenancyCollaborator.create({ data: { tenancyId: current.id, stakeholderId: helper.id, grantedById: lead.id } })
+    const canRenew = async (who: string) => (await propertyOverview(home.id, who, now)).terms.map((t) => t.canRenew)
+
+    expect(await canRenew(lead.id)).toEqual([true])
+    // A collaborator works the tenancy but cannot start its renewal.
+    expect(await canRenew(helper.id)).toEqual([false])
+
+    // Renewed: the old term is done and the next one has not started yet.
+    await db.tenancy.create({ data: {
+      propertyId: home.id, agentId: lead.id, landlordId: current.landlordId, tenantId: current.tenantId,
+      renewedFromId: current.id, startDate: new Date('2027-07-01'), endDate: new Date('2029-06-30'),
+      monthlyRent: '1000', deposit: '2000',
+    } })
+    expect(await canRenew(lead.id)).toEqual([false, false])
+
+    // A term that has ended cannot be renewed.
+    const ended = await property('WORK-RENEW-ENDED')
+    await term(ended.id, lead.id, '2024-01-01', '2026-01-01')
+    expect((await propertyOverview(ended.id, lead.id, now)).terms.map((t) => t.canRenew)).toEqual([false])
+  })
+
   it('narrows by workspace, and shows old-report access without the rest of the property', async () => {
     const lead = await person('Lead WORK-SCOPE')
     const viewer = await person('Viewer WORK-SCOPE')

@@ -37,7 +37,7 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
         include: {
           captures: {
             orderBy: { createdAt: 'desc' },
-            select: { kind: true, storagePath: true, posterPath: true, annotations: true },
+            select: { kind: true, storagePath: true, posterPath: true, annotations: true, processedAt: true },
           },
           _count: { select: { items: true } },
           items: {
@@ -263,6 +263,10 @@ export const GET = authed(async (agent, { id }: { id: string }, request) => {
         previewUrl: previewUrls[0] ?? null,
         previewUrls,
         previewMedia,
+        // The same as the room route's: a capture nobody has reviewed this room with. On a
+        // REVIEWED room it is why Send refuses, so the app can name the room. Older builds
+        // ignore it.
+        hasUnstampedCaptures: room.captures.some((capture) => capture.processedAt === null),
         // Installed app builds up to 19 parse these as required fields and cannot open an
         // inspection without them. Nothing drafts a room now, so they are constant.
         // Delete once no such build is in use.

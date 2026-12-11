@@ -616,8 +616,11 @@ class _InspectionScreenState extends State<InspectionScreen> {
               final kivilo = context.kivilo;
               final inspection = snapshot.data!;
               final reviewed = inspection.rooms
-                  .where((room) => room.status == 'REVIEWED')
+                  .where((room) => room.reviewed)
                   .length;
+              final reviewAgain = inspection.rooms
+                  .where((room) => room.needsReviewAgain)
+                  .toList();
               final isCheckIn = inspection.kind == 'CHECK_IN';
               final optionalSigning =
                   inspection.kind == 'CHECK_OUT' &&
@@ -625,7 +628,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
               final signed = inspection.status == 'COMPLETED';
               final sent = !inspection.isOpen;
               final nextRoom = inspection.rooms
-                  .where((room) => room.status != 'REVIEWED')
+                  .where((room) => !room.reviewed)
                   .firstOrNull;
               final recording =
                   inspection.rooms.isEmpty ||
@@ -872,6 +875,21 @@ class _InspectionScreenState extends State<InspectionScreen> {
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           if (inspection.isOpen) ...[
+                            if (reviewAgain.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              KiviloNotice(
+                                tone: KiviloTone.warning,
+                                child: Text(
+                                  t.roomsNeedReviewAgain(
+                                    reviewAgain.length,
+                                    reviewAgain
+                                        .map((room) => room.name)
+                                        .join(t.listSeparator),
+                                  ),
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 16),
                             KiviloProgressBar(
                               minHeight: 5,
@@ -1613,12 +1631,25 @@ class _InspectionScreenState extends State<InspectionScreen> {
               ],
             ),
             const SizedBox(height: 7),
-            KiviloStatusPill(status: room.status),
+            KiviloStatusPill(
+              status: inspection.isOpen && room.needsReviewAgain
+                  ? 'REVIEW'
+                  : room.status,
+            ),
             const SizedBox(height: 8),
             Text(
               room.countsLabel,
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (inspection.isOpen && room.needsReviewAgain) ...[
+              const SizedBox(height: 4),
+              Text(
+                t.roomReviewAgain,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: context.kivilo.amber),
+              ),
+            ],
             if (room.previews.isNotEmpty) ...[
               const SizedBox(height: 14),
               SizedBox(
@@ -1798,7 +1829,10 @@ class _InspectionScreenState extends State<InspectionScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  t.addDamageWearMissingItemsOrImprovements,
+                  // Changes are added and published once the check-out is finished.
+                  inspection.status == 'COMPLETED'
+                      ? t.addDamageWearMissingItemsOrImprovements
+                      : t.findingsAfterFinish,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 if (inspection.status == 'COMPLETED') ...[

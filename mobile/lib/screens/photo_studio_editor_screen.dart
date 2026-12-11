@@ -470,7 +470,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Open Plans & billing in the Account tab to upgrade to Pro.',
+            'To upgrade to Pro, tap your initials on the main screen, then Account, then your plan.',
           ),
         ),
       );

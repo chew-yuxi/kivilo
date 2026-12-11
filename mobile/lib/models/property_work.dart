@@ -151,6 +151,7 @@ class PropertyTerm {
     this.detailsLockedReason,
     this.canStartCheckIn = false,
     this.canStartCheckOut = false,
+    this.canRenew = false,
     this.agencyName,
     this.leadAgentName,
     this.tenancy,
@@ -175,6 +176,9 @@ class PropertyTerm {
   final String? detailsLockedReason;
   final bool canStartCheckIn;
   final bool canStartCheckOut;
+
+  /// The running term this viewer may renew (its lead or an agency manager).
+  final bool canRenew;
   final List<PropertyReport> reports;
   final String? agencyName;
   final String? leadAgentName;
@@ -204,6 +208,7 @@ class PropertyTerm {
     detailsLockedReason: json['detailsLockedReason'] as String?,
     canStartCheckIn: json['canStartCheckIn'] as bool? ?? false,
     canStartCheckOut: json['canStartCheckOut'] as bool? ?? false,
+    canRenew: json['canRenew'] as bool? ?? false,
     agencyName: json['agencyName'] as String?,
     leadAgentName: json['leadAgentName'] as String?,
     tenancy: json['tenancy'] == null

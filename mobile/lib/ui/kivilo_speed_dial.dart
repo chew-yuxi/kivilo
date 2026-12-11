@@ -15,7 +15,6 @@ class KiviloFloatingSpeedDial extends StatefulWidget {
     super.key,
     required this.open,
     required this.query,
-    required this.dueDiligence,
     required this.verifyNeedsYou,
     this.leftInset = 0,
     required this.onSearchTap,
@@ -25,13 +24,13 @@ class KiviloFloatingSpeedDial extends StatefulWidget {
     required this.onAddProperty,
     required this.onCheckIn,
     required this.onStage,
-    required this.onVerifyOrCheckOut,
+    required this.onCheckOut,
+    this.onClientCheck,
     this.onLogRepair,
   });
 
   final bool open;
   final String query;
-  final bool dueDiligence;
   final int verifyNeedsYou;
   final double leftInset;
   final VoidCallback onSearchTap;
@@ -41,7 +40,10 @@ class KiviloFloatingSpeedDial extends StatefulWidget {
   final VoidCallback onAddProperty;
   final VoidCallback onCheckIn;
   final VoidCallback onStage;
-  final VoidCallback onVerifyOrCheckOut;
+  final VoidCallback onCheckOut;
+
+  /// Null when client checks are off for this agent.
+  final VoidCallback? onClientCheck;
   final VoidCallback? onLogRepair;
 
   @override
@@ -116,19 +118,18 @@ class _KiviloFloatingSpeedDialState extends State<KiviloFloatingSpeedDial>
         badgeCount: 0,
         onTap: widget.onStage,
       ),
-      if (widget.dueDiligence)
+      (
+        label: 'Start check-out',
+        icon: Icons.logout_outlined,
+        badgeCount: 0,
+        onTap: widget.onCheckOut,
+      ),
+      if (widget.onClientCheck != null)
         (
           label: 'Client check',
           icon: Icons.verified_outlined,
           badgeCount: widget.verifyNeedsYou,
-          onTap: widget.onVerifyOrCheckOut,
-        )
-      else
-        (
-          label: 'Start check-out',
-          icon: Icons.logout_outlined,
-          badgeCount: 0,
-          onTap: widget.onVerifyOrCheckOut,
+          onTap: widget.onClientCheck!,
         ),
       if (widget.onLogRepair != null)
         (

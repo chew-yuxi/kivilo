@@ -3939,6 +3939,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get renewTenancy => 'ต่อสัญญาเช่า';
 
   @override
+  String get renewTenancyHint => 'เริ่มสัญญาเช่ารอบถัดไปพร้อมร่างรายงานเข้าพัก';
+
+  @override
   String sameParties(String tenant) {
     return 'ผู้ให้เช่าและผู้เช่าเดิม: $tenant';
   }
@@ -6276,6 +6279,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get bedsLabel => 'ห้องนอน';
 
   @override
+  String get findingsAfterFinish =>
+      'เพิ่มการเปลี่ยนแปลงได้เมื่อการตรวจย้ายออกเสร็จสิ้น หากไม่ต้องรอลายเซ็นเพิ่ม ให้แตะ “เสร็จสิ้นการตรวจย้ายออก”';
+
+  @override
+  String get roomReviewAgain => 'มีรูปใหม่หลังตรวจทาน โปรดตรวจทานอีกครั้ง';
+
+  @override
+  String roomsNeedReviewAgain(int count, String rooms) {
+    return 'มีรูปใหม่หลังตรวจทานแล้วใน $count ห้อง: $rooms เปิดแต่ละห้องแล้วตรวจทานอีกครั้ง';
+  }
+
+  @override
   String get bathsLabel => 'ห้องน้ำ';
 
   @override
@@ -6315,4 +6330,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get floorPlanSavedToPhotos => 'บันทึกผังห้องลงในรูปภาพแล้ว';
+
+  @override
+  String get newPropertyTypeSuggested => 'แนะนำจากที่อยู่ แตะเพื่อเปลี่ยน';
+
+  @override
+  String get newPropertyLandlordHelp =>
+      'ตอนนี้ยังไม่มีการส่งอะไรถึงผู้ให้เช่า เมื่อผู้ให้เช่าเข้าสู่ระบบ Kivilo ด้วยอีเมลนี้ จะเห็นทรัพย์สินนี้';
 }

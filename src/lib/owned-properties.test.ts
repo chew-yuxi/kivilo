@@ -109,6 +109,7 @@ describe('listOwnedProperties and pre-lease homeContexts', () => {
   it('marks landlord context true when actor owns a pre-lease Property even with zero tenancies', async () => {
     mockFindFirstProperty
       .mockResolvedValueOnce(null) // standalonePropertyScope
+      .mockResolvedValueOnce(null) // a manageable property in Recently deleted
       .mockResolvedValueOnce({ id: 'prop-owned-prelease' }) // Property.landlordId
 
     const contexts = await homeContexts('landlord-only')

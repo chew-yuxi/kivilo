@@ -751,6 +751,7 @@ ThemeData buildKiviloDarkTheme() {
       backgroundColor: palette.surface,
       secondarySelectedColor: palette.pillActiveBg,
       showCheckmark: false,
+      checkmarkColor: palette.pillActiveFg,
       side: BorderSide.none,
       shape: const StadiumBorder(),
       labelStyle: TextStyle(fontSize: 14, color: palette.ink),

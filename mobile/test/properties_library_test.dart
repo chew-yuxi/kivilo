@@ -84,10 +84,13 @@ class _LibraryApi extends Api {
     this.reportKind = 'CHECK_IN',
     this.assets = const [],
     this.verification,
+    this.canRenew = false,
   }) : active = active ?? _active,
        super(attachAuth: false, cache: ReadCache());
 
   final List<PropertyWorkItem> active;
+  final bool canRenew;
+  final renewalRequests = <String>[];
   final TenancyVerification? verification;
   final verifyRequests = <(String, List<String>?)>[];
 
@@ -135,6 +138,18 @@ class _LibraryApi extends Api {
   Future<void> saveWorkspacePreference(String? value) async {}
   @override
   Future<List<RenewalReminder>> renewals() async => [];
+  @override
+  Future<Map<String, dynamic>> renewal(String tenancyId) async {
+    renewalRequests.add(tenancyId);
+    return {
+      'id': tenancyId,
+      'property': '12 Bayview Road',
+      'tenant': 'Alice Tan',
+      'endDate': '2027-12-31',
+      'monthlyRent': '3200',
+      'deposit': '6400',
+    };
+  }
   @override
   Future<List<PropertyWorkItem>> propertyWork({
     String? agencyId,
@@ -185,6 +200,7 @@ class _LibraryApi extends Api {
             PropertyTerm(
               canOpenDocuments: canOpenDocuments,
               verification: verification,
+              canRenew: canRenew,
               tenancyId: 't',
               startDate: '2026-01-01T00:00:00.000Z',
               endDate: '2027-12-31T00:00:00.000Z',
@@ -572,6 +588,34 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Renew tenancy appears only when the server allows it and opens the renewal', (
+    tester,
+  ) async {
+    for (final allowed in [false, true]) {
+      final api = _LibraryApi(canRenew: allowed);
+      await tester.pumpWidget(const SizedBox());
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1600);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PropertyScreen(propertyId: 'property-1', api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (!allowed) {
+        expect(find.text('Renew tenancy'), findsNothing);
+        continue;
+      }
+      await tester.ensureVisible(find.text('Renew tenancy'));
+      await tester.tap(find.text('Renew tenancy'));
+      await tester.pumpAndSettle();
+      expect(api.renewalRequests, ['t']);
+      expect(find.text('Create renewal check-in'), findsOneWidget);
+    }
+  });
 
   testWidgets('adds party emails from the current tenancy card', (
     tester,

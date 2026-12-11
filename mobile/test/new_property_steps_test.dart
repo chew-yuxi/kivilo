@@ -4,6 +4,7 @@ import 'package:kivilo/models/agency.dart';
 import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/screens/new_property_screen.dart';
 import 'package:kivilo/services/api.dart';
+import 'package:kivilo/ui/kivilo_components.dart';
 
 const _team = AgencySummary(
   id: 'team',
@@ -155,8 +156,16 @@ void main() {
       await _tap(t, 'Next');
       expect(t.widget<TextField>(_field('Beds')).controller!.text, '3');
       expect(
-        t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'HDB')).selected,
-        isTrue,
+        t
+            .widget<KiviloSelectField<String>>(
+              find.byType(KiviloSelectField<String>),
+            )
+            .value,
+        'HDB',
+      );
+      expect(
+        find.text('Suggested from the address. Tap to change it.'),
+        findsOneWidget,
       );
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
@@ -224,7 +233,7 @@ void main() {
       final landlordNameField = _field('Landlord name');
       await t.ensureVisible(landlordNameField);
       await t.enterText(landlordNameField, 'Owner Tan');
-      final landlordEmailField = _field('Landlord email (optional)');
+      final landlordEmailField = _field('Landlord email');
       await t.ensureVisible(landlordEmailField);
       await t.enterText(landlordEmailField, 'Owner@Example.com');
       await _tap(t, 'Next');

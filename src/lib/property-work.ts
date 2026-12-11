@@ -1,6 +1,6 @@
 import { recordedAmount } from '@/lib/tenancy-amounts'
 import { db } from '@/lib/db'
-import { actsAsAgent, inspectionScope, managedStandalonePropertyScope, managedTenancies, standalonePropertyScope, supportingDocumentTenancies } from '@/lib/auth'
+import { actsAsAgent, agentTenancies, inspectionScope, leadTenancies, managedStandalonePropertyScope, managedTenancies, standalonePropertyScope, supportingDocumentTenancies } from '@/lib/auth'
 import { inspectionWorkScope, tenancyWorkScope, type InspectionWorkFilters } from '@/lib/inspection-work'
 import { listTenancies } from '@/lib/maintenance'
 import { manageableProperty, propertyState } from '@/lib/property-management'
@@ -719,6 +719,11 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
   const editableTenancies = new Set((await db.tenancy.findMany({
     where: { propertyId, AND: [actsAsAgent(actorId)] }, select: { id: true },
   })).map((tenancy) => tenancy.id))
+  // The same rule as createRenewal: a running term its lead or agency manager works, not yet renewed.
+  const renewableTenancies = new Set((await db.tenancy.findMany({
+    where: { propertyId, renewedAs: { is: null }, AND: [leadTenancies(actorId), agentTenancies(actorId, now)] },
+    select: { id: true },
+  })).map((tenancy) => tenancy.id))
   const terms = new Map<string, (typeof visibleTenancies)[number]>()
   for (const tenancy of visibleTenancies) terms.set(tenancy.id, tenancy)
   for (const inspection of inspections) {
@@ -821,6 +826,8 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
         tenancyId: term.id,
         canStartCheckIn: fullAccess && !property.archivedAt && !property.trashedAt && !hasCheckIn,
         canStartCheckOut: fullAccess && !property.archivedAt && !property.trashedAt && !hasCheckOut,
+        canRenew: term.id === ordered[0].id && term.startDate <= now && !property.archivedAt && !property.trashedAt
+          && renewableTenancies.has(term.id),
         startCheckOutFrom: fullAccess && !property.archivedAt && !property.trashedAt && !hasCheckOut
           ? termReports.find((row) => row.kind === 'CHECK_IN' && row.status === 'COMPLETED')?.id ?? null
           : null,

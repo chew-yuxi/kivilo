@@ -925,6 +925,9 @@ manages an existing subscription. Comps go through `pnpm plan:set`; buying is un
   2026-10-18 UX review called photo-to-line linking missing when the app's edit sheet
   and the PDF both had it, and called the list unreachable when the logo links to it.
   Before calling anything missing, grep `mobile/lib` and `src/lib/report-pdf/` too.
+- `test/secondary_ux_fixes_test.dart` needs every placeholder as a literal `{name}` in
+  the zh and th arb strings, so an ICU `{count, plural, other{...}}` there fails it even
+  though `l10n_test.dart` passes. Write zh and th plurals as plain text that shows `{count}`.
 
 ## Languages
 

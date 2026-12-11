@@ -2570,6 +2570,7 @@
   "timelineEmpty": "Nothing has been settled here yet. Signed reports and repairs will appear as they happen.",
   "amountInvalid": "Enter a valid SGD amount",
   "renewTenancy": "Renew tenancy",
+  "renewTenancyHint": "Start the next term with a draft check-in",
   "sameParties": "Same landlord and tenant: {tenant}",
   "@sameParties": {
     "placeholders": {
@@ -3650,6 +3651,19 @@
   "theseDetailsIdentifyThePropertyAndIts": "These details identify the property on its reports and listing.",
   "unitDetailsOptional": "Unit details (optional)",
   "bedsLabel": "Beds",
+  "findingsAfterFinish": "You can add changes once the check-out is finished. To finish without waiting for more signatures, tap Finish check-out.",
+  "roomReviewAgain": "New photos since it was reviewed. Review it again.",
+  "roomsNeedReviewAgain": "{count, plural, =1{New photos arrived in {rooms} after it was reviewed. Open it and review it again.} other{New photos arrived in {rooms} after they were reviewed. Open each one and review it again.}}",
+  "@roomsNeedReviewAgain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rooms": {
+        "type": "String"
+      }
+    }
+  },
   "bathsLabel": "Baths",
   "sqftLabel": "Sqft",
   "addRoomsFromFloorPlan": "{count, plural, =1{Add 1 room from floor plan} other{Add {count} rooms from floor plan}}",
@@ -3674,5 +3688,7 @@
   "floorPlanSwitchRoom": "Pinch to zoom or open full size while inspecting.",
   "shareFloorPlan": "Share floor plan",
   "saveFloorPlanToPhotos": "Save to Photos",
-  "floorPlanSavedToPhotos": "Floor plan saved to Photos."
+  "floorPlanSavedToPhotos": "Floor plan saved to Photos.",
+  "newPropertyTypeSuggested": "Suggested from the address. Tap to change it.",
+  "newPropertyLandlordHelp": "Nothing is sent to them now. When they sign in to Kivilo with this email, they’ll see this property."
 }

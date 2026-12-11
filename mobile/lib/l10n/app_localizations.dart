@@ -6823,6 +6823,12 @@ abstract class AppLocalizations {
   /// **'Renew tenancy'**
   String get renewTenancy;
 
+  /// No description provided for @renewTenancyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the next term with a draft check-in'**
+  String get renewTenancyHint;
+
   /// No description provided for @sameParties.
   ///
   /// In en, this message translates to:
@@ -10915,6 +10921,24 @@ abstract class AppLocalizations {
   /// **'Beds'**
   String get bedsLabel;
 
+  /// No description provided for @findingsAfterFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add changes once the check-out is finished. To finish without waiting for more signatures, tap Finish check-out.'**
+  String get findingsAfterFinish;
+
+  /// No description provided for @roomReviewAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'New photos since it was reviewed. Review it again.'**
+  String get roomReviewAgain;
+
+  /// No description provided for @roomsNeedReviewAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{New photos arrived in {rooms} after it was reviewed. Open it and review it again.} other{New photos arrived in {rooms} after they were reviewed. Open each one and review it again.}}'**
+  String roomsNeedReviewAgain(int count, String rooms);
+
   /// No description provided for @bathsLabel.
   ///
   /// In en, this message translates to:
@@ -10980,6 +11004,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Floor plan saved to Photos.'**
   String get floorPlanSavedToPhotos;
+
+  /// No description provided for @newPropertyTypeSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from the address. Tap to change it.'**
+  String get newPropertyTypeSuggested;
+
+  /// No description provided for @newPropertyLandlordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent to them now. When they sign in to Kivilo with this email, they’ll see this property.'**
+  String get newPropertyLandlordHelp;
 }
 
 class _AppLocalizationsDelegate

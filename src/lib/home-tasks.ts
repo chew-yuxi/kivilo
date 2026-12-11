@@ -8,6 +8,7 @@ import { dueRenewals } from '@/lib/renewals'
 import { assessmentSnapshotSchema, depositStatement } from '@/lib/assessment-schema'
 import { addendumSnapshotSchema } from '@/lib/addenda'
 import { propertyLabel } from '@/lib/format'
+import { manageableProperty } from '@/lib/property-management'
 import { Prisma } from '@/generated/prisma'
 
 /// Home's command centre: what is waiting on whom, read from the report, repair,
@@ -460,9 +461,11 @@ export function sortHomeTasks(tasks: HomeTask[]) {
 /// Which views this account has relationships for. Navigation only: every list is still
 /// read through the shared scopes, so a stale answer here can never reveal a record.
 export async function homeContexts(actorId: string) {
-  const [agentWork, standalone, grant, membership, landlord, ownedProperty, tenant] = await Promise.all([
+  const [agentWork, standalone, trashed, grant, membership, landlord, ownedProperty, tenant] = await Promise.all([
     db.tenancy.findFirst({ where: actsAsAgent(actorId), select: { id: true } }),
     db.property.findFirst({ where: standalonePropertyScope(actorId), select: { id: true } }),
+    // Recently deleted is reached from the work view, so it must stay open while it holds anything.
+    db.property.findFirst({ where: { AND: [{ trashedAt: { not: null } }, manageableProperty(actorId)] }, select: { id: true } }),
     db.inspectionAccessGrant.findFirst({
       where: { stakeholderId: actorId, inspection: { tenancy: { property: { trashedAt: null } } } }, select: { id: true },
     }),
@@ -472,7 +475,7 @@ export async function homeContexts(actorId: string) {
     db.tenancy.findFirst({ where: { tenantId: actorId, property: { trashedAt: null } }, select: { id: true } }),
   ])
   return {
-    work: Boolean(agentWork || standalone || grant || membership),
+    work: Boolean(agentWork || standalone || trashed || grant || membership),
     landlord: Boolean(landlord || ownedProperty),
     tenant: Boolean(tenant),
   }

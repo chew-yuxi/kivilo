@@ -1446,6 +1446,12 @@ export async function recallOrReopenInspection(inspectionId: string, round: numb
           sharedAt: null,
         },
       })
+      // A capture that landed while it waited for signatures, before the agent
+      // finished it, is as unreviewed as one found on recall.
+      await tx.room.updateMany({
+        where: { inspectionId, status: 'REVIEWED', captures: { some: { processedAt: null } } },
+        data: { status: 'REVIEW' },
+      })
       await recordEvent(tx, {
         ...await inspectionPlace(tx, inspectionId),
         actorId: agent.id,

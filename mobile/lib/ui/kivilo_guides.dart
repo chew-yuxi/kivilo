@@ -263,9 +263,9 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
     imageCaption:
         'Account settings for appearance and teams alongside CEA agency branding.',
     steps: [
-      'Open the top-left account drawer and tap Edit profile & branding to update CEA number, agency branding, and Dark/Light appearance.',
-      'Open Plans & billing to upgrade to Pro for walkthrough video recording and 100 monthly staging credits.',
-      'Request account deletion anytime under Privacy & support inside Settings.',
+      'Tap your initials at the top left, then Edit profile & branding to update your CEA number and agency branding.',
+      'In the same menu, tap Account, then your plan, to upgrade to Pro for walkthrough video recording and 100 monthly staging credits.',
+      'Account is also where you switch between Dark and Light under Appearance, and request account deletion under Your data.',
     ],
     tips: [
       'Signed condition reports remain verifiable for landlords and tenants even if you switch workspaces later.',
@@ -333,7 +333,7 @@ const List<KiviloFaq> kiviloFaqsCatalog = [
     slug: 'account-deletion-privacy',
     question: 'How do I delete my Kivilo account or change privacy settings?',
     answer:
-        'Open the top-left account drawer, tap Edit profile & branding (Settings), and scroll to Privacy & support or Delete account. You can also submit a deletion request on my.kivilo.app/delete-account.',
+        'Tap your initials at the top left, then Account, and scroll down to Your data to request deletion. The privacy policy is under Privacy & support, just above. You can also submit a deletion request on my.kivilo.app/delete-account.',
     guideSlug: 'billing-account',
     imagePath: '/guides/billing-account.jpg',
     imageCaption:

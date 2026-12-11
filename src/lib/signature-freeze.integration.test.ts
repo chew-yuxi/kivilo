@@ -15,6 +15,7 @@ vi.mock('@/lib/storage', () => ({
   captureExists: vi.fn(async () => false),
   captureInfo: vi.fn(async () => null),
   removeCaptures: vi.fn(async () => {}),
+  createDownloadUrls: vi.fn(async (paths: string[]) => new Map(paths.map((path) => [path, `https://x/${path}`]))),
 }))
 vi.mock('@/lib/auth', async (importActual) => {
   // Only the session lookup is faked. The authorization boundary itself, which is what
@@ -43,9 +44,12 @@ import {
   completeReview,
   signInspection,
   startCheckOut,
+  changeCheckOutSigning,
+  recallOrReopenInspection,
 } from '@/lib/actions'
 import type { InspectionStatus } from '@/generated/prisma'
 import { POST as registerCaptureRoute } from '@/app/api/v1/inspections/[id]/rooms/[roomId]/captures/route'
+import { GET as inspectionRoute } from '@/app/api/v1/inspections/[id]/route'
 
 const SENT = 'This report has been sent for signature and can no longer be changed'
 const SIGNED = 'This report has been countersigned and can no longer be changed'
@@ -482,6 +486,54 @@ describe('native action boundaries', () => {
     // The report shows only captures a person reviewed the room with.
     expect((await db.capture.findUniqueOrThrow({ where: { id } })).processedAt).toBeNull()
     expect((await db.room.findUniqueOrThrow({ where: { id: d.room.id } })).status).toBe('REVIEWED')
+  })
+
+  it('reopens a finished check-out with a photo that landed while it was out for signature unreviewed', async () => {
+    const d = await deal('REOPEN-LATE', 'AWAITING_SIGNATURE')
+    await db.inspection.update({ where: { id: d.inspection.id }, data: { kind: 'CHECK_OUT' } })
+    vi.mocked(captureExists).mockResolvedValueOnce(true)
+    await registerCapture({
+      inspectionId: d.inspection.id,
+      roomId: d.room.id,
+      kind: 'PHOTO',
+      storagePath: `${d.room.id}/while-out.jpg`,
+      mimeType: 'image/jpeg',
+      sizeBytes: 20,
+      durationSec: null,
+      note: null,
+    })
+    await changeCheckOutSigning(d.inspection.id, 'close', 0)
+    await recallOrReopenInspection(d.inspection.id, 0)
+    // As on recall: the room asks for review again instead of blocking Send unexplained.
+    expect((await db.room.findUniqueOrThrow({ where: { id: d.room.id } })).status).toBe('REVIEW')
+    await markRoomReviewed(d.room.id, d.inspection.id)
+    expect(await db.capture.count({ where: { roomId: d.room.id, processedAt: null } })).toBe(0)
+  })
+
+  it('tells the app which reviewed room holds a photo nobody reviewed it with', async () => {
+    const d = await deal('UNSTAMPED', 'REVIEW')
+    await db.room.create({ data: { inspectionId: d.inspection.id, name: 'Bedroom', order: 1, status: 'REVIEWED' } })
+    // A room left REVIEWED with a late photo, as a reopen before the fix above left it.
+    await db.capture.create({
+      data: { roomId: d.room.id, kind: 'PHOTO', storagePath: `${d.room.id}/late.jpg`, mimeType: 'image/jpeg', sizeBytes: 10 },
+    })
+    const rooms = async () => {
+      const response = await inspectionRoute(
+        new Request(`http://test/api/v1/inspections/${d.inspection.id}`),
+        { params: Promise.resolve({ id: d.inspection.id }) },
+      )
+      const body = await response.json() as { rooms: { name: string; status: string; hasUnstampedCaptures: boolean }[] }
+      return body.rooms.map(({ name, status, hasUnstampedCaptures }) => ({ name, status, hasUnstampedCaptures }))
+    }
+    expect(await rooms()).toEqual([
+      { name: 'Kitchen', status: 'REVIEWED', hasUnstampedCaptures: true },
+      { name: 'Bedroom', status: 'REVIEWED', hasUnstampedCaptures: false },
+    ])
+    await expect(completeReview(d.inspection.id)).rejects.toThrow('Review every room with new captures')
+
+    await markRoomReviewed(d.room.id, d.inspection.id)
+    expect((await rooms())[0]).toEqual({ name: 'Kitchen', status: 'REVIEWED', hasUnstampedCaptures: false })
+    await expect(completeReview(d.inspection.id)).resolves.toBeUndefined()
   })
 
   it('moves a finished room to review with no model in between', async () => {

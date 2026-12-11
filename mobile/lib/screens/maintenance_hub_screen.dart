@@ -283,7 +283,7 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
                 icon: Icons.build_outlined,
                 title: 'No active tenancies yet',
                 body:
-                    'Maintenance logs open once a check-in is active for a tenancy.',
+                    'You can log repairs once a property has a current tenancy. A check-in report is not needed.',
                 actionLabel: 'Back to properties',
                 onAction: () => widget.embedded
                     ? widget.onBackToProperties?.call()

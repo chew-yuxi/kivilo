@@ -75,6 +75,52 @@ class _PreviewApi extends Api {
       );
 }
 
+/// Every room reviewed, but a photo reached the kitchen after its review.
+class _LatePhotoApi extends Api {
+  _LatePhotoApi({required this.serverSendsField})
+    : super(attachAuth: false, cache: ReadCache());
+  final bool serverSendsField;
+
+  @override
+  Future<InspectionDetail> inspection(String id) async =>
+      InspectionDetail.fromJson({
+        'id': 'inspection-1',
+        'kind': 'CHECK_IN',
+        'status': 'REVIEW',
+        'signingRound': 0,
+        'property': '42 Cairnhill Rise',
+        'landlord': 'Landlord',
+        'tenant': 'Tenant',
+        'landlordId': 'landlord-1',
+        'tenantId': 'tenant-1',
+        'summary': null,
+        'baselineId': null,
+        'checkOutId': null,
+        'shareToken': null,
+        'shareUrl': null,
+        'latestAssessment': null,
+        'signatures': <Map<String, dynamic>>[],
+        'findings': <Map<String, dynamic>>[],
+        'maintenanceHistory': <Map<String, dynamic>>[],
+        'rooms': [
+          for (final (id, name, late) in [
+            ('living-room', 'Living room', false),
+            ('kitchen', 'Kitchen', true),
+          ])
+            {
+              'id': id,
+              'name': name,
+              'status': 'REVIEWED',
+              'items': 3,
+              'photos': 2,
+              'videos': 0,
+              'previewMedia': <Map<String, dynamic>>[],
+              if (serverSendsField) 'hasUnstampedCaptures': late,
+            },
+        ],
+      });
+}
+
 class _RoomNavigation extends NavigatorObserver {
   RoomScreen? destination;
 
@@ -110,6 +156,83 @@ void main() {
     expect(navigation.destination?.roomId, 'unreviewed-room');
     expect(navigation.destination?.inspectionId, 'inspection-1');
     expect(navigation.destination?.editable, isTrue);
+  });
+
+  testWidgets(
+    'a room with photos added after its review is named and opened instead of Send',
+    (tester) async {
+      tester.view.physicalSize = const Size(393, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final navigation = _RoomNavigation();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          navigatorObservers: [navigation],
+          home: InspectionScreen(
+            id: 'inspection-1',
+            api: _LatePhotoApi(serverSendsField: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'New photos arrived in Kitchen after it was reviewed. '
+          'Open it and review it again.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Send for signature'), findsNothing);
+      final kitchen = find.ancestor(
+        of: find.text('Kitchen'),
+        matching: find.byType(Card),
+      );
+      expect(
+        find.descendant(of: kitchen, matching: find.text('Needs review')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: kitchen,
+          matching: find.text('New photos since it was reviewed. Review it again.'),
+        ),
+        findsOneWidget,
+      );
+      final livingRoom = find.ancestor(
+        of: find.text('Living room'),
+        matching: find.byType(Card),
+      );
+      expect(
+        find.descendant(of: livingRoom, matching: find.text('Reviewed')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Open room'));
+      await tester.pumpAndSettle();
+      expect(navigation.destination?.roomId, 'kitchen');
+    },
+  );
+
+  testWidgets('an older server without the field still offers Send', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: InspectionScreen(
+          id: 'inspection-1',
+          api: _LatePhotoApi(serverSendsField: false),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Send for signature'), findsOneWidget);
+    expect(find.textContaining('New photos'), findsNothing);
   });
 
   testWidgets('reviewed and unreviewed room cards show photo strips', (

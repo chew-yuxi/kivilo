@@ -225,20 +225,17 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                   keyboardType: TextInputType.emailAddress,
                   validator: _emailError,
                 ),
-                const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: _saving
-                        ? null
-                        : () => _chooseContact(
-                            'LANDLORD',
-                            _landlordName,
-                            _landlordEmail,
-                          ),
-                    icon: const Icon(Icons.person_outline, size: 18),
-                    label: Text(t.chooseFromYourContacts),
-                  ),
+                const SizedBox(height: kiviloButtonGap),
+                TextButton.icon(
+                  onPressed: _saving
+                      ? null
+                      : () => _chooseContact(
+                          'LANDLORD',
+                          _landlordName,
+                          _landlordEmail,
+                        ),
+                  icon: const Icon(Icons.person_outline, size: 18),
+                  label: Text(t.chooseFromYourContacts),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -260,20 +257,17 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                   keyboardType: TextInputType.emailAddress,
                   validator: _emailError,
                 ),
-                const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: _saving
-                        ? null
-                        : () => _chooseContact(
-                            'TENANT',
-                            _tenantName,
-                            _tenantEmail,
-                          ),
-                    icon: const Icon(Icons.person_outline, size: 18),
-                    label: Text(t.chooseFromYourContacts),
-                  ),
+                const SizedBox(height: kiviloButtonGap),
+                TextButton.icon(
+                  onPressed: _saving
+                      ? null
+                      : () => _chooseContact(
+                          'TENANT',
+                          _tenantName,
+                          _tenantEmail,
+                        ),
+                  icon: const Icon(Icons.person_outline, size: 18),
+                  label: Text(t.chooseFromYourContacts),
                 ),
                 const SizedBox(height: 28),
                 const KiviloSectionHeading(title: 'Lease dates'),

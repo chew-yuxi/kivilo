@@ -245,6 +245,8 @@ class _StudioScreenState extends State<StudioScreen> {
             (_) => NewInspectionScreen(
               api: _api,
               initialProperty: result.toStartableProperty(),
+              initialBedrooms: result.bedrooms,
+              initialBathrooms: result.bathrooms,
               initialAgency: agency,
               country: result.country,
             ),
@@ -272,6 +274,9 @@ class _StudioScreenState extends State<StudioScreen> {
               agency: selectedAgency,
               country: result.country,
               initialAddress: result.address,
+              propertyId: result.id,
+              postalCode: result.postalCode,
+              propertyType: result.propertyType,
             ),
           ),
         );
@@ -345,7 +350,7 @@ class _StudioScreenState extends State<StudioScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Open Profile & branding from your avatar, then Plans & billing to upgrade to Pro.',
+            'To upgrade to Pro, tap your initials on the main screen, then Account, then your plan.',
           ),
         ),
       );
