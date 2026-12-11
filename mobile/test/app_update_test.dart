@@ -14,9 +14,18 @@ import 'package:package_info_plus/package_info_plus.dart';
 const _appStore = 'https://apps.apple.com/app/id6821514302';
 const _play = 'https://play.google.com/store/apps/details?id=one.kivilo.kivilo';
 
-Map<String, dynamic> _config({int ios = 0, int android = 0}) => {
-  'ios': {'minBuild': ios, 'storeUrl': _appStore},
-  'android': {'minBuild': android, 'storeUrl': _play},
+Map<String, dynamic> _config({
+  int ios = 0,
+  int android = 0,
+  int latestIos = 0,
+  int latestAndroid = 0,
+}) => {
+  'ios': {'minBuild': ios, 'latestBuild': latestIos, 'storeUrl': _appStore},
+  'android': {
+    'minBuild': android,
+    'latestBuild': latestAndroid,
+    'storeUrl': _play,
+  },
 };
 
 class _FakeApi extends Api {
@@ -178,6 +187,64 @@ void main() {
     test('fails open on a response this build does not understand', () async {
       expect(
         await requiredUpdateUrl(_FakeApi(() async => {'android': 'later'})),
+        isNull,
+      );
+    });
+  });
+
+  group('newerStoreBuildUrl', () {
+    setUp(() {
+      PackageInfo.setMockInitialValues(
+        appName: 'Kivilo',
+        packageName: 'one.kivilo.kivilo',
+        version: '1.0.1',
+        buildNumber: '31',
+        buildSignature: '',
+      );
+    });
+
+    test('offers the store to a build older than the latest one', () async {
+      expect(
+        await newerStoreBuildUrl(
+          _FakeApi(() async => _config(latestAndroid: 35)),
+        ),
+        _play,
+      );
+      expect(
+        await newerStoreBuildUrl(
+          _FakeApi(() async => _config(latestAndroid: 31)),
+        ),
+        isNull,
+      );
+      expect(
+        await newerStoreBuildUrl(_FakeApi(() async => _config(latestIos: 35))),
+        isNull,
+      );
+    });
+
+    /// The offer only adds to the floor: a retired build still meets the wall instead.
+    test('reads the latest build, not the floor', () async {
+      expect(
+        await newerStoreBuildUrl(_FakeApi(() async => _config(android: 35))),
+        isNull,
+      );
+    });
+
+    test('fails open offline or on a server from before latestBuild', () async {
+      expect(
+        await newerStoreBuildUrl(
+          _FakeApi(() async => throw const ApiFailure('offline', null)),
+        ),
+        isNull,
+      );
+      expect(
+        await newerStoreBuildUrl(
+          _FakeApi(
+            () async => {
+              'android': {'minBuild': 0, 'storeUrl': _play},
+            },
+          ),
+        ),
         isNull,
       );
     });

@@ -3232,6 +3232,21 @@ A variable only reaches a deployment built after it was set, hence the redeploy.
 - Builds `21` and earlier have no wall and never will. The floors only move people who
   are on build `22` or later.
 
+### Offering the newest build
+
+The same response carries `latestBuild` per platform, from `KIVILO_LATEST_BUILD_IOS` and
+`KIVILO_LATEST_BUILD_ANDROID` (unset is 0 and offers nothing). Any build below it gets
+the optional "Update Kivilo" screen with **Open App Store** or **Open Google Play** and
+**Not now**, at launch and on return from the background, never over an open inspection.
+This reaches every build carrying the 11 December 2026 patch, including Android `31`,
+which has no Play availability check. When the server offers nothing, the app still asks
+the store itself (Play's update check, or Apple's Singapore and Malaysia listings).
+
+After every store release, once it is live to everyone on that store (Apple's phased
+release finished, Play's rollout at 100%), set that platform's variable to the new build
+and redeploy, exactly as for a floor above. Set early, the prompt opens a store page with
+nothing newer on it.
+
 ## Firebase Cloud Messaging
 
 Firebase is used for mobile push notifications; Supabase remains the account and data
