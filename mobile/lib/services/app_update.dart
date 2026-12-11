@@ -120,15 +120,36 @@ Future<String?> requiredUpdateUrl(Api api) async {
   }
 }
 
+/// The store page when the server names a newer build live in this platform's store, or
+/// null. The store's own answer ([availableStoreUpdate]) never reaches Android builds made
+/// before the Play check, or App Store accounts outside Singapore and Malaysia; this
+/// reaches every build that has it. Fails open like [requiredUpdateUrl].
+Future<String?> newerStoreBuildUrl(Api api) async {
+  try {
+    final config = await api.appConfig();
+    final info = await PackageInfo.fromPlatform();
+    return updateUrlFor(
+      config,
+      platform: defaultTargetPlatform,
+      build: int.parse(info.buildNumber),
+      below: 'latestBuild',
+    );
+  } catch (error) {
+    debugPrint('latest build check error: $error');
+    return null;
+  }
+}
+
+/// The store page when [build] is below the platform's [below] build: `minBuild` for the
+/// wall, `latestBuild` for the optional offer.
 String? updateUrlFor(
   Map<String, dynamic> config, {
   required TargetPlatform platform,
   required int build,
+  String below = 'minBuild',
 }) {
   final entry =
       config[platform == TargetPlatform.iOS ? 'ios' : 'android']
           as Map<String, dynamic>;
-  return build < (entry['minBuild'] as int)
-      ? entry['storeUrl'] as String
-      : null;
+  return build < (entry[below] as int) ? entry['storeUrl'] as String : null;
 }
