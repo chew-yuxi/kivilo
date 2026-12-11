@@ -191,7 +191,7 @@ class _AppWelcomeSheetState extends State<_AppWelcomeSheet> {
                       eyebrow: '03  REPAIRS & HELP',
                       title: 'Repairs and 24/7 help',
                       subtitle:
-                          'Log repairs, track renewals, and chat with Kivilo AI or our Singapore team.',
+                          'Log repairs, track renewals, and chat with Kivilo AI or our team.',
                       hero: _IllustratedHeroFrame(
                         image: _imageFor(urls[3], cacheWidth: heroCacheWidth),
                         fallbackKind: _HeroFallbackKind.tenancy,

@@ -26,6 +26,7 @@ import 'property_details_screen.dart';
 import 'property_history_screen.dart';
 import 'property_settings_screen.dart';
 import 'property_timeline_screen.dart';
+import 'renewal_screen.dart';
 import 'tenancy_screen.dart';
 import 'tenancy_access_screen.dart';
 import 'tenancy_details_screen.dart';
@@ -269,6 +270,14 @@ class _PropertyScreenState extends State<PropertyScreen> {
         ).showSnackBar(SnackBar(content: Text(plainError(error))));
       }
     }
+  }
+
+  Future<void> _renew(String tenancyId) async {
+    final inspectionId = await Navigator.of(context).push<String>(
+      kiviloModalRoute((_) => RenewalScreen(tenancyId: tenancyId, api: _api)),
+    );
+    if (!mounted || inspectionId == null) return;
+    await _open(InspectionScreen(id: inspectionId, api: _api));
   }
 
   Future<void> _inviteParty(
@@ -1150,6 +1159,21 @@ class _PropertyScreenState extends State<PropertyScreen> {
           subtitle: const Text('Record end-of-tenancy condition and findings'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => _startTenancyInspection(term.tenancyId, 'CHECK_OUT'),
+        ),
+      );
+    }
+    if (term.canRenew) {
+      addRow(
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 4,
+          ),
+          leading: const Icon(Icons.refresh),
+          title: Text(t.renewTenancy),
+          subtitle: Text(t.renewTenancyHint),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _renew(term.tenancyId),
         ),
       );
     }

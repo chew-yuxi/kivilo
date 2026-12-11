@@ -4177,6 +4177,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get renewTenancy => 'Renew tenancy';
 
   @override
+  String get renewTenancyHint => 'Start the next term with a draft check-in';
+
+  @override
   String sameParties(String tenant) {
     return 'Same landlord and tenant: $tenant';
   }
@@ -6545,6 +6548,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bedsLabel => 'Beds';
 
   @override
+  String get findingsAfterFinish =>
+      'You can add changes once the check-out is finished. To finish without waiting for more signatures, tap Finish check-out.';
+
+  @override
+  String get roomReviewAgain =>
+      'New photos since it was reviewed. Review it again.';
+
+  @override
+  String roomsNeedReviewAgain(int count, String rooms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'New photos arrived in $rooms after they were reviewed. Open each one and review it again.',
+      one:
+          'New photos arrived in $rooms after it was reviewed. Open it and review it again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get bathsLabel => 'Baths';
 
   @override
@@ -6596,4 +6620,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get floorPlanSavedToPhotos => 'Floor plan saved to Photos.';
+
+  @override
+  String get newPropertyTypeSuggested =>
+      'Suggested from the address. Tap to change it.';
+
+  @override
+  String get newPropertyLandlordHelp =>
+      'Nothing is sent to them now. When they sign in to Kivilo with this email, they’ll see this property.';
 }

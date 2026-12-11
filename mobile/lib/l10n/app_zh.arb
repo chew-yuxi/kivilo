@@ -1119,6 +1119,7 @@
   "timelineEmpty": "这里还没有任何定案的内容。已签署的报告和维修会在发生时显示。",
   "amountInvalid": "请输入有效的新元金额",
   "renewTenancy": "续租",
+  "renewTenancyHint": "开始下一期租约，并生成入住报告草稿",
   "sameParties": "同一房东和租客：{tenant}",
   "startsOn": "开始 {date}",
   "endsOn": "结束 {date}",
@@ -1808,6 +1809,9 @@
   "theseDetailsIdentifyThePropertyAndIts": "这些信息用于在报告和房源页面中标识该房产。",
   "unitDetailsOptional": "户型信息（选填）",
   "bedsLabel": "卧室",
+  "findingsAfterFinish": "退租验房完成后即可添加变更。如不再等待其他签名，请点按“完成退租验房”。",
+  "roomReviewAgain": "审核后又有新照片，请重新审核。",
+  "roomsNeedReviewAgain": "有 {count} 个房间在审核后又有新照片：{rooms}。请逐一打开并重新审核。",
   "bathsLabel": "浴室",
   "sqftLabel": "平方英尺",
   "addRoomsFromFloorPlan": "从平面图添加 {count} 个房间",
@@ -1818,5 +1822,7 @@
   "floorPlanSwitchRoom": "验房时可双指缩放或全屏查看。",
   "shareFloorPlan": "分享平面图",
   "saveFloorPlanToPhotos": "保存到相册",
-  "floorPlanSavedToPhotos": "平面图已保存到相册。"
+  "floorPlanSavedToPhotos": "平面图已保存到相册。",
+  "newPropertyTypeSuggested": "已根据地址推荐，点按即可更改。",
+  "newPropertyLandlordHelp": "现在不会发送任何信息。房东用这个电邮登录 Kivilo 后，就能看到这个房产。"
 }

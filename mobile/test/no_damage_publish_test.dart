@@ -8,7 +8,9 @@ import 'package:kivilo/services/read_cache.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 
 class _FakeApi extends Api {
-  _FakeApi() : super(attachAuth: false, cache: ReadCache());
+  _FakeApi({this.status = 'COMPLETED'})
+    : super(attachAuth: false, cache: ReadCache());
+  final String status;
   final published = <bool>[];
 
   @override
@@ -17,7 +19,8 @@ class _FakeApi extends Api {
         'id': id,
         'tenancyRecordId': 'tenancy-1',
         'kind': 'CHECK_OUT',
-        'status': 'COMPLETED',
+        'status': status,
+        'signingRound': 1,
         'property': '2 Marina Boulevard',
         'landlord': 'Lena Landlord',
         'landlordId': 'landlord-1',
@@ -33,8 +36,10 @@ class _FakeApi extends Api {
         'latestAssessment': null,
         'assessmentDraftChanged': true,
         'signatures': [
-          {'stakeholderId': 'landlord-1', 'signedAt': '2026-10-12T08:00:00Z'},
-          {'stakeholderId': 'tenant-1', 'signedAt': '2026-10-12T08:05:00Z'},
+          if (status == 'COMPLETED') ...[
+            {'stakeholderId': 'landlord-1', 'signedAt': '2026-10-12T08:00:00Z'},
+            {'stakeholderId': 'tenant-1', 'signedAt': '2026-10-12T08:05:00Z'},
+          ],
         ],
         'findings': <Map<String, dynamic>>[],
         'rooms': <Map<String, dynamic>>[],
@@ -79,5 +84,31 @@ void main() {
     await tester.tap(find.text('Confirm no changes').last);
     await tester.pumpAndSettle();
     expect(api.published, [true]);
+  });
+
+  testWidgets('while it waits for signatures, says when changes can be added', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: InspectionScreen(
+          id: 'check-out-1',
+          api: _FakeApi(status: 'AWAITING_SIGNATURE'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The action the copy names is on this screen.
+    expect(find.text('Finish check-out'), findsOneWidget);
+
+    final waiting = find.text(
+      'You can add changes once the check-out is finished. '
+      'To finish without waiting for more signatures, tap Finish check-out.',
+    );
+    await tester.scrollUntilVisible(waiting, 300);
+    expect(waiting, findsOneWidget);
+    expect(find.textContaining('confirm that below'), findsNothing);
+    expect(find.text('Add a change'), findsNothing);
   });
 }

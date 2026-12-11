@@ -109,7 +109,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       : widget.initialAgency?.id;
   late NewPropertyGoal _goal = widget.initialGoal;
   String _propertyType = 'PRIVATE_NON_LANDED';
-  String? _detectedHint;
+  bool _typeSuggested = false;
   List<AddressMatch> _matches = const [];
   bool _searching = false;
   bool _saving = false;
@@ -171,7 +171,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       _matches = const [];
       if (match.suggestedPropertyType != null) {
         _propertyType = match.suggestedPropertyType!;
-        _detectedHint = match.suggestedSubType ?? match.suggestionReason;
+        _typeSuggested = true;
       }
       if (match.suggestedBedrooms != null && _bedrooms.text.isEmpty) {
         _bedrooms.text = match.suggestedBedrooms.toString();
@@ -494,35 +494,32 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                 ],
                 if (_step == _PropertyStep.details) ...[
                   const KiviloSectionHeading(title: 'Property details'),
-                  const SizedBox(height: 16),
-                  Text('Property type', style: text.titleSmall),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
+                  const SizedBox(height: kiviloHeadingGap),
+                  KiviloSelectField<String>(
+                    label: t.propertyType,
+                    value: _propertyType,
+                    enabled: !_saving,
+                    options: [
                       for (final (value, label) in types)
-                        ChoiceChip(
-                          label: Text(label),
-                          selected: _propertyType == value,
-                          showCheckmark: true,
-                          onSelected: (_) =>
-                              setState(() => _propertyType = value),
-                        ),
+                        KiviloSelectOption(value: value, label: label),
                     ],
+                    onChanged: (value) => setState(() {
+                      _propertyType = value;
+                      _typeSuggested = false;
+                    }),
                   ),
-                  if (_detectedHint != null) ...[
-                    const SizedBox(height: 6),
+                  if (_typeSuggested) ...[
+                    const SizedBox(height: 8),
                     Text(
-                      'Suggested: $_detectedHint (tap any type to change)',
+                      t.newPropertyTypeSuggested,
                       style: text.bodySmall?.copyWith(
-                        color: context.kivilo.accent,
+                        color: context.kivilo.inkSecondary,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 16),
-                  Text('Unit details (optional)', style: text.titleSmall),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: kiviloSectionGap),
+                  Text(t.unitDetailsOptional, style: text.titleSmall),
+                  const SizedBox(height: kiviloHeadingGap),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final textScale =
@@ -595,16 +592,16 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: kiviloSectionGap),
                   Text('Landlord (optional)', style: text.titleSmall),
                   const SizedBox(height: 4),
                   Text(
-                    'Shows this home under their Homes I own before a lease starts.',
+                    t.newPropertyLandlordHelp,
                     style: text.bodySmall?.copyWith(
                       color: context.kivilo.inkSecondary,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: kiviloHeadingGap),
                   TextFormField(
                     controller: _landlordName,
                     decoration: InputDecoration(
@@ -623,18 +620,15 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                     controller: _landlordEmail,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
-                      labelText: t.landlordEmailOptional,
+                      labelText: t.newLandlordEmail,
                     ),
                     validator: _optionalEmail,
                   ),
-                  const SizedBox(height: 6),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _saving ? null : _chooseLandlordContact,
-                      icon: const Icon(Icons.person_outline, size: 18),
-                      label: Text(t.chooseFromYourContacts),
-                    ),
+                  const SizedBox(height: kiviloButtonGap),
+                  TextButton.icon(
+                    onPressed: _saving ? null : _chooseLandlordContact,
+                    icon: const Icon(Icons.person_outline, size: 18),
+                    label: Text(t.chooseFromYourContacts),
                   ),
                 ],
                 if (_step == _PropertyStep.goal) ...[

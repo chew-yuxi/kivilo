@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,7 @@ import 'package:kivilo/ui/handover_guide.dart';
 import 'package:kivilo/ui/kivilo_format.dart';
 import 'package:kivilo/ui/kivilo_search_sheet.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+import 'package:kivilo/ui/kivilo_view_tabs.dart';
 import 'package:kivilo/ui/workspace_picker.dart';
 
 HomeTask task(
@@ -143,6 +145,34 @@ class _HomeApi extends Api {
     String? agencyId,
     bool personal = false,
   }) async => [];
+}
+
+/// Every active property archived: Home must still reach Archived and Recently deleted.
+class _AllArchivedApi extends _HomeApi {
+  final states = <String>[];
+
+  @override
+  Future<List<PropertyWorkItem>> propertyWork({
+    String? agencyId,
+    String? assigneeId,
+    bool personal = false,
+    String state = 'active',
+  }) async {
+    states.add(state);
+    return state == 'archived'
+        ? const [
+            PropertyWorkItem(
+              id: 'old',
+              address: '1 Archive Walk',
+              state: 'ARCHIVED',
+              tenant: 'Fay Goh',
+              stage: 'ENDED',
+              stageLabel: 'Ended',
+              reports: 1,
+            ),
+          ]
+        : const [];
+  }
 }
 
 Future<void> _pump(
@@ -349,8 +379,74 @@ void main() {
     );
   }
 
+  testWidgets('the agent welcome tour opens for agents only, never for a landlord', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    // Wide enough for the test font's square glyphs in the tour header.
+    tester.view.physicalSize = const Size(600, 1000);
+    addTearDown(tester.view.reset);
+    final pixel = MemoryImage(
+      Uint8List.fromList(const [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
+        0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+        0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+        0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x60, 0x60, 0x60, 0x00,
+        0x00, 0x00, 0x05, 0x00, 0x01, 0x87, 0xA4, 0x2F, 0xB4, 0x00, 0x00, 0x00,
+        0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+      ]),
+    );
+    for (final (contexts, shown) in [
+      (const UserContexts(work: false, landlord: true, tenant: false), false),
+      (const UserContexts(work: true, landlord: false, tenant: false), true),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: HomeScreen(
+            api: _HomeApi(contexts: contexts),
+            autoShowWelcome: true,
+            demoImageProviderBuilder: (_) => pixel,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Handovers that hold up'),
+        shown ? findsOneWidget : findsNothing,
+      );
+    }
+  });
+
   testWidgets(
-    'client checks speed-dial action and pulse pill appear when enabled, and Start check-out replaces Client check when off',
+    'with every property archived, Home keeps the portfolio tabs and the first property card',
+    (tester) async {
+      final api = _AllArchivedApi();
+      await _pump(tester, api);
+      expect(find.text('Create your first property'), findsOneWidget);
+      final archived = find.descendant(
+        of: find.byType(KiviloViewTabs),
+        matching: find.text('Archived'),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(KiviloViewTabs),
+          matching: find.text('Recently deleted'),
+        ),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(archived);
+      await tester.tap(archived);
+      await tester.pumpAndSettle();
+      expect(api.states.last, 'archived');
+      expect(find.text('1 Archive Walk'), findsOneWidget);
+      expect(find.text('Create your first property'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'client checks speed-dial action and pulse pill appear when enabled, and Start check-out stays in the speed dial either way',
     (tester) async {
       await _pump(
         tester,
@@ -369,6 +465,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Quick actions'));
       await tester.pumpAndSettle();
       expect(find.text('Client check'), findsOneWidget);
+      expect(find.text('Start check-out'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await _pump(

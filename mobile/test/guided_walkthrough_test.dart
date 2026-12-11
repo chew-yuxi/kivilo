@@ -288,7 +288,7 @@ void main() {
 
   group('RoomScreen 4-step walkthrough guide', () {
     testWidgets(
-      'walks through steps 1 to 4, orders items by category, and jumps to next unreviewed room',
+      'walks through steps 1 to 4 in inventory order, and jumps to next unreviewed room',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(400, 1000);
@@ -387,20 +387,20 @@ void main() {
         await tester.tap(find.text('Skip to items'));
         await tester.pumpAndSettle();
 
-        // Step 3: Category order (SURFACE -> FIXTURE -> FURNITURE)
+        // Step 3: the Inventory list's own order, whatever the categories.
         expect(find.text('Step 3 of 4'), findsOneWidget);
         expect(find.text('0 of 3 checked'), findsOneWidget);
-        expect(find.text('1. Walls'), findsOneWidget);
+        expect(find.text('1. Sofa'), findsOneWidget);
 
         await tester.tap(find.text('Next item'));
         await tester.pumpAndSettle();
         expect(find.text('1 of 3 checked'), findsOneWidget);
-        expect(find.text('2. Lights and switches'), findsOneWidget);
+        expect(find.text('2. Walls'), findsOneWidget);
 
         await tester.tap(find.text('Next item'));
         await tester.pumpAndSettle();
         expect(find.text('2 of 3 checked'), findsOneWidget);
-        expect(find.text('3. Sofa'), findsOneWidget);
+        expect(find.text('3. Lights and switches'), findsOneWidget);
 
         // Checking last item advances straight to Step 4
         await tester.tap(find.text('Next item'));
@@ -427,6 +427,94 @@ void main() {
         await tester.pumpAndSettle();
         expect(api.reviewed, ['room-1']);
         expect(find.text('Kitchen'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'reopening a room keeps lines with their own close-up checked, in inventory order',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(400, 3000);
+        addTearDown(tester.view.reset);
+
+        InventoryItem line(String id, String name, String category, {
+          bool closeUp = false,
+        }) => InventoryItem(
+          id: id,
+          name: name,
+          category: category,
+          condition: 'GOOD',
+          quantity: 1,
+          evidenceCaptureIds: closeUp ? ['$id-close'] : const [],
+        );
+        RoomDetail room(String id, List<InventoryItem> items) => RoomDetail(
+          id: id,
+          name: 'Living room',
+          status: 'REVIEW',
+          items: items,
+          captures: [
+            for (final id in ['w1', 'w2'])
+              EvidenceCapture(
+                id: id,
+                kind: 'PHOTO',
+                url: 'https://example.invalid/$id.jpg',
+              ),
+            for (final item in items)
+              for (final id in item.evidenceCaptureIds)
+                EvidenceCapture(
+                  id: id,
+                  kind: 'PHOTO',
+                  url: 'https://example.invalid/$id.jpg',
+                ),
+          ],
+        );
+        final api = _WalkthroughRoomApi({
+          'started': room('started', [
+            line('sofa', 'Sofa', 'FURNITURE', closeUp: true),
+            line('walls', 'Walls', 'SURFACE'),
+            line('lights', 'Lights and switches', 'FIXTURE'),
+          ]),
+          'done': room('done', [
+            line('sofa', 'Sofa', 'FURNITURE', closeUp: true),
+            line('walls', 'Walls', 'SURFACE', closeUp: true),
+          ]),
+        });
+        Future<void> open(String roomId) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: buildKiviloTheme(),
+              home: RoomScreen(
+                key: ValueKey(roomId),
+                inspectionId: 'insp-1',
+                roomId: roomId,
+                editable: true,
+                inspectionKind: 'CHECK_IN',
+                api: api,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        await open('started');
+        expect(find.text('Step 3 of 4'), findsOneWidget);
+        expect(find.text('1 of 3 checked'), findsOneWidget);
+        expect(find.text('2. Walls'), findsOneWidget);
+        // The guide's numbers are the order the Inventory list shows.
+        final top = [
+          for (final name in ['Sofa', 'Walls', 'Lights and switches'])
+            tester.getTopLeft(find.text(name)).dy,
+        ];
+        expect(top[0] < top[1] && top[1] < top[2], isTrue, reason: '$top');
+
+        await tester.tap(find.text('Next item'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 of 3 checked'), findsOneWidget);
+        expect(find.text('3. Lights and switches'), findsOneWidget);
+
+        // Every line already has its own close-up: the guide opens at review.
+        await open('done');
+        expect(find.text('Step 4 of 4'), findsOneWidget);
       },
     );
 

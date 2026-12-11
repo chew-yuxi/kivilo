@@ -20,6 +20,8 @@ import 'package:kivilo/screens/billing_screen.dart';
 import 'package:kivilo/screens/branding_drawer.dart';
 import 'package:kivilo/screens/listing_blast_section.dart';
 import 'package:kivilo/screens/marketing_photos_screen.dart';
+import 'package:kivilo/screens/move_out_screen.dart';
+import 'package:kivilo/screens/new_inspection_screen.dart';
 import 'package:kivilo/screens/new_property_screen.dart';
 import 'package:kivilo/screens/photo_studio_editor_screen.dart';
 import 'package:kivilo/screens/property_screen.dart';
@@ -656,6 +658,29 @@ class _FakeMarketingApi extends Api {
     );
     assets.add(created);
     return created;
+  }
+}
+
+class _CreatingStudioApi extends _FakeMarketingApi {
+  _CreatingStudioApi({super.overview});
+  final createdProperties = <String>[];
+
+  @override
+  Future<Map<String, dynamic>> createProperty({
+    required String line1,
+    required String postalCode,
+    required String propertyType,
+    String? unit,
+    String? country,
+    String? agencyId,
+    String? landlordName,
+    String? landlordEmail,
+    int? bedrooms,
+    int? bathrooms,
+    int? areaSqft,
+  }) async {
+    createdProperties.add(line1);
+    return {'id': 'prop-new', 'address': line1};
   }
 }
 
@@ -2089,6 +2114,126 @@ void main() {
   );
 
   testWidgets(
+    'StudioScreen starts a check-out on the property it just created',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final api = _CreatingStudioApi(
+        overview: const StudioOverview(
+          stagingEnabled: true,
+          stagingUsage: StagingUsage(
+            used: 0,
+            limit: 1,
+            remaining: 1,
+            plan: 'FREE',
+            isTrial: true,
+          ),
+          origin: 'https://my.kivilo.app',
+          properties: [
+            StudioPropertyCard(
+              id: 'active-prop',
+              address: '12 Marina Way #18-04',
+              country: 'SG',
+              currency: 'SGD',
+              propertyType: 'PRIVATE_NON_LANDED',
+              hasTenancy: false,
+              totalPhotos: 4,
+              originalCount: 4,
+              enhancedCount: 0,
+              stagedCount: 0,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: StudioScreen(api: api, autoShowWalkthrough: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('New campaign'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add new property'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Street address'),
+        '8 Scotts Road',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Postal code'),
+        '228238',
+      );
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Check-out report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create & start check-out'));
+      await tester.pumpAndSettle();
+
+      final checkOut = tester.widget<MoveOutScreen>(find.byType(MoveOutScreen));
+      expect(api.createdProperties, ['8 Scotts Road']);
+      expect(checkOut.propertyId, 'prop-new');
+      expect(checkOut.postalCode, '228238');
+      expect(checkOut.propertyType, 'PRIVATE_NON_LANDED');
+      Navigator.of(tester.element(find.byType(MoveOutScreen))).pop();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 1));
+    },
+  );
+
+  testWidgets(
+    'StudioScreen starts a check-in with the rooms entered for the new property',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final api = _CreatingStudioApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: StudioScreen(api: api, autoShowWalkthrough: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Try on your own photo (1 free)'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Street address'),
+        '8 Scotts Road',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Postal code'),
+        '228238',
+      );
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Beds'), '3');
+      await tester.enterText(find.widgetWithText(TextField, 'Baths'), '2');
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Check-in report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create & start check-in'));
+      await tester.pumpAndSettle();
+
+      final checkIn = tester.widget<NewInspectionScreen>(
+        find.byType(NewInspectionScreen),
+      );
+      expect(checkIn.initialProperty?.id, 'prop-new');
+      expect(checkIn.initialBedrooms, 3);
+      expect(checkIn.initialBathrooms, 2);
+    },
+  );
+
+  testWidgets(
     'StudioScreen uses unified empty card, opens 4-room walkthrough drawer, and shows billing guidance',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -2137,14 +2282,14 @@ void main() {
         findsOneWidget,
       );
 
-      // Tapping trial-used banner without StoreBilling shows Account tab guidance.
+      // Tapping trial-used banner without StoreBilling points to the plan in Account.
       await tester.tap(
         find.text('Free staging trial used, upgrade to Pro (100/mo)'),
       );
       await tester.pumpAndSettle();
       expect(
         find.text(
-          'Open Profile & branding from your avatar, then Plans & billing to upgrade to Pro.',
+          'To upgrade to Pro, tap your initials on the main screen, then Account, then your plan.',
         ),
         findsOneWidget,
       );
