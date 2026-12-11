@@ -81,7 +81,7 @@ describe('home tasks', () => {
       expect((await homeTasks(outsider.id, context, now)).tasks).toEqual([])
     }
 
-    const rows = await listTenancies(me.id, { party: 'LANDLORD' }, now)
+    const rows = await listTenancies(me.id, { party: 'LANDLORD' })
     expect(rows.map((row) => row.id)).toEqual([asLandlord.id])
     expect(rows[0].capacities).toEqual(['LANDLORD'])
   })
@@ -91,7 +91,7 @@ describe('home tasks', () => {
     const tenancy = await term('HOME-DUAL', { agentId: me.id, landlordId: me.id })
     const report = await inspection(tenancy.id, 'CHECK_IN', 'AWAITING_SIGNATURE')
 
-    const [row] = await listTenancies(me.id, {}, now)
+    const [row] = await listTenancies(me.id, {})
     expect(row).toMatchObject({ role: 'LANDLORD', capacities: ['LANDLORD', 'AGENT'] })
 
     const work = await homeTasks(me.id, { kind: 'WORK' }, now)

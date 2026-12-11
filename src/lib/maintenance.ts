@@ -4,7 +4,7 @@ import { en } from '@/lib/i18n/en'
 import { inRecipientLanguage, type Messages } from '@/lib/i18n'
 import { db } from '@/lib/db'
 import { annotationInputSchema, toAnnotations, type AnnotationInput } from '@/lib/annotations'
-import { agentTenancies, authorizeTenancy, tenancyScope, notificationScope, type TenancyRole } from '@/lib/auth'
+import { actsAsAgent, authorizeTenancy, tenancyScope, notificationScope, type TenancyRole } from '@/lib/auth'
 import { captureExists, createDownloadUrl, createUploadUrl } from '@/lib/storage'
 import { posterUrls } from '@/lib/poster-urls'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
@@ -371,10 +371,9 @@ async function createNotificationRows(
 export async function listTenancies(
   stakeholderId: string,
   filters: { agencyId?: string; personal?: boolean; party?: 'LANDLORD' | 'TENANT'; propertyId?: string; tenancyIds?: string[] } = {},
-  now = new Date(),
 ) {
   if (filters.tenancyIds && filters.tenancyIds.length === 0) return []
-  const scope: Prisma.TenancyWhereInput[] = [tenancyScope(stakeholderId, now)]
+  const scope: Prisma.TenancyWhereInput[] = [tenancyScope(stakeholderId)]
   if (filters.party === 'LANDLORD') scope.push({ landlordId: stakeholderId })
   if (filters.party === 'TENANT') scope.push({ tenantId: stakeholderId })
   if (filters.propertyId) scope.push({ propertyId: filters.propertyId })
@@ -413,11 +412,11 @@ export async function listTenancies(
     id: tenancy.id,
     role: tenancy.landlordId === stakeholderId ? 'LANDLORD' : tenancy.tenantId === stakeholderId ? 'TENANT' : 'AGENT',
     /// Every capacity this account holds here; `role` keeps its single-role precedence.
-    /// AGENT follows `agentTenancies`, the same rule that admitted the row.
+    /// AGENT follows `actsAsAgent`, the same rule that admitted the row.
     capacities: [
       ...(tenancy.landlordId === stakeholderId ? ['LANDLORD'] : []),
       ...(tenancy.tenantId === stakeholderId ? ['TENANT'] : []),
-      ...(tenancy.endDate >= now && (tenancy.agentId === stakeholderId || tenancy.collaborators.length > 0 ||
+      ...((tenancy.agentId === stakeholderId || tenancy.collaborators.length > 0 ||
         (tenancy.agency?.members.length ?? 0) > 0) ? ['AGENT'] : []),
     ],
     propertyId: tenancy.propertyId,
@@ -1299,7 +1298,7 @@ export async function createPropertyAsset(
     where: {
       propertyId,
       property: { trashedAt: null },
-      OR: [{ landlordId: stakeholderId }, agentTenancies(stakeholderId)],
+      OR: [{ landlordId: stakeholderId }, actsAsAgent(stakeholderId)],
     },
     select: { id: true, landlordId: true },
   })
@@ -1308,7 +1307,7 @@ export async function createPropertyAsset(
     (tenancy) => tenancy.landlordId === stakeholderId,
   )
     ? { propertyId }
-    : { AND: [{ propertyId }, agentTenancies(stakeholderId)] }
+    : { AND: [{ propertyId }, actsAsAgent(stakeholderId)] }
   let targetInspection: { id: string; tenancyId: string } | undefined
   if (input.inspectionItemId) {
     const item = await db.inspectionItem.findFirst({
@@ -1325,7 +1324,7 @@ export async function createPropertyAsset(
   return db.$transaction(async (tx) => {
     await lockAgencyTenancy(targetInspection?.tenancyId ?? managerTenancies[0].id, tx)
     if (!await tx.tenancy.findFirst({ where: {
-      propertyId, property: { trashedAt: null }, OR: [{ landlordId: stakeholderId }, agentTenancies(stakeholderId)],
+      propertyId, property: { trashedAt: null }, OR: [{ landlordId: stakeholderId }, actsAsAgent(stakeholderId)],
     }, select: { id: true } })) throw new Error('Property not found')
     if (targetInspection) await tx.$queryRaw`SELECT "id" FROM "Inspection" WHERE "id" = ${targetInspection.id} FOR UPDATE`
     const asset = await tx.propertyAsset.create({
@@ -1383,7 +1382,7 @@ export async function updatePropertyAsset(
     where: {
       propertyId,
       property: { trashedAt: null },
-      OR: [{ landlordId: stakeholderId }, agentTenancies(stakeholderId)],
+      OR: [{ landlordId: stakeholderId }, actsAsAgent(stakeholderId)],
     },
     select: { id: true },
   })
@@ -1395,7 +1394,7 @@ export async function updatePropertyAsset(
       where: {
         propertyId,
         property: { trashedAt: null },
-        OR: [{ landlordId: stakeholderId }, agentTenancies(stakeholderId)],
+        OR: [{ landlordId: stakeholderId }, actsAsAgent(stakeholderId)],
       },
       select: { id: true },
     })

@@ -116,6 +116,9 @@ describe('property timeline', () => {
     const missing = await propertyTimeline('no-such-property', stranger.id).catch((error: Error) => error.message)
     expect(refused).toBe('Property not found')
     expect(refused).toBe(missing)
-    await expect(propertyTimeline(property.id, pastAgent.id)).rejects.toThrow('Property not found')
+    // The past term's agent keeps that term to look back on, and only that term.
+    const pastAgentView = await propertyTimeline(property.id, pastAgent.id)
+    expect(pastAgentView.tenancies.map((tenancy) => tenancy.id)).toEqual([past.id])
+    expect(new Set(pastAgentView.events.map((event) => event.tenancyId))).toEqual(new Set([past.id]))
   })
 })

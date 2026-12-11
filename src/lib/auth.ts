@@ -211,15 +211,16 @@ export async function authorizeAgentTenancy(tenancyId: string, stakeholderId: st
 }
 
 /// A landlord owns the durable property history, a tenant sees their own tenancy, and
-/// an agent may manage maintenance only while the tenancy is active. The inspection
-/// scope remains separate because completed reports have their own retention rules.
-export function tenancyScope(stakeholderId: string, now = new Date()): Prisma.TenancyWhereInput {
+/// the agents who work a tenancy keep its repairs, assets and timeline after it ends,
+/// so they can close what is still open and look back later. The inspection scope
+/// remains separate because completed reports have their own retention rules.
+export function tenancyScope(stakeholderId: string): Prisma.TenancyWhereInput {
   return {
     property: { trashedAt: null },
     OR: [
       { landlordId: stakeholderId },
       { tenantId: stakeholderId },
-      agentTenancies(stakeholderId, now),
+      actsAsAgent(stakeholderId),
     ],
   }
 }

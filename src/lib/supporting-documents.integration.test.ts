@@ -297,7 +297,9 @@ describe('private supporting documents', () => {
   it('offers property-term documents independently of repairs and keeps document history confined to its tenancy', async () => {
     const record = await fixture()
     const requested = await request(record)
-    expect((await propertyOverview(record.property.id, record.agent.id)).terms[0]).toMatchObject({ canOpenDocuments: true, tenancy: null })
+    // The ended term's agent keeps its repairs to look back on; an old-report grant opens neither.
+    expect((await propertyOverview(record.property.id, record.agent.id)).terms[0])
+      .toMatchObject({ canOpenDocuments: true, tenancy: { id: record.tenancy.id } })
     expect((await propertyOverview(record.property.id, record.historic.id)).terms[0]).toMatchObject({ canOpenDocuments: false, tenancy: null })
     expect((await propertyHistory(record.property.id, record.historic.id)).events).toHaveLength(0)
     await db.tenancy.create({ data: {

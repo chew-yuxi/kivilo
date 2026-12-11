@@ -318,7 +318,8 @@ viewer can see (a renewal is a new tenancy on the same property), and `propertyS
 is the one place that rule lives. `state=archived|trash` returns those lists; trash uses
 the management scope. `GET /api/v1/properties/[id]/overview` lists every term with its
 reports and says which linked screens (repairs, timeline) this viewer can open, since
-those follow the running-tenancy rule. `GET /api/v1/inspections` is unchanged because
+those follow `tenancyScope`: the landlord, the tenant and the tenancy's agents, including
+after it ends (an old-report grant does not open them). `GET /api/v1/inspections` is unchanged because
 released builds read it, and `/inspections` notification links open the Properties tab.
 The web reads the same two functions: `/properties` is the list (workspace, stage
 filters, search) and `/properties/[id]` the property page; the header's home link opens

@@ -213,7 +213,7 @@ export default function PrivacyPage() {
       <section className="mt-8 space-y-3 leading-relaxed">
         <h2 className="text-xl font-semibold">Account and device deletion</h2>
         <p>
-          Request account deletion in the app&apos;s Settings or on our{' '}
+          Request account deletion in the app under Account (tap your initials at the top left) or on our{' '}
           <Link href="/delete-account" className="text-brand-600 underline">
             account deletion page
           </Link>. If you cannot sign in, email us from your account address. We

@@ -1,3 +1,5 @@
+import { PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
+
 export type GuideCategory = 'all' | 'handovers' | 'marketing' | 'tenancy' | 'teams_billing'
 
 export type KiviloGuideEntry = {
@@ -66,7 +68,7 @@ export const KIVILO_GUIDES: readonly KiviloGuideEntry[] = [
       'Generate portal headlines, summary, nearby MRT stations, and 1 km primary schools, then publish your tracked listing page to capture views and landlord-ready enquiry proof.',
     ],
     tips: [
-      'Free accounts include 1 free staging credit plus unlimited free HDR enhancement; Pro includes 100 credits every month.',
+      `Free accounts include 1 free staging credit plus unlimited free HDR enhancement; Pro includes ${PRO_MONTHLY_STAGINGS} credits every month.`,
       'Always keep one original untouched photo on file alongside virtually staged views.',
     ],
   },
@@ -225,12 +227,13 @@ export const KIVILO_GUIDES: readonly KiviloGuideEntry[] = [
     imageCaption:
       'Account settings for appearance and teams alongside CEA agency branding.',
     steps: [
-      'Open Settings from the account drawer (top-left initials circle) to update your name, phone, CEA number, agency logo, and Dark or Light look.',
-      'Tap Plans & billing to upgrade to Pro for walkthrough video recording and 60 monthly virtual staging credits, or restore an existing store purchase.',
-      'Web teams and individual subscriptions manage billing cleanly in Account settings without losing saved properties.',
+      'Tap your initials at the top left, then Edit profile & branding to update your name, phone, CEA number and agency logo.',
+      `In the same menu, tap Account, then your plan, to upgrade to Pro for walkthrough video recording and ${PRO_MONTHLY_STAGINGS} monthly virtual staging credits, or restore an existing store purchase.`,
+      'Account is also where you switch between Dark and Light under Appearance, and request account deletion under Your data.',
+      'On the web, open Account at the top right for Profile & report branding and Delete your account.',
     ],
     tips: [
-      'Account deletion requests can be started right from Settings and remove your sign-in identity while respecting legal retention for shared signed reports.',
+      'Account deletion removes your sign-in identity while respecting legal retention for shared signed reports.',
     ],
   },
 ]
@@ -270,7 +273,7 @@ export const KIVILO_SUPPORT_PLAYBOOK: readonly SupportPlaybookEntry[] = [
     slug: 'staging-credits-billing',
     question: 'How do virtual staging credits and refunds work?',
     answer:
-      'HDR lighting polish is unlimited and free. Free accounts include 1 staging credit; Pro includes 100 credits per month (Standard uses 1 credit, Studio HD 2K uses 2 credits). Any billing, subscription, or credit refund question goes directly to a person on our team.',
+      `HDR lighting polish is unlimited and free. Free accounts include 1 staging credit; Pro includes ${PRO_MONTHLY_STAGINGS} credits per month (Standard uses 1 credit, Studio HD 2K uses 2 credits). Any billing, subscription, or credit refund question goes directly to a person on our team.`,
     guideSlug: 'marketing-virtual-staging',
     image: '/guides/marketing-virtual-staging.jpg',
     imageCaption:
@@ -291,7 +294,7 @@ export const KIVILO_SUPPORT_PLAYBOOK: readonly SupportPlaybookEntry[] = [
     slug: 'account-deletion-privacy',
     question: 'How do I delete my Kivilo account or change privacy settings?',
     answer:
-      'Open the top-left account drawer, tap Edit profile & branding (Settings), and scroll to Privacy & support or Delete account. You can also submit a deletion request on my.kivilo.app/delete-account.',
+      'Tap your initials at the top left, then Account, and scroll down to Your data to request deletion. The privacy policy is under Privacy & support, just above. You can also submit a deletion request on my.kivilo.app/delete-account.',
     guideSlug: 'billing-account',
     image: '/guides/billing-account.jpg',
     imageCaption:

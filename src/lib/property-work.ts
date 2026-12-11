@@ -708,8 +708,9 @@ export async function propertyOverview(propertyId: string, actorId: string, now 
     tenancy: { propertyId }, status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
   } }) > 0
 
-  // Repairs, assets and the timeline are tenancy screens with their own rule (a running
-  // term), so each term says whether it can be opened rather than failing when tapped.
+  // Repairs, assets and the timeline are tenancy screens with their own rule
+  // (`tenancyScope`, which keeps ended terms for their agents), so each term says
+  // whether it can be opened rather than failing when tapped.
   const openable = new Map((await listTenancies(actorId, { propertyId })).map((row) => [row.id, row]))
   // Documents also exist before signing and after a term ends. Do not reuse the
   // running-tenancy permission used by repairs, or an exact inspection grant.
