@@ -3269,7 +3269,7 @@ abstract class AppLocalizations {
   /// No description provided for @inspectionSentBody.
   ///
   /// In en, this message translates to:
-  /// **'The report is fixed. Collect signatures below, in person or by email.'**
+  /// **'The report is fixed. Collect signatures below, in person, by email, or on WhatsApp.'**
   String get inspectionSentBody;
 
   /// No description provided for @inspectionRoomsReadyBody.
@@ -11056,7 +11056,7 @@ abstract class AppLocalizations {
   /// No description provided for @referralCardBody.
   ///
   /// In en, this message translates to:
-  /// **'Share your link with fellow agents. They receive {welcome} free staging credits on sign-up, and you earn {reward} credits when they complete their first handover or staging (up to {max} referrals).'**
+  /// **'Share your link with fellow agents. They receive {welcome} bonus staging credits on sign-up, and you earn {reward} credits when they complete their first handover or staging (up to {max} referrals).'**
   String referralCardBody(int welcome, int reward, int max);
 
   /// No description provided for @referralYourCode.
@@ -11490,6 +11490,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue check-out'**
   String get continueCheckOut;
+
+  /// No description provided for @listingStatusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get listingStatusPublished;
+
+  /// No description provided for @listingStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get listingStatusDraft;
+
+  /// No description provided for @listingPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get listingPreview;
+
+  /// No description provided for @listingAnalyticsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get listingAnalyticsHeading;
+
+  /// No description provided for @listingStatViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Views'**
+  String get listingStatViews;
+
+  /// No description provided for @listingStatUniqueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unique'**
+  String listingStatUniqueCount(int count);
+
+  /// No description provided for @listingStatEnquiries.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries'**
+  String get listingStatEnquiries;
+
+  /// No description provided for @listingStatWhatsappCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp & Calls'**
+  String get listingStatWhatsappCalls;
+
+  /// No description provided for @listingStatPhotoClicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo clicks'**
+  String get listingStatPhotoClicks;
+
+  /// No description provided for @listingPortalKitHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal blast kit'**
+  String get listingPortalKitHeading;
+
+  /// No description provided for @listingPortalKitSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a tracked link or listing text, then post on your portal.'**
+  String get listingPortalKitSubtitle;
+
+  /// No description provided for @listingCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get listingCopyLink;
+
+  /// No description provided for @listingCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get listingCopyText;
 }
 
 class _AppLocalizationsDelegate

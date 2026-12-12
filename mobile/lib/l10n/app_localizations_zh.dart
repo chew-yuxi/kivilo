@@ -1767,7 +1767,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get inspectionSignedBody => '双方都已签署。约定的报告可以查看和分享了。';
 
   @override
-  String get inspectionSentBody => '报告已锁定。请在下方当面或通过电邮收集签名。';
+  String get inspectionSentBody => '报告已锁定。请在下方当面、通过电邮或 WhatsApp 收集签名。';
 
   @override
   String get inspectionRoomsReadyBody => '发送后，物品清单、说明和照片标记将被锁定，供双方签署。';
@@ -6055,7 +6055,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String referralCardBody(int welcome, int reward, int max) {
-    return '将链接分享给同行中介。对方注册即可获赠 $welcome 点免费虚拟软装额度，完成首次交房报告或虚拟软装后，您即可获得 $reward 点额度（最多 $max 次推荐奖励）。';
+    return '将链接分享给同行中介。对方注册即可获赠 $welcome 点额外虚拟软装额度，完成首次交房报告或虚拟软装后，您即可获得 $reward 点额度（最多 $max 次推荐奖励）。';
   }
 
   @override
@@ -6317,4 +6317,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get continueCheckOut => '继续退租检查';
+
+  @override
+  String get listingStatusPublished => '已发布';
+
+  @override
+  String get listingStatusDraft => '草稿';
+
+  @override
+  String get listingPreview => '预览';
+
+  @override
+  String get listingAnalyticsHeading => '数据统计';
+
+  @override
+  String get listingStatViews => '浏览量';
+
+  @override
+  String listingStatUniqueCount(int count) {
+    return '$count 位访客';
+  }
+
+  @override
+  String get listingStatEnquiries => '咨询';
+
+  @override
+  String get listingStatWhatsappCalls => 'WhatsApp 与来电';
+
+  @override
+  String get listingStatPhotoClicks => '照片点击';
+
+  @override
+  String get listingPortalKitHeading => '门户发布包';
+
+  @override
+  String get listingPortalKitSubtitle => '复制专属追踪链接或房源文案，直接发布到各大房产门户。';
+
+  @override
+  String get listingCopyLink => '复制链接';
+
+  @override
+  String get listingCopyText => '复制文案';
 }

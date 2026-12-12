@@ -656,71 +656,134 @@ class _ReportScreenState extends State<ReportScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        if (!report.isCheckOut &&
-            report.signatures.any(
-              (signature) => signature.name == report.tenant,
-            )) ...[
-          OutlinedButton(
-            onPressed: () =>
-                showTenantHandover(context, inspectionId: report.id, api: _api),
-            child: Text(t.tenantHandover),
-          ),
-          const SizedBox(height: kiviloButtonGap),
-        ],
         if (report.status == 'COMPLETED') ...[
-          OutlinedButton.icon(
-            onPressed: _downloadingPdf ? null : () => _openPdf(report),
-            icon: const Icon(Icons.description_outlined),
-            label: Text(_downloadingPdf ? t.opening : t.viewPdf),
-          ),
           if (_canShare(report)) ...[
-            const SizedBox(height: kiviloButtonGap),
-            OutlinedButton.icon(
+            FilledButton.icon(
               onPressed: _sharingWhatsApp
                   ? null
                   : () => _shareWhatsApp(report),
               icon: const KiviloWhatsAppIcon(size: 18),
               label: Text(t.shareOnWhatsApp),
             ),
+            const SizedBox(height: kiviloButtonGap),
           ],
-          const SizedBox(height: 16),
-        ] else if (report.status == 'AWAITING_SIGNATURE' &&
-            _canShare(report)) ...[
-          OutlinedButton.icon(
-            onPressed: _sharingWhatsApp ? null : () => _shareWhatsApp(report),
-            icon: const KiviloWhatsAppIcon(size: 18),
-            label: Text(t.shareSigningLinkOnWhatsApp),
+          Builder(
+            builder: (context) {
+              final hasHandover = !report.isCheckOut &&
+                  report.signatures.any(
+                    (signature) => signature.name == report.tenant,
+                  );
+              final pdfButton = OutlinedButton.icon(
+                onPressed: _downloadingPdf ? null : () => _openPdf(report),
+                icon: const Icon(Icons.description_outlined, size: 18),
+                label: Text(
+                  _downloadingPdf ? t.opening : t.viewPdf,
+                  textAlign: TextAlign.center,
+                ),
+              );
+              if (!hasHandover) return pdfButton;
+              final handoverButton = OutlinedButton(
+                onPressed: () => showTenantHandover(
+                  context,
+                  inspectionId: report.id,
+                  api: _api,
+                ),
+                child: Text(t.tenantHandover, textAlign: TextAlign.center),
+              );
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+                  final sideBySide =
+                      constraints.maxWidth >= 340 && textScale <= 1.15;
+                  if (sideBySide) {
+                    return Row(
+                      children: [
+                        Expanded(child: handoverButton),
+                        const SizedBox(width: 10),
+                        Expanded(child: pdfButton),
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      handoverButton,
+                      const SizedBox(height: kiviloButtonGap),
+                      pdfButton,
+                    ],
+                  );
+                },
+              );
+            },
           ),
           const SizedBox(height: 16),
+        ] else ...[
+          if (!report.isCheckOut &&
+              report.signatures.any(
+                (signature) => signature.name == report.tenant,
+              )) ...[
+            OutlinedButton(
+              onPressed: () => showTenantHandover(
+                context,
+                inspectionId: report.id,
+                api: _api,
+              ),
+              child: Text(t.tenantHandover),
+            ),
+            const SizedBox(height: kiviloButtonGap),
+          ],
+          if (report.status == 'AWAITING_SIGNATURE' && _canShare(report)) ...[
+            FilledButton.icon(
+              onPressed: _sharingWhatsApp
+                  ? null
+                  : () => _shareWhatsApp(report),
+              icon: const KiviloWhatsAppIcon(size: 18),
+              label: Text(t.shareSigningLinkOnWhatsApp),
+            ),
+            const SizedBox(height: 16),
+          ],
         ],
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Wrap(
-              runSpacing: 14,
-              children: [
-                _fact(t.landlord, report.landlord),
-                _fact(t.tenant, report.tenant),
-                if (report.agent != null) _fact(t.agent, report.agent!),
-                _fact(
-                  t.reportTenancyPeriod,
-                  t.dateRange(
-                    shortDate(report.startDate),
-                    shortDate(report.endDate),
-                  ),
-                ),
-                _fact(
-                  t.inspected,
-                  [
-                    if (report.conductedAt != null)
-                      shortDate(report.conductedAt!)
-                    else
-                      t.notRecorded,
-                    if (report.conductedBy != null)
-                      t.byName(report.conductedBy!),
-                  ].join(' '),
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const gap = 12.0;
+                final twoColumns = constraints.maxWidth >= 280;
+                final factWidth = twoColumns
+                    ? (constraints.maxWidth - gap) / 2
+                    : constraints.maxWidth;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: 14,
+                  children: [
+                    _fact(t.landlord, report.landlord, width: factWidth),
+                    _fact(t.tenant, report.tenant, width: factWidth),
+                    if (report.agent != null)
+                      _fact(t.agent, report.agent!, width: factWidth),
+                    _fact(
+                      t.reportTenancyPeriod,
+                      t.dateRange(
+                        shortDate(report.startDate),
+                        shortDate(report.endDate),
+                      ),
+                      width: factWidth,
+                    ),
+                    _fact(
+                      t.inspected,
+                      [
+                        if (report.conductedAt != null)
+                          shortDate(report.conductedAt!)
+                        else
+                          t.notRecorded,
+                        if (report.conductedBy != null)
+                          t.byName(report.conductedBy!),
+                      ].join(' '),
+                      width: factWidth,
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -803,8 +866,8 @@ class _ReportScreenState extends State<ReportScreen> {
     );
   }
 
-  Widget _fact(String label, String value) => SizedBox(
-    width: 150,
+  Widget _fact(String label, String value, {required double width}) => SizedBox(
+    width: width,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -814,7 +877,7 @@ class _ReportScreenState extends State<ReportScreen> {
             color: context.kivilo.inkSecondary,
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
+            letterSpacing: AppLanguage.locale.languageCode == 'en' ? 0.8 : 0.0,
           ),
         ),
         const SizedBox(height: 3),

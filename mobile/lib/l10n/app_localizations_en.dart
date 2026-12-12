@@ -1995,7 +1995,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspectionSentBody =>
-      'The report is fixed. Collect signatures below, in person or by email.';
+      'The report is fixed. Collect signatures below, in person, by email, or on WhatsApp.';
 
   @override
   String get inspectionRoomsReadyBody =>
@@ -6651,7 +6651,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String referralCardBody(int welcome, int reward, int max) {
-    return 'Share your link with fellow agents. They receive $welcome free staging credits on sign-up, and you earn $reward credits when they complete their first handover or staging (up to $max referrals).';
+    return 'Share your link with fellow agents. They receive $welcome bonus staging credits on sign-up, and you earn $reward credits when they complete their first handover or staging (up to $max referrals).';
   }
 
   @override
@@ -7012,4 +7012,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueCheckOut => 'Continue check-out';
+
+  @override
+  String get listingStatusPublished => 'Published';
+
+  @override
+  String get listingStatusDraft => 'Draft';
+
+  @override
+  String get listingPreview => 'Preview';
+
+  @override
+  String get listingAnalyticsHeading => 'Analytics';
+
+  @override
+  String get listingStatViews => 'Views';
+
+  @override
+  String listingStatUniqueCount(int count) {
+    return '$count unique';
+  }
+
+  @override
+  String get listingStatEnquiries => 'Enquiries';
+
+  @override
+  String get listingStatWhatsappCalls => 'WhatsApp & Calls';
+
+  @override
+  String get listingStatPhotoClicks => 'Photo clicks';
+
+  @override
+  String get listingPortalKitHeading => 'Portal blast kit';
+
+  @override
+  String get listingPortalKitSubtitle =>
+      'Copy a tracked link or listing text, then post on your portal.';
+
+  @override
+  String get listingCopyLink => 'Copy link';
+
+  @override
+  String get listingCopyText => 'Copy text';
 }

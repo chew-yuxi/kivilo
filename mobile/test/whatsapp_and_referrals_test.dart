@@ -1850,5 +1850,93 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('1 photo, 1 credit'), findsOneWidget);
     });
+
+    testWidgets('visual polish regressions: bonus copy, WhatsApp signing banner, Copy icon, 320px/1.5x layout safety', (
+      tester,
+    ) async {
+      // 1. Localized bonus referral copy + WhatsApp in awaiting-signature banner
+      AppLanguage.resolve(const [Locale('en')]);
+      expect(t.referralCardBody(3, 5, 20), contains('bonus'));
+      expect(t.inspectionSentBody, contains('WhatsApp'));
+
+      AppLanguage.resolve(const [Locale('zh')]);
+      expect(t.referralCardBody(3, 5, 20), contains('额外'));
+      expect(t.inspectionSentBody, contains('WhatsApp'));
+
+      AppLanguage.resolve(const [Locale('th')]);
+      expect(t.referralCardBody(3, 5, 20), contains('โบนัส'));
+      expect(t.inspectionSentBody, contains('WhatsApp'));
+
+      // 2. Light mode disabled button fill is clearly distinct from surfaceLight card
+      expect(KiviloColors.disabled, isNot(KiviloColors.surfaceLight));
+
+      // 3. ReportScreen at 320px Thai + 1.5x text scale renders with zero overflow
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final reportApi = _ShareApi(
+        reportStatus: 'COMPLETED',
+        viewerRole: 'AGENT',
+        isAgent: true,
+        shareToken: 'tok-123',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloDarkTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: const TextScaler.linear(1.5),
+            ),
+            child: child!,
+          ),
+          home: ReportScreen(id: 'insp-320-th', api: reportApi),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // 4. ListingBlastSection uses KiviloCopyIcon for Copy text (not share icon)
+      AppLanguage.resolve(const [Locale('en')]);
+      tester.view.physicalSize = const Size(390, 844);
+      final listingApi = _ShareApi(
+        listingWorkspace: const PropertyListingWorkspace(
+          propertyId: 'prop-copy',
+          propertyAddress: '12 Marina Boulevard #08-02',
+          country: 'SG',
+          currency: 'SGD',
+          listing: PropertyListingInfo(
+            id: 'list-copy',
+            slug: 'marina-copy',
+            published: true,
+            listingType: 'RENT',
+            title: 'Bright 2BR',
+            publicUrl: 'https://my.kivilo.app/l/marina-copy',
+          ),
+          channels: [
+            ListingChannel(
+              key: 'propertyguru',
+              label: 'PropertyGuru',
+              trackedUrl: 'https://my.kivilo.app/l/marina-copy?src=pg',
+              portalCopy: 'PG copy',
+            ),
+          ],
+          analytics: ListingAnalytics(),
+          enquiries: [],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('listing-copy-icon'),
+          theme: buildKiviloDarkTheme(),
+          home: Scaffold(
+            body: ListingBlastSection(propertyId: 'prop-copy', api: listingApi),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(KiviloCopyIcon), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

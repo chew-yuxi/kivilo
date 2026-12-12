@@ -1843,7 +1843,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get inspectionSentBody =>
-      'รายงานถูกล็อกแล้ว เก็บลายเซ็นด้านล่าง ด้วยตนเองหรือทางอีเมล';
+      'รายงานถูกล็อกแล้ว เก็บลายเซ็นด้านล่าง ด้วยตนเอง ทางอีเมล หรือทาง WhatsApp';
 
   @override
   String get inspectionRoomsReadyBody =>
@@ -6360,7 +6360,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String referralCardBody(int welcome, int reward, int max) {
-    return 'แชร์ลิงก์ของคุณให้เพื่อนนายหน้า เมื่อสมัครสมาชิกจะได้รับเครดิตจัดแต่งห้องฟรี $welcome เครดิต และคุณจะได้รับ $reward เครดิตเมื่อทำรายงานส่งมอบหรือจัดแต่งห้องครั้งแรกเสร็จ (สูงสุด $max คน)';
+    return 'แชร์ลิงก์ของคุณให้เพื่อนนายหน้า เมื่อสมัครสมาชิกจะได้รับเครดิตโบนัสจัดแต่งห้องเพิ่ม $welcome เครดิต และคุณจะได้รับ $reward เครดิตเมื่อทำรายงานส่งมอบหรือจัดแต่งห้องครั้งแรกเสร็จ (สูงสุด $max คน)';
   }
 
   @override
@@ -6635,4 +6635,46 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get continueCheckOut => 'ดำเนินการตรวจคืนที่พักต่อ';
+
+  @override
+  String get listingStatusPublished => 'เผยแพร่แล้ว';
+
+  @override
+  String get listingStatusDraft => 'ฉบับร่าง';
+
+  @override
+  String get listingPreview => 'ดูตัวอย่าง';
+
+  @override
+  String get listingAnalyticsHeading => 'สถิติ';
+
+  @override
+  String get listingStatViews => 'ยอดดู';
+
+  @override
+  String listingStatUniqueCount(int count) {
+    return '$count ผู้เข้าชม';
+  }
+
+  @override
+  String get listingStatEnquiries => 'คำถามสนใจ';
+
+  @override
+  String get listingStatWhatsappCalls => 'WhatsApp และโทร';
+
+  @override
+  String get listingStatPhotoClicks => 'คลิกรูปภาพ';
+
+  @override
+  String get listingPortalKitHeading => 'ชุดโพสต์พอร์ทัล';
+
+  @override
+  String get listingPortalKitSubtitle =>
+      'คัดลอกลิงก์ติดตามหรือข้อความประกาศ แล้วนำไปโพสต์บนพอร์ทัลของคุณ';
+
+  @override
+  String get listingCopyLink => 'คัดลอกลิงก์';
+
+  @override
+  String get listingCopyText => 'คัดลอกข้อความ';
 }

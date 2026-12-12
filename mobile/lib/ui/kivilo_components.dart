@@ -287,7 +287,17 @@ class KiviloDrawer extends StatelessWidget {
                 children: [
                   for (var index = 0; index < actions.length; index++) ...[
                     if (index > 0) const SizedBox(width: 10),
-                    Expanded(child: actions[index]),
+                    Expanded(
+                      flex: actions.length == 2 &&
+                              actions.first is TextButton &&
+                              actions.last is FilledButton
+                          ? (index == 0 ? 2 : 3)
+                          : 1,
+                      child: DefaultTextStyle.merge(
+                        textAlign: TextAlign.center,
+                        child: actions[index],
+                      ),
+                    ),
                   ],
                 ],
               )

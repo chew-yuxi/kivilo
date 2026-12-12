@@ -1064,14 +1064,34 @@ class _ReferralCardState extends State<_ReferralCard> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
-                style: kiviloTertiaryStyle(context),
+                style: kiviloTertiaryStyle(context).copyWith(
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+                  ),
+                ),
                 onPressed: _claiming
                     ? null
                     : () => setState(() {
                         _claimExpanded = !_claimExpanded;
                         _claimError = null;
                       }),
-                child: Text(t.referralHaveCode),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(t.referralHaveCode)),
+                    const SizedBox(width: 4),
+                    AnimatedRotation(
+                      turns: _claimExpanded ? 0.5 : 0.0,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 180),
+                      child: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 18,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (_claimExpanded) ...[
