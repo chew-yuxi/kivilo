@@ -1316,17 +1316,25 @@ class _InspectionScreenState extends State<InspectionScreen> {
                       subtitle: t.signaturesDetail,
                     ),
                     const SizedBox(height: kiviloHeadingGap),
-                    _signatureTile(
-                      inspection,
-                      inspection.landlordId,
-                      inspection.landlord,
-                      'Landlord',
-                    ),
-                    _signatureTile(
-                      inspection,
-                      inspection.tenantId,
-                      inspection.tenant,
-                      'Tenant',
+                    Card(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _signatureTile(
+                            inspection,
+                            inspection.landlordId,
+                            inspection.landlord,
+                            'Landlord',
+                          ),
+                          const Divider(height: 1, indent: 72),
+                          _signatureTile(
+                            inspection,
+                            inspection.tenantId,
+                            inspection.tenant,
+                            'Tenant',
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                   if (inspection.status == 'COMPLETED') ...[
@@ -1802,51 +1810,44 @@ class _InspectionScreenState extends State<InspectionScreen> {
     final signed = inspection.signedBy(id);
     final awaiting = inspection.status == 'AWAITING_SIGNATURE';
     final party = inspection.signingParty(id);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 5,
-              ),
-              leading: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: signed
-                      ? kivilo.greenSoft
-                      : kivilo.amberSoft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  signed ? Icons.check_rounded : Icons.draw_outlined,
-                  color: signed ? kivilo.green : kivilo.amber,
-                ),
-              ),
-              title: Text(name, style: Theme.of(context).textTheme.titleMedium),
-              subtitle: Text(
-                '${t.partyRole(role)}: ${signed
-                    ? t.signed
-                    : awaiting
-                    ? t.filterAwaitingSignature
-                    : t.noSignatureRecorded}',
-              ),
-              trailing: signed || !awaiting
-                  ? null
-                  : Icon(Icons.chevron_right, color: kivilo.inkSubtle),
-              onTap: !signed && awaiting && !_busy
-                  ? () => _sign(id, name, role, inspection.signingRound ?? 0)
-                  : null,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 5,
+          ),
+          leading: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: signed ? kivilo.greenSoft : kivilo.amberSoft,
+              borderRadius: BorderRadius.circular(12),
             ),
-            if (!signed && awaiting && party != null)
-              _signingEmailRow(inspection, party, name),
-          ],
+            child: Icon(
+              signed ? Icons.check_rounded : Icons.draw_outlined,
+              color: signed ? kivilo.green : kivilo.amber,
+            ),
+          ),
+          title: Text(name, style: Theme.of(context).textTheme.titleMedium),
+          subtitle: Text(
+            '${t.partyRole(role)}: ${signed
+                ? t.signed
+                : awaiting
+                ? t.filterAwaitingSignature
+                : t.noSignatureRecorded}',
+          ),
+          trailing: signed || !awaiting
+              ? null
+              : Icon(Icons.chevron_right, color: kivilo.inkSubtle),
+          onTap: !signed && awaiting && !_busy
+              ? () => _sign(id, name, role, inspection.signingRound ?? 0)
+              : null,
         ),
-      ),
+        if (!signed && awaiting && party != null)
+          _signingEmailRow(inspection, party, name),
+      ],
     );
   }
 
