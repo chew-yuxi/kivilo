@@ -15,6 +15,7 @@ import '../services/external_url.dart';
 import '../services/photo_cache.dart';
 import '../services/play_billing.dart';
 import '../services/product_events.dart';
+import '../services/store_billing.dart';
 import '../services/walkthrough_prefs.dart';
 import '../services/workspace.dart';
 import '../ui/app_welcome_drawer.dart';
@@ -80,10 +81,12 @@ class HomeScreen extends StatefulWidget {
     this.api,
     this.autoShowWelcome,
     this.demoImageProviderBuilder,
+    this.billing,
   });
   final Api? api;
   final bool? autoShowWelcome;
   final ImageProvider Function(String url)? demoImageProviderBuilder;
+  final StoreBilling? billing;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -91,6 +94,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final _api = widget.api ?? Api();
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
   late final _workspace = Workspace(_api)..addListener(_contextChanged);
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _dismissed = ValueNotifier<Set<String>>({});
@@ -146,16 +151,12 @@ class _HomeScreenState extends State<HomeScreen> {
         (cached != null &&
             (cached.properties.isNotEmpty || cached.tasks.tasks.isNotEmpty));
     if (widget.demoImageProviderBuilder == null &&
-        (widget.autoShowWelcome ?? AppWalkthrough.needsAppWelcome)) {
+        (widget.autoShowWelcome ?? false)) {
       final base = Config.apiBase.trim().isEmpty
           ? 'https://my.kivilo.app'
           : Config.apiBase.trim();
       unawaited(PhotoCache.prefetch(appWelcomeImageUrls(base)));
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(_workspace.refresh());
-    });
   }
 
   List<String> get _tabs => _workspace.party != null
@@ -199,9 +200,35 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     // Only a profile that was read, fresh or saved, can say the question is unanswered;
     // one that could not be read at all leaves Home as it always was.
-    final profile = _workspace.profile;
-    final ask =
+    var profile = _workspace.profile;
+    var ask =
         profile != null && profile.country == null && _workspace.hasWork;
+    if (ask) {
+      final detected = WidgetsBinding
+          .instance
+          .platformDispatcher
+          .locale
+          .countryCode
+          ?.toUpperCase();
+      if (detected == 'SG' || detected == 'MY') {
+        ask = false;
+        final optimistic = UserProfile(
+          id: profile.id,
+          name: profile.name,
+          roles: profile.roles,
+          contexts: profile.contexts,
+          country: detected,
+          phone: profile.phone,
+          email: profile.email,
+        );
+        _workspace.profile = optimistic;
+        profile = optimistic;
+        if (!readingSaved && !_autoSavingCountry) {
+          _autoSavingCountry = true;
+          unawaited(_saveDetectedCountry(detected!));
+        }
+      }
+    }
     final partyChanged =
         _workspace.party != previousParty || _workspace.party != _knownParty;
     if (mounted && seq == _loadSeq && (ask != _askCountry || partyChanged)) {
@@ -325,6 +352,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Where the agent works, asked once before Home and kept from then on.
   bool _askCountry = false;
+  bool _autoSavingCountry = false;
+
+  Future<void> _saveDetectedCountry(String country) async {
+    try {
+      final saved = await _api.saveCountry(country);
+      if (mounted &&
+          (_workspace.profile?.country == null ||
+              _workspace.profile?.country == country)) {
+        setState(() {
+          _workspace.profile = saved;
+        });
+      }
+    } catch (_) {
+      // Leave server country unset so future online loads retry saving the
+      // detected region while keeping the optimistic local country in place.
+    } finally {
+      _autoSavingCountry = false;
+    }
+  }
 
   void _countrySaved(UserProfile profile) => setState(() {
     _workspace.profile = profile;
@@ -520,7 +566,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_welcomeShown || _askCountry || _tab != 0 || !_workspace.hasWork) {
       return;
     }
-    final shouldShow = widget.autoShowWelcome ?? AppWalkthrough.needsAppWelcome;
+    final shouldShow = widget.autoShowWelcome ?? false;
     if (!shouldShow) return;
     _welcomeShown = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -690,7 +736,7 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyId: target.id,
               propertyAddress: target.address,
               api: _api,
-              billing: AppleBilling.current ?? PlayBilling.current,
+              billing: _billing,
             ),
           ),
         );
@@ -731,8 +777,7 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyId: result.propertyId,
               propertyAddress: result.address,
               api: _api,
-              billing: AppleBilling.current ?? PlayBilling.current,
-              promptListingCopy: true,
+              billing: _billing,
             ),
           ),
         );
@@ -741,6 +786,7 @@ class _HomeScreenState extends State<HomeScreen> {
           kiviloModalRoute(
             (_) => NewInspectionScreen(
               api: _api,
+              billing: _billing,
               initialProperty: result.toStartableProperty(),
               initialBedrooms: result.bedrooms,
               initialBathrooms: result.bathrooms,
@@ -774,6 +820,7 @@ class _HomeScreenState extends State<HomeScreen> {
           kiviloModalRoute(
             (_) => MoveOutScreen(
               api: _api,
+              billing: _billing,
               agency: selectedAgency,
               country: result.country,
               initialAddress: result.address,
@@ -806,6 +853,8 @@ class _HomeScreenState extends State<HomeScreen> {
           kiviloModalRoute(
             (_) => NewTenancyScreen(
               api: _api,
+              billing: _billing,
+              agencyId: result.agencyId,
               propertyId: result.propertyId,
               address: result.address,
               currency: currencyFor(result.country),
@@ -833,6 +882,7 @@ class _HomeScreenState extends State<HomeScreen> {
         (_) => moveOut
             ? MoveOutScreen(
                 api: _api,
+                billing: _billing,
                 agency: (_workspace.all
                     ? _workspace.index.agencies.firstOrNull
                     : _workspace.agency),
@@ -840,6 +890,7 @@ class _HomeScreenState extends State<HomeScreen> {
               )
             : NewInspectionScreen(
                 api: _api,
+                billing: _billing,
                 // Verifying both parties takes two checks.
                 offerVerification:
                     _showClientChecks &&
@@ -988,6 +1039,7 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyId: propertyId,
               propertyAddress: address,
               api: _api,
+              billing: _billing,
             ),
           ),
         );
@@ -1226,9 +1278,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       'studio' => StudioScreen(
                                                         api: _api,
                                                         workspace: _workspace,
-                                                        billing:
-                                                            AppleBilling.current ??
-                                                            PlayBilling.current,
+                                                        billing: _billing,
                                                       ),
                                                       'account' => SettingsScreen(
                                                         api: _api,
@@ -1429,13 +1479,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       final cardWidth =
                           (available - (columns - 1) * 12) / columns;
 
+                      final bottomInset = MediaQuery.paddingOf(context).bottom;
                       return SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
                           16,
                           10,
                           16,
-                          work && _hasActiveWork ? 116 : 24,
+                          work && _hasActiveWork
+                              ? 156 + bottomInset
+                              : 32 + bottomInset,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
+import '../services/play_billing.dart';
+import '../services/store_billing.dart';
+import 'billing_screen.dart';
 import 'contact_picker_screen.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
@@ -20,6 +24,8 @@ class NewTenancyScreen extends StatefulWidget {
     required this.currency,
     this.defaultLandlordName,
     this.defaultLandlordEmail,
+    this.billing,
+    this.agencyId,
   });
 
   final Api? api;
@@ -28,6 +34,8 @@ class NewTenancyScreen extends StatefulWidget {
   final String currency;
   final String? defaultLandlordName;
   final String? defaultLandlordEmail;
+  final StoreBilling? billing;
+  final String? agencyId;
 
   @override
   State<NewTenancyScreen> createState() => _NewTenancyScreenState();
@@ -53,6 +61,30 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
   late DateTime _endDate = tenancyEndDate(_startDate, 1);
   bool _saving = false;
   String? _error;
+  bool _planLimitError = false;
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
+  Future<void> _openUpgrade() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(
+          api: _api,
+          billing: billing,
+          initialWorkspace: widget.agencyId ?? 'personal',
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _error = null;
+        _planLimitError = false;
+      });
+    }
+  }
 
   static DateTime _today() {
     final now = DateTime.now();
@@ -156,6 +188,7 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
     setState(() {
       _saving = true;
       _error = null;
+      _planLimitError = false;
     });
     try {
       await _api.createOngoingTenancy(widget.propertyId, {
@@ -176,7 +209,12 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
       });
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
-      if (mounted) setState(() => _error = plainError(error));
+      if (mounted) {
+        setState(() {
+          _error = plainError(error);
+          _planLimitError = isPlanLimitError(error);
+        });
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -360,7 +398,22 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 16),
-                  KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+                  KiviloNotice(
+                    tone: KiviloTone.error,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(_error!),
+                        if (_planLimitError && _billing != null) ...[
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: _saving ? null : _openUpgrade,
+                            child: const Text('Upgrade to Pro'),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(

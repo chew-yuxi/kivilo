@@ -36,11 +36,11 @@ class KiviloColors {
   static const disabled = Color(0xFFF3F4F6);
 }
 
-/// Appearance preference stored on the device, defaulting to Dark Mode.
+/// Appearance preference stored on the device, defaulting to System.
 class AppAppearance {
   AppAppearance._();
 
-  static final choice = ValueNotifier<ThemeMode>(ThemeMode.dark);
+  static final choice = ValueNotifier<ThemeMode>(ThemeMode.system);
   static final needsOnboarding = ValueNotifier<bool>(false);
 
   static Future<File> _file() async =>
@@ -65,11 +65,11 @@ class AppAppearance {
           choice.value = ThemeMode.system;
           needsOnboarding.value = false;
         default:
-          choice.value = ThemeMode.dark;
-          needsOnboarding.value = true;
+          choice.value = ThemeMode.system;
+          needsOnboarding.value = false;
       }
     } catch (_) {
-      choice.value = ThemeMode.dark;
+      choice.value = ThemeMode.system;
       needsOnboarding.value = false;
     }
   }

@@ -9,8 +9,11 @@ import 'package:path_provider/path_provider.dart';
 import '../l10n/l10n.dart';
 import '../models/inspection.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/kivilo_auth.dart';
+import '../services/play_billing.dart';
 import '../services/product_events.dart';
+import '../services/store_billing.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
 import '../services/capture_store.dart';
@@ -21,6 +24,7 @@ import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_theme.dart';
 import '../ui/marked_network_photo.dart';
+import 'billing_screen.dart';
 import 'photo_mark_screen.dart';
 import 'multi_shot_camera_screen.dart';
 import 'video_screen.dart';
@@ -44,6 +48,8 @@ class CaptureScreen extends StatefulWidget {
     this.ownerId,
     this.supportDirectory,
     this.picker,
+    this.billing,
+    this.editable = true,
   });
 
   final String inspectionId;
@@ -56,6 +62,8 @@ class CaptureScreen extends StatefulWidget {
   final String? ownerId;
   final Future<Directory> Function()? supportDirectory;
   final ImagePicker? picker;
+  final StoreBilling? billing;
+  final bool editable;
 
   @override
   State<CaptureScreen> createState() => _CaptureScreenState();
@@ -68,6 +76,48 @@ class _CaptureScreenState extends State<CaptureScreen> {
   late final _backend = RoutingEvidenceBackend(_api.dio);
   late final String _ownerId =
       widget.ownerId ?? KiviloAuth.instance.currentUser!.id;
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
+  Future<void> _openUpgrade() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(api: _api, billing: billing),
+      ),
+    );
+    if (mounted) await _loadRoom();
+  }
+
+  Future<void> _showVideoProSheet() async {
+    final billing = _billing;
+    await showKiviloDrawer<void>(
+      context: context,
+      builder: (drawerContext) => KiviloDrawer(
+        title: const Text('Room walkthrough video'),
+        content: Text(
+          'Record 60-second walkthrough videos for any room with Pro (50 GB storage included).',
+          style: Theme.of(drawerContext).textTheme.bodyMedium,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(drawerContext),
+            child: Text(t.cancel),
+          ),
+          if (billing != null)
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(drawerContext);
+                unawaited(_openUpgrade());
+              },
+              child: const Text('Upgrade to Pro'),
+            ),
+        ],
+      ),
+    );
+  }
   Directory? _root;
   RoomDetail? _room;
   Future<void>? _uploading;
@@ -1331,6 +1381,43 @@ class _CaptureScreenState extends State<CaptureScreen> {
                         : _addVideo,
                     icon: const Icon(Icons.videocam_outlined),
                     label: Text(t.addRoomVideo),
+                  )
+                else if (_room != null &&
+                    widget.editable &&
+                    _room!.status != 'AWAITING_SIGNATURE' &&
+                    _room!.status != 'COMPLETED' &&
+                    _billing != null)
+                  TextButton.icon(
+                    onPressed: _busy || _leaving || _finishing
+                        ? null
+                        : _showVideoProSheet,
+                    icon: const Icon(Icons.videocam_outlined),
+                    label: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        const Text('Room video'),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: kivilo.roseBlush,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            'Pro',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: kivilo.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ];

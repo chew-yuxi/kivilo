@@ -6,7 +6,10 @@ import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import '../models/cdd.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/lidar_scanner.dart';
+import '../services/play_billing.dart';
+import '../services/store_billing.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
@@ -85,10 +88,12 @@ class PropertyScreen extends StatefulWidget {
     required this.propertyId,
     this.api,
     this.lidarScanner,
+    this.billing,
   });
   final String propertyId;
   final Api? api;
   final LidarScanner? lidarScanner;
+  final StoreBilling? billing;
 
   @override
   State<PropertyScreen> createState() => _PropertyScreenState();
@@ -96,6 +101,8 @@ class PropertyScreen extends StatefulWidget {
 
 class _PropertyScreenState extends State<PropertyScreen> {
   late final _api = widget.api ?? Api();
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
   bool _invitingLandlord = false;
   bool _invitingTenant = false;
   late Loading<PropertyOverview> _loading = _api.load(
@@ -248,6 +255,8 @@ class _PropertyScreenState extends State<PropertyScreen> {
       kiviloModalRoute(
         (_) => NewTenancyScreen(
           api: _api,
+          billing: _billing,
+          agencyId: property.agencyId,
           propertyId: property.id,
           address: property.address,
           currency: property.currency,
@@ -272,9 +281,16 @@ class _PropertyScreenState extends State<PropertyScreen> {
     }
   }
 
-  Future<void> _renew(String tenancyId) async {
+  Future<void> _renew(String tenancyId, {String? agencyId}) async {
     final inspectionId = await Navigator.of(context).push<String>(
-      kiviloModalRoute((_) => RenewalScreen(tenancyId: tenancyId, api: _api)),
+      kiviloModalRoute(
+        (_) => RenewalScreen(
+          tenancyId: tenancyId,
+          api: _api,
+          billing: _billing,
+          agencyId: agencyId,
+        ),
+      ),
     );
     if (!mounted || inspectionId == null) return;
     await _open(InspectionScreen(id: inspectionId, api: _api));
@@ -349,6 +365,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
       kiviloModalRoute(
         (_) => NewInspectionScreen(
           api: _api,
+          billing: _billing,
           country: property.country,
           initialBedrooms: property.bedrooms,
           initialBathrooms: property.bathrooms,
@@ -764,10 +781,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                           propertyId: property.id,
                                           propertyAddress: property.address,
                                           api: _api,
-                                          promptListingCopy:
-                                              property.marketingPhotoCount ==
-                                                  0 &&
-                                              property.listing == null,
+                                          billing: _billing,
                                         ),
                                       ),
                                       icon: const Icon(
@@ -796,10 +810,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                           propertyId: property.id,
                                           propertyAddress: property.address,
                                           api: _api,
-                                          promptListingCopy:
-                                              property.marketingPhotoCount ==
-                                                  0 &&
-                                              property.listing == null,
+                                          billing: _billing,
                                         ),
                                       ),
                                       icon: const Icon(
@@ -822,14 +833,6 @@ class _PropertyScreenState extends State<PropertyScreen> {
                             child: Text(t.newCheckIn),
                           ),
                           const SizedBox(height: kiviloButtonGap),
-                          OutlinedButton(
-                            onPressed: () => _addOngoingTenancy(property),
-                            child: const Text('Add ongoing tenancy'),
-                          ),
-                        ] else if (property.state == 'ACTIVE' &&
-                            current != null &&
-                            property.stage != 'ENDED') ...[
-                          const SizedBox(height: kiviloHeadingGap),
                           OutlinedButton(
                             onPressed: () => _addOngoingTenancy(property),
                             child: const Text('Add ongoing tenancy'),
@@ -864,6 +867,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                             floorPlans: property.floorPlans,
                             canEdit: property.canEditFloorPlans,
                             api: _api,
+                            billing: _billing,
                             lidarScanner: widget.lidarScanner,
                             onFloorPlansChanged: (_) => _refresh(),
                           ),
@@ -885,6 +889,20 @@ class _PropertyScreenState extends State<PropertyScreen> {
                   clipBehavior: Clip.antiAlias,
                   child: Column(
                     children: [
+                      if (property.state == 'ACTIVE' &&
+                          current != null &&
+                          property.stage != 'ENDED') ...[
+                        ListTile(
+                          leading: const Icon(Icons.add),
+                          title: const Text('Add ongoing tenancy'),
+                          subtitle: const Text(
+                            'Record another active tenancy at this property',
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _addOngoingTenancy(property),
+                        ),
+                        const Divider(height: 1),
+                      ],
                       if (property.canOpenMarketing && !showMarketingHero) ...[
                         ListTile(
                           leading: const MarketingIcon(size: 22),
@@ -896,9 +914,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                               propertyId: property.id,
                               propertyAddress: property.address,
                               api: _api,
-                              promptListingCopy:
-                                  property.marketingPhotoCount == 0 &&
-                                  property.listing == null,
+                              billing: _billing,
                             ),
                           ),
                         ),
@@ -1173,7 +1189,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
           title: Text(t.renewTenancy),
           subtitle: Text(t.renewTenancyHint),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => _renew(term.tenancyId),
+          onTap: () => _renew(term.tenancyId, agencyId: property.agencyId),
         ),
       );
     }
@@ -1269,7 +1285,11 @@ class _PropertyScreenState extends State<PropertyScreen> {
           ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => _open(
-            SupportingDocumentsScreen(tenancyId: term.tenancyId, api: _api),
+            SupportingDocumentsScreen(
+              tenancyId: term.tenancyId,
+              api: _api,
+              billing: _billing,
+            ),
           ),
         ),
       );

@@ -13,9 +13,15 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_theme.dart';
 
 class BillingScreen extends StatefulWidget {
-  const BillingScreen({super.key, required this.api, required this.billing});
+  const BillingScreen({
+    super.key,
+    required this.api,
+    required this.billing,
+    this.initialWorkspace,
+  });
   final Api api;
   final StoreBilling billing;
+  final String? initialWorkspace;
 
   @override
   State<BillingScreen> createState() => _BillingScreenState();
@@ -68,8 +74,11 @@ class _BillingScreenState extends State<BillingScreen>
       ).wait;
       if (!mounted) return;
       _teams = teams.agencies;
-      _workspace = _teams.any((team) => team.id == preference)
-          ? preference!
+      final preferred = widget.initialWorkspace ?? preference;
+      _workspace = preferred == 'personal'
+          ? 'personal'
+          : _teams.any((team) => team.id == preferred)
+          ? preferred!
           : 'personal';
       _initialized = true;
       await _load();
@@ -232,153 +241,50 @@ class _BillingScreenState extends State<BillingScreen>
                     const SizedBox(height: kiviloSectionGap),
                   ],
                   if (status != null) ...[
-                    Text(
-                      status.pro ? t.billingPlanPro : t.billingPlanFree,
-                      style: Theme.of(context).textTheme.headlineSmall,
+                    _PlanSummaryCard(
+                      status: status,
+                      storeProvider: widget.billing.provider,
+                      storeName: widget.billing.storeName,
+                      busy: busy,
+                      onManage: _manage,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      status.hasUnlimitedProperties
-                          ? t.billingActivePropertiesUnlimitedUsage(
-                              status.activeProperties,
-                            )
-                          : t.billingActivePropertiesUsage(
-                              status.activeProperties,
-                              status.limit,
-                            ),
-                    ),
-                    if (status.pro)
-                      Text(
-                        '${status.seats} ${status.seats == 1 ? t.seat : t.seats}',
-                      ),
-                    if (status.currentPeriodEnd != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        '${status.cancelAtPeriodEnd ? t.accessUntil : t.currentPeriodEnds} ${MaterialLocalizations.of(context).formatMediumDate(status.currentPeriodEnd!.toLocal())}',
-                      ),
-                    ],
-                    if (!status.canManageBilling) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        status.managedByName == null
-                            ? t.askYourTeamOwnerOrManagerAbout
-                            : t.billingManagedBy(status.managedByName!),
-                      ),
-                    ],
-                    if (status.provider == 'stripe') ...[
-                      const SizedBox(height: 16),
-                      Text(t.thisPlanWasPurchasedOnTheKivilo),
-                    ],
-                    if (status.provider == widget.billing.provider &&
-                        status.canManageBilling) ...[
-                      const SizedBox(height: 16),
-                      OutlinedButton(
-                        onPressed: busy ? null : _manage,
-                        child: Text(t.billingManageInStore(widget.billing.storeName)),
-                      ),
-                    ],
                     if (status.canPurchase) ...[
-                      const SizedBox(height: 24),
-                      Text(
-                        team == null
+                      const SizedBox(height: 16),
+                      _ProConversionCard(
+                        title: team == null
                             ? t.proForYourPersonalWork
                             : t.billingProForTeam(team.name),
-                        style: Theme.of(context).textTheme.titleLarge,
+                        team: team,
+                        status: status,
+                        products: _products,
+                        selected: selected,
+                        selectedProductId: _selectedProduct,
+                        currentPlan: currentPlan,
+                        busy: busy,
+                        loading: _loading,
+                        storeProvider: widget.billing.provider,
+                        storeName: widget.billing.storeName,
+                        seatsFor: _seats,
+                        onSelectProduct: (value) =>
+                            setState(() => _selectedProduct = value),
+                        onPurchase: selected == null
+                            ? null
+                            : () => widget.billing.purchase(
+                                agencyId: _workspace,
+                                product: selected,
+                              ),
                       ),
-                      if (team != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          t.billingTeamSeatSummary(
-                            status.seatsNeeded,
-                            status.seatsNeeded == 1 ? t.seat : t.seats,
-                          ),
-                        ),
-                        if (widget.billing.provider == 'apple') ...[
-                          const SizedBox(height: kiviloHeadingGap),
-                          Text(t.yourAppleAccountCanSubscribeForOne),
-                        ],
-                      ],
-                      const SizedBox(height: 16),
-                      if (_products.isEmpty && !_loading)
-                        Text(
-                          t.billingNoStorePlans(widget.billing.storeName),
-                        ),
-                      if (_products.isNotEmpty) ...[
-                        if (team != null) ...[
-                          KiviloSelectField<String>(
-                            label: t.seatsLabel,
-                            sheetTitle: t.billingChooseSeats,
-                            value: _selectedProduct!,
-                            enabled: !busy,
-                            options: [
-                              for (final product in _products)
-                                KiviloSelectOption(
-                                  value: product.id,
-                                  label:
-                                      '${_seats(product.id)} ${_seats(product.id) == 1 ? t.seat : t.seats}',
-                                  description: t
-                                      .billingSeatOptionUnlimitedDescription(
-                                        product.price,
-                                      ),
-                                ),
-                            ],
-                            onChanged: (value) =>
-                                setState(() => _selectedProduct = value),
-                          ),
-                          const SizedBox(height: kiviloHeadingGap),
-                        ],
-                        if (selected != null) ...[
-                          Text(
-                            t.billingPricePerMonth(selected.price),
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(t.billingUnlimitedActiveProperties),
-                          const SizedBox(height: 4),
-                          Text(t.billingProExtraBenefits),
-                          const SizedBox(height: kiviloHeadingGap),
-                          Text(
-                            t.billingRenewsAutomatically(
-                              widget.billing.storeName,
-                            ),
-                          ),
-                        ],
-                        if (team != null &&
-                            status.provider == widget.billing.provider &&
-                            !currentPlan) ...[
-                          const SizedBox(height: kiviloHeadingGap),
-                          Text(
-                            widget.billing.provider == 'apple'
-                                ? t.moreSeatsTakeEffectImmediatelyFewerSeats
-                                : t.aSeatChangeReplacesThisSubscriptionImmediately,
-                          ),
-                        ],
-                        if (!currentPlan) ...[
-                          const SizedBox(height: kiviloButtonGap),
-                          FilledButton(
-                            onPressed: busy || selected == null
-                                ? null
-                                : () => widget.billing.purchase(
-                                    agencyId: _workspace,
-                                    product: selected,
-                                  ),
-                            child: Text(
-                              status.provider == widget.billing.provider
-                                  ? t.billingChangePlanInStore(
-                                      widget.billing.storeName,
-                                    )
-                                  : t.billingSubscribeWithStore(
-                                      widget.billing.storeName,
-                                    ),
-                            ),
-                          ),
-                        ],
-                      ],
                     ] else if (status.canManageBilling &&
+                        !status.pro &&
                         status.provider == null) ...[
                       const SizedBox(height: 16),
-                      Text(
-                        t.storePlanUnavailable(widget.billing.storeName),
+                      _ProInfoCard(
+                        title: team == null
+                            ? t.proForYourPersonalWork
+                            : t.billingProForTeam(team.name),
+                        note: team != null
+                            ? '${t.storePlanUnavailable(widget.billing.storeName)} Team plans are managed on the web by a team owner or manager.'
+                            : t.storePlanUnavailable(widget.billing.storeName),
                       ),
                     ],
                   ],
@@ -444,4 +350,367 @@ class _BillingScreenState extends State<BillingScreen>
       ),
     ),
   );
+}
+
+const _proUnlocks = [
+  '100 AI virtual staging credits every month (including 2K Studio HD)',
+  'Unlimited active properties and renewals',
+  '60-second room walkthrough videos',
+  'Unlimited verified listing copy',
+  'Unlimited client due diligence checks',
+  '50 GB workspace storage',
+];
+
+class _PlanSummaryCard extends StatelessWidget {
+  const _PlanSummaryCard({
+    required this.status,
+    required this.storeProvider,
+    required this.storeName,
+    required this.busy,
+    required this.onManage,
+  });
+
+  final StoreBillingStatus status;
+  final String storeProvider;
+  final String storeName;
+  final bool busy;
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    final showUsageBar = !status.hasUnlimitedProperties && status.limit > 0;
+    final ratio = showUsageBar
+        ? (status.activeProperties / status.limit).clamp(0.0, 1.0)
+        : 0.0;
+    final atLimit = showUsageBar && status.activeProperties >= status.limit;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: kivilo.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: kivilo.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            status.pro ? t.billingPlanPro : t.billingPlanFree,
+            style: text.headlineSmall,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            status.hasUnlimitedProperties
+                ? t.billingActivePropertiesUnlimitedUsage(
+                    status.activeProperties,
+                  )
+                : t.billingActivePropertiesUsage(
+                    status.activeProperties,
+                    status.limit,
+                  ),
+            style: text.bodyMedium?.copyWith(
+              color: atLimit ? kivilo.red : kivilo.ink,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          if (showUsageBar) ...[
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: ratio,
+                minHeight: 8,
+                backgroundColor: kivilo.hairline,
+                color: atLimit ? kivilo.red : kivilo.accent,
+              ),
+            ),
+          ],
+          if (status.pro) ...[
+            const SizedBox(height: 6),
+            Text(
+              '${status.seats} ${status.seats == 1 ? t.seat : t.seats}',
+              style: text.bodySmall?.copyWith(
+                color: kivilo.inkSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+          if (status.currentPeriodEnd != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              '${status.cancelAtPeriodEnd ? t.accessUntil : t.currentPeriodEnds} ${MaterialLocalizations.of(context).formatMediumDate(status.currentPeriodEnd!.toLocal())}',
+              style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+            ),
+          ],
+          if (!status.canManageBilling) ...[
+            const SizedBox(height: 14),
+            Text(
+              status.managedByName == null
+                  ? t.askYourTeamOwnerOrManagerAbout
+                  : t.billingManagedBy(status.managedByName!),
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
+          ],
+          if (status.provider == 'stripe' ||
+              status.provider == 'airwallex') ...[
+            const SizedBox(height: 14),
+            Text(
+              t.thisPlanWasPurchasedOnTheKivilo,
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
+          ],
+          if ((status.provider == 'apple' ||
+                  status.provider == 'google_play') &&
+              status.provider != storeProvider) ...[
+            const SizedBox(height: 14),
+            Text(
+              status.provider == 'apple'
+                  ? 'This subscription is managed in the App Store.'
+                  : 'This subscription is managed in Google Play.',
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
+          ],
+          if (status.provider == storeProvider && status.canManageBilling) ...[
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: busy ? null : onManage,
+              child: Text(t.billingManageInStore(storeName)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ProConversionCard extends StatelessWidget {
+  const _ProConversionCard({
+    required this.title,
+    required this.team,
+    required this.status,
+    required this.products,
+    required this.selected,
+    required this.selectedProductId,
+    required this.currentPlan,
+    required this.busy,
+    required this.loading,
+    required this.storeProvider,
+    required this.storeName,
+    required this.seatsFor,
+    required this.onSelectProduct,
+    required this.onPurchase,
+  });
+
+  final String title;
+  final AgencySummary? team;
+  final StoreBillingStatus status;
+  final List<ProductDetails> products;
+  final ProductDetails? selected;
+  final String? selectedProductId;
+  final bool currentPlan;
+  final bool busy;
+  final bool loading;
+  final String storeProvider;
+  final String storeName;
+  final int Function(String productId) seatsFor;
+  final ValueChanged<String> onSelectProduct;
+  final VoidCallback? onPurchase;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: kivilo.surfaceRaised,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: status.pro
+              ? kivilo.hairline
+              : kivilo.accent.withValues(alpha: 0.4),
+          width: status.pro ? 1 : 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: text.titleLarge),
+          if (team != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              t.billingTeamSeatSummary(
+                status.seatsNeeded,
+                status.seatsNeeded == 1 ? t.seat : t.seats,
+              ),
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
+            if (storeProvider == 'apple') ...[
+              const SizedBox(height: 8),
+              Text(
+                t.yourAppleAccountCanSubscribeForOne,
+                style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+              ),
+            ],
+          ],
+          if (products.isEmpty && !loading) ...[
+            const SizedBox(height: 12),
+            Text(
+              t.billingNoStorePlans(storeName),
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
+          ],
+          if (products.isNotEmpty &&
+              team != null &&
+              selectedProductId != null) ...[
+            const SizedBox(height: 12),
+            KiviloSelectField<String>(
+              label: t.seatsLabel,
+              sheetTitle: t.billingChooseSeats,
+              value: selectedProductId!,
+              enabled: !busy,
+              options: [
+                for (final product in products)
+                  KiviloSelectOption(
+                    value: product.id,
+                    label:
+                        '${seatsFor(product.id)} ${seatsFor(product.id) == 1 ? t.seat : t.seats}',
+                    description: t.billingSeatOptionUnlimitedDescription(
+                      product.price,
+                    ),
+                  ),
+              ],
+              onChanged: onSelectProduct,
+            ),
+          ],
+          if (products.isNotEmpty && selected != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              t.billingPricePerMonth(selected!.price),
+              style: text.headlineSmall?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              t.billingUnlimitedActiveProperties,
+              style: text.bodyMedium?.copyWith(color: kivilo.ink),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              t.billingProExtraBenefits,
+              style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+            ),
+            const SizedBox(height: kiviloHeadingGap),
+            Text(
+              t.billingRenewsAutomatically(storeName),
+              style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+            ),
+            if (team != null &&
+                status.provider == storeProvider &&
+                !currentPlan) ...[
+              const SizedBox(height: 8),
+              Text(
+                storeProvider == 'apple'
+                    ? t.moreSeatsTakeEffectImmediatelyFewerSeats
+                    : t.aSeatChangeReplacesThisSubscriptionImmediately,
+                style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+              ),
+            ],
+          ],
+          if (products.isNotEmpty && !currentPlan) ...[
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: busy ? null : onPurchase,
+              child: Text(
+                status.provider == storeProvider
+                    ? t.billingChangePlanInStore(storeName)
+                    : t.billingSubscribeWithStore(storeName),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Divider(height: 1, color: kivilo.hairline),
+          const SizedBox(height: 16),
+          const _ProUnlockList(),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProInfoCard extends StatelessWidget {
+  const _ProInfoCard({required this.title, required this.note});
+
+  final String title;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: kivilo.surfaceRaised,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: kivilo.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: text.titleLarge),
+          const SizedBox(height: 14),
+          const _ProUnlockList(),
+          const SizedBox(height: 16),
+          Divider(height: 1, color: kivilo.hairline),
+          const SizedBox(height: 14),
+          Text(
+            note,
+            style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProUnlockList extends StatelessWidget {
+  const _ProUnlockList();
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < _proUnlocks.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(
+                  Icons.check_circle_outline,
+                  size: 18,
+                  color: kivilo.accent,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _proUnlocks[i],
+                  style: text.bodyMedium?.copyWith(color: kivilo.ink),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 }

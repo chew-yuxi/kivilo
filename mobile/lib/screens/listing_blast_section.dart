@@ -10,7 +10,10 @@ import '../models/floor_plan.dart';
 import '../models/listing.dart';
 import '../models/maintenance.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/external_url.dart';
+import '../services/play_billing.dart';
+import '../services/store_billing.dart';
 import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -18,6 +21,7 @@ import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_skeleton.dart';
 import '../ui/kivilo_theme.dart';
 import '../widgets/floor_plan_map.dart';
+import 'billing_screen.dart';
 
 /// Embedded "Listing & Blast" tab inside MarketingPhotosScreen.
 /// Lets agents publish a trackable public listing link, copy channel-tagged links
@@ -29,11 +33,13 @@ class ListingBlastSection extends StatefulWidget {
     required this.propertyId,
     required this.api,
     this.freshOnly = false,
+    this.billing,
   });
 
   final String propertyId;
   final Api api;
   final bool freshOnly;
+  final StoreBilling? billing;
 
   @override
   State<ListingBlastSection> createState() => _ListingBlastSectionState();
@@ -58,6 +64,36 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
   final _description = TextEditingController();
 
   PropertyListingWorkspace? _hydratedSnapshot;
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
+  Future<void> _openUpgrade() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(api: widget.api, billing: billing),
+      ),
+    );
+    if (mounted) await _refresh();
+  }
+
+  void _showErrorSnackBar(Object error) {
+    final billing = _billing;
+    final canUpgrade = billing != null && isQuotaUpgradeError(error);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(plainError(error)),
+        action: canUpgrade
+            ? SnackBarAction(
+                label: 'Upgrade',
+                onPressed: () => unawaited(_openUpgrade()),
+              )
+            : null,
+      ),
+    );
+  }
   PropertyListingWorkspace? _lastData;
   String _listingType = 'RENT';
   String? _furnishing;
@@ -317,9 +353,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
       return saved;
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(plainError(error))),
-        );
+        _showErrorSnackBar(error);
       }
       return null;
     } finally {
@@ -389,9 +423,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
       });
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+        _showErrorSnackBar(error);
       }
     } finally {
       if (mounted) setState(() => _generating = false);
