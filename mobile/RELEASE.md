@@ -5,6 +5,13 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API (`kivilo.nottoosweetlabs.com`);
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
+## Google Play 1.0.3 (36) Public Rollout & Minimum Build Floor (1.0.2), 13 December 2026
+Published all 8 pending Google Play Managed Publishing changes (`Kivilo 1.0.3 (36)` full production rollout plus the updated `Kivilo: Handover & AI Staging` listing, descriptions, icon, screenshots, feature graphic, and video) and verified `"1.0.3"` live on both SG and US Google Play storefronts (iOS `1.0.3 (36)` was already live on App Store SG since 11 December 2026).
+- **Production `app-config` (`https://kivilo-ww6da6kuo-chewyuxis-projects.vercel.app`, verified on `my.kivilo.app` and `kivilo.nottoosweetlabs.com`):**
+  - iOS: `KIVILO_MIN_BUILD_IOS=34` (`1.0.2`), `KIVILO_LATEST_BUILD_IOS=36` (`1.0.3`)
+  - Android: `KIVILO_MIN_BUILD_ANDROID=35` (`1.0.2`), `KIVILO_LATEST_BUILD_ANDROID=36` (`1.0.3`)
+- **Effect:** iOS `1.0.0 (26)` / `1.0.1 (31)` and Android `1.0.0 (25)` / `1.0.1 (31)` now hit the hard update wall and go straight to App Store / Google Play for `1.0.3 (36)`. Builds on `1.0.2` (`34` iOS / `35` Android) remain usable and see the optional soft update prompt for `1.0.3 (36)`.
+
 ## Staging Window-Hallucination Fix & App-Wide Typography Lift, 13 December 2026
 Shipped [main `c1bde798`](https://github.com/chew-yuxi/kivilo/commit/c1bde798) and [main `612848d6`](https://github.com/chew-yuxi/kivilo/commit/612848d6) across Vercel Production (`https://kivilo-6k9dmona5-chewyuxis-projects.vercel.app`, `my.kivilo.app` and `kivilo.nottoosweetlabs.com`) and all seven active Shorebird builds (zero DB migrations).
 - **Backend & Web:** Raised `verifyStagingArchitectureWithGemini` `maxOutputTokens` from `220` to `2048` (`512` on `detectRoomClassificationFromImage`) so Gemini 3.5 thinking tokens no longer truncate JSON and silently fail open; added explicit `originalWindowCount`, `stagedWindowCount`, and `noAddedWindows` wall-by-wall checks plus a `2b. SOLID WALL LOCK (NEVER INVENT WINDOWS)` prompt rule covering occluded walls behind removed people/furniture (live-verified catching a hallucinated right-wall window). Raised web generated listing descriptions to `15px` (`campaign-copy-kickoff.tsx`, `listing-public-view.tsx`) and lifted `9px`/`10px`/`11px` labels/pills to `11px`/`12px` (`listing-blast-panel.tsx`, `marketing-batch-modals.tsx`). Verified `pnpm typecheck`, `pnpm lint`, `84/84` Vitest, and `pnpm build`.
