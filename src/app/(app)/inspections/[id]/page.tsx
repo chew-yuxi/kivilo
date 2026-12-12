@@ -221,8 +221,8 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
         <Link href="/inspections" className="text-link inline-flex min-h-11 items-center text-sm">
           {w.allInspections}
         </Link>
-        <div className="mt-3 flex items-start justify-between gap-6">
-          <div>
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight">
               {kind === 'CHECK_IN' ? w.checkIn : w.checkOut}
             </h1>
@@ -244,10 +244,12 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
               </p>
             )}
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-3">
+          <div className="flex w-full flex-col items-start gap-3 sm:w-auto sm:shrink-0 sm:items-end">
             <StatusBadge status={status} />
-            <Link href={`/properties/${tenancy.propertyId}/settings`} className="action-secondary">{w.propertySettings}</Link>
-            <Link href={`/properties/${tenancy.propertyId}/history`} className="action-secondary">{w.history}</Link>
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0">
+              <Link href={`/properties/${tenancy.propertyId}/settings`} className="action-secondary px-3 text-sm">{w.propertySettings}</Link>
+              <Link href={`/properties/${tenancy.propertyId}/history`} className="action-secondary px-3 text-sm">{w.history}</Link>
+            </div>
           </div>
         </div>
         {inspection.summary && (
@@ -292,7 +294,7 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
         <div className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3">
           <p className="text-sm font-medium text-gray-900">{nextStep.title}</p>
           <p className="mt-0.5 text-sm text-gray-600">{nextStep.body}</p>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          <div className="action-group mt-3">
             {nextStep.links.map((link) => (
               <a key={link.href} href={link.href} className="action-secondary">
                 {link.label} →

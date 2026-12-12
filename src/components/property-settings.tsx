@@ -96,10 +96,20 @@ export function PropertySettings({ property }: { property: Property }) {
                 {w.responsibleAgentName(tenancy.leadAgentName ?? w.unassigned)}
               </p>
               {property.state !== 'TRASHED' && (
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div
+                  className={
+                    tenancy.inspections.length > 1
+                      ? 'mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap'
+                      : 'action-group mt-2'
+                  }
+                >
                   {tenancy.inspections.map((inspection) => (
                     <Link
-                      className="action-secondary"
+                      className={
+                        tenancy.inspections.length > 1
+                          ? 'action-secondary px-3 text-sm'
+                          : 'action-secondary'
+                      }
                       key={inspection.id}
                       href={`/inspections/${inspection.id}`}
                     >

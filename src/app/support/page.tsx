@@ -49,7 +49,7 @@ export default async function SupportPage() {
           <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
             Email us directly without signing in, browse the feature guides below, or sign in to chat live with our Singapore support team.
           </p>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="action-group mt-4">
             <a
               href="mailto:support@kivilo.app?subject=Kivilo%20support"
               className="action-primary sm:w-auto"

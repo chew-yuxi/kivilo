@@ -69,7 +69,7 @@ export function NewCampaignPicker({ properties }: { properties: DemoProperty[] }
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="action-secondary"
+        className="action-secondary w-full sm:w-auto"
       >
         New campaign
       </button>

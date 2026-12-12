@@ -376,20 +376,20 @@ function Viewer({
                 </p>
               )}
               {confirmDiscard ? (
-                <div className="flex items-center justify-between gap-2 text-sm">
+                <div className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
                   <span>{w.discardMarks}</span>
-                  <div className="flex items-center gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                     <button
                       type="button"
                       onClick={leaveAnnotating}
-                      className="action-danger-confirm"
+                      className="action-danger-confirm w-full px-3 text-sm sm:w-auto"
                     >
                       {w.discard}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDiscard(false)}
-                      className="rounded-md border border-gray-600 px-3 py-2"
+                      className="inline-flex items-center justify-center rounded-md border border-gray-600 px-3 py-2 text-center"
                     >
                       {w.keepDrawing}
                     </button>
@@ -397,15 +397,15 @@ function Viewer({
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center gap-2">
-                    <div className="flex overflow-hidden rounded-md border border-gray-700">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="grid w-full grid-cols-3 overflow-hidden rounded-md border border-gray-700 sm:inline-flex sm:w-auto">
                       {(['ring', 'arrow', 'freehand'] as const).map((option) => (
                         <button
                           key={option}
                           type="button"
                           aria-pressed={tool === option}
                           onClick={() => setTool(option)}
-                          className={`px-4 py-3 text-sm font-medium capitalize ${
+                          className={`inline-flex items-center justify-center px-3 py-2.5 text-center text-sm font-medium capitalize ${
                             tool === option ? 'bg-white text-gray-900' : 'text-gray-200'
                           }`}
                         >
@@ -417,7 +417,7 @@ function Viewer({
                       type="button"
                       disabled={!canUndo}
                       onClick={() => setMarks((current) => current.slice(0, -1))}
-                      className="rounded-md px-4 py-3 text-sm text-gray-200 active:bg-white/10 disabled:opacity-40"
+                      className="inline-flex flex-1 items-center justify-center rounded-md px-3 py-2.5 text-sm text-gray-200 active:bg-white/10 disabled:opacity-40 sm:flex-none sm:px-4 sm:py-3"
                     >
                       {w.undo}
                     </button>
@@ -425,7 +425,7 @@ function Viewer({
                       <button
                         type="button"
                         onClick={clearMarks}
-                        className="rounded-md px-4 py-3 text-sm text-gray-200 active:bg-white/10"
+                        className="inline-flex flex-1 items-center justify-center rounded-md px-3 py-2.5 text-sm text-gray-200 active:bg-white/10 sm:flex-none sm:px-4 sm:py-3"
                       >
                         {w.removeMarks}
                       </button>
@@ -462,27 +462,29 @@ function Viewer({
                 placeholder={w.captureNoteHint}
                 className="w-full resize-none rounded-md bg-gray-800 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none"
               />
-              <div className="flex items-center justify-between gap-3">
-                {confirmDelete ? (
-                  <div className="flex items-center gap-2 text-sm">
-                    <span>{w.deleteThisCapture(noun)}</span>
+              {confirmDelete ? (
+                <div className="flex w-full flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+                  <span>{w.deleteThisCapture(noun)}</span>
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                     <button
                       type="button"
                       disabled={busy}
                       onClick={destroy}
-                      className="action-danger-confirm"
+                      className="action-danger-confirm w-full px-3 text-sm sm:w-auto"
                     >
                       {w.delete}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="rounded-md border border-gray-600 px-3 py-2"
+                      className="inline-flex items-center justify-center rounded-md border border-gray-600 px-3 py-2 text-center"
                     >
                       {w.keep}
                     </button>
                   </div>
-                ) : (
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(true)}
@@ -490,28 +492,34 @@ function Viewer({
                   >
                     {w.delete}
                   </button>
-                )}
-                <div className="flex items-center gap-2">
-                  {tile.kind === 'PHOTO' && (
+                  <div
+                    className={
+                      tile.kind === 'PHOTO'
+                        ? 'grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center'
+                        : 'flex w-full sm:w-auto sm:items-center'
+                    }
+                  >
+                    {tile.kind === 'PHOTO' && (
+                      <button
+                        type="button"
+                        disabled={!canMark}
+                        onClick={() => setAnnotating(true)}
+                        className="inline-flex items-center justify-center rounded-md border border-gray-600 px-3 py-2 text-center text-sm font-medium text-white active:bg-white/10 disabled:opacity-40 sm:px-4"
+                      >
+                        {saved.length > 0 ? w.editMarks : w.markUp}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      disabled={!canMark}
-                      onClick={() => setAnnotating(true)}
-                      className="rounded-md border border-gray-600 px-4 py-2 text-sm font-medium text-white active:bg-white/10 disabled:opacity-40"
+                      disabled={busy}
+                      onClick={saveNote}
+                      className="action-primary w-full px-3 text-sm sm:w-auto sm:px-5"
                     >
-                      {saved.length > 0 ? w.editMarks : w.markUp}
+                      {w.saveNote}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={saveNote}
-                    className="action-primary w-auto"
-                  >
-                    {w.saveNote}
-                  </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </>
           )}
         </div>
@@ -800,11 +808,11 @@ export function RoomCaptureScreen({
             {w.reviewOpensAfter(uploadStatus)}
           </p>
         )}
-        <div className="flex items-center gap-3">
+        <div className={next ? 'grid grid-cols-2 gap-2' : 'flex'}>
           {finished && queued.length === 0 && !saving ? (
             <Link
               href={reviewHref}
-              className="action-secondary flex-1"
+              className={next ? 'action-secondary w-full px-3 text-sm' : 'action-secondary w-full'}
             >
               {w.reviewRoom}
             </Link>
@@ -813,7 +821,7 @@ export function RoomCaptureScreen({
               type="button"
               disabled={!canFinish}
               onClick={finish}
-              className="action-secondary flex-1"
+              className={next ? 'action-secondary w-full px-3 text-sm' : 'action-secondary w-full'}
             >
               {finishing ? w.openingRoom : w.reviewRoom}
             </button>
@@ -821,7 +829,7 @@ export function RoomCaptureScreen({
           {next && (
             <Link
               href={next.href}
-              className="action-secondary shrink-0"
+              className="action-secondary w-full px-3 text-sm"
             >
               {w.nextRoom}
             </Link>

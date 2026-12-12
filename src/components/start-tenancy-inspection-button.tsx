@@ -38,12 +38,12 @@ export function StartTenancyInspectionButton({
   }
 
   return (
-    <div className="inline-flex flex-col">
+    <div className="flex w-full flex-col sm:w-auto">
       <button
         type="button"
         disabled={busy}
         onClick={() => void handleStart()}
-        className="action-secondary"
+        className="action-secondary w-full sm:w-auto"
       >
         {busy ? 'Opening...' : label}
       </button>

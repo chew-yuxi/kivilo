@@ -261,13 +261,15 @@ export function QueueStatus() {
   if (online && pending.length === 0) return null
 
   return (
-    <span className="flex items-center gap-1.5 text-xs text-gray-600">
+    <span className="flex min-w-0 items-center gap-1.5 text-xs text-gray-600">
       <span className={`size-2 shrink-0 rounded-full ${online ? 'bg-amber-500' : 'bg-gray-400'}`} />
-      {!online
-        ? pending.length > 0
-          ? w.offlineSaved(pending.length)
-          : w.offline
-        : w.uploadingCount(pending.length)}
+      <span className="max-w-[100px] truncate sm:max-w-none">
+        {!online
+          ? pending.length > 0
+            ? w.offlineSaved(pending.length)
+            : w.offline
+          : w.uploadingCount(pending.length)}
+      </span>
     </span>
   )
 }

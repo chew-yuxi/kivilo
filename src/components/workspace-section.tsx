@@ -46,8 +46,16 @@ export function WorkspaceSection({
     <section className="mb-6 rounded-lg border border-gray-200 bg-white p-4" aria-label={w.chooseWorkspace}>
       <div className="flex flex-wrap items-end gap-3">
         <WorkspaceSelector agentId={agentId} teams={directory.agencies} workspace={workspace} rememberInitial={asked !== undefined} path={path} />
-        {selectedTeam && <Link href={`/team/${selectedTeam.id}`} className="action-secondary">{w.manageTeam}</Link>}
-        <Link href="/team" className="action-secondary">{w.createOrJoinTeam}</Link>
+        {selectedTeam ? (
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+            <Link href={`/team/${selectedTeam.id}`} className="action-secondary px-3 text-center text-sm">{w.manageTeam}</Link>
+            <Link href="/team" className="action-secondary px-3 text-center text-sm">{w.createOrJoinTeam}</Link>
+          </div>
+        ) : (
+          <div className="action-group w-full sm:w-auto">
+            <Link href="/team" className="action-secondary">{w.createOrJoinTeam}</Link>
+          </div>
+        )}
       </div>
       <p className="mt-3 text-sm text-gray-600">
         {selectedTeam

@@ -346,12 +346,18 @@
 
   .presetButtons {
     width: 100%;
-    justify-content: space-between;
+    align-items: stretch;
   }
 
   .presetButton {
     flex: 1 1 0;
     min-height: 44px;
+    padding: 8px 6px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
   }
 
   .roomTabs {

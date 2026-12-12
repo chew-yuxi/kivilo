@@ -94,7 +94,7 @@ export function PartyInviteButton({
 
   return (
     <div className="mt-2 space-y-1.5">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="action-group">
         <button
           type="button"
           disabled={sending}

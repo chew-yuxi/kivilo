@@ -113,7 +113,7 @@ export function TenancyAccessPanel({ access, viewerId }: {
                   <p className="text-sm text-red-900">
                     {w.removeAccessConfirm(person.name, person.scope === 'INSPECTION')}
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="action-group">
                     <button
                       type="button"
                       disabled={pending}
@@ -209,9 +209,9 @@ export function TenancyAccessPanel({ access, viewerId }: {
             </p>
           </form>
         ) : (
-          <div className="flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-            <LockedAction label={w.addCollaborator} who={MANAGERS} askNames={access.askNames} />
-            {people.length > 0 && <LockedAction label={w.removeACollaborator} who={MANAGERS} askNames={access.askNames} className="action-danger" />}
+          <div className="action-group border-t border-gray-100 pt-4">
+            <LockedAction label={w.addCollaborator} who={MANAGERS} askNames={access.askNames} className="action-secondary w-full sm:w-auto" />
+            {people.length > 0 && <LockedAction label={w.removeACollaborator} who={MANAGERS} askNames={access.askNames} className="action-danger w-full sm:w-auto" />}
           </div>
         )}
 

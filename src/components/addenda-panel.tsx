@@ -191,28 +191,30 @@ function DraftEditor({ draft, rooms, targets }: { draft: DraftRow; rooms: string
       </div>
 
       <div className="border-t border-amber-200 pt-3">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => {
-            if (!window.confirm(w.publishConfirm)) return
-            run(() => publishAddendum(draft.id))
-          }}
-          className="action-primary"
-        >
-          {pending ? w.working : w.publishUpdate}
-        </button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => {
-            if (!window.confirm(w.discardConfirm)) return
-            run(() => discardAddendum(draft.id))
-          }}
-          className="action-danger ml-3"
-        >
-          {w.discardDraft}
-        </button>
+        <div className="action-group">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => {
+              if (!window.confirm(w.publishConfirm)) return
+              run(() => publishAddendum(draft.id))
+            }}
+            className="action-primary"
+          >
+            {pending ? w.working : w.publishUpdate}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => {
+              if (!window.confirm(w.discardConfirm)) return
+              run(() => discardAddendum(draft.id))
+            }}
+            className="action-danger"
+          >
+            {w.discardDraft}
+          </button>
+        </div>
         {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
       </div>
     </div>
@@ -334,8 +336,18 @@ function EntryForm({
       )}
       <textarea name="notes" aria-label={w.notes} placeholder={w.notes} defaultValue={entry?.notes ?? ''} rows={2} className={field} />
 
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending} className="action-secondary">
+      <div
+        className={
+          entry
+            ? 'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between'
+            : 'flex flex-wrap items-center gap-3'
+        }
+      >
+        <button
+          type="submit"
+          disabled={pending}
+          className={entry ? 'action-secondary px-4 text-sm' : 'action-secondary w-full px-4 text-sm sm:w-auto'}
+        >
           {entry ? w.saveChange : w.addChange}
         </button>
         {entry && (
@@ -349,7 +361,7 @@ function EntryForm({
                 setError(message(e))
               }
             })}
-            className="action-danger px-3 text-xs"
+            className="action-danger px-4 text-sm"
           >
             {w.remove}
           </button>

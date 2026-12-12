@@ -191,12 +191,12 @@ export function SupportChatClient({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Message Kivilo Support..."
-          className="flex-1 rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-900 outline-none focus:border-brand-600"
+          className="min-w-0 flex-1 rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-900 outline-none focus:border-brand-600"
         />
         <button
           type="submit"
           disabled={sending || !draft.trim()}
-          className="action-primary px-5"
+          className="action-primary w-auto shrink-0 px-5"
         >
           {sending ? 'Sending' : 'Send'}
         </button>

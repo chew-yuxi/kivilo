@@ -121,12 +121,22 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
         {chosen.asked && <input type="hidden" name="workspace" value={chosen.asked} />}
         {filter.key !== 'all' && <input type="hidden" name="filter" value={filter.key} />}
         <label className="sr-only" htmlFor="property-search">{w.searchProperties}</label>
-        <input id="property-search" name="q" defaultValue={search} placeholder={w.addressTenantOrAgent} className="field min-w-0 flex-1" />
-        <button type="submit" className="action-secondary min-h-11 shrink-0">{w.search}</button>
-        {search && (
-          <Link href={href(filter.key, '')} className="action-secondary min-h-11 shrink-0">
-            Clear
-          </Link>
+        <input
+          id="property-search"
+          name="q"
+          defaultValue={search}
+          placeholder={w.addressTenantOrAgent}
+          className={search ? 'field min-w-0 basis-full sm:basis-auto sm:flex-1' : 'field min-w-0 flex-1'}
+        />
+        {search ? (
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+            <button type="submit" className="action-secondary min-h-11 px-3 text-sm sm:shrink-0">{w.search}</button>
+            <Link href={href(filter.key, '')} className="action-secondary min-h-11 px-3 text-sm sm:shrink-0">
+              Clear
+            </Link>
+          </div>
+        ) : (
+          <button type="submit" className="action-secondary min-h-11 shrink-0">{w.search}</button>
         )}
       </form>
       <ViewTabs label={w.propertyStage} className="mb-6">

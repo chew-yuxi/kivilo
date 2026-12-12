@@ -92,7 +92,7 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
         <div className="mt-3">
           <PropertyStagePill stage={property.stage} label={w.propertyStageLabels[property.stage]} />
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="action-group mt-4">
           {property.nextInspectionId && property.state !== 'TRASHED' && (
             <Link href={`/inspections/${property.nextInspectionId}`} className="action-primary">
               {w.open} {property.nextInspectionKind === 'CHECK_OUT' ? 'check-out' : 'check-in'}
@@ -207,7 +207,7 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
               Active tenancy without a handover report yet.
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="action-group mt-3">
             {term.canStartCheckIn && (
               <StartTenancyInspectionButton tenancyId={term.tenancyId} kind="CHECK_IN" label="Start check-in" />
             )}

@@ -809,18 +809,27 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                             max: 1000,
                             lines: 3,
                           ),
-                          Wrap(
-                            spacing: 8,
+                          KiviloButtonRow(
+                            spacing: 10,
+                            stackBelowWidth: 260,
                             children: [
                               OutlinedButton(
                                 onPressed: () =>
                                     _run(() => _pick(ImageSource.camera)),
-                                child: const Text('Take photo'),
+                                child: const Text(
+                                  'Take photo',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                               OutlinedButton(
                                 onPressed: () =>
                                     _run(() => _pick(ImageSource.gallery)),
-                                child: const Text('Choose photo'),
+                                child: const Text(
+                                  'Choose photo',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                           ),

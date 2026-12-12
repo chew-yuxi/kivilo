@@ -110,9 +110,9 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
           </p>
         </div>
         {!usage.unlimited && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="action-group w-full sm:w-auto">
             {usage.needsMoreSeats && (
-              <Link href={seatsHref} className="action-primary min-h-11 w-auto px-4 py-2 text-xs">
+              <Link href={seatsHref} className="action-primary min-h-11 px-4 py-2 text-xs sm:w-auto">
                 Add team seats
               </Link>
             )}

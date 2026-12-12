@@ -158,37 +158,23 @@ class ResponsibilityCard extends StatelessWidget {
                   child: Text(t.accept),
                 ),
                 const SizedBox(height: kiviloButtonGap),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final suggest = OutlinedButton(
+                KiviloButtonRow(
+                  stackBelowWidth: 300,
+                  children: [
+                    OutlinedButton(
                       onPressed: busy
                           ? null
                           : () => _propose(context, from: pending),
-                      child: Text(t.suggestAChange),
-                    );
-                    final reject = OutlinedButton(
+                      child: Text(
+                        t.suggestAChange,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    OutlinedButton(
                       onPressed: busy ? null : () => _reject(context, pending),
-                      child: Text(t.reject),
-                    );
-                    if (constraints.maxWidth < 280 ||
-                        MediaQuery.textScalerOf(context).scale(15) > 20) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          suggest,
-                          const SizedBox(height: kiviloButtonGap),
-                          reject,
-                        ],
-                      );
-                    }
-                    return Row(
-                      children: [
-                        Expanded(child: suggest),
-                        const SizedBox(width: kiviloButtonGap),
-                        Expanded(child: reject),
-                      ],
-                    );
-                  },
+                      child: Text(t.reject, textAlign: TextAlign.center),
+                    ),
+                  ],
                 ),
               ],
               if (responsibility.canWithdraw) ...[

@@ -47,7 +47,7 @@ function TenancyHomesList({
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="action-group w-full sm:w-auto">
               {tenancy.latestReport && reportLabel && (
                 <Link
                   href={`/sign/${tenancy.latestReport.id}`}

@@ -1340,12 +1340,17 @@
     display: none;
   }
   .heroMobileAction {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 340px;
+    margin: 20px auto 0;
     gap: 10px;
-    margin-top: 20px;
+  }
+  .heroMobileBtn,
+  .heroMobileWebBtn {
+    width: 100%;
+    justify-content: center;
   }
   .heroPlatformNote {
     margin-top: 10px;

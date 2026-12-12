@@ -144,7 +144,7 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
           <p className="mt-1 text-gray-600">
             Sign in free with {signer.email ?? 'this email'} in the Kivilo app to track this property, repairs, and tenancy documents under <span className="font-medium text-gray-900">Homes I own</span>.
           </p>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="action-group mt-3">
             <a
               href="https://apps.apple.com/app/id6821514302?ct=sign_landlord&mt=8"
               target="_blank"

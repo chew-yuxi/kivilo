@@ -341,8 +341,8 @@ function ItemRow({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {confirmRemove ? (
+          {confirmRemove ? (
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="action-group">
                 <button
                   type="button"
@@ -357,7 +357,7 @@ function ItemRow({
                       }
                     })
                   }
-                  className="action-danger-confirm px-3 text-xs"
+                  className="action-danger-confirm px-4 text-sm"
                 >
                   {w.remove} {item.name}
                 </button>
@@ -365,28 +365,37 @@ function ItemRow({
                   type="button"
                   disabled={pending}
                   onClick={() => setConfirmRemove(false)}
-                  className="action-secondary px-3 text-xs"
+                  className="action-secondary px-4 text-sm"
                 >
                   {w.cancel}
                 </button>
               </div>
-            ) : (
+              <button
+                type="button"
+                onClick={onToggle}
+                className="action-secondary px-4 text-sm"
+              >
+                {w.done}
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-between">
               <button
                 type="button"
                 onClick={() => setConfirmRemove(true)}
-                className="action-danger px-3 text-xs"
+                className="action-danger px-4 text-sm"
               >
                 {w.remove}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={onToggle}
-              className="action-secondary"
-            >
-              {w.done}
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={onToggle}
+                className="action-secondary px-4 text-sm"
+              >
+                {w.done}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -840,28 +849,30 @@ export function ReviewEditor({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-4">
+      <div className="action-group sm:justify-end">
         {/* An empty reviewed room tells both parties there was nothing in it, so that
             is said in so many words rather than by tapping the usual button. */}
         {items.length === 0 &&
           (confirmEmpty ? (
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex w-full flex-col gap-2 text-sm sm:w-auto sm:flex-row sm:items-center">
               <span>{w.nothingToRecordIn(roomName)}</span>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => review({ nothingToRecord: true })}
-                className="action-primary w-auto"
-              >
-                {w.confirm}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmEmpty(false)}
-                className="action-secondary"
-              >
-                {w.cancel}
-              </button>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => review({ nothingToRecord: true })}
+                  className="action-primary w-full px-3 text-sm sm:w-auto"
+                >
+                  {w.confirm}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmEmpty(false)}
+                  className="action-secondary w-full px-3 text-sm sm:w-auto"
+                >
+                  {w.cancel}
+                </button>
+              </div>
             </div>
           ) : (
             <button

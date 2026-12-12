@@ -62,10 +62,10 @@ export function ShareReport({
         {w.reportLinkBody}
       </p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-xs">
-          {url}
-        </code>
+      <code className="mt-3 block w-full truncate rounded border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-xs">
+        {url}
+      </code>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <button
           type="button"
           onClick={() => {
@@ -74,16 +74,16 @@ export function ShareReport({
               setTimeout(() => setCopied(false), 2000)
             })
           }}
-          className="action-primary w-auto"
+          className="action-primary w-full px-3 text-sm sm:w-auto"
         >
           {copied ? w.copied : w.copy}
         </button>
-        <WhatsAppShareButton href={whatsAppHref} />
+        <WhatsAppShareButton href={whatsAppHref} className="action-secondary w-full px-3 text-sm sm:w-auto" />
         <a
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="action-secondary"
+          className="action-secondary w-full px-3 text-sm sm:w-auto"
         >
           {w.preview}
         </a>
@@ -91,7 +91,7 @@ export function ShareReport({
           type="button"
           disabled={pending}
           onClick={() => startTransition(() => void revokeReportLink(inspectionId))}
-          className="action-danger px-3 text-xs"
+          className="action-danger w-full px-3 text-sm sm:w-auto"
         >
           {w.revoke}
         </button>

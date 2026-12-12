@@ -210,13 +210,13 @@ export default async function RepairsPage({ searchParams }: PageProps<'/repairs'
               ? 'Maintenance cases reported across your tenancies appear here sorted by urgency, with minor-repair caps and next actions.'
               : 'All maintenance work in this view is up to date. Switch tabs to inspect other cases or return to your properties.'}
           </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <div className="action-group mt-5 sm:justify-center">
             {allCases.length > 0 && filterKey !== 'all' ? (
               <Link href={href('all')} className="action-secondary">
                 Show all repairs
               </Link>
             ) : null}
-            <Link href="/properties" className="action-primary w-auto">
+            <Link href="/properties" className="action-primary">
               Back to properties
             </Link>
           </div>

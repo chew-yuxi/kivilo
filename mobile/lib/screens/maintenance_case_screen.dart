@@ -854,29 +854,32 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
               const SizedBox(height: 14),
               Text(t.didRepairWork, style: text.titleMedium),
               const SizedBox(height: 10),
-              Row(
+              KiviloButtonRow(
                 children: [
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _busy
-                          ? null
-                          : () => _run(
-                              () => _api.verifyMaintenanceVisit(
-                                item.id,
-                                unverified.id,
-                                'FIXED',
-                              ),
+                  FilledButton(
+                    onPressed: _busy
+                        ? null
+                        : () => _run(
+                            () => _api.verifyMaintenanceVisit(
+                              item.id,
+                              unverified.id,
+                              'FIXED',
                             ),
-                      child: Text(t.fixed),
+                          ),
+                    child: Text(
+                      t.fixed,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: kiviloButtonGap),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _busy
-                          ? null
-                          : () => _notFixed(item.id, unverified.id),
-                      child: Text(t.notFixed),
+                  OutlinedButton(
+                    onPressed: _busy
+                        ? null
+                        : () => _notFixed(item.id, unverified.id),
+                    child: Text(
+                      t.notFixed,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

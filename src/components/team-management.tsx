@@ -278,8 +278,14 @@ export function TeamWorkspace({ data, viewerId }: { data: Workspace; viewerId: s
               <div className="flex h-14 w-32 items-center justify-center rounded-md bg-gray-50 text-sm text-gray-500">{w.noLogo}</div>
             )}
             {data.canManage ? (
-              <div className="flex flex-wrap gap-2">
-                <label className="action-secondary cursor-pointer">
+              <div
+                className={
+                  data.branding.logoUrl
+                    ? 'grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto'
+                    : 'flex w-full sm:w-auto'
+                }
+              >
+                <label className="action-secondary w-full cursor-pointer px-3 text-sm sm:w-auto">
                   {logoBusy ? w.uploading : data.branding.logoUrl ? w.replaceLogo : w.addLogo}
                   <input
                     className="sr-only"
@@ -309,7 +315,7 @@ export function TeamWorkspace({ data, viewerId }: { data: Workspace; viewerId: s
                 </label>
                 {data.branding.logoUrl && (
                   <button
-                    className="action-secondary"
+                    className="action-secondary w-full px-3 text-sm sm:w-auto"
                     disabled={logoBusy}
                     onClick={async () => {
                       setLogoBusy(true)
@@ -414,7 +420,7 @@ export function TeamWorkspace({ data, viewerId }: { data: Workspace; viewerId: s
                     {w.propertySettings}
                   </Link>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="action-group">
                   {tenancy.inspections
                     .filter((inspection) => !status || inspection.status === status)
                     .map((inspection) => (
@@ -615,33 +621,35 @@ function TeamMember({
           </button>
         </form>
       )}
-      {managing && canManage && invited && !removing && (
-        <button
-          className="action-secondary"
-          disabled={mutation.pending}
-          onClick={() =>
-            mutation.run(
-              {
-                action: 'member',
-                agencyId: workspace.id,
-                memberId: member.id,
-                change: { action: 'resend' },
-              },
-              w.invitationRenewed,
-            )
-          }
-        >
-          {w.resendInvitation}
-        </button>
-      )}
       {managing && !removing && (
-        <button
-          className="action-danger"
-          disabled={mutation.pending}
-          onClick={() => setRemoving(true)}
-        >
-          {invited ? w.revokeInvitation : w.removeMember}
-        </button>
+        <div className="action-group">
+          {canManage && invited && (
+            <button
+              className="action-secondary"
+              disabled={mutation.pending}
+              onClick={() =>
+                mutation.run(
+                  {
+                    action: 'member',
+                    agencyId: workspace.id,
+                    memberId: member.id,
+                    change: { action: 'resend' },
+                  },
+                  w.invitationRenewed,
+                )
+              }
+            >
+              {w.resendInvitation}
+            </button>
+          )}
+          <button
+            className="action-danger"
+            disabled={mutation.pending}
+            onClick={() => setRemoving(true)}
+          >
+            {invited ? w.revokeInvitation : w.removeMember}
+          </button>
+        </div>
       )}
       {removing && (
         <div className="space-y-3 rounded-md border border-red-200 bg-red-50 p-3">

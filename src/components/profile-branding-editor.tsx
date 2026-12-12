@@ -289,18 +289,24 @@ export function ProfileBrandingEditor({
             <p className="text-sm font-medium text-ink">Agency logo</p>
             <p className="text-xs text-[#52525b]">PNG, JPEG, or WebP up to 1 MB</p>
           </div>
-          <div className="flex items-center gap-2">
-            <input
-              ref={logoInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="hidden"
-              onChange={(e) => handleLogoPick(e.target.files)}
-            />
+          <input
+            ref={logoInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={(e) => handleLogoPick(e.target.files)}
+          />
+          <div
+            className={
+              previewLogoUrl
+                ? 'grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center'
+                : 'flex w-full items-center gap-2 sm:w-auto'
+            }
+          >
             <button
               type="button"
               onClick={() => logoInputRef.current?.click()}
-              className="action-secondary text-xs sm:w-auto"
+              className="action-secondary w-full px-3 text-xs sm:w-auto"
             >
               {previewLogoUrl ? 'Replace logo' : 'Upload logo'}
             </button>
@@ -314,7 +320,7 @@ export function ProfileBrandingEditor({
                   setRemoveLogo(true)
                   if (logoInputRef.current) logoInputRef.current.value = ''
                 }}
-                className="action-danger text-xs sm:w-auto"
+                className="action-danger w-full px-3 text-xs sm:w-auto"
               >
                 Remove
               </button>

@@ -53,8 +53,10 @@
   .sandbox { max-width:none; padding:0 16px; gap:16px; margin-top:24px; }
   .captureFrame { padding:12px; border-radius:24px; }
   .photo { border-radius:14px; }
+  .photoControls { padding:10px; }
   .markTools { gap:6px; }
-  .markTools button { font-size:14px; padding:6px 8px; }
+  .markTools button { font-size:13px; padding:6px 4px; gap:4px; min-width:0; }
+  .markTools svg { width:14px; height:14px; flex-shrink:0; }
   .inventoryPaper { padding:0 18px 20px; border-radius:24px; }
   .attachedPhoto { grid-template-columns:minmax(0,112px) minmax(0,1fr); gap:14px; }
 }

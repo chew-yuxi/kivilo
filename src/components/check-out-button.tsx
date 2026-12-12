@@ -23,7 +23,7 @@ export function CheckOutButton({
     return (
       <Link
         href={`/inspections/${existingCheckOutId}`}
-        className="action-secondary"
+        className={compact ? 'action-secondary w-full sm:w-auto' : 'action-secondary'}
       >
         {w.goToCheckOut}
       </Link>
@@ -31,7 +31,7 @@ export function CheckOutButton({
   }
 
   return (
-    <div className={compact ? undefined : "rounded-lg border border-gray-200 bg-white p-5"}>
+    <div className={compact ? 'w-full sm:w-auto' : 'rounded-lg border border-gray-200 bg-white p-5'}>
       {!compact && <>
         <h2 className="text-sm font-medium">{w.endOfTenancy}</h2>
         <p className="mt-1 text-sm text-gray-500">{w.thisReportBecomesTheBaselineTheCheck}</p>
@@ -45,7 +45,7 @@ export function CheckOutButton({
             router.push(`/inspections/${id}`)
           })
         }
-        className={compact ? 'action-secondary' : 'action-secondary mt-4'}
+        className={compact ? 'action-secondary w-full sm:w-auto' : 'action-secondary mt-4'}
       >
         {pending ? w.creating : w.startCheckOut}
       </button>

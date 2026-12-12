@@ -68,7 +68,13 @@ export function SigningEmail({
     <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-gray-500">
       <span>{error ?? status}</span>
       {email && canSend && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div
+          className={
+            whatsAppHref
+              ? 'grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0'
+              : 'flex w-full sm:w-auto sm:shrink-0'
+          }
+        >
           <button
             type="button"
             disabled={pending || signingEmail?.state === 'QUEUED'}
@@ -82,11 +88,17 @@ export function SigningEmail({
                 }
               })
             }}
-            className="action-secondary shrink-0 px-3 text-xs"
+            className="action-secondary w-full px-3 text-xs sm:w-auto sm:shrink-0"
           >
             {signingEmail ? w.resendLink : w.emailSigningLink}
           </button>
-          {whatsAppHref && <WhatsAppShareButton href={whatsAppHref} compact />}
+          {whatsAppHref && (
+            <WhatsAppShareButton
+              href={whatsAppHref}
+              compact
+              className="action-secondary min-h-11 w-full px-3 py-2 text-xs sm:w-auto sm:shrink-0"
+            />
+          )}
         </div>
       )}
     </div>

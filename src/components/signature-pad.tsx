@@ -214,15 +214,15 @@ export function SignatureCanvas({
         onLostPointerCapture={finish}
         className="mt-3 aspect-[520/140] w-full touch-none rounded border border-dashed border-gray-300 bg-gray-50"
       />
-      <div className="mt-3 flex items-center justify-between">
-        <button type="button" onClick={clear} className="action-secondary px-3 text-xs">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-between">
+        <button type="button" onClick={clear} className="action-secondary px-4 text-sm">
           {words.clear}
         </button>
         <button
           type="button"
           disabled={!hasInk || pending || blocked}
           onClick={sign}
-          className="action-primary w-auto"
+          className="action-primary sm:w-auto"
         >
           {words.sign}
         </button>

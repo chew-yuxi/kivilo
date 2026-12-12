@@ -200,7 +200,7 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         {playCanResume && !pro && <p className="mt-4 text-sm text-gray-600">{w.resolveOrResumeThisSubscriptionInGoogle}</p>}
         {appleCanResume && !pro && <p className="mt-4 text-sm text-gray-600">{w.resolveOrResumeThisSubscriptionInThe}</p>}
         {((play || apple) && workspace.isManager) && (
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="action-group mt-4">
             {play && workspace.isManager && (
               <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer" className="action-secondary">{w.manageInGooglePlay}</a>
             )}

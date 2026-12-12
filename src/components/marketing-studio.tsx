@@ -1149,12 +1149,12 @@ export function MarketingStudio({
 
         {roomGroups.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="action-group w-full sm:w-auto">
               <button
                 type="button"
                 disabled={busyId !== null || !stagingEnabled}
                 onClick={openExistingComposer}
-                className="action-primary"
+                className="action-primary sm:w-auto"
               >
                 {activeSelectedIds.length > 0
                   ? `Stage ${Math.min(activeSelectedIds.length, 30)} selected`
@@ -1324,7 +1324,7 @@ export function MarketingStudio({
                       : styleLabel(latestBatchSummary.style)}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="action-group w-full sm:w-auto">
                 {!latestBatchSummary.hasActive && latestBatchSummary.completedAssetIds.length > 0 && (
                   <button
                     type="button"
@@ -1332,7 +1332,7 @@ export function MarketingStudio({
                       setReviewPairFilterIds(new Set(latestBatchSummary.completedAssetIds))
                       setReviewOpen(true)
                     }}
-                    className="action-primary"
+                    className="action-primary sm:w-auto"
                   >
                     Review &amp; export ({latestBatchSummary.completedAssetIds.length})
                   </button>

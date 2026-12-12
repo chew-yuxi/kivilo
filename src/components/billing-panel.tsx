@@ -170,11 +170,11 @@ export function BillingPanel(props: BillingPanelProps) {
             </form>
           )}
 
-          <div className="flex flex-wrap gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
             <button
               type="button"
               disabled={pendingAction !== null}
-              className="action-secondary"
+              className="action-secondary px-3 text-sm"
               onClick={() => {
                 const fd = new FormData()
                 if (props.agencyId) fd.set('agencyId', props.agencyId)
@@ -186,7 +186,7 @@ export function BillingPanel(props: BillingPanelProps) {
             <button
               type="button"
               disabled={pendingAction !== null}
-              className="action-secondary"
+              className="action-secondary px-3 text-sm"
               onClick={() => {
                 const fd = new FormData()
                 if (props.agencyId) fd.set('agencyId', props.agencyId)

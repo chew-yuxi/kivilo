@@ -48,9 +48,9 @@ export default async function InspectionsPage({ searchParams }: PageProps<'/insp
           <h1 className="text-2xl font-semibold tracking-tight">{w.inspections}</h1>
           <p className="mt-1 text-sm text-gray-500">{w.photographEachRoomAndWriteTheInventory}</p>
         </div>
-        <div className="flex flex-wrap w-full gap-2 sm:w-auto">
-          <Link href={newHref} className="action-secondary flex-1 sm:flex-none">{w.newCheckIn}</Link>
-          <Link href={chosen.moveOutHref} className="action-secondary flex-1 sm:flex-none">{w.startCheckOut}</Link>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+          <Link href={newHref} className="action-secondary min-h-11 px-3 py-2 text-sm">{w.newCheckIn}</Link>
+          <Link href={chosen.moveOutHref} className="action-secondary min-h-11 px-3 py-2 text-sm">{w.startCheckOut}</Link>
         </div>
       </div>
 
