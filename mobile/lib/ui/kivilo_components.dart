@@ -227,6 +227,98 @@ class KiviloProgressBar extends StatelessWidget {
   }
 }
 
+/// Lays out sibling action buttons at equal width and equal height with centered
+/// labels and compact horizontal padding, stacking full-width when narrow or at
+/// large text scales.
+class KiviloButtonRow extends StatelessWidget {
+  const KiviloButtonRow({
+    super.key,
+    required this.children,
+    this.spacing = kiviloButtonGap,
+    this.stackBelowWidth = 0,
+    this.stackAboveTextScale = 1.35,
+  });
+
+  final List<Widget> children;
+  final double spacing;
+  final double stackBelowWidth;
+  final double stackAboveTextScale;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    if (children.length == 1) {
+      return SizedBox(
+        width: double.infinity,
+        child: DefaultTextStyle.merge(
+          textAlign: TextAlign.center,
+          child: children.first,
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+        final stack =
+            (stackBelowWidth > 0 && constraints.maxWidth < stackBelowWidth) ||
+            textScale > stackAboveTextScale;
+        if (stack) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) SizedBox(height: spacing),
+                DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  child: children[i],
+                ),
+              ],
+            ],
+          );
+        }
+        final theme = Theme.of(context);
+        const compactPadding = WidgetStatePropertyAll<EdgeInsetsGeometry>(
+          EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        );
+        final compactTheme = theme.copyWith(
+          filledButtonTheme: FilledButtonThemeData(
+            style: (theme.filledButtonTheme.style ?? const ButtonStyle())
+                .copyWith(padding: compactPadding),
+          ),
+          outlinedButtonTheme: OutlinedButtonThemeData(
+            style: (theme.outlinedButtonTheme.style ?? const ButtonStyle())
+                .copyWith(padding: compactPadding),
+          ),
+          textButtonTheme: TextButtonThemeData(
+            style: (theme.textButtonTheme.style ?? const ButtonStyle())
+                .copyWith(padding: compactPadding),
+          ),
+        );
+        return Theme(
+          data: compactTheme,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) SizedBox(width: spacing),
+                  Expanded(
+                    child: DefaultTextStyle.merge(
+                      textAlign: TextAlign.center,
+                      child: children[i],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 Future<T?> showKiviloDrawer<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -284,37 +376,24 @@ class KiviloDrawer extends StatelessWidget {
             const SizedBox(height: 12),
             const Divider(height: 1),
             const SizedBox(height: 14),
-            if (actions.length <= 2)
-              Row(
+            if (actions.length == 1)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var index = 0; index < actions.length; index++) ...[
-                    if (index > 0) const SizedBox(width: 10),
-                    Expanded(
-                      flex: actions.length == 2 &&
-                              actions.first is TextButton &&
-                              actions.last is FilledButton
-                          ? (index == 0 ? 2 : 3)
-                          : 1,
-                      child: DefaultTextStyle.merge(
-                        textAlign: TextAlign.center,
-                        child: actions[index],
-                      ),
-                    ),
-                  ],
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    child: actions.first,
+                  ),
                 ],
               )
+            else if (actions.length == 2)
+              KiviloButtonRow(spacing: 10, children: actions)
             else
               LayoutBuilder(
                 builder: (context, constraints) {
                   if (constraints.maxWidth >= 420) {
-                    return Row(
-                      children: [
-                        for (var index = 0; index < actions.length; index++) ...[
-                          if (index > 0) const SizedBox(width: 10),
-                          Expanded(child: actions[index]),
-                        ],
-                      ],
-                    );
+                    return KiviloButtonRow(spacing: 10, children: actions);
                   }
                   final trailing = actions.sublist(1);
                   return Column(
@@ -323,18 +402,22 @@ class KiviloDrawer extends StatelessWidget {
                     children: [
                       for (var i = 0; i < trailing.length; i += 2) ...[
                         if (i > 0) const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(child: trailing[i]),
-                            if (i + 1 < trailing.length) ...[
-                              const SizedBox(width: 10),
-                              Expanded(child: trailing[i + 1]),
-                            ],
-                          ],
-                        ),
+                        if (i + 1 < trailing.length)
+                          KiviloButtonRow(
+                            spacing: 10,
+                            children: [trailing[i], trailing[i + 1]],
+                          )
+                        else
+                          DefaultTextStyle.merge(
+                            textAlign: TextAlign.center,
+                            child: trailing[i],
+                          ),
                       ],
                       const SizedBox(height: 10),
-                      actions.first,
+                      DefaultTextStyle.merge(
+                        textAlign: TextAlign.center,
+                        child: actions.first,
+                      ),
                     ],
                   );
                 },

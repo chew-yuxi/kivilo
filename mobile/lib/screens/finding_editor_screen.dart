@@ -471,7 +471,7 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
   }
 
   Future<void> _caption(FindingEvidence photo) async {
-    final value = await showDialog<String>(
+    final value = await showKiviloDrawer<String>(
       context: context,
       builder: (context) => _PhotoCaptionDialog(initialNote: photo.note),
     );
@@ -482,9 +482,9 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
   }
 
   Future<void> _discardDraft() async {
-    final discard = await showDialog<bool>(
+    final discard = await showKiviloDrawer<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => KiviloDrawer(
         title: Text(t.discardDraftTitle),
         content: Text(t.discardDraftBody),
         actions: [
@@ -517,33 +517,29 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final takePhotos = OutlinedButton.icon(
+        KiviloButtonRow(
+          spacing: 8,
+          stackBelowWidth: 320,
+          children: [
+            OutlinedButton.icon(
               onPressed: enabled ? _takePhotos : null,
-              icon: const Icon(Icons.camera_alt_outlined),
-              label: Text(t.takePhotos),
-            );
-            final gallery = OutlinedButton.icon(
+              icon: const Icon(Icons.camera_alt_outlined, size: 18),
+              label: Text(
+                t.takePhotos,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            OutlinedButton.icon(
               onPressed: enabled ? () => _pickPhoto(ImageSource.gallery) : null,
-              icon: const Icon(Icons.photo_outlined),
-              label: Text(t.gallery),
-            );
-            if (constraints.maxWidth < 340) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [takePhotos, gallery],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: takePhotos),
-                const SizedBox(width: 8),
-                Expanded(child: gallery),
-              ],
-            );
-          },
+              icon: const Icon(Icons.photo_outlined, size: 18),
+              label: Text(
+                t.gallery,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
         if (photos.any((photo) => photo.pending) || _photos!.error != null)
           Align(
@@ -616,47 +612,63 @@ class _FindingEditorScreenState extends State<FindingEditorScreen> {
                   if (photo.pending && !photo.awaitingMarkup && !photo.removing)
                     LinearProgressIndicator(value: photo.progress),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextButton.icon(
-                          onPressed: enabled && !photo.removing
-                              ? () => _photoOperation(() => _markPhoto(photo))
-                              : null,
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: TextButton.icon(
+                            onPressed: enabled && !photo.removing
+                                ? () => _photoOperation(() => _markPhoto(photo))
+                                : null,
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(Icons.draw_outlined, size: 18),
+                            label: Text(
+                              photo.awaitingMarkup ? t.resume : t.mark,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          icon: const Icon(Icons.draw_outlined, size: 18),
-                          label: Text(photo.awaitingMarkup ? t.resume : t.mark),
                         ),
-                      ),
-                      Expanded(
-                        child: TextButton.icon(
-                          onPressed: enabled && !photo.removing
-                              ? () => _photoOperation(() => _caption(photo))
-                              : null,
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextButton.icon(
+                            onPressed: enabled && !photo.removing
+                                ? () => _photoOperation(() => _caption(photo))
+                                : null,
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(Icons.notes_outlined, size: 18),
+                            label: Text(
+                              t.note,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          icon: const Icon(Icons.notes_outlined, size: 18),
-                          label: Text(t.note),
                         ),
-                      ),
-                      IconButton(
-                        onPressed: enabled && !photo.removing
-                            ? () => _photoOperation(
-                                () => _photos!.remove(photo.id),
-                              )
-                            : null,
-                        tooltip: t.deletePhoto,
-                        color: context.kivilo.red,
-                        icon: const Icon(Icons.delete_outline),
-                      ),
-                    ],
+                        IconButton(
+                          onPressed: enabled && !photo.removing
+                              ? () => _photoOperation(
+                                  () => _photos!.remove(photo.id),
+                                )
+                              : null,
+                          tooltip: t.deletePhoto,
+                          color: context.kivilo.red,
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -1394,7 +1406,7 @@ class _PhotoCaptionDialogState extends State<_PhotoCaptionDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => KiviloDrawer(
     title: Text(t.photoCaption),
     content: TextField(
       controller: _controller,

@@ -588,9 +588,9 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                       if (property.canInviteLandlord &&
                                           landlordEmail != null) ...[
                                         const SizedBox(height: 10),
-                                        Wrap(
-                                          spacing: 8,
-                                          runSpacing: 8,
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
                                           children: [
                                             OutlinedButton.icon(
                                               onPressed: _invitingLandlord
@@ -610,28 +610,18 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                                           null
                                                     ? 'Resend invite email'
                                                     : 'Send invite email',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
-                                            OutlinedButton.icon(
-                                              onPressed: _invitingLandlord
-                                                  ? null
-                                                  : () => _sharePartyInvite(
-                                                      property,
-                                                      isLandlord: true,
-                                                      partyName: landlordName,
-                                                      partyEmail: landlordEmail,
-                                                    ),
-                                              icon: const Icon(
-                                                Icons.share_outlined,
-                                                size: 18,
-                                              ),
-                                              label: const Text('Share invite'),
-                                            ),
-                                            OutlinedButton.icon(
-                                              onPressed: _invitingLandlord
-                                                  ? null
-                                                  : () =>
-                                                        _sharePartyInviteWhatsApp(
+                                            const SizedBox(height: 8),
+                                            KiviloButtonRow(
+                                              spacing: 8,
+                                              children: [
+                                                OutlinedButton.icon(
+                                                  onPressed: _invitingLandlord
+                                                      ? null
+                                                      : () => _sharePartyInvite(
                                                           property,
                                                           isLandlord: true,
                                                           partyName:
@@ -639,10 +629,41 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                                           partyEmail:
                                                               landlordEmail,
                                                         ),
-                                              icon: const KiviloWhatsAppIcon(
-                                                size: 18,
-                                              ),
-                                              label: Text(t.whatsappLabel),
+                                                  icon: const Icon(
+                                                    Icons.share_outlined,
+                                                    size: 18,
+                                                  ),
+                                                  label: const Text(
+                                                    'Share invite',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                OutlinedButton.icon(
+                                                  onPressed: _invitingLandlord
+                                                      ? null
+                                                      : () =>
+                                                            _sharePartyInviteWhatsApp(
+                                                              property,
+                                                              isLandlord: true,
+                                                              partyName:
+                                                                  landlordName,
+                                                              partyEmail:
+                                                                  landlordEmail,
+                                                            ),
+                                                  icon:
+                                                      const KiviloWhatsAppIcon(
+                                                        size: 18,
+                                                      ),
+                                                  label: Text(
+                                                    t.whatsappLabel,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ),
@@ -664,9 +685,9 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                           ],
                                           if (property.canInviteTenant) ...[
                                             const SizedBox(height: 10),
-                                            Wrap(
-                                              spacing: 8,
-                                              runSpacing: 8,
+                                            Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
                                               children: [
                                                 OutlinedButton.icon(
                                                   onPressed: _invitingTenant
@@ -686,43 +707,64 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                                               null
                                                         ? 'Resend tenant invite'
                                                         : 'Send tenant invite',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                 ),
-                                                OutlinedButton.icon(
-                                                  onPressed: _invitingTenant
-                                                      ? null
-                                                      : () => _sharePartyInvite(
-                                                          property,
-                                                          isLandlord: false,
-                                                          partyName: tenantName,
-                                                          partyEmail:
-                                                              tenantEmail,
-                                                        ),
-                                                  icon: const Icon(
-                                                    Icons.share_outlined,
-                                                    size: 18,
-                                                  ),
-                                                  label: const Text(
-                                                    'Share tenant invite',
-                                                  ),
-                                                ),
-                                                OutlinedButton.icon(
-                                                  onPressed: _invitingTenant
-                                                      ? null
-                                                      : () =>
-                                                            _sharePartyInviteWhatsApp(
-                                                              property,
-                                                              isLandlord: false,
-                                                              partyName:
-                                                                  tenantName,
-                                                              partyEmail:
-                                                                  tenantEmail,
-                                                            ),
-                                                  icon:
-                                                      const KiviloWhatsAppIcon(
+                                                const SizedBox(height: 8),
+                                                KiviloButtonRow(
+                                                  spacing: 8,
+                                                  children: [
+                                                    OutlinedButton.icon(
+                                                      onPressed: _invitingTenant
+                                                          ? null
+                                                          : () =>
+                                                                _sharePartyInvite(
+                                                                  property,
+                                                                  isLandlord:
+                                                                      false,
+                                                                  partyName:
+                                                                      tenantName,
+                                                                  partyEmail:
+                                                                      tenantEmail,
+                                                                ),
+                                                      icon: const Icon(
+                                                        Icons.share_outlined,
                                                         size: 18,
                                                       ),
-                                                  label: Text(t.whatsappLabel),
+                                                      label: const Text(
+                                                        'Share tenant invite',
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                      ),
+                                                    ),
+                                                    OutlinedButton.icon(
+                                                      onPressed: _invitingTenant
+                                                          ? null
+                                                          : () =>
+                                                                _sharePartyInviteWhatsApp(
+                                                                  property,
+                                                                  isLandlord:
+                                                                      false,
+                                                                  partyName:
+                                                                      tenantName,
+                                                                  partyEmail:
+                                                                      tenantEmail,
+                                                                ),
+                                                      icon:
+                                                          const KiviloWhatsAppIcon(
+                                                            size: 18,
+                                                          ),
+                                                      label: Text(
+                                                        t.whatsappLabel,
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ],
                                             ),

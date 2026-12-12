@@ -862,23 +862,25 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
     ],
   ];
 
-  Widget _photoButtons(String requestId) => Row(
+  Widget _photoButtons(String requestId) => KiviloButtonRow(
+    stackBelowWidth: 280,
     children: [
-      Expanded(
-        child: OutlinedButton(
-          onPressed: _busy
-              ? null
-              : () => _addPhoto(requestId, ImageSource.camera),
-          child: Text(t.takePhotoShort),
+      OutlinedButton(
+        onPressed: _busy ? null : () => _addPhoto(requestId, ImageSource.camera),
+        child: Text(
+          t.takePhotoShort,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
-      const SizedBox(width: kiviloButtonGap),
-      Expanded(
-        child: OutlinedButton(
-          onPressed: _busy
-              ? null
-              : () => _addPhoto(requestId, ImageSource.gallery),
-          child: Text(t.choosePhoto),
+      OutlinedButton(
+        onPressed: _busy
+            ? null
+            : () => _addPhoto(requestId, ImageSource.gallery),
+        child: Text(
+          t.choosePhoto,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     ],

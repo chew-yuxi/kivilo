@@ -1875,9 +1875,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
           Text(status, style: Theme.of(context).textTheme.bodySmall),
           if (hasEmail) ...[
             const SizedBox(height: 6),
-            Wrap(
+            KiviloButtonRow(
               spacing: 8,
-              runSpacing: 6,
+              stackBelowWidth: 280,
               children: [
                 TextButton.icon(
                   onPressed: _busy || party.emailState == 'QUEUED'
@@ -1886,6 +1886,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   icon: const Icon(Icons.mail_outline, size: 18),
                   label: Text(
                     party.emailState == null ? t.emailSigningLink : t.resend,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 TextButton.icon(
@@ -1894,7 +1896,11 @@ class _InspectionScreenState extends State<InspectionScreen> {
                       : () =>
                             _shareWhatsAppSigningLink(inspection, party, name),
                   icon: const KiviloWhatsAppIcon(size: 18),
-                  label: Text(t.whatsappLabel),
+                  label: Text(
+                    t.whatsappLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

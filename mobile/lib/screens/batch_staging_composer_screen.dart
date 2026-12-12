@@ -890,36 +890,39 @@ class _BatchStagingComposerScreenState
             const SizedBox(height: 14),
             Text('Render quality', style: text.titleSmall),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: MarketingQualityOptionCard(
-                    title: t.stagingQualityStandardTitle,
-                    subtitle: t.stagingQualityStandardSubtitle,
-                    selected: effectiveQuality == 'STANDARD' && canStandard,
-                    enabled: canStandard,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _quality = 'STANDARD');
-                    },
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: MarketingQualityOptionCard(
+                      title: t.stagingQualityStandardTitle,
+                      subtitle: t.stagingQualityStandardSubtitle,
+                      selected: effectiveQuality == 'STANDARD' && canStandard,
+                      enabled: canStandard,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _quality = 'STANDARD');
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: MarketingQualityOptionCard(
-                    title: t.stagingQualityHdTitle,
-                    subtitle: canHd
-                        ? t.stagingQualityHdSubtitle
-                        : t.stagingQualityHdNeedsCredits,
-                    selected: effectiveQuality == 'STUDIO_HD' && canHd,
-                    enabled: canHd,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _quality = 'STUDIO_HD');
-                    },
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: MarketingQualityOptionCard(
+                      title: t.stagingQualityHdTitle,
+                      subtitle: canHd
+                          ? t.stagingQualityHdSubtitle
+                          : t.stagingQualityHdNeedsCredits,
+                      selected: effectiveQuality == 'STUDIO_HD' && canHd,
+                      enabled: canHd,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _quality = 'STUDIO_HD');
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             Text('Photos in this batch (${_slots.length})', style: text.titleSmall),
