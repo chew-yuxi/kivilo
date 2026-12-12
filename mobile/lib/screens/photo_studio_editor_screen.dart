@@ -879,7 +879,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                             .textTheme
                                             .bodySmall
                                             ?.copyWith(
-                                              color: sheetKivilo.inkSecondary,
+                                              color: isSelected
+                                                  ? sheetKivilo.ink
+                                                  : sheetKivilo.inkSecondary,
                                             ),
                                       ),
                                     ],
@@ -939,6 +941,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                     style: chosenStyle,
                     cost: cost,
                   ),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],
@@ -1247,6 +1250,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
           ),
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _StudioDockTool(
@@ -2101,12 +2105,12 @@ class _StudioDockTool extends StatelessWidget {
     final fg = onTap == null
         ? Colors.white30
         : primary
-        ? Colors.white
+        ? KiviloColors.ink
         : danger
         ? const Color(0xFFFCA5A5)
         : Colors.white;
     return Material(
-      color: primary ? KiviloColors.actionPink : Colors.transparent,
+      color: primary ? KiviloColors.darkRose : Colors.transparent,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -2134,9 +2138,11 @@ class _StudioDockTool extends StatelessWidget {
                   badge!,
                   maxLines: 1,
                   style: TextStyle(
-                    color: primary ? Colors.white : Colors.white54,
+                    color: primary
+                        ? KiviloColors.ink.withValues(alpha: 0.78)
+                        : Colors.white54,
                     fontSize: 10,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -2251,7 +2257,11 @@ class MarketingQualityOptionCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodySmall?.copyWith(
-                    color: !enabled ? kivilo.inkSubtle : kivilo.inkSecondary,
+                    color: !enabled
+                        ? kivilo.inkSubtle
+                        : selected
+                        ? kivilo.ink
+                        : kivilo.inkSecondary,
                     fontSize: 11,
                   ),
                 ),

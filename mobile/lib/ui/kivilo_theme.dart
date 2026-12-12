@@ -33,7 +33,7 @@ class KiviloColors {
   static const pinkBorder = Color(0xFFFBCFE8);
   static const field = Color(0xFFD1D5DB);
   static const choiceTrack = Color(0xFFF0F1F3);
-  static const disabled = Color(0xFFF3F4F6);
+  static const disabled = Color(0xFFE5E7EB);
 }
 
 /// Appearance preference stored on the device, defaulting to System.
@@ -148,7 +148,7 @@ class KiviloPalette extends ThemeExtension<KiviloPalette> {
     surfaceRaised: Color(0xFFFFFFFF),
     hairline: Color(0xFFE8E8EC),
     ink: Color(0xFF111114),
-    inkSecondary: Color(0xFF6E6E77),
+    inkSecondary: Color(0xFF64646D),
     inkSubtle: Color(0xFF8E8E98),
     pillActiveBg: Color(0xFF111114),
     pillActiveFg: Color(0xFFFFFFFF),
