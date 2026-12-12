@@ -5,12 +5,12 @@ and application ID is `one.kivilo.kivilo`. The web inspector remains available w
 the native app is piloted. Build only against the production API (`kivilo.nottoosweetlabs.com`);
 `KIVILO_FAKE_EXTRACTION` must never be set there.
 
-## Google Play 1.0.3 (36) Public Rollout & Minimum Build Floor (1.0.2), 13 December 2026
+## Google Play 1.0.3 (36) Public Rollout & Minimum Build Floor (1.0.3), 13 December 2026
 Published all 8 pending Google Play Managed Publishing changes (`Kivilo 1.0.3 (36)` full production rollout plus the updated `Kivilo: Handover & AI Staging` listing, descriptions, icon, screenshots, feature graphic, and video) and verified `"1.0.3"` live on both SG and US Google Play storefronts (iOS `1.0.3 (36)` was already live on App Store SG since 11 December 2026).
-- **Production `app-config` (`https://kivilo-ww6da6kuo-chewyuxis-projects.vercel.app`, verified on `my.kivilo.app` and `kivilo.nottoosweetlabs.com`):**
-  - iOS: `KIVILO_MIN_BUILD_IOS=34` (`1.0.2`), `KIVILO_LATEST_BUILD_IOS=36` (`1.0.3`)
-  - Android: `KIVILO_MIN_BUILD_ANDROID=35` (`1.0.2`), `KIVILO_LATEST_BUILD_ANDROID=36` (`1.0.3`)
-- **Effect:** iOS `1.0.0 (26)` / `1.0.1 (31)` and Android `1.0.0 (25)` / `1.0.1 (31)` now hit the hard update wall and go straight to App Store / Google Play for `1.0.3 (36)`. Builds on `1.0.2` (`34` iOS / `35` Android) remain usable and see the optional soft update prompt for `1.0.3 (36)`.
+- **Production `app-config` (`https://kivilo-dzlnb69g2-chewyuxis-projects.vercel.app`, verified on `my.kivilo.app` and `kivilo.nottoosweetlabs.com`):**
+  - iOS: `KIVILO_MIN_BUILD_IOS=36` (`1.0.3`), `KIVILO_LATEST_BUILD_IOS=36` (`1.0.3`)
+  - Android: `KIVILO_MIN_BUILD_ANDROID=36` (`1.0.3`), `KIVILO_LATEST_BUILD_ANDROID=36` (`1.0.3`)
+- **Effect:** All pre-`1.0.3` builds (`1.0.0`, `1.0.1`, and `1.0.2`: iOS `26`/`31`/`34` and Android `25`/`31`/`35`) are now retired behind the hard update wall and directed to App Store / Google Play for `1.0.3 (36)`. Future Shorebird OTA rollouts only need to target the 2 active `1.0.3 (36)` release builds (`release/kivilo-ios-103-36` and `release/kivilo-android-103-36`).
 
 ## Staging Window-Hallucination Fix & App-Wide Typography Lift, 13 December 2026
 Shipped [main `c1bde798`](https://github.com/chew-yuxi/kivilo/commit/c1bde798) and [main `612848d6`](https://github.com/chew-yuxi/kivilo/commit/612848d6) across Vercel Production (`https://kivilo-6k9dmona5-chewyuxis-projects.vercel.app`, `my.kivilo.app` and `kivilo.nottoosweetlabs.com`) and all seven active Shorebird builds (zero DB migrations).
