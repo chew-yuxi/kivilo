@@ -1126,7 +1126,7 @@
   "inspectionBuildRecord": "Build the record, room by room.",
   "inspectionCheckEachRoom": "Check each room before you send.",
   "inspectionSignedBody": "Both parties have signed. The agreed report is ready to view and share.",
-  "inspectionSentBody": "The report is fixed. Collect signatures below, in person or by email.",
+  "inspectionSentBody": "The report is fixed. Collect signatures below, in person, by email, or on WhatsApp.",
   "inspectionRoomsReadyBody": "Sending fixes the inventory, captions and photo marks for both parties to sign.",
   "inspectionRecordingBody": "Start with the room inventory. Open each item to record its condition, take photos and mark details.",
   "inspectionReviewBody": "Check the inventory against your photos and videos, then mark each room reviewed.",
@@ -3707,7 +3707,7 @@
       }
     }
   },
-  "referralCardBody": "Share your link with fellow agents. They receive {welcome} free staging credits on sign-up, and you earn {reward} credits when they complete their first handover or staging (up to {max} referrals).",
+  "referralCardBody": "Share your link with fellow agents. They receive {welcome} bonus staging credits on sign-up, and you earn {reward} credits when they complete their first handover or staging (up to {max} referrals).",
   "@referralCardBody": {
     "placeholders": {
       "welcome": {
@@ -3960,5 +3960,25 @@
   "viewCheckInSignatures": "View check-in signatures",
   "viewCheckOutSignatures": "View check-out signatures",
   "continueCheckIn": "Continue check-in",
-  "continueCheckOut": "Continue check-out"
+  "continueCheckOut": "Continue check-out",
+  "listingStatusPublished": "Published",
+  "listingStatusDraft": "Draft",
+  "listingPreview": "Preview",
+  "listingAnalyticsHeading": "Analytics",
+  "listingStatViews": "Views",
+  "listingStatUniqueCount": "{count} unique",
+  "@listingStatUniqueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingStatEnquiries": "Enquiries",
+  "listingStatWhatsappCalls": "WhatsApp & Calls",
+  "listingStatPhotoClicks": "Photo clicks",
+  "listingPortalKitHeading": "Portal blast kit",
+  "listingPortalKitSubtitle": "Copy a tracked link or listing text, then post on your portal.",
+  "listingCopyLink": "Copy link",
+  "listingCopyText": "Copy text"
 }

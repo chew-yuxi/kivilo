@@ -44,5 +44,13 @@ void main() {
     expect(contrast(light.accent, light.canvas), greaterThanOrEqualTo(4.5));
     expect(contrast(light.accent, light.surface), greaterThanOrEqualTo(4.5));
     expect(contrast(light.accent, light.roseBlush), greaterThanOrEqualTo(4.5));
+    expect(
+      contrast(light.inkSecondary, const Color(0xFFEFEFF3)),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      contrast(light.inkSecondary, light.roseBlush),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 }

@@ -729,7 +729,9 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       borderRadius: BorderRadius.circular(99),
                     ),
                     child: Text(
-                      listing.published ? 'Published' : 'Draft',
+                      listing.published
+                          ? t.listingStatusPublished
+                          : t.listingStatusDraft,
                       style: text.labelMedium?.copyWith(
                         color: listing.published
                             ? kivilo.green
@@ -742,13 +744,13 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                     TextButton.icon(
                       onPressed: () => _openExternal(listing.publicUrl!),
                       icon: const Icon(Icons.visibility_outlined, size: 16),
-                      label: const Text('Preview'),
+                      label: Text(t.listingPreview),
                     ),
                 ],
               ),
               if (listing.published && listing.publicUrl != null) ...[
                 const SizedBox(height: 10),
-                OutlinedButton.icon(
+                FilledButton.icon(
                   onPressed: () {
                     final whatsappUrl =
                         data.channels
@@ -764,7 +766,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
               ],
               if (listing.slug != null) ...[
                 const SizedBox(height: 16),
-                const KiviloSectionHeading(title: 'Analytics'),
+                KiviloSectionHeading(title: t.listingAnalyticsHeading),
                 const SizedBox(height: 8),
                 LayoutBuilder(
                   builder: (context, constraints) {
@@ -775,21 +777,21 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                         columns;
                     final boxes = [
                       _StatBox(
-                        label: 'Views',
+                        label: t.listingStatViews,
                         value: '${stats.totalViews}',
-                        sub: '${stats.uniqueVisitors} unique',
+                        sub: t.listingStatUniqueCount(stats.uniqueVisitors),
                       ),
                       _StatBox(
-                        label: 'Enquiries',
+                        label: t.listingStatEnquiries,
                         value: '${stats.enquiriesCount}',
                         highlight: true,
                       ),
                       _StatBox(
-                        label: 'WhatsApp & Calls',
+                        label: t.listingStatWhatsappCalls,
                         value: '${stats.whatsappClicks + stats.callClicks}',
                       ),
                       _StatBox(
-                        label: 'Photo clicks',
+                        label: t.listingStatPhotoClicks,
                         value: '${stats.photoClicks}',
                       ),
                     ];
@@ -856,10 +858,9 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                   ),
                 ],
                 const SizedBox(height: kiviloSectionGap),
-                const KiviloSectionHeading(
-                  title: 'Portal blast kit',
-                  subtitle:
-                      'Copy a tracked link or listing text, then post on your portal.',
+                KiviloSectionHeading(
+                  title: t.listingPortalKitHeading,
+                  subtitle: t.listingPortalKitSubtitle,
                 ),
                 const SizedBox(height: 8),
                 if (!listing.published) ...[
@@ -912,30 +913,27 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                                   spacing: 8,
                                   runSpacing: 6,
                                   children: [
-                                    if (data.channels[i].trackedUrl != null)
-                                      OutlinedButton.icon(
-                                        onPressed: () => _copy(
-                                          data.channels[i].trackedUrl!,
-                                          'Copied ${data.channels[i].label} tracked link',
+                                      if (data.channels[i].trackedUrl != null)
+                                        OutlinedButton.icon(
+                                          onPressed: () => _copy(
+                                            data.channels[i].trackedUrl!,
+                                            'Copied ${data.channels[i].label} tracked link',
+                                          ),
+                                          icon: const Icon(
+                                            Icons.link_outlined,
+                                            size: 16,
+                                          ),
+                                          label: Text(t.listingCopyLink),
                                         ),
-                                        icon: const Icon(
-                                          Icons.link_outlined,
-                                          size: 16,
+                                      if (data.channels[i].portalCopy != null)
+                                        OutlinedButton.icon(
+                                          onPressed: () => _copyPortalText(
+                                            data,
+                                            data.channels[i],
+                                          ),
+                                          icon: const KiviloCopyIcon(size: 16),
+                                          label: Text(t.listingCopyText),
                                         ),
-                                        label: const Text('Copy link'),
-                                      ),
-                                    if (data.channels[i].portalCopy != null)
-                                      OutlinedButton.icon(
-                                        onPressed: () => _copyPortalText(
-                                          data,
-                                          data.channels[i],
-                                        ),
-                                        icon: const Icon(
-                                          Icons.share_outlined,
-                                          size: 16,
-                                        ),
-                                        label: const Text('Copy text'),
-                                      ),
                                     if (data.channels[i].key == 'whatsapp' &&
                                         data.channels[i].trackedUrl != null)
                                       OutlinedButton.icon(
