@@ -187,6 +187,24 @@ void main() {
   );
 
   testWidgets(
+    'a new agent with SG or MY phone locale auto-saves country silently without CountryScreen',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      tester.platformDispatcher.localeTestValue = const Locale('en', 'SG');
+      final sgApi = _Api();
+      await _pump(tester, HomeScreen(api: sgApi));
+      expect(find.text('Where do you work?'), findsNothing);
+      expect(sgApi.saves, ['SG']);
+
+      tester.platformDispatcher.localeTestValue = const Locale('en', 'MY');
+      final myApi = _Api();
+      await _pump(tester, HomeScreen(key: UniqueKey(), api: myApi));
+      expect(find.text('Where do you work?'), findsNothing);
+      expect(myApi.saves, ['MY']);
+    },
+  );
+
+  testWidgets(
     'an agent who has answered goes straight to Home with Singapore’s tools',
     (tester) async {
       final api = _Api(country: 'SG');
@@ -259,6 +277,32 @@ void main() {
       );
       // Singapore's wording, exactly as it always read.
       expect(find.text('CEA 12345'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'MY locale applies optimistically on failed save and retries on later online load',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      tester.platformDispatcher.localeTestValue = const Locale('en', 'MY');
+      final api = _Api()..failSaves = 1;
+      await _pump(tester, HomeScreen(api: api));
+
+      // First save failed, yet Home does not ask CountryScreen and applies MY optimistically
+      // so Singapore-only Client check is never shown to Malaysian agents.
+      expect(find.text('Where do you work?'), findsNothing);
+      expect(api.saves, ['MY']);
+      expect(api.country, isNull);
+      await tester.tap(find.bySemanticsLabel('Quick actions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Client check'), findsNothing);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      // Re-mounting / reloading while server still has country == null retries and persists MY.
+      await _pump(tester, HomeScreen(key: UniqueKey(), api: api));
+      expect(api.saves, ['MY', 'MY']);
+      expect(api.country, 'MY');
     },
   );
 }

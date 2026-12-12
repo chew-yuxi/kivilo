@@ -6,6 +6,8 @@ import '../models/agency.dart';
 import '../services/workspace.dart';
 import '../ui/workspace_picker.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
+import '../services/play_billing.dart';
 import '../services/product_events.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -294,7 +296,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 propertyId: result.propertyId,
                 propertyAddress: result.address,
                 api: _api,
-                promptListingCopy: true,
+                billing: AppleBilling.current ?? PlayBilling.current,
               ),
             ),
           );
@@ -303,6 +305,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             kiviloModalRoute(
               (_) => NewInspectionScreen(
                 api: _api,
+                billing: AppleBilling.current ?? PlayBilling.current,
                 initialProperty: result.toStartableProperty(),
                 initialBedrooms: result.bedrooms,
                 initialBathrooms: result.bathrooms,
@@ -330,6 +333,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             kiviloModalRoute(
               (_) => MoveOutScreen(
                 api: _api,
+                billing: AppleBilling.current ?? PlayBilling.current,
                 agency: selectedAgency,
                 country: result.country,
                 initialAddress: result.address,
@@ -362,6 +366,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             kiviloModalRoute(
               (_) => NewTenancyScreen(
                 api: _api,
+                billing: AppleBilling.current ?? PlayBilling.current,
+                agencyId: result.agencyId,
                 propertyId: result.propertyId,
                 address: result.address,
                 currency: currencyFor(result.country),
@@ -429,11 +435,19 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
           : _agency;
       final id = await Navigator.of(context).push<String>(
         MaterialPageRoute(
-          builder: (_) => moveOut ? MoveOutScreen(api: _api, agency: agency, country: _workspace.profile?.country ?? 'SG') : NewInspectionScreen(
-            api: _api,
-            initialAgency: agency,
-            country: _workspace.profile?.country ?? 'SG',
-          ),
+          builder: (_) => moveOut
+              ? MoveOutScreen(
+                  api: _api,
+                  billing: AppleBilling.current ?? PlayBilling.current,
+                  agency: agency,
+                  country: _workspace.profile?.country ?? 'SG',
+                )
+              : NewInspectionScreen(
+                  api: _api,
+                  billing: AppleBilling.current ?? PlayBilling.current,
+                  initialAgency: agency,
+                  country: _workspace.profile?.country ?? 'SG',
+                ),
         ),
       );
       if (!mounted || id == null) return;

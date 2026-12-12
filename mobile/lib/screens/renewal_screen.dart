@@ -2,17 +2,29 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
+import '../services/play_billing.dart';
 import '../services/product_events.dart';
+import '../services/store_billing.dart';
 import '../ui/tenancy_period.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_theme.dart';
+import 'billing_screen.dart';
 
 class RenewalScreen extends StatefulWidget {
-  const RenewalScreen({super.key, required this.tenancyId, this.api});
+  const RenewalScreen({
+    super.key,
+    required this.tenancyId,
+    this.api,
+    this.billing,
+    this.agencyId,
+  });
   final String tenancyId;
   final Api? api;
+  final StoreBilling? billing;
+  final String? agencyId;
 
   @override
   State<RenewalScreen> createState() => _RenewalScreenState();
@@ -35,11 +47,37 @@ class _RenewalScreenState extends State<RenewalScreen> {
   final _rooms = <String>[];
   bool _useRooms = true;
   String? _error;
+  bool _planLimitError = false;
+  late String? _agencyId = widget.agencyId;
   late Future<Map<String, dynamic>> _future = _load();
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
+  Future<void> _openUpgrade() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(
+          api: _api,
+          billing: billing,
+          initialWorkspace: _agencyId ?? 'personal',
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _error = null;
+        _planLimitError = false;
+      });
+    }
+  }
 
   Future<Map<String, dynamic>> _load() async {
     final data = await _api.renewal(widget.tenancyId);
     if (!mounted) return data;
+    _agencyId ??= data['agencyId'] as String?;
     final previousEnd = DateTime.parse(data['endDate'] as String);
     _earliestStart = DateTime(
       previousEnd.year,
@@ -100,6 +138,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _planLimitError = false;
     });
     try {
       final id = await _api.createRenewal(widget.tenancyId, {
@@ -114,7 +153,12 @@ class _RenewalScreenState extends State<RenewalScreen> {
       });
       if (mounted) Navigator.pop(context, id);
     } catch (error) {
-      if (mounted) setState(() => _error = plainError(error));
+      if (mounted) {
+        setState(() {
+          _error = plainError(error);
+          _planLimitError = isPlanLimitError(error);
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -278,9 +322,21 @@ class _RenewalScreenState extends State<RenewalScreen> {
                     const SizedBox(height: 16),
                     KiviloNotice(
                       tone: KiviloTone.error,
-                      child: Text(
-                        _error!,
-                        style: TextStyle(color: context.kivilo.red),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            _error!,
+                            style: TextStyle(color: context.kivilo.red),
+                          ),
+                          if (_planLimitError && _billing != null) ...[
+                            const SizedBox(height: 12),
+                            FilledButton(
+                              onPressed: _busy ? null : _openUpgrade,
+                              child: const Text('Upgrade to Pro'),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ],
