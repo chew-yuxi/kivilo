@@ -422,7 +422,9 @@ export class AirwallexBillingGateway {
   async cancelCheckout(checkoutId: string): Promise<void> {
     let checkout = await this.retrieve('billing_checkouts', checkoutId)
     if (checkout.status === 'ACTIVE') {
-      await this.request(`/billing/billing_checkouts/${encodeURIComponent(checkoutId)}/cancel`, {})
+      await this.request(`/billing/billing_checkouts/${encodeURIComponent(checkoutId)}/cancel`, {
+        request_id: airwallexRequestId(`cancel-checkout:${checkoutId}`),
+      })
       checkout = await this.retrieve('billing_checkouts', checkoutId)
     }
     if (checkout.status === 'COMPLETED' && awString(checkout.subscription_id)) {

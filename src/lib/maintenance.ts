@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import { en } from '@/lib/i18n/en'
@@ -5,7 +6,7 @@ import { inRecipientLanguage, type Messages } from '@/lib/i18n'
 import { db } from '@/lib/db'
 import { annotationInputSchema, toAnnotations, type AnnotationInput } from '@/lib/annotations'
 import { actsAsAgent, authorizeTenancy, tenancyScope, notificationScope, type TenancyRole } from '@/lib/auth'
-import { captureExists, captureInfo, createDownloadUrl, createUploadUrl, downloadCapturePrefix } from '@/lib/storage'
+import { captureExists, captureInfo, copyCapture, createDownloadUrl, createUploadUrl, downloadCapturePrefix, removeCaptures } from '@/lib/storage'
 import { posterUrls } from '@/lib/poster-urls'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import { Prisma, type Country } from '@/generated/prisma'
@@ -740,7 +741,7 @@ export async function maintenanceCaseDetail(caseId: string, stakeholderId: strin
       annotations: toAnnotations(item.annotations),
       canMark: item.uploadedById === stakeholderId && MARKABLE_EVIDENCE.includes(item.mimeType),
       createdAt: item.createdAt.toISOString(),
-      url: await createDownloadUrl(item.storagePath, 3600, downloadAs),
+      url: await createDownloadUrl(item.storagePath, 3600, downloadAs, item.mimeType),
       posterUrl: posters.get(item.storagePath) ?? null,
     }
   }))
@@ -1407,26 +1408,15 @@ export function maintenanceEvidenceMagicMatches(bytes: Uint8Array, mimeType: str
 export async function registerMaintenanceEvidence(caseId: string, stakeholderId: string, raw: unknown) {
   const input = evidenceInput.parse(raw)
   const { maintenanceCase } = await authorizeMaintenanceCase(caseId, stakeholderId)
-  const expectedPath = `maintenance/${caseId}/${input.clientId}.${evidenceExtension(input.mimeType)}`
+  const ext = evidenceExtension(input.mimeType)
+  const expectedPath = `maintenance/${caseId}/${input.clientId}.${ext}`
   if (input.storagePath !== expectedPath) throw new Error('Maintenance evidence path is invalid')
-  const info = await captureInfo(input.storagePath)
-  if (!info || info.size <= 0) throw new Error('Maintenance evidence has not reached storage')
-  if (info.size > MAINTENANCE_EVIDENCE_MAX_BYTES) {
-    throw new Error('Uploaded file exceeds the maximum allowed size.')
-  }
-  const headerBytes = await downloadCapturePrefix(input.storagePath, 64)
-  if (!maintenanceEvidenceMagicMatches(headerBytes, input.mimeType)) {
-    throw new Error('Uploaded file does not match its declared type.')
-  }
-  if (input.visitId && !maintenanceCase.visits.some((visit) => visit.id === input.visitId)) {
-    throw new Error('Maintenance visit not found')
-  }
-  if (input.purpose === 'AFTER') {
-    const visit = maintenanceCase.visits.find((candidate) => candidate.id === input.visitId)
-    if (!visit?.completedAt) throw new Error('After evidence requires a completed visit')
-  }
-  const existingResult = (row: { id: string; caseId: string; storagePath: string; annotations: unknown }) => {
-    if (row.caseId !== caseId || row.storagePath !== input.storagePath) {
+
+  const existingResult = (row: { id: string; caseId: string; storagePath: string; mimeType: string; annotations: unknown }) => {
+    const validPath =
+      row.storagePath === input.storagePath ||
+      (row.storagePath.startsWith(`maintenance/${caseId}/verified-`) && row.mimeType === input.mimeType)
+    if (row.caseId !== caseId || !validPath) {
       throw new Error('Maintenance case not found')
     }
     // A retry whose first response was lost. The phone sends any differing marks next.
@@ -1436,8 +1426,41 @@ export async function registerMaintenanceEvidence(caseId: string, stakeholderId:
   }
   const existing = await db.maintenanceEvidence.findUnique({ where: { clientId: input.clientId } })
   if (existing) return existingResult(existing)
+
+  if (input.visitId && !maintenanceCase.visits.some((visit) => visit.id === input.visitId)) {
+    throw new Error('Maintenance visit not found')
+  }
+  if (input.purpose === 'AFTER') {
+    const visit = maintenanceCase.visits.find((candidate) => candidate.id === input.visitId)
+    if (!visit?.completedAt) throw new Error('After evidence requires a completed visit')
+  }
+
+  const cleanupPath = (path: string) =>
+    typeof removeCaptures === 'function' ? removeCaptures([path]).catch(() => undefined) : Promise.resolve()
+
+  const info = await captureInfo(input.storagePath)
+  if (!info || info.size <= 0) throw new Error('Maintenance evidence has not reached storage')
+  if (info.size > MAINTENANCE_EVIDENCE_MAX_BYTES) {
+    await cleanupPath(input.storagePath)
+    throw new Error('Uploaded file exceeds the maximum allowed size.')
+  }
+  const headerBytes = await downloadCapturePrefix(input.storagePath, 64)
+  if (!maintenanceEvidenceMagicMatches(headerBytes, input.mimeType)) {
+    await cleanupPath(input.storagePath)
+    throw new Error('Uploaded file does not match its declared type.')
+  }
+
+  let storedPath = input.storagePath
+  let copiedFinalPath: string | null = null
+  if (typeof copyCapture === 'function') {
+    const finalPath = `maintenance/${caseId}/verified-${randomUUID()}.${ext}`
+    await copyCapture(input.storagePath, finalPath, input.mimeType)
+    storedPath = finalPath
+    copiedFinalPath = finalPath
+  }
+
   try {
-    return await db.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const { maintenanceCase: current } = await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
       if (input.visitId && !current.visits.some((visit) => visit.id === input.visitId)) {
         throw new Error('Maintenance visit not found')
@@ -1450,19 +1473,29 @@ export async function registerMaintenanceEvidence(caseId: string, stakeholderId:
         throw new Error('Maintenance evidence was deleted')
       }
       const inTx = await tx.maintenanceEvidence.findUnique({ where: { clientId: input.clientId } })
-      if (inTx) return existingResult(inTx)
+      if (inTx) return { outcome: existingResult(inTx), createdNew: false }
       const created = await tx.maintenanceEvidence.create({
         data: {
           ...input,
+          storagePath: storedPath,
           sizeBytes: info.size,
           caseId,
           uploadedById: stakeholderId,
           annotations: evidenceAnnotations(input.annotations, input.mimeType, stakeholderId),
         },
       })
-      return { id: created.id, annotationsApplied: true }
+      return { outcome: { id: created.id, annotationsApplied: true }, createdNew: true }
     })
+    if (result.createdNew && copiedFinalPath) {
+      await cleanupPath(input.storagePath)
+    } else if (!result.createdNew && copiedFinalPath) {
+      await cleanupPath(copiedFinalPath)
+    }
+    return result.outcome
   } catch (error) {
+    if (copiedFinalPath) {
+      await cleanupPath(copiedFinalPath)
+    }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       const raced = await db.maintenanceEvidence.findUnique({ where: { clientId: input.clientId } })
       if (raced) return existingResult(raced)

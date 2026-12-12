@@ -1118,6 +1118,10 @@
     border-radius: 8px;
   }
 
+  .roomCard {
+    overflow: visible;
+  }
+
   .roomHead {
     padding: 8px 12px;
     break-after: avoid;

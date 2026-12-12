@@ -134,8 +134,7 @@ class _BatchStagingComposerScreenState
     if (_quality == 'STUDIO_HD' &&
         usage != null &&
         !usage.unlimited &&
-        usage.remaining < 2 &&
-        usage.remaining >= 1) {
+        usage.remaining < 2) {
       _quality = 'STANDARD';
     }
   }
@@ -499,8 +498,7 @@ class _BatchStagingComposerScreenState
         (_quality == 'STUDIO_HD' &&
             usage != null &&
             !usage.unlimited &&
-            usage.remaining < 2 &&
-            usage.remaining >= 1)
+            usage.remaining < 2)
         ? 'STANDARD'
         : _quality;
     setState(() {
@@ -536,8 +534,7 @@ class _BatchStagingComposerScreenState
               _usageOverride = nextUsage;
               if (_quality == 'STUDIO_HD' &&
                   !nextUsage.unlimited &&
-                  nextUsage.remaining < 2 &&
-                  nextUsage.remaining >= 1) {
+                  nextUsage.remaining < 2) {
                 _quality = 'STANDARD';
               }
             });
@@ -580,7 +577,7 @@ class _BatchStagingComposerScreenState
     final unlimited = usage == null || usage.unlimited;
     final remaining = usage?.remaining ?? 999;
     final effectiveQuality =
-        (_quality == 'STUDIO_HD' && !canHd && canStandard)
+        (_quality == 'STUDIO_HD' && !canHd)
             ? 'STANDARD'
             : _quality;
     final costPerPhoto = marketingQualityCreditCost(effectiveQuality);
@@ -602,8 +599,7 @@ class _BatchStagingComposerScreenState
     final skippedCount = _slots
         .where((s) => s.uploadState != _UploadState.error && !s.stage)
         .length;
-    final canUpgrade =
-        !unlimited && !needsMoreSeats && (usage.isTrial || usage.plan != 'PRO');
+    final canUpgrade = usage?.canUpgrade ?? false;
 
     final selectedScopeCount = widget.preselectedIds?.length ?? 0;
     final unstagedScopeCount = widget.initialGroups
@@ -914,8 +910,6 @@ class _BatchStagingComposerScreenState
                     title: t.stagingQualityHdTitle,
                     subtitle: canHd
                         ? t.stagingQualityHdSubtitle
-                        : usage.isTrial
-                        ? t.stagingQualityHdProOnly
                         : t.stagingQualityHdNeedsCredits,
                     selected: effectiveQuality == 'STUDIO_HD' && canHd,
                     enabled: canHd,

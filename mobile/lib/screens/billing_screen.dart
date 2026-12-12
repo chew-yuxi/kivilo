@@ -53,7 +53,9 @@ class _BillingScreenState extends State<BillingScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _changes = widget.billing.planChanges.listen((_) => _load());
+    _changes = widget.billing.planChanges.listen((_) {
+      if (_initialized) unawaited(_load());
+    });
     unawaited(_initialize());
   }
 
@@ -241,7 +243,8 @@ class _BillingScreenState extends State<BillingScreen>
                 .where((team) => team.id == _workspace)
                 .firstOrNull;
             return RefreshIndicator(
-              onRefresh: () => _load(refreshing: true),
+              onRefresh: () =>
+                  _initialized ? _load(refreshing: true) : _initialize(),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: kiviloScreenPadding,

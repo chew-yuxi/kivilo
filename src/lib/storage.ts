@@ -118,10 +118,12 @@ export async function captureInfo(
 }
 
 /// With `downloadAs`, storage serves the object as an attachment under that file name.
+/// With `contentType`, storage forces `ResponseContentType` so browsers never sniff or execute smuggled HTML/SVG.
 export async function createDownloadUrl(
   storagePath: string,
   expiresInSec = 3600,
   downloadAs?: string,
+  contentType?: string,
 ) {
   const { bucket } = storageConfig()
   return getSignedUrl(
@@ -130,6 +132,7 @@ export async function createDownloadUrl(
       Bucket: bucket,
       Key: storagePath,
       ...(downloadAs ? { ResponseContentDisposition: contentDispositionHeader(downloadAs) } : {}),
+      ...(contentType ? { ResponseContentType: contentType } : {}),
     }),
     { expiresIn: expiresInSec },
   )
@@ -233,13 +236,16 @@ export async function uploadBytes(storagePath: string, bytes: Uint8Array, conten
 
 /// Duplicates an evidence object inside the private bucket so a new report owns its
 /// own copy and never mutates or shares storage fate with the source report.
-export async function copyCapture(fromPath: string, toPath: string) {
+/// When `contentType` is supplied, replaces object metadata so the copied object carries
+/// the server-validated MIME type.
+export async function copyCapture(fromPath: string, toPath: string, contentType?: string) {
   const { bucket } = storageConfig()
   await s3Client().send(
     new CopyObjectCommand({
       Bucket: bucket,
       CopySource: encodeCopySource(bucket, fromPath),
       Key: toPath,
+      ...(contentType ? { MetadataDirective: 'REPLACE', ContentType: contentType } : {}),
     }),
   )
   return toPath

@@ -199,6 +199,17 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
         builder: (_) => BillingScreen(api: widget.api, billing: billing),
       ),
     );
+    if (!mounted) return;
+    try {
+      final fresh = widget.onRefreshWorkspace != null
+          ? await widget.onRefreshWorkspace!()
+          : await widget.api.marketingAssets(widget.propertyId);
+      if (mounted && fresh != null) {
+        _applyWorkspace(fresh);
+      }
+    } catch (_) {
+      // Keep existing workspace if refresh fails after returning from billing.
+    }
   }
 
   MarketingAsset _latestStagedFor(StudioPhotoGroup group) =>
@@ -378,9 +389,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
         _syncPollTimer();
         final is403 = err is ApiFailure && err.statusCode == 403;
         final usage = _workspace.stagingUsage;
-        final canUpgrade =
-            usage == null ||
-            (!usage.needsMoreSeats && (usage.isTrial || usage.plan != 'PRO'));
+        final canUpgrade = usage == null || usage.canUpgrade;
         final billing =
             widget.billing ?? AppleBilling.current ?? PlayBilling.current;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -548,11 +557,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
           ),
           if (!_upsellDismissed &&
               _billing != null &&
-              _workspace.stagingUsage != null &&
-              !_workspace.stagingUsage!.unlimited &&
-              !_workspace.stagingUsage!.needsMoreSeats &&
-              (_workspace.stagingUsage!.isTrial ||
-                  _workspace.stagingUsage!.plan != 'PRO'))
+              (_workspace.stagingUsage?.canUpgrade ?? false))
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
               child: Container(

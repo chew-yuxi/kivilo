@@ -79,6 +79,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
       _loading = next;
     });
     await next.fresh;
+    if (mounted && identical(_loading, next)) {
+      setState(() => _sharedUrl = null);
+    }
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -389,7 +392,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
   Future<void> _share(InspectionDetail inspection, Rect origin) =>
       _run(() async {
         final url =
-            _sharedUrl ?? inspection.shareUrl ?? await _api.share(widget.id);
+            inspection.shareUrl ?? _sharedUrl ?? await _api.share(widget.id);
         _sharedUrl = url;
         if (!mounted) return;
         await SharePlus.instance.share(
@@ -403,7 +406,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
 
   Future<void> _shareWhatsAppReport(InspectionDetail inspection) async {
     if (_busy || _sharingWhatsApp) return;
-    var url = _sharedUrl ?? inspection.shareUrl;
+    var url = inspection.shareUrl ?? _sharedUrl;
     if (url == null) {
       final confirmed = await showKiviloDrawer<bool>(
         context: context,
@@ -1426,7 +1429,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                       api: _api,
                                       canShare: true,
                                       initialShareUrl:
-                                          _sharedUrl ?? inspection.shareUrl,
+                                          inspection.shareUrl ?? _sharedUrl,
                                     ),
                                   ),
                                 ),

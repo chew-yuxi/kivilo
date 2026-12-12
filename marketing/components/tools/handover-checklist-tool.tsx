@@ -245,7 +245,7 @@ function emitChecklistChange() {
 function subscribeChecklist(listener: () => void) {
   checklistListeners.add(listener)
   const onStorage = (event: StorageEvent) => {
-    if (event.key === STORAGE_KEY) {
+    if (event.key === STORAGE_KEY || event.key === null) {
       memoryChecklistState = null
       cachedStorageRaw = null
       emitChecklistChange()

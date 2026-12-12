@@ -1,5 +1,75 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const {
+  captureInfoMock,
+  copyCaptureMock,
+  createDownloadUrlMock,
+  downloadCapturePrefixMock,
+  removeCapturesMock,
+  dbMock,
+  txMock,
+} = vi.hoisted(() => {
+  const tx = {
+    $queryRaw: vi.fn(async () => []),
+    maintenanceCase: {
+      findUnique: vi.fn(),
+      findFirst: vi.fn(),
+    },
+    storagePurge: {
+      findUnique: vi.fn(async () => null),
+    },
+    maintenanceEvidence: {
+      findUnique: vi.fn(async () => null),
+      create: vi.fn(),
+    },
+  }
+  return {
+    captureInfoMock: vi.fn(),
+    copyCaptureMock: vi.fn<(from: string, to: string, contentType?: string) => Promise<string>>(
+      async (_from, to) => to,
+    ),
+    createDownloadUrlMock: vi.fn(async (path: string) => `https://cdn.test/${path}`),
+    downloadCapturePrefixMock: vi.fn(),
+    removeCapturesMock: vi.fn(async () => undefined),
+    txMock: tx,
+    dbMock: {
+      maintenanceCase: {
+        findFirst: vi.fn(),
+      },
+      maintenanceEvidence: {
+        findUnique: vi.fn<() => Promise<unknown>>(async () => null),
+      },
+      $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
+    },
+  }
+})
+
+vi.mock('@/lib/db', () => ({ db: dbMock }))
+vi.mock('@/lib/storage', () => ({
+  captureExists: vi.fn(async () => true),
+  captureInfo: captureInfoMock,
+  copyCapture: copyCaptureMock,
+  createDownloadUrl: createDownloadUrlMock,
+  createUploadUrl: vi.fn(async (path: string) => ({ signedUrl: `https://upload.test/${path}`, path, token: 's3' })),
+  downloadCapturePrefix: downloadCapturePrefixMock,
+  removeCaptures: removeCapturesMock,
+}))
+vi.mock('@/lib/poster-urls', () => ({
+  posterUrls: vi.fn(async () => new Map<string, string>()),
+}))
+vi.mock('@/lib/agency', () => ({
+  lockAgencyTenancy: vi.fn(async () => undefined),
+}))
+vi.mock('@/lib/move-in-defects', () => ({
+  moveInDefectIntent: vi.fn(async () => null),
+  moveInDefectOptions: vi.fn(async () => ({ checkInId: null, checkOutSigned: false, targets: [] })),
+}))
+vi.mock('@/lib/supporting-documents', () => ({
+  tenancyMaintenanceTerms: vi.fn(async () => null),
+}))
+
 import {
+  MAINTENANCE_EVIDENCE_MAX_BYTES,
   assertMaintenanceTransition,
   canDeleteMaintenanceCase,
   costShares,
@@ -7,9 +77,11 @@ import {
   createCaseInput,
   describeProposal,
   evidenceInput,
+  maintenanceCaseDetail,
   maintenanceEvidenceMagicMatches,
   proposalAnswerInput,
   proposalInput,
+  registerMaintenanceEvidence,
   repairBucket,
   repeatRepairThresholdReached,
   sortPortfolioRepairs,
@@ -164,5 +236,198 @@ describe('maintenance rules', () => {
     expect(maintenanceEvidenceMagicMatches(html, 'application/pdf')).toBe(false)
     expect(maintenanceEvidenceMagicMatches(html, 'image/jpeg')).toBe(false)
     expect(maintenanceEvidenceMagicMatches(new Uint8Array([0xff, 0xd8, 0xff]), 'application/pdf')).toBe(false)
+  })
+})
+
+describe('maintenance evidence security', () => {
+  const caseId = 'case-sec-1'
+  const stakeholderId = 'tenant-1'
+  const clientId = 'a18db5f2-05a4-4e14-a9bb-4756f8fef312'
+  const stagingPath = `maintenance/${caseId}/${clientId}.pdf`
+
+  const mockCaseRow = {
+    id: caseId,
+    tenancyId: 'tenancy-1',
+    propertyAssetId: null,
+    propertyAsset: null,
+    itemName: null,
+    category: 'PLUMBING',
+    priority: 'ROUTINE',
+    title: 'Sink leak',
+    description: 'Dripping under sink',
+    status: 'REPORTED',
+    resolutionReason: null,
+    reportedById: stakeholderId,
+    reportedBy: { id: stakeholderId, name: 'Tenant' },
+    wasPresentAtMoveIn: false,
+    moveInDefectInspectionId: null,
+    moveInDefectAddendum: null,
+    createdAt: new Date('2026-12-01T00:00:00Z'),
+    updatedAt: new Date('2026-12-01T00:00:00Z'),
+    tenancy: {
+      id: 'tenancy-1',
+      propertyId: 'prop-1',
+      landlordId: 'landlord-1',
+      tenantId: stakeholderId,
+      agentId: 'agent-1',
+      startDate: new Date('2026-01-01T00:00:00Z'),
+      endDate: new Date('2027-01-01T00:00:00Z'),
+      minorRepairCap: null,
+      agentMayAgreeCosts: false,
+      defectWindowDays: 14,
+      property: { line1: '10 Orchard Road', unit: '#05-01', country: 'SG' },
+      landlord: { name: 'Landlord' },
+      collaborators: [],
+    },
+    events: [],
+    visits: [],
+    evidence: [],
+    responsibilityProposals: [],
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    dbMock.maintenanceCase.findFirst.mockResolvedValue(mockCaseRow)
+    dbMock.maintenanceEvidence.findUnique.mockResolvedValue(null)
+    txMock.maintenanceCase.findFirst.mockResolvedValue(mockCaseRow)
+    txMock.storagePurge.findUnique.mockResolvedValue(null)
+    txMock.maintenanceEvidence.findUnique.mockResolvedValue(null)
+    txMock.maintenanceEvidence.create.mockResolvedValue({ id: 'ev-1' })
+  })
+
+  it('removes staging object and rejects oversized evidence', async () => {
+    captureInfoMock.mockResolvedValue({
+      size: MAINTENANCE_EVIDENCE_MAX_BYTES + 1,
+      contentType: 'application/pdf',
+    })
+
+    await expect(
+      registerMaintenanceEvidence(caseId, stakeholderId, {
+        clientId,
+        purpose: 'RECEIPT',
+        mimeType: 'application/pdf',
+        storagePath: stagingPath,
+        sizeBytes: 1024,
+      }),
+    ).rejects.toThrow('Uploaded file exceeds the maximum allowed size.')
+
+    expect(removeCapturesMock).toHaveBeenCalledWith([stagingPath])
+    expect(copyCaptureMock).not.toHaveBeenCalled()
+    expect(txMock.maintenanceEvidence.create).not.toHaveBeenCalled()
+  })
+
+  it('removes staging object and rejects spoofed HTML claiming to be a PDF', async () => {
+    captureInfoMock.mockResolvedValue({ size: 128, contentType: 'text/html' })
+    downloadCapturePrefixMock.mockResolvedValue(
+      new TextEncoder().encode('<!doctype html><script>alert(1)</script>'),
+    )
+
+    await expect(
+      registerMaintenanceEvidence(caseId, stakeholderId, {
+        clientId,
+        purpose: 'RECEIPT',
+        mimeType: 'application/pdf',
+        storagePath: stagingPath,
+        sizeBytes: 128,
+      }),
+    ).rejects.toThrow('Uploaded file does not match its declared type.')
+
+    expect(removeCapturesMock).toHaveBeenCalledWith([stagingPath])
+    expect(copyCaptureMock).not.toHaveBeenCalled()
+    expect(txMock.maintenanceEvidence.create).not.toHaveBeenCalled()
+  })
+
+  it('copies validated evidence to an immutable verified key with forced content type and removes staging', async () => {
+    captureInfoMock.mockResolvedValue({ size: 512, contentType: 'text/html' })
+    downloadCapturePrefixMock.mockResolvedValue(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31]))
+
+    const result = await registerMaintenanceEvidence(caseId, stakeholderId, {
+      clientId,
+      purpose: 'RECEIPT',
+      mimeType: 'application/pdf',
+      storagePath: stagingPath,
+      sizeBytes: 512,
+    })
+
+    expect(result).toEqual({ id: 'ev-1', annotationsApplied: true })
+    expect(copyCaptureMock).toHaveBeenCalledTimes(1)
+    const [fromPath, toPath, contentType] = copyCaptureMock.mock.calls[0]
+    expect(fromPath).toBe(stagingPath)
+    expect(toPath).toMatch(new RegExp(`^maintenance/${caseId}/verified-[0-9a-f-]+\\.pdf$`))
+    expect(contentType).toBe('application/pdf')
+
+    const createdData = (txMock.maintenanceEvidence.create.mock.calls[0] as [{ data: { storagePath: string } }])[0].data
+    expect(createdData.storagePath).toBe(toPath)
+    expect(removeCapturesMock).toHaveBeenCalledWith([stagingPath])
+  })
+
+  it('accepts idempotent retries after staging has been moved to a verified key', async () => {
+    const verifiedPath = `maintenance/${caseId}/verified-11111111-1111-1111-1111-111111111111.pdf`
+    dbMock.maintenanceEvidence.findUnique.mockResolvedValue({
+      id: 'ev-1',
+      caseId,
+      storagePath: verifiedPath,
+      mimeType: 'application/pdf',
+      annotations: null,
+    })
+
+    const result = await registerMaintenanceEvidence(caseId, stakeholderId, {
+      clientId,
+      purpose: 'RECEIPT',
+      mimeType: 'application/pdf',
+      storagePath: stagingPath,
+      sizeBytes: 512,
+    })
+
+    expect(result).toEqual({ id: 'ev-1', annotationsApplied: true })
+    expect(captureInfoMock).not.toHaveBeenCalled()
+    expect(copyCaptureMock).not.toHaveBeenCalled()
+  })
+
+  it('signs maintenance evidence downloads with ResponseContentType set to the validated mimeType', async () => {
+    dbMock.maintenanceCase.findFirst.mockResolvedValue({
+      ...mockCaseRow,
+      evidence: [
+        {
+          id: 'ev-img',
+          visitId: null,
+          purpose: 'BEFORE',
+          mimeType: 'image/jpeg',
+          sizeBytes: 100,
+          note: null,
+          annotations: null,
+          uploadedById: stakeholderId,
+          storagePath: `maintenance/${caseId}/verified-img.jpg`,
+          createdAt: new Date('2026-12-01T01:00:00Z'),
+        },
+        {
+          id: 'ev-pdf',
+          visitId: null,
+          purpose: 'RECEIPT',
+          mimeType: 'application/pdf',
+          sizeBytes: 200,
+          note: null,
+          annotations: null,
+          uploadedById: stakeholderId,
+          storagePath: `maintenance/${caseId}/verified-doc.pdf`,
+          createdAt: new Date('2026-12-01T02:00:00Z'),
+        },
+      ],
+    })
+
+    await maintenanceCaseDetail(caseId, stakeholderId)
+
+    expect(createDownloadUrlMock).toHaveBeenCalledWith(
+      `maintenance/${caseId}/verified-img.jpg`,
+      3600,
+      undefined,
+      'image/jpeg',
+    )
+    expect(createDownloadUrlMock).toHaveBeenCalledWith(
+      `maintenance/${caseId}/verified-doc.pdf`,
+      3600,
+      'repair-evidence-ev-pdf.pdf',
+      'application/pdf',
+    )
   })
 })

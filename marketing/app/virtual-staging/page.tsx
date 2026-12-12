@@ -478,7 +478,7 @@ export default function VirtualStagingPage() {
           <footer className={landing.footerShell}>
             <div className={landing.footerTop}>
               <div>
-                <Link className={landing.wordmark} href="/" aria-label="Kivilo home">
+                <Link className={landing.footerWordmark} href="/" aria-label="Kivilo home">
                   <KiviloMark size={30} />kivilo
                 </Link>
                 <p>Property condition records and virtual staging for Singapore agents.</p>

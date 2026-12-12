@@ -141,6 +141,11 @@
   color: #f9a8d4;
 }
 
+.page[data-nav-theme='dark'] .navPill a[aria-current='page'] {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f9a8d4;
+}
+
 .headerActions {
   justify-self: end;
   display: flex;

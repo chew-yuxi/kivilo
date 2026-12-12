@@ -212,6 +212,7 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
       </section>
 
       <BillingPanel
+        key={agencyId ?? 'personal'}
         agencyId={agencyId}
         isTeam={Boolean(workspace.team)}
         teamName={workspace.team?.name ?? null}

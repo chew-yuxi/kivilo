@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   addRepairNoteAction,
@@ -808,6 +808,12 @@ export function RepairEvidenceUpload({
   completedVisits: { id: string; label: string }[]
 }) {
   const router = useRouter()
+  const idPrefix = useId()
+  const purposeId = `${idPrefix}-purpose`
+  const fileId = `${idPrefix}-file`
+  const visitSelectId = `${idPrefix}-visit`
+  const noteId = `${idPrefix}-note`
+
   const [open, setOpen] = useState(false)
   const [purpose, setPurpose] = useState<'BEFORE' | 'AFTER' | 'RECEIPT'>('RECEIPT')
   const [visitId, setVisitId] = useState(completedVisits[0]?.id ?? '')
@@ -816,6 +822,11 @@ export function RepairEvidenceUpload({
   const [stage, setStage] = useState<'idle' | 'uploading' | 'saving'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+
+  const selectedVisitId =
+    visitId && completedVisits.some((v) => v.id === visitId)
+      ? visitId
+      : (completedVisits[0]?.id ?? '')
 
   const busy = stage !== 'idle'
 
@@ -833,7 +844,7 @@ export function RepairEvidenceUpload({
       setError('File must be smaller than 250 MB.')
       return
     }
-    if (purpose === 'AFTER' && !visitId) {
+    if (purpose === 'AFTER' && !selectedVisitId) {
       setError('Select the completed visit for this after photo.')
       return
     }
@@ -844,7 +855,7 @@ export function RepairEvidenceUpload({
 
     try {
       const clientId = crypto.randomUUID()
-      const selectedVisitId = purpose === 'AFTER' ? visitId : null
+      const payloadVisitId = purpose === 'AFTER' ? selectedVisitId : null
       const urlRes = await fetch(`/api/v1/maintenance/${encodeURIComponent(caseId)}/upload-url`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -852,12 +863,12 @@ export function RepairEvidenceUpload({
           clientId,
           purpose,
           mimeType: file.type,
-          visitId: selectedVisitId,
+          visitId: payloadVisitId,
         }),
       })
       if (!urlRes.ok) {
-        const body = (await urlRes.json().catch(() => null)) as { error?: string } | null
-        throw new Error(body?.error || 'Could not prepare upload. Please try again.')
+        const body = (await urlRes.json().catch(() => null)) as { error?: string; message?: string } | null
+        throw new Error(body?.message || body?.error || 'Could not prepare upload. Please try again.')
       }
       const uploadMeta = (await urlRes.json()) as {
         storagePath: string
@@ -889,15 +900,15 @@ export function RepairEvidenceUpload({
             clientId,
             purpose,
             mimeType: file.type,
-            visitId: selectedVisitId,
+            visitId: payloadVisitId,
             storagePath: uploadMeta.storagePath,
             sizeBytes: file.size,
             note: note.trim() || null,
           }),
         })
         if (!regRes.ok) {
-          const body = (await regRes.json().catch(() => null)) as { error?: string } | null
-          throw new Error(body?.error || 'Could not save uploaded file. Please try again.')
+          const body = (await regRes.json().catch(() => null)) as { error?: string; message?: string } | null
+          throw new Error(body?.message || body?.error || 'Could not save uploaded file. Please try again.')
         }
       }
 
@@ -961,11 +972,11 @@ export function RepairEvidenceUpload({
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="evidence-purpose" className="block text-sm font-medium text-ink">
+              <label htmlFor={purposeId} className="block text-sm font-medium text-ink">
                 Attachment type
               </label>
               <select
-                id="evidence-purpose"
+                id={purposeId}
                 value={purpose}
                 disabled={busy}
                 onChange={(e) => setPurpose(e.target.value as 'BEFORE' | 'AFTER' | 'RECEIPT')}
@@ -979,11 +990,11 @@ export function RepairEvidenceUpload({
               </select>
             </div>
             <div>
-              <label htmlFor="evidence-file" className="block text-sm font-medium text-ink">
+              <label htmlFor={fileId} className="block text-sm font-medium text-ink">
                 File (JPEG, PNG, WebP, PDF, or MP4)
               </label>
               <input
-                id="evidence-file"
+                id={fileId}
                 type="file"
                 required
                 disabled={busy}
@@ -999,12 +1010,12 @@ export function RepairEvidenceUpload({
 
           {purpose === 'AFTER' && completedVisits.length > 0 && (
             <div>
-              <label htmlFor="evidence-visit" className="block text-sm font-medium text-ink">
+              <label htmlFor={visitSelectId} className="block text-sm font-medium text-ink">
                 Completed visit
               </label>
               <select
-                id="evidence-visit"
-                value={visitId}
+                id={visitSelectId}
+                value={selectedVisitId}
                 disabled={busy}
                 onChange={(e) => setVisitId(e.target.value)}
                 className="field mt-1 bg-white"
@@ -1019,11 +1030,11 @@ export function RepairEvidenceUpload({
           )}
 
           <div>
-            <label htmlFor="evidence-note" className="block text-sm font-medium text-ink">
+            <label htmlFor={noteId} className="block text-sm font-medium text-ink">
               Caption or invoice note (optional)
             </label>
             <input
-              id="evidence-note"
+              id={noteId}
               type="text"
               maxLength={1000}
               disabled={busy}

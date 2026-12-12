@@ -911,7 +911,7 @@ export async function processAirwallexWebhook(
 
   // Atomic webhook event claim to prevent concurrent duplicate deliveries from racing.
   const created = await db.airwallexWebhookEvent.createMany({
-    data: [{ id: event.id, name: event.name, objectId, status: 'RECEIVED' }],
+    data: [{ id: event.id, name: event.name, objectId, status: 'RECEIVED', processedAt: new Date() }],
     skipDuplicates: true,
   })
   if (created.count === 0) {

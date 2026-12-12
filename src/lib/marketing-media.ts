@@ -156,6 +156,7 @@ export type StagingUsageView = {
   used: number
   limit: number
   remaining: number
+  allowanceRemaining: number
   topupRemaining: number
   plan: 'FREE' | 'PRO'
   isTrial: boolean
@@ -315,11 +316,12 @@ export async function stagingUsageForActor(
   ])
   const used = Math.abs(allowanceAgg._sum.delta ?? 0)
   const topupRemaining = Math.max(0, topupAgg._sum.delta ?? 0)
-  const allowanceRemaining = Math.max(0, limit - used)
+  const allowanceRemaining = unlimited ? 999 : needsMoreSeats ? 0 : Math.max(0, limit - used)
   return {
     used,
     limit,
     remaining: unlimited ? 999 : needsMoreSeats ? 0 : allowanceRemaining + topupRemaining,
+    allowanceRemaining,
     topupRemaining,
     plan,
     isTrial: !unlimited && plan === 'FREE',

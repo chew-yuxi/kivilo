@@ -262,7 +262,6 @@ export default async function RepairDetailPage({ params }: PageProps<'/repairs/[
             )}
           </div>
         )}
-        <RepairEvidenceUpload caseId={detail.id} completedVisits={completedVisits} />
       </section>
 
       <section className="rounded-2xl border border-black/[0.08] bg-white p-5 space-y-4">

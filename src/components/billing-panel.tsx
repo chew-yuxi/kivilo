@@ -61,17 +61,22 @@ export function BillingPanel(props: BillingPanelProps) {
     `${props.proStorageGib} GB workspace storage per seat and 30-day Bin restore`,
   ]
 
+  const effectiveSeats = props.isTeam ? Math.max(props.seatsNeeded, seats) : 1
   const unitMonthly =
     interval === 'YEAR' ? PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD : PRO_PRICE_SGD_PER_SEAT
   const totalToday =
-    interval === 'YEAR' ? PRO_ANNUAL_PRICE_SGD_PER_SEAT * seats : PRO_PRICE_SGD_PER_SEAT * seats
-  const annualSavings = (PRO_PRICE_SGD_PER_SEAT * 12 - PRO_ANNUAL_PRICE_SGD_PER_SEAT) * seats
+    interval === 'YEAR'
+      ? PRO_ANNUAL_PRICE_SGD_PER_SEAT * effectiveSeats
+      : PRO_PRICE_SGD_PER_SEAT * effectiveSeats
+  const annualSavings =
+    (PRO_PRICE_SGD_PER_SEAT * 12 - PRO_ANNUAL_PRICE_SGD_PER_SEAT) * effectiveSeats
 
   async function runAction(key: string, fn: (fd: FormData) => Promise<void>, fd: FormData) {
     setError(null)
     setPendingAction(key)
     try {
       await fn(fd)
+      setPendingAction(null)
     } catch (err) {
       // Next.js redirect() throws a special digest error; let it propagate.
       if (err && typeof err === 'object' && 'digest' in err) throw err
@@ -137,7 +142,7 @@ export function BillingPanel(props: BillingPanelProps) {
                 e.preventDefault()
                 const fd = new FormData()
                 if (props.agencyId) fd.set('agencyId', props.agencyId)
-                fd.set('seats', String(seats))
+                fd.set('seats', String(effectiveSeats))
                 void runAction('seats', updateAirwallexTeamSeats, fd)
               }}
             >
@@ -150,14 +155,14 @@ export function BillingPanel(props: BillingPanelProps) {
                   type="number"
                   min={props.seatsNeeded}
                   max={500}
-                  value={seats}
+                  value={effectiveSeats}
                   onChange={(e) => setSeats(Math.max(props.seatsNeeded, Number(e.target.value) || props.seatsNeeded))}
                   className="mt-1 w-24 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm tabular-nums"
                 />
               </div>
               <button
                 type="submit"
-                disabled={pendingAction !== null || seats === props.currentSeats}
+                disabled={pendingAction !== null || effectiveSeats === props.currentSeats}
                 className="action-secondary"
               >
                 {pendingAction === 'seats' ? 'Updating...' : 'Update seats'}
@@ -264,8 +269,8 @@ export function BillingPanel(props: BillingPanelProps) {
 
           <p className="mt-2 text-xs text-gray-300 tabular-nums">
             {interval === 'YEAR'
-              ? `Billed S$${totalToday}/year for ${seats} ${seats === 1 ? 'seat' : 'seats'} (save S$${annualSavings}/year). Cancel renewal anytime.`
-              : `Billed S$${totalToday}/month for ${seats} ${seats === 1 ? 'seat' : 'seats'}. Cancel anytime.`}
+              ? `Billed S$${totalToday}/year for ${effectiveSeats} ${effectiveSeats === 1 ? 'seat' : 'seats'} (save S$${annualSavings}/year). Cancel renewal anytime.`
+              : `Billed S$${totalToday}/month for ${effectiveSeats} ${effectiveSeats === 1 ? 'seat' : 'seats'}. Cancel anytime.`}
           </p>
 
           {props.isTeam && (
@@ -278,7 +283,7 @@ export function BillingPanel(props: BillingPanelProps) {
                 type="number"
                 min={props.seatsNeeded}
                 max={500}
-                value={seats}
+                value={effectiveSeats}
                 onChange={(e) => setSeats(Math.max(props.seatsNeeded, Number(e.target.value) || props.seatsNeeded))}
                 className="w-24 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-sm text-white tabular-nums"
               />
@@ -322,7 +327,7 @@ export function BillingPanel(props: BillingPanelProps) {
                 const fd = new FormData()
                 if (props.agencyId) fd.set('agencyId', props.agencyId)
                 fd.set('interval', interval)
-                fd.set('seats', String(seats))
+                fd.set('seats', String(effectiveSeats))
                 void runAction('pro-checkout', startAirwallexProCheckout, fd)
               }}
             >
@@ -392,7 +397,7 @@ export function BillingPanel(props: BillingPanelProps) {
                     : `Buy ${pack.credits} credits (S$${pack.priceSgd})`}
                 </button>
               ) : (
-                <p className="mt-4 text-xs text-gray-500">
+                <p className="mt-4 text-xs text-gray-600">
                   Available once web checkout is enabled.
                 </p>
               )}

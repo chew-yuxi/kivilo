@@ -69,6 +69,9 @@ class _ReportScreenState extends State<ReportScreen> {
       _loading = next;
     });
     await next.fresh;
+    if (mounted && identical(_loading, next)) {
+      setState(() => _shareUrl = null);
+    }
   }
 
   String? _acknowledging;
@@ -87,7 +90,7 @@ class _ReportScreenState extends State<ReportScreen> {
     final reportKind = report.isCheckOut ? 'check-out' : 'check-in';
     String? link;
     if (report.status == 'COMPLETED') {
-      link = _shareUrl ?? report.shareUrl;
+      link = report.shareUrl;
       if (link == null &&
           report.shareToken != null &&
           report.shareToken!.isNotEmpty) {
@@ -95,6 +98,7 @@ class _ReportScreenState extends State<ReportScreen> {
           '/reports/${Uri.encodeComponent(report.shareToken!)}',
         ).toString();
       }
+      link ??= _shareUrl;
       if (link == null) {
         final confirmed = await showKiviloDrawer<bool>(
           context: context,
