@@ -3118,7 +3118,7 @@
   "checkOutComplete": "Check-out complete",
   "finishCheckOutBody": "Finish without asking for further signatures. You can share the report and add a dated update later.",
   "recallAndEdit": "Recall and edit",
-  "recallCheckOutBody": "Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place.",
+  "recallCheckOutBody": "Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place. Previously emailed signing links will stop working.",
   "optionalCheckOutSignatures": "Signatures are optional. You can add a dated update after the visit.",
   "noSignatureRecorded": "No signature recorded",
   "checkOutUpdates": "Dated check-out updates",
@@ -3759,7 +3759,7 @@
       }
     }
   },
-  "billingTeamManagedOnWeb": "Team plans are managed on the web by a team owner or manager.",
+  "billingTeamManagedOnWeb": "Team plans are managed by a team owner or manager.",
   "billingGooglePlayTerms": "Payment is charged to your Google Play account. Subscriptions renew monthly until canceled in Google Play subscriptions.",
   "billingManagedInAppStore": "This subscription is managed in the App Store.",
   "billingManagedInGooglePlay": "This subscription is managed in Google Play.",
@@ -3784,7 +3784,7 @@
       }
     }
   },
-  "stagingMonthlyRemainingSummary": "{remaining} of {limit} credits left this month, HDR free",
+  "stagingMonthlyRemainingSummary": "{remaining, plural, =1{1 monthly credit left, HDR free} other{{remaining} of {limit} credits left this month, HDR free}}",
   "@stagingMonthlyRemainingSummary": {
     "placeholders": {
       "remaining": {
@@ -3831,13 +3831,10 @@
       }
     }
   },
-  "stagingTrialRemainingNote": "{limit, plural, =1{{remaining} of 1 free trial credit left. Walls, ceiling & room size stay locked.} other{{remaining} of {limit} free trial credits left. Walls, ceiling & room size stay locked.}}",
+  "stagingTrialRemainingNote": "{remaining, plural, =1{1 free trial credit left. Walls, ceiling & room size stay locked.} other{{remaining} free trial credits left. Walls, ceiling & room size stay locked.}}",
   "@stagingTrialRemainingNote": {
     "placeholders": {
       "remaining": {
-        "type": "int"
-      },
-      "limit": {
         "type": "int"
       }
     }
@@ -3894,7 +3891,7 @@
       }
     }
   },
-  "stagingCreditsLeftBadge": "{remaining}/{limit} credits left",
+  "stagingCreditsLeftBadge": "{remaining, plural, =1{1 credit left} other{{remaining}/{limit} credits left}}",
   "@stagingCreditsLeftBadge": {
     "placeholders": {
       "remaining": {
@@ -3910,8 +3907,8 @@
   "errorReferralInvalidCode": "Enter a valid referral code.",
   "errorReferralSelf": "You cannot use your own referral code.",
   "errorReferralAlreadyClaimed": "A referral code has already been applied to your account.",
-  "errorReferralIneligible": "Referral codes are only available for new accounts before their first handover or staging.",
-  "stagingMonthlyRemainingEditorNote": "{remaining} of {limit} credits left this month ({plan}). Walls, ceiling & room size stay locked.",
+  "errorReferralIneligible": "Referral codes apply to new accounts within 14 days before their first handover or staging.",
+  "stagingMonthlyRemainingEditorNote": "{remaining, plural, =1{1 monthly staging credit left. Walls, ceiling & room size stay locked.} other{{remaining} of {limit} monthly staging credits left. Walls, ceiling & room size stay locked.}}",
   "@stagingMonthlyRemainingEditorNote": {
     "placeholders": {
       "remaining": {
@@ -3919,13 +3916,49 @@
       },
       "limit": {
         "type": "int"
-      },
-      "plan": {
-        "type": "String"
       }
     }
   },
   "stagingQualityStandardTitle": "Standard",
   "stagingQualityHdTitle": "HD (2K)",
-  "stagingTrialUsedBadge": "Trial used"
+  "stagingTrialUsedBadge": "Trial used",
+  "stagingTotalRemainingSummary": "{remaining, plural, =1{1 staging credit left, HDR free} other{{remaining} staging credits left, HDR free}}",
+  "@stagingTotalRemainingSummary": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingTotalRemainingEditorNote": "{remaining, plural, =1{1 staging credit left. Walls, ceiling & room size stay locked.} other{{remaining} staging credits left. Walls, ceiling & room size stay locked.}}",
+  "@stagingTotalRemainingEditorNote": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingTotalCreditsLeftBadge": "{remaining, plural, =1{1 credit left} other{{remaining} credits left}}",
+  "@stagingTotalCreditsLeftBadge": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "referralLoadFailed": "Could not load referral details.",
+  "changesRecordedCount": "{count, plural, =1{1 change recorded} other{{count} changes recorded}}",
+  "@changesRecordedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewCheckInReport": "View check-in report",
+  "viewCheckOutReport": "View check-out report",
+  "viewCheckInSignatures": "View check-in signatures",
+  "viewCheckOutSignatures": "View check-out signatures",
+  "continueCheckIn": "Continue check-in",
+  "continueCheckOut": "Continue check-out"
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -12,11 +13,14 @@ import 'package:kivilo/models/agency.dart';
 import 'package:kivilo/models/billing.dart';
 import 'package:kivilo/models/inspection.dart';
 import 'package:kivilo/models/listing.dart';
+import 'package:kivilo/models/marketing_asset.dart';
 import 'package:kivilo/models/referral_summary.dart';
 import 'package:kivilo/models/report.dart';
+import 'package:kivilo/screens/batch_staging_composer_screen.dart';
 import 'package:kivilo/screens/billing_screen.dart';
 import 'package:kivilo/screens/inspection_screen.dart';
 import 'package:kivilo/screens/listing_blast_section.dart';
+import 'package:kivilo/screens/photo_studio_editor_screen.dart';
 import 'package:kivilo/screens/report_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/external_url.dart';
@@ -36,6 +40,7 @@ class _ReferralBillingApi extends Api {
   }) : super(attachAuth: false, cache: ReadCache());
 
   ReferralSummary? referralSummary;
+  bool failReferrals = false;
   final bool claimAlreadyClaimed;
   final int claimCreditsGranted;
   final List<AgencySummary> extraAgencies;
@@ -74,6 +79,9 @@ class _ReferralBillingApi extends Api {
   @override
   Future<ReferralSummary?> fetchReferrals() async {
     fetchReferralsCalls++;
+    if (failReferrals) {
+      throw const ApiFailure('Server error', 500);
+    }
     return referralSummary;
   }
 
@@ -161,23 +169,36 @@ class _ShareApi extends Api {
     this.inspectionStatus = 'COMPLETED',
     this.signingRound = 2,
     this.signAs,
+    this.viewerRole,
     this.isAgent,
+    this.shareToken,
     this.shareUrl,
+    this.inspectionShareToken = 'tok-123',
+    this.inspectionShareUrl = 'https://my.kivilo.app/reports/tok-123',
+    this.failSecondInspectionFetch = false,
     this.shareFailsWith404 = false,
     this.signingParties = const [],
     this.listingWorkspace,
+    this.refreshedMarketingWorkspace,
   }) : super(attachAuth: false, cache: ReadCache());
 
   final String reportStatus;
   final String inspectionStatus;
   final int? signingRound;
   final String? signAs;
+  final String? viewerRole;
   final bool? isAgent;
+  final String? shareToken;
   final String? shareUrl;
+  final String? inspectionShareToken;
+  final String? inspectionShareUrl;
+  final bool failSecondInspectionFetch;
   final bool shareFailsWith404;
   final List<Map<String, dynamic>> signingParties;
   final PropertyListingWorkspace? listingWorkspace;
+  final MarketingWorkspace? refreshedMarketingWorkspace;
   int shareCalls = 0;
+  int inspectionCalls = 0;
 
   @override
   Future<SignedReport> report(String inspectionId) async =>
@@ -187,7 +208,9 @@ class _ShareApi extends Api {
         'status': reportStatus,
         'signingRound': signingRound,
         'signAs': signAs,
+        if (viewerRole != null) 'viewerRole': viewerRole,
         if (isAgent != null) 'isAgent': isAgent,
+        if (shareToken != null) 'shareToken': shareToken,
         if (shareUrl != null) 'shareUrl': shareUrl,
         'property': '12 Marina Boulevard #08-02',
         'landlord': 'Tan Wei Ming',
@@ -201,32 +224,37 @@ class _ShareApi extends Api {
       });
 
   @override
-  Future<InspectionDetail> inspection(String id) async =>
-      InspectionDetail.fromJson({
-        'id': id,
-        'kind': 'CHECK_IN',
-        'status': inspectionStatus,
-        'signingRound': signingRound,
-        'property': '12 Marina Boulevard #08-02',
-        'landlord': 'Tan Wei Ming',
-        'tenant': 'Priya Raman',
-        'landlordId': 'landlord-1',
-        'tenantId': 'tenant-1',
-        'summary': null,
-        'baselineId': null,
-        'checkOutId': null,
-        'shareToken': 'tok-123',
-        'shareUrl': 'https://my.kivilo.app/reports/tok-123',
-        'rooms': const <Map<String, dynamic>>[],
-        'signatures': const <Map<String, dynamic>>[],
-        'signingParties': signingParties,
-        'findings': const <Map<String, dynamic>>[],
-        'maintenanceHistory': const <Map<String, dynamic>>[],
-        'checkOutItems': const <Map<String, dynamic>>[],
-        'checkInItems': const <Map<String, dynamic>>[],
-        'latestAssessment': null,
-        'assessmentDraftChanged': false,
-      });
+  Future<InspectionDetail> inspection(String id) async {
+    inspectionCalls++;
+    if (failSecondInspectionFetch && inspectionCalls > 2) {
+      throw ApiFailure.noConnection;
+    }
+    return InspectionDetail.fromJson({
+      'id': id,
+      'kind': 'CHECK_IN',
+      'status': inspectionStatus,
+      'signingRound': signingRound,
+      'property': '12 Marina Boulevard #08-02',
+      'landlord': 'Tan Wei Ming',
+      'tenant': 'Priya Raman',
+      'landlordId': 'landlord-1',
+      'tenantId': 'tenant-1',
+      'summary': null,
+      'baselineId': null,
+      'checkOutId': null,
+      'shareToken': inspectionShareToken,
+      'shareUrl': inspectionShareUrl,
+      'rooms': const <Map<String, dynamic>>[],
+      'signatures': const <Map<String, dynamic>>[],
+      'signingParties': signingParties,
+      'findings': const <Map<String, dynamic>>[],
+      'maintenanceHistory': const <Map<String, dynamic>>[],
+      'checkOutItems': const <Map<String, dynamic>>[],
+      'checkInItems': const <Map<String, dynamic>>[],
+      'latestAssessment': null,
+      'assessmentDraftChanged': false,
+    });
+  }
 
   @override
   Future<String> share(String inspectionId) async {
@@ -240,7 +268,26 @@ class _ShareApi extends Api {
   @override
   Future<PropertyListingWorkspace> propertyListing(String propertyId) async =>
       listingWorkspace!;
+
+  @override
+  Future<MarketingWorkspace> marketingAssets(String propertyId) async =>
+      refreshedMarketingWorkspace!;
+
+  @override
+  Future<MarketingStagingBatchResult> stageMarketingBatch(
+    String propertyId, {
+    List<String>? assetIds,
+    String? style,
+    List<BatchStagingItem>? items,
+    String quality = 'STANDARD',
+  }) async {
+    throw const ApiFailure('Not enough credits', 403, code: 'staging_limit_reached');
+  }
 }
+
+final Uint8List _tinyPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+);
 
 class _StatusAdapter implements HttpClientAdapter {
   _StatusAdapter(this.statusCode, this.body);
@@ -330,7 +377,7 @@ void main() {
       );
       expect(
         kiviloSigningLink('insp-1', round: 0),
-        'https://my.kivilo.app/sign/insp-1',
+        'https://my.kivilo.app/sign/insp-1?round=0',
       );
     });
 
@@ -382,7 +429,13 @@ void main() {
       expect(messages[3], contains('Homes I rent'));
       expect(messages[4], contains('Bright 2BR near Downtown MRT'));
       expect(messages[4], contains('https://my.kivilo.app/l/marina-0802?src=wa'));
-      expect(messages[5], contains('Give 3 staging credits, get 5'));
+      expect(
+        messages[5],
+        contains(
+          'Try Kivilo with 3 bonus virtual staging credits for your next handover or listing:',
+        ),
+      );
+      expect(messages[5], isNot(contains('Give 3 staging credits, get 5')));
       expect(messages[5], contains('https://my.kivilo.app/login?ref=KVL8H2M9'));
 
       for (final msg in messages) {
@@ -712,24 +765,28 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('每月 100 次 AI 虚拟软装额度（含 2K 工作室高清）'),
+        find.text('每月 100 点 AI 虚拟软装额度（含高清 (2K)）'),
         250,
       );
-      expect(find.text('每月 100 次 AI 虚拟软装额度（含 2K 工作室高清）'), findsOneWidget);
+      expect(find.text('每月 100 点 AI 虚拟软装额度（含高清 (2K)）'), findsOneWidget);
       expect(find.text('不限活跃房源与续约数量'), findsOneWidget);
       expect(find.text('60 秒房间实拍巡检视频'), findsOneWidget);
       expect(find.text('不限次数客户尽职调查'), findsOneWidget);
       expect(find.text('50 GB 工作区云端存储空间'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.text('送出 3 次虚拟软装额度，赚取 5 次'),
+        find.text('送出 3 点虚拟软装额度，赚取 5 点'),
         250,
       );
       expect(find.text('邀请中介'), findsOneWidget);
-      expect(find.text('送出 3 次虚拟软装额度，赚取 5 次'), findsOneWidget);
+      expect(find.text('送出 3 点虚拟软装额度，赚取 5 点'), findsOneWidget);
+      expect(find.textContaining('将链接分享给同行中介'), findsOneWidget);
       expect(find.text('复制链接'), findsOneWidget);
       expect(find.text('通过 WhatsApp 分享'), findsOneWidget);
       expect(find.text('有推荐码？'), findsOneWidget);
+      expect(t.referralApply, '应用');
+      expect(t.referralApplying, '正在应用...');
+      expect(t.billingTeamManagedOnWeb, isNot(contains('网页端')));
 
       await tester.scrollUntilVisible(
         find.textContaining('费用将从您的 Google Play 账户扣除'),
@@ -759,7 +816,7 @@ void main() {
         250,
       );
       expect(
-        find.text('เครดิตจัดแต่งห้องเสมือนจริง AI 100 ครั้งทุกเดือน (รวม 2K Studio HD)'),
+        find.text('เครดิตจัดแต่งห้องเสมือนจริง AI 100 เครดิตทุกเดือน (รวม 2K Studio HD)'),
         findsOneWidget,
       );
       expect(find.text('พื้นที่เก็บข้อมูล 50 GB สำหรับพื้นที่ทำงาน'), findsOneWidget);
@@ -773,7 +830,40 @@ void main() {
       expect(find.text('คัดลอกลิงก์'), findsOneWidget);
       expect(find.text('แชร์ทาง WhatsApp'), findsOneWidget);
       expect(find.text('มีรหัสแนะนำใช่ไหม?'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      expect(t.billingTeamManagedOnWeb, isNot(contains('ผ่านเว็บไซต์')));
+      expect(t.stagingFreeRemainingSummary(3), isNot(contains('ครั้ง')));
+      expect(t.stagingFreeRemainingSummary(3), isNot(contains(',')));
+      expect(t.stagingQualityStandardSubtitle, isNot(contains(',')));
+      expect(t.stagingQualityHdSubtitle, isNot(contains(',')));
+      final ex = tester.takeException();
+      expect(ex, isNull, reason: '${(ex as FlutterError?)?.toStringDeep()}');
+    });
+
+    testWidgets('BillingScreen shows quiet Retry row on non-404 referral fetch failure', (
+      tester,
+    ) async {
+      api.failReferrals = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: BillingScreen(api: api, billing: billing),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Could not load referral details.'),
+        250,
+      );
+      expect(find.text('Could not load referral details.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+
+      api.failReferrals = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Give 3 staging credits, get 5'), findsOneWidget);
+      expect(find.text('Could not load referral details.'), findsNothing);
     });
   });
 
@@ -1047,6 +1137,419 @@ void main() {
       // Only the WhatsApp channel row renders a per-row WhatsApp icon button
       // (1 top button + 1 WhatsApp row button = 2 total KiviloWhatsAppIcon widgets).
       expect(find.byType(KiviloWhatsAppIcon), findsNWidgets(2));
+    });
+
+    testWidgets('InspectionScreen launches signing link offline without refresh and confirms before minting report share', (
+      tester,
+    ) async {
+      final launched = <Uri>[];
+      debugUrlLauncherOverride = (uri, {mode = LaunchMode.platformDefault}) async {
+        launched.add(uri);
+        return true;
+      };
+
+      tester.view.physicalSize = const Size(1179, 4000);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      final offlineApi = _ShareApi(
+        inspectionStatus: 'AWAITING_SIGNATURE',
+        signingRound: 0,
+        failSecondInspectionFetch: true,
+        signingParties: const [
+          {
+            'stakeholderId': 'landlord-1',
+            'email': 'landlord@example.com',
+            'signingEmail': null,
+          },
+        ],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: InspectionScreen(id: 'insp-offline', api: offlineApi),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final callsBeforeTap = offlineApi.inspectionCalls;
+
+      await tester.tap(find.text('WhatsApp'));
+      await tester.pumpAndSettle();
+
+      // Launching WhatsApp signing link must NOT trigger _refresh() or show an error banner.
+      expect(offlineApi.inspectionCalls, callsBeforeTap);
+      expect(launched.single.host, 'wa.me');
+      expect(
+        launched.single.queryParameters['text'],
+        contains('https://my.kivilo.app/sign/insp-offline?email=landlord%40example.com&round=0'),
+      );
+      expect(find.text(t.errorNoConnection), findsNothing);
+
+      // Completed inspection with no shareUrl prompts shareLinkWarning before calling api.share()
+      // and caches the minted URL even when WhatsApp fails to open.
+      debugUrlLauncherOverride = (uri, {mode = LaunchMode.platformDefault}) async => false;
+      final completedApi = _ShareApi(
+        inspectionStatus: 'COMPLETED',
+        inspectionShareToken: null,
+        inspectionShareUrl: null,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('insp-completed-unshared'),
+          theme: buildKiviloTheme(),
+          home: InspectionScreen(id: 'insp-unshared', api: completedApi),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Share on WhatsApp'), 200);
+      await tester.ensureVisible(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(completedApi.shareCalls, 0);
+      await tester.tap(find.text('Share on WhatsApp').last);
+      await tester.pumpAndSettle();
+      expect(completedApi.shareCalls, 1);
+
+      // Second tap reuses locally cached minted URL without calling api.share() again.
+      debugUrlLauncherOverride = (uri, {mode = LaunchMode.platformDefault}) async {
+        launched.add(uri);
+        return true;
+      };
+      await tester.tap(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(completedApi.shareCalls, 1);
+      expect(
+        launched.last.queryParameters['text'],
+        contains('https://my.kivilo.app/reports/tok-123'),
+      );
+    });
+
+    testWidgets('ReportScreen respects backend viewerRole/isAgent/shareToken/shareUrl and emits round=0', (
+      tester,
+    ) async {
+      final launched = <Uri>[];
+      debugUrlLauncherOverride = (uri, {mode = LaunchMode.platformDefault}) async {
+        launched.add(uri);
+        return true;
+      };
+
+      // Landlord viewerRole hides WhatsApp controls.
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('rep-landlord'),
+          theme: buildKiviloTheme(),
+          home: ReportScreen(
+            id: 'insp-landlord',
+            api: _ShareApi(
+              reportStatus: 'COMPLETED',
+              viewerRole: 'LANDLORD',
+              isAgent: false,
+              shareToken: 'tok-999',
+              shareUrl: 'https://my.kivilo.app/reports/tok-999',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(KiviloWhatsAppIcon), findsNothing);
+
+      // Agent viewerRole with shareToken resolves report URL directly without minting.
+      final tokenApi = _ShareApi(
+        reportStatus: 'COMPLETED',
+        viewerRole: 'AGENT',
+        isAgent: true,
+        shareToken: 'tok-backend',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('rep-agent-tok'),
+          theme: buildKiviloTheme(),
+          home: ReportScreen(id: 'insp-agent-tok', api: tokenApi),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(tokenApi.shareCalls, 0);
+      expect(
+        launched.single.queryParameters['text'],
+        contains('https://my.kivilo.app/reports/tok-backend'),
+      );
+
+      // Awaiting signature round 0 includes ?round=0 in WhatsApp signing link.
+      final round0Api = _ShareApi(
+        reportStatus: 'AWAITING_SIGNATURE',
+        signingRound: 0,
+        viewerRole: 'AGENT',
+        isAgent: true,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('rep-round0'),
+          theme: buildKiviloTheme(),
+          home: ReportScreen(id: 'insp-r0', api: round0Api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share signing link on WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(
+        launched.last.queryParameters['text'],
+        contains('https://my.kivilo.app/sign/insp-r0?round=0'),
+      );
+    });
+
+    testWidgets('ListingBlastSection scales stat grid at 1.5x without overflow and gates SG OneMap copy', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final myApi = _ShareApi(
+        listingWorkspace: const PropertyListingWorkspace(
+          propertyId: 'prop-my',
+          propertyAddress: '10 Jalan Ampang',
+          country: 'MY',
+          currency: 'MYR',
+          listing: PropertyListingInfo(
+            id: 'list-my',
+            slug: 'ampang-10',
+            published: true,
+            listingType: 'RENT',
+            title: 'KLCC Condo',
+            publicUrl: 'https://my.kivilo.app/l/ampang-10',
+          ),
+          channels: [],
+          analytics: ListingAnalytics(
+            totalViews: 120,
+            uniqueVisitors: 84,
+            enquiriesCount: 7,
+            whatsappClicks: 11,
+            photoClicks: 33,
+          ),
+          enquiries: [],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: const TextScaler.linear(1.5),
+            ),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: ListingBlastSection(propertyId: 'prop-my', api: myApi),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('OneMap'), findsNothing);
+    });
+  });
+
+  group('Referral/top-up credit math and HD fallback', () {
+    test('StagingUsage parses allowanceRemaining and topupRemaining cleanly', () {
+      final freeWithReferral = StagingUsage.fromJson({
+        'used': 0,
+        'limit': 1,
+        'remaining': 4,
+        'allowanceRemaining': 1,
+        'topupRemaining': 3,
+        'plan': 'FREE',
+        'isTrial': true,
+      });
+      expect(freeWithReferral.allowanceRemaining, 1);
+      expect(freeWithReferral.topupRemaining, 3);
+      expect(freeWithReferral.hasBonusCredits, isTrue);
+      expect(freeWithReferral.canUpgrade, isTrue);
+
+      final proWithBonus = StagingUsage.fromJson({
+        'used': 0,
+        'limit': 100,
+        'remaining': 105,
+        'topupRemaining': 5,
+        'plan': 'PRO',
+      });
+      expect(proWithBonus.allowanceRemaining, 100);
+      expect(proWithBonus.topupRemaining, 5);
+      expect(proWithBonus.hasBonusCredits, isTrue);
+      expect(proWithBonus.canUpgrade, isFalse);
+    });
+
+    testWidgets('PhotoStudioEditorScreen never shows "4 of 1" or "105 of 100" or raw "(PRO)"', (
+      tester,
+    ) async {
+      const original = MarketingAsset(
+        id: 'orig-1',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-12T00:00:00.000Z',
+        url: 'https://kivilo.test/orig.jpg',
+      );
+      const group = StudioPhotoGroup(original: original, variants: []);
+      final api = _ShareApi();
+
+      // Free user with 3 referral credits (4 total, limit 1)
+      const freeReferralWorkspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: StagingUsage(
+          used: 0,
+          limit: 1,
+          remaining: 4,
+          topupRemaining: 3,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+        assets: [original],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: freeReferralWorkspace,
+            groups: const [group],
+            initialIndex: 0,
+            api: api,
+            imageFor: (_) => MemoryImage(_tinyPng),
+            bytesFor: (_) async => _tinyPng,
+            onWorkspaceChanged: () async => freeReferralWorkspace,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stage room'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('4 staging credits left.'), findsOneWidget);
+      expect(find.textContaining('4 of 1'), findsNothing);
+      await tester.tap(find.text(t.cancel));
+      await tester.pumpAndSettle();
+
+      // Pro user in zh with 105 total (100 monthly + 5 bonus): never "105/100" or "(PRO)".
+      AppLanguage.resolve(const [Locale('zh')]);
+      const proBonusWorkspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: StagingUsage(
+          used: 0,
+          limit: 100,
+          remaining: 105,
+          topupRemaining: 5,
+          plan: 'PRO',
+          isTrial: false,
+        ),
+        assets: [original],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('pro-bonus-zh'),
+          theme: buildKiviloTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: proBonusWorkspace,
+            groups: const [group],
+            initialIndex: 0,
+            api: api,
+            imageFor: (_) => MemoryImage(_tinyPng),
+            bytesFor: (_) async => _tinyPng,
+            onWorkspaceChanged: () async => proBonusWorkspace,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stage room'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('105 点虚拟软装额度'), findsOneWidget);
+      expect(find.textContaining('105/100'), findsNothing);
+      expect(find.textContaining('PRO'), findsNothing);
+    });
+
+    testWidgets('BatchStagingComposerScreen switches HD to STANDARD when credits drop to 1', (
+      tester,
+    ) async {
+      const original = MarketingAsset(
+        id: 'orig-1',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-12T00:00:00.000Z',
+        url: 'https://kivilo.test/orig.jpg',
+      );
+      const group = StudioPhotoGroup(original: original, variants: []);
+      const startWorkspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: StagingUsage(
+          used: 0,
+          limit: 1,
+          remaining: 2,
+          topupRemaining: 1,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+        assets: [original],
+      );
+      const afterDropWorkspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: StagingUsage(
+          used: 0,
+          limit: 1,
+          remaining: 1,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+        assets: [original],
+      );
+
+      final api = _ShareApi(refreshedMarketingWorkspace: afterDropWorkspace);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: BatchStagingComposerScreen(
+            propertyId: 'prop-1',
+            workspace: startWorkspace,
+            api: api,
+            imageFor: (_) => MemoryImage(_tinyPng),
+            initialGroups: const [group],
+            initialQuality: 'STUDIO_HD',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Submit HD batch -> 403 refreshes usage down to 1 credit -> switches to STANDARD automatically.
+      await tester.tap(find.text('Stage 1 photo (2 credits)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Stage 1 photo (1 credit)'), findsOneWidget);
+      expect(
+        find.textContaining('You have used your 1 free staging credit'),
+        findsNothing,
+      );
     });
   });
 }

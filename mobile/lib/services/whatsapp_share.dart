@@ -36,7 +36,7 @@ String kiviloSigningLink(
   final trimmed = email?.trim() ?? '';
   final params = <String, String>{
     if (trimmed.isNotEmpty) 'email': trimmed,
-    if (round != null && round > 0) 'round': '$round',
+    if (round != null && round >= 0) 'round': '$round',
   };
   if (params.isEmpty) return uri.toString();
   return uri.replace(queryParameters: params).toString();
@@ -109,8 +109,9 @@ String whatsappReferralMessage({
 }) {
   final custom = customText?.trim() ?? '';
   if (custom.isNotEmpty) return custom;
-  return 'Try Kivilo for property handovers, floor plans and AI virtual staging. '
-      'Give $welcomeCredits staging credits, get $rewardCredits: sign up with my link:\n$shareUrl';
+  final creditWord = welcomeCredits == 1 ? 'credit' : 'credits';
+  return 'Try Kivilo with $welcomeCredits bonus virtual staging $creditWord '
+      'for your next handover or listing:\n$shareUrl';
 }
 
 /// Launches WhatsApp with [text] via `https://wa.me/?text=...`.

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -556,10 +557,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                   : const ['Bedroom', 'Living room', 'Study'];
           final needsMoreSeats = usage?.needsMoreSeats == true;
           final showUpgradeCta =
-              !canAfford &&
-              !needsMoreSeats &&
-              _billing != null &&
-              (usage.isTrial || usage.plan != 'PRO');
+              !canAfford && _billing != null && usage.canUpgrade;
           final noticeText = usage == null
               ? null
               : usage.unlimited
@@ -572,12 +570,13 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                     : usage.isTrial
                     ? t.stagingTrialUsedEditorPrompt(usage.limit)
                     : t.stagingMonthlyUsedPrompt(usage.limit)
+              : usage.hasBonusCredits
+              ? t.stagingTotalRemainingEditorNote(usage.remaining)
               : usage.isTrial
-              ? t.stagingTrialRemainingNote(usage.remaining, usage.limit)
+              ? t.stagingTrialRemainingNote(usage.remaining)
               : t.stagingMonthlyRemainingEditorNote(
                   usage.remaining,
                   usage.limit,
-                  usage.plan,
                 );
           return KiviloDrawer(
             title: const Text('Virtual staging'),
@@ -985,6 +984,11 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
             stagingJobs: _trackedJobs.values.toList(),
             stagingUsage: result.stagingUsage,
             branding: _workspace.branding,
+            hasListingDescription: _workspace.hasListingDescription,
+            listingType: _workspace.listingType,
+            listingAskingPrice: _workspace.listingAskingPrice,
+            floorPlans: _workspace.floorPlans,
+            canEditFloorPlans: _workspace.canEditFloorPlans,
           );
         });
       } else {
@@ -1008,11 +1012,12 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
         await _syncWorkspace();
       }
       if (mounted) {
+        final canUpgrade = _workspace.stagingUsage?.canUpgrade ?? false;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(plainError(error)),
             action: is403
-                ? (_billing != null
+                ? (canUpgrade && _billing != null
                       ? SnackBarAction(
                           label: t.upgradeShort,
                           onPressed: _openUpgrade,
@@ -1926,7 +1931,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
 
             // Looks filmstrip
             SizedBox(
-              height: 104,
+              height: math.max(
+                112.0,
+                88.0 + MediaQuery.textScalerOf(context).scale(22.0),
+              ),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 6, 20, 6),
@@ -2130,7 +2138,7 @@ class _StudioDockTool extends StatelessWidget {
                   badge!,
                   maxLines: 1,
                   style: TextStyle(
-                    color: primary ? Colors.white70 : Colors.white54,
+                    color: primary ? Colors.white : Colors.white54,
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
