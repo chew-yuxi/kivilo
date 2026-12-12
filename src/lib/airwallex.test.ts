@@ -26,7 +26,7 @@ const TEST_ENV = {
   AIRWALLEX_ORGANIZATION_ID: 'org_test_123',
   AIRWALLEX_LEGAL_ENTITY_ID: 'le_test_123',
   AIRWALLEX_LINKED_PAYMENT_ACCOUNT_ID: 'acct_test_123',
-  AIRWALLEX_PAYMENT_METHODS: 'card,paynow',
+  AIRWALLEX_PAYMENT_METHODS: 'card,pay_now',
   AIRWALLEX_SUBSCRIPTION_METHODS: 'card',
 }
 
@@ -168,7 +168,7 @@ describe('Airwallex billing gateway & pricing invariants', () => {
     expect(packCall.mode).toBe('PAYMENT')
     expect((packCall.payment_options as { payment_method_types: string[] }).payment_method_types).toEqual([
       'card',
-      'paynow',
+      'pay_now',
     ])
   })
 

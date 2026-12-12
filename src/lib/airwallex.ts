@@ -103,7 +103,7 @@ export class AirwallexBillingGateway {
       env.AIRWALLEX_ENVIRONMENT === 'production'
         ? 'https://api.airwallex.com'
         : 'https://api.sandbox.airwallex.com'
-    this.paymentMethods = parseMethods(env.AIRWALLEX_PAYMENT_METHODS, ['card', 'paynow'])
+    this.paymentMethods = parseMethods(env.AIRWALLEX_PAYMENT_METHODS, ['card', 'pay_now'])
     this.subscriptionMethods = parseMethods(env.AIRWALLEX_SUBSCRIPTION_METHODS, ['card']).filter(
       (method) => ALLOWED_RECURRING_METHODS.has(method),
     )
