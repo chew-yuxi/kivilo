@@ -2972,7 +2972,7 @@ void main() {
       // Stage room when trial exhausted disables Standard & HD (2K) and shows Upgrade to Pro CTA.
       await tester.tap(find.text('Stage room'));
       await tester.pumpAndSettle();
-      expect(find.text('2 credits, Pro plan'), findsOneWidget);
+      expect(find.text('Needs 2 credits'), findsOneWidget);
       expect(find.text('Not enough credits'), findsOneWidget);
       await tester.ensureVisible(find.text('Upgrade to Pro'));
       await tester.pumpAndSettle();

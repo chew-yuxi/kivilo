@@ -31,7 +31,7 @@ Map<String, String> get _agencyMessages => {
 };
 
 final _storeRestrictedCopy = RegExp(
-  r'upgrade|buy|purchase|subscribe|website|my\.kivilo\.app|\bpro\b|S\$',
+  r'upgrade|buy|purchase|subscribe|website|my\.kivilo\.app|credit pack|\bpro\b|S\$',
   caseSensitive: false,
 );
 

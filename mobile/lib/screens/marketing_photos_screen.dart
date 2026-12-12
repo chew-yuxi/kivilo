@@ -556,9 +556,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
             (err is ApiFailure && err.statusCode == 403) ||
             (err != null && isQuotaUpgradeError(err));
         final usage = _loading.latest?.stagingUsage;
-        final canUpgrade =
-            usage == null ||
-            (!usage.needsMoreSeats && (usage.isTrial || usage.plan != 'PRO'));
+        final canUpgrade = usage == null || usage.canUpgrade;
         final billing =
             widget.billing ?? AppleBilling.current ?? PlayBilling.current;
         final photoWord = files.length == 1 ? 'photo' : 'photos';
@@ -1080,9 +1078,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       if (is403) await _refresh();
       if (!mounted) return;
       final usage = _loading.latest?.stagingUsage;
-      final canUpgrade =
-          usage == null ||
-          (!usage.needsMoreSeats && (usage.isTrial || usage.plan != 'PRO'));
+      final canUpgrade = usage == null || usage.canUpgrade;
       final billing =
           widget.billing ?? AppleBilling.current ?? PlayBilling.current;
       ScaffoldMessenger.of(context).showSnackBar(
