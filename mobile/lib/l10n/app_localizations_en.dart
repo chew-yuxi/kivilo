@@ -6628,4 +6628,307 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get newPropertyLandlordHelp =>
       'Nothing is sent to them now. When they sign in to Kivilo with this email, they’ll see this property.';
+
+  @override
+  String get whatsappLabel => 'WhatsApp';
+
+  @override
+  String get shareOnWhatsApp => 'Share on WhatsApp';
+
+  @override
+  String get shareSigningLinkOnWhatsApp => 'Share signing link on WhatsApp';
+
+  @override
+  String get whatsappOpenFailed => 'Could not open WhatsApp on this device.';
+
+  @override
+  String get referralCardEyebrow => 'Refer an agent';
+
+  @override
+  String referralCardHeadline(int welcome, int reward) {
+    return 'Give $welcome staging credits, get $reward';
+  }
+
+  @override
+  String referralCardBody(int welcome, int reward, int max) {
+    return 'Share your link with fellow agents. They receive $welcome free staging credits on sign-up, and you earn $reward credits when they complete their first handover or staging (up to $max referrals).';
+  }
+
+  @override
+  String get referralYourCode => 'Your code';
+
+  @override
+  String get referralCreditsEarned => 'Credits earned';
+
+  @override
+  String get referralRewarded => 'Rewarded';
+
+  @override
+  String get referralPending => 'Pending';
+
+  @override
+  String get referralCopyLink => 'Copy link';
+
+  @override
+  String get referralLinkCopied => 'Referral link copied.';
+
+  @override
+  String get referralHaveCode => 'Have a referral code?';
+
+  @override
+  String get referralCodeLabel => 'Referral code';
+
+  @override
+  String get referralCodeHint => 'Enter code, e.g. KVL8H2M9';
+
+  @override
+  String get referralApply => 'Apply';
+
+  @override
+  String get referralApplying => 'Applying...';
+
+  @override
+  String referralClaimedWithCredits(String code, int credits) {
+    return 'Referral code $code applied. $credits staging credits added.';
+  }
+
+  @override
+  String referralClaimedAlready(String code) {
+    return 'Referral code $code applied.';
+  }
+
+  @override
+  String referralAppliedStatus(String code) {
+    return 'Referral code applied: $code';
+  }
+
+  @override
+  String get billingTeamManagedOnWeb =>
+      'Team plans are managed on the web by a team owner or manager.';
+
+  @override
+  String get billingGooglePlayTerms =>
+      'Payment is charged to your Google Play account. Subscriptions renew monthly until canceled in Google Play subscriptions.';
+
+  @override
+  String get billingManagedInAppStore =>
+      'This subscription is managed in the App Store.';
+
+  @override
+  String get billingManagedInGooglePlay =>
+      'This subscription is managed in Google Play.';
+
+  @override
+  String get billingProUnlockStaging =>
+      '100 AI virtual staging credits every month (including 2K Studio HD)';
+
+  @override
+  String get billingProUnlockProperties =>
+      'Unlimited active properties and renewals';
+
+  @override
+  String get billingProUnlockVideos => '60-second room walkthrough videos';
+
+  @override
+  String get billingProUnlockListingCopy => 'Unlimited verified listing copy';
+
+  @override
+  String get billingProUnlockChecks => 'Unlimited client due diligence checks';
+
+  @override
+  String get billingProUnlockStorage => '50 GB workspace storage';
+
+  @override
+  String get upgradeToPro => 'Upgrade to Pro';
+
+  @override
+  String get upgradeShort => 'Upgrade';
+
+  @override
+  String get dismissLabel => 'Dismiss';
+
+  @override
+  String get upgradeProStagingBanner =>
+      'Upgrade to Pro for 100/mo staging credits';
+
+  @override
+  String get stagingTrialUsedUpgradeBanner =>
+      'Free staging trial used, upgrade to Pro (100/mo)';
+
+  @override
+  String get stagingUnlimitedSummary => 'Unlimited staging credits, HDR free';
+
+  @override
+  String get stagingTeamSeatsNeededSummary =>
+      'Add Pro seats for active team members to unlock staging, HDR free';
+
+  @override
+  String stagingFreeRemainingSummary(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining free staging credits left, HDR free',
+      one: '1 free staging credit left, HDR free',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stagingMonthlyRemainingSummary(int remaining, int limit) {
+    return '$remaining of $limit credits left this month, HDR free';
+  }
+
+  @override
+  String stagingTryOwnPhotoFree(int remaining) {
+    return 'Try on your own photo ($remaining free)';
+  }
+
+  @override
+  String get stagingUnlimitedEditorNote =>
+      'Unlimited staging credits enabled. Walls, ceiling & room size stay locked.';
+
+  @override
+  String stagingHdNeedsMoreCredits(int cost, int remaining) {
+    return 'HD (2K) needs $cost credits and you have $remaining left. Switch to Standard (1 credit) instead.';
+  }
+
+  @override
+  String stagingTrialUsedEditorPrompt(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'You have used all $limit free staging credits. Pro includes 100 credits every month and HD (2K).',
+      one:
+          'You have used your 1 free staging credit. Pro includes 100 credits every month and HD (2K).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stagingMonthlyUsedPrompt(int limit) {
+    return 'You have used all $limit staging credits for this month. Your credits reset on the 1st of next month.';
+  }
+
+  @override
+  String stagingTrialRemainingNote(int remaining, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          '$remaining of $limit free trial credits left. Walls, ceiling & room size stay locked.',
+      one:
+          '$remaining of 1 free trial credit left. Walls, ceiling & room size stay locked.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stagingNotEnoughCredits => 'Not enough credits';
+
+  @override
+  String get stagingQualityStandardSubtitle => 'Fast, 1 credit';
+
+  @override
+  String get stagingQualityHdSubtitle => '2K detail, 2 credits';
+
+  @override
+  String get stagingQualityHdProOnly => '2 credits, Pro plan';
+
+  @override
+  String get stagingQualityHdNeedsCredits => 'Needs 2 credits';
+
+  @override
+  String stagingTrialUsedBatchPrompt(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'You have used all $limit free staging credits. Upgrade to Pro for 100 credits every month.',
+      one:
+          'You have used your 1 free staging credit. Upgrade to Pro for 100 credits every month.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stagingBatchNeedsCredits(int total, int remaining) {
+    return 'Needs $total credits and you have $remaining left.';
+  }
+
+  @override
+  String stagingBatchNeedsPerPhoto(int cost, int remaining) {
+    return 'Needs $cost credits per photo and you have $remaining left this month.';
+  }
+
+  @override
+  String stagingBatchStageFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stage first $count photos instead',
+      one: 'Stage first 1 photo instead',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stagingBatchAddSeatsNote =>
+      'Add Pro seats for active team members in Plans & billing before staging.';
+
+  @override
+  String stagingFreeTrialCreditsBadge(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining free trial credits',
+      one: '1 free trial credit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stagingCreditsLeftBadge(int remaining, int limit) {
+    return '$remaining/$limit credits left';
+  }
+
+  @override
+  String get cddUpgradeToProBody =>
+      'Upgrade to Kivilo Pro for unlimited active properties, 100 staging credits/month, 50 GB storage, and unlimited client checks.';
+
+  @override
+  String get errorReferralNotFound =>
+      'That referral code was not found. Check the code and try again.';
+
+  @override
+  String get errorReferralInvalidCode => 'Enter a valid referral code.';
+
+  @override
+  String get errorReferralSelf => 'You cannot use your own referral code.';
+
+  @override
+  String get errorReferralAlreadyClaimed =>
+      'A referral code has already been applied to your account.';
+
+  @override
+  String get errorReferralIneligible =>
+      'Referral codes are only available for new accounts before their first handover or staging.';
+
+  @override
+  String stagingMonthlyRemainingEditorNote(
+    int remaining,
+    int limit,
+    String plan,
+  ) {
+    return '$remaining of $limit credits left this month ($plan). Walls, ceiling & room size stay locked.';
+  }
+
+  @override
+  String get stagingQualityStandardTitle => 'Standard';
+
+  @override
+  String get stagingQualityHdTitle => 'HD (2K)';
+
+  @override
+  String get stagingTrialUsedBadge => 'Trial used';
 }

@@ -573,9 +573,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                                               onPressed: _busy
                                                   ? null
                                                   : _openUpgrade,
-                                              child: const Text(
-                                                'Upgrade to Pro',
-                                              ),
+                                              child: Text(t.upgradeToPro),
                                             ),
                                           ],
                                         ],

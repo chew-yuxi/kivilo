@@ -6337,4 +6337,265 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get newPropertyLandlordHelp =>
       'ตอนนี้ยังไม่มีการส่งอะไรถึงผู้ให้เช่า เมื่อผู้ให้เช่าเข้าสู่ระบบ Kivilo ด้วยอีเมลนี้ จะเห็นทรัพย์สินนี้';
+
+  @override
+  String get whatsappLabel => 'WhatsApp';
+
+  @override
+  String get shareOnWhatsApp => 'แชร์ทาง WhatsApp';
+
+  @override
+  String get shareSigningLinkOnWhatsApp => 'ส่งลิงก์ลงนามทาง WhatsApp';
+
+  @override
+  String get whatsappOpenFailed => 'ไม่สามารถเปิด WhatsApp บนอุปกรณ์นี้ได้';
+
+  @override
+  String get referralCardEyebrow => 'แนะนำเพื่อนนายหน้า';
+
+  @override
+  String referralCardHeadline(int welcome, int reward) {
+    return 'มอบเครดิตจัดแต่งห้อง $welcome เครดิต รับเพิ่ม $reward เครดิต';
+  }
+
+  @override
+  String referralCardBody(int welcome, int reward, int max) {
+    return 'แชร์ลิงก์ของคุณให้เพื่อนนายหน้า เมื่อสมัครสมาชิกจะได้รับเครดิตจัดแต่งห้องฟรี $welcome เครดิต และคุณจะได้รับ $reward เครดิตเมื่อทำรายงานส่งมอบหรือจัดแต่งห้องครั้งแรกเสร็จ (สูงสุด $max คน)';
+  }
+
+  @override
+  String get referralYourCode => 'รหัสแนะนำของคุณ';
+
+  @override
+  String get referralCreditsEarned => 'เครดิตที่ได้รับ';
+
+  @override
+  String get referralRewarded => 'ได้รับรางวัลแล้ว';
+
+  @override
+  String get referralPending => 'รอดำเนินการ';
+
+  @override
+  String get referralCopyLink => 'คัดลอกลิงก์';
+
+  @override
+  String get referralLinkCopied => 'คัดลอกลิงก์แนะนำแล้ว';
+
+  @override
+  String get referralHaveCode => 'มีรหัสแนะนำใช่ไหม?';
+
+  @override
+  String get referralCodeLabel => 'รหัสแนะนำ';
+
+  @override
+  String get referralCodeHint => 'กรอกรหัส เช่น KVL8H2M9';
+
+  @override
+  String get referralApply => 'ใช้รหัส';
+
+  @override
+  String get referralApplying => 'กำลังใช้รหัส...';
+
+  @override
+  String referralClaimedWithCredits(String code, int credits) {
+    return 'ใช้รหัสแนะนำ $code แล้ว เพิ่มเครดิตจัดแต่งห้อง $credits เครดิตเรียบร้อย';
+  }
+
+  @override
+  String referralClaimedAlready(String code) {
+    return 'ใช้รหัสแนะนำ $code แล้ว';
+  }
+
+  @override
+  String referralAppliedStatus(String code) {
+    return 'ใช้รหัสแนะนำแล้ว: $code';
+  }
+
+  @override
+  String get billingTeamManagedOnWeb =>
+      'แพ็กเกจทีมจัดการผ่านเว็บไซต์โดยเจ้าของทีมหรือผู้จัดการทีม';
+
+  @override
+  String get billingGooglePlayTerms =>
+      'ระบบจะเรียกเก็บเงินผ่านบัญชี Google Play ของคุณ การสมัครสมาชิกจะต่ออายุทุกเดือนจนกว่าจะยกเลิกในการสมัครรับข้อมูลของ Google Play';
+
+  @override
+  String get billingManagedInAppStore => 'การสมัครสมาชิกนี้จัดการใน App Store';
+
+  @override
+  String get billingManagedInGooglePlay =>
+      'การสมัครสมาชิกนี้จัดการใน Google Play';
+
+  @override
+  String get billingProUnlockStaging =>
+      'เครดิตจัดแต่งห้องเสมือนจริง AI 100 ครั้งทุกเดือน (รวม 2K Studio HD)';
+
+  @override
+  String get billingProUnlockProperties =>
+      'ทรัพย์สินที่ใช้งานอยู่และการต่อสัญญาไม่จำกัด';
+
+  @override
+  String get billingProUnlockVideos => 'วิดีโอเดินชมห้องความยาว 60 วินาที';
+
+  @override
+  String get billingProUnlockListingCopy =>
+      'สร้างคำบรรยายประกาศแบบตรวจสอบข้อมูลแล้วได้ไม่จำกัด';
+
+  @override
+  String get billingProUnlockChecks => 'ตรวจสอบประวัติลูกค้า (CDD) ได้ไม่จำกัด';
+
+  @override
+  String get billingProUnlockStorage =>
+      'พื้นที่เก็บข้อมูล 50 GB สำหรับพื้นที่ทำงาน';
+
+  @override
+  String get upgradeToPro => 'อัปเกรดเป็น Pro';
+
+  @override
+  String get upgradeShort => 'อัปเกรด';
+
+  @override
+  String get dismissLabel => 'ปิด';
+
+  @override
+  String get upgradeProStagingBanner =>
+      'อัปเกรดเป็น Pro เพื่อรับเครดิตจัดแต่งห้อง 100 ครั้ง/เดือน';
+
+  @override
+  String get stagingTrialUsedUpgradeBanner =>
+      'ใช้เครดิตทดลองจัดแต่งห้องหมดแล้ว อัปเกรดเป็น Pro (100 ครั้ง/เดือน)';
+
+  @override
+  String get stagingUnlimitedSummary => 'เครดิตจัดแต่งห้องไม่จำกัด, HDR ฟรี';
+
+  @override
+  String get stagingTeamSeatsNeededSummary =>
+      'เพิ่มที่นั่ง Pro ให้สมาชิกทีมที่ใช้งานอยู่เพื่อปลดล็อกการจัดแต่งห้อง, HDR ฟรี';
+
+  @override
+  String stagingFreeRemainingSummary(int remaining) {
+    return 'เหลือเครดิตจัดแต่งห้องฟรี $remaining ครั้ง, HDR ฟรี';
+  }
+
+  @override
+  String stagingMonthlyRemainingSummary(int remaining, int limit) {
+    return 'เหลือ $remaining จาก $limit เครดิตในเดือนนี้, HDR ฟรี';
+  }
+
+  @override
+  String stagingTryOwnPhotoFree(int remaining) {
+    return 'ลองใช้กับรูปของคุณเอง (ฟรี $remaining ครั้ง)';
+  }
+
+  @override
+  String get stagingUnlimitedEditorNote =>
+      'เปิดใช้งานเครดิตจัดแต่งห้องไม่จำกัดแล้ว ผนัง เพดาน และขนาดห้องจะคงเดิม';
+
+  @override
+  String stagingHdNeedsMoreCredits(int cost, int remaining) {
+    return 'HD (2K) ใช้ $cost เครดิต แต่คุณเหลือ $remaining เครดิต เปลี่ยนไปใช้แบบมาตรฐาน (1 เครดิต) แทนได้';
+  }
+
+  @override
+  String stagingTrialUsedEditorPrompt(int limit) {
+    return 'คุณใช้เครดิตจัดแต่งห้องฟรีครบ $limit ครั้งแล้ว แพ็กเกจ Pro รวมเครดิต 100 ครั้งทุกเดือนและระดับ HD (2K)';
+  }
+
+  @override
+  String stagingMonthlyUsedPrompt(int limit) {
+    return 'คุณใช้เครดิตจัดแต่งห้องครบ $limit ครั้งสำหรับเดือนนี้แล้ว เครดิตจะรีเซ็ตในวันที่ 1 ของเดือนถัดไป';
+  }
+
+  @override
+  String stagingTrialRemainingNote(int remaining, int limit) {
+    return 'เหลือเครดิตทดลองใช้ฟรี $remaining จาก $limit ครั้ง ผนัง เพดาน และขนาดห้องจะคงเดิม';
+  }
+
+  @override
+  String get stagingNotEnoughCredits => 'เครดิตไม่เพียงพอ';
+
+  @override
+  String get stagingQualityStandardSubtitle => 'รวดเร็ว, ใช้ 1 เครดิต';
+
+  @override
+  String get stagingQualityHdSubtitle => 'คมชัด 2K, ใช้ 2 เครดิต';
+
+  @override
+  String get stagingQualityHdProOnly => '2 เครดิต, เฉพาะแพ็กเกจ Pro';
+
+  @override
+  String get stagingQualityHdNeedsCredits => 'ต้องใช้ 2 เครดิต';
+
+  @override
+  String stagingTrialUsedBatchPrompt(int limit) {
+    return 'คุณใช้เครดิตจัดแต่งห้องฟรีครบ $limit ครั้งแล้ว อัปเกรดเป็น Pro เพื่อรับเครดิต 100 ครั้งทุกเดือน';
+  }
+
+  @override
+  String stagingBatchNeedsCredits(int total, int remaining) {
+    return 'ต้องใช้ $total เครดิต แต่คุณเหลือ $remaining เครดิต';
+  }
+
+  @override
+  String stagingBatchNeedsPerPhoto(int cost, int remaining) {
+    return 'ใช้ $cost เครดิตต่อรูป แต่เดือนนี้คุณเหลือ $remaining เครดิต';
+  }
+
+  @override
+  String stagingBatchStageFirst(int count) {
+    return 'จัดแต่งเฉพาะ $count รูปแรกแทน';
+  }
+
+  @override
+  String get stagingBatchAddSeatsNote =>
+      'เพิ่มที่นั่ง Pro ให้สมาชิกทีมที่ใช้งานอยู่ในเมนูแพ็กเกจและการเรียกเก็บเงินก่อนจัดแต่งห้อง';
+
+  @override
+  String stagingFreeTrialCreditsBadge(int remaining) {
+    return 'เครดิตทดลองใช้ฟรี $remaining ครั้ง';
+  }
+
+  @override
+  String stagingCreditsLeftBadge(int remaining, int limit) {
+    return 'เหลือ $remaining/$limit เครดิต';
+  }
+
+  @override
+  String get cddUpgradeToProBody =>
+      'อัปเกรดเป็น Kivilo Pro เพื่อรับทรัพย์สินที่ใช้งานอยู่ไม่จำกัด เครดิตจัดแต่งห้อง 100 ครั้ง/เดือน พื้นที่เก็บข้อมูล 50 GB และตรวจประวัติลูกค้าได้ไม่จำกัด';
+
+  @override
+  String get errorReferralNotFound =>
+      'ไม่พบรหัสแนะนำนี้ กรุณาตรวจสอบรหัสแล้วลองอีกครั้ง';
+
+  @override
+  String get errorReferralInvalidCode => 'กรุณากรอกรหัสแนะนำที่ถูกต้อง';
+
+  @override
+  String get errorReferralSelf => 'ไม่สามารถใช้รหัสแนะนำของตัวเองได้';
+
+  @override
+  String get errorReferralAlreadyClaimed => 'บัญชีของคุณได้ใช้รหัสแนะนำไปแล้ว';
+
+  @override
+  String get errorReferralIneligible =>
+      'รหัสแนะนำใช้ได้เฉพาะบัญชีใหม่ก่อนทำการส่งมอบหรือจัดแต่งห้องครั้งแรกเท่านั้น';
+
+  @override
+  String stagingMonthlyRemainingEditorNote(
+    int remaining,
+    int limit,
+    String plan,
+  ) {
+    return 'เหลือ $remaining จาก $limit เครดิตในเดือนนี้ ($plan) ผนัง เพดาน และขนาดห้องจะคงเดิม';
+  }
+
+  @override
+  String get stagingQualityStandardTitle => 'มาตรฐาน';
+
+  @override
+  String get stagingQualityHdTitle => 'HD (2K)';
+
+  @override
+  String get stagingTrialUsedBadge => 'ใช้สิทธิ์ทดลองครบแล้ว';
 }

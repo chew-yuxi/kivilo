@@ -388,7 +388,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
             content: Text(plainError(err)),
             action: is403 && canUpgrade && billing != null
                 ? SnackBarAction(
-                    label: 'Upgrade',
+                    label: t.upgradeShort,
                     onPressed: () => unawaited(_openUpgrade()),
                   )
                 : null,
@@ -566,12 +566,12 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Upgrade to Pro for 100/mo staging credits',
+                        t.upgradeProStagingBanner,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
                           height: 1.25,
@@ -593,10 +593,10 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
                         ),
                       ),
                       onPressed: _openUpgrade,
-                      child: const Text('Upgrade'),
+                      child: Text(t.upgradeShort),
                     ),
                     IconButton(
-                      tooltip: 'Dismiss',
+                      tooltip: t.dismissLabel,
                       constraints: const BoxConstraints(
                         minWidth: 44,
                         minHeight: 44,

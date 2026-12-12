@@ -375,8 +375,11 @@ class _AddendaScreenState extends State<AddendaScreen>
                 onTap: () async {
                   await Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) =>
-                          ReportScreen(id: widget.inspectionId, api: _api),
+                      builder: (_) => ReportScreen(
+                        id: widget.inspectionId,
+                        api: _api,
+                        canShare: true,
+                      ),
                     ),
                   );
                   if (mounted) await _refresh();

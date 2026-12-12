@@ -428,3 +428,221 @@ class _GlobePainter extends CustomPainter {
   @override
   bool shouldRepaint(_GlobePainter oldDelegate) => oldDelegate.color != color;
 }
+
+/// Crisp vector WhatsApp speech bubble + handset icon (OTA font safe).
+class KiviloWhatsAppIcon extends StatelessWidget {
+  const KiviloWhatsAppIcon({super.key, this.size = 18, this.color});
+
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = color ?? IconTheme.of(context).color ?? context.kivilo.ink;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _WhatsAppPainter(color: resolved)),
+    );
+  }
+}
+
+class _WhatsAppPainter extends CustomPainter {
+  const _WhatsAppPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = (math.min(w, h) * 0.09).clamp(1.35, 2.3);
+    final outline = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Outer speech bubble with lower-left tail.
+    final center = Offset(w * 0.52, h * 0.48);
+    final radius = math.min(w, h) * 0.39;
+    final bubble = Path();
+    // Sweep counter-clockwise from 125 deg around to 155 deg, leaving a ~30 deg
+    // lower-left gap for the WhatsApp speech tail.
+    const startAngle = 2.18; // ~125 deg (bottom-left)
+    const sweepAngle = -5.76; // ~330 deg counter-clockwise to ~155 deg
+    bubble.addArc(
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      sweepAngle,
+    );
+    bubble.lineTo(w * 0.14, h * 0.85);
+    bubble.close();
+    canvas.drawPath(bubble, outline);
+
+    // Inner telephone handset silhouette.
+    final handset = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    final phone = Path()
+      ..moveTo(w * 0.41, h * 0.33)
+      ..quadraticBezierTo(w * 0.43, h * 0.31, w * 0.46, h * 0.34)
+      ..lineTo(w * 0.49, h * 0.39)
+      ..quadraticBezierTo(w * 0.50, h * 0.41, w * 0.48, h * 0.43)
+      ..lineTo(w * 0.46, h * 0.45)
+      ..quadraticBezierTo(w * 0.48, h * 0.51, w * 0.54, h * 0.55)
+      ..lineTo(w * 0.56, h * 0.53)
+      ..quadraticBezierTo(w * 0.58, h * 0.51, w * 0.61, h * 0.52)
+      ..lineTo(w * 0.66, h * 0.55)
+      ..quadraticBezierTo(w * 0.69, h * 0.57, w * 0.67, h * 0.60)
+      ..quadraticBezierTo(w * 0.64, h * 0.65, w * 0.57, h * 0.64)
+      ..quadraticBezierTo(w * 0.46, h * 0.61, w * 0.39, h * 0.50)
+      ..quadraticBezierTo(w * 0.34, h * 0.41, w * 0.41, h * 0.33)
+      ..close();
+    canvas.drawPath(phone, handset);
+  }
+
+  @override
+  bool shouldRepaint(_WhatsAppPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Crisp overlapping-sheets copy icon (OTA font safe, avoids unbundled glyph).
+class KiviloCopyIcon extends StatelessWidget {
+  const KiviloCopyIcon({super.key, this.size = 18, this.color});
+
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = color ?? IconTheme.of(context).color ?? context.kivilo.ink;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _CopyPainter(color: resolved)),
+    );
+  }
+}
+
+class _CopyPainter extends CustomPainter {
+  const _CopyPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = (math.min(w, h) * 0.09).clamp(1.35, 2.2);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Front sheet.
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        w * 0.34,
+        h * 0.32,
+        w * 0.84,
+        h * 0.86,
+        Radius.circular(w * 0.10),
+      ),
+      paint,
+    );
+    // Back sheet peeking out top-left.
+    final back = Path()
+      ..moveTo(w * 0.64, h * 0.32)
+      ..lineTo(w * 0.64, h * 0.22)
+      ..quadraticBezierTo(w * 0.64, h * 0.14, w * 0.56, h * 0.14)
+      ..lineTo(w * 0.24, h * 0.14)
+      ..quadraticBezierTo(w * 0.16, h * 0.14, w * 0.16, h * 0.22)
+      ..lineTo(w * 0.16, h * 0.62)
+      ..quadraticBezierTo(w * 0.16, h * 0.70, w * 0.24, h * 0.70)
+      ..lineTo(w * 0.34, h * 0.70);
+    canvas.drawPath(back, paint);
+  }
+
+  @override
+  bool shouldRepaint(_CopyPainter oldDelegate) => oldDelegate.color != color;
+}
+
+/// Crisp gift box icon for referrals (OTA font safe, avoids unbundled glyph).
+class KiviloGiftIcon extends StatelessWidget {
+  const KiviloGiftIcon({super.key, this.size = 20, this.color});
+
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = color ?? IconTheme.of(context).color ?? context.kivilo.ink;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _GiftPainter(color: resolved)),
+    );
+  }
+}
+
+class _GiftPainter extends CustomPainter {
+  const _GiftPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = (math.min(w, h) * 0.085).clamp(1.35, 2.2);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Lid.
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        w * 0.14,
+        h * 0.34,
+        w * 0.86,
+        h * 0.50,
+        Radius.circular(w * 0.07),
+      ),
+      paint,
+    );
+    // Box base.
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        w * 0.20,
+        h * 0.50,
+        w * 0.80,
+        h * 0.86,
+        Radius.circular(w * 0.07),
+      ),
+      paint,
+    );
+    // Vertical ribbon.
+    canvas.drawLine(Offset(w * 0.50, h * 0.34), Offset(w * 0.50, h * 0.86), paint);
+    // Bow loops.
+    final leftBow = Path()
+      ..moveTo(w * 0.50, h * 0.34)
+      ..cubicTo(w * 0.42, h * 0.16, w * 0.24, h * 0.18, w * 0.29, h * 0.30)
+      ..quadraticBezierTo(w * 0.34, h * 0.34, w * 0.50, h * 0.34);
+    final rightBow = Path()
+      ..moveTo(w * 0.50, h * 0.34)
+      ..cubicTo(w * 0.58, h * 0.16, w * 0.76, h * 0.18, w * 0.71, h * 0.30)
+      ..quadraticBezierTo(w * 0.66, h * 0.34, w * 0.50, h * 0.34);
+    canvas.drawPath(leftBow, paint);
+    canvas.drawPath(rightBow, paint);
+  }
+
+  @override
+  bool shouldRepaint(_GiftPainter oldDelegate) => oldDelegate.color != color;
+}

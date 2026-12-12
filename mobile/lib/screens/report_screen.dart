@@ -12,7 +12,9 @@ import '../services/document_file.dart';
 import '../services/kivilo_auth.dart';
 import '../services/product_events.dart';
 import '../services/saved_signature.dart';
+import '../services/whatsapp_share.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_skeleton.dart';
@@ -34,10 +36,17 @@ class ReportScreen extends StatefulWidget {
     required this.id,
     this.api,
     this.documentFile,
+    this.canShare,
+    this.initialShareUrl,
   });
   final String id;
   final Api? api;
   final DocumentFile? documentFile;
+
+  /// Whether the caller knows this viewer is an agent who may share the report.
+  /// Parties (`SignedReport.isParty`) are always refused even if omitted.
+  final bool? canShare;
+  final String? initialShareUrl;
 
   @override
   State<ReportScreen> createState() => _ReportScreenState();
@@ -64,6 +73,81 @@ class _ReportScreenState extends State<ReportScreen> {
 
   String? _acknowledging;
   bool _downloadingPdf = false;
+  bool _sharingWhatsApp = false;
+  late String? _shareUrl = widget.initialShareUrl;
+
+  bool _canShare(SignedReport report) {
+    if (report.isParty) return false;
+    if (widget.canShare != null) return widget.canShare!;
+    return report.canShareReport;
+  }
+
+  Future<void> _shareWhatsApp(SignedReport report) async {
+    if (_sharingWhatsApp || !_canShare(report)) return;
+    final reportKind = report.isCheckOut ? 'check-out' : 'check-in';
+    String? link;
+    if (report.status == 'COMPLETED') {
+      link = _shareUrl ?? report.shareUrl;
+      if (link == null &&
+          report.shareToken != null &&
+          report.shareToken!.isNotEmpty) {
+        link = kiviloPublicWebUri(
+          '/reports/${Uri.encodeComponent(report.shareToken!)}',
+        ).toString();
+      }
+      if (link == null) {
+        final confirmed = await showKiviloDrawer<bool>(
+          context: context,
+          builder: (drawerContext) => KiviloDrawer(
+            title: Text(t.shareOnWhatsApp),
+            content: Text(t.shareLinkWarning),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(drawerContext, false),
+                child: Text(t.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(drawerContext, true),
+                child: Text(t.shareOnWhatsApp),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true || !mounted) return;
+      }
+    }
+    setState(() => _sharingWhatsApp = true);
+    try {
+      final String message;
+      if (report.status == 'COMPLETED') {
+        final resolvedLink = link ?? await _api.share(report.id);
+        _shareUrl = resolvedLink;
+        message = whatsappCompletedReportMessage(
+          address: report.property,
+          reportKind: reportKind,
+          reportLink: resolvedLink,
+        );
+      } else {
+        message = whatsappSigningLinkMessage(
+          address: report.property,
+          reportKind: reportKind,
+          signingLink: kiviloSigningLink(
+            report.id,
+            round: report.signingRound,
+          ),
+        );
+      }
+      await shareOnWhatsApp(message);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _sharingWhatsApp = false);
+    }
+  }
 
   Future<void> _openPdf(SignedReport report) async {
     if (_downloadingPdf) return;
@@ -584,6 +668,24 @@ class _ReportScreenState extends State<ReportScreen> {
             onPressed: _downloadingPdf ? null : () => _openPdf(report),
             icon: const Icon(Icons.description_outlined),
             label: Text(_downloadingPdf ? t.opening : t.viewPdf),
+          ),
+          if (_canShare(report)) ...[
+            const SizedBox(height: kiviloButtonGap),
+            OutlinedButton.icon(
+              onPressed: _sharingWhatsApp
+                  ? null
+                  : () => _shareWhatsApp(report),
+              icon: const KiviloWhatsAppIcon(size: 18),
+              label: Text(t.shareOnWhatsApp),
+            ),
+          ],
+          const SizedBox(height: 16),
+        ] else if (report.status == 'AWAITING_SIGNATURE' &&
+            _canShare(report)) ...[
+          OutlinedButton.icon(
+            onPressed: _sharingWhatsApp ? null : () => _shareWhatsApp(report),
+            icon: const KiviloWhatsAppIcon(size: 18),
+            label: Text(t.shareSigningLinkOnWhatsApp),
           ),
           const SizedBox(height: 16),
         ],

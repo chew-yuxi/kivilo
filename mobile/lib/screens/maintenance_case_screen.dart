@@ -518,8 +518,11 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
               TextButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) =>
-                        ReportScreen(id: claim.inspectionId!, api: _api),
+                    builder: (_) => ReportScreen(
+                      id: claim.inspectionId!,
+                      api: _api,
+                      canShare: item.role == 'AGENT',
+                    ),
                   ),
                 ),
                 icon: const Icon(Icons.description_outlined),

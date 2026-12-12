@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../models/listing.dart';
 import '../screens/marketing_photos_screen.dart';
 import '../services/photo_cache.dart';
@@ -170,7 +171,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
     final ctaLabel = widget.usage.unlimited
         ? 'Start a marketing campaign'
         : widget.usage.isTrial && widget.usage.remaining > 0
-        ? 'Try on your own photo (${widget.usage.remaining} free)'
+        ? t.stagingTryOwnPhotoFree(widget.usage.remaining)
         : 'Start a marketing campaign';
 
     return SafeArea(
