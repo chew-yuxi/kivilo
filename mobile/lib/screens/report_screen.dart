@@ -875,7 +875,7 @@ class _ReportScreenState extends State<ReportScreen> {
           label.toUpperCase(),
           style: TextStyle(
             color: context.kivilo.inkSecondary,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: AppLanguage.locale.languageCode == 'en' ? 0.8 : 0.0,
           ),

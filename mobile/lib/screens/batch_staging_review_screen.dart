@@ -676,7 +676,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
                                   'Staging',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 9,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
