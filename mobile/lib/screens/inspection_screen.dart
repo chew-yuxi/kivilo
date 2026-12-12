@@ -64,6 +64,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
     retainKey: 'inspection:${widget.id}',
   );
   bool _busy = false;
+  bool _sharingWhatsApp = false;
+  String? _sharedUrl;
   String? _error;
   int _roomViewTab = 0;
 
@@ -270,7 +272,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
         content: Text(
           reopening
               ? 'This check-out has no signatures, updates, or deposit statement yet. Reopening moves it back to Review so you can edit rooms, items, or photos.'
-              : '${t.recallCheckOutBody} Previously emailed signing links will stop working.',
+              : t.recallCheckOutBody,
         ),
         actions: [
           TextButton(
@@ -286,19 +288,22 @@ class _InspectionScreenState extends State<InspectionScreen> {
     );
     if (confirmed == true && mounted) {
       HapticFeedback.mediumImpact();
-      await _run(
-        () => inspection.kind == 'CHECK_OUT' &&
-                inspection.status == 'AWAITING_SIGNATURE'
-            ? _api.changeCheckOutSigning(
-                widget.id,
-                'recall',
-                inspection.signingRound ?? 0,
-              )
-            : _api.recallOrReopenInspection(
-                widget.id,
-                round: inspection.signingRound ?? 0,
-              ),
-      );
+      await _run(() async {
+        if (inspection.kind == 'CHECK_OUT' &&
+            inspection.status == 'AWAITING_SIGNATURE') {
+          await _api.changeCheckOutSigning(
+            widget.id,
+            'recall',
+            inspection.signingRound ?? 0,
+          );
+        } else {
+          await _api.recallOrReopenInspection(
+            widget.id,
+            round: inspection.signingRound ?? 0,
+          );
+        }
+        _sharedUrl = null;
+      });
     }
   }
 
@@ -383,7 +388,9 @@ class _InspectionScreenState extends State<InspectionScreen> {
 
   Future<void> _share(InspectionDetail inspection, Rect origin) =>
       _run(() async {
-        final url = inspection.shareUrl ?? await _api.share(widget.id);
+        final url =
+            _sharedUrl ?? inspection.shareUrl ?? await _api.share(widget.id);
+        _sharedUrl = url;
         if (!mounted) return;
         await SharePlus.instance.share(
           ShareParams(
@@ -394,39 +401,90 @@ class _InspectionScreenState extends State<InspectionScreen> {
         );
       });
 
-  Future<void> _shareWhatsAppReport(InspectionDetail inspection) =>
-      _run(() async {
-        final url = inspection.shareUrl ?? await _api.share(widget.id);
-        await shareOnWhatsApp(
-          whatsappCompletedReportMessage(
-            address: inspection.property,
-            reportKind: inspection.kind == 'CHECK_OUT'
-                ? 'check-out'
-                : 'check-in',
-            reportLink: url,
-          ),
-        );
-      });
+  Future<void> _shareWhatsAppReport(InspectionDetail inspection) async {
+    if (_busy || _sharingWhatsApp) return;
+    var url = _sharedUrl ?? inspection.shareUrl;
+    if (url == null) {
+      final confirmed = await showKiviloDrawer<bool>(
+        context: context,
+        builder: (drawerContext) => KiviloDrawer(
+          title: Text(t.shareOnWhatsApp),
+          content: Text(t.shareLinkWarning),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(drawerContext, false),
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(drawerContext, true),
+              child: Text(t.shareOnWhatsApp),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    setState(() => _sharingWhatsApp = true);
+    var minted = false;
+    try {
+      if (url == null) {
+        url = await _api.share(widget.id);
+        minted = true;
+        if (mounted) {
+          setState(() => _sharedUrl = url);
+        } else {
+          _sharedUrl = url;
+        }
+      }
+      await shareOnWhatsApp(
+        whatsappCompletedReportMessage(
+          address: inspection.property,
+          reportKind:
+              inspection.kind == 'CHECK_OUT' ? 'check-out' : 'check-in',
+          reportLink: url,
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _sharingWhatsApp = false);
+    }
+    if (minted && mounted) {
+      unawaited(_refresh().catchError((_) {}));
+    }
+  }
 
   Future<void> _shareWhatsAppSigningLink(
     InspectionDetail inspection,
     SigningParty party,
     String name,
-  ) => _run(() async {
+  ) async {
     final link = kiviloSigningLink(
       inspection.id,
       email: party.email,
       round: inspection.signingRound,
     );
-    await shareOnWhatsApp(
-      whatsappSigningLinkMessage(
-        address: inspection.property,
-        reportKind: inspection.kind == 'CHECK_OUT' ? 'check-out' : 'check-in',
-        signingLink: link,
-        recipientName: name,
-      ),
-    );
-  });
+    try {
+      await shareOnWhatsApp(
+        whatsappSigningLinkMessage(
+          address: inspection.property,
+          reportKind: inspection.kind == 'CHECK_OUT' ? 'check-out' : 'check-in',
+          signingLink: link,
+          recipientName: name,
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
+  }
 
   Future<void> _startCheckOut(InspectionDetail inspection) async {
     if (inspection.checkOutId != null) {
@@ -1347,7 +1405,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                             ),
                             const SizedBox(height: kiviloButtonGap),
                             OutlinedButton.icon(
-                              onPressed: _busy
+                              onPressed: (_busy || _sharingWhatsApp)
                                   ? null
                                   : () => _shareWhatsAppReport(inspection),
                               icon: const KiviloWhatsAppIcon(size: 18),
@@ -1367,7 +1425,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                       id: widget.id,
                                       api: _api,
                                       canShare: true,
-                                      initialShareUrl: inspection.shareUrl,
+                                      initialShareUrl:
+                                          _sharedUrl ?? inspection.shareUrl,
                                     ),
                                   ),
                                 ),
@@ -1851,7 +1910,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
         title: t.changesAtCheckOut,
         subtitle: inspection.findings.isEmpty
             ? t.recordAnythingThatDiffersFromTheAgreed
-            : '${inspection.findings.length} ${inspection.findings.length == 1 ? t.changeLabel : t.changes} recorded',
+            : t.changesRecordedCount(inspection.findings.length),
       ),
       if (inspection.latestAssessment != null) ...[
         const SizedBox(height: 12),

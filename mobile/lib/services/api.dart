@@ -2299,7 +2299,10 @@ class Api {
   /// unexpected server or parse failures surface cleanly to callers.
   Future<ReferralSummary?> fetchReferrals() async {
     try {
-      final response = await _get<Map<String, dynamic>>('/api/v1/referrals');
+      final response = await _get<Map<String, dynamic>>(
+        '/api/v1/referrals',
+        expectedOwnerId: currentOwnerId,
+      );
       final data = response.data;
       if (data == null) return null;
       final summary = ReferralSummary.fromJson(data);

@@ -5209,7 +5209,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recallAndEdit => '撤回并编辑';
 
   @override
-  String get recallCheckOutBody => '撤回本次签名请求并返回验房记录。已保存的备注和照片都会保留。';
+  String get recallCheckOutBody =>
+      '撤回本次签名请求并返回验房记录。已保存的备注和照片都会保留。此前发送的签署链接将会失效。';
 
   @override
   String get optionalCheckOutSignatures => '签名为可选项。验房后仍可添加注明日期的更新。';
@@ -5765,7 +5766,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get billingChooseSeats => '选择团队人数';
 
   @override
-  String get billingProExtraBenefits => '每月 100 次 AI 虚拟软装额度，50 GB 存储空间';
+  String get billingProExtraBenefits => '每月 100 点 AI 虚拟软装额度，50 GB 存储空间';
 
   @override
   String get billingUnlimitedActiveProperties => '不限活跃房源';
@@ -6049,12 +6050,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String referralCardHeadline(int welcome, int reward) {
-    return '送出 $welcome 次虚拟软装额度，赚取 $reward 次';
+    return '送出 $welcome 点虚拟软装额度，赚取 $reward 点';
   }
 
   @override
   String referralCardBody(int welcome, int reward, int max) {
-    return '将链接分享给中介。对方注册即可获赠 $welcome 次免费虚拟软装额度，完成首次交房报告或虚拟软装后，您即可获得 $reward 次额度（最多 $max 次推荐奖励）。';
+    return '将链接分享给同行中介。对方注册即可获赠 $welcome 点免费虚拟软装额度，完成首次交房报告或虚拟软装后，您即可获得 $reward 点额度（最多 $max 次推荐奖励）。';
   }
 
   @override
@@ -6085,28 +6086,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get referralCodeHint => '输入推荐码，例如 KVL8H2M9';
 
   @override
-  String get referralApply => '使用';
+  String get referralApply => '应用';
 
   @override
   String get referralApplying => '正在应用...';
 
   @override
   String referralClaimedWithCredits(String code, int credits) {
-    return '已使用推荐码 $code，已到账 $credits 次虚拟软装额度。';
+    return '已应用推荐码 $code，已到账 $credits 点虚拟软装额度。';
   }
 
   @override
   String referralClaimedAlready(String code) {
-    return '已使用推荐码 $code。';
+    return '已应用推荐码 $code。';
   }
 
   @override
   String referralAppliedStatus(String code) {
-    return '已使用推荐码：$code';
+    return '已应用推荐码：$code';
   }
 
   @override
-  String get billingTeamManagedOnWeb => '团队套餐由团队所有者或管理员在网页端管理。';
+  String get billingTeamManagedOnWeb => '团队套餐由团队所有者或管理员管理。';
 
   @override
   String get billingGooglePlayTerms =>
@@ -6119,7 +6120,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get billingManagedInGooglePlay => '此订阅在 Google Play 中管理。';
 
   @override
-  String get billingProUnlockStaging => '每月 100 次 AI 虚拟软装额度（含 2K 工作室高清）';
+  String get billingProUnlockStaging => '每月 100 点 AI 虚拟软装额度（含高清 (2K)）';
 
   @override
   String get billingProUnlockProperties => '不限活跃房源与续约数量';
@@ -6146,10 +6147,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dismissLabel => '关闭';
 
   @override
-  String get upgradeProStagingBanner => '升级专业版，享每月 100 次虚拟软装额度';
+  String get upgradeProStagingBanner => '升级专业版，享每月 100 点虚拟软装额度';
 
   @override
-  String get stagingTrialUsedUpgradeBanner => '免费软装试用已用完，升级专业版（每月 100 次）';
+  String get stagingTrialUsedUpgradeBanner => '免费软装试用已用完，升级专业版（每月 100 点）';
 
   @override
   String get stagingUnlimitedSummary => '不限虚拟软装额度，HDR 免费';
@@ -6159,17 +6160,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String stagingFreeRemainingSummary(int remaining) {
-    return '剩余 $remaining 次免费软装额度，HDR 免费';
+    return '剩余 $remaining 点免费软装额度，HDR 免费';
   }
 
   @override
   String stagingMonthlyRemainingSummary(int remaining, int limit) {
-    return '本月剩余 $remaining/$limit 次额度，HDR 免费';
+    return '本月剩余 $remaining/$limit 点额度，HDR 免费';
   }
 
   @override
   String stagingTryOwnPhotoFree(int remaining) {
-    return '用您的照片试一试（$remaining 次免费）';
+    return '用您的照片试一试（$remaining 点免费）';
   }
 
   @override
@@ -6177,52 +6178,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String stagingHdNeedsMoreCredits(int cost, int remaining) {
-    return '高清 (2K) 需要 $cost 次额度，您当前剩余 $remaining 次。可改用标准版（1 次额度）。';
+    return '高清 (2K) 需要 $cost 点额度，您当前剩余 $remaining 点。可改用标准版（1 点额度）。';
   }
 
   @override
   String stagingTrialUsedEditorPrompt(int limit) {
-    return '您已用完 $limit 次免费虚拟软装额度。专业版每月包含 100 次额度并支持高清 (2K)。';
+    return '您已用完 $limit 点免费虚拟软装额度。专业版每月包含 100 点额度并支持高清 (2K)。';
   }
 
   @override
   String stagingMonthlyUsedPrompt(int limit) {
-    return '您本月 $limit 次虚拟软装额度已全部用完，额度将于下月 1 日重置。';
+    return '您本月 $limit 点虚拟软装额度已全部用完，额度将于下月 1 日重置。';
   }
 
   @override
-  String stagingTrialRemainingNote(int remaining, int limit) {
-    return '剩余 $remaining/$limit 次免费试用额度。墙面、天花板与房间尺寸保持不变。';
+  String stagingTrialRemainingNote(int remaining) {
+    return '剩余 $remaining 点免费试用额度。墙面、天花板与房间尺寸保持不变。';
   }
 
   @override
   String get stagingNotEnoughCredits => '额度不足';
 
   @override
-  String get stagingQualityStandardSubtitle => '快速出图，1 次额度';
+  String get stagingQualityStandardSubtitle => '快速出图，1 点额度';
 
   @override
-  String get stagingQualityHdSubtitle => '2K 高清细节，2 次额度';
+  String get stagingQualityHdSubtitle => '2K 高清细节，2 点额度';
 
   @override
-  String get stagingQualityHdProOnly => '2 次额度，专业版专属';
+  String get stagingQualityHdProOnly => '2 点额度，专业版专属';
 
   @override
-  String get stagingQualityHdNeedsCredits => '需要 2 次额度';
+  String get stagingQualityHdNeedsCredits => '需要 2 点额度';
 
   @override
   String stagingTrialUsedBatchPrompt(int limit) {
-    return '您已用完 $limit 次免费虚拟软装额度。升级专业版即可享每月 100 次额度。';
+    return '您已用完 $limit 点免费虚拟软装额度。升级专业版即可享每月 100 点额度。';
   }
 
   @override
   String stagingBatchNeedsCredits(int total, int remaining) {
-    return '需要 $total 次额度，您当前剩余 $remaining 次。';
+    return '需要 $total 点额度，您当前剩余 $remaining 点。';
   }
 
   @override
   String stagingBatchNeedsPerPhoto(int cost, int remaining) {
-    return '每张照片需要 $cost 次额度，您本月剩余 $remaining 次。';
+    return '每张照片需要 $cost 点额度，您本月剩余 $remaining 点。';
   }
 
   @override
@@ -6235,17 +6236,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String stagingFreeTrialCreditsBadge(int remaining) {
-    return '$remaining 次免费试用额度';
+    return '$remaining 点免费试用额度';
   }
 
   @override
   String stagingCreditsLeftBadge(int remaining, int limit) {
-    return '剩余 $remaining/$limit 次额度';
+    return '剩余 $remaining/$limit 点额度';
   }
 
   @override
   String get cddUpgradeToProBody =>
-      '升级至 Kivilo 专业版，享不限活跃房源、每月 100 次虚拟软装额度、50 GB 存储空间及不限次客户尽职调查。';
+      '升级至 Kivilo 专业版，享不限活跃房源、每月 100 点虚拟软装额度、50 GB 存储空间及不限次客户尽职调查。';
 
   @override
   String get errorReferralNotFound => '未找到该推荐码，请核对后再试。';
@@ -6260,15 +6261,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorReferralAlreadyClaimed => '您的账户已使用过推荐码。';
 
   @override
-  String get errorReferralIneligible => '推荐码仅适用于尚未完成首次交房或虚拟软装的新账户。';
+  String get errorReferralIneligible => '推荐码仅适用于注册 14 天内且尚未完成首次交房或虚拟软装的新账户。';
 
   @override
-  String stagingMonthlyRemainingEditorNote(
-    int remaining,
-    int limit,
-    String plan,
-  ) {
-    return '本月剩余 $remaining/$limit 次额度（$plan）。墙面、天花板与房间尺寸保持不变。';
+  String stagingMonthlyRemainingEditorNote(int remaining, int limit) {
+    return '本月剩余 $remaining/$limit 点额度。墙面、天花板与房间尺寸保持不变。';
   }
 
   @override
@@ -6279,4 +6276,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stagingTrialUsedBadge => '试用已用完';
+
+  @override
+  String stagingTotalRemainingSummary(int remaining) {
+    return '剩余 $remaining 点虚拟软装额度，HDR 免费';
+  }
+
+  @override
+  String stagingTotalRemainingEditorNote(int remaining) {
+    return '当前剩余 $remaining 点虚拟软装额度。墙面、天花板与房间尺寸保持不变。';
+  }
+
+  @override
+  String stagingTotalCreditsLeftBadge(int remaining) {
+    return '剩余 $remaining 点额度';
+  }
+
+  @override
+  String get referralLoadFailed => '无法加载推荐信息。';
+
+  @override
+  String changesRecordedCount(int count) {
+    return '已记录 $count 项变更';
+  }
+
+  @override
+  String get viewCheckInReport => '查看入住检查报告';
+
+  @override
+  String get viewCheckOutReport => '查看退租检查报告';
+
+  @override
+  String get viewCheckInSignatures => '查看入住检查签名';
+
+  @override
+  String get viewCheckOutSignatures => '查看退租检查签名';
+
+  @override
+  String get continueCheckIn => '继续入住检查';
+
+  @override
+  String get continueCheckOut => '继续退租检查';
 }

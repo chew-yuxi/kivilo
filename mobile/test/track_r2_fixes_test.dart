@@ -805,7 +805,7 @@ void main() {
         await tester.tap(find.text(t.cancel));
         await tester.pumpAndSettle();
 
-        // 1 of 3 free credits left shows proper plural "1 of 3 free trial credits left".
+        // 1 of 3 free credits left shows proper singular "1 free trial credit left.".
         const oneLeftWorkspace = MarketingWorkspace(
           propertyId: 'prop-1',
           propertyAddress: '12 Marina Way',
@@ -841,7 +841,7 @@ void main() {
         await tester.tap(find.text('Stage room'));
         await tester.pumpAndSettle();
         expect(
-          find.textContaining('1 of 3 free trial credits left.'),
+          find.textContaining('1 free trial credit left.'),
           findsOneWidget,
         );
         await tester.tap(find.text(t.cancel));

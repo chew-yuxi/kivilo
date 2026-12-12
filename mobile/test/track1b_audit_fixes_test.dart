@@ -293,7 +293,7 @@ void main() {
 
       expect(
         find.textContaining(
-          'Team plans are managed on the web by a team owner or manager.',
+          'Team plans are managed by a team owner or manager.',
         ),
         findsOneWidget,
       );

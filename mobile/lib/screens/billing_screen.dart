@@ -44,6 +44,8 @@ class _BillingScreenState extends State<BillingScreen>
   bool _loading = true;
   bool _refreshing = false;
   bool _initialized = false;
+  bool _referralLoadFailed = false;
+  bool _retryingReferrals = false;
   int _generation = 0;
   late final StreamSubscription<void> _changes;
 
@@ -64,20 +66,36 @@ class _BillingScreenState extends State<BillingScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(_load());
+    if (state == AppLifecycleState.resumed && _initialized) {
+      unawaited(_load());
+    }
   }
 
-  Future<ReferralSummary?> _fetchReferralsSafely() async {
+  Future<({ReferralSummary? summary, bool failed})>
+  _fetchReferralsSafely() async {
     try {
-      return await widget.api.fetchReferrals();
+      final result = await widget.api.fetchReferrals();
+      return (summary: result, failed: false);
     } catch (error, stackTrace) {
       if (error is! ApiFailure) {
         ErrorReporter.report(error, stackTrace, 'billing_referrals');
       } else {
         debugPrint('BillingScreen fetchReferrals failed: ${error.message}');
       }
-      return _referrals;
+      return (summary: _referrals, failed: true);
     }
+  }
+
+  Future<void> _retryReferrals() async {
+    if (_retryingReferrals || !mounted) return;
+    setState(() => _retryingReferrals = true);
+    final result = await _fetchReferralsSafely();
+    if (!mounted) return;
+    setState(() {
+      _retryingReferrals = false;
+      _referrals = result.summary ?? _referrals;
+      _referralLoadFailed = result.failed;
+    });
   }
 
   Future<void> _initialize() async {
@@ -87,14 +105,15 @@ class _BillingScreenState extends State<BillingScreen>
       _error = null;
     });
     try {
-      final (teams, preference, referrals) = await (
+      final (teams, preference, referralResult) = await (
         widget.api.agencies(),
         widget.api.workspacePreference(),
         _fetchReferralsSafely(),
       ).wait;
       if (!mounted) return;
       _teams = teams.agencies;
-      _referrals = referrals;
+      _referrals = referralResult.summary;
+      _referralLoadFailed = referralResult.failed;
       final preferred = widget.initialWorkspace ?? preference;
       _workspace = preferred == 'personal'
           ? 'personal'
@@ -121,14 +140,15 @@ class _BillingScreenState extends State<BillingScreen>
       _refreshing = refreshing;
       _error = null;
     });
+    final referralsFuture = refreshing
+        ? _fetchReferralsSafely()
+        : Future.value((summary: _referrals, failed: _referralLoadFailed));
     try {
       final status = await widget.billing.status(_workspace);
-      final (products, referrals) = await (
-        status.canPurchase
-            ? widget.billing.products(status.products)
-            : Future.value(<ProductDetails>[]),
-        refreshing ? _fetchReferralsSafely() : Future.value(_referrals),
-      ).wait;
+      final products = status.canPurchase
+          ? await widget.billing.products(status.products)
+          : <ProductDetails>[];
+      final referralResult = await referralsFuture;
       if (!mounted || generation != _generation) return;
       final selected = products.any((product) => product.id == _selectedProduct)
           ? _selectedProduct
@@ -139,13 +159,21 @@ class _BillingScreenState extends State<BillingScreen>
                 products.firstOrNull?.id;
       setState(() {
         _status = status;
-        _referrals = referrals ?? _referrals;
+        _referrals = referralResult.summary ?? _referrals;
+        _referralLoadFailed = referralResult.failed;
         _products = products;
         _selectedProduct = selected;
       });
     } catch (error) {
+      final referralResult = await referralsFuture;
       if (mounted && generation == _generation) {
-        setState(() => _error = plainError(error));
+        setState(() {
+          _error = plainError(error);
+          if (refreshing) {
+            _referrals = referralResult.summary ?? _referrals;
+            _referralLoadFailed = referralResult.failed;
+          }
+        });
       }
     } finally {
       if (mounted && generation == _generation) {
@@ -319,8 +347,50 @@ class _BillingScreenState extends State<BillingScreen>
                       summary: referrals,
                       api: widget.api,
                       onSummaryUpdated: (updated) {
-                        if (mounted) setState(() => _referrals = updated);
+                        if (mounted) {
+                          setState(() {
+                            _referrals = updated;
+                            _referralLoadFailed = false;
+                          });
+                        }
                       },
+                    ),
+                  ] else if (_referralLoadFailed) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.kivilo.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: context.kivilo.hairline),
+                      ),
+                      child: Row(
+                        children: [
+                          KiviloGiftIcon(
+                            size: 18,
+                            color: context.kivilo.accent,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              t.referralLoadFailed,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: context.kivilo.inkSecondary,
+                                  ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _retryingReferrals
+                                ? null
+                                : _retryReferrals,
+                            child: Text(t.retry),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                   if (widget.billing.errorMessage != null) ...[
@@ -1010,10 +1080,9 @@ class _ReferralCardState extends State<_ReferralCard> {
                 autocorrect: false,
                 textCapitalization: TextCapitalization.characters,
                 textInputAction: TextInputAction.done,
-                onChanged: (_) {
-                  if (_claimError != null) setState(() => _claimError = null);
-                  setState(() {});
-                },
+                onChanged: (_) => setState(() {
+                  _claimError = null;
+                }),
                 onSubmitted: (_) => unawaited(_claimCode()),
                 decoration: InputDecoration(
                   labelText: t.referralCodeLabel,
