@@ -1,4 +1,4 @@
-import { PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
+import { FREE_MONTHLY_STAGINGS, PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
 
 export type GuideCategory = 'all' | 'handovers' | 'marketing' | 'tenancy' | 'teams_billing'
 
@@ -68,7 +68,7 @@ export const KIVILO_GUIDES: readonly KiviloGuideEntry[] = [
       'Generate portal headlines, summary, nearby MRT stations, and 1 km primary schools, then publish your tracked listing page to capture views and landlord-ready enquiry proof.',
     ],
     tips: [
-      `Free accounts include 1 free staging credit plus unlimited free HDR enhancement; Pro includes ${PRO_MONTHLY_STAGINGS} credits every month.`,
+      `Free accounts include ${FREE_MONTHLY_STAGINGS} free staging credits plus unlimited free HDR enhancement; Pro includes ${PRO_MONTHLY_STAGINGS} credits every month.`,
       'Always keep one original untouched photo on file alongside virtually staged views.',
     ],
   },
@@ -273,7 +273,7 @@ export const KIVILO_SUPPORT_PLAYBOOK: readonly SupportPlaybookEntry[] = [
     slug: 'staging-credits-billing',
     question: 'How do virtual staging credits and refunds work?',
     answer:
-      `HDR lighting polish is unlimited and free. Free accounts include 1 staging credit; Pro includes ${PRO_MONTHLY_STAGINGS} credits per month (Standard uses 1 credit, Studio HD 2K uses 2 credits). Any billing, subscription, or credit refund question goes directly to a person on our team.`,
+      `HDR lighting polish is unlimited and free. Free accounts include ${FREE_MONTHLY_STAGINGS} staging credits; Pro includes ${PRO_MONTHLY_STAGINGS} credits per month (Standard uses 1 credit, Studio HD 2K uses 2 credits). Any billing, subscription, or credit refund question goes directly to a person on our team.`,
     guideSlug: 'marketing-virtual-staging',
     image: '/guides/marketing-virtual-staging.jpg',
     imageCaption:

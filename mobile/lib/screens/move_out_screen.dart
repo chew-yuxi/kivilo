@@ -10,11 +10,15 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/agency.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/capture_queue.dart';
 import '../services/capture_store.dart';
+import '../services/play_billing.dart';
 import '../services/read_cache.dart';
+import '../services/store_billing.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_theme.dart';
+import 'billing_screen.dart';
 import 'supporting_documents_screen.dart';
 
 class MoveOutScreen extends StatefulWidget {
@@ -29,6 +33,7 @@ class MoveOutScreen extends StatefulWidget {
     this.propertyType,
     this.cache,
     this.queue,
+    this.billing,
   });
   final Api api;
   final AgencySummary? agency;
@@ -39,6 +44,7 @@ class MoveOutScreen extends StatefulWidget {
   final String? propertyType;
   final ReadCache? cache;
   final CaptureQueue? queue;
+  final StoreBilling? billing;
   @override
   State<MoveOutScreen> createState() => _MoveOutScreenState();
 }
@@ -58,7 +64,31 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
   List<PendingCapture> photos = [];
   bool busy = false, loaded = false;
   String? error, targetError;
+  bool _upgradeableError = false;
   Future<void> writes = Future.value();
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
+  Future<void> _openUpgrade() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(
+          api: widget.api,
+          billing: billing,
+          initialWorkspace: widget.agency?.id ?? 'personal',
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        error = null;
+        _upgradeableError = false;
+      });
+    }
+  }
   String get key =>
       'move-out-visit:${widget.agency?.id ?? 'personal'}:${widget.propertyId ?? 'new'}';
   String get stage => 'move-out-draft:$visitId';
@@ -138,7 +168,12 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
         }
       }
     } catch (e) {
-      if (mounted) setState(() => error = plainError(e));
+      if (mounted) {
+        setState(() {
+          error = plainError(e);
+          _upgradeableError = isPlanLimitError(e) || isQuotaUpgradeError(e);
+        });
+      }
     }
   }
 
@@ -182,13 +217,19 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
     setState(() {
       busy = true;
       error = null;
+      _upgradeableError = false;
     });
     try {
       await _persist();
       if (pickerIntent != null) await _recoverPicked();
       await task();
     } catch (e) {
-      if (mounted) setState(() => error = plainError(e));
+      if (mounted) {
+        setState(() {
+          error = plainError(e);
+          _upgradeableError = isPlanLimitError(e) || isQuotaUpgradeError(e);
+        });
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -1062,13 +1103,26 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                         ],
                       ],
                       if (error != null)
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            error!,
-                            style: TextStyle(
-                              color: kivilo.red,
-                            ),
+                        KiviloNotice(
+                          tone: KiviloTone.error,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  error!,
+                                  style: TextStyle(color: kivilo.red),
+                                ),
+                              ),
+                              if (_upgradeableError && _billing != null) ...[
+                                const SizedBox(height: 12),
+                                FilledButton(
+                                  onPressed: busy ? null : _openUpgrade,
+                                  child: const Text('Upgrade to Pro'),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       if (busy) const LinearProgressIndicator(),

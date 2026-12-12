@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { db } from '@/lib/db'
+import { assertCanAddProperty } from '@/lib/plan'
 import { actsAsAgent, standalonePropertyScope } from '@/lib/auth'
 import { allowsPropertyType, countryName, validPostcode } from '@/lib/country'
 import { propertyLabel } from '@/lib/format'
@@ -116,7 +117,7 @@ export async function createStandaloneProperty(actorId: string, raw: unknown) {
   const input = createPropertyInput.parse(raw)
   const actor = await db.stakeholder.findUnique({
     where: { id: actorId },
-    select: { id: true, country: true },
+    select: { id: true, teamId: true, country: true },
   })
   if (!actor) throw new Error('Account not found')
 
@@ -149,6 +150,8 @@ export async function createStandaloneProperty(actorId: string, raw: unknown) {
       })
       if (!member) throw new Error('Team not found')
     }
+
+    await assertCanAddProperty(actor, agencyId, tx)
 
     const resolvedLandlord =
       input.landlordName !== undefined || input.landlordEmail !== undefined

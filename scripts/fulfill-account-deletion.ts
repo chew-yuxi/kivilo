@@ -7,6 +7,7 @@ import { db } from '@/lib/db'
 import { sendAccountDeletionComplete } from '@/lib/email'
 import { retirePlayBilling } from '@/lib/play-billing'
 import { retireAppleBilling } from '@/lib/apple-billing'
+import { retireAirwallexBilling } from '@/lib/airwallex-billing'
 import { syncSubscription } from '@/lib/billing'
 import { isLive } from '@/lib/plan'
 import { stripe } from '@/lib/stripe'
@@ -153,6 +154,9 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
     // Apple requires the subscriber to cancel in their Apple Account. Keep a
     // tombstone so a renewed/restored receipt cannot recreate an erased account.
     await retireAppleBilling(person.id)
+    // Cancel any active Airwallex subscriptions and close pending checkouts so
+    // an erased user is never billed after deletion.
+    await retireAirwallexBilling(person.id)
     const managed = await db.subscription.findMany({ where: { managedById: person.id } })
     for (const { stripeSubscriptionId, status } of managed) {
       if (!stripeSubscriptionId || !isLive(status)) continue

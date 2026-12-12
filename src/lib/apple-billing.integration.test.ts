@@ -27,6 +27,7 @@ import { preparePlayPurchase } from '@/lib/play-billing'
 import { startCheckout } from '@/lib/billing-actions'
 import { APPLE_PRODUCTS } from '@/lib/apple-catalog'
 import { workspacePlan } from '@/lib/plan'
+import { PRO_PRICE_SGD_PER_SEAT } from '@/lib/plan-limits'
 import { POST as webhook } from '@/app/api/apple/notifications/route'
 import { AppleBillingError } from '@/lib/apple-billing-errors'
 import type { Stakeholder } from '@/generated/prisma'
@@ -214,5 +215,38 @@ describe('Apple entitlement boundary', () => {
         data: { googlePlayPurchaseId: playPurchase.id },
       }),
     ).rejects.toThrow(/Subscription_payment_provider_check|23514/)
+  })
+
+  it('stamps AccountAcquisition.firstPaidAt for production purchases only and stays idempotent', async () => {
+    const prodPayer = await person()
+    const sandboxPayer = await person()
+    const verifiedAt = new Date(Date.now() - 60_000)
+    await db.accountAcquisition.createMany({
+      data: [
+        { stakeholderId: prodPayer.id, verifiedAt, source: 'direct', entryPoint: 'IOS' },
+        { stakeholderId: sandboxPayer.id, verifiedAt, source: 'direct', entryPoint: 'IOS' },
+      ],
+    })
+
+    const prod = await purchase(prodPayer)
+    prod.state.environment = Environment.PRODUCTION
+    await reconcileApplePurchase(prod.id, Environment.PRODUCTION, prodPayer.id)
+    const afterFirst = await db.accountAcquisition.findUniqueOrThrow({ where: { stakeholderId: prodPayer.id } })
+    expect(afterFirst.firstPaidAt).toBeInstanceOf(Date)
+    expect(afterFirst.firstPaidInvoiceId).toBe(`apple:${prod.id}`)
+    expect(afterFirst.firstPaidAmount).toBe(PRO_PRICE_SGD_PER_SEAT * 100)
+    expect(afterFirst.firstPaidCurrency).toBe('sgd')
+
+    // Re-reconciliation stays idempotent and keeps original timestamp.
+    await reconcileApplePurchase(prod.id, Environment.PRODUCTION, prodPayer.id)
+    const afterSecond = await db.accountAcquisition.findUniqueOrThrow({ where: { stakeholderId: prodPayer.id } })
+    expect(afterSecond.firstPaidAt?.getTime()).toBe(afterFirst.firstPaidAt?.getTime())
+
+    // Sandbox purchases never stamp conversion metrics.
+    const sandbox = await purchase(sandboxPayer)
+    await reconcileApplePurchase(sandbox.id, Environment.SANDBOX, sandboxPayer.id)
+    const sandboxAcq = await db.accountAcquisition.findUniqueOrThrow({ where: { stakeholderId: sandboxPayer.id } })
+    expect(sandboxAcq.firstPaidAt).toBeNull()
+    expect(sandboxAcq.firstPaidInvoiceId).toBeNull()
   })
 })

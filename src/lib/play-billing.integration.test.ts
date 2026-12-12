@@ -32,6 +32,7 @@ import { db } from '@/lib/db'
 import { requireAgent } from '@/lib/auth'
 import { playBillingStatus, preparePlayPurchase, reconcilePlayPurchase, retirePlayBilling, verifyPlayPurchase } from '@/lib/play-billing'
 import { workspacePlan, PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT } from '@/lib/plan'
+import { PRO_PRICE_SGD_PER_SEAT } from '@/lib/plan-limits'
 import { setTeam } from '../../scripts/set-team'
 import { POST as rtdn } from '@/app/api/google-play/rtdn/route'
 import type { GooglePlaySubscription } from '@/lib/google-play'
@@ -362,5 +363,38 @@ describe('authenticated Google Play RTDN', () => {
     const failure = await rtdn(notification(token))
     expect(failure.status).toBe(503)
     expect(await failure.text()).not.toContain(token)
+  })
+
+  it('stamps AccountAcquisition.firstPaidAt for real Play purchases and skips test purchases', async () => {
+    const prodPayer = await person('prod-play')
+    const testPayer = await person('test-play')
+    const verifiedAt = new Date(Date.now() - 60_000)
+    await db.accountAcquisition.createMany({
+      data: [
+        { stakeholderId: prodPayer.id, verifiedAt, source: 'direct', entryPoint: 'ANDROID' },
+        { stakeholderId: testPayer.id, verifiedAt, source: 'direct', entryPoint: 'ANDROID' },
+      ],
+    })
+
+    const realPurchase = await purchase(prodPayer)
+    await verifyPlayPurchase(realPurchase.token)
+    const prodAcq = await db.accountAcquisition.findUniqueOrThrow({ where: { stakeholderId: prodPayer.id } })
+    expect(prodAcq.firstPaidAt).toBeInstanceOf(Date)
+    expect(prodAcq.firstPaidInvoiceId).toMatch(/^google_play:/)
+    expect(prodAcq.firstPaidAmount).toBe(PRO_PRICE_SGD_PER_SEAT * 100)
+    expect(prodAcq.firstPaidCurrency).toBe('sgd')
+
+    // Re-verifying stays idempotent.
+    await verifyPlayPurchase(realPurchase.token)
+    const prodAcqAgain = await db.accountAcquisition.findUniqueOrThrow({ where: { stakeholderId: prodPayer.id } })
+    expect(prodAcqAgain.firstPaidAt?.getTime()).toBe(prodAcq.firstPaidAt?.getTime())
+
+    // Test purchases never stamp conversion metrics.
+    const testPurchase = await purchase(testPayer)
+    testPurchase.value.testPurchase = {}
+    await verifyPlayPurchase(testPurchase.token)
+    const testAcq = await db.accountAcquisition.findUniqueOrThrow({ where: { stakeholderId: testPayer.id } })
+    expect(testAcq.firstPaidAt).toBeNull()
+    expect(testAcq.firstPaidInvoiceId).toBeNull()
   })
 })

@@ -2,6 +2,7 @@
   --ink: #141118;
   --muted: #52525b;
   --pink: #db2777;
+  --wrap-max: min(1360px, 92vw);
   color: var(--ink);
   background: var(--page-bg, #f7f5fa);
   overflow: clip;
@@ -44,12 +45,14 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  padding: 16px clamp(20px, 3.2vw, 52px) 0;
+  padding: 16px 0 0;
   pointer-events: none;
 }
 
 .header {
   width: 100%;
+  max-width: var(--wrap-max);
+  margin: 0 auto;
   min-height: 58px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -282,8 +285,9 @@
 
 .heroOuter {
   width: 100%;
+  max-width: var(--wrap-max);
   margin: 14px auto 0;
-  padding: 0 clamp(12px, 2.2vw, 36px);
+  padding: 0;
 }
 
 .heroCanvas {
@@ -413,6 +417,28 @@
   flex-shrink: 0;
 }
 
+.heroPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 13px 30px;
+  border-radius: 999px;
+  background: #db2777;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(219, 39, 119, 0.32);
+  transition: background 0.15s, transform 0.15s;
+  white-space: nowrap;
+}
+
+.heroPrimaryBtn:hover {
+  background: #be185d;
+  transform: translateY(-1px);
+}
+
 .heroWhiteBtn {
   display: inline-flex;
   align-items: center;
@@ -500,7 +526,7 @@
 }
 
 .walkthroughIntro {
-  max-width: min(1560px, 92vw);
+  max-width: var(--wrap-max);
   margin: 64px auto 0;
   display: flex;
   flex-direction: column;
@@ -516,7 +542,7 @@
 }
 
 .appShowcaseBand {
-  max-width: min(1560px, 92vw);
+  max-width: var(--wrap-max);
   margin: auto;
   padding: 92px 0 36px;
 }
@@ -610,7 +636,7 @@
 }
 
 .pricingBand {
-  max-width: min(1560px, 92vw);
+  max-width: var(--wrap-max);
   margin: auto;
   padding: 84px 0 56px;
 }
@@ -696,6 +722,14 @@
   color: #a1a1aa;
 }
 
+.planAnnualNote {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #f9a8d4;
+  font-variant-numeric: tabular-nums;
+}
+
 .planTagline {
   margin-top: 12px;
   font-size: 17px;
@@ -729,6 +763,80 @@
   width: 100%;
 }
 
+.planSubLink {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.planSubLink a {
+  color: #be185d;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.planSubLinkDark {
+  color: #a1a1aa;
+}
+
+.planSubLinkDark a {
+  color: #f9a8d4;
+}
+
+.creditPackStrip {
+  margin-top: 22px;
+  padding: 24px 28px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid rgba(17, 17, 20, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+}
+
+.creditPackCopy {
+  flex: 1 1 480px;
+}
+
+.creditPackCopy h3 {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.creditPackCopy p {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.creditPackBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: #141118;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.creditPackBtn:hover {
+  background: #27212e;
+}
+
 .pricingCompareNote {
   margin-top: 28px;
   text-align: center;
@@ -745,7 +853,7 @@
 }
 
 .faq {
-  max-width: min(1560px, 92vw);
+  max-width: var(--wrap-max);
   margin: auto;
   padding: 52px 0 64px;
   display: grid;
@@ -840,7 +948,7 @@
 }
 
 .resources {
-  max-width: min(1560px, 92vw);
+  max-width: var(--wrap-max);
   margin: auto;
   padding: 12px 0 88px;
   display: grid;
@@ -935,7 +1043,7 @@
 }
 
 .footerShell {
-  max-width: min(1560px, 92vw);
+  max-width: var(--wrap-max);
   margin: auto;
   background: #ffffff;
   color: var(--ink);
@@ -967,6 +1075,19 @@
   line-height: 1.65;
   color: var(--muted);
   margin-top: 16px;
+  max-width: 340px;
+}
+
+.footerEmail {
+  margin-top: 10px !important;
+  font-size: 15px !important;
+}
+
+.footerEmail a {
+  color: #be185d;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .footerTop nav {
@@ -1059,7 +1180,20 @@
     padding: 10px 14px 0;
   }
   .mobileNavBar {
-    display: none;
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    overflow-x: auto;
+    width: 100%;
+    margin: 8px auto 0;
+    padding: 2px 16px 4px;
+    font-size: 14px;
+    scrollbar-width: none;
+  }
+  .mobileNavBar a {
+    min-height: 36px;
+    padding: 6px 13px;
+    border: 1px solid rgba(20, 17, 24, 0.08);
   }
   .wordmark {
     font-size: 20px;
@@ -1092,6 +1226,7 @@
     font-size: 14px;
   }
   .heroOuter {
+    max-width: none;
     padding: 0 16px;
     margin-top: 20px;
   }
@@ -1200,6 +1335,13 @@
   .pricingBand {
     max-width: none;
     padding: 64px 16px 40px;
+  }
+  .creditPackStrip {
+    padding: 20px;
+    border-radius: 20px;
+  }
+  .creditPackBtn {
+    width: 100%;
   }
   .faq {
     max-width: none;

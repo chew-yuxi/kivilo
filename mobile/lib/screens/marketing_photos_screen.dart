@@ -81,6 +81,8 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
   static const _allRoomsFilter = '__all__';
 
   late final _api = widget.api ?? Api();
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
   late Loading<MarketingWorkspace> _loading = _api.load(
     () => _api.marketingAssets(widget.propertyId),
     retainKey: 'marketing:${widget.propertyId}',
@@ -108,7 +110,6 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
   int _saveTotal = 0;
   String? _agentName;
   late int _activeTab = widget.initialTab.clamp(0, 1);
-  bool _kickoffPromptShown = false;
   bool _draftSavedInSession = false;
   int _listingRevision = 0;
 
@@ -121,31 +122,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       _loading.fresh
           .then((workspace) {
             _syncPollForWorkspace(workspace);
-            _maybePromptKickoff(workspace);
           })
           .catchError((_) {}),
     );
-  }
-
-  void _maybePromptKickoff(MarketingWorkspace? workspace) {
-    if (!mounted || workspace == null) return;
-    if (!widget.promptListingCopy ||
-        _kickoffPromptShown ||
-        workspace.hasListingDescription ||
-        _draftSavedInSession ||
-        _activeTab != 0) {
-      return;
-    }
-    _kickoffPromptShown = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          !(ModalRoute.of(context)?.isCurrent ?? false) ||
-          _activeTab != 0 ||
-          _uploading) {
-        return;
-      }
-      unawaited(_openCopyKickoff(workspace));
-    });
   }
 
   Future<void> _openCopyKickoff(MarketingWorkspace workspace) async {
@@ -462,7 +441,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
             workspace: workspace,
             api: _api,
             imageFor: _imageFor,
-            onUpgrade: _openUpgrade,
+            onUpgrade: _billing != null ? _openUpgrade : null,
             initialFiles: files.take(30).toList(),
             uploadFile: (file, sortOrder) =>
                 _uploadSingleFile(file, roomLabel, sortOrder: sortOrder),
@@ -571,7 +550,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
 
       if (failedFiles.isNotEmpty) {
         final err = firstUploadError;
-        final is403 = err is ApiFailure && err.statusCode == 403;
+        final isUpgradeable =
+            (err is ApiFailure && err.statusCode == 403) ||
+            (err != null && isQuotaUpgradeError(err));
         final usage = _loading.latest?.stagingUsage;
         final canUpgrade =
             usage == null ||
@@ -588,7 +569,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
-            action: is403 && canUpgrade && billing != null
+            action: isUpgradeable && canUpgrade && billing != null
                 ? SnackBarAction(label: 'Upgrade', onPressed: _openUpgrade)
                 : SnackBarAction(
                     label: t.retry,
@@ -940,24 +921,14 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
   }
 
   Future<void> _openUpgrade() async {
-    final billing =
-        widget.billing ?? AppleBilling.current ?? PlayBilling.current;
-    if (billing != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => BillingScreen(api: _api, billing: billing),
-        ),
-      );
-      if (mounted) await _refresh();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'To upgrade to Pro, tap your initials on the main screen, then Account, then your plan.',
-          ),
-        ),
-      );
-    }
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(api: _api, billing: billing),
+      ),
+    );
+    if (mounted) await _refresh();
   }
 
   Future<void> _openBatchComposer(
@@ -983,7 +954,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
           workspace: workspace,
           api: _api,
           imageFor: _imageFor,
-          onUpgrade: _openUpgrade,
+          onUpgrade: _billing != null ? _openUpgrade : null,
           initialGroups: allGroups,
           preselectedIds: preselectedIds,
           initialStyle: _batchStyle,
@@ -1705,6 +1676,57 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                   ],
                                 ),
                               ),
+                              if (usage != null &&
+                                  usage.isTrial &&
+                                  usage.remaining <= 0) ...[
+                                const SizedBox(height: 10),
+                                Material(
+                                  color: kivilo.amberSoft,
+                                  borderRadius: BorderRadius.circular(10),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: InkWell(
+                                    onTap: _billing != null
+                                        ? _openUpgrade
+                                        : null,
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: _billing != null ? 44 : 0,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 8,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                'Free staging trial used, upgrade to Pro (100/mo)',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .labelMedium
+                                                    ?.copyWith(
+                                                      color: kivilo.amber,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                              ),
+                                            ),
+                                            if (_billing != null) ...[
+                                              const SizedBox(width: 6),
+                                              Icon(
+                                                Icons.chevron_right,
+                                                size: 18,
+                                                color: kivilo.amber,
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                               if (batchSummary != null &&
                                   (batchSummary.hasActive ||
                                       batchSummary.batchId !=
@@ -1930,6 +1952,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                     propertyId: widget.propertyId,
                     api: _api,
                     freshOnly: _listingRevision > 0,
+                    billing:
+                        widget.billing ??
+                        AppleBilling.current ??
+                        PlayBilling.current,
                   ),
                 ),
               ],

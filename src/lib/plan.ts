@@ -30,16 +30,23 @@ export function isLive(status: string) {
   return LIVE_STATUSES.includes(status)
 }
 
-type SubscriptionState = Pick<Subscription, 'status' | 'googlePlayPurchaseId' | 'currentPeriodEnd'> & Partial<Pick<Subscription, 'applePurchaseId'>>
+type SubscriptionState = Pick<Subscription, 'status' | 'googlePlayPurchaseId' | 'currentPeriodEnd'> &
+  Partial<Pick<Subscription, 'applePurchaseId' | 'airwallexSubscriptionId'>>
 
 /// Google cancellation preserves the paid period; expiry is enforced locally even if
-/// a notification is delayed. Stripe renewals get a 24h webhook grace after currentPeriodEnd.
+/// a notification is delayed. Stripe and Airwallex renewals get a 24h webhook grace after currentPeriodEnd.
 export function subscriptionIsLive(subscription: SubscriptionState, now = new Date()) {
   if (subscription.applePurchaseId) return ['APPLE_ACTIVE', 'APPLE_CANCELED', 'APPLE_GRACE_PERIOD', 'APPLE_RETIRED'].includes(subscription.status) &&
     !!subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
   if (subscription.googlePlayPurchaseId) {
     return ['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD', 'SUBSCRIPTION_STATE_CANCELED']
       .includes(subscription.status) && !!subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
+  }
+  if (subscription.airwallexSubscriptionId) {
+    const liveAirwallex = ['AIRWALLEX_ACTIVE', 'AIRWALLEX_IN_TRIAL', 'AIRWALLEX_PAST_DUE', 'active', 'past_due'].includes(subscription.status)
+    if (!liveAirwallex) return false
+    if (!subscription.currentPeriodEnd) return false
+    return subscription.currentPeriodEnd.getTime() + STRIPE_RENEWAL_GRACE_MS > now.getTime()
   }
   if (subscription.status === 'comped') return true
   if (!isLive(subscription.status)) return false
@@ -54,6 +61,10 @@ export function subscriptionCanResume(subscription: SubscriptionState, now = new
   if (subscription.applePurchaseId) return ['APPLE_CANCELED', 'APPLE_RETIRED'].includes(subscription.status)
     ? !!subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
     : ['APPLE_ACTIVE', 'APPLE_GRACE_PERIOD', 'APPLE_BILLING_RETRY'].includes(subscription.status)
+  if (subscription.airwallexSubscriptionId) {
+    if (['AIRWALLEX_CANCELLED', 'AIRWALLEX_EXPIRED', 'canceled'].includes(subscription.status)) return false
+    return ['AIRWALLEX_ACTIVE', 'AIRWALLEX_IN_TRIAL', 'AIRWALLEX_PAST_DUE', 'AIRWALLEX_UNPAID', 'active', 'past_due'].includes(subscription.status)
+  }
   if (!subscription.googlePlayPurchaseId) return isLive(subscription.status)
   if (['SUBSCRIPTION_STATE_EXPIRED', 'SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED'].includes(subscription.status)) return false
   if (subscription.status === 'SUBSCRIPTION_STATE_CANCELED') return !!subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
@@ -112,10 +123,60 @@ function activeTenancy(agent: Pick<Stakeholder, 'id' | 'teamId'>, agencyId?: str
         ...(agent.teamId ? { agent: { teamId: agent.teamId } } : { agentId: agent.id }),
       },
       { endDate: { gte: new Date() } },
-      { property: { trashedAt: null } },
+      { property: { trashedAt: null, archivedAt: null } },
       { inspections: { none: { kind: 'CHECK_OUT', status: 'COMPLETED' } } },
     ],
   }
+}
+
+/// Standalone pre-lease/marketing properties without any tenancy yet also consume a
+/// workspace slot until archived, trashed, or converted into a tenancy.
+function activeStandaloneProperty(agent: Pick<Stakeholder, 'id' | 'teamId'>, agencyId?: string | null): Prisma.PropertyWhereInput {
+  return {
+    trashedAt: null,
+    archivedAt: null,
+    tenancies: { none: {} },
+    ...(agencyId
+      ? { agencyId }
+      : {
+          ...(agencyId === null && { agencyId: null }),
+          ...(agent.teamId ? { createdBy: { teamId: agent.teamId } } : { createdById: agent.id }),
+        }),
+  }
+}
+
+function activeWorkspaceProperty(agent: Pick<Stakeholder, 'id' | 'teamId'>, agencyId?: string | null): Prisma.PropertyWhereInput {
+  return {
+    OR: [
+      { tenancies: { some: activeTenancy(agent, agencyId) } },
+      activeStandaloneProperty(agent, agencyId),
+    ],
+  }
+}
+
+/// Counts active properties across an agent's Personal pool plus all Free Teams they own
+/// or manage, so creating multiple Free Teams cannot multiply the Free active-property allowance.
+async function freeOwnerActiveProperties(
+  agent: Pick<Stakeholder, 'id' | 'teamId'>,
+  client: Prisma.TransactionClient,
+  now = new Date(),
+): Promise<number> {
+  if (agent.teamId) {
+    return client.property.count({ where: activeWorkspaceProperty(agent, null) })
+  }
+  const managedAgencies = await client.agencyMembership.findMany({
+    where: { stakeholderId: agent.id, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } },
+    select: { agencyId: true, agency: { select: { subscription: true } } },
+  })
+  const freeAgencyIds = managedAgencies
+    .filter(({ agency }) => !agency.subscription || !subscriptionIsLive(agency.subscription, now))
+    .map(({ agencyId }) => agencyId)
+
+  const scopes: Prisma.PropertyWhereInput[] = [activeWorkspaceProperty(agent, null)]
+  for (const freeAgencyId of freeAgencyIds) {
+    scopes.push(activeWorkspaceProperty(agent, freeAgencyId))
+  }
+  return client.property.count({ where: { OR: scopes } })
 }
 
 export async function workspacePlan(
@@ -124,15 +185,21 @@ export async function workspacePlan(
   client: Prisma.TransactionClient = db,
 ) {
   const target = await resolveBillingWorkspace(agent, agencyId, client)
-  const [subscription, active] = await Promise.all([
+  const [subscription, workspaceActive] = await Promise.all([
     client.subscription.findUnique({
       where: target.where,
       include: { managedBy: { select: { id: true, name: true } } },
     }),
-    client.property.count({ where: { tenancies: { some: activeTenancy(agent, agencyId) } } }),
+    client.property.count({ where: activeWorkspaceProperty(agent, agencyId) }),
   ])
 
   const pro = subscription !== null && subscriptionIsLive(subscription)
+  // Share the Free property cap across Personal and Free Teams the actor owns/manages,
+  // without falsely blocking an AGENT working inside a colleague's empty Free Team.
+  const applySharedFreeCap = !pro && !agent.teamId && (target.kind === 'stakeholder' || target.canManage)
+  const active = applySharedFreeCap
+    ? Math.max(workspaceActive, await freeOwnerActiveProperties(agent, client))
+    : workspaceActive
   const seats = pro ? subscription.seats : 1
   return {
     plan: pro ? ('PRO' as const) : ('FREE' as const),
@@ -171,10 +238,20 @@ export async function assertCanAddProperty(
   client: Prisma.TransactionClient = db,
   existingPropertyId?: string,
 ) {
+  // Serialize concurrent property creations against the billing workspace quota when
+  // running inside a transaction (guards against parallel Free-cap TOCTOU races).
+  if ('$executeRaw' in client && typeof client.$executeRaw === 'function') {
+    const quotaKey = agencyId
+      ? `property-quota:agency:${agencyId}`
+      : agent.teamId
+        ? `property-quota:team:${agent.teamId}`
+        : `property-quota:stakeholder:${agent.id}`
+    await client.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${quotaKey}, 0))`
+  }
   // A renewal or assignment can reuse a property already in this pool. Only an
   // increase in active properties consumes another place.
   if (existingPropertyId && await client.property.findFirst({
-    where: { id: existingPropertyId, tenancies: { some: activeTenancy(agent, agencyId) } }, select: { id: true },
+    where: { id: existingPropertyId, ...activeWorkspaceProperty(agent, agencyId) }, select: { id: true },
   })) return
   const { active, limit, unlimitedProperties, needsMoreSeats } = await workspacePlan(agent, agencyId, client)
   if ((!unlimitedProperties && active >= limit) || needsMoreSeats) throw new Error('Plan limit reached')

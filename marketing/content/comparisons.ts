@@ -1,4 +1,24 @@
+import {
+  FREE_ACTIVE_PROPERTIES,
+  FREE_MONTHLY_STAGINGS,
+  PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
+  PRO_ANNUAL_PRICE_SGD_PER_SEAT,
+  PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_SGD_PER_SEAT,
+  STAGING_CREDIT_COST,
+  STAGING_CREDIT_PACKS,
+} from "../../src/lib/plan-limits"
 import type { ResourceArticle } from "./types"
+
+const proRatePerCredit = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
+const proRate2k = (
+  (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS) *
+  STAGING_CREDIT_COST.STUDIO_HD
+).toFixed(2)
+const proFiveCreditCost = ((PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS) * 10).toFixed(2)
+const starterPack = STAGING_CREDIT_PACKS.CREDITS_10
+const unitPack = STAGING_CREDIT_PACKS.CREDITS_25
+const kiviloPublishedPricingSummary = `Kivilo publishes transparent SGD pricing upfront: Free covers up to ${FREE_ACTIVE_PROPERTIES} active properties and ${FREE_MONTHLY_STAGINGS} free staging credits; Pro is S$${PRO_PRICE_SGD_PER_SEAT}/month per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly at S$${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/year) for unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly staging credits, 60-second room videos, and 50 GB storage, with Teams billed on web and pay-as-you-go credit packs from S$${starterPack.priceSgd}.`
 
 const reportAndRunProduct = {
   label: "Report and Run: photo reporting",
@@ -137,9 +157,9 @@ export const comparisons: ResourceArticle[] = [
     description:
       "Compare Kivilo and Virtual Staging AI: monthly cost per photo, batch workflow, window preservation, CEA disclosure badges, listing copy and handover tools.",
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-12",
     summary:
-      "Virtual Staging AI offers a standalone staging subscription starting from US$16 to US$79 per month (billed yearly) with 10-second turnaround, 50+ styles, furniture removal, and unlimited regenerations. Kivilo pairs Singapore-calibrated virtual staging (100 credits/month for S$49 on Pro, batch Drop & Go for 30 photos, automated window verification, CEA labeling, and AI MRT/1 km school listing copy) with full signed rental check-in to check-out handovers.",
+      `Virtual Staging AI offers a standalone staging subscription starting from US$16 to US$79 per month (billed yearly) with 10-second turnaround, 50+ styles, furniture removal, and unlimited regenerations. Kivilo pairs Singapore-calibrated virtual staging (${PRO_MONTHLY_STAGINGS} credits/month for S$${PRO_PRICE_SGD_PER_SEAT} on Pro, or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly, plus pay-as-you-go credit packs from S$${starterPack.priceSgd}, batch Drop & Go for 30 photos, automated window verification, CEA labeling, and AI MRT/1 km school listing copy) with full signed rental check-in to check-out handovers.`,
     summarySources: [vsaiHome, vsaiPrices],
     heroFigure: {
       src: "/staging/living-after.jpg",
@@ -157,7 +177,7 @@ export const comparisons: ResourceArticle[] = [
       rows: [
         {
           topic: "Entry and Pro pricing",
-          kivilo: "Free plan includes 1 trial staging credit + unlimited HDR; Pro is S$49/month per seat for 100 credits (S$0.49/Standard photo), unlimited properties, and 50 GB storage.",
+          kivilo: `Free plan includes ${FREE_MONTHLY_STAGINGS} free staging credits + unlimited HDR; pay-as-you-go packs cost S$${starterPack.priceSgd} (${starterPack.credits} credits) or S$${unitPack.priceSgd} (${unitPack.credits} credits, never expire); Pro is S$${PRO_PRICE_SGD_PER_SEAT}/month per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) for ${PRO_MONTHLY_STAGINGS} credits (S$${proRatePerCredit}/Standard photo), unlimited properties, and 50 GB storage.`,
           competitor: "Basic US$16/mo (6 photos), Standard US$19/mo (20 photos), Professional US$39/mo (60 photos), Enterprise US$79/mo (150 photos) when billed yearly.",
           source: vsaiPrices,
         },
@@ -175,7 +195,7 @@ export const comparisons: ResourceArticle[] = [
         },
         {
           topic: "Singapore listing compliance and copy",
-          kivilo: "Optional CEA 'Virtually staged' badge, agent watermark, AI MRT and 1 km primary school copy, and tracked /l/[slug] microsite for PropertyGuru and 99.co.",
+          kivilo: "Optional CEA 'Virtually staged' badge, agent watermark, AI MRT and 1 km primary school copy, and tracked listing links for PropertyGuru and 99.co.",
           competitor: "Outputs watermark-free staged images with commercial rights; listing copy and portal links stay outside the tool.",
           source: vsaiPrices,
         },
@@ -215,7 +235,7 @@ export const comparisons: ResourceArticle[] = [
       {
         question: "Which costs less per photo: Kivilo Pro or Virtual Staging AI?",
         answer:
-          "At month-to-month billing, Kivilo Pro is S$49/month for 100 Standard credits (S$0.49 per credit, or S$0.98 per 2K Studio HD photo) plus unlimited free HDR and full handover software. Virtual Staging AI lists US$19/mo for 20 photos and US$39/mo for 60 photos when billed yearly (higher if billed monthly), without handover or listing copy features.",
+          `At month-to-month billing, Kivilo Pro is S$${PRO_PRICE_SGD_PER_SEAT}/month (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly) for ${PRO_MONTHLY_STAGINGS} Standard credits (S$${proRatePerCredit} per credit, or S$${proRate2k} per 2K Studio HD photo) plus unlimited free HDR and full handover software. Virtual Staging AI lists US$19/mo for 20 photos and US$39/mo for 60 photos when billed yearly (higher if billed monthly), without handover or listing copy features.`,
       },
       {
         question: "Does Kivilo remove existing clutter before staging like Virtual Staging AI?",
@@ -240,11 +260,11 @@ export const comparisons: ResourceArticle[] = [
     category: "staging",
     title: "Kivilo vs Apply Design for virtual staging workflows",
     description:
-      "Compare Kivilo's automated 30-photo Drop & Go staging (S$0.49/credit on Pro) with Apply Design's coin-based manual drag-and-drop and auto staging (US$7 to US$15/image).",
+      `Compare Kivilo's automated 30-photo Drop & Go staging (S$${proRatePerCredit}/credit on Pro, or pay-as-you-go packs from S$${starterPack.priceSgd}) with Apply Design's coin-based manual drag-and-drop and auto staging (US$7 to US$15/image).`,
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-12",
     summary:
-      "Apply Design sells pay-as-you-go Apply Coins (US$7 to US$10 per coin) for manual drag-and-drop 3D furniture placement (1 coin per 2D photo) or 15-minute auto staging (1.5 coins), plus 360-degree panoramas and multi-angle room continuity. Kivilo optimizes for agent speed across whole units: batch Drop & Go up to 30 photos, automated window verification, free HDR, AI MRT/school copy, and signed rental handovers at S$49/month for 100 credits.",
+      `Apply Design sells pay-as-you-go Apply Coins (US$7 to US$10 per coin) for manual drag-and-drop 3D furniture placement (1 coin per 2D photo) or 15-minute auto staging (1.5 coins), plus 360-degree panoramas and multi-angle room continuity. Kivilo optimizes for agent speed across whole units: batch Drop & Go up to 30 photos, automated window verification, free HDR, AI MRT/school copy, and signed rental handovers at S$${PRO_PRICE_SGD_PER_SEAT}/month (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) for ${PRO_MONTHLY_STAGINGS} credits, plus non-expiring Credit Packs starting at S$${starterPack.priceSgd}.`,
     summarySources: [applyDesignHome, applyDesignPricing],
     heroFigure: {
       src: "/staging/bedroom-after.jpg",
@@ -262,7 +282,7 @@ export const comparisons: ResourceArticle[] = [
       rows: [
         {
           topic: "Pricing structure",
-          kivilo: "Free trial (1 credit + unlimited HDR), or Pro at S$49/mo for 100 monthly credits (S$0.49/Standard, S$0.98/2K HD).",
+          kivilo: `Free tier (${FREE_MONTHLY_STAGINGS} free staging credits + unlimited HDR), pay-as-you-go Credit Packs (S$${starterPack.priceSgd} for ${starterPack.credits} or S$${unitPack.priceSgd} for ${unitPack.credits}, never expire), or Pro at S$${PRO_PRICE_SGD_PER_SEAT}/mo (S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) for ${PRO_MONTHLY_STAGINGS} monthly credits (S$${proRatePerCredit}/Standard, S$${proRate2k}/2K HD).`,
           competitor: "Prepaid Apply Coins at US$10 (1 to 9 coins), US$8 (10 to 19), or US$7 (20+). Auto 2D costs 1.5 coins; DIY 2D costs 1 coin; 360 costs 2 to 2.5 coins.",
           source: applyDesignPricing,
         },
@@ -292,7 +312,7 @@ export const comparisons: ResourceArticle[] = [
         title: "When manual 3D curation makes sense vs Drop & Go batching",
         paragraphs: [
           "If you market ultra-high-end residences where an interior designer wants to place exact catalog SKU armchairs across three camera angles and 360 tours, Apply Design's DIY drag-and-drop editor gives granular piece-by-piece control at US$7 to US$10 per coin (with no monthly fee and no coin expiration noted on bundles).",
-          "For everyday rental and resale units where agents shoot 10 to 25 photos on a phone and need listings live on PropertyGuru and 99.co the same afternoon, spending 10 minutes per photo manually placing 3D assets slows down turnaround. Kivilo stages a 10-photo unit in one Drop & Go batch for roughly S$4.90 worth of Pro credits, runs an automated window check on every render, and builds the tracked listing page immediately.",
+          `For everyday rental and resale units where agents shoot 10 to 25 photos on a phone and need listings live on PropertyGuru and 99.co the same afternoon, spending 10 minutes per photo manually placing 3D assets slows down turnaround. Kivilo stages a 10-photo unit in one Drop & Go batch for roughly S$${proFiveCreditCost} worth of Pro credits, runs an automated window check on every render, and builds the tracked listing link immediately.`,
         ],
         sources: [applyDesignHome, applyDesignPricing],
       },
@@ -301,7 +321,7 @@ export const comparisons: ResourceArticle[] = [
       {
         question: "Does Apply Design require a monthly subscription?",
         answer:
-          "No. Apply Design uses prepaid Apply Coins (US$7 to US$10 per coin), costing 1 coin per DIY 2D image or 1.5 coins per Auto 2D image. Kivilo offers both a S$0 Free tier (1 trial credit + unlimited HDR) and a S$49/month Pro subscription that covers 100 staging credits plus full rental handover tools.",
+          `No. Apply Design uses prepaid Apply Coins (US$7 to US$10 per coin), costing 1 coin per DIY 2D image or 1.5 coins per Auto 2D image. Kivilo offers a S$0 Free tier (${FREE_MONTHLY_STAGINGS} free staging credits + unlimited HDR), non-expiring pay-as-you-go Credit Packs on web (S$${starterPack.priceSgd} for ${starterPack.credits} credits or S$${unitPack.priceSgd} for ${unitPack.credits} credits), and Pro at S$${PRO_PRICE_SGD_PER_SEAT}/month (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) for ${PRO_MONTHLY_STAGINGS} monthly credits plus full rental handover tools.`,
       },
       {
         question: "Which is faster for staging a full 3-bedroom condo?",
@@ -320,11 +340,11 @@ export const comparisons: ResourceArticle[] = [
     category: "staging",
     title: "Kivilo vs BoxBrownie for virtual staging and photo editing",
     description:
-      "Compare Kivilo's instant AI staging (S$49/mo for 100 credits) with BoxBrownie's US$30/photo human virtual staging (48-hour turnaround). Calculate real unit launch cost and speed.",
+      `Compare Kivilo's instant AI staging (S$${PRO_PRICE_SGD_PER_SEAT}/mo for ${PRO_MONTHLY_STAGINGS} credits, or Credit Packs from S$${starterPack.priceSgd}) with BoxBrownie's US$30/photo human virtual staging (48-hour turnaround). Calculate real unit launch cost and speed.`,
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-12",
     summary:
-      "BoxBrownie uses human photo editors on a pay-as-you-go basis: US$30 per virtually staged image, US$2 per image enhancement, US$5 for Day to Dusk, and US$5 to US$10 for item removal, with turnaround up to 48 hours. Kivilo gives Singapore agents instant window-locked AI staging (100 credits/month for S$49 on Pro, or S$0.49 per Standard credit), unlimited free HDR polish, batch ZIP export, and signed handover reports in one place.",
+      `BoxBrownie uses human photo editors on a pay-as-you-go basis: US$30 per virtually staged image, US$2 per image enhancement, US$5 for Day to Dusk, and US$5 to US$10 for item removal, with turnaround up to 48 hours. Kivilo gives Singapore agents instant window-locked AI staging (${PRO_MONTHLY_STAGINGS} credits/month for S$${PRO_PRICE_SGD_PER_SEAT} on Pro, or S$${proRatePerCredit} per Standard credit, plus pay-as-you-go packs from S$${starterPack.priceSgd}), unlimited free HDR polish, batch ZIP export, and signed handover reports in one place.`,
     summarySources: [boxBrownieStaging, boxBrowniePricing],
     heroFigure: {
       src: "/staging/kitchen-after.jpg",
@@ -342,7 +362,7 @@ export const comparisons: ResourceArticle[] = [
       rows: [
         {
           topic: "Virtual staging cost per photo",
-          kivilo: "S$49/month on Pro for 100 credits (S$0.49 per Standard credit, S$0.98 per 2K Studio HD photo). Free plan gives 1 trial credit.",
+          kivilo: `S$${PRO_PRICE_SGD_PER_SEAT}/month on Pro (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) for ${PRO_MONTHLY_STAGINGS} credits (S$${proRatePerCredit}/Standard, S$${proRate2k}/2K HD). Pay-as-you-go packs cost S$${starterPack.priceSgd} (${starterPack.credits} credits) or S$${unitPack.priceSgd} (${unitPack.credits} credits). Free includes ${FREE_MONTHLY_STAGINGS} credits.`,
           competitor: "US$30 per 2D virtual staging image (US$60 for 360 virtual staging), pay as you go.",
           source: boxBrowniePricing,
         },
@@ -360,7 +380,7 @@ export const comparisons: ResourceArticle[] = [
         },
         {
           topic: "Floor plans and rental handovers",
-          kivilo: "Upload property floor plans, pin inspected rooms, collect signed check-in reports, and publish tracked /l/[slug] listings inside the same app.",
+          kivilo: "Upload property floor plans, pin inspected rooms, collect signed check-in reports, and publish tracked listing links inside the same app.",
           competitor: "Floor plan redraws priced separately (US$30 to US$40 per plan); no rental handover or tenancy workflows.",
           source: boxBrowniePricing,
         },
@@ -372,7 +392,7 @@ export const comparisons: ResourceArticle[] = [
         title: "What staging one 4-room HDB or 3-bedroom condo costs",
         paragraphs: [
           "Suppose you prepare 1 living room, 3 bedrooms, 1 balcony twilight shot, and 4 HDR room shots for a single rental or resale launch. On BoxBrownie, 4 virtually staged photos (US$120), 1 Day to Dusk (US$5), and 4 image enhancements (US$8) total US$133 (around S$175+) before adding item removal or revisions, and arrive up to two days later.",
-          "In Kivilo Pro (S$49/month), staging those 4 rooms + 1 balcony twilight uses 5 of your 100 monthly credits (10 credits if every hero shot is rendered at 2K Studio HD), all 4 HDR enhancements cost 0 credits, results arrive before you leave the lobby, and you still retain 90 to 95 credits for the rest of the month alongside unlimited rental check-ins.",
+          `In Kivilo Pro (S$${PRO_PRICE_SGD_PER_SEAT}/month, or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo billed yearly), staging those 4 rooms + 1 balcony twilight uses 5 of your ${PRO_MONTHLY_STAGINGS} monthly credits (10 credits if every hero shot is rendered at 2K Studio HD), all 4 HDR enhancements cost 0 credits, results arrive before you leave the lobby, and you still retain 90 to 95 credits for the rest of the month alongside unlimited rental check-ins.`,
         ],
         sources: [boxBrowniePricing],
       },
@@ -400,11 +420,11 @@ export const comparisons: ResourceArticle[] = [
     category: "staging",
     title: "Kivilo vs Styldod for virtual staging and listing prep",
     description:
-      "Compare Kivilo (S$49/mo for 100 credits, instant Drop & Go batching) with Styldod (US$16 to US$23/photo, 24 to 48 hour human-assisted turnaround).",
+      `Compare Kivilo (S$${PRO_PRICE_SGD_PER_SEAT}/mo for ${PRO_MONTHLY_STAGINGS} credits, instant Drop & Go batching, or Credit Packs from S$${starterPack.priceSgd}) with Styldod (US$16 to US$23/photo, 24 to 48 hour human-assisted turnaround).`,
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-12",
     summary:
-      "Styldod prices virtual staging per image at US$16 (orders of 8+ photos) or US$23 (under 8 photos) with a 24 to 48 hour turnaround and unlimited free revisions. Kivilo delivers automated window-locked virtual staging in seconds via Drop & Go batches (100 credits/month for S$49 on Pro), unlimited free HDR, Singapore MRT/school copy, and signed rental handovers.",
+      `Styldod prices virtual staging per image at US$16 (orders of 8+ photos) or US$23 (under 8 photos) with a 24 to 48 hour turnaround and unlimited free revisions. Kivilo delivers automated window-locked virtual staging in seconds via Drop & Go batches (${PRO_MONTHLY_STAGINGS} credits/month for S$${PRO_PRICE_SGD_PER_SEAT} on Pro, or pay-as-you-go Credit Packs from S$${starterPack.priceSgd}), unlimited free HDR, Singapore MRT/school copy, and signed rental handovers.`,
     summarySources: [styldodStaging],
     heroFigure: {
       src: "/staging/yard-after.jpg",
@@ -421,7 +441,7 @@ export const comparisons: ResourceArticle[] = [
       rows: [
         {
           topic: "Price per virtually staged image",
-          kivilo: "S$49/month Pro includes 100 monthly credits (S$0.49 per Standard credit, S$0.98 per 2K Studio HD). Free includes 1 trial credit.",
+          kivilo: `S$${PRO_PRICE_SGD_PER_SEAT}/month Pro (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) includes ${PRO_MONTHLY_STAGINGS} monthly credits (S$${proRatePerCredit}/Standard, S$${proRate2k}/2K Studio HD). Pay-as-you-go packs cost S$${starterPack.priceSgd} (${starterPack.credits} credits) or S$${unitPack.priceSgd} (${unitPack.credits} credits). Free includes ${FREE_MONTHLY_STAGINGS} credits.`,
           competitor: "US$16 per image on orders of 8+ photos, US$23 per image under 8 photos, US$24 commercial staging.",
           source: styldodStaging,
         },
@@ -459,7 +479,7 @@ export const comparisons: ResourceArticle[] = [
       {
         question: "How many photos do I need to stage before Kivilo Pro pays for itself vs Styldod?",
         answer:
-          "Three images on Styldod under its standard tier (US$23 x 3 = US$69, roughly S$92) already cost nearly twice one full month of Kivilo Pro (S$49/month for 100 credits, unlimited properties, 50 GB storage, and full handover reports).",
+          `Three images on Styldod under its standard tier (US$23 x 3 = US$69, roughly S$92) already cost nearly twice one full month of Kivilo Pro (S$${PRO_PRICE_SGD_PER_SEAT}/month for ${PRO_MONTHLY_STAGINGS} credits, unlimited properties, 50 GB storage, and full handover reports).`,
       },
     ],
     related: [
@@ -664,7 +684,7 @@ export const comparisons: ResourceArticle[] = [
         title: "Keep the change of workflow manageable",
         paragraphs: [
           "An agency should trial the complete process on a new tenancy before moving its daily work. Keep existing signed reports and original evidence accessible in their current form. A new application does not turn an old PDF into a freshly agreed inventory.",
-          "Compare the effort of setting up the property, completing the report, getting responses and retrieving it later. Ask each vendor about the current plan, exports and any migration help you need; this comparison does not assume an automatic import between products.",
+          `Compare the effort of setting up the property, completing the report, getting responses and retrieving it later. ${kiviloPublishedPricingSummary} Confirm Report and Run's current plan and any migration needs directly; this comparison does not assume an automatic import between products.`,
         ],
       },
     ],
@@ -779,7 +799,7 @@ export const comparisons: ResourceArticle[] = [
         title: "Run a Singapore agency pilot with a clear decision",
         paragraphs: [
           "Use your own furnished-unit inventory, agency identity and contact details. Include close photographs of appliance labels, meter readings, fixtures and existing marks. Ask a colleague to read the resulting report as a landlord would: can they understand each observation without a call to the inspector?",
-          "Then evaluate access management, support arrangements and the current commercial terms for your expected property and staff count. Choose Kivilo when its connected tenancy workflow fits the job. Give InventoryBase serious consideration when its broader inspection operations answer additional agency requirements.",
+          `Then evaluate access management, support arrangements and total cost for your expected property and staff count. ${kiviloPublishedPricingSummary} Choose Kivilo when its connected tenancy workflow and published pricing fit the job. Give InventoryBase serious consideration when its broader inspection operations answer additional agency requirements.`,
         ],
       },
     ],
@@ -892,7 +912,7 @@ export const comparisons: ResourceArticle[] = [
         title: "Evaluate agency fit separately from the feature list",
         paragraphs: [
           "For a Singapore team, use your own unit descriptions, furnishing levels and agency details in the trial. Include an agent, a manager and someone acting as the tenant. Walk through access, review, signatures and the final PDF, then repeat the exercise with a change during the tenancy.",
-          "Ask each provider about current support, onboarding and commercial terms. Kivilo is a candidate when its tenancy record matches your process. Inventory Hive is a candidate when its inventory tooling and reporting approach fit the team. Neither a checklist of features nor a product's home market replaces that evaluation.",
+          `Compare support, onboarding and total cost directly. ${kiviloPublishedPricingSummary} Kivilo is a candidate when its tenancy record matches your process. Inventory Hive is a candidate when its inventory tooling and reporting approach fit the team. Neither a checklist of features nor a product's home market replaces that evaluation.`,
         ],
       },
     ],
@@ -1016,7 +1036,7 @@ export const comparisons: ResourceArticle[] = [
         title: "Check office roles and the report recipients",
         paragraphs: [
           "Chapps documents separate Admin, Manager, Inspector and Read Only roles. An agency should test the roles it will actually give a coordinator, a visiting agent and a manager. Review who can assign a visit, open another person's report and change company settings.",
-          "For either product, read the finished PDF on a phone and verify agency identity, unit details and readable appliance photos. Confirm current Singapore availability, support hours and commercial terms directly. Choose according to the complete handover process your team has demonstrated.",
+          `For either product, read the finished PDF on a phone and verify agency identity, unit details and readable appliance photos. ${kiviloPublishedPricingSummary} Confirm Chapps' current Singapore availability, support hours and pricing directly, then choose according to the complete handover process your team has demonstrated.`,
         ],
         sources: [chappsRoles],
       },
@@ -1139,7 +1159,7 @@ export const comparisons: ResourceArticle[] = [
         title: "Keep the final report and plan scope in the decision",
         paragraphs: [
           "Use Singapore unit references, your agency's identity and the furnishing details you normally record. Include a serial label, a meter reading and a small existing mark. Review the PDF on a phone and ask someone who did not attend the visit to locate each piece of evidence.",
-          "Ask both providers to quote for the actual team, property count and workflows demonstrated. Confirm which features require configuration, an integration or a different plan. This comparison makes no price or time-saving claim and does not establish automatic migration of existing signed reports.",
+          `${kiviloPublishedPricingSummary} Confirm SnapInspect's current quote and which features require configuration, an integration, or a higher plan. This comparison does not establish automatic migration of existing signed reports.`,
         ],
       },
     ],
@@ -1260,7 +1280,7 @@ export const comparisons: ResourceArticle[] = [
         id: "singapore-fit",
         title: "Check Singapore delivery and the records you need later",
         paragraphs: [
-          "Run invitations and account setup with the devices, phone numbers and email addresses your team expects to use. Confirm Singapore availability, notification delivery, support hours and current plan scope directly. Published examples from another market do not answer those practical questions.",
+          `Run invitations and account setup with the devices, phone numbers and email addresses your team expects to use. ${kiviloPublishedPricingSummary} Confirm RentCheck's Singapore availability, notification delivery, support hours and current plan scope directly. Published examples from another market do not answer those practical questions.`,
           "Kivilo's signed report stays separate from later acknowledged updates and published check-out assessments. RentCheck documents inspection comparisons, maintenance history and itemized deduction reports. Ask each provider to show how a correction, a replacement and a disagreement remain understandable to the landlord, tenant and next agent.",
         ],
         sources: [rentCheckReporting],

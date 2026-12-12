@@ -14,7 +14,12 @@ import {
 import { usePathname } from 'next/navigation'
 import { FREE_ACTIVE_PROPERTIES } from '../../src/lib/plan-limits'
 import { useMobilePlatform } from '../lib/mobile-platform'
-import { APP_STORE_URL, AppleIcon, GOOGLE_PLAY_URL, GooglePlayIcon } from './app-downloads'
+import {
+  AppleIcon,
+  GooglePlayIcon,
+  appStoreUrl,
+  googlePlayUrl,
+} from './app-downloads'
 import { KiviloMark } from './kivilo-mark'
 import styles from './app-install-drawer.module.css'
 
@@ -192,7 +197,7 @@ export function AppInstallProvider({
             <div className={storeButtonsClass}>
               {platform === 'ios' ? (
                 <a
-                  href={APP_STORE_URL}
+                  href={appStoreUrl('kivilo_web_drawer')}
                   className={styles.storeBtn}
                   aria-label="Download Kivilo on the App Store"
                 >
@@ -201,7 +206,7 @@ export function AppInstallProvider({
                 </a>
               ) : platform === 'android' ? (
                 <a
-                  href={GOOGLE_PLAY_URL}
+                  href={googlePlayUrl('kivilo_web_drawer')}
                   className={styles.storeBtn}
                   aria-label="Download Kivilo on Google Play"
                 >
@@ -211,7 +216,7 @@ export function AppInstallProvider({
               ) : (
                 <>
                   <a
-                    href={APP_STORE_URL}
+                    href={appStoreUrl('kivilo_web_drawer')}
                     className={styles.storeBtn}
                     aria-label="Download Kivilo on the App Store"
                   >
@@ -219,7 +224,7 @@ export function AppInstallProvider({
                     <span>App Store</span>
                   </a>
                   <a
-                    href={GOOGLE_PLAY_URL}
+                    href={googlePlayUrl('kivilo_web_drawer')}
                     className={styles.storeBtn}
                     aria-label="Download Kivilo on Google Play"
                   >

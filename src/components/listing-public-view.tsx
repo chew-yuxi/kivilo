@@ -188,9 +188,16 @@ export function ListingPublicView({
     <div className="min-h-screen bg-white text-ink">
       <header className="border-b border-black/[0.06] bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <KiviloMark size={24} />
-            <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
+          <div className="flex items-center">
+            <a
+              href="https://kivilo.app/?utm_source=listing&utm_medium=header"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 text-ink hover:opacity-80"
+            >
+              <KiviloMark size={24} />
+              <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
+            </a>
             {listing.agencyName && (
               <span className="text-xs text-[#52525b]">, {listing.agencyName}</span>
             )}
@@ -561,6 +568,16 @@ export function ListingPublicView({
           </aside>
         </div>
       </main>
+      <footer className="mx-auto max-w-4xl border-t border-black/[0.06] px-4 py-6 text-center text-xs text-gray-500 sm:px-6">
+        <a
+          href="https://kivilo.app/virtual-staging?utm_source=listing&utm_medium=footer"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-gray-600 underline underline-offset-2 hover:text-gray-900"
+        >
+          Staged and hosted on Kivilo. Free for property agents.
+        </a>
+      </footer>
       {lightboxOpen && activePhoto && (
         <div
           role="dialog"

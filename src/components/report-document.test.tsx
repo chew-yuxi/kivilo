@@ -134,5 +134,96 @@ describe('ReportDocument formatting and links', () => {
     expect(html).toContain('href="https://cdn.test/maintenance/invoice.pdf"')
     expect(html).toContain('target="_blank"')
     expect(html).toContain('rel="noopener noreferrer"')
+
+    // Updated lightbox hint, tabular-nums, and clickable viral/verification footer links.
+    expect(html).toContain('Tap any photo to inspect full size.')
+    expect(html).toContain('tabular-nums')
+    expect(html).toContain('href="https://kivilo.app/?utm_source=report&amp;utm_medium=footer"')
+    expect(html).toContain('Prepared with Kivilo')
+    expect(html).toContain('href="/verify"')
+    expect(html).toContain('Verify this PDF')
+    // Single-room report omits the room jump bar.
+    expect(html).not.toContain('aria-label="Jump to room"')
+  })
+
+  it('renders room jump navigation for multi-room reports and lightbox triggers preserving annotations', async () => {
+    const inspection = {
+      id: 'insp-2',
+      kind: 'CHECK_IN',
+      status: 'COMPLETED',
+      standaloneMoveOut: false,
+      isAsIs: false,
+      signingClosedByAgent: false,
+      conductedAt: new Date('2026-10-16T18:30:00.000Z'),
+      reportAgentFrozen: true,
+      reportAgent: { id: 'agent-1', name: 'Agent Tan', email: 'agent@example.com', branding: null },
+      reportAgency: null,
+      tenancy: {
+        id: 'ten-2',
+        startDate: new Date('2025-10-16T18:00:00.000Z'),
+        endDate: new Date('2026-10-16T18:00:00.000Z'),
+        deposit: '4000',
+        landlordId: 'll-1',
+        tenantId: 'tn-1',
+        landlord: { name: 'Landlord Lim' },
+        tenant: { name: 'Tenant Ng' },
+        agent: null,
+        agency: null,
+        cddCases: [],
+        property: { line1: '2 Marina Boulevard', unit: '#28-05', postalCode: '018987', country: 'SG' },
+      },
+      conductedBy: { name: 'Agent Tan' },
+      rooms: [
+        {
+          id: 'room-1',
+          name: 'Living room',
+          captures: [
+            {
+              id: 'cap-1',
+              storagePath: 'room-1/photo.jpg',
+              posterPath: null,
+              note: 'Scratch on wall',
+              annotations: {
+                v: 1,
+                by: 'inspector',
+                at: '2026-10-16T18:30:00.000Z',
+                w: 1000,
+                h: 750,
+                marks: [{ shape: 'ring', cx: 0.5, cy: 0.5, rx: 0.1, ry: 0.1, note: 'Wall mark' }],
+              },
+            },
+          ],
+          items: [
+            {
+              id: 'item-1',
+              name: 'Dining chair',
+              quantity: 4,
+              identifier: null,
+              condition: 'GOOD',
+              meterReading: '10452',
+              notes: null,
+              evidence: [{ captureId: 'cap-1' }],
+            },
+          ],
+        },
+        {
+          id: 'room-2',
+          name: 'Kitchen',
+          captures: [],
+          items: [],
+        },
+      ],
+      signatures: [],
+      addenda: [],
+      assessments: [],
+    } as unknown as Parameters<typeof ReportDocument>[0]['inspection']
+
+    const html = renderToStaticMarkup(await ReportDocument({ inspection, pdfHref: '/reports/tok/pdf' }))
+    expect(html).toContain('aria-label="Jump to room"')
+    expect(html).toContain('href="#room-room-1"')
+    expect(html).toContain('href="#room-room-2"')
+    expect(html).toContain('aria-label="Inspect photo 1.1 full size"')
+    expect(html).toContain('data-marks="1"')
+    expect(html).toContain('Reading: 10452')
   })
 })

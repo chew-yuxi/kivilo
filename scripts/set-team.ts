@@ -30,17 +30,26 @@ export async function setTeam(email: string, team: string) {
       'leave it charging for nothing. Cancel it in Manage billing first, then retry once it has ended.',
     )
   }
+  if (team && own?.airwallexSubscriptionId && subscriptionCanResume(own)) {
+    throw new Error(
+      `${email} pays for Pro on their own through Airwallex (${own.airwallexSubscriptionId}); ` +
+      'turn off renewal and wait until it ends before joining a billing team.',
+    )
+  }
   const managed = await db.subscription.findFirst({
     where: { team: { members: { some: { email } } }, managedBy: { email } },
     include: { team: { select: { name: true } } },
   })
   if (managed?.team && managed.team.name !== team &&
-      (managed.stripeSubscriptionId || managed.googlePlayPurchaseId || managed.applePurchaseId) && subscriptionCanResume(managed)) {
+      (managed.stripeSubscriptionId || managed.googlePlayPurchaseId || managed.applePurchaseId || managed.airwallexSubscriptionId) && subscriptionCanResume(managed)) {
     if (managed.applePurchaseId) {
       throw new Error(`${email} manages ${managed.team.name}'s App Store subscription; cancel it in the App Store and wait until it ends before leaving`)
     }
     if (managed.googlePlayPurchaseId) {
       throw new Error(`${email} manages ${managed.team.name}'s Google Play subscription; cancel it in Google Play and wait until it ends before leaving`)
+    }
+    if (managed.airwallexSubscriptionId) {
+      throw new Error(`${email} manages ${managed.team.name}'s Airwallex Pro subscription (${managed.airwallexSubscriptionId}); turn off renewal and wait until it ends before leaving`)
     }
     throw new Error(
       `${email} manages ${managed.team.name}'s Pro subscription (${managed.stripeSubscriptionId}), ` +

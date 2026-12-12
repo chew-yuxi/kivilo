@@ -91,6 +91,7 @@ model Stakeholder {
   marketingAssets             MarketingAsset[]            @relation("MarketingAssetUploader")
   stagingJobsRequested        MarketingStagingJob[]       @relation("StagingJobRequester")
   stagingCreditLedger         StagingCreditLedger[]
+  airwallexOrders             AirwallexOrder[]
   propertiesCreated           Property[]                  @relation("PropertyCreator")
   ownedProperties             Property[]                  @relation("OwnedProperties")
   listingsCreated             PropertyListing[]           @relation("ListingCreator")
@@ -224,26 +225,30 @@ enum Plan {
 /// the absence of a row. What a plan allows is decided in `src/lib/plan.ts` and nowhere
 /// else; this row only records what was bought.
 model Subscription {
-  id                   String    @id @default(cuid())
-  agencyId             String?   @unique
-  teamId               String?   @unique
-  stakeholderId        String?   @unique
-  plan                 Plan
-  seats                Int
+  id                      String    @id @default(cuid())
+  agencyId                String?   @unique
+  teamId                  String?   @unique
+  stakeholderId           String?   @unique
+  plan                    Plan
+  seats                   Int
   /// Stripe's subscription status verbatim (active, trialing, past_due, canceled, ...),
-  /// Google Play SUBSCRIPTION_STATE_* verbatim, or "comped" for an operator plan.
-  status               String
-  stripeCustomerId     String?   @unique
-  stripeSubscriptionId String?   @unique
-  googlePlayPurchaseId String?   @unique
-  applePurchaseId      String?   @unique
-  currentPeriodEnd     DateTime?
-  cancelAtPeriodEnd    Boolean   @default(false)
+  /// Google Play SUBSCRIPTION_STATE_* verbatim, Apple APPLE_* verbatim, Airwallex
+  /// AIRWALLEX_* verbatim, or "comped" for an operator plan.
+  status                  String
+  stripeCustomerId        String?   @unique
+  stripeSubscriptionId    String?   @unique
+  googlePlayPurchaseId    String?   @unique
+  applePurchaseId         String?   @unique
+  airwallexCustomerId     String?
+  airwallexSubscriptionId String?   @unique
+  billingInterval         String?
+  currentPeriodEnd        DateTime?
+  cancelAtPeriodEnd       Boolean   @default(false)
   /// The member who manages billing. Null once they delete their account, and then any
   /// member of the workspace may.
-  managedById          String?
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  managedById             String?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
 
   team               Team?               @relation(fields: [teamId], references: [id], onDelete: Cascade)
   agency             Agency?             @relation(fields: [agencyId], references: [id], onDelete: Cascade)
@@ -2228,4 +2233,52 @@ model StagingCreditLedger {
 
   @@index([stakeholderId, bucket, status, createdAt])
   @@index([stagingJobId])
+}
+
+/// Server-created Airwallex Hosted Billing Checkout orders for Personal Pro, Team Pro,
+/// Annual Pro, and Pay-As-You-Go staging credit packs.
+model AirwallexOrder {
+  id             String    @id @default(cuid())
+  kind           String /// PRO_MONTHLY | PRO_ANNUAL | CREDITS_10 | CREDITS_25
+  workspaceKey   String
+  stakeholderId  String
+  agencyId       String?
+  teamId         String?
+  seats          Int       @default(1)
+  credits        Int       @default(0)
+  amountMinor    Int
+  currency       String    @default("SGD")
+  checkoutId     String?   @unique
+  checkoutUrl    String?
+  subscriptionId String?
+  invoiceId      String?   @unique
+  status         String    @default("PENDING") /// PENDING | COMPLETED | CANCELLED | EXPIRED
+  fulfilledAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  stakeholder Stakeholder @relation(fields: [stakeholderId], references: [id], onDelete: Cascade)
+
+  @@index([stakeholderId, createdAt])
+  @@index([workspaceKey, status])
+  @@index([subscriptionId])
+}
+
+/// Caches Airwallex Billing product and price IDs per environment and organization.
+model AirwallexCatalogCache {
+  key        String   @id
+  providerId String
+  createdAt  DateTime @default(now())
+}
+
+/// Idempotent ledger of processed Airwallex webhook events.
+model AirwallexWebhookEvent {
+  id          String   @id
+  name        String
+  objectId    String
+  status      String   @default("RECEIVED") /// RECEIVED | PROCESSED | IGNORED | FAILED
+  error       String?
+  processedAt DateTime @default(now())
+
+  @@index([name, processedAt])
 }

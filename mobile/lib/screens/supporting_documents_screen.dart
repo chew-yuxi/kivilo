@@ -8,10 +8,13 @@ import 'package:image_picker/image_picker.dart';
 
 import '../models/supporting_documents.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
 import '../services/document_file.dart';
 import '../services/external_url.dart';
+import '../services/play_billing.dart';
+import '../services/store_billing.dart';
 import '../services/supporting_document_photos.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
@@ -20,6 +23,7 @@ import '../ui/kivilo_theme.dart';
 import '../ui/page_context_title.dart';
 import '../ui/agreement_terms_view.dart';
 import 'agreement_terms_screen.dart';
+import 'billing_screen.dart';
 
 class SupportingDocumentsScreen extends StatefulWidget {
   const SupportingDocumentsScreen({
@@ -32,6 +36,7 @@ class SupportingDocumentsScreen extends StatefulWidget {
     this.documentFile,
     this.pickFile,
     this.uploadBytesClient,
+    this.billing,
   });
 
   final String tenancyId;
@@ -42,6 +47,7 @@ class SupportingDocumentsScreen extends StatefulWidget {
   final DocumentFile? documentFile;
   final Future<XFile?> Function()? pickFile;
   final Dio? uploadBytesClient;
+  final StoreBilling? billing;
 
   @override
   State<SupportingDocumentsScreen> createState() =>
@@ -58,8 +64,29 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
   SupportingDocuments? _data;
   Map<String, List<PendingCapture>> _pending = {};
   String? _error;
+  bool _upgradeError = false;
   bool _loading = true;
   bool _busy = false;
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
+  Future<void> _openUpgrade() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(api: _api, billing: billing),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _error = null;
+        _upgradeError = false;
+      });
+      await _load();
+    }
+  }
   bool _showPreviousAgreements = false;
   bool _showPreviousPriorReports = false;
   bool _showOtherDocuments = false;
@@ -124,6 +151,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
           _data = data;
           _pending = pending;
           _error = null;
+          _upgradeError = false;
         });
         _api.retainView('documents:${widget.tenancyId}', data);
         if (!_focusedInitialRequest &&
@@ -143,6 +171,8 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
       if (mounted) {
         setState(() {
           _error = plainError(error);
+          _upgradeError =
+              isPlanLimitError(error) || isQuotaUpgradeError(error);
           if (error is ApiFailure &&
               (error.statusCode == 401 || error.statusCode == 404)) {
             _data = null;
@@ -163,6 +193,7 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
     setState(() {
       _busy = true;
       _error = null;
+      _upgradeError = false;
     });
     try {
       await operation();
@@ -171,6 +202,8 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
       if (mounted) {
         setState(() {
           _error = plainError(error);
+          _upgradeError =
+              isPlanLimitError(error) || isQuotaUpgradeError(error);
           if (error is ApiFailure &&
               (error.statusCode == 401 || error.statusCode == 404)) {
             _data = null;
@@ -528,7 +561,25 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                                   if (_error != null) ...[
                                     KiviloNotice(
                                       tone: KiviloTone.error,
-                                      child: Text(_error!),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Text(_error!),
+                                          if (_upgradeError &&
+                                              _billing != null) ...[
+                                            const SizedBox(height: 12),
+                                            FilledButton(
+                                              onPressed: _busy
+                                                  ? null
+                                                  : _openUpgrade,
+                                              child: const Text(
+                                                'Upgrade to Pro',
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
                                     ),
                                     const SizedBox(height: 8),
                                     OutlinedButton(

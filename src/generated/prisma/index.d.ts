@@ -466,6 +466,22 @@ export type MarketingStagingJob = $Result.DefaultSelection<Prisma.$MarketingStag
  * Deleting a MarketingAsset never refunds committed staging credits.
  */
 export type StagingCreditLedger = $Result.DefaultSelection<Prisma.$StagingCreditLedgerPayload>
+/**
+ * Model AirwallexOrder
+ * Server-created Airwallex Hosted Billing Checkout orders for Personal Pro, Team Pro,
+ * Annual Pro, and Pay-As-You-Go staging credit packs.
+ */
+export type AirwallexOrder = $Result.DefaultSelection<Prisma.$AirwallexOrderPayload>
+/**
+ * Model AirwallexCatalogCache
+ * Caches Airwallex Billing product and price IDs per environment and organization.
+ */
+export type AirwallexCatalogCache = $Result.DefaultSelection<Prisma.$AirwallexCatalogCachePayload>
+/**
+ * Model AirwallexWebhookEvent
+ * Idempotent ledger of processed Airwallex webhook events.
+ */
+export type AirwallexWebhookEvent = $Result.DefaultSelection<Prisma.$AirwallexWebhookEventPayload>
 
 /**
  * Enums
@@ -2043,6 +2059,36 @@ export class PrismaClient<
     * ```
     */
   get stagingCreditLedger(): Prisma.StagingCreditLedgerDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.airwallexOrder`: Exposes CRUD operations for the **AirwallexOrder** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AirwallexOrders
+    * const airwallexOrders = await prisma.airwallexOrder.findMany()
+    * ```
+    */
+  get airwallexOrder(): Prisma.AirwallexOrderDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.airwallexCatalogCache`: Exposes CRUD operations for the **AirwallexCatalogCache** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AirwallexCatalogCaches
+    * const airwallexCatalogCaches = await prisma.airwallexCatalogCache.findMany()
+    * ```
+    */
+  get airwallexCatalogCache(): Prisma.AirwallexCatalogCacheDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.airwallexWebhookEvent`: Exposes CRUD operations for the **AirwallexWebhookEvent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AirwallexWebhookEvents
+    * const airwallexWebhookEvents = await prisma.airwallexWebhookEvent.findMany()
+    * ```
+    */
+  get airwallexWebhookEvent(): Prisma.AirwallexWebhookEventDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2566,7 +2612,10 @@ export namespace Prisma {
     AuthOtpCode: 'AuthOtpCode',
     AuthSession: 'AuthSession',
     MarketingStagingJob: 'MarketingStagingJob',
-    StagingCreditLedger: 'StagingCreditLedger'
+    StagingCreditLedger: 'StagingCreditLedger',
+    AirwallexOrder: 'AirwallexOrder',
+    AirwallexCatalogCache: 'AirwallexCatalogCache',
+    AirwallexWebhookEvent: 'AirwallexWebhookEvent'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2582,7 +2631,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger" | "airwallexOrder" | "airwallexCatalogCache" | "airwallexWebhookEvent"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8284,6 +8333,228 @@ export namespace Prisma {
           }
         }
       }
+      AirwallexOrder: {
+        payload: Prisma.$AirwallexOrderPayload<ExtArgs>
+        fields: Prisma.AirwallexOrderFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AirwallexOrderFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AirwallexOrderFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>
+          }
+          findFirst: {
+            args: Prisma.AirwallexOrderFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AirwallexOrderFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>
+          }
+          findMany: {
+            args: Prisma.AirwallexOrderFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>[]
+          }
+          create: {
+            args: Prisma.AirwallexOrderCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>
+          }
+          createMany: {
+            args: Prisma.AirwallexOrderCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AirwallexOrderCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>[]
+          }
+          delete: {
+            args: Prisma.AirwallexOrderDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>
+          }
+          update: {
+            args: Prisma.AirwallexOrderUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>
+          }
+          deleteMany: {
+            args: Prisma.AirwallexOrderDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AirwallexOrderUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AirwallexOrderUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>[]
+          }
+          upsert: {
+            args: Prisma.AirwallexOrderUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexOrderPayload>
+          }
+          aggregate: {
+            args: Prisma.AirwallexOrderAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAirwallexOrder>
+          }
+          groupBy: {
+            args: Prisma.AirwallexOrderGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AirwallexOrderGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AirwallexOrderCountArgs<ExtArgs>
+            result: $Utils.Optional<AirwallexOrderCountAggregateOutputType> | number
+          }
+        }
+      }
+      AirwallexCatalogCache: {
+        payload: Prisma.$AirwallexCatalogCachePayload<ExtArgs>
+        fields: Prisma.AirwallexCatalogCacheFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AirwallexCatalogCacheFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AirwallexCatalogCacheFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>
+          }
+          findFirst: {
+            args: Prisma.AirwallexCatalogCacheFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AirwallexCatalogCacheFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>
+          }
+          findMany: {
+            args: Prisma.AirwallexCatalogCacheFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>[]
+          }
+          create: {
+            args: Prisma.AirwallexCatalogCacheCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>
+          }
+          createMany: {
+            args: Prisma.AirwallexCatalogCacheCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AirwallexCatalogCacheCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>[]
+          }
+          delete: {
+            args: Prisma.AirwallexCatalogCacheDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>
+          }
+          update: {
+            args: Prisma.AirwallexCatalogCacheUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>
+          }
+          deleteMany: {
+            args: Prisma.AirwallexCatalogCacheDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AirwallexCatalogCacheUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AirwallexCatalogCacheUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>[]
+          }
+          upsert: {
+            args: Prisma.AirwallexCatalogCacheUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexCatalogCachePayload>
+          }
+          aggregate: {
+            args: Prisma.AirwallexCatalogCacheAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAirwallexCatalogCache>
+          }
+          groupBy: {
+            args: Prisma.AirwallexCatalogCacheGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AirwallexCatalogCacheGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AirwallexCatalogCacheCountArgs<ExtArgs>
+            result: $Utils.Optional<AirwallexCatalogCacheCountAggregateOutputType> | number
+          }
+        }
+      }
+      AirwallexWebhookEvent: {
+        payload: Prisma.$AirwallexWebhookEventPayload<ExtArgs>
+        fields: Prisma.AirwallexWebhookEventFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AirwallexWebhookEventFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AirwallexWebhookEventFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>
+          }
+          findFirst: {
+            args: Prisma.AirwallexWebhookEventFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AirwallexWebhookEventFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>
+          }
+          findMany: {
+            args: Prisma.AirwallexWebhookEventFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>[]
+          }
+          create: {
+            args: Prisma.AirwallexWebhookEventCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>
+          }
+          createMany: {
+            args: Prisma.AirwallexWebhookEventCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AirwallexWebhookEventCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>[]
+          }
+          delete: {
+            args: Prisma.AirwallexWebhookEventDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>
+          }
+          update: {
+            args: Prisma.AirwallexWebhookEventUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>
+          }
+          deleteMany: {
+            args: Prisma.AirwallexWebhookEventDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AirwallexWebhookEventUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AirwallexWebhookEventUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>[]
+          }
+          upsert: {
+            args: Prisma.AirwallexWebhookEventUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AirwallexWebhookEventPayload>
+          }
+          aggregate: {
+            args: Prisma.AirwallexWebhookEventAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAirwallexWebhookEvent>
+          }
+          groupBy: {
+            args: Prisma.AirwallexWebhookEventGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AirwallexWebhookEventGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AirwallexWebhookEventCountArgs<ExtArgs>
+            result: $Utils.Optional<AirwallexWebhookEventCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8484,6 +8755,9 @@ export namespace Prisma {
     authSession?: AuthSessionOmit
     marketingStagingJob?: MarketingStagingJobOmit
     stagingCreditLedger?: StagingCreditLedgerOmit
+    airwallexOrder?: AirwallexOrderOmit
+    airwallexCatalogCache?: AirwallexCatalogCacheOmit
+    airwallexWebhookEvent?: AirwallexWebhookEventOmit
   }
 
   /* Types for Logging */
@@ -8603,6 +8877,7 @@ export namespace Prisma {
     marketingAssets: number
     stagingJobsRequested: number
     stagingCreditLedger: number
+    airwallexOrders: number
     propertiesCreated: number
     ownedProperties: number
     listingsCreated: number
@@ -8650,6 +8925,7 @@ export namespace Prisma {
     marketingAssets?: boolean | StakeholderCountOutputTypeCountMarketingAssetsArgs
     stagingJobsRequested?: boolean | StakeholderCountOutputTypeCountStagingJobsRequestedArgs
     stagingCreditLedger?: boolean | StakeholderCountOutputTypeCountStagingCreditLedgerArgs
+    airwallexOrders?: boolean | StakeholderCountOutputTypeCountAirwallexOrdersArgs
     propertiesCreated?: boolean | StakeholderCountOutputTypeCountPropertiesCreatedArgs
     ownedProperties?: boolean | StakeholderCountOutputTypeCountOwnedPropertiesArgs
     listingsCreated?: boolean | StakeholderCountOutputTypeCountListingsCreatedArgs
@@ -8939,6 +9215,13 @@ export namespace Prisma {
    */
   export type StakeholderCountOutputTypeCountStagingCreditLedgerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: StagingCreditLedgerWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountAirwallexOrdersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AirwallexOrderWhereInput
   }
 
   /**
@@ -10744,6 +11027,7 @@ export namespace Prisma {
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
     stagingJobsRequested?: boolean | Stakeholder$stagingJobsRequestedArgs<ExtArgs>
     stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
+    airwallexOrders?: boolean | Stakeholder$airwallexOrdersArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     ownedProperties?: boolean | Stakeholder$ownedPropertiesArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
@@ -10850,6 +11134,7 @@ export namespace Prisma {
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
     stagingJobsRequested?: boolean | Stakeholder$stagingJobsRequestedArgs<ExtArgs>
     stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
+    airwallexOrders?: boolean | Stakeholder$airwallexOrdersArgs<ExtArgs>
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     ownedProperties?: boolean | Stakeholder$ownedPropertiesArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
@@ -10913,6 +11198,7 @@ export namespace Prisma {
       marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
       stagingJobsRequested: Prisma.$MarketingStagingJobPayload<ExtArgs>[]
       stagingCreditLedger: Prisma.$StagingCreditLedgerPayload<ExtArgs>[]
+      airwallexOrders: Prisma.$AirwallexOrderPayload<ExtArgs>[]
       propertiesCreated: Prisma.$PropertyPayload<ExtArgs>[]
       ownedProperties: Prisma.$PropertyPayload<ExtArgs>[]
       listingsCreated: Prisma.$PropertyListingPayload<ExtArgs>[]
@@ -11395,6 +11681,7 @@ export namespace Prisma {
     marketingAssets<T extends Stakeholder$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stagingJobsRequested<T extends Stakeholder$stagingJobsRequestedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingJobsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stagingCreditLedger<T extends Stakeholder$stagingCreditLedgerArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingCreditLedgerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    airwallexOrders<T extends Stakeholder$airwallexOrdersArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$airwallexOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     propertiesCreated<T extends Stakeholder$propertiesCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$propertiesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ownedProperties<T extends Stakeholder$ownedPropertiesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$ownedPropertiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingsCreated<T extends Stakeholder$listingsCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$listingsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -12853,6 +13140,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: StagingCreditLedgerScalarFieldEnum | StagingCreditLedgerScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.airwallexOrders
+   */
+  export type Stakeholder$airwallexOrdersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    where?: AirwallexOrderWhereInput
+    orderBy?: AirwallexOrderOrderByWithRelationInput | AirwallexOrderOrderByWithRelationInput[]
+    cursor?: AirwallexOrderWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AirwallexOrderScalarFieldEnum | AirwallexOrderScalarFieldEnum[]
   }
 
   /**
@@ -19929,6 +20240,9 @@ export namespace Prisma {
     stripeSubscriptionId: string | null
     googlePlayPurchaseId: string | null
     applePurchaseId: string | null
+    airwallexCustomerId: string | null
+    airwallexSubscriptionId: string | null
+    billingInterval: string | null
     currentPeriodEnd: Date | null
     cancelAtPeriodEnd: boolean | null
     managedById: string | null
@@ -19948,6 +20262,9 @@ export namespace Prisma {
     stripeSubscriptionId: string | null
     googlePlayPurchaseId: string | null
     applePurchaseId: string | null
+    airwallexCustomerId: string | null
+    airwallexSubscriptionId: string | null
+    billingInterval: string | null
     currentPeriodEnd: Date | null
     cancelAtPeriodEnd: boolean | null
     managedById: string | null
@@ -19967,6 +20284,9 @@ export namespace Prisma {
     stripeSubscriptionId: number
     googlePlayPurchaseId: number
     applePurchaseId: number
+    airwallexCustomerId: number
+    airwallexSubscriptionId: number
+    billingInterval: number
     currentPeriodEnd: number
     cancelAtPeriodEnd: number
     managedById: number
@@ -19996,6 +20316,9 @@ export namespace Prisma {
     stripeSubscriptionId?: true
     googlePlayPurchaseId?: true
     applePurchaseId?: true
+    airwallexCustomerId?: true
+    airwallexSubscriptionId?: true
+    billingInterval?: true
     currentPeriodEnd?: true
     cancelAtPeriodEnd?: true
     managedById?: true
@@ -20015,6 +20338,9 @@ export namespace Prisma {
     stripeSubscriptionId?: true
     googlePlayPurchaseId?: true
     applePurchaseId?: true
+    airwallexCustomerId?: true
+    airwallexSubscriptionId?: true
+    billingInterval?: true
     currentPeriodEnd?: true
     cancelAtPeriodEnd?: true
     managedById?: true
@@ -20034,6 +20360,9 @@ export namespace Prisma {
     stripeSubscriptionId?: true
     googlePlayPurchaseId?: true
     applePurchaseId?: true
+    airwallexCustomerId?: true
+    airwallexSubscriptionId?: true
+    billingInterval?: true
     currentPeriodEnd?: true
     cancelAtPeriodEnd?: true
     managedById?: true
@@ -20140,6 +20469,9 @@ export namespace Prisma {
     stripeSubscriptionId: string | null
     googlePlayPurchaseId: string | null
     applePurchaseId: string | null
+    airwallexCustomerId: string | null
+    airwallexSubscriptionId: string | null
+    billingInterval: string | null
     currentPeriodEnd: Date | null
     cancelAtPeriodEnd: boolean
     managedById: string | null
@@ -20178,6 +20510,9 @@ export namespace Prisma {
     stripeSubscriptionId?: boolean
     googlePlayPurchaseId?: boolean
     applePurchaseId?: boolean
+    airwallexCustomerId?: boolean
+    airwallexSubscriptionId?: boolean
+    billingInterval?: boolean
     currentPeriodEnd?: boolean
     cancelAtPeriodEnd?: boolean
     managedById?: boolean
@@ -20203,6 +20538,9 @@ export namespace Prisma {
     stripeSubscriptionId?: boolean
     googlePlayPurchaseId?: boolean
     applePurchaseId?: boolean
+    airwallexCustomerId?: boolean
+    airwallexSubscriptionId?: boolean
+    billingInterval?: boolean
     currentPeriodEnd?: boolean
     cancelAtPeriodEnd?: boolean
     managedById?: boolean
@@ -20228,6 +20566,9 @@ export namespace Prisma {
     stripeSubscriptionId?: boolean
     googlePlayPurchaseId?: boolean
     applePurchaseId?: boolean
+    airwallexCustomerId?: boolean
+    airwallexSubscriptionId?: boolean
+    billingInterval?: boolean
     currentPeriodEnd?: boolean
     cancelAtPeriodEnd?: boolean
     managedById?: boolean
@@ -20253,6 +20594,9 @@ export namespace Prisma {
     stripeSubscriptionId?: boolean
     googlePlayPurchaseId?: boolean
     applePurchaseId?: boolean
+    airwallexCustomerId?: boolean
+    airwallexSubscriptionId?: boolean
+    billingInterval?: boolean
     currentPeriodEnd?: boolean
     cancelAtPeriodEnd?: boolean
     managedById?: boolean
@@ -20260,7 +20604,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SubscriptionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agencyId" | "teamId" | "stakeholderId" | "plan" | "seats" | "status" | "stripeCustomerId" | "stripeSubscriptionId" | "googlePlayPurchaseId" | "applePurchaseId" | "currentPeriodEnd" | "cancelAtPeriodEnd" | "managedById" | "createdAt" | "updatedAt", ExtArgs["result"]["subscription"]>
+  export type SubscriptionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agencyId" | "teamId" | "stakeholderId" | "plan" | "seats" | "status" | "stripeCustomerId" | "stripeSubscriptionId" | "googlePlayPurchaseId" | "applePurchaseId" | "airwallexCustomerId" | "airwallexSubscriptionId" | "billingInterval" | "currentPeriodEnd" | "cancelAtPeriodEnd" | "managedById" | "createdAt" | "updatedAt", ExtArgs["result"]["subscription"]>
   export type SubscriptionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     team?: boolean | Subscription$teamArgs<ExtArgs>
     agency?: boolean | Subscription$agencyArgs<ExtArgs>
@@ -20305,13 +20649,17 @@ export namespace Prisma {
       seats: number
       /**
        * Stripe's subscription status verbatim (active, trialing, past_due, canceled, ...),
-       * Google Play SUBSCRIPTION_STATE_* verbatim, or "comped" for an operator plan.
+       * Google Play SUBSCRIPTION_STATE_* verbatim, Apple APPLE_* verbatim, Airwallex
+       * AIRWALLEX_* verbatim, or "comped" for an operator plan.
        */
       status: string
       stripeCustomerId: string | null
       stripeSubscriptionId: string | null
       googlePlayPurchaseId: string | null
       applePurchaseId: string | null
+      airwallexCustomerId: string | null
+      airwallexSubscriptionId: string | null
+      billingInterval: string | null
       currentPeriodEnd: Date | null
       cancelAtPeriodEnd: boolean
       /**
@@ -20761,6 +21109,9 @@ export namespace Prisma {
     readonly stripeSubscriptionId: FieldRef<"Subscription", 'String'>
     readonly googlePlayPurchaseId: FieldRef<"Subscription", 'String'>
     readonly applePurchaseId: FieldRef<"Subscription", 'String'>
+    readonly airwallexCustomerId: FieldRef<"Subscription", 'String'>
+    readonly airwallexSubscriptionId: FieldRef<"Subscription", 'String'>
+    readonly billingInterval: FieldRef<"Subscription", 'String'>
     readonly currentPeriodEnd: FieldRef<"Subscription", 'DateTime'>
     readonly cancelAtPeriodEnd: FieldRef<"Subscription", 'Boolean'>
     readonly managedById: FieldRef<"Subscription", 'String'>
@@ -104507,6 +104858,3276 @@ export namespace Prisma {
 
 
   /**
+   * Model AirwallexOrder
+   */
+
+  export type AggregateAirwallexOrder = {
+    _count: AirwallexOrderCountAggregateOutputType | null
+    _avg: AirwallexOrderAvgAggregateOutputType | null
+    _sum: AirwallexOrderSumAggregateOutputType | null
+    _min: AirwallexOrderMinAggregateOutputType | null
+    _max: AirwallexOrderMaxAggregateOutputType | null
+  }
+
+  export type AirwallexOrderAvgAggregateOutputType = {
+    seats: number | null
+    credits: number | null
+    amountMinor: number | null
+  }
+
+  export type AirwallexOrderSumAggregateOutputType = {
+    seats: number | null
+    credits: number | null
+    amountMinor: number | null
+  }
+
+  export type AirwallexOrderMinAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    workspaceKey: string | null
+    stakeholderId: string | null
+    agencyId: string | null
+    teamId: string | null
+    seats: number | null
+    credits: number | null
+    amountMinor: number | null
+    currency: string | null
+    checkoutId: string | null
+    checkoutUrl: string | null
+    subscriptionId: string | null
+    invoiceId: string | null
+    status: string | null
+    fulfilledAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AirwallexOrderMaxAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    workspaceKey: string | null
+    stakeholderId: string | null
+    agencyId: string | null
+    teamId: string | null
+    seats: number | null
+    credits: number | null
+    amountMinor: number | null
+    currency: string | null
+    checkoutId: string | null
+    checkoutUrl: string | null
+    subscriptionId: string | null
+    invoiceId: string | null
+    status: string | null
+    fulfilledAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AirwallexOrderCountAggregateOutputType = {
+    id: number
+    kind: number
+    workspaceKey: number
+    stakeholderId: number
+    agencyId: number
+    teamId: number
+    seats: number
+    credits: number
+    amountMinor: number
+    currency: number
+    checkoutId: number
+    checkoutUrl: number
+    subscriptionId: number
+    invoiceId: number
+    status: number
+    fulfilledAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AirwallexOrderAvgAggregateInputType = {
+    seats?: true
+    credits?: true
+    amountMinor?: true
+  }
+
+  export type AirwallexOrderSumAggregateInputType = {
+    seats?: true
+    credits?: true
+    amountMinor?: true
+  }
+
+  export type AirwallexOrderMinAggregateInputType = {
+    id?: true
+    kind?: true
+    workspaceKey?: true
+    stakeholderId?: true
+    agencyId?: true
+    teamId?: true
+    seats?: true
+    credits?: true
+    amountMinor?: true
+    currency?: true
+    checkoutId?: true
+    checkoutUrl?: true
+    subscriptionId?: true
+    invoiceId?: true
+    status?: true
+    fulfilledAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AirwallexOrderMaxAggregateInputType = {
+    id?: true
+    kind?: true
+    workspaceKey?: true
+    stakeholderId?: true
+    agencyId?: true
+    teamId?: true
+    seats?: true
+    credits?: true
+    amountMinor?: true
+    currency?: true
+    checkoutId?: true
+    checkoutUrl?: true
+    subscriptionId?: true
+    invoiceId?: true
+    status?: true
+    fulfilledAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AirwallexOrderCountAggregateInputType = {
+    id?: true
+    kind?: true
+    workspaceKey?: true
+    stakeholderId?: true
+    agencyId?: true
+    teamId?: true
+    seats?: true
+    credits?: true
+    amountMinor?: true
+    currency?: true
+    checkoutId?: true
+    checkoutUrl?: true
+    subscriptionId?: true
+    invoiceId?: true
+    status?: true
+    fulfilledAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AirwallexOrderAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AirwallexOrder to aggregate.
+     */
+    where?: AirwallexOrderWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexOrders to fetch.
+     */
+    orderBy?: AirwallexOrderOrderByWithRelationInput | AirwallexOrderOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AirwallexOrderWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexOrders from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexOrders.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AirwallexOrders
+    **/
+    _count?: true | AirwallexOrderCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AirwallexOrderAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AirwallexOrderSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AirwallexOrderMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AirwallexOrderMaxAggregateInputType
+  }
+
+  export type GetAirwallexOrderAggregateType<T extends AirwallexOrderAggregateArgs> = {
+        [P in keyof T & keyof AggregateAirwallexOrder]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAirwallexOrder[P]>
+      : GetScalarType<T[P], AggregateAirwallexOrder[P]>
+  }
+
+
+
+
+  export type AirwallexOrderGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AirwallexOrderWhereInput
+    orderBy?: AirwallexOrderOrderByWithAggregationInput | AirwallexOrderOrderByWithAggregationInput[]
+    by: AirwallexOrderScalarFieldEnum[] | AirwallexOrderScalarFieldEnum
+    having?: AirwallexOrderScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AirwallexOrderCountAggregateInputType | true
+    _avg?: AirwallexOrderAvgAggregateInputType
+    _sum?: AirwallexOrderSumAggregateInputType
+    _min?: AirwallexOrderMinAggregateInputType
+    _max?: AirwallexOrderMaxAggregateInputType
+  }
+
+  export type AirwallexOrderGroupByOutputType = {
+    id: string
+    kind: string
+    workspaceKey: string
+    stakeholderId: string
+    agencyId: string | null
+    teamId: string | null
+    seats: number
+    credits: number
+    amountMinor: number
+    currency: string
+    checkoutId: string | null
+    checkoutUrl: string | null
+    subscriptionId: string | null
+    invoiceId: string | null
+    status: string
+    fulfilledAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: AirwallexOrderCountAggregateOutputType | null
+    _avg: AirwallexOrderAvgAggregateOutputType | null
+    _sum: AirwallexOrderSumAggregateOutputType | null
+    _min: AirwallexOrderMinAggregateOutputType | null
+    _max: AirwallexOrderMaxAggregateOutputType | null
+  }
+
+  type GetAirwallexOrderGroupByPayload<T extends AirwallexOrderGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AirwallexOrderGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AirwallexOrderGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AirwallexOrderGroupByOutputType[P]>
+            : GetScalarType<T[P], AirwallexOrderGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AirwallexOrderSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    workspaceKey?: boolean
+    stakeholderId?: boolean
+    agencyId?: boolean
+    teamId?: boolean
+    seats?: boolean
+    credits?: boolean
+    amountMinor?: boolean
+    currency?: boolean
+    checkoutId?: boolean
+    checkoutUrl?: boolean
+    subscriptionId?: boolean
+    invoiceId?: boolean
+    status?: boolean
+    fulfilledAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["airwallexOrder"]>
+
+  export type AirwallexOrderSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    workspaceKey?: boolean
+    stakeholderId?: boolean
+    agencyId?: boolean
+    teamId?: boolean
+    seats?: boolean
+    credits?: boolean
+    amountMinor?: boolean
+    currency?: boolean
+    checkoutId?: boolean
+    checkoutUrl?: boolean
+    subscriptionId?: boolean
+    invoiceId?: boolean
+    status?: boolean
+    fulfilledAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["airwallexOrder"]>
+
+  export type AirwallexOrderSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    workspaceKey?: boolean
+    stakeholderId?: boolean
+    agencyId?: boolean
+    teamId?: boolean
+    seats?: boolean
+    credits?: boolean
+    amountMinor?: boolean
+    currency?: boolean
+    checkoutId?: boolean
+    checkoutUrl?: boolean
+    subscriptionId?: boolean
+    invoiceId?: boolean
+    status?: boolean
+    fulfilledAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["airwallexOrder"]>
+
+  export type AirwallexOrderSelectScalar = {
+    id?: boolean
+    kind?: boolean
+    workspaceKey?: boolean
+    stakeholderId?: boolean
+    agencyId?: boolean
+    teamId?: boolean
+    seats?: boolean
+    credits?: boolean
+    amountMinor?: boolean
+    currency?: boolean
+    checkoutId?: boolean
+    checkoutUrl?: boolean
+    subscriptionId?: boolean
+    invoiceId?: boolean
+    status?: boolean
+    fulfilledAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AirwallexOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "workspaceKey" | "stakeholderId" | "agencyId" | "teamId" | "seats" | "credits" | "amountMinor" | "currency" | "checkoutId" | "checkoutUrl" | "subscriptionId" | "invoiceId" | "status" | "fulfilledAt" | "createdAt" | "updatedAt", ExtArgs["result"]["airwallexOrder"]>
+  export type AirwallexOrderInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type AirwallexOrderIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type AirwallexOrderIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+
+  export type $AirwallexOrderPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AirwallexOrder"
+    objects: {
+      stakeholder: Prisma.$StakeholderPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      /**
+       * PRO_MONTHLY | PRO_ANNUAL | CREDITS_10 | CREDITS_25
+       */
+      kind: string
+      workspaceKey: string
+      stakeholderId: string
+      agencyId: string | null
+      teamId: string | null
+      seats: number
+      credits: number
+      amountMinor: number
+      currency: string
+      checkoutId: string | null
+      checkoutUrl: string | null
+      subscriptionId: string | null
+      invoiceId: string | null
+      /**
+       * PENDING | COMPLETED | CANCELLED | EXPIRED
+       */
+      status: string
+      fulfilledAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["airwallexOrder"]>
+    composites: {}
+  }
+
+  type AirwallexOrderGetPayload<S extends boolean | null | undefined | AirwallexOrderDefaultArgs> = $Result.GetResult<Prisma.$AirwallexOrderPayload, S>
+
+  type AirwallexOrderCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AirwallexOrderFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AirwallexOrderCountAggregateInputType | true
+    }
+
+  export interface AirwallexOrderDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AirwallexOrder'], meta: { name: 'AirwallexOrder' } }
+    /**
+     * Find zero or one AirwallexOrder that matches the filter.
+     * @param {AirwallexOrderFindUniqueArgs} args - Arguments to find a AirwallexOrder
+     * @example
+     * // Get one AirwallexOrder
+     * const airwallexOrder = await prisma.airwallexOrder.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AirwallexOrderFindUniqueArgs>(args: SelectSubset<T, AirwallexOrderFindUniqueArgs<ExtArgs>>): Prisma__AirwallexOrderClient<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AirwallexOrder that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AirwallexOrderFindUniqueOrThrowArgs} args - Arguments to find a AirwallexOrder
+     * @example
+     * // Get one AirwallexOrder
+     * const airwallexOrder = await prisma.airwallexOrder.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AirwallexOrderFindUniqueOrThrowArgs>(args: SelectSubset<T, AirwallexOrderFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AirwallexOrderClient<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AirwallexOrder that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexOrderFindFirstArgs} args - Arguments to find a AirwallexOrder
+     * @example
+     * // Get one AirwallexOrder
+     * const airwallexOrder = await prisma.airwallexOrder.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AirwallexOrderFindFirstArgs>(args?: SelectSubset<T, AirwallexOrderFindFirstArgs<ExtArgs>>): Prisma__AirwallexOrderClient<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AirwallexOrder that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexOrderFindFirstOrThrowArgs} args - Arguments to find a AirwallexOrder
+     * @example
+     * // Get one AirwallexOrder
+     * const airwallexOrder = await prisma.airwallexOrder.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AirwallexOrderFindFirstOrThrowArgs>(args?: SelectSubset<T, AirwallexOrderFindFirstOrThrowArgs<ExtArgs>>): Prisma__AirwallexOrderClient<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AirwallexOrders that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexOrderFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AirwallexOrders
+     * const airwallexOrders = await prisma.airwallexOrder.findMany()
+     * 
+     * // Get first 10 AirwallexOrders
+     * const airwallexOrders = await prisma.airwallexOrder.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const airwallexOrderWithIdOnly = await prisma.airwallexOrder.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AirwallexOrderFindManyArgs>(args?: SelectSubset<T, AirwallexOrderFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AirwallexOrder.
+     * @param {AirwallexOrderCreateArgs} args - Arguments to create a AirwallexOrder.
+     * @example
+     * // Create one AirwallexOrder
+     * const AirwallexOrder = await prisma.airwallexOrder.create({
+     *   data: {
+     *     // ... data to create a AirwallexOrder
+     *   }
+     * })
+     * 
+     */
+    create<T extends AirwallexOrderCreateArgs>(args: SelectSubset<T, AirwallexOrderCreateArgs<ExtArgs>>): Prisma__AirwallexOrderClient<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AirwallexOrders.
+     * @param {AirwallexOrderCreateManyArgs} args - Arguments to create many AirwallexOrders.
+     * @example
+     * // Create many AirwallexOrders
+     * const airwallexOrder = await prisma.airwallexOrder.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AirwallexOrderCreateManyArgs>(args?: SelectSubset<T, AirwallexOrderCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AirwallexOrders and returns the data saved in the database.
+     * @param {AirwallexOrderCreateManyAndReturnArgs} args - Arguments to create many AirwallexOrders.
+     * @example
+     * // Create many AirwallexOrders
+     * const airwallexOrder = await prisma.airwallexOrder.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AirwallexOrders and only return the `id`
+     * const airwallexOrderWithIdOnly = await prisma.airwallexOrder.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AirwallexOrderCreateManyAndReturnArgs>(args?: SelectSubset<T, AirwallexOrderCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AirwallexOrder.
+     * @param {AirwallexOrderDeleteArgs} args - Arguments to delete one AirwallexOrder.
+     * @example
+     * // Delete one AirwallexOrder
+     * const AirwallexOrder = await prisma.airwallexOrder.delete({
+     *   where: {
+     *     // ... filter to delete one AirwallexOrder
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AirwallexOrderDeleteArgs>(args: SelectSubset<T, AirwallexOrderDeleteArgs<ExtArgs>>): Prisma__AirwallexOrderClient<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AirwallexOrder.
+     * @param {AirwallexOrderUpdateArgs} args - Arguments to update one AirwallexOrder.
+     * @example
+     * // Update one AirwallexOrder
+     * const airwallexOrder = await prisma.airwallexOrder.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AirwallexOrderUpdateArgs>(args: SelectSubset<T, AirwallexOrderUpdateArgs<ExtArgs>>): Prisma__AirwallexOrderClient<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AirwallexOrders.
+     * @param {AirwallexOrderDeleteManyArgs} args - Arguments to filter AirwallexOrders to delete.
+     * @example
+     * // Delete a few AirwallexOrders
+     * const { count } = await prisma.airwallexOrder.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AirwallexOrderDeleteManyArgs>(args?: SelectSubset<T, AirwallexOrderDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AirwallexOrders.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexOrderUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AirwallexOrders
+     * const airwallexOrder = await prisma.airwallexOrder.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AirwallexOrderUpdateManyArgs>(args: SelectSubset<T, AirwallexOrderUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AirwallexOrders and returns the data updated in the database.
+     * @param {AirwallexOrderUpdateManyAndReturnArgs} args - Arguments to update many AirwallexOrders.
+     * @example
+     * // Update many AirwallexOrders
+     * const airwallexOrder = await prisma.airwallexOrder.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AirwallexOrders and only return the `id`
+     * const airwallexOrderWithIdOnly = await prisma.airwallexOrder.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AirwallexOrderUpdateManyAndReturnArgs>(args: SelectSubset<T, AirwallexOrderUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AirwallexOrder.
+     * @param {AirwallexOrderUpsertArgs} args - Arguments to update or create a AirwallexOrder.
+     * @example
+     * // Update or create a AirwallexOrder
+     * const airwallexOrder = await prisma.airwallexOrder.upsert({
+     *   create: {
+     *     // ... data to create a AirwallexOrder
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AirwallexOrder we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AirwallexOrderUpsertArgs>(args: SelectSubset<T, AirwallexOrderUpsertArgs<ExtArgs>>): Prisma__AirwallexOrderClient<$Result.GetResult<Prisma.$AirwallexOrderPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AirwallexOrders.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexOrderCountArgs} args - Arguments to filter AirwallexOrders to count.
+     * @example
+     * // Count the number of AirwallexOrders
+     * const count = await prisma.airwallexOrder.count({
+     *   where: {
+     *     // ... the filter for the AirwallexOrders we want to count
+     *   }
+     * })
+    **/
+    count<T extends AirwallexOrderCountArgs>(
+      args?: Subset<T, AirwallexOrderCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AirwallexOrderCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AirwallexOrder.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexOrderAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AirwallexOrderAggregateArgs>(args: Subset<T, AirwallexOrderAggregateArgs>): Prisma.PrismaPromise<GetAirwallexOrderAggregateType<T>>
+
+    /**
+     * Group by AirwallexOrder.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexOrderGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AirwallexOrderGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AirwallexOrderGroupByArgs['orderBy'] }
+        : { orderBy?: AirwallexOrderGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AirwallexOrderGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAirwallexOrderGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AirwallexOrder model
+   */
+  readonly fields: AirwallexOrderFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AirwallexOrder.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AirwallexOrderClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    stakeholder<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AirwallexOrder model
+   */
+  interface AirwallexOrderFieldRefs {
+    readonly id: FieldRef<"AirwallexOrder", 'String'>
+    readonly kind: FieldRef<"AirwallexOrder", 'String'>
+    readonly workspaceKey: FieldRef<"AirwallexOrder", 'String'>
+    readonly stakeholderId: FieldRef<"AirwallexOrder", 'String'>
+    readonly agencyId: FieldRef<"AirwallexOrder", 'String'>
+    readonly teamId: FieldRef<"AirwallexOrder", 'String'>
+    readonly seats: FieldRef<"AirwallexOrder", 'Int'>
+    readonly credits: FieldRef<"AirwallexOrder", 'Int'>
+    readonly amountMinor: FieldRef<"AirwallexOrder", 'Int'>
+    readonly currency: FieldRef<"AirwallexOrder", 'String'>
+    readonly checkoutId: FieldRef<"AirwallexOrder", 'String'>
+    readonly checkoutUrl: FieldRef<"AirwallexOrder", 'String'>
+    readonly subscriptionId: FieldRef<"AirwallexOrder", 'String'>
+    readonly invoiceId: FieldRef<"AirwallexOrder", 'String'>
+    readonly status: FieldRef<"AirwallexOrder", 'String'>
+    readonly fulfilledAt: FieldRef<"AirwallexOrder", 'DateTime'>
+    readonly createdAt: FieldRef<"AirwallexOrder", 'DateTime'>
+    readonly updatedAt: FieldRef<"AirwallexOrder", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AirwallexOrder findUnique
+   */
+  export type AirwallexOrderFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * Filter, which AirwallexOrder to fetch.
+     */
+    where: AirwallexOrderWhereUniqueInput
+  }
+
+  /**
+   * AirwallexOrder findUniqueOrThrow
+   */
+  export type AirwallexOrderFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * Filter, which AirwallexOrder to fetch.
+     */
+    where: AirwallexOrderWhereUniqueInput
+  }
+
+  /**
+   * AirwallexOrder findFirst
+   */
+  export type AirwallexOrderFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * Filter, which AirwallexOrder to fetch.
+     */
+    where?: AirwallexOrderWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexOrders to fetch.
+     */
+    orderBy?: AirwallexOrderOrderByWithRelationInput | AirwallexOrderOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AirwallexOrders.
+     */
+    cursor?: AirwallexOrderWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexOrders from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexOrders.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexOrders.
+     */
+    distinct?: AirwallexOrderScalarFieldEnum | AirwallexOrderScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexOrder findFirstOrThrow
+   */
+  export type AirwallexOrderFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * Filter, which AirwallexOrder to fetch.
+     */
+    where?: AirwallexOrderWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexOrders to fetch.
+     */
+    orderBy?: AirwallexOrderOrderByWithRelationInput | AirwallexOrderOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AirwallexOrders.
+     */
+    cursor?: AirwallexOrderWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexOrders from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexOrders.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexOrders.
+     */
+    distinct?: AirwallexOrderScalarFieldEnum | AirwallexOrderScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexOrder findMany
+   */
+  export type AirwallexOrderFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * Filter, which AirwallexOrders to fetch.
+     */
+    where?: AirwallexOrderWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexOrders to fetch.
+     */
+    orderBy?: AirwallexOrderOrderByWithRelationInput | AirwallexOrderOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AirwallexOrders.
+     */
+    cursor?: AirwallexOrderWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexOrders from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexOrders.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexOrders.
+     */
+    distinct?: AirwallexOrderScalarFieldEnum | AirwallexOrderScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexOrder create
+   */
+  export type AirwallexOrderCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AirwallexOrder.
+     */
+    data: XOR<AirwallexOrderCreateInput, AirwallexOrderUncheckedCreateInput>
+  }
+
+  /**
+   * AirwallexOrder createMany
+   */
+  export type AirwallexOrderCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AirwallexOrders.
+     */
+    data: AirwallexOrderCreateManyInput | AirwallexOrderCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AirwallexOrder createManyAndReturn
+   */
+  export type AirwallexOrderCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * The data used to create many AirwallexOrders.
+     */
+    data: AirwallexOrderCreateManyInput | AirwallexOrderCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AirwallexOrder update
+   */
+  export type AirwallexOrderUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AirwallexOrder.
+     */
+    data: XOR<AirwallexOrderUpdateInput, AirwallexOrderUncheckedUpdateInput>
+    /**
+     * Choose, which AirwallexOrder to update.
+     */
+    where: AirwallexOrderWhereUniqueInput
+  }
+
+  /**
+   * AirwallexOrder updateMany
+   */
+  export type AirwallexOrderUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AirwallexOrders.
+     */
+    data: XOR<AirwallexOrderUpdateManyMutationInput, AirwallexOrderUncheckedUpdateManyInput>
+    /**
+     * Filter which AirwallexOrders to update
+     */
+    where?: AirwallexOrderWhereInput
+    /**
+     * Limit how many AirwallexOrders to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AirwallexOrder updateManyAndReturn
+   */
+  export type AirwallexOrderUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * The data used to update AirwallexOrders.
+     */
+    data: XOR<AirwallexOrderUpdateManyMutationInput, AirwallexOrderUncheckedUpdateManyInput>
+    /**
+     * Filter which AirwallexOrders to update
+     */
+    where?: AirwallexOrderWhereInput
+    /**
+     * Limit how many AirwallexOrders to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AirwallexOrder upsert
+   */
+  export type AirwallexOrderUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AirwallexOrder to update in case it exists.
+     */
+    where: AirwallexOrderWhereUniqueInput
+    /**
+     * In case the AirwallexOrder found by the `where` argument doesn't exist, create a new AirwallexOrder with this data.
+     */
+    create: XOR<AirwallexOrderCreateInput, AirwallexOrderUncheckedCreateInput>
+    /**
+     * In case the AirwallexOrder was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AirwallexOrderUpdateInput, AirwallexOrderUncheckedUpdateInput>
+  }
+
+  /**
+   * AirwallexOrder delete
+   */
+  export type AirwallexOrderDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+    /**
+     * Filter which AirwallexOrder to delete.
+     */
+    where: AirwallexOrderWhereUniqueInput
+  }
+
+  /**
+   * AirwallexOrder deleteMany
+   */
+  export type AirwallexOrderDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AirwallexOrders to delete
+     */
+    where?: AirwallexOrderWhereInput
+    /**
+     * Limit how many AirwallexOrders to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AirwallexOrder without action
+   */
+  export type AirwallexOrderDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexOrder
+     */
+    select?: AirwallexOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexOrder
+     */
+    omit?: AirwallexOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AirwallexOrderInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AirwallexCatalogCache
+   */
+
+  export type AggregateAirwallexCatalogCache = {
+    _count: AirwallexCatalogCacheCountAggregateOutputType | null
+    _min: AirwallexCatalogCacheMinAggregateOutputType | null
+    _max: AirwallexCatalogCacheMaxAggregateOutputType | null
+  }
+
+  export type AirwallexCatalogCacheMinAggregateOutputType = {
+    key: string | null
+    providerId: string | null
+    createdAt: Date | null
+  }
+
+  export type AirwallexCatalogCacheMaxAggregateOutputType = {
+    key: string | null
+    providerId: string | null
+    createdAt: Date | null
+  }
+
+  export type AirwallexCatalogCacheCountAggregateOutputType = {
+    key: number
+    providerId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AirwallexCatalogCacheMinAggregateInputType = {
+    key?: true
+    providerId?: true
+    createdAt?: true
+  }
+
+  export type AirwallexCatalogCacheMaxAggregateInputType = {
+    key?: true
+    providerId?: true
+    createdAt?: true
+  }
+
+  export type AirwallexCatalogCacheCountAggregateInputType = {
+    key?: true
+    providerId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AirwallexCatalogCacheAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AirwallexCatalogCache to aggregate.
+     */
+    where?: AirwallexCatalogCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexCatalogCaches to fetch.
+     */
+    orderBy?: AirwallexCatalogCacheOrderByWithRelationInput | AirwallexCatalogCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AirwallexCatalogCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexCatalogCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexCatalogCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AirwallexCatalogCaches
+    **/
+    _count?: true | AirwallexCatalogCacheCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AirwallexCatalogCacheMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AirwallexCatalogCacheMaxAggregateInputType
+  }
+
+  export type GetAirwallexCatalogCacheAggregateType<T extends AirwallexCatalogCacheAggregateArgs> = {
+        [P in keyof T & keyof AggregateAirwallexCatalogCache]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAirwallexCatalogCache[P]>
+      : GetScalarType<T[P], AggregateAirwallexCatalogCache[P]>
+  }
+
+
+
+
+  export type AirwallexCatalogCacheGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AirwallexCatalogCacheWhereInput
+    orderBy?: AirwallexCatalogCacheOrderByWithAggregationInput | AirwallexCatalogCacheOrderByWithAggregationInput[]
+    by: AirwallexCatalogCacheScalarFieldEnum[] | AirwallexCatalogCacheScalarFieldEnum
+    having?: AirwallexCatalogCacheScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AirwallexCatalogCacheCountAggregateInputType | true
+    _min?: AirwallexCatalogCacheMinAggregateInputType
+    _max?: AirwallexCatalogCacheMaxAggregateInputType
+  }
+
+  export type AirwallexCatalogCacheGroupByOutputType = {
+    key: string
+    providerId: string
+    createdAt: Date
+    _count: AirwallexCatalogCacheCountAggregateOutputType | null
+    _min: AirwallexCatalogCacheMinAggregateOutputType | null
+    _max: AirwallexCatalogCacheMaxAggregateOutputType | null
+  }
+
+  type GetAirwallexCatalogCacheGroupByPayload<T extends AirwallexCatalogCacheGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AirwallexCatalogCacheGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AirwallexCatalogCacheGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AirwallexCatalogCacheGroupByOutputType[P]>
+            : GetScalarType<T[P], AirwallexCatalogCacheGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AirwallexCatalogCacheSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    providerId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["airwallexCatalogCache"]>
+
+  export type AirwallexCatalogCacheSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    providerId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["airwallexCatalogCache"]>
+
+  export type AirwallexCatalogCacheSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    providerId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["airwallexCatalogCache"]>
+
+  export type AirwallexCatalogCacheSelectScalar = {
+    key?: boolean
+    providerId?: boolean
+    createdAt?: boolean
+  }
+
+  export type AirwallexCatalogCacheOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"key" | "providerId" | "createdAt", ExtArgs["result"]["airwallexCatalogCache"]>
+
+  export type $AirwallexCatalogCachePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AirwallexCatalogCache"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      key: string
+      providerId: string
+      createdAt: Date
+    }, ExtArgs["result"]["airwallexCatalogCache"]>
+    composites: {}
+  }
+
+  type AirwallexCatalogCacheGetPayload<S extends boolean | null | undefined | AirwallexCatalogCacheDefaultArgs> = $Result.GetResult<Prisma.$AirwallexCatalogCachePayload, S>
+
+  type AirwallexCatalogCacheCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AirwallexCatalogCacheFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AirwallexCatalogCacheCountAggregateInputType | true
+    }
+
+  export interface AirwallexCatalogCacheDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AirwallexCatalogCache'], meta: { name: 'AirwallexCatalogCache' } }
+    /**
+     * Find zero or one AirwallexCatalogCache that matches the filter.
+     * @param {AirwallexCatalogCacheFindUniqueArgs} args - Arguments to find a AirwallexCatalogCache
+     * @example
+     * // Get one AirwallexCatalogCache
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AirwallexCatalogCacheFindUniqueArgs>(args: SelectSubset<T, AirwallexCatalogCacheFindUniqueArgs<ExtArgs>>): Prisma__AirwallexCatalogCacheClient<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AirwallexCatalogCache that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AirwallexCatalogCacheFindUniqueOrThrowArgs} args - Arguments to find a AirwallexCatalogCache
+     * @example
+     * // Get one AirwallexCatalogCache
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AirwallexCatalogCacheFindUniqueOrThrowArgs>(args: SelectSubset<T, AirwallexCatalogCacheFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AirwallexCatalogCacheClient<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AirwallexCatalogCache that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexCatalogCacheFindFirstArgs} args - Arguments to find a AirwallexCatalogCache
+     * @example
+     * // Get one AirwallexCatalogCache
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AirwallexCatalogCacheFindFirstArgs>(args?: SelectSubset<T, AirwallexCatalogCacheFindFirstArgs<ExtArgs>>): Prisma__AirwallexCatalogCacheClient<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AirwallexCatalogCache that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexCatalogCacheFindFirstOrThrowArgs} args - Arguments to find a AirwallexCatalogCache
+     * @example
+     * // Get one AirwallexCatalogCache
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AirwallexCatalogCacheFindFirstOrThrowArgs>(args?: SelectSubset<T, AirwallexCatalogCacheFindFirstOrThrowArgs<ExtArgs>>): Prisma__AirwallexCatalogCacheClient<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AirwallexCatalogCaches that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexCatalogCacheFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AirwallexCatalogCaches
+     * const airwallexCatalogCaches = await prisma.airwallexCatalogCache.findMany()
+     * 
+     * // Get first 10 AirwallexCatalogCaches
+     * const airwallexCatalogCaches = await prisma.airwallexCatalogCache.findMany({ take: 10 })
+     * 
+     * // Only select the `key`
+     * const airwallexCatalogCacheWithKeyOnly = await prisma.airwallexCatalogCache.findMany({ select: { key: true } })
+     * 
+     */
+    findMany<T extends AirwallexCatalogCacheFindManyArgs>(args?: SelectSubset<T, AirwallexCatalogCacheFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AirwallexCatalogCache.
+     * @param {AirwallexCatalogCacheCreateArgs} args - Arguments to create a AirwallexCatalogCache.
+     * @example
+     * // Create one AirwallexCatalogCache
+     * const AirwallexCatalogCache = await prisma.airwallexCatalogCache.create({
+     *   data: {
+     *     // ... data to create a AirwallexCatalogCache
+     *   }
+     * })
+     * 
+     */
+    create<T extends AirwallexCatalogCacheCreateArgs>(args: SelectSubset<T, AirwallexCatalogCacheCreateArgs<ExtArgs>>): Prisma__AirwallexCatalogCacheClient<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AirwallexCatalogCaches.
+     * @param {AirwallexCatalogCacheCreateManyArgs} args - Arguments to create many AirwallexCatalogCaches.
+     * @example
+     * // Create many AirwallexCatalogCaches
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AirwallexCatalogCacheCreateManyArgs>(args?: SelectSubset<T, AirwallexCatalogCacheCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AirwallexCatalogCaches and returns the data saved in the database.
+     * @param {AirwallexCatalogCacheCreateManyAndReturnArgs} args - Arguments to create many AirwallexCatalogCaches.
+     * @example
+     * // Create many AirwallexCatalogCaches
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AirwallexCatalogCaches and only return the `key`
+     * const airwallexCatalogCacheWithKeyOnly = await prisma.airwallexCatalogCache.createManyAndReturn({
+     *   select: { key: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AirwallexCatalogCacheCreateManyAndReturnArgs>(args?: SelectSubset<T, AirwallexCatalogCacheCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AirwallexCatalogCache.
+     * @param {AirwallexCatalogCacheDeleteArgs} args - Arguments to delete one AirwallexCatalogCache.
+     * @example
+     * // Delete one AirwallexCatalogCache
+     * const AirwallexCatalogCache = await prisma.airwallexCatalogCache.delete({
+     *   where: {
+     *     // ... filter to delete one AirwallexCatalogCache
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AirwallexCatalogCacheDeleteArgs>(args: SelectSubset<T, AirwallexCatalogCacheDeleteArgs<ExtArgs>>): Prisma__AirwallexCatalogCacheClient<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AirwallexCatalogCache.
+     * @param {AirwallexCatalogCacheUpdateArgs} args - Arguments to update one AirwallexCatalogCache.
+     * @example
+     * // Update one AirwallexCatalogCache
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AirwallexCatalogCacheUpdateArgs>(args: SelectSubset<T, AirwallexCatalogCacheUpdateArgs<ExtArgs>>): Prisma__AirwallexCatalogCacheClient<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AirwallexCatalogCaches.
+     * @param {AirwallexCatalogCacheDeleteManyArgs} args - Arguments to filter AirwallexCatalogCaches to delete.
+     * @example
+     * // Delete a few AirwallexCatalogCaches
+     * const { count } = await prisma.airwallexCatalogCache.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AirwallexCatalogCacheDeleteManyArgs>(args?: SelectSubset<T, AirwallexCatalogCacheDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AirwallexCatalogCaches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexCatalogCacheUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AirwallexCatalogCaches
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AirwallexCatalogCacheUpdateManyArgs>(args: SelectSubset<T, AirwallexCatalogCacheUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AirwallexCatalogCaches and returns the data updated in the database.
+     * @param {AirwallexCatalogCacheUpdateManyAndReturnArgs} args - Arguments to update many AirwallexCatalogCaches.
+     * @example
+     * // Update many AirwallexCatalogCaches
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AirwallexCatalogCaches and only return the `key`
+     * const airwallexCatalogCacheWithKeyOnly = await prisma.airwallexCatalogCache.updateManyAndReturn({
+     *   select: { key: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AirwallexCatalogCacheUpdateManyAndReturnArgs>(args: SelectSubset<T, AirwallexCatalogCacheUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AirwallexCatalogCache.
+     * @param {AirwallexCatalogCacheUpsertArgs} args - Arguments to update or create a AirwallexCatalogCache.
+     * @example
+     * // Update or create a AirwallexCatalogCache
+     * const airwallexCatalogCache = await prisma.airwallexCatalogCache.upsert({
+     *   create: {
+     *     // ... data to create a AirwallexCatalogCache
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AirwallexCatalogCache we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AirwallexCatalogCacheUpsertArgs>(args: SelectSubset<T, AirwallexCatalogCacheUpsertArgs<ExtArgs>>): Prisma__AirwallexCatalogCacheClient<$Result.GetResult<Prisma.$AirwallexCatalogCachePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AirwallexCatalogCaches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexCatalogCacheCountArgs} args - Arguments to filter AirwallexCatalogCaches to count.
+     * @example
+     * // Count the number of AirwallexCatalogCaches
+     * const count = await prisma.airwallexCatalogCache.count({
+     *   where: {
+     *     // ... the filter for the AirwallexCatalogCaches we want to count
+     *   }
+     * })
+    **/
+    count<T extends AirwallexCatalogCacheCountArgs>(
+      args?: Subset<T, AirwallexCatalogCacheCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AirwallexCatalogCacheCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AirwallexCatalogCache.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexCatalogCacheAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AirwallexCatalogCacheAggregateArgs>(args: Subset<T, AirwallexCatalogCacheAggregateArgs>): Prisma.PrismaPromise<GetAirwallexCatalogCacheAggregateType<T>>
+
+    /**
+     * Group by AirwallexCatalogCache.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexCatalogCacheGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AirwallexCatalogCacheGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AirwallexCatalogCacheGroupByArgs['orderBy'] }
+        : { orderBy?: AirwallexCatalogCacheGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AirwallexCatalogCacheGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAirwallexCatalogCacheGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AirwallexCatalogCache model
+   */
+  readonly fields: AirwallexCatalogCacheFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AirwallexCatalogCache.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AirwallexCatalogCacheClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AirwallexCatalogCache model
+   */
+  interface AirwallexCatalogCacheFieldRefs {
+    readonly key: FieldRef<"AirwallexCatalogCache", 'String'>
+    readonly providerId: FieldRef<"AirwallexCatalogCache", 'String'>
+    readonly createdAt: FieldRef<"AirwallexCatalogCache", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AirwallexCatalogCache findUnique
+   */
+  export type AirwallexCatalogCacheFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexCatalogCache to fetch.
+     */
+    where: AirwallexCatalogCacheWhereUniqueInput
+  }
+
+  /**
+   * AirwallexCatalogCache findUniqueOrThrow
+   */
+  export type AirwallexCatalogCacheFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexCatalogCache to fetch.
+     */
+    where: AirwallexCatalogCacheWhereUniqueInput
+  }
+
+  /**
+   * AirwallexCatalogCache findFirst
+   */
+  export type AirwallexCatalogCacheFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexCatalogCache to fetch.
+     */
+    where?: AirwallexCatalogCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexCatalogCaches to fetch.
+     */
+    orderBy?: AirwallexCatalogCacheOrderByWithRelationInput | AirwallexCatalogCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AirwallexCatalogCaches.
+     */
+    cursor?: AirwallexCatalogCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexCatalogCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexCatalogCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexCatalogCaches.
+     */
+    distinct?: AirwallexCatalogCacheScalarFieldEnum | AirwallexCatalogCacheScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexCatalogCache findFirstOrThrow
+   */
+  export type AirwallexCatalogCacheFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexCatalogCache to fetch.
+     */
+    where?: AirwallexCatalogCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexCatalogCaches to fetch.
+     */
+    orderBy?: AirwallexCatalogCacheOrderByWithRelationInput | AirwallexCatalogCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AirwallexCatalogCaches.
+     */
+    cursor?: AirwallexCatalogCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexCatalogCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexCatalogCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexCatalogCaches.
+     */
+    distinct?: AirwallexCatalogCacheScalarFieldEnum | AirwallexCatalogCacheScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexCatalogCache findMany
+   */
+  export type AirwallexCatalogCacheFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexCatalogCaches to fetch.
+     */
+    where?: AirwallexCatalogCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexCatalogCaches to fetch.
+     */
+    orderBy?: AirwallexCatalogCacheOrderByWithRelationInput | AirwallexCatalogCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AirwallexCatalogCaches.
+     */
+    cursor?: AirwallexCatalogCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexCatalogCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexCatalogCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexCatalogCaches.
+     */
+    distinct?: AirwallexCatalogCacheScalarFieldEnum | AirwallexCatalogCacheScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexCatalogCache create
+   */
+  export type AirwallexCatalogCacheCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AirwallexCatalogCache.
+     */
+    data: XOR<AirwallexCatalogCacheCreateInput, AirwallexCatalogCacheUncheckedCreateInput>
+  }
+
+  /**
+   * AirwallexCatalogCache createMany
+   */
+  export type AirwallexCatalogCacheCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AirwallexCatalogCaches.
+     */
+    data: AirwallexCatalogCacheCreateManyInput | AirwallexCatalogCacheCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AirwallexCatalogCache createManyAndReturn
+   */
+  export type AirwallexCatalogCacheCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * The data used to create many AirwallexCatalogCaches.
+     */
+    data: AirwallexCatalogCacheCreateManyInput | AirwallexCatalogCacheCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AirwallexCatalogCache update
+   */
+  export type AirwallexCatalogCacheUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AirwallexCatalogCache.
+     */
+    data: XOR<AirwallexCatalogCacheUpdateInput, AirwallexCatalogCacheUncheckedUpdateInput>
+    /**
+     * Choose, which AirwallexCatalogCache to update.
+     */
+    where: AirwallexCatalogCacheWhereUniqueInput
+  }
+
+  /**
+   * AirwallexCatalogCache updateMany
+   */
+  export type AirwallexCatalogCacheUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AirwallexCatalogCaches.
+     */
+    data: XOR<AirwallexCatalogCacheUpdateManyMutationInput, AirwallexCatalogCacheUncheckedUpdateManyInput>
+    /**
+     * Filter which AirwallexCatalogCaches to update
+     */
+    where?: AirwallexCatalogCacheWhereInput
+    /**
+     * Limit how many AirwallexCatalogCaches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AirwallexCatalogCache updateManyAndReturn
+   */
+  export type AirwallexCatalogCacheUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * The data used to update AirwallexCatalogCaches.
+     */
+    data: XOR<AirwallexCatalogCacheUpdateManyMutationInput, AirwallexCatalogCacheUncheckedUpdateManyInput>
+    /**
+     * Filter which AirwallexCatalogCaches to update
+     */
+    where?: AirwallexCatalogCacheWhereInput
+    /**
+     * Limit how many AirwallexCatalogCaches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AirwallexCatalogCache upsert
+   */
+  export type AirwallexCatalogCacheUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AirwallexCatalogCache to update in case it exists.
+     */
+    where: AirwallexCatalogCacheWhereUniqueInput
+    /**
+     * In case the AirwallexCatalogCache found by the `where` argument doesn't exist, create a new AirwallexCatalogCache with this data.
+     */
+    create: XOR<AirwallexCatalogCacheCreateInput, AirwallexCatalogCacheUncheckedCreateInput>
+    /**
+     * In case the AirwallexCatalogCache was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AirwallexCatalogCacheUpdateInput, AirwallexCatalogCacheUncheckedUpdateInput>
+  }
+
+  /**
+   * AirwallexCatalogCache delete
+   */
+  export type AirwallexCatalogCacheDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+    /**
+     * Filter which AirwallexCatalogCache to delete.
+     */
+    where: AirwallexCatalogCacheWhereUniqueInput
+  }
+
+  /**
+   * AirwallexCatalogCache deleteMany
+   */
+  export type AirwallexCatalogCacheDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AirwallexCatalogCaches to delete
+     */
+    where?: AirwallexCatalogCacheWhereInput
+    /**
+     * Limit how many AirwallexCatalogCaches to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AirwallexCatalogCache without action
+   */
+  export type AirwallexCatalogCacheDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexCatalogCache
+     */
+    select?: AirwallexCatalogCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexCatalogCache
+     */
+    omit?: AirwallexCatalogCacheOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AirwallexWebhookEvent
+   */
+
+  export type AggregateAirwallexWebhookEvent = {
+    _count: AirwallexWebhookEventCountAggregateOutputType | null
+    _min: AirwallexWebhookEventMinAggregateOutputType | null
+    _max: AirwallexWebhookEventMaxAggregateOutputType | null
+  }
+
+  export type AirwallexWebhookEventMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    objectId: string | null
+    status: string | null
+    error: string | null
+    processedAt: Date | null
+  }
+
+  export type AirwallexWebhookEventMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    objectId: string | null
+    status: string | null
+    error: string | null
+    processedAt: Date | null
+  }
+
+  export type AirwallexWebhookEventCountAggregateOutputType = {
+    id: number
+    name: number
+    objectId: number
+    status: number
+    error: number
+    processedAt: number
+    _all: number
+  }
+
+
+  export type AirwallexWebhookEventMinAggregateInputType = {
+    id?: true
+    name?: true
+    objectId?: true
+    status?: true
+    error?: true
+    processedAt?: true
+  }
+
+  export type AirwallexWebhookEventMaxAggregateInputType = {
+    id?: true
+    name?: true
+    objectId?: true
+    status?: true
+    error?: true
+    processedAt?: true
+  }
+
+  export type AirwallexWebhookEventCountAggregateInputType = {
+    id?: true
+    name?: true
+    objectId?: true
+    status?: true
+    error?: true
+    processedAt?: true
+    _all?: true
+  }
+
+  export type AirwallexWebhookEventAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AirwallexWebhookEvent to aggregate.
+     */
+    where?: AirwallexWebhookEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexWebhookEvents to fetch.
+     */
+    orderBy?: AirwallexWebhookEventOrderByWithRelationInput | AirwallexWebhookEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AirwallexWebhookEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexWebhookEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexWebhookEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AirwallexWebhookEvents
+    **/
+    _count?: true | AirwallexWebhookEventCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AirwallexWebhookEventMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AirwallexWebhookEventMaxAggregateInputType
+  }
+
+  export type GetAirwallexWebhookEventAggregateType<T extends AirwallexWebhookEventAggregateArgs> = {
+        [P in keyof T & keyof AggregateAirwallexWebhookEvent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAirwallexWebhookEvent[P]>
+      : GetScalarType<T[P], AggregateAirwallexWebhookEvent[P]>
+  }
+
+
+
+
+  export type AirwallexWebhookEventGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AirwallexWebhookEventWhereInput
+    orderBy?: AirwallexWebhookEventOrderByWithAggregationInput | AirwallexWebhookEventOrderByWithAggregationInput[]
+    by: AirwallexWebhookEventScalarFieldEnum[] | AirwallexWebhookEventScalarFieldEnum
+    having?: AirwallexWebhookEventScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AirwallexWebhookEventCountAggregateInputType | true
+    _min?: AirwallexWebhookEventMinAggregateInputType
+    _max?: AirwallexWebhookEventMaxAggregateInputType
+  }
+
+  export type AirwallexWebhookEventGroupByOutputType = {
+    id: string
+    name: string
+    objectId: string
+    status: string
+    error: string | null
+    processedAt: Date
+    _count: AirwallexWebhookEventCountAggregateOutputType | null
+    _min: AirwallexWebhookEventMinAggregateOutputType | null
+    _max: AirwallexWebhookEventMaxAggregateOutputType | null
+  }
+
+  type GetAirwallexWebhookEventGroupByPayload<T extends AirwallexWebhookEventGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AirwallexWebhookEventGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AirwallexWebhookEventGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AirwallexWebhookEventGroupByOutputType[P]>
+            : GetScalarType<T[P], AirwallexWebhookEventGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AirwallexWebhookEventSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    objectId?: boolean
+    status?: boolean
+    error?: boolean
+    processedAt?: boolean
+  }, ExtArgs["result"]["airwallexWebhookEvent"]>
+
+  export type AirwallexWebhookEventSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    objectId?: boolean
+    status?: boolean
+    error?: boolean
+    processedAt?: boolean
+  }, ExtArgs["result"]["airwallexWebhookEvent"]>
+
+  export type AirwallexWebhookEventSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    objectId?: boolean
+    status?: boolean
+    error?: boolean
+    processedAt?: boolean
+  }, ExtArgs["result"]["airwallexWebhookEvent"]>
+
+  export type AirwallexWebhookEventSelectScalar = {
+    id?: boolean
+    name?: boolean
+    objectId?: boolean
+    status?: boolean
+    error?: boolean
+    processedAt?: boolean
+  }
+
+  export type AirwallexWebhookEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "objectId" | "status" | "error" | "processedAt", ExtArgs["result"]["airwallexWebhookEvent"]>
+
+  export type $AirwallexWebhookEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AirwallexWebhookEvent"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      objectId: string
+      /**
+       * RECEIVED | PROCESSED | IGNORED | FAILED
+       */
+      status: string
+      error: string | null
+      processedAt: Date
+    }, ExtArgs["result"]["airwallexWebhookEvent"]>
+    composites: {}
+  }
+
+  type AirwallexWebhookEventGetPayload<S extends boolean | null | undefined | AirwallexWebhookEventDefaultArgs> = $Result.GetResult<Prisma.$AirwallexWebhookEventPayload, S>
+
+  type AirwallexWebhookEventCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AirwallexWebhookEventFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AirwallexWebhookEventCountAggregateInputType | true
+    }
+
+  export interface AirwallexWebhookEventDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AirwallexWebhookEvent'], meta: { name: 'AirwallexWebhookEvent' } }
+    /**
+     * Find zero or one AirwallexWebhookEvent that matches the filter.
+     * @param {AirwallexWebhookEventFindUniqueArgs} args - Arguments to find a AirwallexWebhookEvent
+     * @example
+     * // Get one AirwallexWebhookEvent
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AirwallexWebhookEventFindUniqueArgs>(args: SelectSubset<T, AirwallexWebhookEventFindUniqueArgs<ExtArgs>>): Prisma__AirwallexWebhookEventClient<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AirwallexWebhookEvent that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AirwallexWebhookEventFindUniqueOrThrowArgs} args - Arguments to find a AirwallexWebhookEvent
+     * @example
+     * // Get one AirwallexWebhookEvent
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AirwallexWebhookEventFindUniqueOrThrowArgs>(args: SelectSubset<T, AirwallexWebhookEventFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AirwallexWebhookEventClient<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AirwallexWebhookEvent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexWebhookEventFindFirstArgs} args - Arguments to find a AirwallexWebhookEvent
+     * @example
+     * // Get one AirwallexWebhookEvent
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AirwallexWebhookEventFindFirstArgs>(args?: SelectSubset<T, AirwallexWebhookEventFindFirstArgs<ExtArgs>>): Prisma__AirwallexWebhookEventClient<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AirwallexWebhookEvent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexWebhookEventFindFirstOrThrowArgs} args - Arguments to find a AirwallexWebhookEvent
+     * @example
+     * // Get one AirwallexWebhookEvent
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AirwallexWebhookEventFindFirstOrThrowArgs>(args?: SelectSubset<T, AirwallexWebhookEventFindFirstOrThrowArgs<ExtArgs>>): Prisma__AirwallexWebhookEventClient<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AirwallexWebhookEvents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexWebhookEventFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AirwallexWebhookEvents
+     * const airwallexWebhookEvents = await prisma.airwallexWebhookEvent.findMany()
+     * 
+     * // Get first 10 AirwallexWebhookEvents
+     * const airwallexWebhookEvents = await prisma.airwallexWebhookEvent.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const airwallexWebhookEventWithIdOnly = await prisma.airwallexWebhookEvent.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AirwallexWebhookEventFindManyArgs>(args?: SelectSubset<T, AirwallexWebhookEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AirwallexWebhookEvent.
+     * @param {AirwallexWebhookEventCreateArgs} args - Arguments to create a AirwallexWebhookEvent.
+     * @example
+     * // Create one AirwallexWebhookEvent
+     * const AirwallexWebhookEvent = await prisma.airwallexWebhookEvent.create({
+     *   data: {
+     *     // ... data to create a AirwallexWebhookEvent
+     *   }
+     * })
+     * 
+     */
+    create<T extends AirwallexWebhookEventCreateArgs>(args: SelectSubset<T, AirwallexWebhookEventCreateArgs<ExtArgs>>): Prisma__AirwallexWebhookEventClient<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AirwallexWebhookEvents.
+     * @param {AirwallexWebhookEventCreateManyArgs} args - Arguments to create many AirwallexWebhookEvents.
+     * @example
+     * // Create many AirwallexWebhookEvents
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AirwallexWebhookEventCreateManyArgs>(args?: SelectSubset<T, AirwallexWebhookEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AirwallexWebhookEvents and returns the data saved in the database.
+     * @param {AirwallexWebhookEventCreateManyAndReturnArgs} args - Arguments to create many AirwallexWebhookEvents.
+     * @example
+     * // Create many AirwallexWebhookEvents
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AirwallexWebhookEvents and only return the `id`
+     * const airwallexWebhookEventWithIdOnly = await prisma.airwallexWebhookEvent.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AirwallexWebhookEventCreateManyAndReturnArgs>(args?: SelectSubset<T, AirwallexWebhookEventCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AirwallexWebhookEvent.
+     * @param {AirwallexWebhookEventDeleteArgs} args - Arguments to delete one AirwallexWebhookEvent.
+     * @example
+     * // Delete one AirwallexWebhookEvent
+     * const AirwallexWebhookEvent = await prisma.airwallexWebhookEvent.delete({
+     *   where: {
+     *     // ... filter to delete one AirwallexWebhookEvent
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AirwallexWebhookEventDeleteArgs>(args: SelectSubset<T, AirwallexWebhookEventDeleteArgs<ExtArgs>>): Prisma__AirwallexWebhookEventClient<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AirwallexWebhookEvent.
+     * @param {AirwallexWebhookEventUpdateArgs} args - Arguments to update one AirwallexWebhookEvent.
+     * @example
+     * // Update one AirwallexWebhookEvent
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AirwallexWebhookEventUpdateArgs>(args: SelectSubset<T, AirwallexWebhookEventUpdateArgs<ExtArgs>>): Prisma__AirwallexWebhookEventClient<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AirwallexWebhookEvents.
+     * @param {AirwallexWebhookEventDeleteManyArgs} args - Arguments to filter AirwallexWebhookEvents to delete.
+     * @example
+     * // Delete a few AirwallexWebhookEvents
+     * const { count } = await prisma.airwallexWebhookEvent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AirwallexWebhookEventDeleteManyArgs>(args?: SelectSubset<T, AirwallexWebhookEventDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AirwallexWebhookEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexWebhookEventUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AirwallexWebhookEvents
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AirwallexWebhookEventUpdateManyArgs>(args: SelectSubset<T, AirwallexWebhookEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AirwallexWebhookEvents and returns the data updated in the database.
+     * @param {AirwallexWebhookEventUpdateManyAndReturnArgs} args - Arguments to update many AirwallexWebhookEvents.
+     * @example
+     * // Update many AirwallexWebhookEvents
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AirwallexWebhookEvents and only return the `id`
+     * const airwallexWebhookEventWithIdOnly = await prisma.airwallexWebhookEvent.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AirwallexWebhookEventUpdateManyAndReturnArgs>(args: SelectSubset<T, AirwallexWebhookEventUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AirwallexWebhookEvent.
+     * @param {AirwallexWebhookEventUpsertArgs} args - Arguments to update or create a AirwallexWebhookEvent.
+     * @example
+     * // Update or create a AirwallexWebhookEvent
+     * const airwallexWebhookEvent = await prisma.airwallexWebhookEvent.upsert({
+     *   create: {
+     *     // ... data to create a AirwallexWebhookEvent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AirwallexWebhookEvent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AirwallexWebhookEventUpsertArgs>(args: SelectSubset<T, AirwallexWebhookEventUpsertArgs<ExtArgs>>): Prisma__AirwallexWebhookEventClient<$Result.GetResult<Prisma.$AirwallexWebhookEventPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AirwallexWebhookEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexWebhookEventCountArgs} args - Arguments to filter AirwallexWebhookEvents to count.
+     * @example
+     * // Count the number of AirwallexWebhookEvents
+     * const count = await prisma.airwallexWebhookEvent.count({
+     *   where: {
+     *     // ... the filter for the AirwallexWebhookEvents we want to count
+     *   }
+     * })
+    **/
+    count<T extends AirwallexWebhookEventCountArgs>(
+      args?: Subset<T, AirwallexWebhookEventCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AirwallexWebhookEventCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AirwallexWebhookEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexWebhookEventAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AirwallexWebhookEventAggregateArgs>(args: Subset<T, AirwallexWebhookEventAggregateArgs>): Prisma.PrismaPromise<GetAirwallexWebhookEventAggregateType<T>>
+
+    /**
+     * Group by AirwallexWebhookEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AirwallexWebhookEventGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AirwallexWebhookEventGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AirwallexWebhookEventGroupByArgs['orderBy'] }
+        : { orderBy?: AirwallexWebhookEventGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AirwallexWebhookEventGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAirwallexWebhookEventGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AirwallexWebhookEvent model
+   */
+  readonly fields: AirwallexWebhookEventFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AirwallexWebhookEvent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AirwallexWebhookEventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AirwallexWebhookEvent model
+   */
+  interface AirwallexWebhookEventFieldRefs {
+    readonly id: FieldRef<"AirwallexWebhookEvent", 'String'>
+    readonly name: FieldRef<"AirwallexWebhookEvent", 'String'>
+    readonly objectId: FieldRef<"AirwallexWebhookEvent", 'String'>
+    readonly status: FieldRef<"AirwallexWebhookEvent", 'String'>
+    readonly error: FieldRef<"AirwallexWebhookEvent", 'String'>
+    readonly processedAt: FieldRef<"AirwallexWebhookEvent", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AirwallexWebhookEvent findUnique
+   */
+  export type AirwallexWebhookEventFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexWebhookEvent to fetch.
+     */
+    where: AirwallexWebhookEventWhereUniqueInput
+  }
+
+  /**
+   * AirwallexWebhookEvent findUniqueOrThrow
+   */
+  export type AirwallexWebhookEventFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexWebhookEvent to fetch.
+     */
+    where: AirwallexWebhookEventWhereUniqueInput
+  }
+
+  /**
+   * AirwallexWebhookEvent findFirst
+   */
+  export type AirwallexWebhookEventFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexWebhookEvent to fetch.
+     */
+    where?: AirwallexWebhookEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexWebhookEvents to fetch.
+     */
+    orderBy?: AirwallexWebhookEventOrderByWithRelationInput | AirwallexWebhookEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AirwallexWebhookEvents.
+     */
+    cursor?: AirwallexWebhookEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexWebhookEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexWebhookEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexWebhookEvents.
+     */
+    distinct?: AirwallexWebhookEventScalarFieldEnum | AirwallexWebhookEventScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexWebhookEvent findFirstOrThrow
+   */
+  export type AirwallexWebhookEventFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexWebhookEvent to fetch.
+     */
+    where?: AirwallexWebhookEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexWebhookEvents to fetch.
+     */
+    orderBy?: AirwallexWebhookEventOrderByWithRelationInput | AirwallexWebhookEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AirwallexWebhookEvents.
+     */
+    cursor?: AirwallexWebhookEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexWebhookEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexWebhookEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexWebhookEvents.
+     */
+    distinct?: AirwallexWebhookEventScalarFieldEnum | AirwallexWebhookEventScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexWebhookEvent findMany
+   */
+  export type AirwallexWebhookEventFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which AirwallexWebhookEvents to fetch.
+     */
+    where?: AirwallexWebhookEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AirwallexWebhookEvents to fetch.
+     */
+    orderBy?: AirwallexWebhookEventOrderByWithRelationInput | AirwallexWebhookEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AirwallexWebhookEvents.
+     */
+    cursor?: AirwallexWebhookEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AirwallexWebhookEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AirwallexWebhookEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AirwallexWebhookEvents.
+     */
+    distinct?: AirwallexWebhookEventScalarFieldEnum | AirwallexWebhookEventScalarFieldEnum[]
+  }
+
+  /**
+   * AirwallexWebhookEvent create
+   */
+  export type AirwallexWebhookEventCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AirwallexWebhookEvent.
+     */
+    data: XOR<AirwallexWebhookEventCreateInput, AirwallexWebhookEventUncheckedCreateInput>
+  }
+
+  /**
+   * AirwallexWebhookEvent createMany
+   */
+  export type AirwallexWebhookEventCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AirwallexWebhookEvents.
+     */
+    data: AirwallexWebhookEventCreateManyInput | AirwallexWebhookEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AirwallexWebhookEvent createManyAndReturn
+   */
+  export type AirwallexWebhookEventCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * The data used to create many AirwallexWebhookEvents.
+     */
+    data: AirwallexWebhookEventCreateManyInput | AirwallexWebhookEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AirwallexWebhookEvent update
+   */
+  export type AirwallexWebhookEventUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AirwallexWebhookEvent.
+     */
+    data: XOR<AirwallexWebhookEventUpdateInput, AirwallexWebhookEventUncheckedUpdateInput>
+    /**
+     * Choose, which AirwallexWebhookEvent to update.
+     */
+    where: AirwallexWebhookEventWhereUniqueInput
+  }
+
+  /**
+   * AirwallexWebhookEvent updateMany
+   */
+  export type AirwallexWebhookEventUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AirwallexWebhookEvents.
+     */
+    data: XOR<AirwallexWebhookEventUpdateManyMutationInput, AirwallexWebhookEventUncheckedUpdateManyInput>
+    /**
+     * Filter which AirwallexWebhookEvents to update
+     */
+    where?: AirwallexWebhookEventWhereInput
+    /**
+     * Limit how many AirwallexWebhookEvents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AirwallexWebhookEvent updateManyAndReturn
+   */
+  export type AirwallexWebhookEventUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * The data used to update AirwallexWebhookEvents.
+     */
+    data: XOR<AirwallexWebhookEventUpdateManyMutationInput, AirwallexWebhookEventUncheckedUpdateManyInput>
+    /**
+     * Filter which AirwallexWebhookEvents to update
+     */
+    where?: AirwallexWebhookEventWhereInput
+    /**
+     * Limit how many AirwallexWebhookEvents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AirwallexWebhookEvent upsert
+   */
+  export type AirwallexWebhookEventUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AirwallexWebhookEvent to update in case it exists.
+     */
+    where: AirwallexWebhookEventWhereUniqueInput
+    /**
+     * In case the AirwallexWebhookEvent found by the `where` argument doesn't exist, create a new AirwallexWebhookEvent with this data.
+     */
+    create: XOR<AirwallexWebhookEventCreateInput, AirwallexWebhookEventUncheckedCreateInput>
+    /**
+     * In case the AirwallexWebhookEvent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AirwallexWebhookEventUpdateInput, AirwallexWebhookEventUncheckedUpdateInput>
+  }
+
+  /**
+   * AirwallexWebhookEvent delete
+   */
+  export type AirwallexWebhookEventDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter which AirwallexWebhookEvent to delete.
+     */
+    where: AirwallexWebhookEventWhereUniqueInput
+  }
+
+  /**
+   * AirwallexWebhookEvent deleteMany
+   */
+  export type AirwallexWebhookEventDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AirwallexWebhookEvents to delete
+     */
+    where?: AirwallexWebhookEventWhereInput
+    /**
+     * Limit how many AirwallexWebhookEvents to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AirwallexWebhookEvent without action
+   */
+  export type AirwallexWebhookEventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AirwallexWebhookEvent
+     */
+    select?: AirwallexWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AirwallexWebhookEvent
+     */
+    omit?: AirwallexWebhookEventOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -104634,6 +108255,9 @@ export namespace Prisma {
     stripeSubscriptionId: 'stripeSubscriptionId',
     googlePlayPurchaseId: 'googlePlayPurchaseId',
     applePurchaseId: 'applePurchaseId',
+    airwallexCustomerId: 'airwallexCustomerId',
+    airwallexSubscriptionId: 'airwallexSubscriptionId',
+    billingInterval: 'billingInterval',
     currentPeriodEnd: 'currentPeriodEnd',
     cancelAtPeriodEnd: 'cancelAtPeriodEnd',
     managedById: 'managedById',
@@ -105802,6 +109426,51 @@ export namespace Prisma {
   export type StagingCreditLedgerScalarFieldEnum = (typeof StagingCreditLedgerScalarFieldEnum)[keyof typeof StagingCreditLedgerScalarFieldEnum]
 
 
+  export const AirwallexOrderScalarFieldEnum: {
+    id: 'id',
+    kind: 'kind',
+    workspaceKey: 'workspaceKey',
+    stakeholderId: 'stakeholderId',
+    agencyId: 'agencyId',
+    teamId: 'teamId',
+    seats: 'seats',
+    credits: 'credits',
+    amountMinor: 'amountMinor',
+    currency: 'currency',
+    checkoutId: 'checkoutId',
+    checkoutUrl: 'checkoutUrl',
+    subscriptionId: 'subscriptionId',
+    invoiceId: 'invoiceId',
+    status: 'status',
+    fulfilledAt: 'fulfilledAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AirwallexOrderScalarFieldEnum = (typeof AirwallexOrderScalarFieldEnum)[keyof typeof AirwallexOrderScalarFieldEnum]
+
+
+  export const AirwallexCatalogCacheScalarFieldEnum: {
+    key: 'key',
+    providerId: 'providerId',
+    createdAt: 'createdAt'
+  };
+
+  export type AirwallexCatalogCacheScalarFieldEnum = (typeof AirwallexCatalogCacheScalarFieldEnum)[keyof typeof AirwallexCatalogCacheScalarFieldEnum]
+
+
+  export const AirwallexWebhookEventScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    objectId: 'objectId',
+    status: 'status',
+    error: 'error',
+    processedAt: 'processedAt'
+  };
+
+  export type AirwallexWebhookEventScalarFieldEnum = (typeof AirwallexWebhookEventScalarFieldEnum)[keyof typeof AirwallexWebhookEventScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -106696,6 +110365,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetListRelationFilter
     stagingJobsRequested?: MarketingStagingJobListRelationFilter
     stagingCreditLedger?: StagingCreditLedgerListRelationFilter
+    airwallexOrders?: AirwallexOrderListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
     ownedProperties?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
@@ -106761,6 +110431,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetOrderByRelationAggregateInput
     stagingJobsRequested?: MarketingStagingJobOrderByRelationAggregateInput
     stagingCreditLedger?: StagingCreditLedgerOrderByRelationAggregateInput
+    airwallexOrders?: AirwallexOrderOrderByRelationAggregateInput
     propertiesCreated?: PropertyOrderByRelationAggregateInput
     ownedProperties?: PropertyOrderByRelationAggregateInput
     listingsCreated?: PropertyListingOrderByRelationAggregateInput
@@ -106829,6 +110500,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetListRelationFilter
     stagingJobsRequested?: MarketingStagingJobListRelationFilter
     stagingCreditLedger?: StagingCreditLedgerListRelationFilter
+    airwallexOrders?: AirwallexOrderListRelationFilter
     propertiesCreated?: PropertyListRelationFilter
     ownedProperties?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
@@ -107336,6 +111008,9 @@ export namespace Prisma {
     stripeSubscriptionId?: StringNullableFilter<"Subscription"> | string | null
     googlePlayPurchaseId?: StringNullableFilter<"Subscription"> | string | null
     applePurchaseId?: StringNullableFilter<"Subscription"> | string | null
+    airwallexCustomerId?: StringNullableFilter<"Subscription"> | string | null
+    airwallexSubscriptionId?: StringNullableFilter<"Subscription"> | string | null
+    billingInterval?: StringNullableFilter<"Subscription"> | string | null
     currentPeriodEnd?: DateTimeNullableFilter<"Subscription"> | Date | string | null
     cancelAtPeriodEnd?: BoolFilter<"Subscription"> | boolean
     managedById?: StringNullableFilter<"Subscription"> | string | null
@@ -107361,6 +111036,9 @@ export namespace Prisma {
     stripeSubscriptionId?: SortOrderInput | SortOrder
     googlePlayPurchaseId?: SortOrderInput | SortOrder
     applePurchaseId?: SortOrderInput | SortOrder
+    airwallexCustomerId?: SortOrderInput | SortOrder
+    airwallexSubscriptionId?: SortOrderInput | SortOrder
+    billingInterval?: SortOrderInput | SortOrder
     currentPeriodEnd?: SortOrderInput | SortOrder
     cancelAtPeriodEnd?: SortOrder
     managedById?: SortOrderInput | SortOrder
@@ -107383,12 +111061,15 @@ export namespace Prisma {
     stripeSubscriptionId?: string
     googlePlayPurchaseId?: string
     applePurchaseId?: string
+    airwallexSubscriptionId?: string
     AND?: SubscriptionWhereInput | SubscriptionWhereInput[]
     OR?: SubscriptionWhereInput[]
     NOT?: SubscriptionWhereInput | SubscriptionWhereInput[]
     plan?: EnumPlanFilter<"Subscription"> | $Enums.Plan
     seats?: IntFilter<"Subscription"> | number
     status?: StringFilter<"Subscription"> | string
+    airwallexCustomerId?: StringNullableFilter<"Subscription"> | string | null
+    billingInterval?: StringNullableFilter<"Subscription"> | string | null
     currentPeriodEnd?: DateTimeNullableFilter<"Subscription"> | Date | string | null
     cancelAtPeriodEnd?: BoolFilter<"Subscription"> | boolean
     managedById?: StringNullableFilter<"Subscription"> | string | null
@@ -107400,7 +111081,7 @@ export namespace Prisma {
     managedBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
     googlePlayPurchase?: XOR<GooglePlayPurchaseNullableScalarRelationFilter, GooglePlayPurchaseWhereInput> | null
     applePurchase?: XOR<ApplePurchaseNullableScalarRelationFilter, ApplePurchaseWhereInput> | null
-  }, "id" | "agencyId" | "teamId" | "stakeholderId" | "stripeCustomerId" | "stripeSubscriptionId" | "googlePlayPurchaseId" | "applePurchaseId">
+  }, "id" | "agencyId" | "teamId" | "stakeholderId" | "stripeCustomerId" | "stripeSubscriptionId" | "googlePlayPurchaseId" | "applePurchaseId" | "airwallexSubscriptionId">
 
   export type SubscriptionOrderByWithAggregationInput = {
     id?: SortOrder
@@ -107414,6 +111095,9 @@ export namespace Prisma {
     stripeSubscriptionId?: SortOrderInput | SortOrder
     googlePlayPurchaseId?: SortOrderInput | SortOrder
     applePurchaseId?: SortOrderInput | SortOrder
+    airwallexCustomerId?: SortOrderInput | SortOrder
+    airwallexSubscriptionId?: SortOrderInput | SortOrder
+    billingInterval?: SortOrderInput | SortOrder
     currentPeriodEnd?: SortOrderInput | SortOrder
     cancelAtPeriodEnd?: SortOrder
     managedById?: SortOrderInput | SortOrder
@@ -107441,6 +111125,9 @@ export namespace Prisma {
     stripeSubscriptionId?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
     googlePlayPurchaseId?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
     applePurchaseId?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
+    airwallexCustomerId?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
+    airwallexSubscriptionId?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
+    billingInterval?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
     currentPeriodEnd?: DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
     cancelAtPeriodEnd?: BoolWithAggregatesFilter<"Subscription"> | boolean
     managedById?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
@@ -113728,6 +117415,227 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"StagingCreditLedger"> | Date | string
   }
 
+  export type AirwallexOrderWhereInput = {
+    AND?: AirwallexOrderWhereInput | AirwallexOrderWhereInput[]
+    OR?: AirwallexOrderWhereInput[]
+    NOT?: AirwallexOrderWhereInput | AirwallexOrderWhereInput[]
+    id?: StringFilter<"AirwallexOrder"> | string
+    kind?: StringFilter<"AirwallexOrder"> | string
+    workspaceKey?: StringFilter<"AirwallexOrder"> | string
+    stakeholderId?: StringFilter<"AirwallexOrder"> | string
+    agencyId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    teamId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    seats?: IntFilter<"AirwallexOrder"> | number
+    credits?: IntFilter<"AirwallexOrder"> | number
+    amountMinor?: IntFilter<"AirwallexOrder"> | number
+    currency?: StringFilter<"AirwallexOrder"> | string
+    checkoutId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    checkoutUrl?: StringNullableFilter<"AirwallexOrder"> | string | null
+    subscriptionId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    invoiceId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    status?: StringFilter<"AirwallexOrder"> | string
+    fulfilledAt?: DateTimeNullableFilter<"AirwallexOrder"> | Date | string | null
+    createdAt?: DateTimeFilter<"AirwallexOrder"> | Date | string
+    updatedAt?: DateTimeFilter<"AirwallexOrder"> | Date | string
+    stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+  }
+
+  export type AirwallexOrderOrderByWithRelationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    workspaceKey?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    teamId?: SortOrderInput | SortOrder
+    seats?: SortOrder
+    credits?: SortOrder
+    amountMinor?: SortOrder
+    currency?: SortOrder
+    checkoutId?: SortOrderInput | SortOrder
+    checkoutUrl?: SortOrderInput | SortOrder
+    subscriptionId?: SortOrderInput | SortOrder
+    invoiceId?: SortOrderInput | SortOrder
+    status?: SortOrder
+    fulfilledAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    stakeholder?: StakeholderOrderByWithRelationInput
+  }
+
+  export type AirwallexOrderWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    checkoutId?: string
+    invoiceId?: string
+    AND?: AirwallexOrderWhereInput | AirwallexOrderWhereInput[]
+    OR?: AirwallexOrderWhereInput[]
+    NOT?: AirwallexOrderWhereInput | AirwallexOrderWhereInput[]
+    kind?: StringFilter<"AirwallexOrder"> | string
+    workspaceKey?: StringFilter<"AirwallexOrder"> | string
+    stakeholderId?: StringFilter<"AirwallexOrder"> | string
+    agencyId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    teamId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    seats?: IntFilter<"AirwallexOrder"> | number
+    credits?: IntFilter<"AirwallexOrder"> | number
+    amountMinor?: IntFilter<"AirwallexOrder"> | number
+    currency?: StringFilter<"AirwallexOrder"> | string
+    checkoutUrl?: StringNullableFilter<"AirwallexOrder"> | string | null
+    subscriptionId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    status?: StringFilter<"AirwallexOrder"> | string
+    fulfilledAt?: DateTimeNullableFilter<"AirwallexOrder"> | Date | string | null
+    createdAt?: DateTimeFilter<"AirwallexOrder"> | Date | string
+    updatedAt?: DateTimeFilter<"AirwallexOrder"> | Date | string
+    stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+  }, "id" | "checkoutId" | "invoiceId">
+
+  export type AirwallexOrderOrderByWithAggregationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    workspaceKey?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    teamId?: SortOrderInput | SortOrder
+    seats?: SortOrder
+    credits?: SortOrder
+    amountMinor?: SortOrder
+    currency?: SortOrder
+    checkoutId?: SortOrderInput | SortOrder
+    checkoutUrl?: SortOrderInput | SortOrder
+    subscriptionId?: SortOrderInput | SortOrder
+    invoiceId?: SortOrderInput | SortOrder
+    status?: SortOrder
+    fulfilledAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AirwallexOrderCountOrderByAggregateInput
+    _avg?: AirwallexOrderAvgOrderByAggregateInput
+    _max?: AirwallexOrderMaxOrderByAggregateInput
+    _min?: AirwallexOrderMinOrderByAggregateInput
+    _sum?: AirwallexOrderSumOrderByAggregateInput
+  }
+
+  export type AirwallexOrderScalarWhereWithAggregatesInput = {
+    AND?: AirwallexOrderScalarWhereWithAggregatesInput | AirwallexOrderScalarWhereWithAggregatesInput[]
+    OR?: AirwallexOrderScalarWhereWithAggregatesInput[]
+    NOT?: AirwallexOrderScalarWhereWithAggregatesInput | AirwallexOrderScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AirwallexOrder"> | string
+    kind?: StringWithAggregatesFilter<"AirwallexOrder"> | string
+    workspaceKey?: StringWithAggregatesFilter<"AirwallexOrder"> | string
+    stakeholderId?: StringWithAggregatesFilter<"AirwallexOrder"> | string
+    agencyId?: StringNullableWithAggregatesFilter<"AirwallexOrder"> | string | null
+    teamId?: StringNullableWithAggregatesFilter<"AirwallexOrder"> | string | null
+    seats?: IntWithAggregatesFilter<"AirwallexOrder"> | number
+    credits?: IntWithAggregatesFilter<"AirwallexOrder"> | number
+    amountMinor?: IntWithAggregatesFilter<"AirwallexOrder"> | number
+    currency?: StringWithAggregatesFilter<"AirwallexOrder"> | string
+    checkoutId?: StringNullableWithAggregatesFilter<"AirwallexOrder"> | string | null
+    checkoutUrl?: StringNullableWithAggregatesFilter<"AirwallexOrder"> | string | null
+    subscriptionId?: StringNullableWithAggregatesFilter<"AirwallexOrder"> | string | null
+    invoiceId?: StringNullableWithAggregatesFilter<"AirwallexOrder"> | string | null
+    status?: StringWithAggregatesFilter<"AirwallexOrder"> | string
+    fulfilledAt?: DateTimeNullableWithAggregatesFilter<"AirwallexOrder"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AirwallexOrder"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"AirwallexOrder"> | Date | string
+  }
+
+  export type AirwallexCatalogCacheWhereInput = {
+    AND?: AirwallexCatalogCacheWhereInput | AirwallexCatalogCacheWhereInput[]
+    OR?: AirwallexCatalogCacheWhereInput[]
+    NOT?: AirwallexCatalogCacheWhereInput | AirwallexCatalogCacheWhereInput[]
+    key?: StringFilter<"AirwallexCatalogCache"> | string
+    providerId?: StringFilter<"AirwallexCatalogCache"> | string
+    createdAt?: DateTimeFilter<"AirwallexCatalogCache"> | Date | string
+  }
+
+  export type AirwallexCatalogCacheOrderByWithRelationInput = {
+    key?: SortOrder
+    providerId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AirwallexCatalogCacheWhereUniqueInput = Prisma.AtLeast<{
+    key?: string
+    AND?: AirwallexCatalogCacheWhereInput | AirwallexCatalogCacheWhereInput[]
+    OR?: AirwallexCatalogCacheWhereInput[]
+    NOT?: AirwallexCatalogCacheWhereInput | AirwallexCatalogCacheWhereInput[]
+    providerId?: StringFilter<"AirwallexCatalogCache"> | string
+    createdAt?: DateTimeFilter<"AirwallexCatalogCache"> | Date | string
+  }, "key">
+
+  export type AirwallexCatalogCacheOrderByWithAggregationInput = {
+    key?: SortOrder
+    providerId?: SortOrder
+    createdAt?: SortOrder
+    _count?: AirwallexCatalogCacheCountOrderByAggregateInput
+    _max?: AirwallexCatalogCacheMaxOrderByAggregateInput
+    _min?: AirwallexCatalogCacheMinOrderByAggregateInput
+  }
+
+  export type AirwallexCatalogCacheScalarWhereWithAggregatesInput = {
+    AND?: AirwallexCatalogCacheScalarWhereWithAggregatesInput | AirwallexCatalogCacheScalarWhereWithAggregatesInput[]
+    OR?: AirwallexCatalogCacheScalarWhereWithAggregatesInput[]
+    NOT?: AirwallexCatalogCacheScalarWhereWithAggregatesInput | AirwallexCatalogCacheScalarWhereWithAggregatesInput[]
+    key?: StringWithAggregatesFilter<"AirwallexCatalogCache"> | string
+    providerId?: StringWithAggregatesFilter<"AirwallexCatalogCache"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"AirwallexCatalogCache"> | Date | string
+  }
+
+  export type AirwallexWebhookEventWhereInput = {
+    AND?: AirwallexWebhookEventWhereInput | AirwallexWebhookEventWhereInput[]
+    OR?: AirwallexWebhookEventWhereInput[]
+    NOT?: AirwallexWebhookEventWhereInput | AirwallexWebhookEventWhereInput[]
+    id?: StringFilter<"AirwallexWebhookEvent"> | string
+    name?: StringFilter<"AirwallexWebhookEvent"> | string
+    objectId?: StringFilter<"AirwallexWebhookEvent"> | string
+    status?: StringFilter<"AirwallexWebhookEvent"> | string
+    error?: StringNullableFilter<"AirwallexWebhookEvent"> | string | null
+    processedAt?: DateTimeFilter<"AirwallexWebhookEvent"> | Date | string
+  }
+
+  export type AirwallexWebhookEventOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    objectId?: SortOrder
+    status?: SortOrder
+    error?: SortOrderInput | SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type AirwallexWebhookEventWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AirwallexWebhookEventWhereInput | AirwallexWebhookEventWhereInput[]
+    OR?: AirwallexWebhookEventWhereInput[]
+    NOT?: AirwallexWebhookEventWhereInput | AirwallexWebhookEventWhereInput[]
+    name?: StringFilter<"AirwallexWebhookEvent"> | string
+    objectId?: StringFilter<"AirwallexWebhookEvent"> | string
+    status?: StringFilter<"AirwallexWebhookEvent"> | string
+    error?: StringNullableFilter<"AirwallexWebhookEvent"> | string | null
+    processedAt?: DateTimeFilter<"AirwallexWebhookEvent"> | Date | string
+  }, "id">
+
+  export type AirwallexWebhookEventOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    objectId?: SortOrder
+    status?: SortOrder
+    error?: SortOrderInput | SortOrder
+    processedAt?: SortOrder
+    _count?: AirwallexWebhookEventCountOrderByAggregateInput
+    _max?: AirwallexWebhookEventMaxOrderByAggregateInput
+    _min?: AirwallexWebhookEventMinOrderByAggregateInput
+  }
+
+  export type AirwallexWebhookEventScalarWhereWithAggregatesInput = {
+    AND?: AirwallexWebhookEventScalarWhereWithAggregatesInput | AirwallexWebhookEventScalarWhereWithAggregatesInput[]
+    OR?: AirwallexWebhookEventScalarWhereWithAggregatesInput[]
+    NOT?: AirwallexWebhookEventScalarWhereWithAggregatesInput | AirwallexWebhookEventScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AirwallexWebhookEvent"> | string
+    name?: StringWithAggregatesFilter<"AirwallexWebhookEvent"> | string
+    objectId?: StringWithAggregatesFilter<"AirwallexWebhookEvent"> | string
+    status?: StringWithAggregatesFilter<"AirwallexWebhookEvent"> | string
+    error?: StringNullableWithAggregatesFilter<"AirwallexWebhookEvent"> | string | null
+    processedAt?: DateTimeWithAggregatesFilter<"AirwallexWebhookEvent"> | Date | string
+  }
+
   export type StakeholderCreateInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -113785,6 +117693,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -113849,6 +117758,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -113913,6 +117823,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -113977,6 +117888,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -114528,6 +118440,9 @@ export namespace Prisma {
     status: string
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -114552,6 +118467,9 @@ export namespace Prisma {
     stripeSubscriptionId?: string | null
     googlePlayPurchaseId?: string | null
     applePurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     managedById?: string | null
@@ -114566,6 +118484,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -114590,6 +118511,9 @@ export namespace Prisma {
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     googlePlayPurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     applePurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     managedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -114609,6 +118533,9 @@ export namespace Prisma {
     stripeSubscriptionId?: string | null
     googlePlayPurchaseId?: string | null
     applePurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     managedById?: string | null
@@ -114623,6 +118550,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -114641,6 +118571,9 @@ export namespace Prisma {
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     googlePlayPurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     applePurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     managedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121499,6 +125432,257 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AirwallexOrderCreateInput = {
+    id?: string
+    kind: string
+    workspaceKey: string
+    agencyId?: string | null
+    teamId?: string | null
+    seats?: number
+    credits?: number
+    amountMinor: number
+    currency?: string
+    checkoutId?: string | null
+    checkoutUrl?: string | null
+    subscriptionId?: string | null
+    invoiceId?: string | null
+    status?: string
+    fulfilledAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    stakeholder: StakeholderCreateNestedOneWithoutAirwallexOrdersInput
+  }
+
+  export type AirwallexOrderUncheckedCreateInput = {
+    id?: string
+    kind: string
+    workspaceKey: string
+    stakeholderId: string
+    agencyId?: string | null
+    teamId?: string | null
+    seats?: number
+    credits?: number
+    amountMinor: number
+    currency?: string
+    checkoutId?: string | null
+    checkoutUrl?: string | null
+    subscriptionId?: string | null
+    invoiceId?: string | null
+    status?: string
+    fulfilledAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AirwallexOrderUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    workspaceKey?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    seats?: IntFieldUpdateOperationsInput | number
+    credits?: IntFieldUpdateOperationsInput | number
+    amountMinor?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    checkoutId?: NullableStringFieldUpdateOperationsInput | string | null
+    checkoutUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    fulfilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stakeholder?: StakeholderUpdateOneRequiredWithoutAirwallexOrdersNestedInput
+  }
+
+  export type AirwallexOrderUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    workspaceKey?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    seats?: IntFieldUpdateOperationsInput | number
+    credits?: IntFieldUpdateOperationsInput | number
+    amountMinor?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    checkoutId?: NullableStringFieldUpdateOperationsInput | string | null
+    checkoutUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    fulfilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexOrderCreateManyInput = {
+    id?: string
+    kind: string
+    workspaceKey: string
+    stakeholderId: string
+    agencyId?: string | null
+    teamId?: string | null
+    seats?: number
+    credits?: number
+    amountMinor: number
+    currency?: string
+    checkoutId?: string | null
+    checkoutUrl?: string | null
+    subscriptionId?: string | null
+    invoiceId?: string | null
+    status?: string
+    fulfilledAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AirwallexOrderUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    workspaceKey?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    seats?: IntFieldUpdateOperationsInput | number
+    credits?: IntFieldUpdateOperationsInput | number
+    amountMinor?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    checkoutId?: NullableStringFieldUpdateOperationsInput | string | null
+    checkoutUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    fulfilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexOrderUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    workspaceKey?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    seats?: IntFieldUpdateOperationsInput | number
+    credits?: IntFieldUpdateOperationsInput | number
+    amountMinor?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    checkoutId?: NullableStringFieldUpdateOperationsInput | string | null
+    checkoutUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    fulfilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexCatalogCacheCreateInput = {
+    key: string
+    providerId: string
+    createdAt?: Date | string
+  }
+
+  export type AirwallexCatalogCacheUncheckedCreateInput = {
+    key: string
+    providerId: string
+    createdAt?: Date | string
+  }
+
+  export type AirwallexCatalogCacheUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    providerId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexCatalogCacheUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    providerId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexCatalogCacheCreateManyInput = {
+    key: string
+    providerId: string
+    createdAt?: Date | string
+  }
+
+  export type AirwallexCatalogCacheUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    providerId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexCatalogCacheUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    providerId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexWebhookEventCreateInput = {
+    id: string
+    name: string
+    objectId: string
+    status?: string
+    error?: string | null
+    processedAt?: Date | string
+  }
+
+  export type AirwallexWebhookEventUncheckedCreateInput = {
+    id: string
+    name: string
+    objectId: string
+    status?: string
+    error?: string | null
+    processedAt?: Date | string
+  }
+
+  export type AirwallexWebhookEventUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    objectId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexWebhookEventUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    objectId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexWebhookEventCreateManyInput = {
+    id: string
+    name: string
+    objectId: string
+    status?: string
+    error?: string | null
+    processedAt?: Date | string
+  }
+
+  export type AirwallexWebhookEventUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    objectId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexWebhookEventUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    objectId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -121771,6 +125955,12 @@ export namespace Prisma {
     none?: StagingCreditLedgerWhereInput
   }
 
+  export type AirwallexOrderListRelationFilter = {
+    every?: AirwallexOrderWhereInput
+    some?: AirwallexOrderWhereInput
+    none?: AirwallexOrderWhereInput
+  }
+
   export type PropertyListRelationFilter = {
     every?: PropertyWhereInput
     some?: PropertyWhereInput
@@ -121921,6 +126111,10 @@ export namespace Prisma {
   }
 
   export type StagingCreditLedgerOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AirwallexOrderOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -122463,6 +126657,9 @@ export namespace Prisma {
     stripeSubscriptionId?: SortOrder
     googlePlayPurchaseId?: SortOrder
     applePurchaseId?: SortOrder
+    airwallexCustomerId?: SortOrder
+    airwallexSubscriptionId?: SortOrder
+    billingInterval?: SortOrder
     currentPeriodEnd?: SortOrder
     cancelAtPeriodEnd?: SortOrder
     managedById?: SortOrder
@@ -122486,6 +126683,9 @@ export namespace Prisma {
     stripeSubscriptionId?: SortOrder
     googlePlayPurchaseId?: SortOrder
     applePurchaseId?: SortOrder
+    airwallexCustomerId?: SortOrder
+    airwallexSubscriptionId?: SortOrder
+    billingInterval?: SortOrder
     currentPeriodEnd?: SortOrder
     cancelAtPeriodEnd?: SortOrder
     managedById?: SortOrder
@@ -122505,6 +126705,9 @@ export namespace Prisma {
     stripeSubscriptionId?: SortOrder
     googlePlayPurchaseId?: SortOrder
     applePurchaseId?: SortOrder
+    airwallexCustomerId?: SortOrder
+    airwallexSubscriptionId?: SortOrder
+    billingInterval?: SortOrder
     currentPeriodEnd?: SortOrder
     cancelAtPeriodEnd?: SortOrder
     managedById?: SortOrder
@@ -127268,6 +131471,126 @@ export namespace Prisma {
     delta?: SortOrder
   }
 
+  export type AirwallexOrderCountOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    workspaceKey?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrder
+    teamId?: SortOrder
+    seats?: SortOrder
+    credits?: SortOrder
+    amountMinor?: SortOrder
+    currency?: SortOrder
+    checkoutId?: SortOrder
+    checkoutUrl?: SortOrder
+    subscriptionId?: SortOrder
+    invoiceId?: SortOrder
+    status?: SortOrder
+    fulfilledAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AirwallexOrderAvgOrderByAggregateInput = {
+    seats?: SortOrder
+    credits?: SortOrder
+    amountMinor?: SortOrder
+  }
+
+  export type AirwallexOrderMaxOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    workspaceKey?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrder
+    teamId?: SortOrder
+    seats?: SortOrder
+    credits?: SortOrder
+    amountMinor?: SortOrder
+    currency?: SortOrder
+    checkoutId?: SortOrder
+    checkoutUrl?: SortOrder
+    subscriptionId?: SortOrder
+    invoiceId?: SortOrder
+    status?: SortOrder
+    fulfilledAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AirwallexOrderMinOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    workspaceKey?: SortOrder
+    stakeholderId?: SortOrder
+    agencyId?: SortOrder
+    teamId?: SortOrder
+    seats?: SortOrder
+    credits?: SortOrder
+    amountMinor?: SortOrder
+    currency?: SortOrder
+    checkoutId?: SortOrder
+    checkoutUrl?: SortOrder
+    subscriptionId?: SortOrder
+    invoiceId?: SortOrder
+    status?: SortOrder
+    fulfilledAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AirwallexOrderSumOrderByAggregateInput = {
+    seats?: SortOrder
+    credits?: SortOrder
+    amountMinor?: SortOrder
+  }
+
+  export type AirwallexCatalogCacheCountOrderByAggregateInput = {
+    key?: SortOrder
+    providerId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AirwallexCatalogCacheMaxOrderByAggregateInput = {
+    key?: SortOrder
+    providerId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AirwallexCatalogCacheMinOrderByAggregateInput = {
+    key?: SortOrder
+    providerId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AirwallexWebhookEventCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    objectId?: SortOrder
+    status?: SortOrder
+    error?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type AirwallexWebhookEventMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    objectId?: SortOrder
+    status?: SortOrder
+    error?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type AirwallexWebhookEventMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    objectId?: SortOrder
+    status?: SortOrder
+    error?: SortOrder
+    processedAt?: SortOrder
+  }
+
   export type TeamCreateNestedOneWithoutMembersInput = {
     create?: XOR<TeamCreateWithoutMembersInput, TeamUncheckedCreateWithoutMembersInput>
     connectOrCreate?: TeamCreateOrConnectWithoutMembersInput
@@ -127563,6 +131886,13 @@ export namespace Prisma {
     connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStakeholderInput | StagingCreditLedgerCreateOrConnectWithoutStakeholderInput[]
     createMany?: StagingCreditLedgerCreateManyStakeholderInputEnvelope
     connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+  }
+
+  export type AirwallexOrderCreateNestedManyWithoutStakeholderInput = {
+    create?: XOR<AirwallexOrderCreateWithoutStakeholderInput, AirwallexOrderUncheckedCreateWithoutStakeholderInput> | AirwallexOrderCreateWithoutStakeholderInput[] | AirwallexOrderUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: AirwallexOrderCreateOrConnectWithoutStakeholderInput | AirwallexOrderCreateOrConnectWithoutStakeholderInput[]
+    createMany?: AirwallexOrderCreateManyStakeholderInputEnvelope
+    connect?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
   }
 
   export type PropertyCreateNestedManyWithoutCreatedByInput = {
@@ -127889,6 +132219,13 @@ export namespace Prisma {
     connectOrCreate?: StagingCreditLedgerCreateOrConnectWithoutStakeholderInput | StagingCreditLedgerCreateOrConnectWithoutStakeholderInput[]
     createMany?: StagingCreditLedgerCreateManyStakeholderInputEnvelope
     connect?: StagingCreditLedgerWhereUniqueInput | StagingCreditLedgerWhereUniqueInput[]
+  }
+
+  export type AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput = {
+    create?: XOR<AirwallexOrderCreateWithoutStakeholderInput, AirwallexOrderUncheckedCreateWithoutStakeholderInput> | AirwallexOrderCreateWithoutStakeholderInput[] | AirwallexOrderUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: AirwallexOrderCreateOrConnectWithoutStakeholderInput | AirwallexOrderCreateOrConnectWithoutStakeholderInput[]
+    createMany?: AirwallexOrderCreateManyStakeholderInputEnvelope
+    connect?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
   }
 
   export type PropertyUncheckedCreateNestedManyWithoutCreatedByInput = {
@@ -128540,6 +132877,20 @@ export namespace Prisma {
     deleteMany?: StagingCreditLedgerScalarWhereInput | StagingCreditLedgerScalarWhereInput[]
   }
 
+  export type AirwallexOrderUpdateManyWithoutStakeholderNestedInput = {
+    create?: XOR<AirwallexOrderCreateWithoutStakeholderInput, AirwallexOrderUncheckedCreateWithoutStakeholderInput> | AirwallexOrderCreateWithoutStakeholderInput[] | AirwallexOrderUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: AirwallexOrderCreateOrConnectWithoutStakeholderInput | AirwallexOrderCreateOrConnectWithoutStakeholderInput[]
+    upsert?: AirwallexOrderUpsertWithWhereUniqueWithoutStakeholderInput | AirwallexOrderUpsertWithWhereUniqueWithoutStakeholderInput[]
+    createMany?: AirwallexOrderCreateManyStakeholderInputEnvelope
+    set?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
+    disconnect?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
+    delete?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
+    connect?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
+    update?: AirwallexOrderUpdateWithWhereUniqueWithoutStakeholderInput | AirwallexOrderUpdateWithWhereUniqueWithoutStakeholderInput[]
+    updateMany?: AirwallexOrderUpdateManyWithWhereWithoutStakeholderInput | AirwallexOrderUpdateManyWithWhereWithoutStakeholderInput[]
+    deleteMany?: AirwallexOrderScalarWhereInput | AirwallexOrderScalarWhereInput[]
+  }
+
   export type PropertyUpdateManyWithoutCreatedByNestedInput = {
     create?: XOR<PropertyCreateWithoutCreatedByInput, PropertyUncheckedCreateWithoutCreatedByInput> | PropertyCreateWithoutCreatedByInput[] | PropertyUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: PropertyCreateOrConnectWithoutCreatedByInput | PropertyCreateOrConnectWithoutCreatedByInput[]
@@ -129184,6 +133535,20 @@ export namespace Prisma {
     update?: StagingCreditLedgerUpdateWithWhereUniqueWithoutStakeholderInput | StagingCreditLedgerUpdateWithWhereUniqueWithoutStakeholderInput[]
     updateMany?: StagingCreditLedgerUpdateManyWithWhereWithoutStakeholderInput | StagingCreditLedgerUpdateManyWithWhereWithoutStakeholderInput[]
     deleteMany?: StagingCreditLedgerScalarWhereInput | StagingCreditLedgerScalarWhereInput[]
+  }
+
+  export type AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput = {
+    create?: XOR<AirwallexOrderCreateWithoutStakeholderInput, AirwallexOrderUncheckedCreateWithoutStakeholderInput> | AirwallexOrderCreateWithoutStakeholderInput[] | AirwallexOrderUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: AirwallexOrderCreateOrConnectWithoutStakeholderInput | AirwallexOrderCreateOrConnectWithoutStakeholderInput[]
+    upsert?: AirwallexOrderUpsertWithWhereUniqueWithoutStakeholderInput | AirwallexOrderUpsertWithWhereUniqueWithoutStakeholderInput[]
+    createMany?: AirwallexOrderCreateManyStakeholderInputEnvelope
+    set?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
+    disconnect?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
+    delete?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
+    connect?: AirwallexOrderWhereUniqueInput | AirwallexOrderWhereUniqueInput[]
+    update?: AirwallexOrderUpdateWithWhereUniqueWithoutStakeholderInput | AirwallexOrderUpdateWithWhereUniqueWithoutStakeholderInput[]
+    updateMany?: AirwallexOrderUpdateManyWithWhereWithoutStakeholderInput | AirwallexOrderUpdateManyWithWhereWithoutStakeholderInput[]
+    deleteMany?: AirwallexOrderScalarWhereInput | AirwallexOrderScalarWhereInput[]
   }
 
   export type PropertyUncheckedUpdateManyWithoutCreatedByNestedInput = {
@@ -135270,6 +139635,20 @@ export namespace Prisma {
     update?: XOR<XOR<MarketingStagingJobUpdateToOneWithWhereWithoutLedgerEntriesInput, MarketingStagingJobUpdateWithoutLedgerEntriesInput>, MarketingStagingJobUncheckedUpdateWithoutLedgerEntriesInput>
   }
 
+  export type StakeholderCreateNestedOneWithoutAirwallexOrdersInput = {
+    create?: XOR<StakeholderCreateWithoutAirwallexOrdersInput, StakeholderUncheckedCreateWithoutAirwallexOrdersInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutAirwallexOrdersInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutAirwallexOrdersNestedInput = {
+    create?: XOR<StakeholderCreateWithoutAirwallexOrdersInput, StakeholderUncheckedCreateWithoutAirwallexOrdersInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutAirwallexOrdersInput
+    upsert?: StakeholderUpsertWithoutAirwallexOrdersInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutAirwallexOrdersInput, StakeholderUpdateWithoutAirwallexOrdersInput>, StakeholderUncheckedUpdateWithoutAirwallexOrdersInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -138003,6 +142382,9 @@ export namespace Prisma {
     status: string
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -138025,6 +142407,9 @@ export namespace Prisma {
     stripeSubscriptionId?: string | null
     googlePlayPurchaseId?: string | null
     applePurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     managedById?: string | null
@@ -138044,6 +142429,9 @@ export namespace Prisma {
     status: string
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -138067,6 +142455,9 @@ export namespace Prisma {
     stripeSubscriptionId?: string | null
     googlePlayPurchaseId?: string | null
     applePurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -138382,6 +142773,56 @@ export namespace Prisma {
 
   export type StagingCreditLedgerCreateManyStakeholderInputEnvelope = {
     data: StagingCreditLedgerCreateManyStakeholderInput | StagingCreditLedgerCreateManyStakeholderInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AirwallexOrderCreateWithoutStakeholderInput = {
+    id?: string
+    kind: string
+    workspaceKey: string
+    agencyId?: string | null
+    teamId?: string | null
+    seats?: number
+    credits?: number
+    amountMinor: number
+    currency?: string
+    checkoutId?: string | null
+    checkoutUrl?: string | null
+    subscriptionId?: string | null
+    invoiceId?: string | null
+    status?: string
+    fulfilledAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AirwallexOrderUncheckedCreateWithoutStakeholderInput = {
+    id?: string
+    kind: string
+    workspaceKey: string
+    agencyId?: string | null
+    teamId?: string | null
+    seats?: number
+    credits?: number
+    amountMinor: number
+    currency?: string
+    checkoutId?: string | null
+    checkoutUrl?: string | null
+    subscriptionId?: string | null
+    invoiceId?: string | null
+    status?: string
+    fulfilledAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AirwallexOrderCreateOrConnectWithoutStakeholderInput = {
+    where: AirwallexOrderWhereUniqueInput
+    create: XOR<AirwallexOrderCreateWithoutStakeholderInput, AirwallexOrderUncheckedCreateWithoutStakeholderInput>
+  }
+
+  export type AirwallexOrderCreateManyStakeholderInputEnvelope = {
+    data: AirwallexOrderCreateManyStakeholderInput | AirwallexOrderCreateManyStakeholderInput[]
     skipDuplicates?: boolean
   }
 
@@ -139690,6 +144131,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -139712,6 +144156,9 @@ export namespace Prisma {
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     googlePlayPurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     applePurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     managedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139750,6 +144197,9 @@ export namespace Prisma {
     stripeSubscriptionId?: StringNullableFilter<"Subscription"> | string | null
     googlePlayPurchaseId?: StringNullableFilter<"Subscription"> | string | null
     applePurchaseId?: StringNullableFilter<"Subscription"> | string | null
+    airwallexCustomerId?: StringNullableFilter<"Subscription"> | string | null
+    airwallexSubscriptionId?: StringNullableFilter<"Subscription"> | string | null
+    billingInterval?: StringNullableFilter<"Subscription"> | string | null
     currentPeriodEnd?: DateTimeNullableFilter<"Subscription"> | Date | string | null
     cancelAtPeriodEnd?: BoolFilter<"Subscription"> | boolean
     managedById?: StringNullableFilter<"Subscription"> | string | null
@@ -139976,6 +144426,46 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"StagingCreditLedger"> | Date | string
   }
 
+  export type AirwallexOrderUpsertWithWhereUniqueWithoutStakeholderInput = {
+    where: AirwallexOrderWhereUniqueInput
+    update: XOR<AirwallexOrderUpdateWithoutStakeholderInput, AirwallexOrderUncheckedUpdateWithoutStakeholderInput>
+    create: XOR<AirwallexOrderCreateWithoutStakeholderInput, AirwallexOrderUncheckedCreateWithoutStakeholderInput>
+  }
+
+  export type AirwallexOrderUpdateWithWhereUniqueWithoutStakeholderInput = {
+    where: AirwallexOrderWhereUniqueInput
+    data: XOR<AirwallexOrderUpdateWithoutStakeholderInput, AirwallexOrderUncheckedUpdateWithoutStakeholderInput>
+  }
+
+  export type AirwallexOrderUpdateManyWithWhereWithoutStakeholderInput = {
+    where: AirwallexOrderScalarWhereInput
+    data: XOR<AirwallexOrderUpdateManyMutationInput, AirwallexOrderUncheckedUpdateManyWithoutStakeholderInput>
+  }
+
+  export type AirwallexOrderScalarWhereInput = {
+    AND?: AirwallexOrderScalarWhereInput | AirwallexOrderScalarWhereInput[]
+    OR?: AirwallexOrderScalarWhereInput[]
+    NOT?: AirwallexOrderScalarWhereInput | AirwallexOrderScalarWhereInput[]
+    id?: StringFilter<"AirwallexOrder"> | string
+    kind?: StringFilter<"AirwallexOrder"> | string
+    workspaceKey?: StringFilter<"AirwallexOrder"> | string
+    stakeholderId?: StringFilter<"AirwallexOrder"> | string
+    agencyId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    teamId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    seats?: IntFilter<"AirwallexOrder"> | number
+    credits?: IntFilter<"AirwallexOrder"> | number
+    amountMinor?: IntFilter<"AirwallexOrder"> | number
+    currency?: StringFilter<"AirwallexOrder"> | string
+    checkoutId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    checkoutUrl?: StringNullableFilter<"AirwallexOrder"> | string | null
+    subscriptionId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    invoiceId?: StringNullableFilter<"AirwallexOrder"> | string | null
+    status?: StringFilter<"AirwallexOrder"> | string
+    fulfilledAt?: DateTimeNullableFilter<"AirwallexOrder"> | Date | string | null
+    createdAt?: DateTimeFilter<"AirwallexOrder"> | Date | string
+    updatedAt?: DateTimeFilter<"AirwallexOrder"> | Date | string
+  }
+
   export type PropertyUpsertWithWhereUniqueWithoutCreatedByInput = {
     where: PropertyWhereUniqueInput
     update: XOR<PropertyUpdateWithoutCreatedByInput, PropertyUncheckedUpdateWithoutCreatedByInput>
@@ -140198,6 +144688,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -140261,6 +144752,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -140340,6 +144832,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -140403,6 +144896,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -140466,6 +144960,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -140529,6 +145024,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -140553,6 +145049,9 @@ export namespace Prisma {
     status: string
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -140575,6 +145074,9 @@ export namespace Prisma {
     stripeSubscriptionId?: string | null
     googlePlayPurchaseId?: string | null
     applePurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     managedById?: string | null
@@ -140641,6 +145143,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -140663,6 +145168,9 @@ export namespace Prisma {
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     googlePlayPurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     applePurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     managedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140834,6 +145342,9 @@ export namespace Prisma {
     status: string
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -140856,6 +145367,9 @@ export namespace Prisma {
     stripeSubscriptionId?: string | null
     googlePlayPurchaseId?: string | null
     applePurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     managedById?: string | null
@@ -141187,6 +145701,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -141209,6 +145726,9 @@ export namespace Prisma {
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     googlePlayPurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     applePurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     managedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -141425,6 +145945,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -141488,6 +146009,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -141654,6 +146176,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -141717,6 +146240,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -141922,6 +146446,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -141985,6 +146510,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -142053,6 +146579,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -142116,6 +146643,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -142343,6 +146871,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -142406,6 +146935,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -142480,6 +147010,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -142543,6 +147074,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -142700,6 +147232,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -142763,6 +147296,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -142884,6 +147418,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -142947,6 +147482,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -143017,6 +147553,9 @@ export namespace Prisma {
     status: string
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -143039,6 +147578,9 @@ export namespace Prisma {
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
     googlePlayPurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     managedById?: string | null
@@ -143096,6 +147638,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -143118,6 +147663,9 @@ export namespace Prisma {
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     googlePlayPurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     managedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143181,6 +147729,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -143244,6 +147793,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -143373,6 +147923,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -143436,6 +147987,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -143510,6 +148062,9 @@ export namespace Prisma {
     status: string
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -143532,6 +148087,9 @@ export namespace Prisma {
     stripeCustomerId?: string | null
     stripeSubscriptionId?: string | null
     applePurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     managedById?: string | null
@@ -143589,6 +148147,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -143611,6 +148172,9 @@ export namespace Prisma {
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     applePurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     managedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143674,6 +148238,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -143737,6 +148302,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -143816,6 +148382,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -143879,6 +148446,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -143943,6 +148511,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -144006,6 +148575,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -144074,6 +148644,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -144137,6 +148708,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -144704,6 +149276,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -144767,6 +149340,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -144841,6 +149415,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -144904,6 +149479,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -145707,6 +150283,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -145770,6 +150347,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -145838,6 +150416,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -145901,6 +150480,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -145969,6 +150549,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -146032,6 +150613,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -146655,6 +151237,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -146718,6 +151301,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -146792,6 +151376,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -146855,6 +151440,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -146929,6 +151515,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -146992,6 +151579,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -147397,6 +151985,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -147460,6 +152049,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -147528,6 +152118,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -147591,6 +152182,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -147741,6 +152333,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -147804,6 +152397,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -147878,6 +152472,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -147941,6 +152536,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -148069,6 +152665,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -148132,6 +152729,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -148200,6 +152798,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -148263,6 +152862,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -149177,6 +153777,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -149240,6 +153841,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -149314,6 +153916,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -149377,6 +153980,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -150083,6 +154687,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -150146,6 +154751,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -150318,6 +154924,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -150381,6 +154988,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -152068,6 +156676,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -152131,6 +156740,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -152692,6 +157302,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -152755,6 +157366,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -153136,6 +157748,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -153199,6 +157812,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -153343,6 +157957,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -153406,6 +158021,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -153857,6 +158473,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -153920,6 +158537,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -154101,6 +158719,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -154164,6 +158783,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -154258,6 +158878,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -154321,6 +158942,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -154437,6 +159059,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -154500,6 +159123,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -154622,6 +159246,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -154685,6 +159310,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -154753,6 +159379,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -154816,6 +159443,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -154960,6 +159588,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -155023,6 +159652,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -155097,6 +159727,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -155160,6 +159791,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -155338,6 +159970,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -155401,6 +160034,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -155579,6 +160213,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -155642,6 +160277,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -155896,6 +160532,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -155959,6 +160596,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -156143,6 +160781,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -156206,6 +160845,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -156310,6 +160950,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -156373,6 +161014,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -156483,6 +161125,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -156546,6 +161189,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -156609,6 +161253,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -156672,6 +161317,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -156783,6 +161429,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -156846,6 +161493,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -156940,6 +161588,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -157003,6 +161652,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -157212,6 +161862,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -157275,6 +161926,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -158338,6 +162990,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -158401,6 +163054,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -158654,6 +163308,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -158717,6 +163372,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -159078,6 +163734,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -159141,6 +163798,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -159313,6 +163971,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -159376,6 +164035,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -159526,6 +164186,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -159589,6 +164250,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -159761,6 +164423,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -159824,6 +164487,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -160202,6 +164866,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -160265,6 +164930,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -160333,6 +164999,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -160396,6 +165063,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -160597,6 +165265,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -160660,6 +165329,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -160832,6 +165502,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -160895,6 +165566,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -160969,6 +165641,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -161032,6 +165705,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -161203,6 +165877,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -161266,6 +165941,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -161832,6 +166508,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -161895,6 +166572,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -162029,6 +166707,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -162092,6 +166771,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -162155,6 +166835,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -162218,6 +166899,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -162321,6 +167003,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -162384,6 +167067,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -162542,6 +167226,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -162605,6 +167290,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -162684,6 +167370,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -162747,6 +167434,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -162810,6 +167498,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -162873,6 +167562,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -162952,6 +167642,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -163015,6 +167706,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -163283,6 +167975,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -163346,6 +168039,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -163456,6 +168150,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -163519,6 +168214,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -163582,6 +168278,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -163645,6 +168342,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -163713,6 +168411,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -163776,6 +168475,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -164178,6 +168878,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -164241,6 +168942,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -164315,6 +169017,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -164378,6 +169081,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -165621,6 +170325,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -165684,6 +170389,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -166034,6 +170740,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -166097,6 +170804,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -166364,6 +171072,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
@@ -166427,6 +171136,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
@@ -166633,6 +171343,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
@@ -166696,6 +171407,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -167058,6 +171770,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -167121,6 +171834,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -167230,6 +171944,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -167293,6 +172008,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -167411,6 +172127,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -167474,6 +172191,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -167598,6 +172316,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -167661,6 +172380,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -168000,6 +172720,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -168063,6 +172784,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -168357,6 +173079,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -168420,6 +173143,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -168499,6 +173223,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
@@ -168562,6 +173287,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -168688,6 +173414,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -168751,6 +173478,7 @@ export namespace Prisma {
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -168809,6 +173537,278 @@ export namespace Prisma {
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StakeholderCreateWithoutAirwallexOrdersInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutAirwallexOrdersInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutAirwallexOrdersInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutAirwallexOrdersInput, StakeholderUncheckedCreateWithoutAirwallexOrdersInput>
+  }
+
+  export type StakeholderUpsertWithoutAirwallexOrdersInput = {
+    update: XOR<StakeholderUpdateWithoutAirwallexOrdersInput, StakeholderUncheckedUpdateWithoutAirwallexOrdersInput>
+    create: XOR<StakeholderCreateWithoutAirwallexOrdersInput, StakeholderUncheckedCreateWithoutAirwallexOrdersInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutAirwallexOrdersInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutAirwallexOrdersInput, StakeholderUncheckedUpdateWithoutAirwallexOrdersInput>
+  }
+
+  export type StakeholderUpdateWithoutAirwallexOrdersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutAirwallexOrdersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
   }
 
   export type AgencyMembershipCreateManyStakeholderInput = {
@@ -169285,6 +174285,9 @@ export namespace Prisma {
     stripeSubscriptionId?: string | null
     googlePlayPurchaseId?: string | null
     applePurchaseId?: string | null
+    airwallexCustomerId?: string | null
+    airwallexSubscriptionId?: string | null
+    billingInterval?: string | null
     currentPeriodEnd?: Date | string | null
     cancelAtPeriodEnd?: boolean
     createdAt?: Date | string
@@ -169389,6 +174392,26 @@ export namespace Prisma {
     reason: string
     qualityTier?: string | null
     createdAt?: Date | string
+  }
+
+  export type AirwallexOrderCreateManyStakeholderInput = {
+    id?: string
+    kind: string
+    workspaceKey: string
+    agencyId?: string | null
+    teamId?: string | null
+    seats?: number
+    credits?: number
+    amountMinor: number
+    currency?: string
+    checkoutId?: string | null
+    checkoutUrl?: string | null
+    subscriptionId?: string | null
+    invoiceId?: string | null
+    status?: string
+    fulfilledAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type PropertyCreateManyCreatedByInput = {
@@ -171004,6 +176027,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     stripeCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -171027,6 +176053,9 @@ export namespace Prisma {
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     googlePlayPurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     applePurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -171045,6 +176074,9 @@ export namespace Prisma {
     stripeSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
     googlePlayPurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     applePurchaseId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexCustomerId?: NullableStringFieldUpdateOperationsInput | string | null
+    airwallexSubscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    billingInterval?: NullableStringFieldUpdateOperationsInput | string | null
     currentPeriodEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -171381,6 +176413,66 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     qualityTier?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexOrderUpdateWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    workspaceKey?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    seats?: IntFieldUpdateOperationsInput | number
+    credits?: IntFieldUpdateOperationsInput | number
+    amountMinor?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    checkoutId?: NullableStringFieldUpdateOperationsInput | string | null
+    checkoutUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    fulfilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexOrderUncheckedUpdateWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    workspaceKey?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    seats?: IntFieldUpdateOperationsInput | number
+    credits?: IntFieldUpdateOperationsInput | number
+    amountMinor?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    checkoutId?: NullableStringFieldUpdateOperationsInput | string | null
+    checkoutUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    fulfilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AirwallexOrderUncheckedUpdateManyWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    workspaceKey?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    seats?: IntFieldUpdateOperationsInput | number
+    credits?: IntFieldUpdateOperationsInput | number
+    amountMinor?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    checkoutId?: NullableStringFieldUpdateOperationsInput | string | null
+    checkoutUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    fulfilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PropertyUpdateWithoutCreatedByInput = {
@@ -171767,6 +176859,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
@@ -171830,6 +176923,7 @@ export namespace Prisma {
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput

@@ -39,7 +39,7 @@ String? _safeServerMessage(String? message) =>
     message != null && !_storeRestrictedCopy.hasMatch(message) ? message : null;
 
 class ApiFailure implements Exception {
-  const ApiFailure(this.message, this.statusCode);
+  const ApiFailure(this.message, this.statusCode, {this.code});
 
   static ApiFailure get noConnection => ApiFailure(t.errorNoConnection, null);
 
@@ -135,14 +135,42 @@ class ApiFailure implements Exception {
                 ? noConnection.message
                 : t.errorServer(status)),
     };
-    return ApiFailure(message, status);
+    return ApiFailure(message, status, code: code is String ? code : null);
   }
 
   final String message;
   final int? statusCode;
+  final String? code;
 
   @override
   String toString() => message;
+}
+
+bool isPlanLimitError(Object error) {
+  final failure = error is ApiFailure
+      ? error
+      : error is DioException
+      ? ApiFailure.fromDio(error)
+      : null;
+  if (failure == null) return false;
+  return failure.code == 'plan_limit' || failure.message == t.errorPlanLimit;
+}
+
+bool isQuotaUpgradeError(Object error) {
+  final failure = error is ApiFailure
+      ? error
+      : error is DioException
+      ? ApiFailure.fromDio(error)
+      : null;
+  if (failure == null) return false;
+  return const {
+        'listing_copy_limit',
+        'storage_quota_exceeded',
+        'marketing_photo_limit',
+      }.contains(failure.code) ||
+      failure.message == t.errorListingCopyLimit ||
+      failure.message == t.errorStorageQuota ||
+      failure.message == t.errorMarketingPhotoLimit;
 }
 
 /// The sentence to show when [error] stops something a person asked for. A failure

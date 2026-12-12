@@ -6,6 +6,7 @@ import { APPLE_PRODUCTS } from '@/lib/apple-catalog'
 import { AppleBillingError } from '@/lib/apple-billing-errors'
 import { appleBillingOpen, readAppleSubscription, verifyAppleTransaction } from '@/lib/apple-store'
 import { resolveBillingWorkspace, subscriptionCanResume, subscriptionIsLive, workspacePlan } from '@/lib/plan'
+import { PRO_PRICE_SGD_PER_SEAT } from '@/lib/plan-limits'
 import type { Stakeholder } from '@/generated/prisma'
 
 type Agent = Pick<Stakeholder, 'id' | 'teamId'>
@@ -17,14 +18,16 @@ export async function appleBillingStatus(agent: Agent, agencyId?: string | null)
   const current = subscription?.applePurchaseId
     ? await db.applePurchase.findUniqueOrThrow({ where: { id: subscription.applePurchaseId } }) : null
   const provider = current ? 'apple' : subscription?.googlePlayPurchaseId ? 'google_play'
-    : subscription?.stripeSubscriptionId ? 'stripe' : subscription?.status === 'comped' ? 'comped' : null
+    : subscription?.airwallexSubscriptionId ? 'airwallex'
+      : subscription?.stripeSubscriptionId ? 'stripe'
+        : subscription?.status === 'comped' ? 'comped' : null
   // The app sells Personal only. Agencies and teams buy from Kivilo directly, through
-  // Stripe or an invoice (App Review guideline 3.1.3(c)). Team products stay in the
+  // Airwallex or an invoice (App Review guideline 3.1.3(c)). Team products stay in the
   // catalog so a team purchase made before this keeps verifying and renewing.
   const products = workspace.workspace.kind === 'stakeholder'
     ? APPLE_PRODUCTS.filter((product) => product.kind === 'personal') : []
   const blockedProvider = !!subscription && (
-    ((provider === 'stripe' || provider === 'google_play') && subscriptionCanResume(subscription)) ||
+    ((provider === 'stripe' || provider === 'google_play' || provider === 'airwallex') && subscriptionCanResume(subscription)) ||
     subscription.status === 'comped'
   )
   return {
@@ -57,7 +60,7 @@ export async function prepareApplePurchase(productId: string, agencyId?: string 
       throw new AppleBillingError('billing_conflict', 'Choose enough seats for the current team members.')
     }
     if (current && (
-      ((current.stripeSubscriptionId || current.googlePlayPurchaseId) && subscriptionCanResume(current)) ||
+      ((current.stripeSubscriptionId || current.googlePlayPurchaseId || current.airwallexSubscriptionId) && subscriptionCanResume(current)) ||
       (current.applePurchaseId && !subscriptionIsLive(current) && subscriptionCanResume(current)) ||
       current.status === 'comped'
     )) {
@@ -127,7 +130,7 @@ export async function reconcileApplePurchase(originalTransactionId: string, envi
       const bound = await tx.subscription.findUnique({ where: { applePurchaseId: row.id }, select: { id: true } })
       if (bound && bound.id !== current?.id) return reject()
       if (!subscriptionIsLive(candidate) && !subscriptionCanResume(candidate)) return { verified: true }
-      if (current && (((current.stripeSubscriptionId || current.googlePlayPurchaseId || current.applePurchaseId) && subscriptionCanResume(current)) || current.status === 'comped')) return reject()
+      if (current && (((current.stripeSubscriptionId || current.googlePlayPurchaseId || current.applePurchaseId || current.airwallexSubscriptionId) && subscriptionCanResume(current)) || current.status === 'comped')) return reject()
       const payer = await tx.stakeholder.findUniqueOrThrow({ where: { id: account.stakeholderId } })
       let authorized
       try { authorized = await resolveBillingWorkspace(payer, kind === 'agency' ? id : null, tx) }
@@ -142,10 +145,29 @@ export async function reconcileApplePurchase(originalTransactionId: string, envi
     // changed. workspacePlan enforces too few seats without discarding paid access.
     const data = { plan: 'PRO' as const, seats: state.product.seats, status: state.state,
       currentPeriodEnd: state.expiresAt, cancelAtPeriodEnd: !state.autoRenewing,
-      applePurchaseId: row.id, googlePlayPurchaseId: null, stripeSubscriptionId: null, stripeCustomerId: null }
+      applePurchaseId: row.id, googlePlayPurchaseId: null, stripeSubscriptionId: null, stripeCustomerId: null,
+      airwallexSubscriptionId: null, airwallexCustomerId: null, billingInterval: null }
     await tx.subscription.upsert({ where, create: { ...where, ...data, managedById: account.stakeholderId },
       update: { ...data, ...(current?.applePurchaseId !== row.id ? { managedById: account.stakeholderId } : {}) } })
-    if (!row.grantedAt && subscriptionIsLive(candidate)) await tx.applePurchase.update({ where: { id: row.id }, data: { grantedAt: new Date() } })
+    const grantedAt = row.grantedAt ?? (subscriptionIsLive(candidate) ? new Date() : null)
+    if (!row.grantedAt && grantedAt) {
+      await tx.applePurchase.update({ where: { id: row.id }, data: { grantedAt } })
+    }
+    if (grantedAt && subscriptionIsLive(candidate) && environment === Environment.PRODUCTION) {
+      await tx.accountAcquisition.updateMany({
+        where: {
+          stakeholderId: account.stakeholderId,
+          OR: [{ firstPaidAt: null }, { firstPaidAt: { gt: grantedAt } }],
+          verifiedAt: { lte: grantedAt },
+        },
+        data: {
+          firstPaidAt: grantedAt,
+          firstPaidInvoiceId: `apple:${originalTransactionId}`,
+          firstPaidAmount: state.product.seats * PRO_PRICE_SGD_PER_SEAT * 100,
+          firstPaidCurrency: 'sgd',
+        },
+      })
+    }
     return { verified: true }
   }, { timeout: 30_000, maxWait: 10_000 })
   if (result && 'conflict' in result && expectedOwnerId) {

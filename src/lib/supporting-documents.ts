@@ -9,6 +9,7 @@ import { currency } from '@/lib/country'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import { captureExists, captureInfo, createDownloadUrl, createUploadUrl, downloadCapture } from '@/lib/storage'
 import { SupportingDocumentError } from '@/lib/supporting-documents-errors'
+import { assertWithinStorageQuota } from '@/lib/storage-quota'
 import { fieldChanges, recordEvent } from '@/lib/property-history'
 import {
   SUPPORTING_DOCUMENT_MAX_BYTES, supportingDocumentRequestInput, supportingDocumentUploadInput,
@@ -162,10 +163,21 @@ export async function requestSupportingDocumentUpload(tenancyId: string, request
     const input = supportingDocumentUploadInput.parse(raw)
     let file = await tx.supportingDocumentFile.findUnique({ where: { clientId: input.clientId } })
     if (file) sameUpload(file, requestId, actorId, input)
-    else file = await tx.supportingDocumentFile.create({ data: {
-      ...input, requestId, submittedById: actorId,
-      storagePath: `supporting-documents/${tenancyId}/${requestId}/${input.clientId}.${extension[input.mimeType]}`,
-    } })
+    else {
+      const billingAgent = tenancy.agentId
+        ? await tx.stakeholder.findUnique({
+            where: { id: tenancy.agentId },
+            select: { id: true, teamId: true },
+          })
+        : null
+      if (tenancy.agencyId || billingAgent) {
+        await assertWithinStorageQuota(billingAgent, tenancy.agencyId, input.byteSize, tx)
+      }
+      file = await tx.supportingDocumentFile.create({ data: {
+        ...input, requestId, submittedById: actorId,
+        storagePath: `supporting-documents/${tenancyId}/${requestId}/${input.clientId}.${extension[input.mimeType]}`,
+      } })
+    }
     if (file.submittedAt) return { storagePath: file.storagePath, alreadyUploaded: true, alreadyRegistered: true, fileId: file.id }
     if (await captureExists(file.storagePath)) return { storagePath: file.storagePath, alreadyUploaded: true }
     const { signedUrl, token } = await createUploadUrl(file.storagePath)

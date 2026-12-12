@@ -4,10 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/capture_queue.dart';
+import '../services/play_billing.dart';
 import '../services/read_cache.dart';
+import '../services/store_billing.dart';
 import '../models/agency.dart';
 import '../models/property_work.dart';
+import 'billing_screen.dart';
 import 'contact_picker_screen.dart';
 import 'property_picker_screen.dart';
 import '../services/product_events.dart';
@@ -30,6 +34,7 @@ class NewInspectionScreen extends StatefulWidget {
     this.offerVerification = false,
     this.freeChecksLeft,
     this.country = 'SG',
+    this.billing,
   });
 
   /// Where the agent works, which a new property is made in. Fixed once it is made.
@@ -48,6 +53,7 @@ class NewInspectionScreen extends StatefulWidget {
   final bool offerVerification;
   final Api? api;
   final ReadCache? cache;
+  final StoreBilling? billing;
 
   @override
   State<NewInspectionScreen> createState() => _NewInspectionScreenState();
@@ -224,6 +230,30 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   bool _busy = false;
   bool _restoringDraft = false;
   String? _error;
+  bool _planLimitError = false;
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
+  Future<void> _openUpgrade() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(
+          api: _api,
+          billing: billing,
+          initialWorkspace: _teamId ?? 'personal',
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _error = null;
+        _planLimitError = false;
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -286,8 +316,11 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     }
   }
 
-  void _showError(String message) {
-    setState(() => _error = message);
+  void _showError(String message, {bool planLimit = false}) {
+    setState(() {
+      _error = message;
+      _planLimitError = planLimit;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _errorKey.currentContext;
       if (mounted && ctx != null) {
@@ -585,6 +618,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _planLimitError = false;
     });
     try {
       final index = await _api.agencies();
@@ -629,7 +663,9 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         unawaited(_loadTeam());
       }
     } catch (error) {
-      if (mounted) _showError(plainError(error));
+      if (mounted) {
+        _showError(plainError(error), planLimit: isPlanLimitError(error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -676,6 +712,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _planLimitError = false;
     });
     try {
       String value(String key) => _fields[key]!.text.trim();
@@ -732,7 +769,9 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
       }
       if (mounted) Navigator.pop(context, id);
     } catch (error) {
-      if (mounted) _showError(plainError(error));
+      if (mounted) {
+        _showError(plainError(error), planLimit: isPlanLimitError(error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1274,9 +1313,21 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                   KiviloNotice(
                     key: _errorKey,
                     tone: KiviloTone.error,
-                    child: Text(
-                      _error!,
-                      style: TextStyle(color: context.kivilo.red),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          _error!,
+                          style: TextStyle(color: context.kivilo.red),
+                        ),
+                        if (_planLimitError && _billing != null) ...[
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: _busy ? null : _openUpgrade,
+                            child: const Text('Upgrade to Pro'),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
               ],

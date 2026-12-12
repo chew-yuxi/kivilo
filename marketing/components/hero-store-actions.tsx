@@ -2,10 +2,10 @@
 
 import { useMobilePlatform } from '../lib/mobile-platform'
 import {
-  APP_STORE_URL,
   AppleIcon,
-  GOOGLE_PLAY_URL,
   GooglePlayIcon,
+  appStoreUrl,
+  googlePlayUrl,
 } from './app-downloads'
 import { AppInstallTrigger } from './app-install-drawer'
 import styles from '../app/landing.module.css'
@@ -17,27 +17,20 @@ export function HeroStoreActions() {
     <>
       <div className={styles.heroActions}>
         <a
-          href={APP_STORE_URL}
-          className={styles.heroWhiteBtn}
-          aria-label="Download Kivilo on the App Store"
+          href="https://my.kivilo.app/login"
+          className={styles.heroPrimaryBtn}
         >
-          <AppleIcon />
-          <span>App Store</span>
+          Start free on web
         </a>
-        <a
-          href={GOOGLE_PLAY_URL}
-          className={styles.heroWhiteBtn}
-          aria-label="Download Kivilo on Google Play"
-        >
-          <GooglePlayIcon />
-          <span>Google Play</span>
-        </a>
+        <AppInstallTrigger className={styles.heroWhiteBtn}>
+          Get the mobile app
+        </AppInstallTrigger>
       </div>
 
       <div className={styles.heroMobileAction}>
         {platform === 'ios' ? (
           <a
-            href={APP_STORE_URL}
+            href={appStoreUrl('kivilo_web_hero')}
             className={styles.heroMobileBtn}
             aria-label="Download Kivilo on the App Store"
           >
@@ -46,7 +39,7 @@ export function HeroStoreActions() {
           </a>
         ) : platform === 'android' ? (
           <a
-            href={GOOGLE_PLAY_URL}
+            href={googlePlayUrl('kivilo_web_hero')}
             className={styles.heroMobileBtn}
             aria-label="Download Kivilo on Google Play"
           >

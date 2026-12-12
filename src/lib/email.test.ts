@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { signInEmail, signatureRequestEmail, signedCopyEmail, tenantHandoverEmail, propertySharedEmail, agencyInvitationEmail } from './email'
+import { signInEmail, signatureRequestEmail, signedCopyEmail, tenantHandoverEmail, propertySharedEmail, agencyInvitationEmail, landlordInviteEmail, tenantInviteEmail } from './email'
 import { shortFingerprint } from './report-fingerprint'
 
 describe('signInEmail', () => {
@@ -69,6 +69,9 @@ describe('signatureRequestEmail', () => {
       expect(body).toContain('sign in with a code emailed to this address')
       expect(body).toContain('Kivilo app')
       expect(body).toContain('awaiting your signature')
+      expect(body).toContain('https://apps.apple.com/app/id6821514302?ct=email_sign_request')
+      expect(body).toContain('https://play.google.com/store/apps/details?id=one.kivilo.kivilo')
+      expect(body).toContain('utm_source%3Demail_sign_request')
     }
   })
 
@@ -93,26 +96,56 @@ describe('signedCopyEmail', () => {
 
   /// The only open web copy of a report is behind its share token, which is a credential
   /// the agent may never have created. The signed copy travels as an attachment instead.
-  it('names both signatures in Singapore time and carries no link', () => {
+  it('names both signatures in Singapore time, carries verify and app links, and never leaks a report token', () => {
     const { subject, text } = signedCopyEmail(copy, { filename: 'Report.pdf', content: Buffer.from('%PDF') })
     expect(subject).toBe('Signed: check-out report for 2 Marina Boulevard, Singapore 018987')
     expect(text).toContain('Both parties have signed')
     expect(text).toContain('attached as a PDF')
     expect(text).toContain('Tenant: Priya Raman, signed 16 October 2026 at 10:00')
     expect(text).toContain('Landlord: Tan Wei Ming, signed 16 October 2026 at 11:30')
-    expect(text).not.toContain('http')
+    expect(text).toContain('Verify this PDF: https://my.kivilo.app/verify')
+    expect(text).toContain('Get the Kivilo app: https://kivilo.app/app?utm_source=email&utm_medium=signed_copy')
     expect(text).not.toContain('/reports/')
+    expect(text).not.toContain('token=')
   })
 
-  /// Too large to attach: the one link is to a page that asks the reader to sign in.
+  /// Too large to attach: the report link asks the reader to sign in, alongside verify and app footer links.
   it('links a PDF too large to attach and says signing in is needed', () => {
     const link = 'https://kivilo.test/sign/abc?email=priya%40example.com'
     const { text } = signedCopyEmail(copy, { link })
     expect(text).toContain('too large to attach')
     expect(text).toContain(link)
     expect(text).toContain('sign in with a code emailed to this address')
+    expect(text).toContain('Verify this PDF: https://my.kivilo.app/verify')
+    expect(text).toContain('Get the Kivilo app: https://kivilo.app/app?utm_source=email&utm_medium=signed_copy')
     expect(text).not.toContain('attached as a PDF')
-    expect(text.match(/https?:\/\//g)).toHaveLength(1)
+    expect(text).not.toContain('/reports/')
+    expect(text.match(/https?:\/\//g)).toHaveLength(3)
+  })
+})
+
+describe('party invite emails', () => {
+  it('points landlord and tenant invite app CTAs to kivilo.app/app with attribution params', () => {
+    const landlord = landlordInviteEmail({
+      landlordName: 'Tan Wei Ming',
+      agentName: 'Alaric Yeo',
+      agencyName: 'Harbourline Realty',
+      address: '#28-05, 2 Marina Boulevard',
+      email: 'tan@example.com',
+    })
+    const tenant = tenantInviteEmail({
+      tenantName: 'Priya Raman',
+      agentName: 'Alaric Yeo',
+      agencyName: null,
+      address: '#28-05, 2 Marina Boulevard',
+      email: 'priya@example.com',
+    })
+    for (const email of [landlord, tenant]) {
+      expect(email.text).toContain('https://kivilo.app/app?utm_source=email&utm_medium=party_invite')
+      expect(email.html).toContain('href="https://kivilo.app/app?utm_source=email&amp;utm_medium=party_invite"')
+      expect(email.text).not.toMatch(/[\u2014\u2013\u00b7]/)
+      expect(email.html).not.toMatch(/[\u2014\u2013\u00b7]/)
+    }
   })
 })
 

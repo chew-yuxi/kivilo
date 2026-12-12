@@ -1,15 +1,39 @@
 // Shared by the app's enforcement and the independently built marketing site.
-export const FREE_ACTIVE_PROPERTIES = 5
+export const FREE_ACTIVE_PROPERTIES = 2
 export const PRO_PRICE_SGD_PER_SEAT = 49
+/// Annual Pro billing: S$39/seat/month billed yearly (S$468/seat/year, saving S$120/year).
+export const PRO_ANNUAL_PRICE_SGD_PER_SEAT = 468
+export const PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD = 39
 /// Pro includes unlimited active properties. This positive integer fallback keeps
 /// older installed mobile builds whose JSON parser casts `limit` as an int from crashing.
 export const PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT = 9999
 export const PRO_ACTIVE_PROPERTIES_PER_SEAT = PRO_LEGACY_PROPERTY_LIMIT_PER_SEAT
 /// Client checks (CEA due diligence) an agent may start on the Free plan, ever. Pro has no limit.
 export const FREE_CLIENT_CHECKS = 3
-/// Virtual staging credits: 1 free one-time trial credit on Free; 100/month on Pro (SG time).
-export const FREE_MONTHLY_STAGINGS = 1
+/// Virtual staging credits: 3 free one-time trial credits per agent on Free; 100/month on Pro (SG time).
+export const FREE_MONTHLY_STAGINGS = 3
 export const PRO_MONTHLY_STAGINGS = 100
+/// Pay-as-you-go staging credit packs (web checkout, never expire).
+/// Priced to monetize occasional users while keeping Pro (100 credits/mo + unlimited properties at S$49/mo) a clear no-brainer.
+export const STAGING_CREDIT_PACKS = {
+  CREDITS_10: {
+    id: 'CREDITS_10',
+    credits: 10,
+    priceSgd: 24,
+    pricePerCreditSgd: 2.4,
+    name: 'Starter Pack',
+    description: '10 virtual staging credits, never expire',
+  },
+  CREDITS_25: {
+    id: 'CREDITS_25',
+    credits: 25,
+    priceSgd: 49,
+    pricePerCreditSgd: 1.96,
+    name: 'Unit Pack',
+    description: '25 virtual staging credits, never expire',
+  },
+} as const
+export type StagingCreditPackId = keyof typeof STAGING_CREDIT_PACKS
 /// Verified listing copy drafts: 3/day on Free (SG time), unlimited on Pro.
 export const FREE_DAILY_LISTING_COPIES = 3
 export const STAGING_CREDIT_COST = {

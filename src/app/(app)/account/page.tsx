@@ -1,20 +1,17 @@
 import Link from 'next/link'
 import { ViewTabs } from '@/components/view-tabs'
+import { BillingPanel } from '@/components/billing-panel'
 import { requireAgent } from '@/lib/auth'
 import { agencyList } from '@/lib/agency'
+import { airwallexCheckoutOpen } from '@/lib/airwallex'
+import { reconcileAirwallexCardUpdateOrder, reconcileAirwallexOrder } from '@/lib/airwallex-billing'
+import { stagingUsageForActor } from '@/lib/marketing-media'
 import { subscriptionCanResume, workspacePlan } from '@/lib/plan'
-import {
-  PRO_MONTHLY_STAGINGS,
-  PRO_PRICE_SGD_PER_SEAT,
-  PRO_STORAGE_BYTES_PER_SEAT,
-} from '@/lib/plan-limits'
+import { PRO_STORAGE_BYTES_PER_SEAT } from '@/lib/plan-limits'
 import { SignOut } from '@/components/sign-out'
-import { languagePilotEnabled } from '@/lib/i18n'
+import { languagePilotEnabled, formatDate, messages } from '@/lib/i18n'
 import { LanguageSelect } from '@/components/language-select'
-import { formatDate, messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
-
-const SUPPORT = 'hello@nottoosweetlabs.com'
 
 export const dynamic = 'force-dynamic'
 export async function generateMetadata() {
@@ -25,20 +22,69 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
   const agent = await requireAgent()
   const m = messages(await requestLocale(agent))
   const w = m.pwa
-  const { agencyId: selectedAgency } = await searchParams
+  const params = await searchParams
+  const selectedAgency = params.agencyId
   const agencyId = typeof selectedAgency === 'string' && selectedAgency !== 'personal' ? selectedAgency : null
-  const { agencies } = await agencyList(agent.id)
 
-  const workspace = await workspacePlan(agent, agencyId)
+  let returnNotice: string | null = null
+  const orderParam = typeof params.order === 'string' ? params.order : null
+  const billingParam = typeof params.billing === 'string' ? params.billing : null
+  const cardUpdateParam = typeof params.card_update === 'string' ? params.card_update : null
+
+  if (orderParam && (billingParam === 'success' || billingParam === 'credits_success')) {
+    const order = await reconcileAirwallexOrder(orderParam, agent.id).catch(() => null)
+    if (order?.fulfilledAt) {
+      returnNotice =
+        billingParam === 'credits_success'
+          ? `${order.credits} staging credits have been added to your account.`
+          : 'Your Kivilo Pro subscription is active.'
+    } else if (order) {
+      returnNotice = 'Payment received. Confirming your purchase now, refresh in a few seconds if not yet updated.'
+    }
+  } else if (billingParam === 'cancelled') {
+    returnNotice = 'Checkout was cancelled. No charge was made.'
+  } else if (cardUpdateParam === 'saved' && orderParam) {
+    const res = await reconcileAirwallexCardUpdateOrder(orderParam, agent.id).catch(() => null)
+    if (res?.state === 'updated') {
+      returnNotice = 'Your payment card has been updated.'
+    } else {
+      returnNotice = 'Saving your new card. Check back in a minute.'
+    }
+  }
+
+  const [{ agencies }, workspace, stagingUsage] = await Promise.all([
+    agencyList(agent.id),
+    workspacePlan(agent, agencyId),
+    stagingUsageForActor(agent.id, agencyId),
+  ])
+
   const { subscription } = workspace
   const pro = workspace.plan === 'PRO'
   const comped = subscription?.status === 'comped'
   const play = !!subscription?.googlePlayPurchaseId
   const apple = !!subscription?.applePurchaseId
+  const airwallex = !!subscription?.airwallexSubscriptionId
+  const stripe = !!subscription?.stripeSubscriptionId
   const playCanResume = play && subscriptionCanResume(subscription!)
   const appleCanResume = apple && subscriptionCanResume(subscription!)
+  const airwallexCanResume = airwallex && subscriptionCanResume(subscription!)
+  const stripeCanResume = stripe && subscriptionCanResume(subscription!)
   const proStorageGib = Math.round(PRO_STORAGE_BYTES_PER_SEAT / (1024 * 1024 * 1024))
   const date = (value: Date) => formatDate(m, value, { dateStyle: 'long' })
+
+  const provider = comped
+    ? ('comped' as const)
+    : airwallex
+      ? ('airwallex' as const)
+      : stripe
+        ? ('stripe' as const)
+        : apple
+          ? ('apple' as const)
+          : play
+            ? ('play' as const)
+            : null
+
+  const stagingAllowanceLeft = Math.max(0, stagingUsage.limit - stagingUsage.used)
 
   return (
     <div className="mx-auto max-w-xl">
@@ -48,6 +94,12 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         {/* The header keeps this on wider screens only; on a phone it lives here. */}
         <SignOut email={null} />
       </div>
+
+      {returnNotice && (
+        <div role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          {returnNotice}
+        </div>
+      )}
 
       <div className="mt-6 space-y-3">
         <Link href="/account/profile" className="nav-row">
@@ -73,12 +125,12 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
       )}
 
       {languagePilotEnabled() && (
-        <section className="mt-8 rounded-lg border border-gray-200 bg-white p-5">
+        <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-5">
           <LanguageSelect />
         </section>
       )}
 
-      <section className="mt-6 rounded-lg border border-gray-200 bg-white p-5">
+      <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-5">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-sm font-semibold">
             {workspace.team ? w.teamPlan(workspace.team.name) : w.yourPlan}
@@ -88,7 +140,7 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
           </span>
         </div>
 
-        <p className="mt-4 text-sm" data-testid="plan-usage">
+        <p className="mt-4 text-sm tabular-nums" data-testid="plan-usage">
           {workspace.unlimitedProperties ? w.planUsageUnlimited(workspace.active) : w.planUsage(workspace.active, workspace.limit)}
         </p>
         {!workspace.unlimitedProperties && (
@@ -109,8 +161,12 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
               {comped && `, ${w.complimentary}`}
               {play && ', paid through Google Play'}
               {apple && ', paid through the App Store'}
+              {airwallex && ', billed on web'}
+              {stripe && ', billed on web'}
             </p>
-            {(subscription.status === 'past_due' || subscription.status === 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD') && (
+            {(subscription.status === 'past_due' ||
+              subscription.status === 'AIRWALLEX_PAST_DUE' ||
+              subscription.status === 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD') && (
               <p className="text-red-600">{w.theLastPaymentFailedYourPaymentProvider}</p>
             )}
             {subscription.currentPeriodEnd && (
@@ -123,7 +179,7 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         {agencyId && !workspace.isManager && !subscription?.managedBy && (
           <p className="mt-4 text-sm text-gray-600">{w.aTeamOwnerOrManagerCanSubscribe}</p>
         )}
-        {subscription?.managedBy && subscription.managedById !== agent.id && (
+        {subscription?.managedBy && subscription.managedById !== agent.id && subscriptionCanResume(subscription) && (
           <p className="mt-4 text-sm text-gray-600">{w.billingManagedBy(subscription.managedBy.name)}</p>
         )}
 
@@ -131,17 +187,6 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         {workspace.needsMoreSeats && <p className="mt-3 text-sm text-red-600">{w.addASeatForEveryActiveTeam}</p>}
         {playCanResume && !pro && <p className="mt-4 text-sm text-gray-600">{w.resolveOrResumeThisSubscriptionInGoogle}</p>}
         {appleCanResume && !pro && <p className="mt-4 text-sm text-gray-600">{w.resolveOrResumeThisSubscriptionInThe}</p>}
-        {!pro && !playCanResume && !appleCanResume && (
-          <p className="mt-4 text-sm leading-relaxed text-gray-600">
-            {workspace.team
-              ? w.proTeamSummary(PRO_PRICE_SGD_PER_SEAT, PRO_MONTHLY_STAGINGS, proStorageGib)
-              : w.proPersonalSummary(PRO_PRICE_SGD_PER_SEAT, PRO_MONTHLY_STAGINGS, proStorageGib)}{' '}
-            <a href={`mailto:${SUPPORT}?subject=Kivilo%20Pro`} className="text-brand-600 underline">
-              {SUPPORT}
-            </a>
-            {workspace.team ? ` ${w.toSetUpTeamPlan}` : '.'}
-          </p>
-        )}
         {((play || apple) && workspace.isManager) && (
           <div className="mt-4 flex flex-wrap gap-3">
             {play && workspace.isManager && (
@@ -154,7 +199,33 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         )}
       </section>
 
-      <section className="mt-6 text-sm">
+      <BillingPanel
+        agencyId={agencyId}
+        isTeam={Boolean(workspace.team)}
+        teamName={workspace.team?.name ?? null}
+        pro={pro}
+        isManager={workspace.isManager}
+        seatsNeeded={workspace.seatsNeeded}
+        currentSeats={workspace.seats}
+        needsMoreSeats={workspace.needsMoreSeats}
+        proStorageGib={proStorageGib}
+        provider={provider}
+        canManageOwnWebSub={workspace.isManager && subscription?.managedById === agent.id}
+        cancelAtPeriodEnd={subscription?.cancelAtPeriodEnd ?? false}
+        billingInterval={subscription?.billingInterval ?? null}
+        airwallexSubCheckoutOpen={airwallexCheckoutOpen(true)}
+        airwallexPackCheckoutOpen={airwallexCheckoutOpen(false)}
+        stripePortalAvailable={stripe && workspace.isManager && subscription?.managedById === agent.id && Boolean(subscription?.stripeCustomerId)}
+        playCanResume={playCanResume}
+        appleCanResume={appleCanResume}
+        airwallexCanResume={airwallexCanResume}
+        stripeCanResume={stripeCanResume}
+        stagingAllowanceLeft={stagingAllowanceLeft}
+        stagingLimit={stagingUsage.limit}
+        stagingTopupRemaining={stagingUsage.topupRemaining}
+      />
+
+      <section className="mt-8 text-sm">
         <Link href="/delete-account" className="action-danger">
           {w.deleteAccount}
         </Link>

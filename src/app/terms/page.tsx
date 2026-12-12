@@ -30,7 +30,7 @@ export default function TermsPage() {
     <main className="mx-auto max-w-3xl px-6 py-12 text-gray-800">
       <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
       <h1 className="mt-8 text-3xl font-semibold">Terms of service</h1>
-      <p className="mt-2 text-sm text-gray-500">Last updated 5 December 2026</p>
+      <p className="mt-2 text-sm text-gray-500">Last updated 12 December 2026</p>
 
       <p className="mt-6 leading-relaxed">
         These terms are an agreement between you and NotTooSweetLabs Pte. Ltd., the Singapore
@@ -122,20 +122,23 @@ export default function TermsPage() {
       <Section title="Plans and payment">
         <p>
           The Free plan includes up to {FREE_ACTIVE_PROPERTIES} active properties,{' '}
-          {FREE_MONTHLY_STAGINGS} trial virtual staging credit, up to{' '}
+          {FREE_MONTHLY_STAGINGS} trial virtual staging credits, up to{' '}
           {FREE_MARKETING_ORIGINALS_PER_PROPERTY} original marketing photos per property, and{' '}
-          {gib(FREE_STORAGE_BYTES)} GB of workspace storage. Pro is charged per agent seat each month
-          and includes unlimited active properties, {PRO_MONTHLY_STAGINGS} virtual staging credits
-          per seat per month, up to {PRO_MARKETING_ORIGINALS_PER_PROPERTY} original marketing photos
-          per property, and {gib(PRO_STORAGE_BYTES_PER_SEAT)} GB of workspace storage per seat. Media
-          uploads are capped at {mib(CAPTURE_PHOTO_MAX_BYTES)} MB per photo and{' '}
+          {gib(FREE_STORAGE_BYTES)} GB of workspace storage. Pro is charged per agent seat (monthly
+          or yearly) and includes unlimited active properties, {PRO_MONTHLY_STAGINGS} virtual
+          staging credits per seat per month, up to {PRO_MARKETING_ORIGINALS_PER_PROPERTY} original
+          marketing photos per property, and {gib(PRO_STORAGE_BYTES_PER_SEAT)} GB of workspace
+          storage per seat. One-off virtual staging credit packs are available on the web and do
+          not expire. Media uploads are capped at {mib(CAPTURE_PHOTO_MAX_BYTES)} MB per photo and{' '}
           {mib(CAPTURE_VIDEO_MAX_BYTES)} MB / {CAPTURE_VIDEO_MAX_DURATION_SEC} seconds per room
           walkthrough video (up to {CAPTURE_MAX_VIDEOS_PER_ROOM} videos per room on Pro). Personal
           Pro plans bought in the app are paid through Google Play or the Apple App Store, under
-          their terms. Team plans are billed directly by invoice from NotTooSweetLabs Pte. Ltd. A
-          plan renews until it is cancelled where it was bought, and stays active until the end of
-          the paid period. Fees are not refundable except where the law or the store&apos;s policy
-          requires. We will give notice before changing the price of a plan you pay for.
+          their terms. Web subscriptions (Personal and Team) and credit packs are processed by
+          Airwallex (or Stripe for existing web subscriptions) on behalf of NotTooSweetLabs Pte.
+          Ltd. A subscription renews until cancelled where it was bought, and stays active until
+          the end of the paid period. Fees are not refundable except where the law or the
+          store&apos;s policy requires. We will give notice before changing the price of a plan you
+          pay for.
         </p>
       </Section>
 
@@ -193,7 +196,7 @@ export default function TermsPage() {
 
       <p className="mt-10 border-t border-gray-200 pt-6 text-sm">
         Questions about these terms? Email{' '}
-        <a className="text-brand-600 underline" href="mailto:hello@nottoosweetlabs.com">hello@nottoosweetlabs.com</a>{' '}
+        <a className="text-brand-600 underline" href="mailto:support@kivilo.app">support@kivilo.app</a>{' '}
         or <Link href="/support" className="text-brand-600 underline">contact support</Link>.
       </p>
     </main>

@@ -25,7 +25,11 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
       </div>
       <main id="main">{children}</main>
       <footer className={styles.footer}>
-        <p>Kivilo, NotTooSweetLabs Pte. Ltd.<br />Made in Singapore. Built for property agents.</p>
+        <p>
+          © {new Date().getFullYear()} Kivilo. Property condition records and virtual staging for Singapore agents.
+          <br />
+          <a href="mailto:support@kivilo.app">support@kivilo.app</a>
+        </p>
         <nav aria-label="Footer navigation">
           <Link href="/virtual-staging">Virtual staging</Link>
           <AppInstallTrigger>Get the app</AppInstallTrigger>
@@ -33,6 +37,7 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
           <Link href="/compare">Comparisons</Link>
           <Link href="/guides">Guides</Link>
           <a href="https://my.kivilo.app/support">Support</a>
+          <a href="https://my.kivilo.app/verify">Verify a report</a>
           <a href="https://my.kivilo.app/privacy">Privacy</a>
           <a href="https://my.kivilo.app/terms">Terms</a>
         </nav>

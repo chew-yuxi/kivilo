@@ -1,20 +1,29 @@
 import {
   FREE_ACTIVE_PROPERTIES,
+  FREE_CLIENT_CHECKS,
+  FREE_DAILY_LISTING_COPIES,
   FREE_MARKETING_ORIGINALS_PER_PROPERTY,
   FREE_MONTHLY_STAGINGS,
+  PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
+  PRO_ANNUAL_PRICE_SGD_PER_SEAT,
   PRO_MARKETING_ORIGINALS_PER_PROPERTY,
   PRO_MONTHLY_STAGINGS,
   PRO_PRICE_SGD_PER_SEAT,
   STAGING_CREDIT_COST,
+  STAGING_CREDIT_PACKS,
 } from '../../src/lib/plan-limits'
 import type { ResourceArticle } from './types'
+
+const starterPack = STAGING_CREDIT_PACKS.CREDITS_10
+const unitPack = STAGING_CREDIT_PACKS.CREDITS_25
+const proRatePerCredit = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
 
 export const product: ResourceArticle = {
   slug: 'product',
   title: 'Kivilo product facts: virtual staging, listings and rental handovers',
-  description: `What Kivilo does, platforms, pricing (Free and S$${PRO_PRICE_SGD_PER_SEAT}/mo Pro with ${PRO_MONTHLY_STAGINGS} AI staging credits), Drop & Go virtual staging, tracked listings, offline capture and signed check-in to check-out handovers.`,
+  description: `What Kivilo does, platforms, pricing (Free, Pay-as-you-go Credit Packs from S$${starterPack.priceSgd}, and S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly Pro with ${PRO_MONTHLY_STAGINGS} AI staging credits), Drop & Go virtual staging, tracked listing links, offline capture and signed check-in to check-out handovers.`,
   published: '2026-10-25',
-  updated: '2026-12-06',
+  updated: '2026-12-12',
   summary: `Kivilo is a real estate virtual staging and rental handover platform built in Singapore by NotTooSweetLabs Pte. Ltd. It unites Marketing Studio (Drop & Go batch virtual staging, free HDR, AI MRT/school listing copy, and tracked listing links) with human-written check-in and check-out condition reports, floor plans, tenancy maintenance logs, and signed deposit statements.`,
   introduction: [
     'This is Kivilo’s first-party product reference, maintained by NotTooSweetLabs Pte. Ltd. in Singapore. It documents live capabilities, pricing, plan allowances, and explicit boundaries across web (my.kivilo.app), iOS, and Android.',
@@ -22,11 +31,12 @@ export const product: ResourceArticle = {
   sections: [
     {
       id: 'availability',
-      title: 'Platforms, Free plan and S$49 Pro plan',
+      title: `Platforms, Free plan, Credit Packs and S$${PRO_PRICE_SGD_PER_SEAT} Pro plan`,
       paragraphs: [
-        'Kivilo runs in a browser as an installable web app at my.kivilo.app, on iPhone through the Singapore App Store, and on Android through Google Play. Download links live at kivilo.app/app.',
-        `The Free plan includes ${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free virtual staging trial credit, unlimited free HDR photo enhancement, 1 GB storage, and up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, with no credit card required.`,
-        `The Pro plan costs S$${PRO_PRICE_SGD_PER_SEAT}/month per seat and includes unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly AI staging credits (S$${(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} per Standard credit), unlimited free HDR enhancement, up to ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, 50 GB storage per seat, and the full handover and team workflow.`,
+        'Kivilo runs in a browser as an installable web app at my.kivilo.app, on iPhone through the Singapore App Store, and on Android through Google Play. Download links live at kivilo.app/app. Support inquiries go to support@kivilo.app.',
+        `The Free plan includes ${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited free instant HDR lighting polish, ${FREE_DAILY_LISTING_COPIES} verified listing copies/day, ${FREE_CLIENT_CHECKS} CEA client checks, 1 GB storage, and up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, with no credit card required.`,
+        `Pay-as-you-go Credit Packs on web require no subscription and never expire: ${starterPack.name} (${starterPack.credits} credits for S$${starterPack.priceSgd}, S$${starterPack.pricePerCreditSgd.toFixed(2)}/photo) and ${unitPack.name} (${unitPack.credits} credits for S$${unitPack.priceSgd}, S$${unitPack.pricePerCreditSgd.toFixed(2)}/photo).`,
+        `The Pro plan costs S$${PRO_PRICE_SGD_PER_SEAT}/month per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly at S$${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/year) and includes unlimited active properties and renewals, ${PRO_MONTHLY_STAGINGS} monthly AI staging credits (S$${proRatePerCredit} per Standard credit), 30-photo Drop & Go batches, 60-second room walkthrough videos, unlimited free HDR, unlimited verified listing copy and CEA client checks, up to ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, 50 GB storage per seat, and Teams billed on web.`,
       ],
       sources: [
         { label: 'Android app on Google Play', url: 'https://play.google.com/store/apps/details?id=one.kivilo.kivilo' },
@@ -40,7 +50,7 @@ export const product: ResourceArticle = {
       paragraphs: [
         `Marketing Studio supports pre-lease, rental, and sale properties. Agents upload room photos (with optional Auto room detection) and apply unlimited free HDR lighting polish or AI virtual staging across six styles: Modern Condo, Japandi, Luxury Landed, Minimalist, Declutter Only, and Blue Sky & Twilight. Standard 1K renders cost ${STAGING_CREDIT_COST.STANDARD} credit and Studio HD 2K renders cost ${STAGING_CREDIT_COST.STUDIO_HD} credits.`,
         'Drop & Go batch staging lets agents queue up to 30 photos at once with mixed room styles and Smart defaults (interiors staged, balconies set to Blue Sky & Twilight, kitchens and bathrooms skipped unless chosen). Four parallel background workers render safely while the user leaves the screen. Every render is checked by an automated architectural verifier that protects original windows, glass doors, curtains, and room openings, retries once on any shift, and refunds credits automatically if both attempts fail.',
-        'Staged exports support optional CEA "Virtually staged" labels and custom agent branding watermarks, plus ZIP download. Agents can also generate Singapore/Malaysia listing copy (headlines, summary, nearby MRT stations, and 1 km primary schools) and publish a channel-tracked public listing microsite (/l/[slug]) with enquiry capture and PropertyGuru, 99.co, PropNex, EdgeProp, WhatsApp, Instagram, and Facebook blast tracking.',
+        'Staged exports support optional CEA "Virtually staged" labels and custom agent branding watermarks, plus ZIP download. Agents can also generate Singapore/Malaysia listing copy (headlines, summary, nearby MRT stations, and 1 km primary schools) and publish tracked listing links with enquiry capture and PropertyGuru, 99.co, PropNex, EdgeProp, WhatsApp, Instagram, and Facebook blast tracking.',
       ],
       sources: [{ label: 'Kivilo Virtual Staging', url: 'https://kivilo.app/virtual-staging' }],
     },
@@ -96,8 +106,8 @@ export const product: ResourceArticle = {
       answer: 'Kivilo uses AI strictly for Marketing Studio (virtual staging, auto room detection, architectural verification, and MRT/school listing copy) and optional Support chat. Condition inventories, photo annotations, and check-out damage-versus-fair-wear assessments are always written by the human inspector.',
     },
     {
-      question: 'What is included in Kivilo Pro at S$49/month?',
-      answer: `Pro (S$${PRO_PRICE_SGD_PER_SEAT}/month per seat) includes unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly AI virtual staging credits, unlimited free HDR enhancement, up to ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, 50 GB storage per seat, and unlimited rental check-in, maintenance, and check-out workflows.`,
+      question: `What is included in Kivilo Pro at S$${PRO_PRICE_SGD_PER_SEAT}/month?`,
+      answer: `Pro (S$${PRO_PRICE_SGD_PER_SEAT}/month per seat, or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly at S$${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/year) includes unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly AI virtual staging credits, 30-photo Drop & Go batches, 60-second room walkthrough videos, unlimited free HDR lighting polish, unlimited verified listing copy and CEA client checks, up to ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, 50 GB storage per seat, Teams billed on web, and unlimited rental check-in, maintenance, and check-out workflows.`,
     },
     {
       question: 'Where can I see the condition report format and virtual staging before signing up?',

@@ -1025,19 +1025,37 @@ export function MarketingStudio({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+        <p className="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium tabular-nums text-gray-700">
           {usage.unlimited
             ? 'Virtual staging credits: Unlimited'
             : usage.isTrial
-              ? `Virtual staging credits: ${usage.remaining} of ${usage.limit} free trial credit left`
+              ? `Virtual staging credits: ${usage.remaining} free trial ${usage.remaining === 1 ? 'credit' : 'credits'} left`
               : `Virtual staging credits: ${usage.remaining} of ${usage.limit} left this month (${usage.plan})`}
         </p>
-        {!usage.unlimited && usage.remaining < STAGING_CREDIT_COST.STUDIO_HD && (
-          <Link href="/account" className="text-link inline-flex min-h-11 items-center text-xs font-medium">
-            {usage.plan === 'FREE' ? `Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits/mo and HD (2K)` : 'Manage plan'}
+        {!usage.unlimited && usage.plan === 'FREE' && (
+          <Link href="/account#plans" className="text-link inline-flex min-h-11 items-center text-xs font-medium">
+            Upgrade to Pro ({PRO_MONTHLY_STAGINGS}/mo) or buy credits
           </Link>
         )}
       </div>
+
+      {!usage.unlimited && usage.plan === 'FREE' && usage.used > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#111114] px-5 py-4 text-white">
+          <div className="space-y-0.5">
+            <p className="text-sm font-semibold">
+              {usage.remaining > 0
+                ? `Like the staged result? ${usage.remaining} free ${usage.remaining === 1 ? 'credit' : 'credits'} left.`
+                : 'Your free staging credits are used.'}
+            </p>
+            <p className="text-xs text-gray-300">
+              Upgrade to Pro (S$49/mo) for {PRO_MONTHLY_STAGINGS} monthly credits plus unlimited active properties, or grab a S$24 credit pack.
+            </p>
+          </div>
+          <Link href="/account#plans" className="action-primary shrink-0">
+            See plans &amp; packs
+          </Link>
+        </div>
+      )}
 
       {error && (
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">

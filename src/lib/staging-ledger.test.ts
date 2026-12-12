@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
+import { FREE_MONTHLY_STAGINGS, PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
 
 const state = vi.hoisted(() => ({
   plan: 'FREE' as 'FREE' | 'PRO',
@@ -242,9 +242,9 @@ describe('immutable StagingCreditLedger reservation and burn order', () => {
     expect(state.ledger).toHaveLength(1)
     expect(state.ledger[0]).toMatchObject({ bucket: 'ALLOWANCE', status: 'COMMITTED', delta: -1 })
 
-    // Simulate deleting the asset row: ledger stays and remaining stays 0.
+    // Simulate deleting the asset row: ledger stays and remaining stays FREE_MONTHLY_STAGINGS - 1.
     state.assets = state.assets.filter((a) => a.variant === 'ORIGINAL')
-    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 1, remaining: 0 })
+    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 1, remaining: FREE_MONTHLY_STAGINGS - 1 })
 
     // Simulate failed Gemini transport on Pro: reserves then refunds, zero leaked charges.
     state.plan = 'PRO'
@@ -380,7 +380,7 @@ describe('immutable StagingCreditLedger reservation and burn order', () => {
     )
     expect(state.ledger).toHaveLength(1)
     expect(state.ledger[0]).toMatchObject({ status: 'COMMITTED', delta: -1 })
-    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 1, remaining: 0 })
+    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 1, remaining: FREE_MONTHLY_STAGINGS - 1 })
     expect(state.uploadedPaths).toHaveLength(2)
   })
 
@@ -420,7 +420,7 @@ describe('immutable StagingCreditLedger reservation and burn order', () => {
     expect(verifyCalls).toBe(2)
     expect(state.ledger).toHaveLength(1)
     expect(state.ledger[0]).toMatchObject({ status: 'REFUNDED', reason: 'STAGE_FAILED' })
-    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 0, remaining: 1 })
+    expect(await stagingUsageForActor('agent-1', null)).toMatchObject({ used: 0, remaining: FREE_MONTHLY_STAGINGS })
     expect(state.uploadedPaths).toEqual([])
   })
 })

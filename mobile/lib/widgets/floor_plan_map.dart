@@ -7,11 +7,15 @@ import 'package:image_picker/image_picker.dart';
 
 import '../l10n/l10n.dart';
 import '../models/floor_plan.dart';
+import '../screens/billing_screen.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/capture_queue.dart';
 import '../services/document_file.dart';
 import '../services/lidar_scanner.dart';
 import '../services/photo_cache.dart';
+import '../services/play_billing.dart';
+import '../services/store_billing.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_routes.dart';
@@ -26,6 +30,7 @@ class FloorPlanMapWidget extends StatefulWidget {
     required this.floorPlans,
     required this.canEdit,
     this.api,
+    this.billing,
     this.showActions = true,
     this.onFloorPlansChanged,
     this.lidarScanner,
@@ -37,6 +42,7 @@ class FloorPlanMapWidget extends StatefulWidget {
   final List<PropertyFloorPlan> floorPlans;
   final bool canEdit;
   final Api? api;
+  final StoreBilling? billing;
   final bool showActions;
   final Future<void> Function(List<PropertyFloorPlan> plans)?
   onFloorPlansChanged;
@@ -56,6 +62,43 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
   bool _lidarSupported = false;
   bool _busy = false;
   String? _error;
+  bool _upgradeError = false;
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
+  Future<void> _openUpgrade() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(api: _api, billing: billing),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _error = null;
+        _upgradeError = false;
+      });
+    }
+  }
+
+  Widget _errorNotice() => KiviloNotice(
+    tone: KiviloTone.error,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(_error!),
+        if (_upgradeError && _billing != null) ...[
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _busy ? null : _openUpgrade,
+            child: const Text('Upgrade to Pro'),
+          ),
+        ],
+      ],
+    ),
+  );
 
   @override
   void initState() {
@@ -147,6 +190,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
     setState(() {
       _busy = true;
       _error = null;
+      _upgradeError = false;
     });
     try {
       XFile? picked;
@@ -189,7 +233,13 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
       });
       await widget.onFloorPlansChanged?.call(updated);
     } catch (failure) {
-      if (mounted) setState(() => _error = plainError(failure));
+      if (mounted) {
+        setState(() {
+          _error = plainError(failure);
+          _upgradeError =
+              isPlanLimitError(failure) || isQuotaUpgradeError(failure);
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -199,6 +249,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
     setState(() {
       _busy = true;
       _error = null;
+      _upgradeError = false;
     });
     try {
       final result = await _lidar.scanRoom();
@@ -221,7 +272,13 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
       });
       await widget.onFloorPlansChanged?.call(updated);
     } catch (failure) {
-      if (mounted) setState(() => _error = plainError(failure));
+      if (mounted) {
+        setState(() {
+          _error = plainError(failure);
+          _upgradeError =
+              isPlanLimitError(failure) || isQuotaUpgradeError(failure);
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -347,7 +404,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
             ),
             const SizedBox(height: kiviloButtonGap),
             if (_error != null) ...[
-              KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+              _errorNotice(),
               const SizedBox(height: kiviloButtonGap),
             ],
             OutlinedButton.icon(
@@ -383,7 +440,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: kiviloButtonGap),
-                KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+                _errorNotice(),
               ],
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -504,7 +561,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
               ),
             if (_error != null) ...[
               const SizedBox(height: kiviloButtonGap),
-              KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+              _errorNotice(),
             ],
             if (widget.canEdit && widget.showActions) ...[
               const SizedBox(height: kiviloButtonGap),

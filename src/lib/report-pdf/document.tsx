@@ -152,12 +152,18 @@ function RunningHeader({ model, assets, kind }: { model: ReportModel; assets: Re
   )
 }
 
-function RunningFooter({ model }: { model: Pick<ReportModel, 'reference' | 'branding'> }) {
+function RunningFooter({ model }: { model: Pick<ReportModel, 'reference'> }) {
   return (
     <View fixed style={s.footer}>
       <Text>
-        Report {model.reference}
-        {model.branding && ', Prepared with Kivilo'}
+        Report {model.reference}, verify at{' '}
+        <Link src="https://my.kivilo.app/verify" style={{ color: MUTED, textDecoration: 'none' }}>
+          my.kivilo.app/verify
+        </Link>
+        , prepared with{' '}
+        <Link src="https://kivilo.app" style={{ color: MUTED, textDecoration: 'none' }}>
+          kivilo.app
+        </Link>
       </Text>
       <Text fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
     </View>

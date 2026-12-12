@@ -33,7 +33,7 @@ export function LoginForm({ locale }: { locale?: Locale }) {
   const contextLocale = useLocale()
   const words = messages(locale ?? contextLocale).web.login
   const params = useSearchParams()
-  const next = params.get('next') || '/inspections'
+  const next = params.get('next') || '/properties'
 
   const [stage, setStage] = useState<'email' | 'code'>('email')
   // A signing link carries the address it was sent to, so the landlord or tenant only
@@ -110,10 +110,10 @@ export function LoginForm({ locale }: { locale?: Locale }) {
       }
 
       // Deliberately stay busy, and leave with a full page load rather than the router.
-      // The landing page's links prefetch /inspections while the visitor is signed out,
+      // The landing page's links prefetch /properties while the visitor is signed out,
       // and the client router keeps what came back: the proxy's redirect to /login. A
       // router navigation after sign-in replayed that redirect, so the agent landed back
-      // here with the button stuck on "Working…" and /inspections was never requested. A
+      // here with the button stuck on "Working…" and /properties was never requested. A
       // full load discards everything the router cached under the old session. It also
       // tears this page down, so there is nothing to reset, and the button keeps saying
       // "Working…" through the seconds a first sign-in's server render can take.
@@ -124,7 +124,7 @@ export function LoginForm({ locale }: { locale?: Locale }) {
       const target = new URL(next, window.location.href)
       redirected = true
       window.location.replace(
-        target.origin === window.location.origin ? target.href : '/inspections',
+        target.origin === window.location.origin ? target.href : '/properties',
       )
     } catch {
       setError('Could not verify that code right now. Check your connection and try again.')

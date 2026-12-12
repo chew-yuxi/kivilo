@@ -1,13 +1,23 @@
 import {
   FREE_ACTIVE_PROPERTIES,
+  FREE_CLIENT_CHECKS,
+  FREE_DAILY_LISTING_COPIES,
   FREE_MARKETING_ORIGINALS_PER_PROPERTY,
   FREE_MONTHLY_STAGINGS,
+  PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
+  PRO_ANNUAL_PRICE_SGD_PER_SEAT,
   PRO_MARKETING_ORIGINALS_PER_PROPERTY,
   PRO_MONTHLY_STAGINGS,
   PRO_PRICE_SGD_PER_SEAT,
   STAGING_CREDIT_COST,
+  STAGING_CREDIT_PACKS,
 } from '../../src/lib/plan-limits'
 import type { ResourceArticle } from './types'
+
+const proRatePerCredit = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
+const proRate2k = ((PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS) * STAGING_CREDIT_COST.STUDIO_HD).toFixed(2)
+const starterPack = STAGING_CREDIT_PACKS.CREDITS_10
+const unitPack = STAGING_CREDIT_PACKS.CREDITS_25
 
 export const STAGING_STYLES = [
   {
@@ -55,8 +65,8 @@ export const STAGING_STYLES = [
     name: 'Blue Sky & Twilight',
     tag: 'Balconies & facades',
     summary: 'Shifts overcast exterior skies to crisp blue sky or warm twilight glow while keeping railings, glass, and unit views untouched.',
-    sampleSrc: '/staging/yard-after.jpg',
-    sampleAlt: 'Clean HDB service yard preserving louvre windows, pipework, and washer alcove.',
+    sampleSrc: '/staging/balcony-twilight-after.jpg',
+    sampleAlt: 'Singapore condominium balcony rendered in Blue Sky & Twilight with warm ceiling downlights, glass railing, and clear dusk skyline.',
   },
 ] as const
 
@@ -86,19 +96,28 @@ export const DROP_AND_GO_STEPS = [
 export const STAGING_COST_COMPARISON = [
   {
     provider: 'Kivilo Pro',
-    model: `S$${PRO_PRICE_SGD_PER_SEAT}/month per seat`,
-    effectiveRate: `S$${(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)}/photo (${PRO_MONTHLY_STAGINGS} credits/mo)`,
+    model: `S$${PRO_PRICE_SGD_PER_SEAT}/month per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo billed yearly)`,
+    effectiveRate: `S$${proRatePerCredit}/photo (${PRO_MONTHLY_STAGINGS} credits/mo)`,
     turnaround: 'Seconds (batch of 30 in parallel)',
-    includedExtras: 'Unlimited free HDR, batch Smart defaults, auto window verifier + refund, AI MRT/school listing copy, tracked /l/[slug] microsite, plus unlimited signed handovers and 50 GB storage',
+    includedExtras: 'Unlimited free HDR, batch Smart defaults, auto window verifier + refund, AI MRT/school listing copy, tracked listing links, 60-second room walkthrough videos, plus unlimited signed handovers and 50 GB storage',
+    sourceLabel: 'Kivilo product facts',
+    sourceUrl: '/product',
+  },
+  {
+    provider: 'Kivilo Credit Packs',
+    model: `One-time pack (S$${starterPack.priceSgd} or S$${unitPack.priceSgd}, no subscription)`,
+    effectiveRate: `S$${starterPack.pricePerCreditSgd.toFixed(2)}/photo (${starterPack.credits} credits) or S$${unitPack.pricePerCreditSgd.toFixed(2)}/photo (${unitPack.credits} credits)`,
+    turnaround: 'Seconds (credits never expire)',
+    includedExtras: 'Pay-as-you-go staging credits on web with unlimited free HDR, window verification + refund, and CEA disclosure badges',
     sourceLabel: 'Kivilo product facts',
     sourceUrl: '/product',
   },
   {
     provider: 'Kivilo Free',
     model: 'S$0, no credit card',
-    effectiveRate: `${FREE_MONTHLY_STAGINGS} free staging credit + unlimited HDR`,
+    effectiveRate: `${FREE_MONTHLY_STAGINGS} free staging credits + unlimited HDR`,
     turnaround: 'Seconds',
-    includedExtras: `Up to ${FREE_ACTIVE_PROPERTIES} active properties, full handover check-in/check-out tools, up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} marketing photos per property`,
+    includedExtras: `Up to ${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_DAILY_LISTING_COPIES} verified listing copies/day, ${FREE_CLIENT_CHECKS} CEA client checks, full handover tools, up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} marketing photos per property`,
     sourceLabel: 'Kivilo product facts',
     sourceUrl: '/product',
   },
@@ -144,10 +163,10 @@ export const virtualStagingArticle: ResourceArticle = {
   slug: 'virtual-staging',
   category: 'staging',
   title: 'Virtual staging for Singapore and Malaysia property listings',
-  description: `Stage up to 30 listing photos at once with window-locked AI, free HDR lighting polish, CEA disclosure badges, and tracked listing links. ${FREE_MONTHLY_STAGINGS} free trial credit, or ${PRO_MONTHLY_STAGINGS} credits monthly on Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo).`,
+  description: `Stage up to 30 listing photos at once with window-locked AI, free HDR lighting polish, CEA disclosure badges, and tracked listing links. ${FREE_MONTHLY_STAGINGS} free staging credits, pay-as-you-go packs from S$${starterPack.priceSgd}, or ${PRO_MONTHLY_STAGINGS} credits monthly on Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly).`,
   published: '2026-12-06',
-  updated: '2026-12-06',
-  summary: `Kivilo Marketing Studio combines Drop & Go batch virtual staging (up to 30 photos per batch), unlimited free HDR photo polish, automated window-and-opening architectural verification, CEA "Virtually staged" labeling, Singapore MRT and 1 km school listing copy, and trackable microsites inside the same app that runs your signed rental handovers. Free includes ${FREE_MONTHLY_STAGINGS} staging trial credit and unlimited HDR; Pro is S$${PRO_PRICE_SGD_PER_SEAT}/month per seat for ${PRO_MONTHLY_STAGINGS} monthly credits (S$${(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} per Standard photo).`,
+  updated: '2026-12-12',
+  summary: `Kivilo Marketing Studio combines Drop & Go batch virtual staging (up to 30 photos per batch), unlimited free HDR photo polish, automated window-and-opening architectural verification, CEA "Virtually staged" labeling, Singapore MRT and 1 km school listing copy, and tracked listing links inside the same app that runs your signed rental handovers. Free includes ${FREE_MONTHLY_STAGINGS} free virtual staging credits and unlimited HDR; pay-as-you-go packs start at S$${starterPack.priceSgd} (${starterPack.credits} credits) or S$${unitPack.priceSgd} (${unitPack.credits} credits, never expire); Pro is S$${PRO_PRICE_SGD_PER_SEAT}/month per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly at S$${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/year) for ${PRO_MONTHLY_STAGINGS} monthly credits (S$${proRatePerCredit} per Standard photo).`,
   summarySources: [
     { label: 'Kivilo product facts and plan limits', url: 'https://kivilo.app/product' },
     { label: 'CEA virtual staging guidelines in Singapore', url: 'https://kivilo.app/guides/cea-virtual-staging-rules-singapore' },
@@ -168,7 +187,7 @@ export const virtualStagingArticle: ResourceArticle = {
       id: 'six-styles-and-hdr',
       title: 'Six residential styles plus unlimited free HDR enhancement',
       paragraphs: [
-        'Every original listing photo gets unlimited deterministic HDR lighting enhancement for 0 credits. It lifts dark indoor shadows and sharpens architectural lines without altering pixels with generative AI.',
+        'Every original listing photo gets unlimited instant HDR lighting polish for 0 credits. It lifts dark indoor shadows and sharpens architectural lines without altering pixels with generative AI.',
         'When you want to furnish a vacant unit or declutter a tenanted flat, pick from six purpose-built presets: Modern Condo, Japandi, Luxury Landed, Minimalist, Declutter Only (clears boxes, laundry, and cords without adding furniture), and Blue Sky & Twilight for balconies and facades.',
       ],
       bullets: [
@@ -220,15 +239,16 @@ export const virtualStagingArticle: ResourceArticle = {
       id: 'pricing-and-competitors',
       title: 'Transparent SGD pricing that replaces standalone staging subscriptions',
       paragraphs: [
-        `Free accounts include ${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} staging trial credit, unlimited HDR lighting enhancement, and up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property with no credit card.`,
-        `Pro costs S$${PRO_PRICE_SGD_PER_SEAT}/month per seat and unlocks ${PRO_MONTHLY_STAGINGS} monthly AI staging credits (S$${(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} per Standard photo, S$${((PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS) * 2).toFixed(2)} per 2K Studio HD photo), unlimited active properties, up to ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, 50 GB storage per seat, and the complete signed check-in to check-out handover suite.`,
+        `Free accounts include ${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free virtual staging credits (enough for a 2K Studio HD hero plus a Standard render, or a 3-room batch), unlimited instant HDR lighting polish, ${FREE_DAILY_LISTING_COPIES} verified listing copies/day, ${FREE_CLIENT_CHECKS} CEA client checks, and up to ${FREE_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property with no credit card.`,
+        `Agents who prefer pay-as-you-go staging without a subscription can buy non-expiring Credit Packs on web: ${starterPack.name} (${starterPack.credits} credits for S$${starterPack.priceSgd}, S$${starterPack.pricePerCreditSgd.toFixed(2)}/photo) or ${unitPack.name} (${unitPack.credits} credits for S$${unitPack.priceSgd}, S$${unitPack.pricePerCreditSgd.toFixed(2)}/photo).`,
+        `Pro costs S$${PRO_PRICE_SGD_PER_SEAT}/month per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly at S$${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/year) and unlocks ${PRO_MONTHLY_STAGINGS} monthly AI staging credits (S$${proRatePerCredit} per Standard photo, S$${proRate2k} per 2K Studio HD photo), unlimited active properties, up to ${PRO_MARKETING_ORIGINALS_PER_PROPERTY} marketing originals per property, 60-second room walkthrough videos, unlimited verified listing copy and CEA client checks, 50 GB storage per seat, Teams billed on web, and the complete signed check-in to check-out handover suite.`,
       ],
     },
   ],
   questions: [
     {
       question: 'How much does Kivilo virtual staging cost compared to other tools?',
-      answer: `Free includes ${FREE_MONTHLY_STAGINGS} trial staging credit and unlimited free HDR enhancement. Pro is S$${PRO_PRICE_SGD_PER_SEAT}/month per seat for ${PRO_MONTHLY_STAGINGS} monthly staging credits (S$${(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} per Standard credit, 2 credits for 2K Studio HD), plus unlimited active properties, 50 GB storage, and full signed handover reports.`,
+      answer: `Free includes ${FREE_MONTHLY_STAGINGS} free staging credits and unlimited free HDR lighting polish. Pay-as-you-go Credit Packs on web cost S$${starterPack.priceSgd} for ${starterPack.credits} credits (S$${starterPack.pricePerCreditSgd.toFixed(2)}/photo) or S$${unitPack.priceSgd} for ${unitPack.credits} credits (S$${unitPack.pricePerCreditSgd.toFixed(2)}/photo) and never expire. Pro is S$${PRO_PRICE_SGD_PER_SEAT}/month per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly) for ${PRO_MONTHLY_STAGINGS} monthly staging credits (S$${proRatePerCredit} per Standard credit, 2 credits for 2K Studio HD), plus unlimited active properties, 50 GB storage, and full signed handover reports.`,
     },
     {
       question: 'Does Kivilo alter windows, room dimensions, or permanent fixtures?',

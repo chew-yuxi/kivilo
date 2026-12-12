@@ -524,32 +524,56 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                     builder: (context, constraints) {
                       final textScale =
                           MediaQuery.textScalerOf(context).scale(14) / 14;
-                      final beds = TextFormField(
+                      Widget labeledMetric({
+                        required String keyName,
+                        required String label,
+                        required String hint,
+                        required TextEditingController controller,
+                        required FormFieldValidator<String> validator,
+                      }) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.labelMedium?.copyWith(
+                              color: context.kivilo.inkSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          TextFormField(
+                            key: ValueKey(keyName),
+                            controller: controller,
+                            validator: validator,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              hintText: hint,
+                              errorMaxLines: 3,
+                            ),
+                          ),
+                        ],
+                      );
+                      final beds = labeledMetric(
+                        keyName: 'unit-beds',
+                        label: 'Beds',
+                        hint: '0',
                         controller: _bedrooms,
                         validator: (v) => _optionalNumber(v, 0, 20),
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Beds',
-                          errorMaxLines: 3,
-                        ),
                       );
-                      final baths = TextFormField(
+                      final baths = labeledMetric(
+                        keyName: 'unit-baths',
+                        label: 'Baths',
+                        hint: '0',
                         controller: _bathrooms,
                         validator: (v) => _optionalNumber(v, 0, 20),
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Baths',
-                          errorMaxLines: 3,
-                        ),
                       );
-                      final sqft = TextFormField(
+                      final sqft = labeledMetric(
+                        keyName: 'unit-sqft',
+                        label: 'Sqft',
+                        hint: '950',
                         controller: _areaSqft,
                         validator: (v) => _optionalNumber(v, 100, 100000),
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Sqft',
-                          errorMaxLines: 3,
-                        ),
                       );
                       if (textScale >= 1.6 || constraints.maxWidth < 260) {
                         return Column(

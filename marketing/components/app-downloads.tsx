@@ -3,6 +3,15 @@ import styles from './app-downloads.module.css'
 export const APP_STORE_URL = 'https://apps.apple.com/sg/app/kivilo/id6821514302'
 export const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=one.kivilo.kivilo'
 
+export function appStoreUrl(campaign = 'kivilo_web_home'): string {
+  return `${APP_STORE_URL}?ct=${encodeURIComponent(campaign)}&mt=8`
+}
+
+export function googlePlayUrl(campaign = 'kivilo_web_home'): string {
+  const referrer = `utm_source=kivilo_web&utm_medium=cta&utm_campaign=${campaign}`
+  return `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(referrer)}`
+}
+
 export function AppleIcon() {
   return (
     <svg viewBox="0 0 24 24" width="24" height="26" aria-hidden="true" fill="currentColor">
@@ -22,15 +31,29 @@ export function GooglePlayIcon() {
   )
 }
 
-export function StoreButtons({ dark = false }: { dark?: boolean }) {
+export function StoreButtons({
+  dark = false,
+  campaign = 'kivilo_web_home',
+}: {
+  dark?: boolean
+  campaign?: string
+}) {
   const storeClass = dark ? `${styles.store} ${styles.storeDark}` : styles.store
   return (
     <div className={styles.options}>
-      <a className={storeClass} href={APP_STORE_URL} aria-label="Download Kivilo on the App Store">
+      <a
+        className={storeClass}
+        href={appStoreUrl(campaign)}
+        aria-label="Download Kivilo on the App Store"
+      >
         <AppleIcon />
         <span>App Store</span>
       </a>
-      <a className={storeClass} href={GOOGLE_PLAY_URL} aria-label="Download Kivilo on Google Play">
+      <a
+        className={storeClass}
+        href={googlePlayUrl(campaign)}
+        aria-label="Download Kivilo on Google Play"
+      >
         <GooglePlayIcon />
         <span>Google Play</span>
       </a>
@@ -38,11 +61,17 @@ export function StoreButtons({ dark = false }: { dark?: boolean }) {
   )
 }
 
-export function AppDownloads({ dark = false }: { dark?: boolean }) {
+export function AppDownloads({
+  dark = false,
+  campaign = 'kivilo_web_home',
+}: {
+  dark?: boolean
+  campaign?: string
+}) {
   return (
     <div className={dark ? `${styles.downloads} ${styles.downloadsDark}` : styles.downloads}>
       <p>Prefer an app?</p>
-      <StoreButtons dark={dark} />
+      <StoreButtons dark={dark} campaign={campaign} />
     </div>
   )
 }

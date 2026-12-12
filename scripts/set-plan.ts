@@ -39,6 +39,9 @@ async function main(email: string, plan: 'pro' | 'free', seats: number) {
   if (existing?.stripeSubscriptionId) {
     throw new Error(`${workspace} pays through Stripe (${existing.stripeSubscriptionId}); change it there`)
   }
+  if (existing?.airwallexSubscriptionId) {
+    throw new Error(`${workspace} pays through Airwallex (${existing.airwallexSubscriptionId}); change it there`)
+  }
 
   if (plan === 'free') {
     await db.subscription.deleteMany({ where })

@@ -69,6 +69,10 @@ const mockTx = {
   },
   agencyMembership: {
     findFirst: mockFindFirstMembership,
+    findMany: vi.fn(async () => []),
+  },
+  subscription: {
+    findUnique: vi.fn(async () => null),
   },
   accountDeletionRequest: {
     findFirst: mockFindFirstAccountDeletion,
@@ -134,7 +138,7 @@ describe('updatePropertyDetails', () => {
     vi.clearAllMocks()
     mockFindManyTenancy.mockResolvedValue([])
     mockFindFirstAccountDeletion.mockResolvedValue(null)
-    mockFindUniqueActorStakeholder.mockResolvedValue({ id: 'agent-1', country: 'SG' })
+    mockFindUniqueActorStakeholder.mockResolvedValue({ id: 'agent-1', teamId: null, country: 'SG' })
     mockFindFirstMembership.mockResolvedValue(null)
     mockFindUniqueStakeholder.mockResolvedValue(null)
     mockCreateStakeholder.mockResolvedValue({ id: 'landlord-new', name: 'Owner Tan', email: 'owner@example.com' })
@@ -398,7 +402,7 @@ describe('createStandaloneProperty with pre-lease landlord', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockFindFirstAccountDeletion.mockResolvedValue(null)
-    mockFindUniqueActorStakeholder.mockResolvedValue({ id: 'agent-1', country: 'SG' })
+    mockFindUniqueActorStakeholder.mockResolvedValue({ id: 'agent-1', teamId: null, country: 'SG' })
     mockFindUniqueStakeholder.mockResolvedValue(null)
     mockCreateStakeholder.mockResolvedValue({ id: 'landlord-new', name: 'Owner Lim', email: 'owner@example.com' })
     mockCreateProperty.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({

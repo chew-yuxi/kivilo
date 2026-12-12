@@ -86,8 +86,8 @@ export default async function DeleteAccountPage() {
           <p className="mt-2 text-gray-600">
             Sign in with your Kivilo account, then submit the request on this page. If
             you cannot sign in, email{' '}
-            <a className="text-brand-600 underline" href="mailto:hello@nottoosweetlabs.com?subject=Kivilo%20account%20deletion">
-              hello@nottoosweetlabs.com
+            <a className="text-brand-600 underline" href="mailto:support@kivilo.app?subject=Kivilo%20account%20deletion">
+              support@kivilo.app
             </a>{' '}
             from your account address so we can help verify the request.
           </p>

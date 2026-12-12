@@ -484,9 +484,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.byWidgetPredicate(
-        (w) => w is TextField && w.decoration?.labelText == 'Sqft',
-      ),
+      find.byKey(const ValueKey('unit-sqft')),
       '12',
     );
     await tester.tap(find.text('Next'));
@@ -495,9 +493,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.enterText(
-      find.byWidgetPredicate(
-        (w) => w is TextField && w.decoration?.labelText == 'Sqft',
-      ),
+      find.byKey(const ValueKey('unit-sqft')),
       '',
     );
     await tester.tap(find.text('Next'));

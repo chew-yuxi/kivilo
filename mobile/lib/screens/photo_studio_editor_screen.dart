@@ -124,6 +124,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
   final Set<Timer> _precacheTimers = <Timer>{};
   final Map<String, RoomDetection> _roomDetections = {};
   final Map<String, Future<RoomDetection?>> _detectFutures = {};
+  bool _upsellDismissed = false;
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
 
   StudioPhotoGroup get _currentGroup => _groups[_index];
 
@@ -457,24 +461,14 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
   }
 
   Future<void> _openUpgrade() async {
-    final billing =
-        widget.billing ?? AppleBilling.current ?? PlayBilling.current;
-    if (billing != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => BillingScreen(api: widget.api, billing: billing),
-        ),
-      );
-      if (mounted) await _syncWorkspace();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'To upgrade to Pro, tap your initials on the main screen, then Account, then your plan.',
-          ),
-        ),
-      );
-    }
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(api: widget.api, billing: billing),
+      ),
+    );
+    if (mounted) await _syncWorkspace();
   }
 
   String _stageButtonLabel({
@@ -564,6 +558,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
           final showUpgradeCta =
               !canAfford &&
               !needsMoreSeats &&
+              _billing != null &&
               (usage.isTrial || usage.plan != 'PRO');
           final noticeText = usage == null
               ? null
@@ -572,13 +567,13 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
               : needsMoreSeats
               ? 'Add seats for all active team members in Plans & billing before staging.'
               : !canAfford
-              ? usage.isTrial
-                    ? 'You have used your 1 free staging credit. Pro includes 100 credits every month and HD (2K).'
-                    : usage.remaining > 0
+              ? usage.remaining > 0
                     ? 'HD (2K) needs $cost credits and you have ${usage.remaining} left. Switch to Standard (1 credit) instead.'
+                    : usage.isTrial
+                    ? 'You have used ${usage.limit == 1 ? 'your 1 free staging credit' : 'all ${usage.limit} free staging credits'}. Pro includes 100 credits every month and HD (2K).'
                     : 'You have used all ${usage.limit} staging credits for this month. Your credits reset on the 1st of next month.'
               : usage.isTrial
-              ? '${usage.remaining} of ${usage.limit} free trial credit left. Walls, ceiling & room size stay locked.'
+              ? '${usage.remaining} of ${usage.limit} free trial ${usage.limit == 1 ? 'credit' : 'credits'} left. Walls, ceiling & room size stay locked.'
               : '${usage.remaining} of ${usage.limit} credits left this month (${usage.plan}). Walls, ceiling & room size stay locked.';
           return KiviloDrawer(
             title: const Text('Virtual staging'),
@@ -1013,7 +1008,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
           SnackBar(
             content: Text(plainError(error)),
             action: is403
-                ? (widget.billing != null
+                ? (_billing != null
                       ? SnackBarAction(
                           label: 'Upgrade',
                           onPressed: _openUpgrade,
@@ -1854,6 +1849,76 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                 ),
               ),
             ),
+
+            if (!_upsellDismissed &&
+                !busy &&
+                selected.isStaged &&
+                usage != null &&
+                !usage.unlimited &&
+                !usage.needsMoreSeats &&
+                (usage.isTrial || usage.plan != 'PRO') &&
+                _billing != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(12, 2, 2, 2),
+                  decoration: BoxDecoration(
+                    color: _darkSurface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: KiviloColors.darkRose.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Upgrade to Pro for 100/mo staging credits',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 34),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        onPressed: _openUpgrade,
+                        child: const Text('Upgrade'),
+                      ),
+                      IconButton(
+                        tooltip: 'Dismiss',
+                        constraints: const BoxConstraints(
+                          minWidth: 44,
+                          minHeight: 44,
+                        ),
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(
+                          Icons.close,
+                          size: 18,
+                          color: Colors.white70,
+                        ),
+                        onPressed: () =>
+                            setState(() => _upsellDismissed = true),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
 
             // Looks filmstrip
             SizedBox(

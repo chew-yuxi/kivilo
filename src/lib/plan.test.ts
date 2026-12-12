@@ -143,10 +143,10 @@ describe('plan billing and expiry rules', () => {
     expect(await clientChecksLeft({ id: 'owner-2', teamId: null }, 'agency-1')).toBeNull()
   })
 
-  it('sets unlimitedProperties on Pro, allows 100 active properties on Pro, and still enforces Free 5 and team seats', async () => {
-    state.propertyCount = 5
+  it('sets unlimitedProperties on Pro, allows 100 active properties on Pro, and still enforces Free limit and team seats', async () => {
+    state.propertyCount = 2
     const freePlan = await workspacePlan({ id: 'agent-1', teamId: null }, null)
-    expect(freePlan).toMatchObject({ plan: 'FREE', unlimitedProperties: false, limit: 5 })
+    expect(freePlan).toMatchObject({ plan: 'FREE', unlimitedProperties: false, limit: 2 })
     await expect(assertCanAddProperty({ id: 'agent-1', teamId: null }, null)).rejects.toThrow('Plan limit reached')
 
     state.propertyCount = 100

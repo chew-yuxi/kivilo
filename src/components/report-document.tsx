@@ -2,7 +2,7 @@ import { createDownloadUrl, createDownloadUrls } from '@/lib/storage'
 import { posterUrls } from '@/lib/poster-urls'
 import { propertyLabel } from '@/lib/format'
 import { money, registrationLabel } from '@/lib/country'
-import { MarkOverlay } from '@/components/mark-overlay'
+import { ReportPhotoLightbox } from '@/components/report-photo-lightbox'
 import { toAnnotations, type StoredAnnotations } from '@/lib/annotations'
 import { assessmentSnapshotSchema, depositStatement } from '@/lib/assessment-schema'
 import { shortFingerprint } from '@/lib/report-fingerprint'
@@ -223,13 +223,33 @@ export async function ReportDocument({
           </div>
           <div>
             <dt className="text-xs uppercase tracking-wide text-gray-500">Scope</dt>
-            <dd className="mt-0.5">
+            <dd className="mt-0.5 tabular-nums">
               {inspection.rooms.length} {inspection.rooms.length === 1 ? 'room' : 'rooms'},{' '}
               {itemCount} {itemCount === 1 ? 'item' : 'items'}
             </dd>
           </div>
         </dl>
       </header>
+
+      {inspection.rooms.length >= 2 && (
+        <nav
+          aria-label="Jump to room"
+          className="sticky top-0 z-10 -mx-5 mt-4 border-b border-gray-200 bg-white/95 px-5 py-2.5 backdrop-blur-sm sm:-mx-10 sm:px-10 print:hidden"
+        >
+          <div className="flex items-center gap-2 overflow-x-auto">
+            <span className="shrink-0 text-xs font-medium text-gray-500">Rooms</span>
+            {inspection.rooms.map((room, index) => (
+              <a
+                key={room.id}
+                href={`#room-${room.id}`}
+                className="shrink-0 whitespace-nowrap rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-100 hover:text-gray-900"
+              >
+                <span className="tabular-nums text-gray-500">{index + 1}.</span> {room.name}
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {floorPlans.length > 0 && (
         <section className="mt-8 break-inside-avoid">
@@ -288,13 +308,13 @@ export async function ReportDocument({
           Inventory and condition
         </h2>
         <p className="mt-1 text-xs text-gray-500 print:hidden">
-          Select a photo to open the original in a new tab.
+          Tap any photo to inspect full size.
         </p>
 
         {inspection.rooms.map((room) => {
           const photos = photosByRoom.get(room.id) ?? []
           return (
-            <div key={room.id} id={`room-${room.id}`} className="mt-5 break-inside-avoid">
+            <div key={room.id} id={`room-${room.id}`} className="mt-5 break-inside-avoid scroll-mt-16">
               <h3 className="border-b border-gray-200 pb-1 text-sm font-semibold">{room.name}</h3>
 
               <table className="mt-2 w-full text-sm">
@@ -304,7 +324,7 @@ export async function ReportDocument({
                       <td className="py-2 pr-3 align-top">
                         <span className="font-medium">{item.name}</span>
                         {item.quantity > 1 && (
-                          <span className="text-gray-500"> ×{item.quantity}</span>
+                          <span className="tabular-nums text-gray-500"> ×{item.quantity}</span>
                         )}
                         {item.identifier && (
                           <span className="mt-0.5 block font-mono text-xs text-gray-500">
@@ -322,7 +342,7 @@ export async function ReportDocument({
                       </td>
                       <td className="py-2 align-top text-gray-700">
                         {item.meterReading && (
-                          <span className="font-mono">Reading: {item.meterReading}</span>
+                          <span className="font-mono tabular-nums">Reading: {item.meterReading}</span>
                         )}
                         {item.meterReading && item.notes && <br />}
                         {item.notes}
@@ -432,10 +452,10 @@ export async function ReportDocument({
               tenancy={tenancy}
             />
           ) : (
-            <p className="mt-4 text-sm text-gray-700">
+            <p className="mt-4 text-sm tabular-nums text-gray-700">
               {liable.length} of {assessment.findings.length} findings assess tenant liability,
-              totalling <strong>{money(claimTotal, country)}</strong> against a deposit of{' '}
-              {money(tenancy.deposit.toString(), country)}.
+              totalling <strong className="tabular-nums">{money(claimTotal, country)}</strong> against a deposit of{' '}
+              <span className="tabular-nums">{money(tenancy.deposit.toString(), country)}</span>.
             </p>
           )}
           <ul className="mt-4 space-y-3">
@@ -443,7 +463,7 @@ export async function ReportDocument({
               <li key={finding.id} className="break-inside-avoid rounded border border-gray-200 p-3 text-sm">
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="font-medium">{finding.itemLabel}</span>
-                  <span className="shrink-0 text-xs uppercase tracking-wide text-gray-500">
+                  <span className="shrink-0 text-xs uppercase tracking-wide tabular-nums text-gray-500">
                     {VERDICT_LABEL[finding.verdict]}
                     {finding.estimatedCost && `, ${money(finding.estimatedCost, country)}`}
                   </span>
@@ -467,24 +487,21 @@ export async function ReportDocument({
                     <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {(maintenanceEvidenceUrls.get(finding.id) ?? []).map((item) => (
                         item.mimeType.startsWith('image/') ? (
-                          <a
+                          <ReportPhotoLightbox
                             key={item.id}
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Open original ${item.purpose.toLowerCase()} maintenance photo (opens in a new tab)`}
-                            className="relative block cursor-zoom-in self-start rounded border border-gray-200"
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={item.posterUrl ?? item.url}
-                              alt={item.note ?? `${item.purpose.toLowerCase()} maintenance evidence`}
-                              loading="lazy"
-                              decoding="async"
-                              className="block h-32 w-full object-contain"
-                            />
-                            <MarkOverlay annotations={item.annotations} />
-                          </a>
+                            photo={{
+                              id: item.id,
+                              url: item.url,
+                              posterUrl: item.posterUrl,
+                              alt: item.note ?? `${item.purpose.toLowerCase()} maintenance evidence`,
+                              caption: item.note ?? `${item.purpose.toLowerCase()} maintenance evidence`,
+                              annotations: item.annotations,
+                            }}
+                            triggerAriaLabel={`Inspect ${item.purpose.toLowerCase()} maintenance photo full size`}
+                            triggerClassName="relative block w-full cursor-zoom-in self-start rounded border border-gray-200 text-left"
+                            thumbClassName="block h-32 w-full object-contain"
+                            showCaption={false}
+                          />
                         ) : (
                           <a
                             key={item.id}
@@ -512,13 +529,22 @@ export async function ReportDocument({
         retained as the underlying evidence. Where a photograph carries
         marks, the inspector drew them to point out a detail; they are recorded
         separately and nothing has been painted onto the photograph itself.
-        {pdfHref && (
-          <span className="mt-2 block">
-            Anyone can check a downloaded PDF of this report is genuine and unaltered at{' '}
-            <a href="/verify" className="underline">the Kivilo report check</a>.
-          </span>
-        )}
-        {branding && <span className="mt-2 block">Prepared with Kivilo.</span>}
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a
+            href="https://kivilo.app/?utm_source=report&utm_medium=footer"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900"
+          >
+            Prepared with Kivilo
+          </a>
+          <a
+            href="/verify"
+            className="text-gray-600 underline underline-offset-2 hover:text-gray-900"
+          >
+            Verify this PDF
+          </a>
+        </div>
       </footer>
     </article>
   )
@@ -547,16 +573,16 @@ export function DepositStatementView({
     <div className="mt-4 rounded border border-gray-200 p-4 text-sm">
       <h3 className="font-semibold">Deposit statement</h3>
       <dl className="mt-3 space-y-1">
-        <div className="flex justify-between gap-4"><dt className="text-gray-600">Deposit</dt><dd>{money(statement.deposit, country)}</dd></div>
+        <div className="flex justify-between gap-4"><dt className="text-gray-600">Deposit</dt><dd className="tabular-nums">{money(statement.deposit, country)}</dd></div>
         <div className="flex justify-between gap-4">
           <dt className="text-gray-600">
-            Deductions ({statement.deducted.length} of {findingCount} findings, tenant liable)
+            Deductions (<span className="tabular-nums">{statement.deducted.length}</span> of <span className="tabular-nums">{findingCount}</span> findings, tenant liable)
           </dt>
-          <dd>{money(-statement.deductions, country)}</dd>
+          <dd className="tabular-nums">{money(-statement.deductions, country)}</dd>
         </div>
         <div className="flex justify-between gap-4 border-t border-gray-200 pt-1 font-semibold">
           <dt>{statement.toReturn >= 0 ? 'To return to the tenant' : 'Deductions exceed the deposit by'}</dt>
-          <dd>{money(Math.abs(statement.toReturn), country)}</dd>
+          <dd className="tabular-nums">{money(Math.abs(statement.toReturn), country)}</dd>
         </div>
       </dl>
       <ul className="mt-4 space-y-1">
@@ -603,7 +629,7 @@ function PhotoRefs({ photos }: { photos: EvidencePhoto[] }) {
     <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-gray-500">
       <span>{photos.length === 1 ? 'Photo' : 'Photos'}</span>
       {photos.map(photo => (
-        <a key={photo.id} href={`#photo-${photo.ref.replace('.', '-')}`} className="whitespace-nowrap text-brand-600 underline underline-offset-4">
+        <a key={photo.id} href={`#photo-${photo.ref.replace('.', '-')}`} className="whitespace-nowrap tabular-nums text-brand-600 underline underline-offset-4">
           {photo.ref}
         </a>
       ))}
@@ -631,33 +657,20 @@ function ReportPhoto({
     .join(', ')
 
   return (
-    <figure id={`photo-${photo.ref.replace('.', '-')}`} className="break-inside-avoid scroll-mt-4">
-      <a
-        href={photo.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open original photo ${photo.ref} (opens in a new tab)`}
-        className="relative block cursor-zoom-in overflow-hidden rounded border border-gray-200"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={photo.posterUrl ?? photo.url}
-          alt={photo.note ?? `${roomName} evidence photo`}
-          loading="lazy"
-          decoding="async"
-          className="block w-full"
-        />
-        <MarkOverlay annotations={photo.annotations} />
-      </a>
-      {(caption || markNotes.length > 0) && (
-        <figcaption className="mt-1 text-xs text-gray-500">
-          {caption && <div>{caption}</div>}
-          {markNotes.map((note) => (
-            <div key={note}>{note}</div>
-          ))}
-        </figcaption>
-      )}
-    </figure>
+    <ReportPhotoLightbox
+      figureId={`photo-${photo.ref.replace('.', '-')}`}
+      triggerAriaLabel={`Inspect photo ${photo.ref} full size`}
+      photo={{
+        id: photo.id,
+        ref: photo.ref,
+        url: photo.url,
+        posterUrl: photo.posterUrl,
+        alt: photo.note ?? `${roomName} evidence photo`,
+        caption,
+        markNotes,
+        annotations: photo.annotations,
+      }}
+    />
   )
 }
 

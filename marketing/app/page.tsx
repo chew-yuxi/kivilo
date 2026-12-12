@@ -19,17 +19,25 @@ import { AppShowcase } from '../components/app-showcase'
 import { KiviloMark } from '../components/kivilo-mark'
 import {
   FREE_ACTIVE_PROPERTIES,
+  FREE_CLIENT_CHECKS,
   FREE_DAILY_LISTING_COPIES,
   FREE_MONTHLY_STAGINGS,
+  PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
+  PRO_ANNUAL_PRICE_SGD_PER_SEAT,
   PRO_MONTHLY_STAGINGS,
   PRO_PRICE_SGD_PER_SEAT,
+  STAGING_CREDIT_PACKS,
 } from '../../src/lib/plan-limits'
 import styles from './landing.module.css'
+
+const starterPack = STAGING_CREDIT_PACKS.CREDITS_10
+const unitPack = STAGING_CREDIT_PACKS.CREDITS_25
+const proCreditRate = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
 
 const title = 'Rental Handovers, Repairs & Virtual Staging for Agents | Kivilo'
 const description = `Close the lease and let Kivilo handle the rest. Virtual staging, signed check-in and check-out reports, and mediated tenant repairs for Singapore rental agents. Free for up to ${FREE_ACTIVE_PROPERTIES} active properties.`
 const socialTitle = 'Close the lease. Let Kivilo run the rest. | Kivilo'
-const socialImage = '/opengraph-image.png?v=20261207-hero'
+const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 export const metadata: Metadata = {
   title,
@@ -90,7 +98,7 @@ const faqs: LandingFaq[] = [
   },
   {
     question: 'How does virtual staging work?',
-    answer: `HDR lighting polish is free and unlimited. Free accounts include ${FREE_MONTHLY_STAGINGS} staging credit, and Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo) includes ${PRO_MONTHLY_STAGINGS} credits a month across 6 styles with 30-photo Drop & Go batches.`,
+    answer: `Instant HDR lighting polish is free and unlimited. Free accounts include ${FREE_MONTHLY_STAGINGS} free staging credits, pay-as-you-go Credit Packs start at S$${starterPack.priceSgd} (${starterPack.credits} credits, never expire), and Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) includes ${PRO_MONTHLY_STAGINGS} credits a month across 6 styles with 30-photo Drop & Go batches.`,
     figure: {
       src: '/guides/marketing-virtual-staging.jpg',
       alt: 'Before and staged bedroom comparison beside Kivilo Marketing campaign metrics.',
@@ -172,14 +180,28 @@ const structuredData = {
           name: 'Free',
           price: '0',
           priceCurrency: 'SGD',
-          description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} staging credit, unlimited free HDR, ${FREE_DAILY_LISTING_COPIES} verified listing copies/day, 1 GB storage.`,
+          description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited free HDR, ${FREE_DAILY_LISTING_COPIES} verified listing copies/day, ${FREE_CLIENT_CHECKS} CEA client checks, 1 GB storage.`,
+        },
+        {
+          '@type': 'Offer',
+          name: 'Starter Pack',
+          price: String(starterPack.priceSgd),
+          priceCurrency: 'SGD',
+          description: `${starterPack.credits} pay-as-you-go virtual staging credits (S$${starterPack.pricePerCreditSgd.toFixed(2)}/photo), no subscription, never expire.`,
+        },
+        {
+          '@type': 'Offer',
+          name: 'Unit Pack',
+          price: String(unitPack.priceSgd),
+          priceCurrency: 'SGD',
+          description: `${unitPack.credits} pay-as-you-go virtual staging credits (S$${unitPack.pricePerCreditSgd.toFixed(2)}/photo), no subscription, never expire.`,
         },
         {
           '@type': 'Offer',
           name: 'Pro',
           price: String(PRO_PRICE_SGD_PER_SEAT),
           priceCurrency: 'SGD',
-          description: `S$${PRO_PRICE_SGD_PER_SEAT}/month per seat: unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly AI staging credits, unlimited free HDR, unlimited verified listing copy, 50 GB storage per seat.`,
+          description: `S$${PRO_PRICE_SGD_PER_SEAT}/month per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo billed yearly at S$${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/yr): unlimited active properties, ${PRO_MONTHLY_STAGINGS} monthly AI staging credits, 60-second room videos, unlimited verified listing copy and CEA client checks, 50 GB storage per seat, Teams billed on web.`,
         },
       ],
       publisher: { '@id': 'https://kivilo.app/#organization' },
@@ -237,11 +259,10 @@ export default function LandingPage() {
       </LandingHeader>
 
       <nav className={styles.mobileNavBar} aria-label="Quick sections">
-        <a href="#whole-tenancy">Repairs</a>
-        <a href="#how-it-works">Handovers</a>
-        <a href="#trust">Trust</a>
-        <a href="#mobile-app">Mobile app</a>
         <a href="#pricing">Pricing</a>
+        <Link href="/virtual-staging">Virtual staging</Link>
+        <a href="#how-it-works">Handovers</a>
+        <a href="#whole-tenancy">Repairs</a>
         <Link href="/guides">Guides</Link>
       </nav>
 
@@ -279,9 +300,9 @@ export default function LandingPage() {
               </p>
               <HeroStoreActions />
               <p className={styles.heroPlatformNote}>
-                Free for {FREE_ACTIVE_PROPERTIES} properties
+                Free for {FREE_ACTIVE_PROPERTIES} properties and {FREE_MONTHLY_STAGINGS} staging credits
                 <span className={styles.heroPlatformDesktop}>
-                  {' '}on iPhone and Android. <AppInstallTrigger>Scan QR code</AppInstallTrigger>
+                  {' '}on web, iPhone, and Android. <AppInstallTrigger>Scan QR code</AppInstallTrigger>
                 </span>
                 <span className={styles.heroPlatformMobile}>.</span>
               </p>
@@ -498,7 +519,7 @@ export default function LandingPage() {
                 Capture rooms offline in lift lobbies, scan multi-level floor plans with iPhone LiDAR, batch-stage 30 photos, and collect signatures on your phone.
               </p>
               <div className={styles.appShowcaseStores}>
-                <StoreButtons />
+                <StoreButtons campaign="kivilo_web_showcase" />
               </div>
               <div className={styles.appQrCard}>
                 <AppQr size={88} />
@@ -529,14 +550,18 @@ export default function LandingPage() {
               </p>
               <p className={styles.planTagline}>Real tenancies, signed PDFs, no card needed.</p>
               <ul className={styles.planFeatures}>
-                <li>Up to {FREE_ACTIVE_PROPERTIES} active properties</li>
-                <li>{FREE_MONTHLY_STAGINGS} virtual staging credit</li>
-                <li>Unlimited free HDR &amp; {FREE_DAILY_LISTING_COPIES} verified listing copies/day</li>
+                <li>{FREE_ACTIVE_PROPERTIES} active properties</li>
+                <li>{FREE_MONTHLY_STAGINGS} free virtual staging credits (try 2K HD or a 3-room batch)</li>
+                <li>Unlimited free HDR lighting polish</li>
+                <li>{FREE_DAILY_LISTING_COPIES} verified listing copies/day &amp; {FREE_CLIENT_CHECKS} CEA client checks</li>
                 <li>1 GB storage &amp; offline photo queue</li>
               </ul>
-              <AppInstallTrigger className={styles.secondaryButton}>
-                Get the free app
-              </AppInstallTrigger>
+              <a href="https://my.kivilo.app/login" className={styles.secondaryButton}>
+                Start free on web
+              </a>
+              <p className={styles.planSubLink}>
+                Also on iPhone &amp; Android. <AppInstallTrigger>Get the mobile app</AppInstallTrigger>
+              </p>
             </article>
 
             <article className={`${styles.planCard} ${styles.planPro}`}>
@@ -547,21 +572,45 @@ export default function LandingPage() {
               <p className={styles.planPrice}>
                 S${PRO_PRICE_SGD_PER_SEAT} <span>/ month per seat</span>
               </p>
-              <p className={styles.planTagline}>Everything for an active rental portfolio.</p>
+              <p className={styles.planAnnualNote}>
+                Or S${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo billed yearly (S${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/seat/year)
+              </p>
+              <p className={styles.planTagline}>Everything for an active rental and staging portfolio.</p>
               <ul className={styles.planFeatures}>
                 <li>Unlimited active properties &amp; renewals</li>
                 <li>
-                  {PRO_MONTHLY_STAGINGS} monthly staging credits (S$
-                  {(PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)} each)
+                  <strong>{PRO_MONTHLY_STAGINGS} monthly staging credits</strong> (S${proCreditRate}{' '}
+                  each; 1 credit Standard, 2 credits 2K HD)
                 </li>
-                <li>30-photo Drop &amp; Go batches, unlimited HDR &amp; listing copy</li>
-                <li>50 GB storage, Teams &amp; 30-day Bin restore</li>
+                <li>30-photo Drop &amp; Go batches &amp; 60-second room walkthrough videos</li>
+                <li>Unlimited verified listing copy &amp; CEA client checks</li>
+                <li>50 GB storage per seat &amp; Teams billed on web</li>
               </ul>
-              <AppInstallTrigger className={styles.primaryButton}>
-                Get Pro in the app
-              </AppInstallTrigger>
+              <a href="https://my.kivilo.app/account" className={styles.primaryButton}>
+                Start Pro on web
+              </a>
+              <p className={`${styles.planSubLink} ${styles.planSubLinkDark}`}>
+                Works on web, iPhone &amp; Android. <AppInstallTrigger>Get the mobile app</AppInstallTrigger>
+              </p>
             </article>
           </div>
+
+          <aside className={styles.creditPackStrip} aria-label="Pay-as-you-go staging credit packs">
+            <div className={styles.creditPackCopy}>
+              <h3>Need virtual staging without a subscription?</h3>
+              <p>
+                {starterPack.name}: {starterPack.credits} credits for S${starterPack.priceSgd} (S$
+                {starterPack.pricePerCreditSgd.toFixed(2)}/photo) or {unitPack.name}:{' '}
+                {unitPack.credits} credits for S${unitPack.priceSgd} (S$
+                {unitPack.pricePerCreditSgd.toFixed(2)}/photo), never expire. Pro gives{' '}
+                {PRO_MONTHLY_STAGINGS} credits/mo plus unlimited properties for the same S$
+                {PRO_PRICE_SGD_PER_SEAT}.
+              </p>
+            </div>
+            <a href="https://my.kivilo.app/account" className={styles.creditPackBtn}>
+              Buy credit pack on web
+            </a>
+          </aside>
 
           <p className={styles.pricingCompareNote}>
             Comparing per-photo staging cost? Read{' '}
@@ -642,10 +691,10 @@ export default function LandingPage() {
               finally <AnimatedDoorMark size={74} variant="white" mode="swing" /> calm.
             </h2>
             <div className={styles.closingActions}>
-              <AppInstallTrigger className={styles.closingWhiteBtn}>
-                Get the app
-              </AppInstallTrigger>
-              <StoreButtons />
+              <a href="https://my.kivilo.app/login" className={styles.closingWhiteBtn}>
+                Start free on web
+              </a>
+              <StoreButtons campaign="kivilo_web_closing" />
             </div>
           </div>
 
@@ -657,8 +706,10 @@ export default function LandingPage() {
                   <span>kivilo</span>
                 </Link>
                 <p>
-                  A little more clarity.
-                  <br />A lot more peace of mind.
+                  Property condition records and virtual staging for Singapore agents.
+                </p>
+                <p className={styles.footerEmail}>
+                  <a href="mailto:support@kivilo.app">support@kivilo.app</a>
                 </p>
               </div>
               <nav aria-label="Footer navigation">
@@ -675,7 +726,7 @@ export default function LandingPage() {
               </nav>
             </div>
             <div className={styles.footerBottom}>
-              <span>© {new Date().getFullYear()} Kivilo, NotTooSweetLabs Pte. Ltd.</span>
+              <span>© {new Date().getFullYear()} Kivilo</span>
               <span>Made in Singapore. Built for property agents.</span>
             </div>
           </footer>

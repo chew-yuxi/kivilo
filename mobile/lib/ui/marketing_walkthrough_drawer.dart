@@ -170,7 +170,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
     final ctaLabel = widget.usage.unlimited
         ? 'Start a marketing campaign'
         : widget.usage.isTrial && widget.usage.remaining > 0
-        ? 'Try on your own photo (1 free)'
+        ? 'Try on your own photo (${widget.usage.remaining} free)'
         : 'Start a marketing campaign';
 
     return SafeArea(

@@ -4,6 +4,12 @@ import { formatDate, type Messages } from '@/lib/i18n'
 import { en } from '@/lib/i18n/en'
 import { countryName } from '@/lib/country'
 
+const APP_STORE_SIGN_REQUEST_URL = 'https://apps.apple.com/app/id6821514302?ct=email_sign_request&mt=8'
+const PLAY_STORE_SIGN_REQUEST_URL = 'https://play.google.com/store/apps/details?id=one.kivilo.kivilo&referrer=utm_source%3Demail_sign_request'
+const VERIFY_PDF_URL = 'https://my.kivilo.app/verify'
+const SIGNED_COPY_APP_URL = 'https://kivilo.app/app?utm_source=email&utm_medium=signed_copy'
+const PARTY_INVITE_APP_URL = 'https://kivilo.app/app?utm_source=email&utm_medium=party_invite'
+
 /// Sign-in email delivered directly through Resend by `src/lib/auth-sessions.ts`
 /// (`sendSignInCode`). Wording stays in the repo so copy changes go through review.
 
@@ -366,6 +372,8 @@ export function signatureRequestEmail(request: SignatureRequest, m: Messages = e
       lines.signIn,
       '',
       lines.app,
+      `${m.web.handover.ios}: ${APP_STORE_SIGN_REQUEST_URL}`,
+      `${m.web.handover.android}: ${PLAY_STORE_SIGN_REQUEST_URL}`,
       '',
       lines.after,
     ].join('\n'),
@@ -380,6 +388,10 @@ export function signatureRequestEmail(request: SignatureRequest, m: Messages = e
       <a href="${escapeHtml(request.link)}" style="display:inline-block;background:#ec4899;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:8px">${escapeHtml(words.button)}</a>
       <p style="margin:20px 0 0;font-size:13px;line-height:19px;color:#6b7280">${escapeHtml(lines.signIn)}</p>
       <p style="margin:12px 0 0;font-size:13px;line-height:19px;color:#6b7280">${escapeHtml(lines.app)}</p>
+      <p style="margin:8px 0 0;font-size:13px;line-height:19px;color:#6b7280">
+        <a href="${escapeHtml(APP_STORE_SIGN_REQUEST_URL)}" style="color:#be185d;text-decoration:underline">${escapeHtml(m.web.handover.ios)}</a>,
+        <a href="${escapeHtml(PLAY_STORE_SIGN_REQUEST_URL)}" style="color:#be185d;text-decoration:underline">${escapeHtml(m.web.handover.android)}</a>
+      </p>
       <p style="margin:12px 0 0;font-size:13px;line-height:19px;color:#6b7280">${escapeHtml(lines.after)}</p>
     </div>
   </body>
@@ -477,6 +489,9 @@ export function signedCopyEmail(copy: SignedCopy, pdf: SignedCopyPdf, m: Message
       )),
       '',
       words.fingerprint,
+      '',
+      `Verify this PDF: ${VERIFY_PDF_URL}`,
+      `Get the Kivilo app: ${SIGNED_COPY_APP_URL}`,
     ].join('\n'),
   }
 }
@@ -522,7 +537,7 @@ function partyInviteEmail(input: {
     introText,
     '',
     `Sign in with ${input.email} to ${actionLine}:`,
-    'Mobile app: https://kivilo.app',
+    `Mobile app: ${PARTY_INVITE_APP_URL}`,
     `Web browser: ${loginUrl}`,
     '',
     'Kivilo uses a six-digit sign-in code sent to your email when you open the app or website.',
@@ -539,7 +554,7 @@ function partyInviteEmail(input: {
         Sign in with <strong>${escapeHtml(input.email)}</strong> to ${htmlActionLine} under <strong>${homeSection}</strong>.
       </p>
       <div style="margin:0 0 20px">
-        <a href="https://kivilo.app" style="display:inline-block;background:#db2777;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 18px;border-radius:999px">Get the Kivilo app</a>
+        <a href="${escapeHtml(PARTY_INVITE_APP_URL)}" style="display:inline-block;background:#db2777;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 18px;border-radius:999px">Get the Kivilo app</a>
         <a href="${escapeHtml(loginUrl)}" style="display:inline-block;margin-left:10px;color:#be185d;text-decoration:none;font-weight:600;font-size:14px;padding:11px 12px">Open on web</a>
       </div>
       <p style="margin:0;font-size:12px;line-height:18px;color:#6b7280">

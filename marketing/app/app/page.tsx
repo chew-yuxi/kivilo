@@ -21,8 +21,8 @@ import styles from './app-page.module.css'
 // The link to share. A store URL previews as Apple's or Google's own card, which is only
 // the app icon; this page previews as Kivilo's card and sends each phone to its store.
 const title = 'Get Kivilo for iPhone and Android'
-const description = `Virtual staging, signed handovers, and tenant repairs on iPhone and Android. ${FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, and ${FREE_MONTHLY_STAGINGS} free staging credit.`
-const socialImage = '/opengraph-image.png?v=20261207-hero'
+const description = `Virtual staging, signed handovers, and tenant repairs on iPhone and Android. ${FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, and ${FREE_MONTHLY_STAGINGS} free staging credits.`
+const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 export const metadata: Metadata = {
   title: `${title} | Kivilo`,
@@ -64,7 +64,7 @@ const structuredData = {
       name: 'Free',
       price: '0',
       priceCurrency: 'SGD',
-      description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} staging credit, unlimited free HDR.`,
+      description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free staging credits, unlimited free HDR.`,
     },
     {
       '@type': 'Offer',
@@ -115,11 +115,11 @@ export default function AppPage() {
           <p className={styles.lead}>
             Virtual staging, signed handovers, and tenant repairs on iPhone and Android.
             <br />
-            {FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, {FREE_MONTHLY_STAGINGS} free staging credit.
+            {FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, {FREE_MONTHLY_STAGINGS} free staging credits.
           </p>
 
           <div className={styles.storeRow}>
-            <StoreButtons dark />
+            <StoreButtons dark campaign="kivilo_web_app_page" />
           </div>
 
           <div className={styles.qrBlock}>

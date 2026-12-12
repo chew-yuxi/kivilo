@@ -97,7 +97,7 @@ const List<KiviloGuide> kiviloGuidesCatalog = [
       'Generate listing copy with nearby MRT stations and 1 km primary schools, then publish a trackable link for your landlord report.',
     ],
     tips: [
-      'Free accounts include 1 free staging credit plus unlimited free HDR; Pro includes 100 credits every month.',
+      'Free accounts include 3 free staging credits plus unlimited free HDR; Pro includes 100 credits every month.',
     ],
   ),
   KiviloGuide(

@@ -37,7 +37,7 @@ class BatchStagingComposerScreen extends StatefulWidget {
     required this.workspace,
     required this.api,
     required this.imageFor,
-    required this.onUpgrade,
+    this.onUpgrade,
     this.initialFiles,
     this.uploadFile,
     this.initialSortOrder = 0,
@@ -52,7 +52,7 @@ class BatchStagingComposerScreen extends StatefulWidget {
   final MarketingWorkspace workspace;
   final Api api;
   final ImageProvider Function(String url) imageFor;
-  final Future<void> Function() onUpgrade;
+  final Future<void> Function()? onUpgrade;
 
   /// Non-empty when invoked directly after picking 2+ photos from the phone.
   final List<XFile>? initialFiles;
@@ -520,13 +520,13 @@ class _BatchStagingComposerScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(plainError(error)),
-          action: is403 && canUpgrade
+          action: is403 && canUpgrade && widget.onUpgrade != null
               ? SnackBarAction(
                   label: 'Upgrade',
                   onPressed: () {
                     if (!mounted) return;
                     Navigator.pop(context);
-                    unawaited(widget.onUpgrade());
+                    unawaited(widget.onUpgrade!());
                   },
                 )
               : null,
@@ -623,7 +623,7 @@ class _BatchStagingComposerScreenState
                             : maxAffordable > 0
                             ? 'Needs $totalCost credits and you have $remaining left.'
                             : usage.isTrial
-                            ? 'Your free staging credit is used. Upgrade to Pro for 100 credits every month.'
+                            ? 'You have used ${usage.limit == 1 ? 'your 1 free staging credit' : 'all ${usage.limit} free staging credits'}. Upgrade to Pro for 100 credits every month.'
                             : 'Needs $costPerPhoto credits per photo and you have $remaining left this month.',
                       ),
                       const SizedBox(height: 8),
@@ -634,12 +634,12 @@ class _BatchStagingComposerScreenState
                             'Stage first $maxAffordable ${maxAffordable == 1 ? 'photo' : 'photos'} instead',
                           ),
                         )
-                      else if (canUpgrade)
+                      else if (canUpgrade && widget.onUpgrade != null)
                         OutlinedButton(
                           onPressed: () {
                             if (!mounted) return;
                             Navigator.pop(context);
-                            unawaited(widget.onUpgrade());
+                            unawaited(widget.onUpgrade!());
                           },
                           child: const Text('Upgrade to Pro'),
                         ),

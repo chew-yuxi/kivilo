@@ -172,7 +172,7 @@ try {
     <h1><span>Close the lease.</span><span>Let Kivilo</span><span>run the rest.</span></h1>
     <p class="sub">Virtual staging, signed handovers, and tenant repairs for Singapore agents.</p>
     <div class="metaRow">
-      <span class="freePill">Free for 5 properties</span>
+      <span class="freePill">Free for 2 properties</span>
       <span class="domainLabel">kivilo.app</span>
     </div>
   </div>

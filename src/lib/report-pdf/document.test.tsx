@@ -148,6 +148,8 @@ describe('report PDF', () => {
     pages.forEach((text, index) => {
       expect(text).toContain(`Page ${index + 1} of ${pages.length}`)
       expect(text).toContain('Report ABCD1234')
+      expect(text).toContain('my.kivilo.app/verify')
+      expect(text).toContain('kivilo.app')
     })
     for (const text of pages.slice(1)) {
       expect(text).toContain('Check-in condition report')

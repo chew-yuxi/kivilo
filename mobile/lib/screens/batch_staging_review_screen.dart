@@ -55,6 +55,10 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
   Timer? _pollTimer;
   bool _polling = false;
   int _consecutivePollFailures = 0;
+  bool _upsellDismissed = false;
+
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
 
   StudioPhotoGroup get _current => _stagedGroups[_index];
 
@@ -188,8 +192,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
   }
 
   Future<void> _openUpgrade() async {
-    final billing =
-        widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+    final billing = _billing;
     if (billing == null || !mounted) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -543,6 +546,73 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
               ],
             ),
           ),
+          if (!_upsellDismissed &&
+              _billing != null &&
+              _workspace.stagingUsage != null &&
+              !_workspace.stagingUsage!.unlimited &&
+              !_workspace.stagingUsage!.needsMoreSeats &&
+              (_workspace.stagingUsage!.isTrial ||
+                  _workspace.stagingUsage!.plan != 'PRO'))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 2, 2, 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF151822),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: KiviloColors.darkRose.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Upgrade to Pro for 100/mo staging credits',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 34),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onPressed: _openUpgrade,
+                      child: const Text('Upgrade'),
+                    ),
+                    IconButton(
+                      tooltip: 'Dismiss',
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(
+                        Icons.close,
+                        size: 18,
+                        color: Colors.white70,
+                      ),
+                      onPressed: () => setState(() => _upsellDismissed = true),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (_stagedGroups.length > 1)
             SizedBox(
               height: 76,

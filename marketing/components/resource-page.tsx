@@ -3,10 +3,9 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { ArticleFigure, ResourceArticle } from '../content/types'
 import { FREE_ACTIVE_PROPERTIES, FREE_MONTHLY_STAGINGS } from '../../src/lib/plan-limits'
-import { AppInstallTrigger } from './app-install-drawer'
 import styles from '../app/(resources)/resources.module.css'
 
-const socialImage = '/opengraph-image.png?v=20261207-hero'
+const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 function FigureBlock({ figure }: { figure: ArticleFigure }) {
   return (
@@ -156,18 +155,20 @@ export function ResourcePage({ article, path, collection }: {
         <aside className={styles.related} aria-label="Related reading">
           <h2>Keep exploring</h2>
           <ul>{article.related.map(link => <li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}</ul>
-          <a className={styles.markdownLink} href={`${path}/index.md`}>Read this page as Markdown</a>
         </aside>
         <div className={styles.cta}>
           <h2>{isStaging ? 'Stage your next listing free in Kivilo.' : 'Try your next handover in Kivilo.'}</h2>
           <p>
             {isStaging
-              ? `${FREE_MONTHLY_STAGINGS} free staging credit, unlimited HDR polish, and ${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`
+              ? `${FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited HDR polish, and ${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`
               : `${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`}
           </p>
-          <AppInstallTrigger className={styles.button}>
-            Get the free Kivilo app
-          </AppInstallTrigger>
+          <a
+            href={isStaging ? 'https://my.kivilo.app/studio' : 'https://my.kivilo.app/login'}
+            className={styles.button}
+          >
+            {isStaging ? 'Stage free on web' : 'Start free on web'}
+          </a>
         </div>
       </article>
     </>

@@ -19,7 +19,6 @@ import 'services/product_events.dart';
 import 'services/walkthrough_prefs.dart';
 import 'services/play_billing.dart';
 import 'services/apple_billing.dart';
-import 'screens/appearance_onboarding_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'ui/kivilo_theme.dart';
 import 'services/photo_cache.dart';
@@ -249,20 +248,15 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
       return const _Misconfigured();
     }
 
-    return ValueListenableBuilder<bool>(
-      valueListenable: AppAppearance.needsOnboarding,
-      builder: (context, needsChoice, _) => needsChoice
-          ? const AppearanceOnboardingScreen()
-          : StreamBuilder<KiviloAuthState>(
-              stream: KiviloAuth.instance.onAuthStateChange,
-              builder: (context, snapshot) {
-                final session =
-                    snapshot.data?.session ?? KiviloAuth.instance.currentSession;
-                return session == null
-                    ? const SignInScreen()
-                    : HomeScreen(key: ValueKey(session.user.id));
-              },
-            ),
+    return StreamBuilder<KiviloAuthState>(
+      stream: KiviloAuth.instance.onAuthStateChange,
+      builder: (context, snapshot) {
+        final session =
+            snapshot.data?.session ?? KiviloAuth.instance.currentSession;
+        return session == null
+            ? const SignInScreen()
+            : HomeScreen(key: ValueKey(session.user.id));
+      },
     );
   }
 }

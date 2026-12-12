@@ -151,6 +151,9 @@ class _StudioScreenState extends State<StudioScreen> {
     }
   }
 
+  StoreBilling? get _billing =>
+      widget.billing ?? AppleBilling.current ?? PlayBilling.current;
+
   Future<void> _openCampaign(
     StudioPropertyCard property, {
     int initialTab = 0,
@@ -162,7 +165,7 @@ class _StudioScreenState extends State<StudioScreen> {
           propertyId: property.id,
           propertyAddress: property.address,
           api: _api,
-          billing: widget.billing,
+          billing: _billing,
           initialTab: initialTab,
           promptListingCopy: promptListingCopy,
         ),
@@ -202,10 +205,7 @@ class _StudioScreenState extends State<StudioScreen> {
     }
     final target = ordered.where((p) => p.id == chosen).firstOrNull;
     if (target != null) {
-      await _openCampaign(
-        target,
-        promptListingCopy: target.totalPhotos == 0 && target.listing == null,
-      );
+      await _openCampaign(target);
     }
   }
 
@@ -231,8 +231,7 @@ class _StudioScreenState extends State<StudioScreen> {
               propertyId: result.propertyId,
               propertyAddress: result.address,
               api: _api,
-              billing: widget.billing,
-              promptListingCopy: true,
+              billing: _billing,
             ),
           ),
         );
@@ -244,6 +243,7 @@ class _StudioScreenState extends State<StudioScreen> {
           kiviloModalRoute(
             (_) => NewInspectionScreen(
               api: _api,
+              billing: _billing,
               initialProperty: result.toStartableProperty(),
               initialBedrooms: result.bedrooms,
               initialBathrooms: result.bathrooms,
@@ -271,6 +271,7 @@ class _StudioScreenState extends State<StudioScreen> {
           kiviloModalRoute(
             (_) => MoveOutScreen(
               api: _api,
+              billing: _billing,
               agency: selectedAgency,
               country: result.country,
               initialAddress: result.address,
@@ -295,6 +296,7 @@ class _StudioScreenState extends State<StudioScreen> {
             builder: (_) => PropertyScreen(
               propertyId: result.propertyId,
               api: _api,
+              billing: _billing,
             ),
           ),
         );
@@ -303,6 +305,8 @@ class _StudioScreenState extends State<StudioScreen> {
           kiviloModalRoute(
             (_) => NewTenancyScreen(
               api: _api,
+              billing: _billing,
+              agencyId: result.agencyId,
               propertyId: result.propertyId,
               address: result.address,
               currency: currencyFor(result.country),
@@ -317,6 +321,7 @@ class _StudioScreenState extends State<StudioScreen> {
             builder: (_) => PropertyScreen(
               propertyId: result.propertyId,
               api: _api,
+              billing: _billing,
             ),
           ),
         );
@@ -337,24 +342,20 @@ class _StudioScreenState extends State<StudioScreen> {
   }
 
   Future<void> _openUpgrade() async {
-    final billing =
-        widget.billing ?? AppleBilling.current ?? PlayBilling.current;
-    if (billing != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => BillingScreen(api: _api, billing: billing),
+    final billing = _billing;
+    if (billing == null || !mounted) return;
+    final initialWorkspace =
+        _workspace.agency?.id ?? (_workspace.personal ? 'personal' : null);
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(
+          api: _api,
+          billing: billing,
+          initialWorkspace: initialWorkspace,
         ),
-      );
-      if (mounted) await _refresh();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'To upgrade to Pro, tap your initials on the main screen, then Account, then your plan.',
-          ),
-        ),
-      );
-    }
+      ),
+    );
+    if (mounted) await _refresh();
   }
 
   String _creditHeadline(StagingUsage usage) {
@@ -405,7 +406,7 @@ class _StudioScreenState extends State<StudioScreen> {
             campaigns.isEmpty &&
             totalStaged == 0 &&
             !_walkthroughOpenedThisSession &&
-            (widget.autoShowWalkthrough ?? AppWalkthrough.needsMarketingTour);
+            (widget.autoShowWalkthrough ?? false);
         if (shouldAutoWalkthrough) {
           _walkthroughOpenedThisSession = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -415,7 +416,8 @@ class _StudioScreenState extends State<StudioScreen> {
         final canUpgradeBanner =
             data != null &&
             data.stagingUsage.isTrial &&
-            data.stagingUsage.remaining <= 0;
+            data.stagingUsage.remaining <= 0 &&
+            _billing != null;
 
         return Scaffold(
           backgroundColor: kivilo.canvas,
@@ -779,7 +781,7 @@ class _MarketingEmptyCard extends StatelessWidget {
     final ctaLabel = usage.unlimited
         ? 'Start a marketing campaign'
         : usage.isTrial && usage.remaining > 0
-        ? 'Try on your own photo (1 free)'
+        ? 'Try on your own photo (${usage.remaining} free)'
         : 'Start a marketing campaign';
     return Card(
       color: kivilo.surface,

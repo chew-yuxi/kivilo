@@ -10,8 +10,11 @@ import '../l10n/l10n.dart';
 import '../models/floor_plan.dart';
 import '../models/inspection.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
 import '../services/kivilo_auth.dart';
+import '../services/play_billing.dart';
 import '../services/product_events.dart';
+import '../services/store_billing.dart';
 import '../services/capture_backend.dart';
 import '../services/capture_queue.dart';
 import '../services/capture_store.dart';
@@ -46,6 +49,7 @@ class RoomScreen extends StatefulWidget {
     this.queue,
     this.ownerId,
     this.supportDirectory,
+    this.billing,
   });
 
   final String inspectionId;
@@ -63,6 +67,7 @@ class RoomScreen extends StatefulWidget {
   final CaptureQueue? queue;
   final String? ownerId;
   final Future<Directory> Function()? supportDirectory;
+  final StoreBilling? billing;
 
   @override
   State<RoomScreen> createState() => _RoomScreenState();
@@ -378,6 +383,9 @@ class _RoomScreenState extends State<RoomScreen> {
           queue: widget.queue,
           ownerId: widget.ownerId,
           supportDirectory: widget.supportDirectory,
+          editable: widget.editable,
+          billing:
+              widget.billing ?? AppleBilling.current ?? PlayBilling.current,
         ),
       ),
     );
@@ -615,6 +623,9 @@ class _RoomScreenState extends State<RoomScreen> {
           queue: widget.queue,
           ownerId: widget.ownerId,
           supportDirectory: widget.supportDirectory,
+          editable: widget.editable,
+          billing:
+              widget.billing ?? AppleBilling.current ?? PlayBilling.current,
         ),
       ),
     );
@@ -2454,7 +2465,16 @@ class _RoomScreenState extends State<RoomScreen> {
                   if (widget.editable && !_selecting)
                     TextButton(
                       style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: context.kivilo.inkSecondary,
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        textStyle: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(fontWeight: FontWeight.w500),
                       ),
                       onPressed: _busy ? null : () => _duplicateItem(item),
                       child: Text(t.duplicate),

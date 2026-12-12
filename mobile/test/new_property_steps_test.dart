@@ -154,7 +154,13 @@ void main() {
       await t.tap(find.widgetWithText(ListTile, '8 Scotts Road'));
       await t.pumpAndSettle();
       await _tap(t, 'Next');
-      expect(t.widget<TextField>(_field('Beds')).controller!.text, '3');
+      expect(
+        t
+            .widget<TextFormField>(find.byKey(const ValueKey('unit-beds')))
+            .controller!
+            .text,
+        '3',
+      );
       expect(
         t
             .widget<KiviloSelectField<String>>(

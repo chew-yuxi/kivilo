@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { db } from '@/lib/db'
 import { requireAgent } from '@/lib/auth'
 import { resolveBillingWorkspace, subscriptionCanResume, subscriptionIsLive, workspacePlan } from '@/lib/plan'
+import { PRO_PRICE_SGD_PER_SEAT } from '@/lib/plan-limits'
 import { googlePlay, GooglePlayApiError, playBillingOpen, GOOGLE_PLAY_PRODUCTS, GOOGLE_PLAY_BASE_PLAN_ID, type GooglePlaySubscription } from '@/lib/google-play'
 import { PlayBillingError } from '@/lib/play-billing-errors'
 import type { Stakeholder } from '@/generated/prisma'
@@ -51,7 +52,11 @@ export async function playBillingStatus(agent: Agent, agencyId?: string | null) 
   const subscription = workspace.subscription
   const current = subscription?.googlePlayPurchaseId
     ? await db.googlePlayPurchase.findUniqueOrThrow({ where: { id: subscription.googlePlayPurchaseId } }) : null
-  const provider = current ? 'google_play' : subscription?.applePurchaseId ? 'apple' : subscription?.stripeSubscriptionId ? 'stripe' : subscription?.status === 'comped' ? 'comped' : null
+  const provider = current ? 'google_play'
+    : subscription?.applePurchaseId ? 'apple'
+      : subscription?.airwallexSubscriptionId ? 'airwallex'
+        : subscription?.stripeSubscriptionId ? 'stripe'
+          : subscription?.status === 'comped' ? 'comped' : null
   const isManager = context.canManage && workspace.isManager
   const blockedProvider = !!subscription && !current && (subscriptionCanResume(subscription) || subscription.status === 'comped')
   // The app sells Personal only; agencies and teams buy from Kivilo directly, as in
@@ -207,14 +212,31 @@ export async function reconcilePlayPurchase(purchaseToken: string, expectedOwner
       }
       const data = { plan: 'PRO' as const, seats: state.product.seats, status: state.state,
         currentPeriodEnd: state.expiresAt, cancelAtPeriodEnd: !state.autoRenewing,
-        googlePlayPurchaseId: row.id, applePurchaseId: null, stripeSubscriptionId: null, stripeCustomerId: null }
+        googlePlayPurchaseId: row.id, applePurchaseId: null, stripeSubscriptionId: null, stripeCustomerId: null,
+        airwallexSubscriptionId: null, airwallexCustomerId: null, billingInterval: null }
       await tx.subscription.upsert({
         where: context.where,
         create: { ...context.where, ...data, managedById: account.stakeholderId },
         update: { ...data, ...(current?.googlePlayPurchaseId === row.id ? {} : { managedById: account.stakeholderId }) },
       })
-      if (subscriptionIsLive(candidate) && !row.grantedAt) {
-        await tx.googlePlayPurchase.update({ where: { id: row.id }, data: { grantedAt: new Date() } })
+      const grantedAt = row.grantedAt ?? (subscriptionIsLive(candidate) ? new Date() : null)
+      if (subscriptionIsLive(candidate) && !row.grantedAt && grantedAt) {
+        await tx.googlePlayPurchase.update({ where: { id: row.id }, data: { grantedAt } })
+      }
+      if (grantedAt && subscriptionIsLive(candidate) && !state.testPurchase) {
+        await tx.accountAcquisition.updateMany({
+          where: {
+            stakeholderId: account.stakeholderId,
+            OR: [{ firstPaidAt: null }, { firstPaidAt: { gt: grantedAt } }],
+            verifiedAt: { lte: grantedAt },
+          },
+          data: {
+            firstPaidAt: grantedAt,
+            firstPaidInvoiceId: `google_play:${row.id}`,
+            firstPaidAmount: state.product.seats * PRO_PRICE_SGD_PER_SEAT * 100,
+            firstPaidCurrency: 'sgd',
+          },
+        })
       }
       if (previous && previous.id !== row.id && subscriptionIsLive(candidate)) {
         await tx.googlePlayPurchase.update({ where: { id: previous.id }, data: { replacedById: row.id } })

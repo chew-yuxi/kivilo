@@ -25,7 +25,7 @@ test('web screen events contain only categories and a regular account cannot ope
   })
   await signIn(page, freshEmail('web-usage'))
   await expect.poll(() => batches.length).toBeGreaterThan(0)
-  expect(batches[0]).toMatchObject({ source: 'WEB', events: [expect.objectContaining({ name: 'screen_viewed', properties: { screen: 'inspections' } })] })
+  expect(batches[0]).toMatchObject({ source: 'WEB', events: [expect.objectContaining({ name: 'screen_viewed', properties: { screen: 'properties' } })] })
   const denied = await page.goto('/admin')
   expect(denied?.status()).toBe(404)
 })

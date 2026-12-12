@@ -288,10 +288,10 @@ export async function enqueueMarketingStagingBatch(
           usage.plan === 'PRO'
             ? maxPhotos > 0
               ? `This batch needs ${neededCredits} credits, and you have ${totalLeft} left. Select up to ${maxPhotos} ${maxPhotos === 1 ? 'photo' : 'photos'} or switch quality.`
-              : `This batch needs ${neededCredits} credits, and you have ${totalLeft} left this month.`
+              : `This batch needs ${neededCredits} credits, and you have ${totalLeft} left. Add a credit pack or wait for next month.`
             : maxPhotos > 0
-              ? `Your free plan has ${totalLeft} Standard credit left. Select ${maxPhotos} photo or upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`
-              : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
+              ? `This batch needs ${neededCredits} credits, and you have ${totalLeft} free ${totalLeft === 1 ? 'credit' : 'credits'} left. Select up to ${maxPhotos} ${maxPhotos === 1 ? 'photo' : 'photos'}, buy a credit pack, or upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`
+              : `You have used your ${effectiveMonthlyLimit} free staging credits. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month or buy a credit pack.`,
         )
       }
 

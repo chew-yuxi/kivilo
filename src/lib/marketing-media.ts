@@ -293,12 +293,14 @@ export async function stagingUsageForActor(
       _sum: { delta: true },
       where: {
         stakeholderId: actorId,
-        agencyId: agencyId ?? null,
         bucket: 'ALLOWANCE',
         status: { in: ['RESERVED', 'COMMITTED'] },
         delta: { lt: 0 },
-        // Free plan gets 1 one-time trial credit; Pro resets monthly in Singapore time.
-        ...(plan === 'PRO' ? { createdAt: { gte: singaporeMonthStart(now) } } : {}),
+        // Free trial credits are strictly one-time per stakeholder across all workspaces
+        // (preventing Free Team creation from minting extra trial credits); Pro resets monthly per workspace in SG time.
+        ...(plan === 'PRO'
+          ? { agencyId: agencyId ?? null, createdAt: { gte: singaporeMonthStart(now) } }
+          : {}),
       },
     }),
     client.stagingCreditLedger.aggregate({
@@ -1574,12 +1576,25 @@ export async function enhanceMarketingAsset(
     await uploadBytes(posterPath, posterBytes, 'image/webp')
     uploadedPaths.push(posterPath)
 
-    created = await withMarketingProperty(propertyId, actorId, async (tx) => {
+    created = await withMarketingProperty(propertyId, actorId, async (tx, lockedProperty) => {
       const stillThere = await tx.marketingAsset.findFirst({
         where: { id: original.id, propertyId },
         select: { id: true, roomLabel: true, sortOrder: true },
       })
       if (!stillThere) throw new Error('Marketing photo not found')
+
+      const actorRow = await tx.stakeholder.findUnique({
+        where: { id: actorId },
+        select: { id: true, teamId: true },
+      })
+      if (lockedProperty.effectiveAgencyId || actorRow) {
+        await assertWithinStorageQuota(
+          actorRow,
+          lockedProperty.effectiveAgencyId,
+          enhanced.bytes.byteLength + posterBytes.byteLength,
+          tx,
+        )
+      }
 
       const asset = await tx.marketingAsset.create({
         data: {
@@ -1779,11 +1794,11 @@ export async function stageMarketingAsset(
         'staging_limit_reached',
         usage.plan === 'PRO'
           ? totalLeft > 0
-            ? `HD (2K) needs ${creditCost} credits, and you have ${totalLeft} left this month. Choose Standard (1 credit) or wait for next month.`
-            : `You have used all ${effectiveMonthlyLimit} staging credits for this month.`
+            ? `HD (2K) needs ${creditCost} credits, and you have ${totalLeft} left. Choose Standard (1 credit) or add a credit pack.`
+            : `You have used all ${effectiveMonthlyLimit} monthly staging credits. Add a credit pack or wait for next month.`
           : totalLeft > 0
-            ? `Your free plan includes ${effectiveMonthlyLimit} Standard credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month and HD (2K).`
-            : `You have used your free staging credit. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`,
+            ? `HD (2K) needs ${creditCost} credits, and you have ${totalLeft} free ${totalLeft === 1 ? 'credit' : 'credits'} left. Choose Standard (1 credit), add a credit pack, or upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month.`
+            : `You have used your ${effectiveMonthlyLimit} free staging credits. Upgrade to Pro for ${PRO_MONTHLY_STAGINGS} credits a month or buy a credit pack.`,
       )
     }
 

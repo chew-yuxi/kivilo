@@ -6,6 +6,7 @@ import { recordEvent } from '@/lib/property-history'
 import { captureExists, captureInfo, createDownloadUrls, createUploadUrl, downloadCapture, uploadBytes } from '@/lib/storage'
 import { supportingDocumentMagicMatches } from '@/lib/supporting-documents'
 import { FloorPlanError } from '@/lib/floor-plan-errors'
+import { assertWithinStorageQuota } from '@/lib/storage-quota'
 import { extractFloorPlanPdf } from '@/lib/floor-plan-pdf'
 import {
   FLOOR_PLAN_MAX_BYTES,
@@ -189,6 +190,23 @@ export async function requestFloorPlanUpload(propertyId: string, actorId: string
     if (plan) {
       assertSameUploadIntent(plan, propertyId, actorId, input)
     } else {
+      const propertyMeta = await tx.property.findUnique({
+        where: { id: propertyId },
+        select: {
+          agencyId: true,
+          createdBy: { select: { id: true, teamId: true } },
+          tenancies: {
+            orderBy: { startDate: 'desc' },
+            take: 1,
+            select: { agencyId: true, agent: { select: { id: true, teamId: true } } },
+          },
+        },
+      })
+      const billingAgencyId = propertyMeta?.tenancies[0]?.agencyId ?? propertyMeta?.agencyId ?? null
+      const billingAgent = propertyMeta?.tenancies[0]?.agent ?? propertyMeta?.createdBy ?? null
+      if (billingAgencyId || billingAgent) {
+        await assertWithinStorageQuota(billingAgent, billingAgencyId, input.byteSize, tx)
+      }
       const nextOrder = input.sortOrder ?? (await tx.propertyFloorPlan.count({
         where: { propertyId, submittedAt: { not: null } },
       }))

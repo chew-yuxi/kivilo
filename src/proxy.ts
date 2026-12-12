@@ -53,6 +53,12 @@ export async function proxy(request: NextRequest) {
   if (supportCase && destination.pathname === '/admin/support') {
     destination.searchParams.set('case', supportCase)
   }
+  if (destination.pathname === '/account') {
+    for (const key of ['agencyId', 'billing', 'order', 'card_update']) {
+      const value = request.nextUrl.searchParams.get(key)
+      if (value) destination.searchParams.set(key, value)
+    }
+  }
   if (destination.pathname.startsWith('/sign/') && (request.nextUrl.searchParams.has('round') || request.nextUrl.searchParams.has('email'))) {
     destination.searchParams.set('round', request.nextUrl.searchParams.get('round') ?? '0')
   }

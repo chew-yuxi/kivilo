@@ -2215,8 +2215,8 @@ void main() {
       );
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextField, 'Beds'), '3');
-      await tester.enterText(find.widgetWithText(TextField, 'Baths'), '2');
+      await tester.enterText(find.byKey(const ValueKey('unit-beds')), '3');
+      await tester.enterText(find.byKey(const ValueKey('unit-baths')), '2');
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Check-in report'));
@@ -2282,7 +2282,8 @@ void main() {
         findsOneWidget,
       );
 
-      // Tapping trial-used banner without StoreBilling points to the plan in Account.
+      // Without StoreBilling, the trial-used banner is informational only (no chevron, no scavenger-hunt SnackBar).
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
       await tester.tap(
         find.text('Free staging trial used, upgrade to Pro (100/mo)'),
       );
@@ -2291,7 +2292,7 @@ void main() {
         find.text(
           'To upgrade to Pro, tap your initials on the main screen, then Account, then your plan.',
         ),
-        findsOneWidget,
+        findsNothing,
       );
 
       // Opening the walkthrough pop-up drawer displays all 4 original SG room chips.
@@ -3926,7 +3927,7 @@ void main() {
   );
 
   testWidgets(
-    'MarketingPhotosScreen with promptListingCopy immediately opens kickoff drawer, saves draft, and hydrates Listing & blast',
+    'MarketingPhotosScreen opens kickoff drawer on explicit tap, saves draft, and hydrates Listing & blast',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -3948,6 +3949,11 @@ void main() {
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       });
+      await tester.pumpAndSettle();
+
+      // Does not auto-pop on cold open; opens when the agent explicitly taps the inline CTA.
+      expect(find.byType(CampaignCopyKickoffSheet), findsNothing);
+      await tester.tap(find.text('Draft listing copy & nearby MRT (free)'));
       await tester.pumpAndSettle();
 
       expect(find.byType(CampaignCopyKickoffSheet), findsOneWidget);
@@ -4042,6 +4048,13 @@ void main() {
       });
       await tester.pumpAndSettle();
 
+      expect(find.text('Draft your listing description?'), findsNothing);
+      expect(
+        find.text('Draft listing copy & nearby MRT (free)'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Draft listing copy & nearby MRT (free)'));
+      await tester.pumpAndSettle();
       expect(find.text('Draft your listing description?'), findsOneWidget);
       await tester.tap(find.text('Skip for now'));
       await tester.pumpAndSettle();
@@ -4077,6 +4090,9 @@ void main() {
       });
       await tester.pumpAndSettle();
 
+      expect(find.text('Draft your listing description?'), findsNothing);
+      await tester.tap(find.text('Draft listing copy & nearby MRT (free)'));
+      await tester.pumpAndSettle();
       expect(find.text('Draft your listing description?'), findsOneWidget);
       await tester.enterText(
         find.widgetWithText(TextField, 'Asking price (S\$, optional)'),

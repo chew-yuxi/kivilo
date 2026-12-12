@@ -1,11 +1,17 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { comparisons } from '../../../content/comparisons'
+import {
+  PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
+  PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_SGD_PER_SEAT,
+  STAGING_CREDIT_PACKS,
+} from '../../../../src/lib/plan-limits'
 import styles from '../resources.module.css'
 
 const title = 'Compare virtual staging & rental inspection apps | Kivilo'
 const description = 'Compare Kivilo with Virtual Staging AI, Apply Design, BoxBrownie, Styldod, Report and Run, InventoryBase, Inventory Hive, Chapps, SnapInspect, RentCheck, zInspector, and Property Inspect.'
-const socialImage = '/opengraph-image.png?v=20261207-hero'
+const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 export const metadata: Metadata = {
   title,
@@ -39,7 +45,12 @@ export default function ComparePage() {
       <p>These comparisons are published by Kivilo. Each cites official vendor documentation, explains where the alternative fits, and gives you a practical test to run.</p>
 
       <h2 className={styles.groupHeading}>Virtual staging comparisons</h2>
-      <p className={styles.groupLead}>Compare Kivilo Pro (100 monthly credits at S$49/mo) against standalone AI staging subscriptions and pay-per-image studio services.</p>
+      <p className={styles.groupLead}>
+        Compare Kivilo Pro ({PRO_MONTHLY_STAGINGS} monthly credits at S${PRO_PRICE_SGD_PER_SEAT}/mo,
+        or S${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) and pay-as-you-go Credit Packs from S$
+        {STAGING_CREDIT_PACKS.CREDITS_10.priceSgd} against standalone AI staging subscriptions and
+        pay-per-image studio services.
+      </p>
       <div className={styles.cards}>
         {stagingComparisons.map((article) => (
           <article className={styles.card} key={article.slug}>

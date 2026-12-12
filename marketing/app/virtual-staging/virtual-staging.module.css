@@ -1,7 +1,7 @@
 .hero {
-  max-width: 1200px;
+  max-width: var(--wrap-max, min(1360px, 92vw));
   margin: 0 auto;
-  padding: 28px 32px 72px;
+  padding: 28px 0 72px;
 }
 
 .breadcrumb {
@@ -84,20 +84,20 @@
 }
 
 .section {
-  max-width: 1180px;
+  max-width: var(--wrap-max, min(1360px, 92vw));
   margin: 0 auto;
-  padding: 84px 32px;
+  padding: 84px 0;
   border-top: 1px solid #eee9ed;
 }
 
 .bandMuted {
   background: #ffffff;
   border-block: 1px solid rgba(17, 17, 20, 0.07);
-  padding: 84px 32px;
+  padding: 84px 0;
 }
 
 .bandInner {
-  max-width: 1180px;
+  max-width: var(--wrap-max, min(1360px, 92vw));
   margin: 0 auto;
 }
 
@@ -484,7 +484,8 @@
 
 @media (max-width: 700px) {
   .hero {
-    padding: 20px 18px 54px;
+    max-width: none;
+    padding: 20px 16px 54px;
   }
 
   .heroCopy h1 {
@@ -503,7 +504,12 @@
 
   .section,
   .bandMuted {
-    padding: 56px 20px;
+    max-width: none;
+    padding: 56px 16px;
+  }
+
+  .bandInner {
+    max-width: none;
   }
 
   .tierRow,

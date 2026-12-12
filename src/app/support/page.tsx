@@ -31,8 +31,8 @@ export default async function SupportPage() {
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-gray-600">
           Kivilo is provided by NotTooSweetLabs Pte. Ltd. in Singapore. Explore step-by-step feature guides below, chat with support when signed in, or email{' '}
-          <a className="text-brand-600 underline" href="mailto:hello@nottoosweetlabs.com">
-            hello@nottoosweetlabs.com
+          <a className="text-brand-600 underline" href="mailto:support@kivilo.app">
+            support@kivilo.app
           </a>
           .
         </p>
@@ -45,13 +45,19 @@ export default async function SupportPage() {
         />
       ) : (
         <div className="rounded-2xl border border-gray-200 bg-[#f5f5f7] p-5">
-          <h2 className="text-lg font-semibold text-gray-900">Need live help with a deal or account?</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Need help with a handover, staging, or account?</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
-            Sign in to chat directly with Kivilo AI and our Singapore support team, or open Support inside the Kivilo mobile app.
+            Email us directly without signing in, browse the feature guides below, or sign in to chat live with our Singapore support team.
           </p>
-          <div className="mt-4">
-            <Link href="/login" className="action-primary sm:w-auto">
-              Sign in to chat with support
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href="mailto:support@kivilo.app?subject=Kivilo%20support"
+              className="action-primary sm:w-auto"
+            >
+              Email support@kivilo.app
+            </a>
+            <Link href="/login" className="action-secondary sm:w-auto">
+              Sign in for live chat
             </Link>
           </div>
         </div>

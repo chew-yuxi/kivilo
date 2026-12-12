@@ -213,6 +213,9 @@ exports.Prisma.SubscriptionScalarFieldEnum = {
   stripeSubscriptionId: 'stripeSubscriptionId',
   googlePlayPurchaseId: 'googlePlayPurchaseId',
   applePurchaseId: 'applePurchaseId',
+  airwallexCustomerId: 'airwallexCustomerId',
+  airwallexSubscriptionId: 'airwallexSubscriptionId',
+  billingInterval: 'billingInterval',
   currentPeriodEnd: 'currentPeriodEnd',
   cancelAtPeriodEnd: 'cancelAtPeriodEnd',
   managedById: 'managedById',
@@ -1171,6 +1174,42 @@ exports.Prisma.StagingCreditLedgerScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.AirwallexOrderScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  workspaceKey: 'workspaceKey',
+  stakeholderId: 'stakeholderId',
+  agencyId: 'agencyId',
+  teamId: 'teamId',
+  seats: 'seats',
+  credits: 'credits',
+  amountMinor: 'amountMinor',
+  currency: 'currency',
+  checkoutId: 'checkoutId',
+  checkoutUrl: 'checkoutUrl',
+  subscriptionId: 'subscriptionId',
+  invoiceId: 'invoiceId',
+  status: 'status',
+  fulfilledAt: 'fulfilledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AirwallexCatalogCacheScalarFieldEnum = {
+  key: 'key',
+  providerId: 'providerId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AirwallexWebhookEventScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  objectId: 'objectId',
+  status: 'status',
+  error: 'error',
+  processedAt: 'processedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1615,7 +1654,10 @@ exports.Prisma.ModelName = {
   AuthOtpCode: 'AuthOtpCode',
   AuthSession: 'AuthSession',
   MarketingStagingJob: 'MarketingStagingJob',
-  StagingCreditLedger: 'StagingCreditLedger'
+  StagingCreditLedger: 'StagingCreditLedger',
+  AirwallexOrder: 'AirwallexOrder',
+  AirwallexCatalogCache: 'AirwallexCatalogCache',
+  AirwallexWebhookEvent: 'AirwallexWebhookEvent'
 };
 
 /**

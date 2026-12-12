@@ -716,6 +716,8 @@ void main() {
           find.text('Subscribe with Google Play'),
           150,
         );
+        await tester.ensureVisible(find.text('Subscribe with Google Play'));
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await tester.tap(find.text('Subscribe with Google Play'));
         await tester.pump();

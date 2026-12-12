@@ -1,3 +1,11 @@
+import {
+  FREE_ACTIVE_PROPERTIES,
+  FREE_MONTHLY_STAGINGS,
+  PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
+  PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_SGD_PER_SEAT,
+  STAGING_CREDIT_PACKS,
+} from '../../src/lib/plan-limits'
 import type { ResourceArticle } from './types'
 
 export const guides: ResourceArticle[] = [
@@ -148,7 +156,7 @@ export const guides: ResourceArticle[] = [
       },
       {
         question: 'How does Kivilo support CEA labeling automatically?',
-        answer: 'Kivilo displays a "Virtually staged" badge across public /l/[slug] listing galleries, applies optional disclosure labels in batch ZIP exports, preserves untouched originals beside every render, and includes your CEA registration and agency licence details in your agent profile.',
+        answer: 'Kivilo displays a "Virtually staged" badge across public tracked listing links, applies optional disclosure labels in batch ZIP exports, preserves untouched originals beside every render, and includes your CEA registration and agency licence details in your agent profile.',
       },
     ],
     related: [
@@ -440,7 +448,7 @@ export const guides: ResourceArticle[] = [
         paragraphs: [
           'Invite a colleague to the test tenancy, then remove their access and retest. Distinguish team management from permission to open a particular property. Inspect a shared link without a session, revoke it, and confirm it no longer opens.',
           'Download the finished report and assess whether it remains useful outside the app. Kivilo’s verification page checks whether a PDF matches a file Kivilo issued, using its fingerprint without uploading the file. This checks the issued document; it does not independently inspect the property or decide whether a description is correct.',
-          'Finally, ask for the current cost at your expected property count and confirm storage, exports and collaborator access. Choose after the complete trial, with any missing capability recorded against your agency’s actual work.',
+          `Finally, compare published pricing against your expected property count, storage, exports, and collaborator access. Kivilo publishes SGD pricing upfront (Free for up to ${FREE_ACTIVE_PROPERTIES} active properties and ${FREE_MONTHLY_STAGINGS} free staging credits; Pro at S$${PRO_PRICE_SGD_PER_SEAT}/month per seat or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/month billed yearly for unlimited properties and ${PRO_MONTHLY_STAGINGS} monthly staging credits; pay-as-you-go credit packs from S$${STAGING_CREDIT_PACKS.CREDITS_10.priceSgd}; Teams billed on web). Choose after the complete trial, with any missing capability recorded against your agency’s actual work.`,
         ],
         figure: {
           src: '/guides/teams-sharing-bin.jpg',

@@ -14,13 +14,13 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-3xl px-6 py-12 text-gray-800">
       <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
       <h1 className="mt-8 text-3xl font-semibold">Privacy policy</h1>
-      <p className="mt-2 text-sm text-gray-500">Last updated 5 December 2026</p>
+      <p className="mt-2 text-sm text-gray-500">Last updated 12 December 2026</p>
 
       <p className="mt-6 leading-relaxed">
         Kivilo is operated by NotTooSweetLabs Pte. Ltd. in Singapore. For privacy
         questions, access or correction requests, or help deleting an account, email{' '}
-        <a className="text-brand-600 underline" href="mailto:hello@nottoosweetlabs.com">
-          hello@nottoosweetlabs.com
+        <a className="text-brand-600 underline" href="mailto:support@kivilo.app">
+          support@kivilo.app
         </a>.
       </p>
 
@@ -143,10 +143,11 @@ export default function PrivacyPage() {
           Messaging and Apple Push Notification service route optional mobile notifications;
           Firebase may process data globally. Dilisense, in Switzerland, receives a client&apos;s name and date of birth for each
           client check to search its politically exposed persons records, and says it does not log
-          these requests. Apple and Google process subscriptions bought through their app stores.
-          Telegram delivers internal operator notifications for escalated support chats and
-          account-deletion requests. These payment providers handle card and store payment details
-          directly; we never see or store a card number.
+          these requests. Airwallex processes web subscriptions and virtual staging credit packs
+          (and Stripe processes existing web subscriptions); Apple and Google process subscriptions
+          bought through their app stores. These payment providers handle card and store payment
+          details directly; we never see or store a card number. Telegram delivers internal
+          operator notifications for escalated support chats and account-deletion requests.
         </p>
         <p>
           We keep report and tenancy media in a private Cloudflare R2 bucket. Anyone who holds a

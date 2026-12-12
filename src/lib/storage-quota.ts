@@ -21,7 +21,7 @@ export type WorkspaceStorageUsage = {
 }
 
 function workspacePropertyFilter(
-  agent: Pick<Stakeholder, 'id' | 'teamId'>,
+  agent: Pick<Stakeholder, 'id' | 'teamId'> | null,
   agencyId?: string | null,
 ): Prisma.PropertyWhereInput {
   if (agencyId) {
@@ -30,6 +30,7 @@ function workspacePropertyFilter(
       OR: [{ agencyId }, { tenancies: { some: { agencyId } } }],
     }
   }
+  if (!agent) throw new Error('Billing workspace requires an agency or agent')
   const ownerTenancy: Prisma.TenancyWhereInput = agent.teamId
     ? { agencyId: null, agent: { teamId: agent.teamId } }
     : { agencyId: null, agentId: agent.id }
@@ -43,7 +44,7 @@ function workspacePropertyFilter(
 }
 
 export async function workspaceStorageUsage(
-  agent: Pick<Stakeholder, 'id' | 'teamId'>,
+  agent: Pick<Stakeholder, 'id' | 'teamId'> | null,
   agencyId?: string | null,
   client: Prisma.TransactionClient = db,
 ): Promise<WorkspaceStorageUsage> {
@@ -52,9 +53,9 @@ export async function workspaceStorageUsage(
     client.subscription.findUnique({
       where: agencyId
         ? { agencyId }
-        : agent.teamId
+        : agent?.teamId
           ? { teamId: agent.teamId }
-          : { stakeholderId: agent.id },
+          : { stakeholderId: agent!.id },
     }),
     client.capture.aggregate({
       _sum: { sizeBytes: true },
@@ -101,7 +102,7 @@ export async function workspaceStorageUsage(
 }
 
 export async function assertWithinStorageQuota(
-  agent: Pick<Stakeholder, 'id' | 'teamId'>,
+  agent: Pick<Stakeholder, 'id' | 'teamId'> | null,
   agencyId: string | null,
   additionalBytes = 0,
   client: Prisma.TransactionClient = db,

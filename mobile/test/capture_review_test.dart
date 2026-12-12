@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -6,12 +7,52 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
+import 'package:kivilo/models/billing.dart';
 import 'package:kivilo/models/inspection.dart';
 import 'package:kivilo/screens/capture_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/capture_queue.dart';
 import 'package:kivilo/services/read_cache.dart';
+import 'package:kivilo/services/store_billing.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
+
+class _TestBilling extends ChangeNotifier implements StoreBilling {
+  @override
+  String get provider => 'apple';
+  @override
+  String get storeName => 'App Store';
+  @override
+  bool get busy => false;
+  @override
+  String? get errorMessage => null;
+  @override
+  String? get message => null;
+  @override
+  Stream<void> get planChanges => const Stream<void>.empty();
+  @override
+  Future<StoreBillingStatus> status(String agencyId) async =>
+      const StoreBillingStatus(
+        products: [],
+        canPurchase: true,
+        canManageBilling: true,
+        seats: 1,
+        seatsNeeded: 1,
+        activeProperties: 0,
+        limit: 2,
+        pro: false,
+      );
+  @override
+  Future<List<ProductDetails>> products(List<StorePlanProduct> catalog) async =>
+      const [];
+  @override
+  Future<void> purchase({
+    required String agencyId,
+    required ProductDetails product,
+  }) async {}
+  @override
+  Future<void> restore({bool quiet = false}) async {}
+}
 
 class _FakeApi extends Api {
   _FakeApi() : super(attachAuth: false, cache: ReadCache()) {
@@ -97,7 +138,12 @@ void main() {
     ),
   );
 
-  Future<void> open(WidgetTester tester, {ImagePicker? picker}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    ImagePicker? picker,
+    StoreBilling? billing,
+    bool editable = true,
+  }) async {
     tester.view.physicalSize = const Size(1179, 4000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -118,6 +164,8 @@ void main() {
                     queue: queue,
                     ownerId: 'owner-a',
                     supportDirectory: () async => root,
+                    billing: billing,
+                    editable: editable,
                   ),
                 ),
               ),
@@ -151,7 +199,7 @@ void main() {
       tester,
     ) async {
       api.canRecordVideo = pro;
-      await open(tester);
+      await open(tester, billing: _TestBilling());
       expect(find.text('Add video'), pro ? findsOneWidget : findsNothing);
       if (pro) {
         await tester.ensureVisible(find.text('Add video'));
@@ -159,11 +207,40 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Record video'), findsOneWidget);
         expect(find.text('Choose video'), findsOneWidget);
+      } else {
+        expect(find.text('Room video'), findsOneWidget);
+        expect(find.text('Pro'), findsOneWidget);
+        await tester.ensureVisible(find.text('Room video'));
+        await tester.tap(find.text('Room video'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Record 60-second walkthrough videos for any room with Pro (50 GB storage included).',
+          ),
+          findsOneWidget,
+        );
       }
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     });
   }
+
+  testWidgets('room video Pro pitch hides when billing is absent or room is frozen', (
+    tester,
+  ) async {
+    api.canRecordVideo = false;
+    await open(tester, billing: null, editable: true);
+    expect(find.text('Room video'), findsNothing);
+    expect(find.text('Pro'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+
+    await open(tester, billing: _TestBilling(), editable: false);
+    expect(find.text('Room video'), findsNothing);
+    expect(find.text('Pro'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
 
   for (final source in ImageSource.values) {
     testWidgets('a Pro video from ${source.name} stays queued offline', (

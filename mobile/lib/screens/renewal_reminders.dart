@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/renewal.dart';
 import '../services/api.dart';
+import '../services/apple_billing.dart';
+import '../services/play_billing.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_routes.dart';
 import '../ui/kivilo_theme.dart';
@@ -91,7 +93,11 @@ class _RenewalRemindersState extends State<RenewalReminders> {
   Future<void> _start(String id) async {
     final inspectionId = await Navigator.of(context).push<String>(
       kiviloModalRoute(
-        (_) => RenewalScreen(tenancyId: id, api: _api),
+        (_) => RenewalScreen(
+          tenancyId: id,
+          api: _api,
+          billing: AppleBilling.current ?? PlayBilling.current,
+        ),
       ),
     );
     if (!mounted || inspectionId == null) return;

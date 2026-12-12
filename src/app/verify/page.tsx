@@ -1,26 +1,108 @@
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { VerifyReport } from '@/components/verify-report'
+import { SAMPLE_REPORT_URL } from '@/lib/report-verify'
 
 export const metadata: Metadata = {
-  title: 'Check a report | Kivilo',
+  title: 'Verify a report PDF | Kivilo',
   description:
-    'Check whether a property report PDF is an unaltered copy issued by Kivilo. The file stays on your device; only its fingerprint is sent.',
+    'Check whether a property condition report PDF is an unaltered copy issued by Kivilo. The file is hashed locally on your device; only its SHA-256 fingerprint is checked.',
   alternates: { canonical: '/verify' },
   robots: { index: true, follow: true },
 }
 
 export default function VerifyPage() {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12 text-gray-800">
-      <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
-      <h1 className="mt-8 text-3xl font-semibold">Check a report</h1>
-      <p className="mt-4 leading-relaxed">
-        Choose a Kivilo report PDF to see whether it is a copy we issued, unaltered since,
-        and who signed it. The file is checked on this device and is not uploaded: only a
-        fingerprint of it is sent.
-      </p>
-      <VerifyReport />
-    </main>
+    <div className="min-h-screen bg-[#f7f5fa] text-[#141118]">
+      <header className="border-b border-black/[0.07] bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-4">
+          <a
+            href="https://kivilo.app"
+            className="inline-flex items-center gap-2.5 text-[22px] font-bold tracking-tight text-[#141118] hover:opacity-80"
+            aria-label="Kivilo home"
+          >
+            <svg
+              viewBox="0 0 40 40"
+              width="28"
+              height="28"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <rect width="40" height="40" rx="11" fill="#db2777" />
+              <rect x="12" y="9" width="16" height="22" rx="3" fill="#ffffff" />
+              <circle cx="24" cy="20" r="1.8" fill="#db2777" />
+            </svg>
+            <span>kivilo</span>
+          </a>
+
+          <nav className="flex items-center gap-4 text-sm font-medium" aria-label="Verification links">
+            <a
+              href={SAMPLE_REPORT_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-zinc-600 transition-colors hover:text-[#141118]"
+            >
+              Sample PDF
+            </a>
+            <a
+              href="https://kivilo.app"
+              className="rounded-full border border-black/10 bg-white px-4 py-1.5 text-[#141118] transition-colors hover:bg-zinc-50"
+            >
+              kivilo.app
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-4xl px-6 py-12 sm:py-16">
+        <div className="max-w-2xl">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#be185d]">
+            Independent PDF verification
+          </p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#141118] sm:text-4xl">
+            Verify any Kivilo report PDF.
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-zinc-600">
+            Drop a signed condition report PDF below to confirm it was issued by Kivilo and has not
+            changed by a single byte. Your browser computes the SHA-256 fingerprint locally, so the
+            PDF itself never leaves your device.
+          </p>
+        </div>
+
+        <VerifyReport />
+
+        <section
+          aria-labelledby="how-verify-works"
+          className="mt-10 grid gap-4 sm:grid-cols-3"
+        >
+          <h2 id="how-verify-works" className="sr-only">
+            How verification works
+          </h2>
+          <div className="rounded-2xl border border-black/[0.07] bg-white p-5">
+            <p className="font-mono text-xs font-semibold text-zinc-400">01</p>
+            <h3 className="mt-2 text-sm font-semibold text-[#141118]">Hashed on your device</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
+              Web Crypto computes the 64-character SHA-256 digest in your browser. Zero bytes of the
+              PDF are uploaded.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-black/[0.07] bg-white p-5">
+            <p className="font-mono text-xs font-semibold text-zinc-400">02</p>
+            <h3 className="mt-2 text-sm font-semibold text-[#141118]">Exact byte match</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
+              Changing one letter, date, or photo alters the digest completely and fails the check
+              immediately.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-black/[0.07] bg-white p-5">
+            <p className="font-mono text-xs font-semibold text-zinc-400">03</p>
+            <h3 className="mt-2 text-sm font-semibold text-[#141118]">Signature fingerprints</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
+              Compare each party&apos;s content fingerprint below against the code printed beside
+              their signature on the last page.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
   )
 }

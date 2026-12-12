@@ -104,9 +104,14 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
 
       <div className="mx-5 mt-5 rounded-lg border px-4 py-3 text-sm sm:mx-10 print:hidden">
         {awaitingMe && (
-          <p>
-            <span className="font-medium">{words.awaitingLead}</span> {words.awaitingBody(kind, roleLabel)}
-          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              <span className="font-medium">{words.awaitingLead}</span> {words.awaitingBody(kind, roleLabel)}
+            </p>
+            <a href="#sign-section" className="action-primary shrink-0 sm:w-auto">
+              Jump to sign
+            </a>
+          </div>
         )}
         {inspection.status === 'AWAITING_SIGNATURE' && mine && (
           <p>
@@ -132,6 +137,33 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
           <Link href={`/handover/${inspectionId}`} className="font-medium text-brand-700 underline">{words.handoverLink}</Link>
         </p>
       )}
+
+      {role === 'LANDLORD' && mine && (
+        <div className="mx-5 mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm sm:mx-10 print:hidden">
+          <p className="font-semibold text-gray-900">Keep your property records in Kivilo</p>
+          <p className="mt-1 text-gray-600">
+            Sign in free with {signer.email ?? 'this email'} in the Kivilo app to track this property, repairs, and tenancy documents under <span className="font-medium text-gray-900">Homes I own</span>.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <a
+              href="https://apps.apple.com/app/id6821514302?ct=sign_landlord&mt=8"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="action-secondary sm:w-auto"
+            >
+              {m.web.handover.ios}
+            </a>
+            <a
+              href="https://play.google.com/store/apps/details?id=one.kivilo.kivilo&referrer=utm_source%3Dsign_landlord"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="action-secondary sm:w-auto"
+            >
+              {m.web.handover.android}
+            </a>
+          </div>
+        </div>
+      )}
       </div>
 
       <p className="mx-5 mt-4 text-sm sm:mx-10 print:hidden">
@@ -152,7 +184,7 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
       )}
 
       {awaitingMe && (
-        <section lang={locale} className="space-y-3 px-5 pb-12 sm:px-10 print:hidden">
+        <section id="sign-section" lang={locale} className="scroll-mt-6 space-y-3 px-5 pb-12 sm:px-10 print:hidden">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">{words.signatureHeading}</h2>
           <p className="text-sm text-gray-600">
             {words.agreementBefore}{' '}
@@ -179,9 +211,14 @@ export default async function SignPage({ params, searchParams }: PageProps<'/sig
 
 function Brand() {
   return (
-    <div className="flex items-center justify-center gap-2">
+    <a
+      href="https://kivilo.app"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center justify-center gap-2 text-ink hover:opacity-80"
+    >
       <KiviloMark size={24} />
       <span className="text-sm font-semibold tracking-tight">Kivilo</span>
-    </div>
+    </a>
   )
 }

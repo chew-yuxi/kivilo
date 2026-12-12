@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { productEventBatch, screenForPath } from '@/lib/product-event-keys'
+import { PRODUCT_EVENT_NAMES, productEventBatch, screenForPath } from '@/lib/product-event-keys'
 
 const event = {
   id: '123e4567-e89b-42d3-a456-426614174000',
@@ -28,6 +28,20 @@ describe('usage allowlist', () => {
 
   it('accepts expanded funnel, guide, walkthrough, and support events cleanly', () => {
     const base = { id: event.id, occurredAt: event.occurredAt }
+    expect(PRODUCT_EVENT_NAMES).toEqual([
+      'screen_viewed',
+      'marketing_walkthrough_viewed',
+      'marketing_walkthrough_completed',
+      'guide_viewed',
+      'support_opened',
+      'support_message_sent',
+      'property_created',
+      'staging_started',
+      'staging_completed',
+      'free_limit_hit',
+      'paywall_viewed',
+      'checkout_started',
+    ])
     expect(
       productEventBatch.safeParse({
         source: 'IOS',
@@ -37,8 +51,19 @@ describe('usage allowlist', () => {
           { ...base, name: 'guide_viewed', properties: { slug: 'handover-check-in-out', source: 'home' } },
           { ...base, name: 'support_opened', properties: { source: 'home_footer' } },
           { ...base, name: 'support_message_sent', properties: { caseState: 'new' } },
+          { ...base, name: 'property_created', properties: { kind: 'standalone', workspace: 'personal' } },
+          { ...base, name: 'staging_started', properties: { mode: 'batch', count: 6 } },
+          { ...base, name: 'staging_completed', properties: { mode: 'batch', count: 6 } },
+          { ...base, name: 'free_limit_hit', properties: { limit: 'properties', screen: 'properties' } },
+          { ...base, name: 'paywall_viewed', properties: { source: 'limit', workspace: 'personal' } },
+          { ...base, name: 'checkout_started', properties: { provider: 'apple', workspace: 'personal', seats: 1 } },
         ],
       }).success,
     ).toBe(true)
+    expect(
+      productEventBatch.safeParse({
+        events: [{ ...base, name: 'checkout_started', properties: { provider: 'apple', propertyId: 'secret' } }],
+      }).success,
+    ).toBe(false)
   })
 })
