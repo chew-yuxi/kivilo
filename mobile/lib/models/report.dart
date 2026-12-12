@@ -16,6 +16,10 @@ class SignedReport {
     this.signingRound,
     this.signingClosedByAgent = false,
     this.signAs,
+    this.viewerRole,
+    this.isAgent,
+    this.shareToken,
+    this.shareUrl,
     required this.property,
     required this.landlord,
     required this.tenant,
@@ -46,6 +50,16 @@ class SignedReport {
 
   /// `LANDLORD` or `TENANT` while the report still waits for this viewer's signature.
   final String? signAs;
+
+  /// Optional viewer role returned by newer servers (`AGENT`, `LANDLORD`, `TENANT`).
+  final String? viewerRole;
+
+  /// Optional explicit agent flag returned by newer servers.
+  final bool? isAgent;
+
+  /// Optional active public share token and URL when returned by the server.
+  final String? shareToken;
+  final String? shareUrl;
   final String property;
   final String landlord;
   final String tenant;
@@ -68,6 +82,21 @@ class SignedReport {
 
   bool get isCheckOut => kind == 'CHECK_OUT';
 
+  bool get isParty =>
+      signAs != null ||
+      isAgent == false ||
+      viewerRole == 'LANDLORD' ||
+      viewerRole == 'TENANT' ||
+      assessment?.statement?.answerAs != null ||
+      addenda.any((a) => a.acknowledgeAs != null || a.disputeAs != null);
+
+  bool get canShareReport =>
+      !isParty &&
+      (isAgent == true ||
+          viewerRole == 'AGENT' ||
+          addenda.any((a) => a.acknowledgeInPerson) ||
+          (assessment?.statement?.answerInPerson.isNotEmpty ?? false));
+
   /// When the last of the parties signed, which is when the report was agreed.
   String? get agreedAt => signatures.isEmpty
       ? null
@@ -83,6 +112,10 @@ class SignedReport {
     signingRound: json['signingRound'] as int?,
     signingClosedByAgent: json['signingClosedByAgent'] == true,
     signAs: json['signAs'] as String?,
+    viewerRole: json['viewerRole'] as String?,
+    isAgent: json['isAgent'] is bool ? json['isAgent'] as bool : null,
+    shareToken: json['shareToken'] as String?,
+    shareUrl: json['shareUrl'] as String?,
     property: json['property'] as String,
     landlord: json['landlord'] as String,
     tenant: json['tenant'] as String,

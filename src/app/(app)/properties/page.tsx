@@ -6,7 +6,7 @@ import { requireAgent } from '@/lib/auth'
 import { propertyWork, type PropertyStage } from '@/lib/property-work'
 import { dueRenewals } from '@/lib/renewals'
 import { RenewalCards } from '@/components/renewal-cards'
-import { PropertyStagePill } from '@/components/property-stage-pill'
+import { PropertyRow } from '@/components/property-row'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
 import { PartyHomesSection } from '@/components/party-homes-section'
 import { listTenancies } from '@/lib/maintenance'
@@ -49,10 +49,16 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
     listTenancies(agent.id, { party: 'TENANT' }),
   ])
   const needle = search.toLowerCase()
-  const properties = rows.filter((row) =>
-    (!('stages' in filter) || (filter.stages as readonly string[]).includes(row.stage)) &&
-    (!('openRepairs' in filter) || row.attention.openRepairs > 0) &&
-    (!needle || [row.address, row.tenant, row.leadAgentName ?? ''].some((text) => text.toLowerCase().includes(needle))))
+  const now = new Date()
+  const matchesFilter = (
+    row: (typeof rows)[number],
+    option: (typeof filters)[number],
+  ) =>
+    (!('stages' in option) || (option.stages as readonly string[]).includes(row.stage)) &&
+    (!('openRepairs' in option) || row.attention.openRepairs > 0)
+  const searchMatchedRows = rows.filter((row) =>
+    !needle || [row.address, row.tenant, row.leadAgentName ?? ''].some((text) => text.toLowerCase().includes(needle)))
+  const properties = searchMatchedRows.filter((row) => matchesFilter(row, filter))
   const hasPartyHomes = owned.length > 0 || landlordTenancies.length > 0 || tenantTenancies.length > 0
   const partyOnly = hasPartyHomes && rows.length === 0 && chosen.directory.agencies.length === 0 && filter.key === 'all' && !search
   const href = (key: string, qValue = search) => {
@@ -97,10 +103,12 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
           <h1 className="text-2xl font-semibold tracking-tight">{w.properties}</h1>
           <p className="mt-1 text-sm text-gray-500">{w.everyAddressYouWorkAtTheStage}</p>
         </div>
-        <div className="action-group w-full sm:w-auto">
-          <Link href="/properties/new" className="action-primary">New property</Link>
-          <Link href={chosen.newHref} className="action-secondary">{w.newCheckIn}</Link>
-          <Link href={chosen.moveOutHref} className="action-secondary">{w.startCheckOut}</Link>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          <Link href="/properties/new" className="action-primary sm:w-auto">New property</Link>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <Link href={chosen.newHref} className="action-secondary min-h-11 px-3 py-2 text-sm">{w.newCheckIn}</Link>
+            <Link href={chosen.moveOutHref} className="action-secondary min-h-11 px-3 py-2 text-sm">{w.startCheckOut}</Link>
+          </div>
         </div>
       </div>
 
@@ -109,23 +117,37 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
 
       <RenewalCards renewals={renewals} />
 
-      <form action="/properties" className="mb-3 flex gap-2" role="search">
+      <form action="/properties" className="mb-3 flex flex-wrap gap-2 sm:flex-nowrap" role="search">
         {chosen.asked && <input type="hidden" name="workspace" value={chosen.asked} />}
         {filter.key !== 'all' && <input type="hidden" name="filter" value={filter.key} />}
         <label className="sr-only" htmlFor="property-search">{w.searchProperties}</label>
         <input id="property-search" name="q" defaultValue={search} placeholder={w.addressTenantOrAgent} className="field min-w-0 flex-1" />
-        <button type="submit" className="action-secondary">{w.search}</button>
+        <button type="submit" className="action-secondary min-h-11 shrink-0">{w.search}</button>
+        {search && (
+          <Link href={href(filter.key, '')} className="action-secondary min-h-11 shrink-0">
+            Clear
+          </Link>
+        )}
       </form>
       <ViewTabs label={w.propertyStage} className="mb-6">
-        {filters.map((option) => (
-          <Link
-            key={option.key}
-            href={href(option.key)}
-            aria-current={filter.key === option.key ? 'page' : undefined}
-          >
-            {w.propertyStageLabels[option.key]}
-          </Link>
-        ))}
+        {filters.map((option) => {
+          const showCount = state === 'active' && !('state' in option)
+          const count = showCount ? searchMatchedRows.filter((row) => matchesFilter(row, option)).length : null
+          return (
+            <Link
+              key={option.key}
+              href={href(option.key)}
+              aria-current={filter.key === option.key ? 'page' : undefined}
+            >
+              <span>{w.propertyStageLabels[option.key]}</span>
+              {count !== null && (
+                <span className="ml-1.5 text-xs font-normal text-[#6b7280] tabular-nums">
+                  {count}
+                </span>
+              )}
+            </Link>
+          )
+        })}
       </ViewTabs>
       {filter.key === 'trash' && (
         <p className="mb-6 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -152,33 +174,15 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
           )}
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f5f5f7]">
+        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl border border-black/[0.08] bg-white">
           {properties.map((property) => (
-            <li key={property.id}>
-              <Link
-                href={property.state === 'TRASHED' ? `/properties/${property.id}/settings` : `/properties/${property.id}`}
-                className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#ececf0]"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium break-words">{property.address}</p>
-                  <p className="mt-0.5 text-xs text-gray-500">
-                    {[
-                      property.tenant || null,
-                      property.agencyName ?? 'Personal',
-                      property.leadAgentName,
-                      property.attention.openRepairs > 0
-                        ? `${property.attention.openRepairs} open ${property.attention.openRepairs === 1 ? 'repair' : 'repairs'}`
-                        : null,
-                    ].filter(Boolean).join(', ')}
-                  </p>
-                  {property.trashExpiresAt && (
-                    <p className="mt-1 text-xs text-red-700">{w.restoreBefore(new Date(property.trashExpiresAt).toLocaleDateString(m.intl, { dateStyle: 'long', timeZone: 'Asia/Singapore' }))}</p>
-                  )}
-                  <p className="mt-2"><PropertyStagePill stage={property.stage} label={w.propertyStageLabels[property.stage]} /></p>
-                </div>
-                <span aria-hidden="true" className="text-xl text-gray-500">›</span>
-              </Link>
-            </li>
+            <PropertyRow
+              key={property.id}
+              property={property}
+              intl={m.intl}
+              restoreBefore={w.restoreBefore}
+              now={now}
+            />
           ))}
         </ul>
       )}

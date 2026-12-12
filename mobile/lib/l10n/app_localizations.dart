@@ -11016,6 +11016,418 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing is sent to them now. When they sign in to Kivilo with this email, they’ll see this property.'**
   String get newPropertyLandlordHelp;
+
+  /// No description provided for @whatsappLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsappLabel;
+
+  /// No description provided for @shareOnWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share on WhatsApp'**
+  String get shareOnWhatsApp;
+
+  /// No description provided for @shareSigningLinkOnWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share signing link on WhatsApp'**
+  String get shareSigningLinkOnWhatsApp;
+
+  /// No description provided for @whatsappOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open WhatsApp on this device.'**
+  String get whatsappOpenFailed;
+
+  /// No description provided for @referralCardEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Refer an agent'**
+  String get referralCardEyebrow;
+
+  /// No description provided for @referralCardHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Give {welcome} staging credits, get {reward}'**
+  String referralCardHeadline(int welcome, int reward);
+
+  /// No description provided for @referralCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your link with fellow agents. They receive {welcome} free staging credits on sign-up, and you earn {reward} credits when they complete their first handover or staging (up to {max} referrals).'**
+  String referralCardBody(int welcome, int reward, int max);
+
+  /// No description provided for @referralYourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your code'**
+  String get referralYourCode;
+
+  /// No description provided for @referralCreditsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits earned'**
+  String get referralCreditsEarned;
+
+  /// No description provided for @referralRewarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewarded'**
+  String get referralRewarded;
+
+  /// No description provided for @referralPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get referralPending;
+
+  /// No description provided for @referralCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get referralCopyLink;
+
+  /// No description provided for @referralLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral link copied.'**
+  String get referralLinkCopied;
+
+  /// No description provided for @referralHaveCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a referral code?'**
+  String get referralHaveCode;
+
+  /// No description provided for @referralCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code'**
+  String get referralCodeLabel;
+
+  /// No description provided for @referralCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code, e.g. KVL8H2M9'**
+  String get referralCodeHint;
+
+  /// No description provided for @referralApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get referralApply;
+
+  /// No description provided for @referralApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying...'**
+  String get referralApplying;
+
+  /// No description provided for @referralClaimedWithCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code {code} applied. {credits} staging credits added.'**
+  String referralClaimedWithCredits(String code, int credits);
+
+  /// No description provided for @referralClaimedAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code {code} applied.'**
+  String referralClaimedAlready(String code);
+
+  /// No description provided for @referralAppliedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code applied: {code}'**
+  String referralAppliedStatus(String code);
+
+  /// No description provided for @billingTeamManagedOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Team plans are managed on the web by a team owner or manager.'**
+  String get billingTeamManagedOnWeb;
+
+  /// No description provided for @billingGooglePlayTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is charged to your Google Play account. Subscriptions renew monthly until canceled in Google Play subscriptions.'**
+  String get billingGooglePlayTerms;
+
+  /// No description provided for @billingManagedInAppStore.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription is managed in the App Store.'**
+  String get billingManagedInAppStore;
+
+  /// No description provided for @billingManagedInGooglePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription is managed in Google Play.'**
+  String get billingManagedInGooglePlay;
+
+  /// No description provided for @billingProUnlockStaging.
+  ///
+  /// In en, this message translates to:
+  /// **'100 AI virtual staging credits every month (including 2K Studio HD)'**
+  String get billingProUnlockStaging;
+
+  /// No description provided for @billingProUnlockProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited active properties and renewals'**
+  String get billingProUnlockProperties;
+
+  /// No description provided for @billingProUnlockVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'60-second room walkthrough videos'**
+  String get billingProUnlockVideos;
+
+  /// No description provided for @billingProUnlockListingCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited verified listing copy'**
+  String get billingProUnlockListingCopy;
+
+  /// No description provided for @billingProUnlockChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited client due diligence checks'**
+  String get billingProUnlockChecks;
+
+  /// No description provided for @billingProUnlockStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'50 GB workspace storage'**
+  String get billingProUnlockStorage;
+
+  /// No description provided for @upgradeToPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get upgradeToPro;
+
+  /// No description provided for @upgradeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get upgradeShort;
+
+  /// No description provided for @dismissLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismissLabel;
+
+  /// No description provided for @upgradeProStagingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro for 100/mo staging credits'**
+  String get upgradeProStagingBanner;
+
+  /// No description provided for @stagingTrialUsedUpgradeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Free staging trial used, upgrade to Pro (100/mo)'**
+  String get stagingTrialUsedUpgradeBanner;
+
+  /// No description provided for @stagingUnlimitedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited staging credits, HDR free'**
+  String get stagingUnlimitedSummary;
+
+  /// No description provided for @stagingTeamSeatsNeededSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Pro seats for active team members to unlock staging, HDR free'**
+  String get stagingTeamSeatsNeededSummary;
+
+  /// No description provided for @stagingFreeRemainingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining, plural, =1{1 free staging credit left, HDR free} other{{remaining} free staging credits left, HDR free}}'**
+  String stagingFreeRemainingSummary(int remaining);
+
+  /// No description provided for @stagingMonthlyRemainingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {limit} credits left this month, HDR free'**
+  String stagingMonthlyRemainingSummary(int remaining, int limit);
+
+  /// No description provided for @stagingTryOwnPhotoFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Try on your own photo ({remaining} free)'**
+  String stagingTryOwnPhotoFree(int remaining);
+
+  /// No description provided for @stagingUnlimitedEditorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited staging credits enabled. Walls, ceiling & room size stay locked.'**
+  String get stagingUnlimitedEditorNote;
+
+  /// No description provided for @stagingHdNeedsMoreCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'HD (2K) needs {cost} credits and you have {remaining} left. Switch to Standard (1 credit) instead.'**
+  String stagingHdNeedsMoreCredits(int cost, int remaining);
+
+  /// No description provided for @stagingTrialUsedEditorPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{You have used your 1 free staging credit. Pro includes 100 credits every month and HD (2K).} other{You have used all {limit} free staging credits. Pro includes 100 credits every month and HD (2K).}}'**
+  String stagingTrialUsedEditorPrompt(int limit);
+
+  /// No description provided for @stagingMonthlyUsedPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all {limit} staging credits for this month. Your credits reset on the 1st of next month.'**
+  String stagingMonthlyUsedPrompt(int limit);
+
+  /// No description provided for @stagingTrialRemainingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{{remaining} of 1 free trial credit left. Walls, ceiling & room size stay locked.} other{{remaining} of {limit} free trial credits left. Walls, ceiling & room size stay locked.}}'**
+  String stagingTrialRemainingNote(int remaining, int limit);
+
+  /// No description provided for @stagingNotEnoughCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough credits'**
+  String get stagingNotEnoughCredits;
+
+  /// No description provided for @stagingQualityStandardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast, 1 credit'**
+  String get stagingQualityStandardSubtitle;
+
+  /// No description provided for @stagingQualityHdSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2K detail, 2 credits'**
+  String get stagingQualityHdSubtitle;
+
+  /// No description provided for @stagingQualityHdProOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'2 credits, Pro plan'**
+  String get stagingQualityHdProOnly;
+
+  /// No description provided for @stagingQualityHdNeedsCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs 2 credits'**
+  String get stagingQualityHdNeedsCredits;
+
+  /// No description provided for @stagingTrialUsedBatchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{You have used your 1 free staging credit. Upgrade to Pro for 100 credits every month.} other{You have used all {limit} free staging credits. Upgrade to Pro for 100 credits every month.}}'**
+  String stagingTrialUsedBatchPrompt(int limit);
+
+  /// No description provided for @stagingBatchNeedsCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {total} credits and you have {remaining} left.'**
+  String stagingBatchNeedsCredits(int total, int remaining);
+
+  /// No description provided for @stagingBatchNeedsPerPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {cost} credits per photo and you have {remaining} left this month.'**
+  String stagingBatchNeedsPerPhoto(int cost, int remaining);
+
+  /// No description provided for @stagingBatchStageFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Stage first 1 photo instead} other{Stage first {count} photos instead}}'**
+  String stagingBatchStageFirst(int count);
+
+  /// No description provided for @stagingBatchAddSeatsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Pro seats for active team members in Plans & billing before staging.'**
+  String get stagingBatchAddSeatsNote;
+
+  /// No description provided for @stagingFreeTrialCreditsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining, plural, =1{1 free trial credit} other{{remaining} free trial credits}}'**
+  String stagingFreeTrialCreditsBadge(int remaining);
+
+  /// No description provided for @stagingCreditsLeftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining}/{limit} credits left'**
+  String stagingCreditsLeftBadge(int remaining, int limit);
+
+  /// No description provided for @cddUpgradeToProBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Kivilo Pro for unlimited active properties, 100 staging credits/month, 50 GB storage, and unlimited client checks.'**
+  String get cddUpgradeToProBody;
+
+  /// No description provided for @errorReferralNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That referral code was not found. Check the code and try again.'**
+  String get errorReferralNotFound;
+
+  /// No description provided for @errorReferralInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid referral code.'**
+  String get errorReferralInvalidCode;
+
+  /// No description provided for @errorReferralSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot use your own referral code.'**
+  String get errorReferralSelf;
+
+  /// No description provided for @errorReferralAlreadyClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'A referral code has already been applied to your account.'**
+  String get errorReferralAlreadyClaimed;
+
+  /// No description provided for @errorReferralIneligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral codes are only available for new accounts before their first handover or staging.'**
+  String get errorReferralIneligible;
+
+  /// No description provided for @stagingMonthlyRemainingEditorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {limit} credits left this month ({plan}). Walls, ceiling & room size stay locked.'**
+  String stagingMonthlyRemainingEditorNote(
+    int remaining,
+    int limit,
+    String plan,
+  );
+
+  /// No description provided for @stagingQualityStandardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get stagingQualityStandardTitle;
+
+  /// No description provided for @stagingQualityHdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HD (2K)'**
+  String get stagingQualityHdTitle;
+
+  /// No description provided for @stagingTrialUsedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial used'**
+  String get stagingTrialUsedBadge;
 }
 
 class _AppLocalizationsDelegate

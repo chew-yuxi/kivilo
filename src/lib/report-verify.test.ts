@@ -43,12 +43,12 @@ describe('report verification', () => {
     expect(match?.signatures[0]).toMatchObject({
       role: 'Landlord',
       name: 'Alex Lim',
-      fingerprint: '2687 F41D 2583 E0F0',
+      fingerprint: '9E63 72F0 8D24 683B',
     })
     expect(match?.signatures[1]).toMatchObject({
       role: 'Tenant',
       name: 'Jim Tan',
-      fingerprint: '2687 F41D 2583 E0F0',
+      fingerprint: '9E63 72F0 8D24 683B',
     })
   })
 

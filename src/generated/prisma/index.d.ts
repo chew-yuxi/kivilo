@@ -482,6 +482,12 @@ export type AirwallexCatalogCache = $Result.DefaultSelection<Prisma.$AirwallexCa
  * Idempotent ledger of processed Airwallex webhook events.
  */
 export type AirwallexWebhookEvent = $Result.DefaultSelection<Prisma.$AirwallexWebhookEventPayload>
+/**
+ * Model AgentReferral
+ * Agent-to-agent referral ("Give 3 credits, get 5 credits").
+ * refereeId is unique so each new agent can claim a referral at most once.
+ */
+export type AgentReferral = $Result.DefaultSelection<Prisma.$AgentReferralPayload>
 
 /**
  * Enums
@@ -2089,6 +2095,16 @@ export class PrismaClient<
     * ```
     */
   get airwallexWebhookEvent(): Prisma.AirwallexWebhookEventDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.agentReferral`: Exposes CRUD operations for the **AgentReferral** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AgentReferrals
+    * const agentReferrals = await prisma.agentReferral.findMany()
+    * ```
+    */
+  get agentReferral(): Prisma.AgentReferralDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2615,7 +2631,8 @@ export namespace Prisma {
     StagingCreditLedger: 'StagingCreditLedger',
     AirwallexOrder: 'AirwallexOrder',
     AirwallexCatalogCache: 'AirwallexCatalogCache',
-    AirwallexWebhookEvent: 'AirwallexWebhookEvent'
+    AirwallexWebhookEvent: 'AirwallexWebhookEvent',
+    AgentReferral: 'AgentReferral'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2631,7 +2648,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger" | "airwallexOrder" | "airwallexCatalogCache" | "airwallexWebhookEvent"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger" | "airwallexOrder" | "airwallexCatalogCache" | "airwallexWebhookEvent" | "agentReferral"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8555,6 +8572,80 @@ export namespace Prisma {
           }
         }
       }
+      AgentReferral: {
+        payload: Prisma.$AgentReferralPayload<ExtArgs>
+        fields: Prisma.AgentReferralFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AgentReferralFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AgentReferralFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>
+          }
+          findFirst: {
+            args: Prisma.AgentReferralFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AgentReferralFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>
+          }
+          findMany: {
+            args: Prisma.AgentReferralFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>[]
+          }
+          create: {
+            args: Prisma.AgentReferralCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>
+          }
+          createMany: {
+            args: Prisma.AgentReferralCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AgentReferralCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>[]
+          }
+          delete: {
+            args: Prisma.AgentReferralDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>
+          }
+          update: {
+            args: Prisma.AgentReferralUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>
+          }
+          deleteMany: {
+            args: Prisma.AgentReferralDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AgentReferralUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AgentReferralUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>[]
+          }
+          upsert: {
+            args: Prisma.AgentReferralUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentReferralPayload>
+          }
+          aggregate: {
+            args: Prisma.AgentReferralAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAgentReferral>
+          }
+          groupBy: {
+            args: Prisma.AgentReferralGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AgentReferralGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AgentReferralCountArgs<ExtArgs>
+            result: $Utils.Optional<AgentReferralCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8758,6 +8849,7 @@ export namespace Prisma {
     airwallexOrder?: AirwallexOrderOmit
     airwallexCatalogCache?: AirwallexCatalogCacheOmit
     airwallexWebhookEvent?: AirwallexWebhookEventOmit
+    agentReferral?: AgentReferralOmit
   }
 
   /* Types for Logging */
@@ -8883,6 +8975,7 @@ export namespace Prisma {
     listingsCreated: number
     supportCases: number
     supportMessages: number
+    referralsSent: number
   }
 
   export type StakeholderCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8931,6 +9024,7 @@ export namespace Prisma {
     listingsCreated?: boolean | StakeholderCountOutputTypeCountListingsCreatedArgs
     supportCases?: boolean | StakeholderCountOutputTypeCountSupportCasesArgs
     supportMessages?: boolean | StakeholderCountOutputTypeCountSupportMessagesArgs
+    referralsSent?: boolean | StakeholderCountOutputTypeCountReferralsSentArgs
   }
 
   // Custom InputTypes
@@ -9257,6 +9351,13 @@ export namespace Prisma {
    */
   export type StakeholderCountOutputTypeCountSupportMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SupportMessageWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountReferralsSentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AgentReferralWhereInput
   }
 
 
@@ -10747,6 +10848,7 @@ export namespace Prisma {
     locale: string | null
     listingCopyDay: string | null
     listingCopyDayCount: number | null
+    referralCode: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -10764,6 +10866,7 @@ export namespace Prisma {
     locale: string | null
     listingCopyDay: string | null
     listingCopyDayCount: number | null
+    referralCode: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -10781,6 +10884,7 @@ export namespace Prisma {
     locale: number
     listingCopyDay: number
     listingCopyDayCount: number
+    referralCode: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -10808,6 +10912,7 @@ export namespace Prisma {
     locale?: true
     listingCopyDay?: true
     listingCopyDayCount?: true
+    referralCode?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -10825,6 +10930,7 @@ export namespace Prisma {
     locale?: true
     listingCopyDay?: true
     listingCopyDayCount?: true
+    referralCode?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -10842,6 +10948,7 @@ export namespace Prisma {
     locale?: true
     listingCopyDay?: true
     listingCopyDayCount?: true
+    referralCode?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -10946,6 +11053,7 @@ export namespace Prisma {
     locale: string | null
     listingCopyDay: string | null
     listingCopyDayCount: number
+    referralCode: string | null
     createdAt: Date
     updatedAt: Date
     _count: StakeholderCountAggregateOutputType | null
@@ -10982,6 +11090,7 @@ export namespace Prisma {
     locale?: boolean
     listingCopyDay?: boolean
     listingCopyDayCount?: boolean
+    referralCode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     team?: boolean | Stakeholder$teamArgs<ExtArgs>
@@ -11033,6 +11142,8 @@ export namespace Prisma {
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
     supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
     supportMessages?: boolean | Stakeholder$supportMessagesArgs<ExtArgs>
+    referralsSent?: boolean | Stakeholder$referralsSentArgs<ExtArgs>
+    referralReceived?: boolean | Stakeholder$referralReceivedArgs<ExtArgs>
     _count?: boolean | StakeholderCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["stakeholder"]>
 
@@ -11049,6 +11160,7 @@ export namespace Prisma {
     locale?: boolean
     listingCopyDay?: boolean
     listingCopyDayCount?: boolean
+    referralCode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     team?: boolean | Stakeholder$teamArgs<ExtArgs>
@@ -11067,6 +11179,7 @@ export namespace Prisma {
     locale?: boolean
     listingCopyDay?: boolean
     listingCopyDayCount?: boolean
+    referralCode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     team?: boolean | Stakeholder$teamArgs<ExtArgs>
@@ -11085,11 +11198,12 @@ export namespace Prisma {
     locale?: boolean
     listingCopyDay?: boolean
     listingCopyDayCount?: boolean
+    referralCode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type StakeholderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "name" | "idNumber" | "email" | "phone" | "authUserId" | "country" | "teamId" | "locale" | "listingCopyDay" | "listingCopyDayCount" | "createdAt" | "updatedAt", ExtArgs["result"]["stakeholder"]>
+  export type StakeholderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "name" | "idNumber" | "email" | "phone" | "authUserId" | "country" | "teamId" | "locale" | "listingCopyDay" | "listingCopyDayCount" | "referralCode" | "createdAt" | "updatedAt", ExtArgs["result"]["stakeholder"]>
   export type StakeholderInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     team?: boolean | Stakeholder$teamArgs<ExtArgs>
     agencyMemberships?: boolean | Stakeholder$agencyMembershipsArgs<ExtArgs>
@@ -11140,6 +11254,8 @@ export namespace Prisma {
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
     supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
     supportMessages?: boolean | Stakeholder$supportMessagesArgs<ExtArgs>
+    referralsSent?: boolean | Stakeholder$referralsSentArgs<ExtArgs>
+    referralReceived?: boolean | Stakeholder$referralReceivedArgs<ExtArgs>
     _count?: boolean | StakeholderCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type StakeholderIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11204,6 +11320,8 @@ export namespace Prisma {
       listingsCreated: Prisma.$PropertyListingPayload<ExtArgs>[]
       supportCases: Prisma.$SupportCasePayload<ExtArgs>[]
       supportMessages: Prisma.$SupportMessagePayload<ExtArgs>[]
+      referralsSent: Prisma.$AgentReferralPayload<ExtArgs>[]
+      referralReceived: Prisma.$AgentReferralPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -11242,6 +11360,10 @@ export namespace Prisma {
        */
       listingCopyDay: string | null
       listingCopyDayCount: number
+      /**
+       * Personal agent-to-agent referral code, lazily assigned on first referral view.
+       */
+      referralCode: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["stakeholder"]>
@@ -11687,6 +11809,8 @@ export namespace Prisma {
     listingsCreated<T extends Stakeholder$listingsCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$listingsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportCases<T extends Stakeholder$supportCasesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportMessages<T extends Stakeholder$supportMessagesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    referralsSent<T extends Stakeholder$referralsSentArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$referralsSentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    referralReceived<T extends Stakeholder$referralReceivedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$referralReceivedArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11728,6 +11852,7 @@ export namespace Prisma {
     readonly locale: FieldRef<"Stakeholder", 'String'>
     readonly listingCopyDay: FieldRef<"Stakeholder", 'String'>
     readonly listingCopyDayCount: FieldRef<"Stakeholder", 'Int'>
+    readonly referralCode: FieldRef<"Stakeholder", 'String'>
     readonly createdAt: FieldRef<"Stakeholder", 'DateTime'>
     readonly updatedAt: FieldRef<"Stakeholder", 'DateTime'>
   }
@@ -13284,6 +13409,49 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.referralsSent
+   */
+  export type Stakeholder$referralsSentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    where?: AgentReferralWhereInput
+    orderBy?: AgentReferralOrderByWithRelationInput | AgentReferralOrderByWithRelationInput[]
+    cursor?: AgentReferralWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AgentReferralScalarFieldEnum | AgentReferralScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.referralReceived
+   */
+  export type Stakeholder$referralReceivedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    where?: AgentReferralWhereInput
   }
 
   /**
@@ -108128,6 +108296,1186 @@ export namespace Prisma {
 
 
   /**
+   * Model AgentReferral
+   */
+
+  export type AggregateAgentReferral = {
+    _count: AgentReferralCountAggregateOutputType | null
+    _avg: AgentReferralAvgAggregateOutputType | null
+    _sum: AgentReferralSumAggregateOutputType | null
+    _min: AgentReferralMinAggregateOutputType | null
+    _max: AgentReferralMaxAggregateOutputType | null
+  }
+
+  export type AgentReferralAvgAggregateOutputType = {
+    refereeCredits: number | null
+    referrerCredits: number | null
+  }
+
+  export type AgentReferralSumAggregateOutputType = {
+    refereeCredits: number | null
+    referrerCredits: number | null
+  }
+
+  export type AgentReferralMinAggregateOutputType = {
+    id: string | null
+    referrerId: string | null
+    refereeId: string | null
+    referralCode: string | null
+    status: string | null
+    refereeCredits: number | null
+    referrerCredits: number | null
+    qualifiedReason: string | null
+    qualifiedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AgentReferralMaxAggregateOutputType = {
+    id: string | null
+    referrerId: string | null
+    refereeId: string | null
+    referralCode: string | null
+    status: string | null
+    refereeCredits: number | null
+    referrerCredits: number | null
+    qualifiedReason: string | null
+    qualifiedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AgentReferralCountAggregateOutputType = {
+    id: number
+    referrerId: number
+    refereeId: number
+    referralCode: number
+    status: number
+    refereeCredits: number
+    referrerCredits: number
+    qualifiedReason: number
+    qualifiedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AgentReferralAvgAggregateInputType = {
+    refereeCredits?: true
+    referrerCredits?: true
+  }
+
+  export type AgentReferralSumAggregateInputType = {
+    refereeCredits?: true
+    referrerCredits?: true
+  }
+
+  export type AgentReferralMinAggregateInputType = {
+    id?: true
+    referrerId?: true
+    refereeId?: true
+    referralCode?: true
+    status?: true
+    refereeCredits?: true
+    referrerCredits?: true
+    qualifiedReason?: true
+    qualifiedAt?: true
+    createdAt?: true
+  }
+
+  export type AgentReferralMaxAggregateInputType = {
+    id?: true
+    referrerId?: true
+    refereeId?: true
+    referralCode?: true
+    status?: true
+    refereeCredits?: true
+    referrerCredits?: true
+    qualifiedReason?: true
+    qualifiedAt?: true
+    createdAt?: true
+  }
+
+  export type AgentReferralCountAggregateInputType = {
+    id?: true
+    referrerId?: true
+    refereeId?: true
+    referralCode?: true
+    status?: true
+    refereeCredits?: true
+    referrerCredits?: true
+    qualifiedReason?: true
+    qualifiedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AgentReferralAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AgentReferral to aggregate.
+     */
+    where?: AgentReferralWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AgentReferrals to fetch.
+     */
+    orderBy?: AgentReferralOrderByWithRelationInput | AgentReferralOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AgentReferralWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AgentReferrals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AgentReferrals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AgentReferrals
+    **/
+    _count?: true | AgentReferralCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AgentReferralAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AgentReferralSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AgentReferralMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AgentReferralMaxAggregateInputType
+  }
+
+  export type GetAgentReferralAggregateType<T extends AgentReferralAggregateArgs> = {
+        [P in keyof T & keyof AggregateAgentReferral]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAgentReferral[P]>
+      : GetScalarType<T[P], AggregateAgentReferral[P]>
+  }
+
+
+
+
+  export type AgentReferralGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AgentReferralWhereInput
+    orderBy?: AgentReferralOrderByWithAggregationInput | AgentReferralOrderByWithAggregationInput[]
+    by: AgentReferralScalarFieldEnum[] | AgentReferralScalarFieldEnum
+    having?: AgentReferralScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AgentReferralCountAggregateInputType | true
+    _avg?: AgentReferralAvgAggregateInputType
+    _sum?: AgentReferralSumAggregateInputType
+    _min?: AgentReferralMinAggregateInputType
+    _max?: AgentReferralMaxAggregateInputType
+  }
+
+  export type AgentReferralGroupByOutputType = {
+    id: string
+    referrerId: string
+    refereeId: string
+    referralCode: string
+    status: string
+    refereeCredits: number
+    referrerCredits: number
+    qualifiedReason: string | null
+    qualifiedAt: Date | null
+    createdAt: Date
+    _count: AgentReferralCountAggregateOutputType | null
+    _avg: AgentReferralAvgAggregateOutputType | null
+    _sum: AgentReferralSumAggregateOutputType | null
+    _min: AgentReferralMinAggregateOutputType | null
+    _max: AgentReferralMaxAggregateOutputType | null
+  }
+
+  type GetAgentReferralGroupByPayload<T extends AgentReferralGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AgentReferralGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AgentReferralGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AgentReferralGroupByOutputType[P]>
+            : GetScalarType<T[P], AgentReferralGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AgentReferralSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    referrerId?: boolean
+    refereeId?: boolean
+    referralCode?: boolean
+    status?: boolean
+    refereeCredits?: boolean
+    referrerCredits?: boolean
+    qualifiedReason?: boolean
+    qualifiedAt?: boolean
+    createdAt?: boolean
+    referrer?: boolean | StakeholderDefaultArgs<ExtArgs>
+    referee?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["agentReferral"]>
+
+  export type AgentReferralSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    referrerId?: boolean
+    refereeId?: boolean
+    referralCode?: boolean
+    status?: boolean
+    refereeCredits?: boolean
+    referrerCredits?: boolean
+    qualifiedReason?: boolean
+    qualifiedAt?: boolean
+    createdAt?: boolean
+    referrer?: boolean | StakeholderDefaultArgs<ExtArgs>
+    referee?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["agentReferral"]>
+
+  export type AgentReferralSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    referrerId?: boolean
+    refereeId?: boolean
+    referralCode?: boolean
+    status?: boolean
+    refereeCredits?: boolean
+    referrerCredits?: boolean
+    qualifiedReason?: boolean
+    qualifiedAt?: boolean
+    createdAt?: boolean
+    referrer?: boolean | StakeholderDefaultArgs<ExtArgs>
+    referee?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["agentReferral"]>
+
+  export type AgentReferralSelectScalar = {
+    id?: boolean
+    referrerId?: boolean
+    refereeId?: boolean
+    referralCode?: boolean
+    status?: boolean
+    refereeCredits?: boolean
+    referrerCredits?: boolean
+    qualifiedReason?: boolean
+    qualifiedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type AgentReferralOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "referrerId" | "refereeId" | "referralCode" | "status" | "refereeCredits" | "referrerCredits" | "qualifiedReason" | "qualifiedAt" | "createdAt", ExtArgs["result"]["agentReferral"]>
+  export type AgentReferralInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    referrer?: boolean | StakeholderDefaultArgs<ExtArgs>
+    referee?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type AgentReferralIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    referrer?: boolean | StakeholderDefaultArgs<ExtArgs>
+    referee?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type AgentReferralIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    referrer?: boolean | StakeholderDefaultArgs<ExtArgs>
+    referee?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+
+  export type $AgentReferralPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AgentReferral"
+    objects: {
+      referrer: Prisma.$StakeholderPayload<ExtArgs>
+      referee: Prisma.$StakeholderPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      referrerId: string
+      refereeId: string
+      referralCode: string
+      /**
+       * PENDING | REWARDED | CAPPED
+       */
+      status: string
+      refereeCredits: number
+      referrerCredits: number
+      /**
+       * STAGING | INSPECTION
+       */
+      qualifiedReason: string | null
+      qualifiedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["agentReferral"]>
+    composites: {}
+  }
+
+  type AgentReferralGetPayload<S extends boolean | null | undefined | AgentReferralDefaultArgs> = $Result.GetResult<Prisma.$AgentReferralPayload, S>
+
+  type AgentReferralCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AgentReferralFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AgentReferralCountAggregateInputType | true
+    }
+
+  export interface AgentReferralDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AgentReferral'], meta: { name: 'AgentReferral' } }
+    /**
+     * Find zero or one AgentReferral that matches the filter.
+     * @param {AgentReferralFindUniqueArgs} args - Arguments to find a AgentReferral
+     * @example
+     * // Get one AgentReferral
+     * const agentReferral = await prisma.agentReferral.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AgentReferralFindUniqueArgs>(args: SelectSubset<T, AgentReferralFindUniqueArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AgentReferral that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AgentReferralFindUniqueOrThrowArgs} args - Arguments to find a AgentReferral
+     * @example
+     * // Get one AgentReferral
+     * const agentReferral = await prisma.agentReferral.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AgentReferralFindUniqueOrThrowArgs>(args: SelectSubset<T, AgentReferralFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AgentReferral that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentReferralFindFirstArgs} args - Arguments to find a AgentReferral
+     * @example
+     * // Get one AgentReferral
+     * const agentReferral = await prisma.agentReferral.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AgentReferralFindFirstArgs>(args?: SelectSubset<T, AgentReferralFindFirstArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AgentReferral that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentReferralFindFirstOrThrowArgs} args - Arguments to find a AgentReferral
+     * @example
+     * // Get one AgentReferral
+     * const agentReferral = await prisma.agentReferral.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AgentReferralFindFirstOrThrowArgs>(args?: SelectSubset<T, AgentReferralFindFirstOrThrowArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AgentReferrals that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentReferralFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AgentReferrals
+     * const agentReferrals = await prisma.agentReferral.findMany()
+     * 
+     * // Get first 10 AgentReferrals
+     * const agentReferrals = await prisma.agentReferral.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const agentReferralWithIdOnly = await prisma.agentReferral.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AgentReferralFindManyArgs>(args?: SelectSubset<T, AgentReferralFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AgentReferral.
+     * @param {AgentReferralCreateArgs} args - Arguments to create a AgentReferral.
+     * @example
+     * // Create one AgentReferral
+     * const AgentReferral = await prisma.agentReferral.create({
+     *   data: {
+     *     // ... data to create a AgentReferral
+     *   }
+     * })
+     * 
+     */
+    create<T extends AgentReferralCreateArgs>(args: SelectSubset<T, AgentReferralCreateArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AgentReferrals.
+     * @param {AgentReferralCreateManyArgs} args - Arguments to create many AgentReferrals.
+     * @example
+     * // Create many AgentReferrals
+     * const agentReferral = await prisma.agentReferral.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AgentReferralCreateManyArgs>(args?: SelectSubset<T, AgentReferralCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AgentReferrals and returns the data saved in the database.
+     * @param {AgentReferralCreateManyAndReturnArgs} args - Arguments to create many AgentReferrals.
+     * @example
+     * // Create many AgentReferrals
+     * const agentReferral = await prisma.agentReferral.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AgentReferrals and only return the `id`
+     * const agentReferralWithIdOnly = await prisma.agentReferral.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AgentReferralCreateManyAndReturnArgs>(args?: SelectSubset<T, AgentReferralCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AgentReferral.
+     * @param {AgentReferralDeleteArgs} args - Arguments to delete one AgentReferral.
+     * @example
+     * // Delete one AgentReferral
+     * const AgentReferral = await prisma.agentReferral.delete({
+     *   where: {
+     *     // ... filter to delete one AgentReferral
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AgentReferralDeleteArgs>(args: SelectSubset<T, AgentReferralDeleteArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AgentReferral.
+     * @param {AgentReferralUpdateArgs} args - Arguments to update one AgentReferral.
+     * @example
+     * // Update one AgentReferral
+     * const agentReferral = await prisma.agentReferral.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AgentReferralUpdateArgs>(args: SelectSubset<T, AgentReferralUpdateArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AgentReferrals.
+     * @param {AgentReferralDeleteManyArgs} args - Arguments to filter AgentReferrals to delete.
+     * @example
+     * // Delete a few AgentReferrals
+     * const { count } = await prisma.agentReferral.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AgentReferralDeleteManyArgs>(args?: SelectSubset<T, AgentReferralDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AgentReferrals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentReferralUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AgentReferrals
+     * const agentReferral = await prisma.agentReferral.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AgentReferralUpdateManyArgs>(args: SelectSubset<T, AgentReferralUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AgentReferrals and returns the data updated in the database.
+     * @param {AgentReferralUpdateManyAndReturnArgs} args - Arguments to update many AgentReferrals.
+     * @example
+     * // Update many AgentReferrals
+     * const agentReferral = await prisma.agentReferral.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AgentReferrals and only return the `id`
+     * const agentReferralWithIdOnly = await prisma.agentReferral.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AgentReferralUpdateManyAndReturnArgs>(args: SelectSubset<T, AgentReferralUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AgentReferral.
+     * @param {AgentReferralUpsertArgs} args - Arguments to update or create a AgentReferral.
+     * @example
+     * // Update or create a AgentReferral
+     * const agentReferral = await prisma.agentReferral.upsert({
+     *   create: {
+     *     // ... data to create a AgentReferral
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AgentReferral we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AgentReferralUpsertArgs>(args: SelectSubset<T, AgentReferralUpsertArgs<ExtArgs>>): Prisma__AgentReferralClient<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AgentReferrals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentReferralCountArgs} args - Arguments to filter AgentReferrals to count.
+     * @example
+     * // Count the number of AgentReferrals
+     * const count = await prisma.agentReferral.count({
+     *   where: {
+     *     // ... the filter for the AgentReferrals we want to count
+     *   }
+     * })
+    **/
+    count<T extends AgentReferralCountArgs>(
+      args?: Subset<T, AgentReferralCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AgentReferralCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AgentReferral.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentReferralAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AgentReferralAggregateArgs>(args: Subset<T, AgentReferralAggregateArgs>): Prisma.PrismaPromise<GetAgentReferralAggregateType<T>>
+
+    /**
+     * Group by AgentReferral.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentReferralGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AgentReferralGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AgentReferralGroupByArgs['orderBy'] }
+        : { orderBy?: AgentReferralGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AgentReferralGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAgentReferralGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AgentReferral model
+   */
+  readonly fields: AgentReferralFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AgentReferral.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AgentReferralClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    referrer<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    referee<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AgentReferral model
+   */
+  interface AgentReferralFieldRefs {
+    readonly id: FieldRef<"AgentReferral", 'String'>
+    readonly referrerId: FieldRef<"AgentReferral", 'String'>
+    readonly refereeId: FieldRef<"AgentReferral", 'String'>
+    readonly referralCode: FieldRef<"AgentReferral", 'String'>
+    readonly status: FieldRef<"AgentReferral", 'String'>
+    readonly refereeCredits: FieldRef<"AgentReferral", 'Int'>
+    readonly referrerCredits: FieldRef<"AgentReferral", 'Int'>
+    readonly qualifiedReason: FieldRef<"AgentReferral", 'String'>
+    readonly qualifiedAt: FieldRef<"AgentReferral", 'DateTime'>
+    readonly createdAt: FieldRef<"AgentReferral", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AgentReferral findUnique
+   */
+  export type AgentReferralFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentReferral to fetch.
+     */
+    where: AgentReferralWhereUniqueInput
+  }
+
+  /**
+   * AgentReferral findUniqueOrThrow
+   */
+  export type AgentReferralFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentReferral to fetch.
+     */
+    where: AgentReferralWhereUniqueInput
+  }
+
+  /**
+   * AgentReferral findFirst
+   */
+  export type AgentReferralFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentReferral to fetch.
+     */
+    where?: AgentReferralWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AgentReferrals to fetch.
+     */
+    orderBy?: AgentReferralOrderByWithRelationInput | AgentReferralOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AgentReferrals.
+     */
+    cursor?: AgentReferralWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AgentReferrals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AgentReferrals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AgentReferrals.
+     */
+    distinct?: AgentReferralScalarFieldEnum | AgentReferralScalarFieldEnum[]
+  }
+
+  /**
+   * AgentReferral findFirstOrThrow
+   */
+  export type AgentReferralFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentReferral to fetch.
+     */
+    where?: AgentReferralWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AgentReferrals to fetch.
+     */
+    orderBy?: AgentReferralOrderByWithRelationInput | AgentReferralOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AgentReferrals.
+     */
+    cursor?: AgentReferralWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AgentReferrals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AgentReferrals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AgentReferrals.
+     */
+    distinct?: AgentReferralScalarFieldEnum | AgentReferralScalarFieldEnum[]
+  }
+
+  /**
+   * AgentReferral findMany
+   */
+  export type AgentReferralFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentReferrals to fetch.
+     */
+    where?: AgentReferralWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AgentReferrals to fetch.
+     */
+    orderBy?: AgentReferralOrderByWithRelationInput | AgentReferralOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AgentReferrals.
+     */
+    cursor?: AgentReferralWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AgentReferrals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AgentReferrals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AgentReferrals.
+     */
+    distinct?: AgentReferralScalarFieldEnum | AgentReferralScalarFieldEnum[]
+  }
+
+  /**
+   * AgentReferral create
+   */
+  export type AgentReferralCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AgentReferral.
+     */
+    data: XOR<AgentReferralCreateInput, AgentReferralUncheckedCreateInput>
+  }
+
+  /**
+   * AgentReferral createMany
+   */
+  export type AgentReferralCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AgentReferrals.
+     */
+    data: AgentReferralCreateManyInput | AgentReferralCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AgentReferral createManyAndReturn
+   */
+  export type AgentReferralCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * The data used to create many AgentReferrals.
+     */
+    data: AgentReferralCreateManyInput | AgentReferralCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AgentReferral update
+   */
+  export type AgentReferralUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AgentReferral.
+     */
+    data: XOR<AgentReferralUpdateInput, AgentReferralUncheckedUpdateInput>
+    /**
+     * Choose, which AgentReferral to update.
+     */
+    where: AgentReferralWhereUniqueInput
+  }
+
+  /**
+   * AgentReferral updateMany
+   */
+  export type AgentReferralUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AgentReferrals.
+     */
+    data: XOR<AgentReferralUpdateManyMutationInput, AgentReferralUncheckedUpdateManyInput>
+    /**
+     * Filter which AgentReferrals to update
+     */
+    where?: AgentReferralWhereInput
+    /**
+     * Limit how many AgentReferrals to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AgentReferral updateManyAndReturn
+   */
+  export type AgentReferralUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * The data used to update AgentReferrals.
+     */
+    data: XOR<AgentReferralUpdateManyMutationInput, AgentReferralUncheckedUpdateManyInput>
+    /**
+     * Filter which AgentReferrals to update
+     */
+    where?: AgentReferralWhereInput
+    /**
+     * Limit how many AgentReferrals to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AgentReferral upsert
+   */
+  export type AgentReferralUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AgentReferral to update in case it exists.
+     */
+    where: AgentReferralWhereUniqueInput
+    /**
+     * In case the AgentReferral found by the `where` argument doesn't exist, create a new AgentReferral with this data.
+     */
+    create: XOR<AgentReferralCreateInput, AgentReferralUncheckedCreateInput>
+    /**
+     * In case the AgentReferral was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AgentReferralUpdateInput, AgentReferralUncheckedUpdateInput>
+  }
+
+  /**
+   * AgentReferral delete
+   */
+  export type AgentReferralDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+    /**
+     * Filter which AgentReferral to delete.
+     */
+    where: AgentReferralWhereUniqueInput
+  }
+
+  /**
+   * AgentReferral deleteMany
+   */
+  export type AgentReferralDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AgentReferrals to delete
+     */
+    where?: AgentReferralWhereInput
+    /**
+     * Limit how many AgentReferrals to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AgentReferral without action
+   */
+  export type AgentReferralDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentReferral
+     */
+    select?: AgentReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentReferral
+     */
+    omit?: AgentReferralOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentReferralInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -108154,6 +109502,7 @@ export namespace Prisma {
     locale: 'locale',
     listingCopyDay: 'listingCopyDay',
     listingCopyDayCount: 'listingCopyDayCount',
+    referralCode: 'referralCode',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -109471,6 +110820,22 @@ export namespace Prisma {
   export type AirwallexWebhookEventScalarFieldEnum = (typeof AirwallexWebhookEventScalarFieldEnum)[keyof typeof AirwallexWebhookEventScalarFieldEnum]
 
 
+  export const AgentReferralScalarFieldEnum: {
+    id: 'id',
+    referrerId: 'referrerId',
+    refereeId: 'refereeId',
+    referralCode: 'referralCode',
+    status: 'status',
+    refereeCredits: 'refereeCredits',
+    referrerCredits: 'referrerCredits',
+    qualifiedReason: 'qualifiedReason',
+    qualifiedAt: 'qualifiedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type AgentReferralScalarFieldEnum = (typeof AgentReferralScalarFieldEnum)[keyof typeof AgentReferralScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -110320,6 +111685,7 @@ export namespace Prisma {
     locale?: StringNullableFilter<"Stakeholder"> | string | null
     listingCopyDay?: StringNullableFilter<"Stakeholder"> | string | null
     listingCopyDayCount?: IntFilter<"Stakeholder"> | number
+    referralCode?: StringNullableFilter<"Stakeholder"> | string | null
     createdAt?: DateTimeFilter<"Stakeholder"> | Date | string
     updatedAt?: DateTimeFilter<"Stakeholder"> | Date | string
     team?: XOR<TeamNullableScalarRelationFilter, TeamWhereInput> | null
@@ -110371,6 +111737,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingListRelationFilter
     supportCases?: SupportCaseListRelationFilter
     supportMessages?: SupportMessageListRelationFilter
+    referralsSent?: AgentReferralListRelationFilter
+    referralReceived?: XOR<AgentReferralNullableScalarRelationFilter, AgentReferralWhereInput> | null
   }
 
   export type StakeholderOrderByWithRelationInput = {
@@ -110386,6 +111754,7 @@ export namespace Prisma {
     locale?: SortOrderInput | SortOrder
     listingCopyDay?: SortOrderInput | SortOrder
     listingCopyDayCount?: SortOrder
+    referralCode?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     team?: TeamOrderByWithRelationInput
@@ -110437,12 +111806,15 @@ export namespace Prisma {
     listingsCreated?: PropertyListingOrderByRelationAggregateInput
     supportCases?: SupportCaseOrderByRelationAggregateInput
     supportMessages?: SupportMessageOrderByRelationAggregateInput
+    referralsSent?: AgentReferralOrderByRelationAggregateInput
+    referralReceived?: AgentReferralOrderByWithRelationInput
   }
 
   export type StakeholderWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     email?: string
     authUserId?: string
+    referralCode?: string
     AND?: StakeholderWhereInput | StakeholderWhereInput[]
     OR?: StakeholderWhereInput[]
     NOT?: StakeholderWhereInput | StakeholderWhereInput[]
@@ -110506,7 +111878,9 @@ export namespace Prisma {
     listingsCreated?: PropertyListingListRelationFilter
     supportCases?: SupportCaseListRelationFilter
     supportMessages?: SupportMessageListRelationFilter
-  }, "id" | "email" | "authUserId">
+    referralsSent?: AgentReferralListRelationFilter
+    referralReceived?: XOR<AgentReferralNullableScalarRelationFilter, AgentReferralWhereInput> | null
+  }, "id" | "email" | "authUserId" | "referralCode">
 
   export type StakeholderOrderByWithAggregationInput = {
     id?: SortOrder
@@ -110521,6 +111895,7 @@ export namespace Prisma {
     locale?: SortOrderInput | SortOrder
     listingCopyDay?: SortOrderInput | SortOrder
     listingCopyDayCount?: SortOrder
+    referralCode?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: StakeholderCountOrderByAggregateInput
@@ -110546,6 +111921,7 @@ export namespace Prisma {
     locale?: StringNullableWithAggregatesFilter<"Stakeholder"> | string | null
     listingCopyDay?: StringNullableWithAggregatesFilter<"Stakeholder"> | string | null
     listingCopyDayCount?: IntWithAggregatesFilter<"Stakeholder"> | number
+    referralCode?: StringNullableWithAggregatesFilter<"Stakeholder"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Stakeholder"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Stakeholder"> | Date | string
   }
@@ -117636,6 +119012,91 @@ export namespace Prisma {
     processedAt?: DateTimeWithAggregatesFilter<"AirwallexWebhookEvent"> | Date | string
   }
 
+  export type AgentReferralWhereInput = {
+    AND?: AgentReferralWhereInput | AgentReferralWhereInput[]
+    OR?: AgentReferralWhereInput[]
+    NOT?: AgentReferralWhereInput | AgentReferralWhereInput[]
+    id?: StringFilter<"AgentReferral"> | string
+    referrerId?: StringFilter<"AgentReferral"> | string
+    refereeId?: StringFilter<"AgentReferral"> | string
+    referralCode?: StringFilter<"AgentReferral"> | string
+    status?: StringFilter<"AgentReferral"> | string
+    refereeCredits?: IntFilter<"AgentReferral"> | number
+    referrerCredits?: IntFilter<"AgentReferral"> | number
+    qualifiedReason?: StringNullableFilter<"AgentReferral"> | string | null
+    qualifiedAt?: DateTimeNullableFilter<"AgentReferral"> | Date | string | null
+    createdAt?: DateTimeFilter<"AgentReferral"> | Date | string
+    referrer?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    referee?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+  }
+
+  export type AgentReferralOrderByWithRelationInput = {
+    id?: SortOrder
+    referrerId?: SortOrder
+    refereeId?: SortOrder
+    referralCode?: SortOrder
+    status?: SortOrder
+    refereeCredits?: SortOrder
+    referrerCredits?: SortOrder
+    qualifiedReason?: SortOrderInput | SortOrder
+    qualifiedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    referrer?: StakeholderOrderByWithRelationInput
+    referee?: StakeholderOrderByWithRelationInput
+  }
+
+  export type AgentReferralWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    refereeId?: string
+    AND?: AgentReferralWhereInput | AgentReferralWhereInput[]
+    OR?: AgentReferralWhereInput[]
+    NOT?: AgentReferralWhereInput | AgentReferralWhereInput[]
+    referrerId?: StringFilter<"AgentReferral"> | string
+    referralCode?: StringFilter<"AgentReferral"> | string
+    status?: StringFilter<"AgentReferral"> | string
+    refereeCredits?: IntFilter<"AgentReferral"> | number
+    referrerCredits?: IntFilter<"AgentReferral"> | number
+    qualifiedReason?: StringNullableFilter<"AgentReferral"> | string | null
+    qualifiedAt?: DateTimeNullableFilter<"AgentReferral"> | Date | string | null
+    createdAt?: DateTimeFilter<"AgentReferral"> | Date | string
+    referrer?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    referee?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+  }, "id" | "refereeId">
+
+  export type AgentReferralOrderByWithAggregationInput = {
+    id?: SortOrder
+    referrerId?: SortOrder
+    refereeId?: SortOrder
+    referralCode?: SortOrder
+    status?: SortOrder
+    refereeCredits?: SortOrder
+    referrerCredits?: SortOrder
+    qualifiedReason?: SortOrderInput | SortOrder
+    qualifiedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AgentReferralCountOrderByAggregateInput
+    _avg?: AgentReferralAvgOrderByAggregateInput
+    _max?: AgentReferralMaxOrderByAggregateInput
+    _min?: AgentReferralMinOrderByAggregateInput
+    _sum?: AgentReferralSumOrderByAggregateInput
+  }
+
+  export type AgentReferralScalarWhereWithAggregatesInput = {
+    AND?: AgentReferralScalarWhereWithAggregatesInput | AgentReferralScalarWhereWithAggregatesInput[]
+    OR?: AgentReferralScalarWhereWithAggregatesInput[]
+    NOT?: AgentReferralScalarWhereWithAggregatesInput | AgentReferralScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AgentReferral"> | string
+    referrerId?: StringWithAggregatesFilter<"AgentReferral"> | string
+    refereeId?: StringWithAggregatesFilter<"AgentReferral"> | string
+    referralCode?: StringWithAggregatesFilter<"AgentReferral"> | string
+    status?: StringWithAggregatesFilter<"AgentReferral"> | string
+    refereeCredits?: IntWithAggregatesFilter<"AgentReferral"> | number
+    referrerCredits?: IntWithAggregatesFilter<"AgentReferral"> | number
+    qualifiedReason?: StringNullableWithAggregatesFilter<"AgentReferral"> | string | null
+    qualifiedAt?: DateTimeNullableWithAggregatesFilter<"AgentReferral"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AgentReferral"> | Date | string
+  }
+
   export type StakeholderCreateInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -117648,6 +119109,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -117699,6 +119161,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateInput = {
@@ -117714,6 +119178,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -117764,6 +119229,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUpdateInput = {
@@ -117778,6 +119245,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -117829,6 +119297,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateInput = {
@@ -117844,6 +119314,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -117894,6 +119365,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderCreateManyInput = {
@@ -117909,6 +119382,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -117925,6 +119399,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -117942,6 +119417,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -125683,6 +127159,95 @@ export namespace Prisma {
     processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AgentReferralCreateInput = {
+    id?: string
+    referralCode: string
+    status?: string
+    refereeCredits?: number
+    referrerCredits?: number
+    qualifiedReason?: string | null
+    qualifiedAt?: Date | string | null
+    createdAt?: Date | string
+    referrer: StakeholderCreateNestedOneWithoutReferralsSentInput
+    referee: StakeholderCreateNestedOneWithoutReferralReceivedInput
+  }
+
+  export type AgentReferralUncheckedCreateInput = {
+    id?: string
+    referrerId: string
+    refereeId: string
+    referralCode: string
+    status?: string
+    refereeCredits?: number
+    referrerCredits?: number
+    qualifiedReason?: string | null
+    qualifiedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AgentReferralUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    referrer?: StakeholderUpdateOneRequiredWithoutReferralsSentNestedInput
+    referee?: StakeholderUpdateOneRequiredWithoutReferralReceivedNestedInput
+  }
+
+  export type AgentReferralUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referrerId?: StringFieldUpdateOperationsInput | string
+    refereeId?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentReferralCreateManyInput = {
+    id?: string
+    referrerId: string
+    refereeId: string
+    referralCode: string
+    status?: string
+    refereeCredits?: number
+    referrerCredits?: number
+    qualifiedReason?: string | null
+    qualifiedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AgentReferralUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentReferralUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referrerId?: StringFieldUpdateOperationsInput | string
+    refereeId?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -125985,6 +127550,17 @@ export namespace Prisma {
     none?: SupportMessageWhereInput
   }
 
+  export type AgentReferralListRelationFilter = {
+    every?: AgentReferralWhereInput
+    some?: AgentReferralWhereInput
+    none?: AgentReferralWhereInput
+  }
+
+  export type AgentReferralNullableScalarRelationFilter = {
+    is?: AgentReferralWhereInput | null
+    isNot?: AgentReferralWhereInput | null
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -126134,6 +127710,10 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type AgentReferralOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type StakeholderCountOrderByAggregateInput = {
     id?: SortOrder
     kind?: SortOrder
@@ -126147,6 +127727,7 @@ export namespace Prisma {
     locale?: SortOrder
     listingCopyDay?: SortOrder
     listingCopyDayCount?: SortOrder
+    referralCode?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -126168,6 +127749,7 @@ export namespace Prisma {
     locale?: SortOrder
     listingCopyDay?: SortOrder
     listingCopyDayCount?: SortOrder
+    referralCode?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -126185,6 +127767,7 @@ export namespace Prisma {
     locale?: SortOrder
     listingCopyDay?: SortOrder
     listingCopyDayCount?: SortOrder
+    referralCode?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -131591,6 +133174,55 @@ export namespace Prisma {
     processedAt?: SortOrder
   }
 
+  export type AgentReferralCountOrderByAggregateInput = {
+    id?: SortOrder
+    referrerId?: SortOrder
+    refereeId?: SortOrder
+    referralCode?: SortOrder
+    status?: SortOrder
+    refereeCredits?: SortOrder
+    referrerCredits?: SortOrder
+    qualifiedReason?: SortOrder
+    qualifiedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AgentReferralAvgOrderByAggregateInput = {
+    refereeCredits?: SortOrder
+    referrerCredits?: SortOrder
+  }
+
+  export type AgentReferralMaxOrderByAggregateInput = {
+    id?: SortOrder
+    referrerId?: SortOrder
+    refereeId?: SortOrder
+    referralCode?: SortOrder
+    status?: SortOrder
+    refereeCredits?: SortOrder
+    referrerCredits?: SortOrder
+    qualifiedReason?: SortOrder
+    qualifiedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AgentReferralMinOrderByAggregateInput = {
+    id?: SortOrder
+    referrerId?: SortOrder
+    refereeId?: SortOrder
+    referralCode?: SortOrder
+    status?: SortOrder
+    refereeCredits?: SortOrder
+    referrerCredits?: SortOrder
+    qualifiedReason?: SortOrder
+    qualifiedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AgentReferralSumOrderByAggregateInput = {
+    refereeCredits?: SortOrder
+    referrerCredits?: SortOrder
+  }
+
   export type TeamCreateNestedOneWithoutMembersInput = {
     create?: XOR<TeamCreateWithoutMembersInput, TeamUncheckedCreateWithoutMembersInput>
     connectOrCreate?: TeamCreateOrConnectWithoutMembersInput
@@ -131930,6 +133562,19 @@ export namespace Prisma {
     connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
   }
 
+  export type AgentReferralCreateNestedManyWithoutReferrerInput = {
+    create?: XOR<AgentReferralCreateWithoutReferrerInput, AgentReferralUncheckedCreateWithoutReferrerInput> | AgentReferralCreateWithoutReferrerInput[] | AgentReferralUncheckedCreateWithoutReferrerInput[]
+    connectOrCreate?: AgentReferralCreateOrConnectWithoutReferrerInput | AgentReferralCreateOrConnectWithoutReferrerInput[]
+    createMany?: AgentReferralCreateManyReferrerInputEnvelope
+    connect?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+  }
+
+  export type AgentReferralCreateNestedOneWithoutRefereeInput = {
+    create?: XOR<AgentReferralCreateWithoutRefereeInput, AgentReferralUncheckedCreateWithoutRefereeInput>
+    connectOrCreate?: AgentReferralCreateOrConnectWithoutRefereeInput
+    connect?: AgentReferralWhereUniqueInput
+  }
+
   export type AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput = {
     create?: XOR<AgencyMembershipCreateWithoutStakeholderInput, AgencyMembershipUncheckedCreateWithoutStakeholderInput> | AgencyMembershipCreateWithoutStakeholderInput[] | AgencyMembershipUncheckedCreateWithoutStakeholderInput[]
     connectOrCreate?: AgencyMembershipCreateOrConnectWithoutStakeholderInput | AgencyMembershipCreateOrConnectWithoutStakeholderInput[]
@@ -132261,6 +133906,19 @@ export namespace Prisma {
     connectOrCreate?: SupportMessageCreateOrConnectWithoutAuthorUserInput | SupportMessageCreateOrConnectWithoutAuthorUserInput[]
     createMany?: SupportMessageCreateManyAuthorUserInputEnvelope
     connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+  }
+
+  export type AgentReferralUncheckedCreateNestedManyWithoutReferrerInput = {
+    create?: XOR<AgentReferralCreateWithoutReferrerInput, AgentReferralUncheckedCreateWithoutReferrerInput> | AgentReferralCreateWithoutReferrerInput[] | AgentReferralUncheckedCreateWithoutReferrerInput[]
+    connectOrCreate?: AgentReferralCreateOrConnectWithoutReferrerInput | AgentReferralCreateOrConnectWithoutReferrerInput[]
+    createMany?: AgentReferralCreateManyReferrerInputEnvelope
+    connect?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+  }
+
+  export type AgentReferralUncheckedCreateNestedOneWithoutRefereeInput = {
+    create?: XOR<AgentReferralCreateWithoutRefereeInput, AgentReferralUncheckedCreateWithoutRefereeInput>
+    connectOrCreate?: AgentReferralCreateOrConnectWithoutRefereeInput
+    connect?: AgentReferralWhereUniqueInput
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -132961,6 +134619,30 @@ export namespace Prisma {
     deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
   }
 
+  export type AgentReferralUpdateManyWithoutReferrerNestedInput = {
+    create?: XOR<AgentReferralCreateWithoutReferrerInput, AgentReferralUncheckedCreateWithoutReferrerInput> | AgentReferralCreateWithoutReferrerInput[] | AgentReferralUncheckedCreateWithoutReferrerInput[]
+    connectOrCreate?: AgentReferralCreateOrConnectWithoutReferrerInput | AgentReferralCreateOrConnectWithoutReferrerInput[]
+    upsert?: AgentReferralUpsertWithWhereUniqueWithoutReferrerInput | AgentReferralUpsertWithWhereUniqueWithoutReferrerInput[]
+    createMany?: AgentReferralCreateManyReferrerInputEnvelope
+    set?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+    disconnect?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+    delete?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+    connect?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+    update?: AgentReferralUpdateWithWhereUniqueWithoutReferrerInput | AgentReferralUpdateWithWhereUniqueWithoutReferrerInput[]
+    updateMany?: AgentReferralUpdateManyWithWhereWithoutReferrerInput | AgentReferralUpdateManyWithWhereWithoutReferrerInput[]
+    deleteMany?: AgentReferralScalarWhereInput | AgentReferralScalarWhereInput[]
+  }
+
+  export type AgentReferralUpdateOneWithoutRefereeNestedInput = {
+    create?: XOR<AgentReferralCreateWithoutRefereeInput, AgentReferralUncheckedCreateWithoutRefereeInput>
+    connectOrCreate?: AgentReferralCreateOrConnectWithoutRefereeInput
+    upsert?: AgentReferralUpsertWithoutRefereeInput
+    disconnect?: AgentReferralWhereInput | boolean
+    delete?: AgentReferralWhereInput | boolean
+    connect?: AgentReferralWhereUniqueInput
+    update?: XOR<XOR<AgentReferralUpdateToOneWithWhereWithoutRefereeInput, AgentReferralUpdateWithoutRefereeInput>, AgentReferralUncheckedUpdateWithoutRefereeInput>
+  }
+
   export type AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput = {
     create?: XOR<AgencyMembershipCreateWithoutStakeholderInput, AgencyMembershipUncheckedCreateWithoutStakeholderInput> | AgencyMembershipCreateWithoutStakeholderInput[] | AgencyMembershipUncheckedCreateWithoutStakeholderInput[]
     connectOrCreate?: AgencyMembershipCreateOrConnectWithoutStakeholderInput | AgencyMembershipCreateOrConnectWithoutStakeholderInput[]
@@ -133619,6 +135301,30 @@ export namespace Prisma {
     update?: SupportMessageUpdateWithWhereUniqueWithoutAuthorUserInput | SupportMessageUpdateWithWhereUniqueWithoutAuthorUserInput[]
     updateMany?: SupportMessageUpdateManyWithWhereWithoutAuthorUserInput | SupportMessageUpdateManyWithWhereWithoutAuthorUserInput[]
     deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+  }
+
+  export type AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput = {
+    create?: XOR<AgentReferralCreateWithoutReferrerInput, AgentReferralUncheckedCreateWithoutReferrerInput> | AgentReferralCreateWithoutReferrerInput[] | AgentReferralUncheckedCreateWithoutReferrerInput[]
+    connectOrCreate?: AgentReferralCreateOrConnectWithoutReferrerInput | AgentReferralCreateOrConnectWithoutReferrerInput[]
+    upsert?: AgentReferralUpsertWithWhereUniqueWithoutReferrerInput | AgentReferralUpsertWithWhereUniqueWithoutReferrerInput[]
+    createMany?: AgentReferralCreateManyReferrerInputEnvelope
+    set?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+    disconnect?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+    delete?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+    connect?: AgentReferralWhereUniqueInput | AgentReferralWhereUniqueInput[]
+    update?: AgentReferralUpdateWithWhereUniqueWithoutReferrerInput | AgentReferralUpdateWithWhereUniqueWithoutReferrerInput[]
+    updateMany?: AgentReferralUpdateManyWithWhereWithoutReferrerInput | AgentReferralUpdateManyWithWhereWithoutReferrerInput[]
+    deleteMany?: AgentReferralScalarWhereInput | AgentReferralScalarWhereInput[]
+  }
+
+  export type AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput = {
+    create?: XOR<AgentReferralCreateWithoutRefereeInput, AgentReferralUncheckedCreateWithoutRefereeInput>
+    connectOrCreate?: AgentReferralCreateOrConnectWithoutRefereeInput
+    upsert?: AgentReferralUpsertWithoutRefereeInput
+    disconnect?: AgentReferralWhereInput | boolean
+    delete?: AgentReferralWhereInput | boolean
+    connect?: AgentReferralWhereUniqueInput
+    update?: XOR<XOR<AgentReferralUpdateToOneWithWhereWithoutRefereeInput, AgentReferralUpdateWithoutRefereeInput>, AgentReferralUncheckedUpdateWithoutRefereeInput>
   }
 
   export type StakeholderCreateNestedOneWithoutAcquisitionInput = {
@@ -139649,6 +141355,34 @@ export namespace Prisma {
     update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutAirwallexOrdersInput, StakeholderUpdateWithoutAirwallexOrdersInput>, StakeholderUncheckedUpdateWithoutAirwallexOrdersInput>
   }
 
+  export type StakeholderCreateNestedOneWithoutReferralsSentInput = {
+    create?: XOR<StakeholderCreateWithoutReferralsSentInput, StakeholderUncheckedCreateWithoutReferralsSentInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutReferralsSentInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutReferralReceivedInput = {
+    create?: XOR<StakeholderCreateWithoutReferralReceivedInput, StakeholderUncheckedCreateWithoutReferralReceivedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutReferralReceivedInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutReferralsSentNestedInput = {
+    create?: XOR<StakeholderCreateWithoutReferralsSentInput, StakeholderUncheckedCreateWithoutReferralsSentInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutReferralsSentInput
+    upsert?: StakeholderUpsertWithoutReferralsSentInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutReferralsSentInput, StakeholderUpdateWithoutReferralsSentInput>, StakeholderUncheckedUpdateWithoutReferralsSentInput>
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutReferralReceivedNestedInput = {
+    create?: XOR<StakeholderCreateWithoutReferralReceivedInput, StakeholderUncheckedCreateWithoutReferralReceivedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutReferralReceivedInput
+    upsert?: StakeholderUpsertWithoutReferralReceivedInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutReferralReceivedInput, StakeholderUpdateWithoutReferralReceivedInput>, StakeholderUncheckedUpdateWithoutReferralReceivedInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -143098,6 +144832,69 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AgentReferralCreateWithoutReferrerInput = {
+    id?: string
+    referralCode: string
+    status?: string
+    refereeCredits?: number
+    referrerCredits?: number
+    qualifiedReason?: string | null
+    qualifiedAt?: Date | string | null
+    createdAt?: Date | string
+    referee: StakeholderCreateNestedOneWithoutReferralReceivedInput
+  }
+
+  export type AgentReferralUncheckedCreateWithoutReferrerInput = {
+    id?: string
+    refereeId: string
+    referralCode: string
+    status?: string
+    refereeCredits?: number
+    referrerCredits?: number
+    qualifiedReason?: string | null
+    qualifiedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AgentReferralCreateOrConnectWithoutReferrerInput = {
+    where: AgentReferralWhereUniqueInput
+    create: XOR<AgentReferralCreateWithoutReferrerInput, AgentReferralUncheckedCreateWithoutReferrerInput>
+  }
+
+  export type AgentReferralCreateManyReferrerInputEnvelope = {
+    data: AgentReferralCreateManyReferrerInput | AgentReferralCreateManyReferrerInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AgentReferralCreateWithoutRefereeInput = {
+    id?: string
+    referralCode: string
+    status?: string
+    refereeCredits?: number
+    referrerCredits?: number
+    qualifiedReason?: string | null
+    qualifiedAt?: Date | string | null
+    createdAt?: Date | string
+    referrer: StakeholderCreateNestedOneWithoutReferralsSentInput
+  }
+
+  export type AgentReferralUncheckedCreateWithoutRefereeInput = {
+    id?: string
+    referrerId: string
+    referralCode: string
+    status?: string
+    refereeCredits?: number
+    referrerCredits?: number
+    qualifiedReason?: string | null
+    qualifiedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AgentReferralCreateOrConnectWithoutRefereeInput = {
+    where: AgentReferralWhereUniqueInput
+    create: XOR<AgentReferralCreateWithoutRefereeInput, AgentReferralUncheckedCreateWithoutRefereeInput>
+  }
+
   export type TeamUpsertWithoutMembersInput = {
     update: XOR<TeamUpdateWithoutMembersInput, TeamUncheckedUpdateWithoutMembersInput>
     create: XOR<TeamCreateWithoutMembersInput, TeamUncheckedCreateWithoutMembersInput>
@@ -144632,6 +146429,73 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"SupportMessage"> | Date | string
   }
 
+  export type AgentReferralUpsertWithWhereUniqueWithoutReferrerInput = {
+    where: AgentReferralWhereUniqueInput
+    update: XOR<AgentReferralUpdateWithoutReferrerInput, AgentReferralUncheckedUpdateWithoutReferrerInput>
+    create: XOR<AgentReferralCreateWithoutReferrerInput, AgentReferralUncheckedCreateWithoutReferrerInput>
+  }
+
+  export type AgentReferralUpdateWithWhereUniqueWithoutReferrerInput = {
+    where: AgentReferralWhereUniqueInput
+    data: XOR<AgentReferralUpdateWithoutReferrerInput, AgentReferralUncheckedUpdateWithoutReferrerInput>
+  }
+
+  export type AgentReferralUpdateManyWithWhereWithoutReferrerInput = {
+    where: AgentReferralScalarWhereInput
+    data: XOR<AgentReferralUpdateManyMutationInput, AgentReferralUncheckedUpdateManyWithoutReferrerInput>
+  }
+
+  export type AgentReferralScalarWhereInput = {
+    AND?: AgentReferralScalarWhereInput | AgentReferralScalarWhereInput[]
+    OR?: AgentReferralScalarWhereInput[]
+    NOT?: AgentReferralScalarWhereInput | AgentReferralScalarWhereInput[]
+    id?: StringFilter<"AgentReferral"> | string
+    referrerId?: StringFilter<"AgentReferral"> | string
+    refereeId?: StringFilter<"AgentReferral"> | string
+    referralCode?: StringFilter<"AgentReferral"> | string
+    status?: StringFilter<"AgentReferral"> | string
+    refereeCredits?: IntFilter<"AgentReferral"> | number
+    referrerCredits?: IntFilter<"AgentReferral"> | number
+    qualifiedReason?: StringNullableFilter<"AgentReferral"> | string | null
+    qualifiedAt?: DateTimeNullableFilter<"AgentReferral"> | Date | string | null
+    createdAt?: DateTimeFilter<"AgentReferral"> | Date | string
+  }
+
+  export type AgentReferralUpsertWithoutRefereeInput = {
+    update: XOR<AgentReferralUpdateWithoutRefereeInput, AgentReferralUncheckedUpdateWithoutRefereeInput>
+    create: XOR<AgentReferralCreateWithoutRefereeInput, AgentReferralUncheckedCreateWithoutRefereeInput>
+    where?: AgentReferralWhereInput
+  }
+
+  export type AgentReferralUpdateToOneWithWhereWithoutRefereeInput = {
+    where?: AgentReferralWhereInput
+    data: XOR<AgentReferralUpdateWithoutRefereeInput, AgentReferralUncheckedUpdateWithoutRefereeInput>
+  }
+
+  export type AgentReferralUpdateWithoutRefereeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    referrer?: StakeholderUpdateOneRequiredWithoutReferralsSentNestedInput
+  }
+
+  export type AgentReferralUncheckedUpdateWithoutRefereeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referrerId?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StakeholderCreateWithoutAcquisitionInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -144644,6 +146508,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -144694,6 +146559,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAcquisitionInput = {
@@ -144709,6 +146576,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -144758,6 +146626,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAcquisitionInput = {
@@ -144788,6 +146658,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -144838,6 +146709,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAcquisitionInput = {
@@ -144853,6 +146726,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -144902,6 +146776,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderCreateWithoutTeamInput = {
@@ -144916,6 +146792,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
@@ -144966,6 +146843,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutTeamInput = {
@@ -144980,6 +146859,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -145030,6 +146910,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutTeamInput = {
@@ -145121,6 +147003,7 @@ export namespace Prisma {
     locale?: StringNullableFilter<"Stakeholder"> | string | null
     listingCopyDay?: StringNullableFilter<"Stakeholder"> | string | null
     listingCopyDayCount?: IntFilter<"Stakeholder"> | number
+    referralCode?: StringNullableFilter<"Stakeholder"> | string | null
     createdAt?: DateTimeFilter<"Stakeholder"> | Date | string
     updatedAt?: DateTimeFilter<"Stakeholder"> | Date | string
   }
@@ -145901,6 +147784,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -145951,6 +147835,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAgencyMembershipsInput = {
@@ -145966,6 +147852,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
@@ -146015,6 +147902,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAgencyMembershipsInput = {
@@ -146132,6 +148021,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -146182,6 +148072,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAgencyMembershipsInput = {
@@ -146197,6 +148089,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
@@ -146246,6 +148139,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type NotificationUpsertWithWhereUniqueWithoutAgencyMembershipInput = {
@@ -146402,6 +148297,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -146452,6 +148348,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutSubscriptionInput = {
@@ -146467,6 +148365,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -146516,6 +148415,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutSubscriptionInput = {
@@ -146535,6 +148436,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -146585,6 +148487,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutSubscriptionsManagedInput = {
@@ -146600,6 +148504,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -146649,6 +148554,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutSubscriptionsManagedInput = {
@@ -146827,6 +148734,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -146877,6 +148785,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSubscriptionInput = {
@@ -146892,6 +148802,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -146941,6 +148852,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutSubscriptionsManagedInput = {
@@ -146966,6 +148879,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -147016,6 +148930,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSubscriptionsManagedInput = {
@@ -147031,6 +148947,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -147080,6 +148997,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type GooglePlayPurchaseUpsertWithoutSubscriptionInput = {
@@ -147188,6 +149107,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -147238,6 +149158,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAppleBillingAccountsInput = {
@@ -147253,6 +149175,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -147302,6 +149225,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAppleBillingAccountsInput = {
@@ -147374,6 +149299,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -147424,6 +149350,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAppleBillingAccountsInput = {
@@ -147439,6 +149367,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -147488,6 +149417,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type ApplePurchaseUpsertWithWhereUniqueWithoutAccountInput = {
@@ -147685,6 +149616,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -147735,6 +149667,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutGooglePlayBillingAccountsInput = {
@@ -147750,6 +149684,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -147799,6 +149734,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutGooglePlayBillingAccountsInput = {
@@ -147879,6 +149816,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -147929,6 +149867,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutGooglePlayBillingAccountsInput = {
@@ -147944,6 +149884,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -147993,6 +149934,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type GooglePlayPurchaseUpsertWithWhereUniqueWithoutAccountInput = {
@@ -148194,6 +150137,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -148244,6 +150188,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutBrandingInput = {
@@ -148259,6 +150205,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -148308,6 +150255,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutBrandingInput = {
@@ -148338,6 +150287,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -148388,6 +150338,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutBrandingInput = {
@@ -148403,6 +150355,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -148452,6 +150405,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderCreateWithoutPropertiesCreatedInput = {
@@ -148466,6 +150421,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -148516,6 +150472,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutPropertiesCreatedInput = {
@@ -148531,6 +150489,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -148580,6 +150539,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutPropertiesCreatedInput = {
@@ -148599,6 +150560,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -148649,6 +150611,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutOwnedPropertiesInput = {
@@ -148664,6 +150628,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -148713,6 +150678,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutOwnedPropertiesInput = {
@@ -149231,6 +151198,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -149281,6 +151249,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutPropertiesCreatedInput = {
@@ -149296,6 +151266,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -149345,6 +151316,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutOwnedPropertiesInput = {
@@ -149370,6 +151343,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -149420,6 +151394,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutOwnedPropertiesInput = {
@@ -149435,6 +151411,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -149484,6 +151461,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type AgencyUpsertWithoutPropertiesInput = {
@@ -150239,6 +152218,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -150289,6 +152269,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsLandlordInput = {
@@ -150304,6 +152286,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150353,6 +152336,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsLandlordInput = {
@@ -150372,6 +152357,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -150422,6 +152408,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsTenantInput = {
@@ -150437,6 +152425,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150486,6 +152475,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsTenantInput = {
@@ -150505,6 +152496,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -150555,6 +152547,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenanciesAsAgentInput = {
@@ -150570,6 +152564,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150619,6 +152614,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenanciesAsAgentInput = {
@@ -151193,6 +153190,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -151243,6 +153241,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsLandlordInput = {
@@ -151258,6 +153258,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -151307,6 +153308,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutTenanciesAsTenantInput = {
@@ -151332,6 +153335,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -151382,6 +153386,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsTenantInput = {
@@ -151397,6 +153403,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -151446,6 +153453,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutTenanciesAsAgentInput = {
@@ -151471,6 +153480,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -151521,6 +153531,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenanciesAsAgentInput = {
@@ -151536,6 +153548,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -151585,6 +153598,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type AgencyUpsertWithoutTenanciesInput = {
@@ -151941,6 +153956,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -151991,6 +154007,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenancyCollaborationsInput = {
@@ -152006,6 +154024,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152055,6 +154074,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenancyCollaborationsInput = {
@@ -152074,6 +154095,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -152124,6 +154146,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutTenancyAccessGrantedInput = {
@@ -152139,6 +154163,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152188,6 +154213,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutTenancyAccessGrantedInput = {
@@ -152289,6 +154316,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -152339,6 +154367,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenancyCollaborationsInput = {
@@ -152354,6 +154384,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -152403,6 +154434,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutTenancyAccessGrantedInput = {
@@ -152428,6 +154461,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -152478,6 +154512,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTenancyAccessGrantedInput = {
@@ -152493,6 +154529,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -152542,6 +154579,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type TenancyCreateWithoutInspectionsInput = {
@@ -152621,6 +154660,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -152671,6 +154711,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutInspectionsRunInput = {
@@ -152686,6 +154728,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152735,6 +154778,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutInspectionsRunInput = {
@@ -152754,6 +154799,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -152804,6 +154850,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutReportInspectionsInput = {
@@ -152819,6 +154867,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152868,6 +154917,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutReportInspectionsInput = {
@@ -153733,6 +155784,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -153783,6 +155835,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutInspectionsRunInput = {
@@ -153798,6 +155852,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153847,6 +155902,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutReportInspectionsInput = {
@@ -153872,6 +155929,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -153922,6 +155980,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutReportInspectionsInput = {
@@ -153937,6 +155997,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153986,6 +156047,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type AgencyUpsertWithoutReportInspectionsInput = {
@@ -154643,6 +156706,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -154693,6 +156757,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutInspectionAccessGrantsInput = {
@@ -154708,6 +156774,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -154757,6 +156824,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutInspectionAccessGrantsInput = {
@@ -154880,6 +156949,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -154930,6 +157000,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutInspectionAccessGrantsInput = {
@@ -154945,6 +157017,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -154994,6 +157067,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type RoomCreateWithoutCapturesInput = {
@@ -156632,6 +158707,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -156682,6 +158758,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceCasesReportedInput = {
@@ -156697,6 +158775,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -156746,6 +158825,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceCasesReportedInput = {
@@ -157258,6 +159339,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -157308,6 +159390,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceCasesReportedInput = {
@@ -157323,6 +159407,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -157372,6 +159457,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type MaintenanceEventUpsertWithWhereUniqueWithoutMaintenanceCaseInput = {
@@ -157704,6 +159791,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -157754,6 +159842,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceEventsInput = {
@@ -157769,6 +159859,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -157818,6 +159909,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceEventsInput = {
@@ -157913,6 +160006,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -157963,6 +160057,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceEventsInput = {
@@ -157978,6 +160074,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -158027,6 +160124,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type MaintenanceCaseCreateWithoutVisitsInput = {
@@ -158429,6 +160528,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -158479,6 +160579,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceEvidenceUploadedInput = {
@@ -158494,6 +160596,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -158543,6 +160646,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceEvidenceUploadedInput = {
@@ -158675,6 +160780,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -158725,6 +160831,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceEvidenceUploadedInput = {
@@ -158740,6 +160848,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -158789,6 +160898,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type MaintenanceVisitCreateWithoutVerificationInput = {
@@ -158834,6 +160945,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -158884,6 +160996,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutMaintenanceVerificationsInput = {
@@ -158899,6 +161013,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -158948,6 +161063,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutMaintenanceVerificationsInput = {
@@ -159015,6 +161132,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -159065,6 +161183,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMaintenanceVerificationsInput = {
@@ -159080,6 +161200,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -159129,6 +161250,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type MaintenanceCaseCreateWithoutResponsibilityProposalsInput = {
@@ -159202,6 +161325,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -159252,6 +161376,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutResponsibilityProposedInput = {
@@ -159267,6 +161393,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -159316,6 +161443,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutResponsibilityProposedInput = {
@@ -159335,6 +161464,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -159385,6 +161515,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutResponsibilityRespondedInput = {
@@ -159400,6 +161532,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -159449,6 +161582,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutResponsibilityRespondedInput = {
@@ -159544,6 +161679,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -159594,6 +161730,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutResponsibilityProposedInput = {
@@ -159609,6 +161747,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -159658,6 +161797,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutResponsibilityRespondedInput = {
@@ -159683,6 +161824,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -159733,6 +161875,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutResponsibilityRespondedInput = {
@@ -159748,6 +161892,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -159797,6 +161942,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type MaintenanceVisitCreateWithoutProviderInput = {
@@ -159926,6 +162073,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -159976,6 +162124,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutFloorPlansUploadedInput = {
@@ -159991,6 +162141,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -160040,6 +162191,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutFloorPlansUploadedInput = {
@@ -160169,6 +162322,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -160219,6 +162373,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutFloorPlansUploadedInput = {
@@ -160234,6 +162390,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -160283,6 +162440,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type FloorPlanPinUpsertWithWhereUniqueWithoutFloorPlanInput = {
@@ -160488,6 +162647,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -160538,6 +162698,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutSupportingDocumentRequestsInput = {
@@ -160553,6 +162715,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -160602,6 +162765,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutSupportingDocumentRequestsInput = {
@@ -160737,6 +162902,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -160787,6 +162953,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSupportingDocumentRequestsInput = {
@@ -160802,6 +162970,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -160851,6 +163020,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type SupportingDocumentFileUpsertWithWhereUniqueWithoutRequestInput = {
@@ -160906,6 +163077,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -160956,6 +163128,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutSupportingDocumentFilesInput = {
@@ -160971,6 +163145,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161020,6 +163195,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutSupportingDocumentFilesInput = {
@@ -161081,6 +163258,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -161131,6 +163309,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSupportingDocumentFilesInput = {
@@ -161146,6 +163326,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161195,6 +163376,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderCreateWithoutDeviceInstallationsInput = {
@@ -161209,6 +163392,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -161259,6 +163443,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutDeviceInstallationsInput = {
@@ -161274,6 +163460,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161323,6 +163510,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutDeviceInstallationsInput = {
@@ -161385,6 +163574,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -161435,6 +163625,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutDeviceInstallationsInput = {
@@ -161450,6 +163642,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161499,6 +163692,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type NotificationPushDeliveryUpsertWithWhereUniqueWithoutInstallationInput = {
@@ -161544,6 +163739,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -161594,6 +163790,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutNotificationsInput = {
@@ -161609,6 +163807,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161658,6 +163857,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutNotificationsInput = {
@@ -161818,6 +164019,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -161868,6 +164070,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutNotificationsInput = {
@@ -161883,6 +164087,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161932,6 +164137,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type TenancyUpsertWithoutNotificationsInput = {
@@ -162946,6 +165153,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -162996,6 +165204,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutFindingPhotoDraftsInput = {
@@ -163011,6 +165221,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -163060,6 +165271,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutFindingPhotoDraftsInput = {
@@ -163264,6 +165477,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -163314,6 +165528,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutFindingPhotoDraftsInput = {
@@ -163329,6 +165545,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -163378,6 +165595,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type FindingUpsertWithoutPhotoDraftsInput = {
@@ -163690,6 +165909,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -163740,6 +165960,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutSignaturesInput = {
@@ -163755,6 +165977,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -163804,6 +166027,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutSignaturesInput = {
@@ -163927,6 +166152,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -163977,6 +166203,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSignaturesInput = {
@@ -163992,6 +166220,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -164041,6 +166270,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type InspectionCreateWithoutReportEmailsInput = {
@@ -164142,6 +166373,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -164192,6 +166424,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutReportEmailsInput = {
@@ -164207,6 +166441,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -164256,6 +166491,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutReportEmailsInput = {
@@ -164379,6 +166616,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -164429,6 +166667,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutReportEmailsInput = {
@@ -164444,6 +166684,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -164493,6 +166734,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type InspectionCreateWithoutAssessmentsInput = {
@@ -164822,6 +167065,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -164872,6 +167116,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaCreatedInput = {
@@ -164887,6 +167133,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -164936,6 +167183,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaCreatedInput = {
@@ -164955,6 +167204,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -165005,6 +167255,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaPublishedInput = {
@@ -165020,6 +167272,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -165069,6 +167322,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaPublishedInput = {
@@ -165221,6 +167476,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -165271,6 +167527,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendaDisputedInput = {
@@ -165286,6 +167544,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -165335,6 +167594,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendaDisputedInput = {
@@ -165458,6 +167719,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -165508,6 +167770,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaCreatedInput = {
@@ -165523,6 +167787,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -165572,6 +167837,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutAddendaPublishedInput = {
@@ -165597,6 +167864,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -165647,6 +167915,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaPublishedInput = {
@@ -165662,6 +167932,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -165711,6 +167982,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type ReportAddendumEntryUpsertWithWhereUniqueWithoutAddendumInput = {
@@ -165833,6 +168106,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -165883,6 +168157,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendaDisputedInput = {
@@ -165898,6 +168174,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -165947,6 +168224,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type ReportAddendumCreateWithoutEntriesInput = {
@@ -166464,6 +168743,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -166514,6 +168794,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAddendumAcknowledgementsInput = {
@@ -166529,6 +168811,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -166578,6 +168861,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAddendumAcknowledgementsInput = {
@@ -166663,6 +168948,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -166713,6 +168999,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAddendumAcknowledgementsInput = {
@@ -166728,6 +169016,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -166777,6 +169066,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderCreateWithoutDeletionRequestsInput = {
@@ -166791,6 +169082,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -166841,6 +169133,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutDeletionRequestsInput = {
@@ -166856,6 +169150,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -166905,6 +169200,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutDeletionRequestsInput = {
@@ -166959,6 +169256,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -167009,6 +169307,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutDeletionRequestsInput = {
@@ -167024,6 +169324,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -167073,6 +169374,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type AccountDeletionStoragePurgeUpsertWithWhereUniqueWithoutRequestInput = {
@@ -167182,6 +169485,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -167232,6 +169536,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutErrorEventsInput = {
@@ -167247,6 +169553,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -167296,6 +169603,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutErrorEventsInput = {
@@ -167326,6 +169635,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -167376,6 +169686,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutErrorEventsInput = {
@@ -167391,6 +169703,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -167440,6 +169753,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderCreateWithoutProductEventsInput = {
@@ -167454,6 +169769,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -167504,6 +169820,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutProductEventsInput = {
@@ -167519,6 +169837,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -167568,6 +169887,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutProductEventsInput = {
@@ -167598,6 +169919,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -167648,6 +169970,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutProductEventsInput = {
@@ -167663,6 +169987,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -167712,6 +170037,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type InspectionCreateWithoutIssuedReportFilesInput = {
@@ -167931,6 +170258,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -167981,6 +170309,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAssessmentResponsesInput = {
@@ -167996,6 +170326,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -168045,6 +170376,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAssessmentResponsesInput = {
@@ -168106,6 +170439,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -168156,6 +170490,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAssessmentResponsesInput = {
@@ -168171,6 +170507,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -168220,6 +170557,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderCreateWithoutCddCasesAsAgentInput = {
@@ -168234,6 +170573,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -168284,6 +170624,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutCddCasesAsAgentInput = {
@@ -168299,6 +170641,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -168348,6 +170691,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutCddCasesAsAgentInput = {
@@ -168367,6 +170712,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -168417,6 +170763,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutCddCasesAsClientInput = {
@@ -168432,6 +170780,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -168481,6 +170830,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutCddCasesAsClientInput = {
@@ -168834,6 +171185,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -168884,6 +171236,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutCddCasesAsAgentInput = {
@@ -168899,6 +171253,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -168948,6 +171303,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUpsertWithoutCddCasesAsClientInput = {
@@ -168973,6 +171330,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -169023,6 +171381,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutCddCasesAsClientInput = {
@@ -169038,6 +171398,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -169087,6 +171448,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type PropertyUpsertWithoutCddCasesInput = {
@@ -170281,6 +172644,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -170331,6 +172695,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutMarketingAssetsInput = {
@@ -170346,6 +172712,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -170395,6 +172762,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutMarketingAssetsInput = {
@@ -170696,6 +173065,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -170746,6 +173116,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutMarketingAssetsInput = {
@@ -170761,6 +173133,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -170810,6 +173183,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type MarketingAssetUpsertWithoutDerivedAssetsInput = {
@@ -171027,6 +173402,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -171077,6 +173453,8 @@ export namespace Prisma {
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutListingsCreatedInput = {
@@ -171092,6 +173470,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -171141,6 +173520,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutListingsCreatedInput = {
@@ -171298,6 +173679,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -171348,6 +173730,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutListingsCreatedInput = {
@@ -171363,6 +173747,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -171412,6 +173797,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type ListingEventUpsertWithWhereUniqueWithoutListingInput = {
@@ -171725,6 +174112,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -171775,6 +174163,8 @@ export namespace Prisma {
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutSupportCasesInput = {
@@ -171790,6 +174180,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -171839,6 +174230,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutSupportCasesInput = {
@@ -171899,6 +174292,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -171949,6 +174343,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSupportCasesInput = {
@@ -171964,6 +174360,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -172013,6 +174410,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type SupportMessageUpsertWithWhereUniqueWithoutSupportCaseInput = {
@@ -172082,6 +174481,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -172132,6 +174532,8 @@ export namespace Prisma {
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutSupportMessagesInput = {
@@ -172147,6 +174549,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -172196,6 +174599,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutSupportMessagesInput = {
@@ -172271,6 +174676,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -172321,6 +174727,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutSupportMessagesInput = {
@@ -172336,6 +174744,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -172385,6 +174794,8 @@ export namespace Prisma {
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type AuthSessionCreateWithoutUserInput = {
@@ -172676,6 +175087,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -172726,6 +175138,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutStagingJobsRequestedInput = {
@@ -172741,6 +175155,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -172790,6 +175205,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutStagingJobsRequestedInput = {
@@ -173035,6 +175452,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -173085,6 +175503,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutStagingJobsRequestedInput = {
@@ -173100,6 +175520,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -173149,6 +175570,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StagingCreditLedgerUpsertWithWhereUniqueWithoutStagingJobInput = {
@@ -173179,6 +175602,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -173229,6 +175653,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutStagingCreditLedgerInput = {
@@ -173244,6 +175670,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -173293,6 +175720,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutStagingCreditLedgerInput = {
@@ -173370,6 +175799,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -173420,6 +175850,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutStagingCreditLedgerInput = {
@@ -173435,6 +175867,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -173484,6 +175917,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type MarketingStagingJobUpsertWithoutLedgerEntriesInput = {
@@ -173551,6 +175986,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     team?: TeamCreateNestedOneWithoutMembersInput
@@ -173601,6 +176037,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderUncheckedCreateWithoutAirwallexOrdersInput = {
@@ -173616,6 +176054,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
@@ -173665,6 +176104,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
   }
 
   export type StakeholderCreateOrConnectWithoutAirwallexOrdersInput = {
@@ -173695,6 +176136,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneWithoutMembersNestedInput
@@ -173745,6 +176187,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutAirwallexOrdersInput = {
@@ -173760,6 +176204,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -173809,6 +176254,576 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderCreateWithoutReferralsSentInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutReferralsSentInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutReferralsSentInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutReferralsSentInput, StakeholderUncheckedCreateWithoutReferralsSentInput>
+  }
+
+  export type StakeholderCreateWithoutReferralReceivedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutReferralReceivedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutReferralReceivedInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutReferralReceivedInput, StakeholderUncheckedCreateWithoutReferralReceivedInput>
+  }
+
+  export type StakeholderUpsertWithoutReferralsSentInput = {
+    update: XOR<StakeholderUpdateWithoutReferralsSentInput, StakeholderUncheckedUpdateWithoutReferralsSentInput>
+    create: XOR<StakeholderCreateWithoutReferralsSentInput, StakeholderUncheckedCreateWithoutReferralsSentInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutReferralsSentInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutReferralsSentInput, StakeholderUncheckedUpdateWithoutReferralsSentInput>
+  }
+
+  export type StakeholderUpdateWithoutReferralsSentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutReferralsSentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderUpsertWithoutReferralReceivedInput = {
+    update: XOR<StakeholderUpdateWithoutReferralReceivedInput, StakeholderUncheckedUpdateWithoutReferralReceivedInput>
+    create: XOR<StakeholderCreateWithoutReferralReceivedInput, StakeholderUncheckedCreateWithoutReferralReceivedInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutReferralReceivedInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutReferralReceivedInput, StakeholderUncheckedUpdateWithoutReferralReceivedInput>
+  }
+
+  export type StakeholderUpdateWithoutReferralReceivedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutReferralReceivedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
   }
 
   export type AgencyMembershipCreateManyStakeholderInput = {
@@ -174501,6 +177516,18 @@ export namespace Prisma {
     body: string
     model?: string | null
     clientId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AgentReferralCreateManyReferrerInput = {
+    id?: string
+    refereeId: string
+    referralCode: string
+    status?: string
+    refereeCredits?: number
+    referrerCredits?: number
+    qualifiedReason?: string | null
+    qualifiedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -176787,6 +179814,42 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AgentReferralUpdateWithoutReferrerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    referee?: StakeholderUpdateOneRequiredWithoutReferralReceivedNestedInput
+  }
+
+  export type AgentReferralUncheckedUpdateWithoutReferrerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refereeId?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentReferralUncheckedUpdateManyWithoutReferrerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refereeId?: StringFieldUpdateOperationsInput | string
+    referralCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    refereeCredits?: IntFieldUpdateOperationsInput | number
+    referrerCredits?: IntFieldUpdateOperationsInput | number
+    qualifiedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StakeholderCreateManyTeamInput = {
     id?: string
     kind?: $Enums.StakeholderKind
@@ -176799,6 +179862,7 @@ export namespace Prisma {
     locale?: string | null
     listingCopyDay?: string | null
     listingCopyDayCount?: number
+    referralCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -176815,6 +179879,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
@@ -176865,6 +179930,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateWithoutTeamInput = {
@@ -176879,6 +179946,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -176929,6 +179997,8 @@ export namespace Prisma {
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
   }
 
   export type StakeholderUncheckedUpdateManyWithoutTeamInput = {
@@ -176943,6 +180013,7 @@ export namespace Prisma {
     locale?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
     listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

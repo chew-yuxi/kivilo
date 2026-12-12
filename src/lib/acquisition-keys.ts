@@ -16,7 +16,10 @@ export const ACQUISITION_MEDIUMS = [
 // Exact public pages, deliberately not a route-prefix matcher. A private report,
 // signing URL or an arbitrary path can never become an acquisition property.
 export const ACQUISITION_LANDINGS = [
-  '/', '/app', '/virtual-staging', '/product', '/compare', '/guides',
+  '/', '/app', '/virtual-staging', '/product', '/compare', '/guides', '/tools',
+  '/tools/singapore-handover-checklist',
+  '/tools/fair-wear-vs-damage',
+  '/tools/cea-staging-disclosure',
   '/compare/kivilo-vs-virtual-staging-ai',
   '/compare/kivilo-vs-apply-design',
   '/compare/kivilo-vs-boxbrownie',

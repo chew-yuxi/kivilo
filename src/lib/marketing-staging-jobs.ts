@@ -8,6 +8,7 @@ import {
   STAGING_CREDIT_COST,
 } from '@/lib/plan-limits'
 import { recordEvent } from '@/lib/property-history'
+import { rewardReferralIfEligible } from '@/lib/referrals'
 import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
 import { downloadCapture, removeCaptures, uploadBytes } from '@/lib/storage'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
@@ -636,6 +637,7 @@ async function executeClaimedStagingJob(
     await notifyIfBatchComplete(job.batchId).catch((err) => {
       console.error('Batch notification check failed:', err)
     })
+    await rewardReferralIfEligible(job.requestedById, 'STAGING')
     return 'COMPLETED'
   } catch (error) {
     if (uploadedPaths.length > 0) {

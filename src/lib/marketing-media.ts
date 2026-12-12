@@ -28,6 +28,7 @@ import {
   uploadBytes,
 } from '@/lib/storage'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
+import { rewardReferralIfEligible } from '@/lib/referrals'
 import type {
   MarketingAssetVariant,
   MarketingStagingStyle,
@@ -1630,6 +1631,7 @@ export async function enhanceMarketingAsset(
     throw error
   }
 
+  await rewardReferralIfEligible(actorId, 'STAGING')
   const [view] = await signAssets([created])
   return view
 }
@@ -1940,6 +1942,7 @@ export async function stageMarketingAsset(
     throw error
   }
 
+  await rewardReferralIfEligible(actorId, 'STAGING')
   const [view] = await signAssets([created])
   return view
 }

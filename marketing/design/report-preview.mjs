@@ -5,9 +5,9 @@
  * Requires Poppler's pdftoppm for the previews.
  *
  * All identities, dates, property details and signatures below are fictional.
- * The artwork is the existing public landing-page illustration. No database query,
- * storage request, customer data or production-issued report is used here.
- * This file never calls the production issue/store/verification pipeline.
+ * The room photographs are Kivilo's public Singapore condominium showcase photos.
+ * No database query, storage request, customer data or production-issued report
+ * is used here. This file never calls the production issue/store/verification pipeline.
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -23,19 +23,47 @@ import sharp from 'sharp'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const output = join(root, 'marketing/public/reports')
+const stagingDir = join(root, 'marketing/public/staging')
+
 // The app loads these TSX modules through Next/Vite. Compile the same source to ESM
 // for a standalone run, preserving @react-pdf's ESM-only dependency imports.
 const require = createRequire(import.meta.url)
 const { build } = createRequire(require.resolve('tsx'))('esbuild')
 const rendererPath = join(root, `marketing/design/report-renderer-${process.pid}.mjs`)
 await build({
-  stdin: { contents: `export { ReportDocument } from './src/lib/report-pdf/document.tsx'; export { notedEntries } from './src/lib/report-pdf/model.ts'; export { pdfPageTexts } from './src/lib/report-pdf/pdf-text.ts'`, resolveDir: root },
-  outfile: rendererPath, bundle: true, packages: 'external', platform: 'node', format: 'esm',
+  stdin: {
+    contents: [
+      `export { ReportDocument } from './src/lib/report-pdf/document.tsx'`,
+      `export { notedEntries } from './src/lib/report-pdf/model.ts'`,
+      `export { pdfPageTexts } from './src/lib/report-pdf/pdf-text.ts'`,
+      `export { shortFingerprint } from './src/lib/report-fingerprint.ts'`,
+    ].join('; '),
+    resolveDir: root,
+  },
+  outfile: rendererPath,
+  bundle: true,
+  packages: 'external',
+  platform: 'node',
+  format: 'esm',
   tsconfig: join(root, 'tsconfig.json'),
-  plugins: [{ name: 'no-customer-data', setup(builder) {
-    builder.onResolve({ filter: /^@\/lib\/db$/ }, () => ({ path: 'blocked-database', namespace: 'public-report' }))
-    builder.onLoad({ filter: /.*/, namespace: 'public-report' }, () => ({ contents: `export const db = new Proxy({}, { get() { throw new Error('The public report must never query a database') } })` }))
-  } }],
+  plugins: [{
+    name: 'no-customer-data',
+    setup(builder) {
+      builder.onResolve({ filter: /^@\/lib\/(db|auth|storage)$/ }, (args) => ({ path: args.path, namespace: 'public-report' }))
+      builder.onLoad({ filter: /.*/, namespace: 'public-report' }, (args) => ({
+        contents: `
+          const blocked = new Proxy(() => { throw new Error('The public report must never access ${args.path}') }, {
+            get() { throw new Error('The public report must never access ${args.path}') },
+          })
+          export const db = blocked
+          export const reportScope = blocked
+          export const createDownloadUrls = blocked
+          export const createUploadUrl = blocked
+          export const removeObjects = blocked
+        `,
+      }))
+    },
+  }],
 })
 let renderer
 try {
@@ -43,40 +71,365 @@ try {
 } finally {
   await rm(rendererPath)
 }
-const { ReportDocument, notedEntries, pdfPageTexts } = renderer
-const artwork = await readFile(join(root, 'marketing/public/art/workflow-capture.webp'))
+const { ReportDocument, notedEntries, pdfPageTexts, shortFingerprint } = renderer
+
 const inspectedAt = '2026-10-24T02:00:00.000Z'
 
-// Match the living-room sideboard and mark shown in the landing-page walkthrough.
-// These are presentation crops of public artwork, not altered property evidence.
-const cabinet = await sharp(artwork).resize(1500, 1000).extract({ left: 730, top: 280, width: 730, height: 560 }).png().toBuffer()
-const detail = await sharp(artwork).resize(1500, 1000).extract({ left: 980, top: 400, width: 470, height: 400 }).png().toBuffer()
-const photos = [
+const [livingRaw, bedroomRaw, kitchenRaw, yardRaw] = await Promise.all([
+  readFile(join(stagingDir, 'living-after.jpg')),
+  readFile(join(stagingDir, 'bedroom-after.jpg')),
+  readFile(join(stagingDir, 'kitchen-after.jpg')),
+  readFile(join(stagingDir, 'yard-after.jpg')),
+])
+
+// Encode crisp, compact JPEGs (kept well under 2 MB total) from real SG condo photos.
+const encodeRoomPhoto = (input) =>
+  sharp(input).resize(960, 720).jpeg({ quality: 84, mozjpeg: true }).toBuffer()
+
+const encodeDetailCrop = (input, region) =>
+  sharp(input).extract(region).resize(640, 480).jpeg({ quality: 86, mozjpeg: true }).toBuffer()
+
+const [
+  livingWide,
+  livingConsoleDetail,
+  bedroomWide,
+  bedroomAirconDetail,
+  kitchenWide,
+  kitchenHobDetail,
+  yardWide,
+  yardWasherDetail,
+] = await Promise.all([
+  encodeRoomPhoto(livingRaw),
+  encodeDetailCrop(livingRaw, { left: 20, top: 410, width: 360, height: 270 }),
+  encodeRoomPhoto(bedroomRaw),
+  encodeDetailCrop(bedroomRaw, { left: 560, top: 0, width: 400, height: 300 }),
+  encodeRoomPhoto(kitchenRaw),
+  encodeDetailCrop(kitchenRaw, { left: 560, top: 360, width: 400, height: 300 }),
+  encodeRoomPhoto(yardRaw),
+  encodeDetailCrop(yardRaw, { left: 90, top: 325, width: 400, height: 300 }),
+])
+
+const livingPhotos = [
   {
-    ref: '1.1', anchor: 'photo-1-1', storagePath: 'public-report/sideboard.png',
-    note: 'Sideboard, both doors closed.', annotations: null, shows: ['Sideboard'],
+    ref: '1.1',
+    anchor: 'photo-1-1',
+    storagePath: 'public-report/living-room.jpg',
+    note: null,
+    annotations: null,
+    shows: ['Balcony sliding doors', 'Sofa & coffee table', 'TV console'],
   },
   {
-    ref: '1.2', anchor: 'photo-1-2', storagePath: 'public-report/sideboard-detail.png',
-    note: 'Scuff on the lower-right door.', shows: ['Sideboard'],
+    ref: '1.2',
+    anchor: 'photo-1-2',
+    storagePath: 'public-report/living-console-detail.jpg',
+    note: 'Light scuff on lower cabinet door.',
+    shows: ['TV console'],
     annotations: {
-      v: 1, by: 'public-report-inspector', at: inspectedAt, w: 470, h: 400,
-      marks: [{ shape: 'ring', cx: (1278 - 980) / 470, cy: (662.5 - 400) / 400, rx: 58 / 470, ry: 72.5 / 400, note: 'Existing scuff recorded at move-in.' }],
+      v: 1,
+      by: 'public-report-inspector',
+      at: inspectedAt,
+      w: 640,
+      h: 480,
+      marks: [{
+        shape: 'ring',
+        cx: 0.48,
+        cy: 0.56,
+        rx: 0.13,
+        ry: 0.16,
+        note: 'Existing scuff recorded at move-in.',
+      }],
     },
   },
 ]
-const room = {
-  number: 1, name: 'Living room', anchor: 'room-1', photos,
-  items: [
-    { name: 'Walls & ceiling', quantity: 1, condition: 'GOOD', notes: 'White paint. No visible cracks, stains or peeling.' },
-    { name: 'Floor', quantity: 1, condition: 'GOOD', notes: 'Timber finish. Clean, with no visible chips or loose boards.' },
-    { name: 'Windows', quantity: 2, condition: 'GOOD', notes: 'Glass intact. Both windows open, close and lock.' },
-    { name: 'Curtains', quantity: 2, condition: 'GOOD', notes: 'Full-length grey curtains. Fabric clean; tracks run smoothly.' },
-    { name: 'Ceiling light', quantity: 1, condition: 'GOOD', notes: 'Switch and light working.' },
-    { name: 'Sofa', quantity: 1, condition: 'GOOD', notes: 'Three-seat sofa. Upholstery clean; cushions and feet intact.' },
-    { name: 'Sideboard', quantity: 1, condition: 'FAIR', notes: 'Scuff on the lower-right door. Both doors open and close smoothly.', photoRefs: photos.map(({ ref, anchor }) => ({ ref, anchor })) },
-  ].map(item => ({ identifier: null, meterReading: null, photoRefs: [], ...item })),
-}
+
+const bedroomPhotos = [
+  {
+    ref: '2.1',
+    anchor: 'photo-2-1',
+    storagePath: 'public-report/master-bedroom.jpg',
+    note: null,
+    annotations: null,
+    shows: ['Split aircon unit', 'Built-in wardrobe', 'Queen bed frame & mattress'],
+  },
+  {
+    ref: '2.2',
+    anchor: 'photo-2-2',
+    storagePath: 'public-report/master-aircon-detail.jpg',
+    note: null,
+    annotations: null,
+    shows: ['Split aircon unit'],
+  },
+]
+
+const kitchenPhotos = [
+  {
+    ref: '3.1',
+    anchor: 'photo-3-1',
+    storagePath: 'public-report/kitchen.jpg',
+    note: null,
+    annotations: null,
+    shows: ['Kitchen cabinets', 'Quartz countertop & sink', 'Gas hob & cooker hood'],
+  },
+  {
+    ref: '3.2',
+    anchor: 'photo-3-2',
+    storagePath: 'public-report/kitchen-hob-detail.jpg',
+    note: 'Hairline surface scratch beside right burner dial.',
+    shows: ['Gas hob & cooker hood'],
+    annotations: {
+      v: 1,
+      by: 'public-report-inspector',
+      at: inspectedAt,
+      w: 640,
+      h: 480,
+      marks: [{
+        shape: 'ring',
+        cx: 0.78,
+        cy: 0.53,
+        rx: 0.12,
+        ry: 0.15,
+        note: 'Light glass scratch noted at check-in.',
+      }],
+    },
+  },
+]
+
+const yardPhotos = [
+  {
+    ref: '4.1',
+    anchor: 'photo-4-1',
+    storagePath: 'public-report/service-yard.jpg',
+    note: null,
+    annotations: null,
+    shows: ['Washing machine', 'Retractable drying rack', 'Louvre windows & floor trap'],
+  },
+  {
+    ref: '4.2',
+    anchor: 'photo-4-2',
+    storagePath: 'public-report/yard-washer-detail.jpg',
+    note: null,
+    annotations: null,
+    shows: ['Washing machine'],
+  },
+]
+
+const withDefaults = (items) =>
+  items.map((item) => ({ identifier: null, meterReading: null, photoRefs: [], ...item }))
+
+const refOf = (photo) => ({ ref: photo.ref, anchor: photo.anchor })
+
+const rooms = [
+  {
+    number: 1,
+    name: 'Living room',
+    anchor: 'room-1',
+    photos: livingPhotos,
+    items: withDefaults([
+      {
+        name: 'Main door & digital lock',
+        quantity: 1,
+        condition: 'GOOD',
+        identifier: 'Yale YDM4109+',
+        notes: 'Master PIN reset at handover. 2 RFID cards, 2 physical keys, 2 condo access cards and 1 mailbox key handed over.',
+      },
+      {
+        name: 'Split aircon unit',
+        quantity: 1,
+        condition: 'GOOD',
+        identifier: 'Mitsubishi Starmex MSXY-FN18VE',
+        notes: 'Tested at 20 C; blows cold air with no drips. 1 remote control handed over.',
+      },
+      {
+        name: 'Walls & false ceiling',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Fresh white paint with no cracks or stains. Cove lighting and recessed LEDs working.',
+      },
+      {
+        name: 'Flooring & skirting',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Polished porcelain tiles clean, grout intact, timber skirting secure along both walls.',
+      },
+      {
+        name: 'Balcony sliding doors',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Four-panel aluminium frame and glass intact. Tracks glide smoothly and handle latches firmly.',
+        photoRefs: [refOf(livingPhotos[0])],
+      },
+      {
+        name: 'Sofa & coffee table',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Three-seat L-shaped fabric sofa and timber coffee table clean and sturdy.',
+        photoRefs: [refOf(livingPhotos[0])],
+      },
+      {
+        name: 'TV console',
+        quantity: 1,
+        condition: 'FAIR',
+        notes: 'Light oak console. Light scuff on lower cabinet door. Both doors open and close smoothly.',
+        photoRefs: livingPhotos.map(refOf),
+      },
+    ]),
+  },
+  {
+    number: 2,
+    name: 'Master bedroom',
+    anchor: 'room-2',
+    photos: bedroomPhotos,
+    items: withDefaults([
+      {
+        name: 'Split aircon unit',
+        quantity: 1,
+        condition: 'GOOD',
+        identifier: 'Mitsubishi Starmex MSXY-FN10VE',
+        notes: 'Cools properly, trunking sealed cleanly. 1 remote control handed over.',
+        photoRefs: bedroomPhotos.map(refOf),
+      },
+      {
+        name: 'Built-in wardrobe',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Two-panel sliding doors run smoothly. Hanging rods, shelving and internal drawers clean.',
+        photoRefs: [refOf(bedroomPhotos[0])],
+      },
+      {
+        name: 'Queen bed frame & mattress',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Timber frame sturdy, clean mattress protector fitted, 2 bedside tables and lamps working.',
+        photoRefs: [refOf(bedroomPhotos[0])],
+      },
+      {
+        name: 'Sliding windows & curtains',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Aluminium tracks and locks working. Full-length sheer curtains clean with no tears.',
+        photoRefs: [refOf(bedroomPhotos[0])],
+      },
+      {
+        name: 'Flooring & timber skirting',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Tiles clean and level with no chips. Timber skirting intact around perimeter.',
+        photoRefs: [refOf(bedroomPhotos[0])],
+      },
+      {
+        name: 'Walls & ceiling',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Paintwork clean throughout with no damp marks, peeling or picture hooks.',
+      },
+    ]),
+  },
+  {
+    number: 3,
+    name: 'Kitchen',
+    anchor: 'room-3',
+    photos: kitchenPhotos,
+    items: withDefaults([
+      {
+        name: 'Gas hob & cooker hood',
+        quantity: 1,
+        condition: 'FAIR',
+        identifier: 'Rinnai RB-2CG / RH-S929',
+        notes: 'Both burners ignite cleanly; hood fan and light working. Hairline surface scratch beside right burner dial.',
+        photoRefs: kitchenPhotos.map(refOf),
+      },
+      {
+        name: 'Kitchen cabinets',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Matte white upper cabinets and wood-grain lower drawers clean. Soft-close hinges and runners working.',
+        photoRefs: kitchenPhotos.map(refOf),
+      },
+      {
+        name: 'Quartz countertop & sink',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Worktop clean with no chips. Stainless sink, pull-out mixer tap and under-sink trap leak-free.',
+        photoRefs: [refOf(kitchenPhotos[0])],
+      },
+      {
+        name: 'Engineered parquet flooring',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Timber planks level and clean at dining transition with no water swelling or gaps.',
+        photoRefs: [refOf(kitchenPhotos[0])],
+      },
+      {
+        name: 'Window & recessed lighting',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Sliding window latches cleanly. Recessed ceiling downlights working.',
+        photoRefs: [refOf(kitchenPhotos[0])],
+      },
+      {
+        name: 'Refrigerator',
+        quantity: 1,
+        condition: 'GOOD',
+        identifier: 'Mitsubishi MR-FC31EP',
+        notes: 'Interior shelves clean, door gaskets intact, fridge and freezer cooling properly.',
+      },
+    ]),
+  },
+  {
+    number: 4,
+    name: 'Service yard & utilities',
+    anchor: 'room-4',
+    photos: yardPhotos,
+    items: withDefaults([
+      {
+        name: 'Washing machine',
+        quantity: 1,
+        condition: 'GOOD',
+        identifier: 'Bosch WGA244U0SG 9kg',
+        notes: 'Front-load drum clean, rubber seal dry, inlet tap and drain hose tested leak-free.',
+        photoRefs: yardPhotos.map(refOf),
+      },
+      {
+        name: 'Retractable drying rack',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Wall-mounted stainless steel accordion rack extends and folds smoothly.',
+        photoRefs: [refOf(yardPhotos[0])],
+      },
+      {
+        name: 'Louvre windows & floor trap',
+        quantity: 1,
+        condition: 'GOOD',
+        notes: 'Glass louvre blades intact and open evenly. Non-slip floor tiles clean and drain clear.',
+        photoRefs: [refOf(yardPhotos[0])],
+      },
+      {
+        name: 'SP Group electricity meter',
+        quantity: 1,
+        condition: 'GOOD',
+        identifier: 'Meter E-8492014',
+        meterReading: '14,826 kWh',
+        notes: 'Verified from corridor electrical riser at handover.',
+      },
+      {
+        name: 'SP Group water meter',
+        quantity: 1,
+        condition: 'GOOD',
+        identifier: 'Meter W-3910482',
+        meterReading: '00612.4 m3',
+        notes: 'Verified from service riser cabinet. Main stopcock accessible and working.',
+      },
+      {
+        name: 'SP Group town gas meter',
+        quantity: 1,
+        condition: 'GOOD',
+        identifier: 'Meter G-205817',
+        meterReading: '00184.2 m3',
+        notes: 'Supply active and isolation valve working.',
+      },
+    ]),
+  },
+]
 
 // The same invented ink drawings used in the landing page, never a real signature.
 const signaturePaths = [
@@ -89,52 +442,91 @@ const signaturePaths = [
     'M73 57L195 49L180 55',
   ],
 ]
-const signatures = await Promise.all(signaturePaths.map(paths => sharp(Buffer.from(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="288" viewBox="0 0 220 72"><g fill="none" stroke="#172033" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths.map(d => `<path d="${d}"/>`).join('')}</g></svg>`,
+const signatures = await Promise.all(signaturePaths.map((paths) => sharp(Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="288" viewBox="0 0 220 72"><g fill="none" stroke="#172033" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths.map((d) => `<path d="${d}"/>`).join('')}</g></svg>`,
 )).png().toBuffer()))
 
 const report = {
-  inspectionId: 'public-report-ET102426', reference: 'ET102426', kind: 'CHECK_IN',
-  address: 'Apartment 08-12, Linden Court', unit: '08-12', line1: 'Linden Court',
-  conductedAt: inspectedAt, inspector: 'Morgan Lee', landlord: 'Alex Lim', tenant: 'Jim Tan',
-  tenancyStart: '2026-10-24T00:00:00.000Z', tenancyEnd: '2027-10-23T00:00:00.000Z', deposit: '3000',
+  inspectionId: 'public-report-ET102426',
+  reference: 'ET102426',
+  kind: 'CHECK_IN',
+  address: 'Apartment 08-12, Linden Court',
+  unit: '08-12',
+  line1: 'Linden Court',
+  conductedAt: inspectedAt,
+  inspector: 'Morgan Lee',
+  landlord: 'Alex Lim',
+  tenant: 'Jim Tan',
+  tenancyStart: '2026-10-24T00:00:00.000Z',
+  tenancyEnd: '2027-10-23T00:00:00.000Z',
+  deposit: '4200',
   preparer: { name: 'Morgan Lee', email: 'morgan@example.com' },
   branding: {
-    agencyName: 'Elm & Tide', agencyLicence: null, ceaRegistration: null, phone: null,
-    logoPath: null, updatedAt: inspectedAt,
+    agencyName: 'Elm & Tide',
+    agencyLicence: null,
+    ceaRegistration: null,
+    phone: null,
+    logoPath: null,
+    updatedAt: inspectedAt,
   },
-  rooms: [room], noted: [{ room, entries: notedEntries(room) }],
-  assessment: null, addenda: [], signatures: [],
+  rooms,
+  noted: rooms
+    .map((room) => ({ room, entries: notedEntries(room) }))
+    .filter(({ entries }) => entries.length > 0),
+  assessment: null,
+  addenda: [],
+  signatures: [],
 }
+
 // One deterministic fictional fingerprint for both signatures. This public document
-// is not registered with /verify and never claims to be a real signed tenancy.
+// is recognized as a sample report on /verify and never claims to be a real tenancy.
 const contentHash = createHash('sha256').update(JSON.stringify(report)).digest('hex')
 report.signatures = [
   { name: report.landlord, role: 'Landlord', signedAt: '2026-10-24T03:05:00.000Z' },
   { name: report.tenant, role: 'Tenant', signedAt: '2026-10-24T03:08:00.000Z' },
-].map((signature, index) => ({ ...signature, contentHash, imageData: 'data:image/png;base64,' + signatures[index].toString('base64') }))
+].map((signature, index) => ({
+  ...signature,
+  contentHash,
+  imageData: 'data:image/png;base64,' + signatures[index].toString('base64'),
+}))
 
 const assets = {
   photos: new Map([
-    [photos[0].storagePath, { data: cabinet, width: 730, height: 560, format: 'png' }],
-    [photos[1].storagePath, { data: detail, width: 470, height: 400, format: 'png' }],
+    [livingPhotos[0].storagePath, { data: livingWide, width: 960, height: 720, format: 'jpg' }],
+    [livingPhotos[1].storagePath, { data: livingConsoleDetail, width: 640, height: 480, format: 'jpg' }],
+    [bedroomPhotos[0].storagePath, { data: bedroomWide, width: 960, height: 720, format: 'jpg' }],
+    [bedroomPhotos[1].storagePath, { data: bedroomAirconDetail, width: 640, height: 480, format: 'jpg' }],
+    [kitchenPhotos[0].storagePath, { data: kitchenWide, width: 960, height: 720, format: 'jpg' }],
+    [kitchenPhotos[1].storagePath, { data: kitchenHobDetail, width: 640, height: 480, format: 'jpg' }],
+    [yardPhotos[0].storagePath, { data: yardWide, width: 960, height: 720, format: 'jpg' }],
+    [yardPhotos[1].storagePath, { data: yardWasherDetail, width: 640, height: 480, format: 'jpg' }],
   ]),
-  logo: null, evidence: new Map(),
-  signatures: signatures.map(data => ({ data, width: 880, height: 288, format: 'png' })),
+  logo: null,
+  evidence: new Map(),
+  signatures: signatures.map((data) => ({ data, width: 880, height: 288, format: 'png' })),
 }
+
 const document = cloneElement(ReportDocument({ model: report, assets }), {
   subject: 'Fictional property report demonstrating Kivilo. All identities, property details and signatures are invented; no customer information is included.',
-  creationDate: new Date(inspectedAt), modificationDate: new Date(inspectedAt),
+  creationDate: new Date(inspectedAt),
+  modificationDate: new Date(inspectedAt),
 })
+
 const pdf = await renderToBuffer(document)
 const pageTexts = await pdfPageTexts(pdf)
-assert.equal(pageTexts.length, 4, 'Expected cover, noted condition, living room and agreement pages')
+assert.equal(pageTexts.length, 7, `Expected 7 pages (cover, noted condition, 4 rooms, agreement), got ${pageTexts.length}`)
 assert.match(pageTexts[0], /Elm & Tide.*Condition report.*Apartment 08-12, Linden Court/)
-assert.match(pageTexts[2], /Living room.*Sideboard.*Scuff on the lower-right door/)
-assert.match(pageTexts[3], /Alex Lim.*Jim Tan/)
-assert.ok(pageTexts.every((text, index) => text.includes(`Page ${index + 1} of 4`)))
+assert.match(pageTexts[1], /Noted condition.*TV console.*Gas hob & cooker hood/)
+assert.match(pageTexts[2], /Living room.*Main door & digital lock.*TV console.*Light scuff on lower cabinet door/)
+assert.match(pageTexts[3], /Master bedroom.*Split aircon unit.*Built-in wardrobe/)
+assert.match(pageTexts[4], /Kitchen.*Gas hob & cooker hood.*Engineered parquet flooring/)
+assert.match(pageTexts[5], /Service yard & utilities.*SP Group electricity meter.*14,826 kWh/)
+assert.match(pageTexts[6], /Alex Lim.*Jim Tan/)
+assert.ok(pageTexts.every((text, index) => text.includes(`Page ${index + 1} of 7`)))
 assert.ok(!pageTexts.join(' ').includes('Photo unavailable'))
 assert.ok(!pageTexts.join(' ').includes('CEA registration'))
+assert.ok(pdf.length < 2 * 1024 * 1024, `Expected PDF under 2 MB, got ${pdf.length} bytes`)
+
 await mkdir(output, { recursive: true })
 const pdfPath = join(output, 'property-condition-report.pdf')
 await writeFile(pdfPath, pdf)
@@ -149,4 +541,8 @@ try {
 } finally {
   await rm(temporary, { recursive: true, force: true })
 }
+
+const pdfSha256 = createHash('sha256').update(pdf).digest('hex')
 console.log(`Wrote ${pdfPath} (${pdf.length} bytes, ${pageTexts.length} pages) and two page previews.`)
+console.log(`PDF SHA-256: ${pdfSha256}`)
+console.log(`Content fingerprint: ${shortFingerprint(contentHash)}`)

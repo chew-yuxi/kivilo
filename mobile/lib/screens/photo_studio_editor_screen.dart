@@ -477,7 +477,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
     required String style,
     required int cost,
   }) {
-    if (!canAfford) return 'Not enough credits';
+    if (!canAfford) return t.stagingNotEnoughCredits;
     final creditWord = cost == 1 ? 'credit' : 'credits';
     if (isRegenerate) return 'Regenerate (+$cost $creditWord)';
     if (style == 'DAY_TO_DUSK') {
@@ -563,18 +563,22 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
           final noticeText = usage == null
               ? null
               : usage.unlimited
-              ? 'Unlimited staging credits enabled. Walls, ceiling & room size stay locked.'
+              ? t.stagingUnlimitedEditorNote
               : needsMoreSeats
-              ? 'Add seats for all active team members in Plans & billing before staging.'
+              ? t.stagingBatchAddSeatsNote
               : !canAfford
               ? usage.remaining > 0
-                    ? 'HD (2K) needs $cost credits and you have ${usage.remaining} left. Switch to Standard (1 credit) instead.'
+                    ? t.stagingHdNeedsMoreCredits(cost, usage.remaining)
                     : usage.isTrial
-                    ? 'You have used ${usage.limit == 1 ? 'your 1 free staging credit' : 'all ${usage.limit} free staging credits'}. Pro includes 100 credits every month and HD (2K).'
-                    : 'You have used all ${usage.limit} staging credits for this month. Your credits reset on the 1st of next month.'
+                    ? t.stagingTrialUsedEditorPrompt(usage.limit)
+                    : t.stagingMonthlyUsedPrompt(usage.limit)
               : usage.isTrial
-              ? '${usage.remaining} of ${usage.limit} free trial ${usage.limit == 1 ? 'credit' : 'credits'} left. Walls, ceiling & room size stay locked.'
-              : '${usage.remaining} of ${usage.limit} credits left this month (${usage.plan}). Walls, ceiling & room size stay locked.';
+              ? t.stagingTrialRemainingNote(usage.remaining, usage.limit)
+              : t.stagingMonthlyRemainingEditorNote(
+                  usage.remaining,
+                  usage.limit,
+                  usage.plan,
+                );
           return KiviloDrawer(
             title: const Text('Virtual staging'),
             content: Column(
@@ -731,7 +735,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                               Navigator.pop(sheetContext);
                               unawaited(_openUpgrade());
                             },
-                            child: const Text('Upgrade to Pro'),
+                            child: Text(t.upgradeToPro),
                           ),
                         ],
                       ],
@@ -748,8 +752,8 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                   children: [
                     Expanded(
                       child: MarketingQualityOptionCard(
-                        title: 'Standard',
-                        subtitle: 'Fast, 1 credit',
+                        title: t.stagingQualityStandardTitle,
+                        subtitle: t.stagingQualityStandardSubtitle,
                         selected: chosenQuality == 'STANDARD' && canStandard,
                         enabled: canStandard,
                         onTap: () {
@@ -761,12 +765,12 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                     const SizedBox(width: 8),
                     Expanded(
                       child: MarketingQualityOptionCard(
-                        title: 'HD (2K)',
+                        title: t.stagingQualityHdTitle,
                         subtitle: canHd
-                            ? '2K detail, 2 credits'
+                            ? t.stagingQualityHdSubtitle
                             : usage.isTrial
-                            ? '2 credits, Pro plan'
-                            : 'Needs 2 credits',
+                            ? t.stagingQualityHdProOnly
+                            : t.stagingQualityHdNeedsCredits,
                         selected: chosenQuality == 'STUDIO_HD' && canHd,
                         enabled: canHd,
                         onTap: () {
@@ -1010,7 +1014,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
             action: is403
                 ? (_billing != null
                       ? SnackBarAction(
-                          label: 'Upgrade',
+                          label: t.upgradeShort,
                           onPressed: _openUpgrade,
                         )
                       : null)
@@ -1871,12 +1875,12 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                   ),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Upgrade to Pro for 100/mo staging credits',
+                          t.upgradeProStagingBanner,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
                             height: 1.25,
@@ -1898,10 +1902,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                           ),
                         ),
                         onPressed: _openUpgrade,
-                        child: const Text('Upgrade'),
+                        child: Text(t.upgradeShort),
                       ),
                       IconButton(
-                        tooltip: 'Dismiss',
+                        tooltip: t.dismissLabel,
                         constraints: const BoxConstraints(
                           minWidth: 44,
                           minHeight: 44,

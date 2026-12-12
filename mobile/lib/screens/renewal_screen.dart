@@ -333,7 +333,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
                             const SizedBox(height: 12),
                             FilledButton(
                               onPressed: _busy ? null : _openUpgrade,
-                              child: const Text('Upgrade to Pro'),
+                              child: Text(t.upgradeToPro),
                             ),
                           ],
                         ],

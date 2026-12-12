@@ -246,7 +246,7 @@ export const guides: ResourceArticle[] = [
     summarySources: [{ label: 'View a completed property condition report (PDF)', url: 'https://kivilo.app/reports/property-condition-report.pdf' }],
     heroFigure: {
       src: '/reports/report-inventory.webp',
-      alt: 'Kivilo condition report page showing Living room inventory entries paired with a marked close-up photo of the sideboard.',
+      alt: 'Kivilo condition report page showing Living room inventory entries paired with a marked close-up photo of the TV console.',
       caption: 'Completed Kivilo condition report pairing written room inventory with marked photo evidence.',
       width: 1191,
       height: 1684,

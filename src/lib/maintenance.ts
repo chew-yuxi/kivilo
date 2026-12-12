@@ -10,6 +10,7 @@ import { posterUrls } from '@/lib/poster-urls'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import { Prisma, type Country } from '@/generated/prisma'
 import { currency, shortMoney } from '@/lib/country'
+import { propertyLabel } from '@/lib/format'
 import { moveInDefectIntent, moveInDefectOptions } from '@/lib/move-in-defects'
 import { moveInDefectWindow, singaporeCalendarDate } from '@/lib/move-in-defect-window'
 import { tenancyAccess } from '@/lib/tenancy-access'
@@ -476,6 +477,214 @@ export async function tenancyDetail(tenancyId: string, stakeholderId: string) {
   }
 }
 
+export type RepairBucket = 'open' | 'waiting' | 'resolved'
+
+export type PortfolioMaintenanceCase = {
+  id: string
+  tenancyId: string
+  propertyId: string
+  role: TenancyRole
+  address: string
+  country: Country
+  currency: string
+  agencyName: string | null
+  tenantName: string
+  asset: string | null
+  category: string
+  priority: 'ROUTINE' | 'URGENT' | 'SAFETY_EMERGENCY'
+  title: string
+  status: string
+  reportedByName: string
+  minorRepairCap: string | null
+  repairAttempts: number
+  nextScheduledVisitAt: string | null
+  nextStep: ReturnType<typeof repairNextStep>
+  pastDue: boolean
+  bucket: RepairBucket
+  createdAt: string
+  updatedAt: string
+}
+
+const PRIORITY_RANK: Record<PortfolioMaintenanceCase['priority'], number> = {
+  SAFETY_EMERGENCY: 0,
+  URGENT: 1,
+  ROUTINE: 2,
+}
+
+const STATUS_RANK: Record<string, number> = {
+  REPORTED: 0,
+  ACKNOWLEDGED: 1,
+  SCHEDULED: 2,
+  AWAITING_CONFIRMATION: 3,
+  RESOLVED: 4,
+  CLOSED_NO_ACTION: 5,
+}
+
+/// Partitions cases into Open (actionable now), Waiting (blocked on schedule, confirmation,
+/// or the other party's reply), and Resolved (closed), so counts always sum cleanly.
+export function repairBucket(
+  statusValue: string,
+  nextStep: ReturnType<typeof repairNextStep>,
+): RepairBucket {
+  if (statusValue === 'RESOLVED' || statusValue === 'CLOSED_NO_ACTION') return 'resolved'
+  if (nextStep) return nextStep.mine ? 'open' : 'waiting'
+  if (statusValue === 'SCHEDULED' || statusValue === 'AWAITING_CONFIRMATION') return 'waiting'
+  return 'open'
+}
+
+/// Exception-first ordering: active past-due and safety/urgent repairs rise to the top,
+/// followed by actionable cases oldest-first; resolved cases sort newest-first.
+export function sortPortfolioRepairs<T extends Pick<
+  PortfolioMaintenanceCase,
+  'bucket' | 'pastDue' | 'priority' | 'nextStep' | 'status' | 'createdAt' | 'updatedAt'
+>>(rows: readonly T[]): T[] {
+  return [...rows].sort((a, b) => {
+    const aResolved = a.bucket === 'resolved' ? 1 : 0
+    const bResolved = b.bucket === 'resolved' ? 1 : 0
+    if (aResolved !== bResolved) return aResolved - bResolved
+    if (aResolved === 1) return b.updatedAt.localeCompare(a.updatedAt)
+
+    if (a.pastDue !== b.pastDue) return a.pastDue ? -1 : 1
+    const priorityDiff = (PRIORITY_RANK[a.priority] ?? 2) - (PRIORITY_RANK[b.priority] ?? 2)
+    if (priorityDiff !== 0) return priorityDiff
+
+    const aMine = a.nextStep?.mine ? 0 : 1
+    const bMine = b.nextStep?.mine ? 0 : 1
+    if (aMine !== bMine) return aMine - bMine
+
+    const statusDiff = (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9)
+    if (statusDiff !== 0) return statusDiff
+
+    return a.createdAt.localeCompare(b.createdAt)
+  })
+}
+
+/// Portfolio-wide repairs queue scoped by `tenancyScope` (never looser), optionally
+/// narrowed by the signed-in user's workspace filter. Excludes archived properties
+/// and bounds historical resolved/closed cases to the 100 most recent.
+export async function listPortfolioMaintenanceCases(
+  stakeholderId: string,
+  filters: { agencyId?: string; personal?: boolean; mine?: boolean; tenancyId?: string } = {},
+  now = new Date(),
+): Promise<PortfolioMaintenanceCase[]> {
+  const scope: Prisma.TenancyWhereInput[] = [
+    tenancyScope(stakeholderId),
+    { property: { archivedAt: null } },
+  ]
+  if (filters.tenancyId) scope.push({ id: filters.tenancyId })
+  if (filters.agencyId) {
+    scope.push({
+      agencyId: filters.agencyId,
+      agency: { members: { some: { stakeholderId, status: 'ACTIVE' } } },
+    })
+  }
+  if (filters.personal) scope.push({ agencyId: null })
+  if (filters.mine) {
+    scope.push({
+      OR: [
+        { landlordId: stakeholderId },
+        { tenantId: stakeholderId },
+        { agentId: stakeholderId },
+        { collaborators: { some: { stakeholderId } } },
+      ],
+    })
+  }
+
+  const include = {
+    propertyAsset: { select: { name: true } },
+    reportedBy: { select: { name: true } },
+    visits: { select: { scheduledAt: true, completedAt: true } },
+    responsibilityProposals: {
+      orderBy: { createdAt: 'asc' as const },
+      select: { status: true, arrangedBy: true, proposedById: true },
+    },
+    tenancy: {
+      select: {
+        id: true,
+        propertyId: true,
+        landlordId: true,
+        tenantId: true,
+        agentMayAgreeCosts: true,
+        minorRepairCap: true,
+        property: { select: { line1: true, unit: true, postalCode: true, country: true } },
+        agency: { select: { name: true } },
+        tenant: { select: { name: true } },
+      },
+    },
+  }
+
+  const [activeCases, historicalCases] = await Promise.all([
+    db.maintenanceCase.findMany({
+      where: {
+        tenancy: { AND: scope },
+        status: { notIn: ['RESOLVED', 'CLOSED_NO_ACTION'] },
+      },
+      include,
+    }),
+    db.maintenanceCase.findMany({
+      where: {
+        tenancy: { AND: scope },
+        status: { in: ['RESOLVED', 'CLOSED_NO_ACTION'] },
+      },
+      orderBy: { updatedAt: 'desc' },
+      take: 100,
+      include,
+    }),
+  ])
+  const cases = [...activeCases, ...historicalCases]
+
+  const nowMs = now.getTime()
+  const rows: PortfolioMaintenanceCase[] = cases.map((item) => {
+    const role: TenancyRole = item.tenancy.landlordId === stakeholderId
+      ? 'LANDLORD'
+      : item.tenancy.tenantId === stakeholderId
+        ? 'TENANT'
+        : 'AGENT'
+    const nextStep = repairNextStep(role, item, item.tenancy)
+    const bucket = repairBucket(item.status, nextStep)
+    const incompleteScheduled = item.visits
+      .filter((visit) => visit.completedAt === null && visit.scheduledAt !== null)
+      .map((visit) => visit.scheduledAt!)
+      .sort((a, b) => a.getTime() - b.getTime())
+    const nextScheduledVisitAt = incompleteScheduled[0]?.toISOString() ?? null
+    const ageHours = (nowMs - item.createdAt.getTime()) / 3_600_000
+    const overdueUnacknowledged = item.status === 'REPORTED' && (
+      (item.priority === 'SAFETY_EMERGENCY' && ageHours >= 4) ||
+      (item.priority === 'URGENT' && ageHours >= 24) ||
+      ageHours >= 48
+    )
+    const overdueScheduledVisit = bucket !== 'resolved' && incompleteScheduled.some((at) => at.getTime() < nowMs)
+
+    return {
+      id: item.id,
+      tenancyId: item.tenancyId,
+      propertyId: item.tenancy.propertyId,
+      role,
+      address: propertyLabel(item.tenancy.property),
+      country: item.tenancy.property.country,
+      currency: currency(item.tenancy.property.country),
+      agencyName: item.tenancy.agency?.name ?? null,
+      tenantName: item.tenancy.tenant.name,
+      asset: item.propertyAsset?.name ?? item.itemName,
+      category: item.category,
+      priority: item.priority,
+      title: item.title,
+      status: item.status,
+      reportedByName: item.reportedBy.name,
+      minorRepairCap: item.tenancy.minorRepairCap?.toString() ?? null,
+      repairAttempts: item.visits.filter((visit) => visit.completedAt !== null).length,
+      nextScheduledVisitAt,
+      nextStep,
+      pastDue: bucket !== 'resolved' && (overdueUnacknowledged || overdueScheduledVisit),
+      bucket,
+      createdAt: item.createdAt.toISOString(),
+      updatedAt: item.updatedAt.toISOString(),
+    }
+  })
+
+  return sortPortfolioRepairs(rows)
+}
+
 export async function listMaintenanceCases(tenancyId: string, stakeholderId: string) {
   await authorizeTenancy(tenancyId, stakeholderId)
   const cases = await db.maintenanceCase.findMany({
@@ -546,6 +755,8 @@ export async function maintenanceCaseDetail(caseId: string, stakeholderId: strin
   return {
     id: maintenanceCase.id,
     tenancyId: maintenanceCase.tenancyId,
+    propertyId: maintenanceCase.tenancy.propertyId,
+    country: tenancy.property.country,
     role,
     /// The currency of every amount on the case: caps, shares and repair costs.
     currency: currency(tenancy.property.country),

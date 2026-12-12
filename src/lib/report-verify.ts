@@ -18,7 +18,7 @@ export type ReportVerification = {
 
 /// Exact SHA-256 hex digest of `marketing/public/reports/property-condition-report.pdf`.
 export const SAMPLE_REPORT_SHA256 =
-  '5fb5363cb9daf0cd20d05321030efe3bb2f9658c0e3290f23d4129b1bcc98d12'
+  '0b7e057a749aee07b839afbc9499dacfe16959f51e28a28d1b7e0dda75d3e0b9'
 
 export const SAMPLE_REPORT_URL =
   'https://kivilo.app/reports/property-condition-report.pdf'
@@ -39,13 +39,13 @@ export const SAMPLE_REPORT_VERIFICATION: ReportVerification = {
       role: 'Landlord',
       name: 'Alex Lim',
       signedAt: '24 October 2026 at 11:05 am',
-      fingerprint: '2687 F41D 2583 E0F0',
+      fingerprint: '9E63 72F0 8D24 683B',
     },
     {
       role: 'Tenant',
       name: 'Jim Tan',
       signedAt: '24 October 2026 at 11:08 am',
-      fingerprint: '2687 F41D 2583 E0F0',
+      fingerprint: '9E63 72F0 8D24 683B',
     },
   ],
 }

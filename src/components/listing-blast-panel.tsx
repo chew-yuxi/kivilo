@@ -3,7 +3,9 @@
 import { useRef, useState } from 'react'
 import { usePwa } from '@/components/locale'
 import { FloorPlanMap } from '@/components/floor-plan-map'
+import { WhatsAppShareButton } from '@/components/whatsapp-share-button'
 import type { PropertyFloorPlanView } from '@/lib/floor-plan-schema'
+import { listingBlastWhatsAppUrl } from '@/lib/whatsapp'
 
 export type ListingWorkspaceData = {
   propertyId: string
@@ -357,14 +359,26 @@ export function ListingBlastPanel({
               Unpublish
             </button>
             {data.listing.publicUrl && (
-              <a
-                href={data.listing.publicUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="action-secondary"
-              >
-                Preview public page
-              </a>
+              <>
+                <WhatsAppShareButton
+                  href={listingBlastWhatsAppUrl({
+                    address: data.propertyAddress,
+                    listingUrl:
+                      data.channels.find((ch) => ch.key === 'whatsapp')?.trackedUrl ??
+                      data.listing.publicUrl,
+                    title,
+                    listingType,
+                  })}
+                />
+                <a
+                  href={data.listing.publicUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="action-secondary"
+                >
+                  Preview public page
+                </a>
+              </>
             )}
           </>
         ) : (
@@ -433,6 +447,17 @@ export function ListingBlastPanel({
                   <p className="mt-1 truncate text-xs text-gray-500">{ch.trackedUrl}</p>
                 )}
                 <div className="action-group mt-2.5">
+                  {ch.key === 'whatsapp' && ch.trackedUrl && data.listing.published && (
+                    <WhatsAppShareButton
+                      href={listingBlastWhatsAppUrl({
+                        address: data.propertyAddress,
+                        listingUrl: ch.trackedUrl,
+                        title,
+                        listingType,
+                      })}
+                      compact
+                    />
+                  )}
                   {ch.trackedUrl && (
                     <button
                       type="button"

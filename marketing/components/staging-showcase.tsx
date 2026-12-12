@@ -2,7 +2,12 @@
 
 import Image from 'next/image'
 import { useRef, useState, type PointerEvent } from 'react'
-import { PRO_MONTHLY_STAGINGS, PRO_PRICE_SGD_PER_SEAT } from '../../src/lib/plan-limits'
+import {
+  FREE_MONTHLY_STAGINGS,
+  PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_SGD_PER_SEAT,
+} from '../../src/lib/plan-limits'
+import { AppInstallTrigger } from './app-install-drawer'
 import styles from './staging-showcase.module.css'
 
 type RoomSample = {
@@ -14,8 +19,12 @@ type RoomSample = {
   beforeAlt: string
   afterAlt: string
   lockReadout: string
+  windowsStatus: string
+  flooringStatus: string
   presetTag: string
 }
+
+const PRO_COST_PER_PHOTO = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
 
 const ROOM_SAMPLES: readonly RoomSample[] = [
   {
@@ -26,8 +35,10 @@ const ROOM_SAMPLES: readonly RoomSample[] = [
     afterSrc: '/staging/living-after.jpg',
     beforeAlt: 'Original Singapore condominium living room with clutter, laundry rack, cables, and floor boxes.',
     afterAlt: 'Virtually staged Modern Condo living room with balcony sliding glass and cove ceiling preserved.',
-    lockReadout: 'Balcony sliding glass and cove ceiling preserved',
-    presetTag: '1 credit Standard / 2 credits HD',
+    lockReadout: 'Balcony sliding glass, ceiling cove, and floor tiles preserved',
+    windowsStatus: 'Locked',
+    flooringStatus: 'Preserved',
+    presetTag: '1 credit Standard / 2 credits 2K HD',
   },
   {
     id: 'bedroom',
@@ -38,6 +49,8 @@ const ROOM_SAMPLES: readonly RoomSample[] = [
     beforeAlt: 'Original Singapore bedroom with unmade bedding, moving boxes, laundry basket, and power cords.',
     afterAlt: 'Virtually staged Japandi bedroom keeping the exact HDB window, aircon unit, and built-in wardrobe intact.',
     lockReadout: 'HDB window, wall aircon, and built-in wardrobe locked',
+    windowsStatus: 'Locked',
+    flooringStatus: 'Preserved',
     presetTag: 'True SG room clearance',
   },
   {
@@ -49,6 +62,8 @@ const ROOM_SAMPLES: readonly RoomSample[] = [
     beforeAlt: 'Original Singapore kitchen counter crowded with appliances, bottles, dish rack, and groceries.',
     afterAlt: 'Decluttered kitchen with clear quartz countertop while keeping cabinetry, sink, stove, and window unchanged.',
     lockReadout: 'Cabinets, sink, stove, and window view untouched',
+    windowsStatus: 'Locked',
+    flooringStatus: 'Preserved',
     presetTag: 'Smart default or 1-tap declutter',
   },
   {
@@ -60,11 +75,11 @@ const ROOM_SAMPLES: readonly RoomSample[] = [
     beforeAlt: 'Original Singapore HDB service yard with hanging laundry, buckets, mop, and cardboard boxes.',
     afterAlt: 'Clean service yard keeping the louvre window, exposed piping, and washing machine alcove unchanged.',
     lockReadout: 'Louvre window, piping, and washer alcove untouched',
+    windowsStatus: 'Locked',
+    flooringStatus: 'Preserved',
     presetTag: 'No fake structural edits',
   },
 ]
-
-const PRO_COST_PER_PHOTO = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
 
 export function StagingShowcase({ compact = false }: { compact?: boolean }) {
   const [activeId, setActiveId] = useState<string>('living')
@@ -103,7 +118,7 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
   return (
     <section
       className={`${styles.console} ${compact ? styles.compact : ''}`}
-      aria-label="Interactive virtual staging darkroom preview"
+      aria-label="Interactive virtual staging playground"
     >
       <div className={styles.toolbar}>
         <div className={styles.roomTabs} role="tablist" aria-label="Singapore room examples">
@@ -126,27 +141,28 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
             )
           })}
         </div>
-        <div className={styles.presetButtons} role="group" aria-label="Comparison position">
+
+        <div className={styles.presetButtons} role="group" aria-label="Comparison view">
           <button
             type="button"
             className={`${styles.presetButton} ${position >= 90 ? styles.presetActive : ''}`}
             onClick={() => setPosition(100)}
           >
-            Original
+            Before
           </button>
           <button
             type="button"
             className={`${styles.presetButton} ${position > 10 && position < 90 ? styles.presetActive : ''}`}
             onClick={() => setPosition(50)}
           >
-            Split
+            Split compare
           </button>
           <button
             type="button"
             className={`${styles.presetButton} ${position <= 10 ? styles.presetActive : ''}`}
             onClick={() => setPosition(0)}
           >
-            Staged
+            After staged
           </button>
         </div>
       </div>
@@ -171,6 +187,7 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
           unoptimized
           draggable={false}
         />
+
         <div
           className={styles.beforeLayer}
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
@@ -201,9 +218,10 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
           </div>
         </div>
 
-        <span className={styles.badgeLeft}>Original</span>
+        <span className={styles.badgeLeft}>Before</span>
+
         <span className={styles.badgeRight}>
-          <span>Virtually staged</span>
+          <span>After staged</span>
           <span className={styles.styleName}>{activeRoom.style}</span>
         </span>
 
@@ -212,10 +230,9 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
           min={0}
           max={100}
           value={position}
-          aria-label={`Compare original and virtually staged ${activeRoom.label.toLowerCase()}`}
+          aria-label={`Compare before and after staged ${activeRoom.label.toLowerCase()}`}
           className={styles.rangeInput}
           onChange={(event) => setPosition(Number(event.target.value))}
-          onPointerDown={(event) => event.stopPropagation()}
         />
       </div>
 
@@ -232,22 +249,34 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
 
       <dl className={styles.proofGrid}>
         <div className={styles.proofCell}>
-          <dt>Windows &amp; glass</dt>
-          <dd>Pixel-locked</dd>
+          <dt>Windows</dt>
+          <dd>{activeRoom.windowsStatus}</dd>
         </div>
         <div className={styles.proofCell}>
-          <dt>Architecture verifier</dt>
-          <dd>Auto-checked</dd>
+          <dt>Flooring</dt>
+          <dd>{activeRoom.flooringStatus}</dd>
         </div>
         <div className={styles.proofCell}>
-          <dt>Batch capacity</dt>
-          <dd>Up to 30 photos</dd>
+          <dt>Architecture check</dt>
+          <dd>Auto-verified</dd>
         </div>
         <div className={styles.proofCell}>
-          <dt>Pro rate</dt>
+          <dt>Cost on Pro</dt>
           <dd>S${PRO_COST_PER_PHOTO} / photo</dd>
         </div>
       </dl>
+
+      <div className={styles.playgroundFooter}>
+        <a
+          href="https://my.kivilo.app/login?next=/studio"
+          className={styles.playgroundPrimaryCta}
+        >
+          Stage your own room free ({FREE_MONTHLY_STAGINGS} trial credits)
+        </a>
+        <AppInstallTrigger className={styles.playgroundSecondaryCta}>
+          Or get the mobile app
+        </AppInstallTrigger>
+      </div>
     </section>
   )
 }

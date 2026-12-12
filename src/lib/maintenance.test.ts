@@ -9,7 +9,9 @@ import {
   evidenceInput,
   proposalAnswerInput,
   proposalInput,
+  repairBucket,
   repeatRepairThresholdReached,
+  sortPortfolioRepairs,
 } from '@/lib/maintenance'
 import { Prisma } from '@/generated/prisma'
 
@@ -109,5 +111,33 @@ describe('maintenance rules', () => {
     expect(canDeleteMaintenanceCase({ ...base, status: 'ACKNOWLEDGED' }, 'TENANT', 'tenant-1')).toBe(false)
     expect(canDeleteMaintenanceCase({ ...base, status: 'ACKNOWLEDGED' }, 'AGENT', 'agent-1')).toBe(true)
     expect(canDeleteMaintenanceCase({ ...base, moveInDefectAddendum: { id: 'add-1' } }, 'AGENT', 'agent-1')).toBe(false)
+  })
+
+  it('partitions repairs cleanly into open, waiting, and resolved buckets', () => {
+    expect(repairBucket('RESOLVED', null)).toBe('resolved')
+    expect(repairBucket('CLOSED_NO_ACTION', null)).toBe('resolved')
+    expect(repairBucket('REPORTED', { step: 'ACKNOWLEDGE', waitingOn: 'LANDLORD', mine: true })).toBe('open')
+    expect(repairBucket('ACKNOWLEDGED', { step: 'ANSWER_COST', waitingOn: 'TENANT', mine: false })).toBe('waiting')
+    expect(repairBucket('ACKNOWLEDGED', { step: 'ANSWER_COST', waitingOn: 'LANDLORD', mine: true })).toBe('open')
+    expect(repairBucket('SCHEDULED', null)).toBe('waiting')
+    expect(repairBucket('AWAITING_CONFIRMATION', { step: 'CONFIRM', waitingOn: 'TENANT', mine: false })).toBe('waiting')
+    expect(repairBucket('ACKNOWLEDGED', null)).toBe('open')
+  })
+
+  it('sorts past-due and safety/urgent repairs ahead of routine and resolved cases', () => {
+    const sorted = sortPortfolioRepairs([
+      { id: 'resolved-new', bucket: 'resolved', pastDue: false, priority: 'SAFETY_EMERGENCY', nextStep: null, status: 'RESOLVED', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-12T00:00:00Z' },
+      { id: 'routine-open', bucket: 'open', pastDue: false, priority: 'ROUTINE', nextStep: { step: 'ACKNOWLEDGE', waitingOn: 'LANDLORD', mine: true }, status: 'REPORTED', createdAt: '2026-12-10T00:00:00Z', updatedAt: '2026-12-10T00:00:00Z' },
+      { id: 'urgent-open', bucket: 'open', pastDue: false, priority: 'URGENT', nextStep: { step: 'ACKNOWLEDGE', waitingOn: 'LANDLORD', mine: true }, status: 'REPORTED', createdAt: '2026-12-11T00:00:00Z', updatedAt: '2026-12-11T00:00:00Z' },
+      { id: 'past-due-routine', bucket: 'open', pastDue: true, priority: 'ROUTINE', nextStep: { step: 'ACKNOWLEDGE', waitingOn: 'LANDLORD', mine: true }, status: 'REPORTED', createdAt: '2026-12-08T00:00:00Z', updatedAt: '2026-12-08T00:00:00Z' },
+      { id: 'past-due-safety', bucket: 'open', pastDue: true, priority: 'SAFETY_EMERGENCY', nextStep: { step: 'ACKNOWLEDGE', waitingOn: 'LANDLORD', mine: true }, status: 'REPORTED', createdAt: '2026-12-12T01:00:00Z', updatedAt: '2026-12-12T01:00:00Z' },
+    ])
+    expect(sorted.map((item) => item.id)).toEqual([
+      'past-due-safety',
+      'past-due-routine',
+      'urgent-open',
+      'routine-open',
+      'resolved-new',
+    ])
   })
 })

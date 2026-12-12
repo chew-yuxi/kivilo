@@ -1324,7 +1324,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                           const SizedBox(height: 12),
                           FilledButton(
                             onPressed: _busy ? null : _openUpgrade,
-                            child: const Text('Upgrade to Pro'),
+                            child: Text(t.upgradeToPro),
                           ),
                         ],
                       ],

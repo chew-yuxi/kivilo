@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import { ViewTabs } from '@/components/view-tabs'
 import { BillingPanel } from '@/components/billing-panel'
+import { ReferralCard } from '@/components/referral-card'
 import { requireAgent } from '@/lib/auth'
 import { agencyList } from '@/lib/agency'
 import { airwallexCheckoutOpen } from '@/lib/airwallex'
 import { reconcileAirwallexCardUpdateOrder, reconcileAirwallexOrder } from '@/lib/airwallex-billing'
 import { stagingUsageForActor } from '@/lib/marketing-media'
+import { getReferralSummary } from '@/lib/referrals'
 import { subscriptionCanResume, workspacePlan } from '@/lib/plan'
 import { PRO_STORAGE_BYTES_PER_SEAT } from '@/lib/plan-limits'
 import { SignOut } from '@/components/sign-out'
@@ -52,10 +54,11 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
     }
   }
 
-  const [{ agencies }, workspace, stagingUsage] = await Promise.all([
+  const [{ agencies }, workspace, stagingUsage, referralSummary] = await Promise.all([
     agencyList(agent.id),
     workspacePlan(agent, agencyId),
     stagingUsageForActor(agent.id, agencyId),
+    getReferralSummary(agent.id),
   ])
 
   const { subscription } = workspace
@@ -224,6 +227,8 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         stagingLimit={stagingUsage.limit}
         stagingTopupRemaining={stagingUsage.topupRemaining}
       />
+
+      <ReferralCard initialSummary={referralSummary} />
 
       <section className="mt-8 text-sm">
         <Link href="/delete-account" className="action-danger">

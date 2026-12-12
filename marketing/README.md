@@ -86,7 +86,7 @@ scuff continues into the check-out example. The next section follows a repair fr
 reporting to the tenant's confirmation that it is fixed, with no additional clicks.
 The three audience benefits are compact, with the roles named directly.
 
-The signing step links to `public/reports/property-condition-report.pdf`, a four-page
+The signing step links to `public/reports/property-condition-report.pdf`, a seven-page
 report rendered by the production PDF component with wholly fictional details,
 branding and signatures. It never reads customer data or registers a genuine report.
 Regenerate the PDF and its page previews with

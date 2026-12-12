@@ -93,7 +93,7 @@ class _FloorPlanMapWidgetState extends State<FloorPlanMapWidget> {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: _busy ? null : _openUpgrade,
-            child: const Text('Upgrade to Pro'),
+            child: Text(t.upgradeToPro),
           ),
         ],
       ],

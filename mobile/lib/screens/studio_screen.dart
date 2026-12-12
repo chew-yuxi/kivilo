@@ -360,18 +360,18 @@ class _StudioScreenState extends State<StudioScreen> {
 
   String _creditHeadline(StagingUsage usage) {
     if (usage.unlimited) {
-      return 'Unlimited staging credits, HDR free';
+      return t.stagingUnlimitedSummary;
     }
     if (usage.needsMoreSeats) {
-      return 'Add Pro seats for active team members to unlock staging, HDR free';
+      return t.stagingTeamSeatsNeededSummary;
     }
     if (usage.isTrial) {
       if (usage.remaining > 0) {
-        return '${usage.remaining} free ${usage.remaining == 1 ? 'staging credit' : 'staging credits'} left, HDR free';
+        return t.stagingFreeRemainingSummary(usage.remaining);
       }
-      return 'Free staging trial used, upgrade to Pro (100/mo)';
+      return t.stagingTrialUsedUpgradeBanner;
     }
-    return '${usage.remaining} of ${usage.limit} credits left this month, HDR free';
+    return t.stagingMonthlyRemainingSummary(usage.remaining, usage.limit);
   }
 
   @override
@@ -781,7 +781,7 @@ class _MarketingEmptyCard extends StatelessWidget {
     final ctaLabel = usage.unlimited
         ? 'Start a marketing campaign'
         : usage.isTrial && usage.remaining > 0
-        ? 'Try on your own photo (${usage.remaining} free)'
+        ? t.stagingTryOwnPhotoFree(usage.remaining)
         : 'Start a marketing campaign';
     return Card(
       color: kivilo.surface,

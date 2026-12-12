@@ -1,6 +1,7 @@
 import { product } from '../../content/product'
 import { comparisons } from '../../content/comparisons'
 import { guides } from '../../content/guides'
+import { AGENT_TOOLS } from '../../content/tools'
 import { virtualStagingArticle } from '../../content/virtual-staging'
 import {
   FREE_ACTIVE_PROPERTIES,
@@ -45,6 +46,9 @@ export function GET() {
     ...stagingGuides.map(article => `- [${article.title}](https://kivilo.app/guides/${article.slug}/index.md): ${article.description}`), '',
     '## Handover and inspection guides for Singapore agents', '',
     ...handoverGuides.map(article => `- [${article.title}](https://kivilo.app/guides/${article.slug}/index.md): ${article.description}`), '',
+    '## Free Singapore agent tools (no login required)', '',
+    '- [Free agent tools hub](https://kivilo.app/tools): Browser utilities for Singapore rental and sales agents with no sign-up wall.',
+    ...AGENT_TOOLS.map(tool => `- [${tool.name}](https://kivilo.app${tool.href}): ${tool.description}`), '',
     '## Support and policies', '',
     '- [Support](https://my.kivilo.app/support): Product help and account requests. Contact: support@kivilo.app.',
     '- [Privacy policy](https://my.kivilo.app/privacy): Data handling, access, sharing and retention.',

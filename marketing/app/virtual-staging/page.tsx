@@ -155,6 +155,7 @@ export default function VirtualStagingPage() {
         <nav className={landing.navPill} aria-label="Main navigation">
           <Link href="/#how-it-works">Handovers</Link>
           <Link href="/virtual-staging" aria-current="page">Virtual staging</Link>
+          <Link href="/tools">Tools</Link>
           <a href="#pricing">Pricing</a>
           <Link href="/compare">Compare</Link>
           <Link href="/guides">Guides</Link>
@@ -168,7 +169,7 @@ export default function VirtualStagingPage() {
       <nav className={landing.mobileNavBar} aria-label="Quick sections">
         <a href="#pricing">Pricing</a>
         <a href="#drop-and-go">Batch staging</a>
-        <Link href="/#how-it-works">Handovers</Link>
+        <Link href="/tools">Tools</Link>
         <Link href="/compare">Compare</Link>
         <Link href="/guides">Guides</Link>
       </nav>
@@ -187,8 +188,8 @@ export default function VirtualStagingPage() {
               Built for Singapore and Malaysia property listings. Stage up to 30 photos in one Drop &amp; Go batch, lock windows and room scale automatically, and publish CEA-ready listings straight into signed handovers.
             </p>
             <div className={styles.heroCtas}>
-              <a href="https://my.kivilo.app/studio" className={landing.primaryButton}>
-                Stage free on web
+              <a href="https://my.kivilo.app/login?next=/studio" className={landing.primaryButton}>
+                Stage your own room free ({FREE_MONTHLY_STAGINGS} trial credits)
               </a>
               <a href="#pricing" className={styles.secondaryButton}>Compare pricing</a>
             </div>
@@ -468,8 +469,8 @@ export default function VirtualStagingPage() {
               Try <span className={styles.inlineMark} aria-hidden="true"><KiviloMark size={52} /></span> Kivilo.
             </h2>
             <div className={landing.closingActions}>
-              <a href="https://my.kivilo.app/studio" className={landing.closingWhiteBtn}>
-                Stage free on web
+              <a href="https://my.kivilo.app/login?next=/studio" className={landing.closingWhiteBtn}>
+                Stage your own room free ({FREE_MONTHLY_STAGINGS} trial credits)
               </a>
               <span className={styles.closingSubNote}>
                 {FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited instant HDR, and {FREE_ACTIVE_PROPERTIES} active properties free.
@@ -491,6 +492,7 @@ export default function VirtualStagingPage() {
               </div>
               <nav aria-label="Footer navigation">
                 <Link href="/virtual-staging">Virtual staging</Link>
+                <Link href="/tools">Tools</Link>
                 <Link href="/compare">Compare</Link>
                 <Link href="/guides">Guides</Link>
                 <Link href="/product">Product facts</Link>

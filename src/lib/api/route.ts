@@ -12,6 +12,7 @@ import { SupportingDocumentError } from '@/lib/supporting-documents-errors'
 import { FloorPlanError } from '@/lib/floor-plan-errors'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
 import { CddInputError, CddStateError } from '@/lib/cdd/errors'
+import { ReferralError } from '@/lib/referrals'
 import { StorageQuotaError } from '@/lib/storage-quota'
 
 /// Transport for the native client. These handlers are deliberately thin: they resolve
@@ -75,6 +76,9 @@ export function authed<P>(
       }
       if (error instanceof PropertyLifecycleError) {
         return Response.json({ error: error.code, message: error.message }, { status: 409 })
+      }
+      if (error instanceof ReferralError) {
+        return Response.json({ error: error.code, message: error.message }, { status: error.status })
       }
       if (/not found/i.test(message)) {
         return Response.json({ error: 'not_found' }, { status: 404 })

@@ -39,6 +39,7 @@ import { fieldChanges, inspectionPlace, recordBurst, recordEvent, tenancyPlace }
 import { AgencyActionError } from '@/lib/agency-errors'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import { propertyLabel } from '@/lib/format'
+import { rewardReferralIfEligible } from '@/lib/referrals'
 import { inRecipientLanguage, type Messages } from '@/lib/i18n'
 import type {
   ChangeType,
@@ -1532,6 +1533,7 @@ async function recordSignature(
   }
 
   const ip = (await headers()).get('x-forwarded-for')
+  let completedReferralAgentId: string | null = null
   await db.$transaction(async (tx) => {
     // Insert and finalization are one commit. A retry after a lost response can
     // always recover completion instead of getting stuck with two signature rows
@@ -1595,8 +1597,14 @@ async function recordSignature(
         : completed.conductedById ?? tenancy.agentId
       await creditCompletedReport(tx, responsibleAgentId)
       await queueSignedCopies(tx, inspectionId)
+      if (signed.size >= 2 && responsibleAgentId) {
+        completedReferralAgentId = responsibleAgentId
+      }
     }
   })
+  if (completedReferralAgentId) {
+    await rewardReferralIfEligible(completedReferralAgentId, 'INSPECTION')
+  }
 }
 
 /// Findings are written by the agent, one per change they find between the signed

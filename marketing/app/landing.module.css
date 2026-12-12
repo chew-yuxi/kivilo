@@ -69,6 +69,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  min-height: 44px;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -1px;
@@ -148,7 +149,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
@@ -177,7 +178,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
+  min-height: 44px;
   padding: 9px 18px;
   border-radius: 999px;
   background: #db2777;
@@ -1148,8 +1149,8 @@
   }
   .mobileNavBar a {
     white-space: nowrap;
-    min-height: 38px;
-    padding: 6px 14px;
+    min-height: 44px;
+    padding: 8px 14px;
     border-radius: 999px;
     background: #ffffff;
     display: inline-flex;
@@ -1191,13 +1192,14 @@
     scrollbar-width: none;
   }
   .mobileNavBar a {
-    min-height: 36px;
-    padding: 6px 13px;
+    min-height: 44px;
+    padding: 8px 14px;
     border: 1px solid rgba(20, 17, 24, 0.08);
   }
   .wordmark {
     font-size: 20px;
     gap: 7px;
+    min-height: 44px;
     padding: 5px 12px 5px 6px;
   }
   .wordmark svg {
@@ -1205,8 +1207,8 @@
     height: 24px;
   }
   .loginPill {
-    min-height: 40px;
-    padding: 8px 12px;
+    min-height: 44px;
+    padding: 8px 14px;
     font-size: 14px;
     background: transparent;
     backdrop-filter: none;
@@ -1221,8 +1223,8 @@
     color: #ffffff;
   }
   .startPill {
-    min-height: 38px;
-    padding: 7px 14px;
+    min-height: 44px;
+    padding: 8px 14px;
     font-size: 14px;
   }
   .heroOuter {

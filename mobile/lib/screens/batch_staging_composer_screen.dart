@@ -522,7 +522,7 @@ class _BatchStagingComposerScreenState
           content: Text(plainError(error)),
           action: is403 && canUpgrade && widget.onUpgrade != null
               ? SnackBarAction(
-                  label: 'Upgrade',
+                  label: t.upgradeShort,
                   onPressed: () {
                     if (!mounted) return;
                     Navigator.pop(context);
@@ -619,19 +619,22 @@ class _BatchStagingComposerScreenState
                     children: [
                       Text(
                         needsMoreSeats
-                            ? 'Add Pro seats for active team members in Plans & billing before staging.'
+                            ? t.stagingBatchAddSeatsNote
                             : maxAffordable > 0
-                            ? 'Needs $totalCost credits and you have $remaining left.'
+                            ? t.stagingBatchNeedsCredits(totalCost, remaining)
                             : usage.isTrial
-                            ? 'You have used ${usage.limit == 1 ? 'your 1 free staging credit' : 'all ${usage.limit} free staging credits'}. Upgrade to Pro for 100 credits every month.'
-                            : 'Needs $costPerPhoto credits per photo and you have $remaining left this month.',
+                            ? t.stagingTrialUsedBatchPrompt(usage.limit)
+                            : t.stagingBatchNeedsPerPhoto(
+                                costPerPhoto,
+                                remaining,
+                              ),
                       ),
                       const SizedBox(height: 8),
                       if (maxAffordable > 0 && !needsMoreSeats)
                         OutlinedButton(
                           onPressed: () => _capFirstN(maxAffordable),
                           child: Text(
-                            'Stage first $maxAffordable ${maxAffordable == 1 ? 'photo' : 'photos'} instead',
+                            t.stagingBatchStageFirst(maxAffordable),
                           ),
                         )
                       else if (canUpgrade && widget.onUpgrade != null)
@@ -641,7 +644,7 @@ class _BatchStagingComposerScreenState
                             Navigator.pop(context);
                             unawaited(widget.onUpgrade!());
                           },
-                          child: const Text('Upgrade to Pro'),
+                          child: Text(t.upgradeToPro),
                         ),
                     ],
                   ),
@@ -712,7 +715,7 @@ class _BatchStagingComposerScreenState
                       : !canAffordAll
                       ? (targetCount == 0
                             ? 'Select photos to stage'
-                            : 'Not enough credits')
+                            : t.stagingNotEnoughCredits)
                       : _autoSubmitArmed && uploadingCount > 0
                       ? 'Armed: stage $targetCount $photoWord'
                       : uploadingCount > 0
@@ -861,8 +864,8 @@ class _BatchStagingComposerScreenState
               children: [
                 Expanded(
                   child: MarketingQualityOptionCard(
-                    title: 'Standard',
-                    subtitle: 'Fast, 1 credit',
+                    title: t.stagingQualityStandardTitle,
+                    subtitle: t.stagingQualityStandardSubtitle,
                     selected: _quality == 'STANDARD' && canStandard,
                     enabled: canStandard,
                     onTap: () {
@@ -874,12 +877,12 @@ class _BatchStagingComposerScreenState
                 const SizedBox(width: 8),
                 Expanded(
                   child: MarketingQualityOptionCard(
-                    title: 'HD (2K)',
+                    title: t.stagingQualityHdTitle,
                     subtitle: canHd
-                        ? '2K detail, 2 credits'
+                        ? t.stagingQualityHdSubtitle
                         : usage.isTrial
-                        ? '2 credits, Pro plan'
-                        : 'Needs 2 credits',
+                        ? t.stagingQualityHdProOnly
+                        : t.stagingQualityHdNeedsCredits,
                     selected: _quality == 'STUDIO_HD' && canHd,
                     enabled: canHd,
                     onTap: () {

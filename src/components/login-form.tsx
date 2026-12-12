@@ -1,10 +1,41 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { messages, type Locale } from '@/lib/i18n'
 import { useLocale } from '@/components/locale'
+import {
+  normalizeReferralCode,
+  REFERRAL_COOKIE,
+  REFERRAL_COOKIE_MAX_AGE_SECONDS,
+  REFERRAL_WELCOME_CREDITS,
+} from '@/lib/referral-code'
+
+function readReferralCookie(): string | null {
+  if (typeof document === 'undefined') return null
+  for (const part of document.cookie.split(';')) {
+    const [name, ...rest] = part.trim().split('=')
+    if (name === REFERRAL_COOKIE) {
+      try {
+        return normalizeReferralCode(decodeURIComponent(rest.join('=')))
+      } catch {
+        return null
+      }
+    }
+  }
+  return null
+}
+
+function subscribeReferralCookie() {
+  return () => {}
+}
+
+function writeReferralCookie(code: string) {
+  if (typeof document === 'undefined') return
+  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `${REFERRAL_COOKIE}=${encodeURIComponent(code)}; Path=/; Max-Age=${REFERRAL_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax${secure}`
+}
 
 function mapAuthError(message: string): string {
   const lower = message.toLowerCase()
@@ -34,8 +65,15 @@ export function LoginForm({ locale }: { locale?: Locale }) {
   const words = messages(locale ?? contextLocale).web.login
   const params = useSearchParams()
   const next = params.get('next') || '/properties'
+  const urlRefCode = normalizeReferralCode(params.get('ref'))
 
   const [stage, setStage] = useState<'email' | 'code'>('email')
+  const cookieRefCode = useSyncExternalStore(
+    subscribeReferralCookie,
+    readReferralCookie,
+    () => null,
+  )
+  const referralCode = urlRefCode ?? cookieRefCode
   // A signing link carries the address it was sent to, so the landlord or tenant only
   // has to ask for the code. Still just a suggestion: they can type any address, and
   // the code is what proves it.
@@ -47,6 +85,12 @@ export function LoginForm({ locale }: { locale?: Locale }) {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const codeInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (urlRefCode) {
+      writeReferralCookie(urlRefCode)
+    }
+  }, [urlRefCode])
 
   useEffect(() => {
     if (cooldown <= 0) return
@@ -102,7 +146,13 @@ export function LoginForm({ locale }: { locale?: Locale }) {
       const response = await fetch('/api/auth/otp/verify', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), code: code.trim(), entryPoint: 'WEB' }),
+        body: JSON.stringify({
+          email: email.trim(),
+          code: code.trim(),
+          entryPoint: 'WEB',
+          next,
+          ...(referralCode ? { referralCode } : {}),
+        }),
       })
       if (!response.ok) {
         setError(words.wrongCode)
@@ -121,11 +171,17 @@ export function LoginForm({ locale }: { locale?: Locale }) {
       // `next` comes from the URL, so anyone can link here with their own. A full load
       // would follow it off site, so it must resolve to this origin. A prefix check is not
       // enough: browsers read `/\evil.com` as `//evil.com`.
-      const target = new URL(next, window.location.href)
+      let destination = '/properties'
+      try {
+        const target = new URL(next, window.location.href)
+        if (target.origin === window.location.origin) {
+          destination = target.href
+        }
+      } catch {
+        destination = '/properties'
+      }
       redirected = true
-      window.location.replace(
-        target.origin === window.location.origin ? target.href : '/properties',
-      )
+      window.location.replace(destination)
     } catch {
       setError('Could not verify that code right now. Check your connection and try again.')
     } finally {
@@ -142,6 +198,14 @@ export function LoginForm({ locale }: { locale?: Locale }) {
             ? words.identityIntro
             : words.intro}
       </p>
+      {referralCode && (
+        <div
+          role="status"
+          className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700"
+        >
+          Referral code <span className="font-mono font-semibold">{referralCode}</span> applied. Sign in as a new agent to receive {REFERRAL_WELCOME_CREDITS} bonus staging credits.
+        </div>
+      )}
       <label className="block text-lg font-medium text-gray-700">
         {words.email}
         <input

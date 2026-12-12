@@ -3690,5 +3690,242 @@
   "saveFloorPlanToPhotos": "Save to Photos",
   "floorPlanSavedToPhotos": "Floor plan saved to Photos.",
   "newPropertyTypeSuggested": "Suggested from the address. Tap to change it.",
-  "newPropertyLandlordHelp": "Nothing is sent to them now. When they sign in to Kivilo with this email, they’ll see this property."
+  "newPropertyLandlordHelp": "Nothing is sent to them now. When they sign in to Kivilo with this email, they’ll see this property.",
+  "whatsappLabel": "WhatsApp",
+  "shareOnWhatsApp": "Share on WhatsApp",
+  "shareSigningLinkOnWhatsApp": "Share signing link on WhatsApp",
+  "whatsappOpenFailed": "Could not open WhatsApp on this device.",
+  "referralCardEyebrow": "Refer an agent",
+  "referralCardHeadline": "Give {welcome} staging credits, get {reward}",
+  "@referralCardHeadline": {
+    "placeholders": {
+      "welcome": {
+        "type": "int"
+      },
+      "reward": {
+        "type": "int"
+      }
+    }
+  },
+  "referralCardBody": "Share your link with fellow agents. They receive {welcome} free staging credits on sign-up, and you earn {reward} credits when they complete their first handover or staging (up to {max} referrals).",
+  "@referralCardBody": {
+    "placeholders": {
+      "welcome": {
+        "type": "int"
+      },
+      "reward": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "referralYourCode": "Your code",
+  "referralCreditsEarned": "Credits earned",
+  "referralRewarded": "Rewarded",
+  "referralPending": "Pending",
+  "referralCopyLink": "Copy link",
+  "referralLinkCopied": "Referral link copied.",
+  "referralHaveCode": "Have a referral code?",
+  "referralCodeLabel": "Referral code",
+  "referralCodeHint": "Enter code, e.g. KVL8H2M9",
+  "referralApply": "Apply",
+  "referralApplying": "Applying...",
+  "referralClaimedWithCredits": "Referral code {code} applied. {credits} staging credits added.",
+  "@referralClaimedWithCredits": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "referralClaimedAlready": "Referral code {code} applied.",
+  "@referralClaimedAlready": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "referralAppliedStatus": "Referral code applied: {code}",
+  "@referralAppliedStatus": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "billingTeamManagedOnWeb": "Team plans are managed on the web by a team owner or manager.",
+  "billingGooglePlayTerms": "Payment is charged to your Google Play account. Subscriptions renew monthly until canceled in Google Play subscriptions.",
+  "billingManagedInAppStore": "This subscription is managed in the App Store.",
+  "billingManagedInGooglePlay": "This subscription is managed in Google Play.",
+  "billingProUnlockStaging": "100 AI virtual staging credits every month (including 2K Studio HD)",
+  "billingProUnlockProperties": "Unlimited active properties and renewals",
+  "billingProUnlockVideos": "60-second room walkthrough videos",
+  "billingProUnlockListingCopy": "Unlimited verified listing copy",
+  "billingProUnlockChecks": "Unlimited client due diligence checks",
+  "billingProUnlockStorage": "50 GB workspace storage",
+  "upgradeToPro": "Upgrade to Pro",
+  "upgradeShort": "Upgrade",
+  "dismissLabel": "Dismiss",
+  "upgradeProStagingBanner": "Upgrade to Pro for 100/mo staging credits",
+  "stagingTrialUsedUpgradeBanner": "Free staging trial used, upgrade to Pro (100/mo)",
+  "stagingUnlimitedSummary": "Unlimited staging credits, HDR free",
+  "stagingTeamSeatsNeededSummary": "Add Pro seats for active team members to unlock staging, HDR free",
+  "stagingFreeRemainingSummary": "{remaining, plural, =1{1 free staging credit left, HDR free} other{{remaining} free staging credits left, HDR free}}",
+  "@stagingFreeRemainingSummary": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingMonthlyRemainingSummary": "{remaining} of {limit} credits left this month, HDR free",
+  "@stagingMonthlyRemainingSummary": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingTryOwnPhotoFree": "Try on your own photo ({remaining} free)",
+  "@stagingTryOwnPhotoFree": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingUnlimitedEditorNote": "Unlimited staging credits enabled. Walls, ceiling & room size stay locked.",
+  "stagingHdNeedsMoreCredits": "HD (2K) needs {cost} credits and you have {remaining} left. Switch to Standard (1 credit) instead.",
+  "@stagingHdNeedsMoreCredits": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingTrialUsedEditorPrompt": "{limit, plural, =1{You have used your 1 free staging credit. Pro includes 100 credits every month and HD (2K).} other{You have used all {limit} free staging credits. Pro includes 100 credits every month and HD (2K).}}",
+  "@stagingTrialUsedEditorPrompt": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingMonthlyUsedPrompt": "You have used all {limit} staging credits for this month. Your credits reset on the 1st of next month.",
+  "@stagingMonthlyUsedPrompt": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingTrialRemainingNote": "{limit, plural, =1{{remaining} of 1 free trial credit left. Walls, ceiling & room size stay locked.} other{{remaining} of {limit} free trial credits left. Walls, ceiling & room size stay locked.}}",
+  "@stagingTrialRemainingNote": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingNotEnoughCredits": "Not enough credits",
+  "stagingQualityStandardSubtitle": "Fast, 1 credit",
+  "stagingQualityHdSubtitle": "2K detail, 2 credits",
+  "stagingQualityHdProOnly": "2 credits, Pro plan",
+  "stagingQualityHdNeedsCredits": "Needs 2 credits",
+  "stagingTrialUsedBatchPrompt": "{limit, plural, =1{You have used your 1 free staging credit. Upgrade to Pro for 100 credits every month.} other{You have used all {limit} free staging credits. Upgrade to Pro for 100 credits every month.}}",
+  "@stagingTrialUsedBatchPrompt": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingBatchNeedsCredits": "Needs {total} credits and you have {remaining} left.",
+  "@stagingBatchNeedsCredits": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingBatchNeedsPerPhoto": "Needs {cost} credits per photo and you have {remaining} left this month.",
+  "@stagingBatchNeedsPerPhoto": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingBatchStageFirst": "{count, plural, =1{Stage first 1 photo instead} other{Stage first {count} photos instead}}",
+  "@stagingBatchStageFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingBatchAddSeatsNote": "Add Pro seats for active team members in Plans & billing before staging.",
+  "stagingFreeTrialCreditsBadge": "{remaining, plural, =1{1 free trial credit} other{{remaining} free trial credits}}",
+  "@stagingFreeTrialCreditsBadge": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "stagingCreditsLeftBadge": "{remaining}/{limit} credits left",
+  "@stagingCreditsLeftBadge": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cddUpgradeToProBody": "Upgrade to Kivilo Pro for unlimited active properties, 100 staging credits/month, 50 GB storage, and unlimited client checks.",
+  "errorReferralNotFound": "That referral code was not found. Check the code and try again.",
+  "errorReferralInvalidCode": "Enter a valid referral code.",
+  "errorReferralSelf": "You cannot use your own referral code.",
+  "errorReferralAlreadyClaimed": "A referral code has already been applied to your account.",
+  "errorReferralIneligible": "Referral codes are only available for new accounts before their first handover or staging.",
+  "stagingMonthlyRemainingEditorNote": "{remaining} of {limit} credits left this month ({plan}). Walls, ceiling & room size stay locked.",
+  "@stagingMonthlyRemainingEditorNote": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "stagingQualityStandardTitle": "Standard",
+  "stagingQualityHdTitle": "HD (2K)",
+  "stagingTrialUsedBadge": "Trial used"
 }

@@ -56,7 +56,14 @@ class ApiFailure implements Exception {
         : null;
     final message = switch (code) {
       'unauthorized' => t.errorSignedOut,
-      'not_found' => t.errorNotFound,
+      'not_found' => serverMessage ?? t.errorNotFound,
+      'referral_not_found' => t.errorReferralNotFound,
+      'referral_invalid_code' || 'invalid_code' => t.errorReferralInvalidCode,
+      'referral_self' || 'self_referral' => t.errorReferralSelf,
+      'referral_already_claimed' ||
+          'already_claimed' => t.errorReferralAlreadyClaimed,
+      'referral_ineligible' ||
+          'account_ineligible' => t.errorReferralIneligible,
       'report_frozen' => t.errorReportFrozen,
       'invalid_request' => serverMessage ?? t.errorInvalidRequest,
       'review_incomplete' => serverMessage ?? t.errorReviewIncomplete,

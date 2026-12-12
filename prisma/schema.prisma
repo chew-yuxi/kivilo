@@ -43,6 +43,8 @@ model Stakeholder {
   /// Daily verified listing copy usage (Singapore YYYY-MM-DD key + count) for Free 3/day cap.
   listingCopyDay      String?
   listingCopyDayCount Int      @default(0)
+  /// Personal agent-to-agent referral code, lazily assigned on first referral view.
+  referralCode        String?  @unique
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 
@@ -97,6 +99,8 @@ model Stakeholder {
   listingsCreated PropertyListing[] @relation("ListingCreator")
   supportCases     SupportCase[]
   supportMessages  SupportMessage[] @relation("SupportMessageAuthor")
+  referralsSent    AgentReferral[]  @relation("ReferralReferrer")
+  referralReceived AgentReferral?   @relation("ReferralReferee")
 
   @@index([name])
   @@index([teamId])
@@ -2279,4 +2283,25 @@ model AirwallexWebhookEvent {
   processedAt DateTime @default(now())
 
   @@index([name, processedAt])
+}
+
+/// Agent-to-agent referral ("Give 3 credits, get 5 credits").
+/// refereeId is unique so each new agent can claim a referral at most once.
+model AgentReferral {
+  id              String    @id @default(cuid())
+  referrerId      String
+  refereeId       String    @unique
+  referralCode    String
+  status          String    @default("PENDING") /// PENDING | REWARDED | CAPPED
+  refereeCredits  Int       @default(3)
+  referrerCredits Int       @default(5)
+  qualifiedReason String?   /// STAGING | INSPECTION
+  qualifiedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  referrer Stakeholder @relation("ReferralReferrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referee  Stakeholder @relation("ReferralReferee", fields: [refereeId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId, status])
+  @@index([referralCode])
 }

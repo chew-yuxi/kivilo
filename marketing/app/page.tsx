@@ -152,7 +152,7 @@ const structuredData = {
       '@id': 'https://kivilo.app/#website',
       name: 'Kivilo',
       url: 'https://kivilo.app',
-      inLanguage: 'en_SG',
+      inLanguage: 'en-SG',
       publisher: { '@id': 'https://kivilo.app/#organization' },
     },
     {
@@ -243,8 +243,8 @@ export default function LandingPage() {
         <nav className={styles.navPill} aria-label="Main navigation">
           <a href="#whole-tenancy">Repairs</a>
           <a href="#how-it-works">Handovers &amp; staging</a>
-          <a href="#trust">Trust</a>
           <a href="#pricing">Pricing</a>
+          <Link href="/tools">Tools</Link>
           <Link href="/guides">Guides</Link>
           <Link href="/virtual-staging">Virtual staging</Link>
         </nav>
@@ -261,6 +261,7 @@ export default function LandingPage() {
       <nav className={styles.mobileNavBar} aria-label="Quick sections">
         <a href="#pricing">Pricing</a>
         <Link href="/virtual-staging">Virtual staging</Link>
+        <Link href="/tools">Tools</Link>
         <a href="#how-it-works">Handovers</a>
         <a href="#whole-tenancy">Repairs</a>
         <Link href="/guides">Guides</Link>
@@ -672,6 +673,9 @@ export default function LandingPage() {
             <Link href="/guides/cea-virtual-staging-rules-singapore">
               CEA virtual staging rules in Singapore <span aria-hidden="true">→</span>
             </Link>
+            <Link href="/tools">
+              Free Singapore agent tools (checklist, fair wear &amp; CEA copy) <span aria-hidden="true">→</span>
+            </Link>
             <Link href="/compare">
               Compare all staging &amp; inspection apps <span aria-hidden="true">→</span>
             </Link>
@@ -714,6 +718,7 @@ export default function LandingPage() {
               </div>
               <nav aria-label="Footer navigation">
                 <Link href="/virtual-staging">Virtual staging</Link>
+                <Link href="/tools">Tools</Link>
                 <Link href="/compare">Compare</Link>
                 <Link href="/guides">Guides</Link>
                 <Link href="/product">Product facts</Link>

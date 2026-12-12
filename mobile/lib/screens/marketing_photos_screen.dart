@@ -570,7 +570,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
           SnackBar(
             content: Text(message),
             action: isUpgradeable && canUpgrade && billing != null
-                ? SnackBarAction(label: 'Upgrade', onPressed: _openUpgrade)
+                ? SnackBarAction(label: t.upgradeShort, onPressed: _openUpgrade)
                 : SnackBarAction(
                     label: t.retry,
                     onPressed: () => _uploadFiles(failedFiles, roomLabel),
@@ -912,12 +912,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
     }
     if (usage.isTrial) {
       return usage.remaining > 0
-          ? (usage.remaining == 1
-                ? '1 free trial credit'
-                : '${usage.remaining} free trial credits')
-          : 'Trial used';
+          ? t.stagingFreeTrialCreditsBadge(usage.remaining)
+          : t.stagingTrialUsedBadge;
     }
-    return '${usage.remaining}/${usage.limit} credits left';
+    return t.stagingCreditsLeftBadge(usage.remaining, usage.limit);
   }
 
   Future<void> _openUpgrade() async {
@@ -1086,7 +1084,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
         SnackBar(
           content: Text(plainError(error)),
           action: is403 && canUpgrade && billing != null
-              ? SnackBarAction(label: 'Upgrade', onPressed: _openUpgrade)
+              ? SnackBarAction(label: t.upgradeShort, onPressed: _openUpgrade)
               : null,
         ),
       );
@@ -1701,7 +1699,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                           children: [
                                             Expanded(
                                               child: Text(
-                                                'Free staging trial used, upgrade to Pro (100/mo)',
+                                                t.stagingTrialUsedUpgradeBanner,
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .labelMedium
@@ -2084,7 +2082,7 @@ class _StagingProgressBanner extends StatelessWidget {
               ),
               if (onDismiss != null)
                 IconButton(
-                  tooltip: 'Dismiss',
+                  tooltip: t.dismissLabel,
                   constraints: const BoxConstraints(
                     minWidth: 44,
                     minHeight: 44,

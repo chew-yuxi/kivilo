@@ -59,14 +59,9 @@ function TenancyHomesList({
               <Link href={`/tenancies/${tenancy.id}/documents`} className="action-secondary">
                 Documents
               </Link>
-              <a
-                href="https://kivilo.app/app"
-                target="_blank"
-                rel="noreferrer"
-                className="text-link inline-flex min-h-9 items-center text-xs"
-              >
-                Open in Kivilo app for repairs
-              </a>
+              <Link href={`/repairs?tenancy=${tenancy.id}`} className="action-secondary">
+                Repairs
+              </Link>
             </div>
           </li>
         )

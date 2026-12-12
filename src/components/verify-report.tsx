@@ -126,7 +126,7 @@ export function VerifyReport() {
           type="button"
           onClick={() => void checkSamplePdf()}
           disabled={isBusy}
-          className="inline-flex items-center gap-2 rounded-full border border-pink-400/40 bg-[#db2777] px-3.5 py-1.5 font-sans text-xs font-semibold text-white transition-colors hover:bg-[#be185d] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pink-400/40 bg-[#db2777] px-4 py-2 font-sans text-xs font-semibold text-white transition-colors hover:bg-[#be185d] disabled:cursor-not-allowed disabled:opacity-60"
         >
           Test with Kivilo sample PDF
         </button>
@@ -196,7 +196,7 @@ export function VerifyReport() {
                 href={SAMPLE_REPORT_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="shrink-0 text-sm font-medium text-pink-300 underline underline-offset-4 hover:text-pink-200"
+                className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-pink-300 underline underline-offset-4 hover:text-pink-200"
               >
                 Download sample PDF
               </a>
@@ -362,7 +362,7 @@ export function VerifyReport() {
                       </div>
                       {signature.fingerprint && (
                         <div className="sm:text-right">
-                          <span className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                          <span className="block font-mono text-[10px] uppercase tracking-wider text-zinc-300">
                             Content fingerprint
                           </span>
                           <span className="font-mono text-xs tabular-nums text-zinc-200">

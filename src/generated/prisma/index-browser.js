@@ -133,6 +133,7 @@ exports.Prisma.StakeholderScalarFieldEnum = {
   locale: 'locale',
   listingCopyDay: 'listingCopyDay',
   listingCopyDayCount: 'listingCopyDayCount',
+  referralCode: 'referralCode',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1210,6 +1211,19 @@ exports.Prisma.AirwallexWebhookEventScalarFieldEnum = {
   processedAt: 'processedAt'
 };
 
+exports.Prisma.AgentReferralScalarFieldEnum = {
+  id: 'id',
+  referrerId: 'referrerId',
+  refereeId: 'refereeId',
+  referralCode: 'referralCode',
+  status: 'status',
+  refereeCredits: 'refereeCredits',
+  referrerCredits: 'referrerCredits',
+  qualifiedReason: 'qualifiedReason',
+  qualifiedAt: 'qualifiedAt',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1657,7 +1671,8 @@ exports.Prisma.ModelName = {
   StagingCreditLedger: 'StagingCreditLedger',
   AirwallexOrder: 'AirwallexOrder',
   AirwallexCatalogCache: 'AirwallexCatalogCache',
-  AirwallexWebhookEvent: 'AirwallexWebhookEvent'
+  AirwallexWebhookEvent: 'AirwallexWebhookEvent',
+  AgentReferral: 'AgentReferral'
 };
 
 /**

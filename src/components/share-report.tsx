@@ -3,13 +3,19 @@
 import { useState, useSyncExternalStore, useTransition } from 'react'
 import { shareReport, revokeReportLink } from '@/lib/actions'
 import { usePwa } from '@/components/locale'
+import { WhatsAppShareButton } from '@/components/whatsapp-share-button'
+import { completedReportWhatsAppUrl, type WhatsAppReportKind } from '@/lib/whatsapp'
 
 export function ShareReport({
   inspectionId,
   shareToken,
+  address,
+  reportKind,
 }: {
   inspectionId: string
   shareToken: string | null
+  address?: string
+  reportKind?: WhatsAppReportKind
 }) {
   const w = usePwa()
   const [pending, startTransition] = useTransition()
@@ -20,8 +26,11 @@ export function ShareReport({
   // renders the path alone and the origin joins it on hydration.
   const origin = useSyncExternalStore(subscribeToNothing, () => window.location.origin, () => '')
   const url = shareToken ? `${origin}/reports/${shareToken}` : null
+  const shareableUrl = shareToken
+    ? `${origin || 'https://my.kivilo.app'}/reports/${shareToken}`
+    : null
 
-  if (!url) {
+  if (!url || !shareableUrl) {
     return (
       <div className="rounded-lg border border-gray-200 bg-white p-5">
         <h2 className="text-sm font-medium">{w.sendTheReport}</h2>
@@ -39,6 +48,12 @@ export function ShareReport({
       </div>
     )
   }
+
+  const whatsAppHref = completedReportWhatsAppUrl({
+    address,
+    reportKind,
+    reportUrl: shareableUrl,
+  })
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-5">
@@ -63,6 +78,7 @@ export function ShareReport({
         >
           {copied ? w.copied : w.copy}
         </button>
+        <WhatsAppShareButton href={whatsAppHref} />
         <a
           href={url}
           target="_blank"

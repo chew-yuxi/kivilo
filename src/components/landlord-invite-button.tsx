@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { WhatsAppShareButton } from '@/components/whatsapp-share-button'
+import { partyInviteWhatsAppMessage, partyInviteWhatsAppUrl } from '@/lib/whatsapp'
 
 function formatInviteDate(iso: string): string {
   const date = new Date(iso)
@@ -63,15 +65,12 @@ export function PartyInviteButton({
 
   async function handleCopy() {
     setError(null)
-    const message = isLandlord
-      ? [
-          `Hi ${partyName}, I added ${address} on Kivilo.`,
-          `Sign in with ${partyEmail} on the Kivilo app (https://kivilo.app) or at https://my.kivilo.app/login to see it under Homes I own.`,
-        ].join(' ')
-      : [
-          `Hi ${partyName}, I added your tenancy at ${address} on Kivilo.`,
-          `Sign in with ${partyEmail} on the Kivilo app (https://kivilo.app) or at https://my.kivilo.app/login to see it under Homes I rent.`,
-        ].join(' ')
+    const message = partyInviteWhatsAppMessage({
+      role,
+      partyName,
+      partyEmail,
+      address,
+    })
     try {
       await navigator.clipboard.writeText(message)
       setCopied(true)
@@ -80,6 +79,13 @@ export function PartyInviteButton({
       setError('Could not copy invite message.')
     }
   }
+
+  const whatsAppHref = partyInviteWhatsAppUrl({
+    role,
+    partyName,
+    partyEmail,
+    address,
+  })
 
   const sendLabel = isLandlord ? 'Send invite email' : 'Send tenant invite'
   const resendLabel = isLandlord ? 'Resend invite email' : 'Resend tenant invite'
@@ -105,6 +111,7 @@ export function PartyInviteButton({
         >
           {copied ? copiedLabel : copyLabel}
         </button>
+        <WhatsAppShareButton href={whatsAppHref} />
       </div>
       {notice && (
         <p className="text-xs text-emerald-700" role="status">

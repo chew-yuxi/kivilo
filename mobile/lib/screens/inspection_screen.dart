@@ -19,7 +19,9 @@ import '../services/product_events.dart';
 import '../services/capture_queue.dart';
 import '../services/finding_photos.dart';
 import '../services/report_pdf_file.dart';
+import '../services/whatsapp_share.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_routes.dart';
@@ -391,6 +393,40 @@ class _InspectionScreenState extends State<InspectionScreen> {
           ),
         );
       });
+
+  Future<void> _shareWhatsAppReport(InspectionDetail inspection) =>
+      _run(() async {
+        final url = inspection.shareUrl ?? await _api.share(widget.id);
+        await shareOnWhatsApp(
+          whatsappCompletedReportMessage(
+            address: inspection.property,
+            reportKind: inspection.kind == 'CHECK_OUT'
+                ? 'check-out'
+                : 'check-in',
+            reportLink: url,
+          ),
+        );
+      });
+
+  Future<void> _shareWhatsAppSigningLink(
+    InspectionDetail inspection,
+    SigningParty party,
+    String name,
+  ) => _run(() async {
+    final link = kiviloSigningLink(
+      inspection.id,
+      email: party.email,
+      round: inspection.signingRound,
+    );
+    await shareOnWhatsApp(
+      whatsappSigningLinkMessage(
+        address: inspection.property,
+        reportKind: inspection.kind == 'CHECK_OUT' ? 'check-out' : 'check-in',
+        signingLink: link,
+        recipientName: name,
+      ),
+    );
+  });
 
   Future<void> _startCheckOut(InspectionDetail inspection) async {
     if (inspection.checkOutId != null) {
@@ -1309,6 +1345,14 @@ class _InspectionScreenState extends State<InspectionScreen> {
                                 label: Text(t.shareLink),
                               ),
                             ),
+                            const SizedBox(height: kiviloButtonGap),
+                            OutlinedButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _shareWhatsAppReport(inspection),
+                              icon: const KiviloWhatsAppIcon(size: 18),
+                              label: Text(t.shareOnWhatsApp),
+                            ),
                             const SizedBox(height: 8),
                             Text(t.shareLinkWarning),
                             // The report as the parties read it, with every update since
@@ -1319,8 +1363,12 @@ class _InspectionScreenState extends State<InspectionScreen> {
                               OutlinedButton.icon(
                                 onPressed: () => Navigator.of(context).push(
                                   MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        ReportScreen(id: widget.id, api: _api),
+                                    builder: (_) => ReportScreen(
+                                      id: widget.id,
+                                      api: _api,
+                                      canShare: true,
+                                      initialShareUrl: inspection.shareUrl,
+                                    ),
                                   ),
                                 ),
                                 icon: const Icon(Icons.fact_check_outlined),
@@ -1733,7 +1781,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                   : null,
             ),
             if (!signed && awaiting && party != null)
-              _signingEmailRow(party, name),
+              _signingEmailRow(inspection, party, name),
           ],
         ),
       ),
@@ -1741,9 +1789,14 @@ class _InspectionScreenState extends State<InspectionScreen> {
   }
 
   /// Under an unsigned party: whether they have been emailed the link to sign on their
-  /// own phone, and a button to send it (again).
-  Widget _signingEmailRow(SigningParty party, String name) {
-    final status = party.email == null
+  /// own phone, and buttons to email it or send via WhatsApp.
+  Widget _signingEmailRow(
+    InspectionDetail inspection,
+    SigningParty party,
+    String name,
+  ) {
+    final hasEmail = party.email != null && party.email!.trim().isNotEmpty;
+    final status = !hasEmail
         ? t.noEmailOnFile
         : switch (party.emailState) {
             'SENT' => t.signingLinkEmailed(shortDate(party.emailedAt!)),
@@ -1752,22 +1805,37 @@ class _InspectionScreenState extends State<InspectionScreen> {
             _ => t.signingLinkNotEmailed,
           };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(16, 0, 12, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(status, style: Theme.of(context).textTheme.bodySmall),
-          ),
-          if (party.email != null)
-            TextButton.icon(
-              onPressed: _busy || party.emailState == 'QUEUED'
-                  ? null
-                  : () => _emailSigningLink(party.stakeholderId, name),
-              icon: const Icon(Icons.mail_outline, size: 18),
-              label: Text(
-                party.emailState == null ? t.emailSigningLink : t.resend,
-              ),
+          Text(status, style: Theme.of(context).textTheme.bodySmall),
+          if (hasEmail) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                TextButton.icon(
+                  onPressed: _busy || party.emailState == 'QUEUED'
+                      ? null
+                      : () => _emailSigningLink(party.stakeholderId, name),
+                  icon: const Icon(Icons.mail_outline, size: 18),
+                  label: Text(
+                    party.emailState == null ? t.emailSigningLink : t.resend,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () =>
+                            _shareWhatsAppSigningLink(inspection, party, name),
+                  icon: const KiviloWhatsAppIcon(size: 18),
+                  label: Text(t.whatsappLabel),
+                ),
+              ],
             ),
+          ],
         ],
       ),
     );

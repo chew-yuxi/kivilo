@@ -378,6 +378,11 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
                     <SigningEmail
                       inspectionId={id}
                       stakeholderId={party.stakeholderId}
+                      recipientName={party.name}
+                      role={party.role}
+                      address={propertyLabel(tenancy.property)}
+                      reportKind={kind}
+                      round={inspection.signingRound}
                       email={party.email}
                       signingEmail={party.signingEmail}
                       canSend={status === 'AWAITING_SIGNATURE'}
@@ -392,7 +397,12 @@ export default async function InspectionPage({ params }: PageProps<'/inspections
 
       {status === 'COMPLETED' && (
         <div id="send" className="scroll-mt-4 space-y-8">
-          <ShareReport inspectionId={id} shareToken={inspection.shareToken} />
+          <ShareReport
+            inspectionId={id}
+            shareToken={inspection.shareToken}
+            address={propertyLabel(tenancy.property)}
+            reportKind={kind}
+          />
           <DownloadPdf inspectionId={id} />
         </div>
       )}

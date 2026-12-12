@@ -4,7 +4,7 @@ import { getStudioOverview } from '@/lib/listings'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
 import { MarketingDemoShowcase, NewCampaignPicker } from '@/components/marketing-demo-showcase'
 import { DeleteCampaignButton } from '@/components/delete-campaign-button'
-import { PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
+import { FREE_MONTHLY_STAGINGS, PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 
@@ -33,7 +33,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
   const ctaLabel = usage.unlimited
     ? 'Start a marketing campaign'
     : usage.isTrial && usage.remaining > 0
-      ? 'Try on your own photo (1 free)'
+      ? `Try on your own photo (${FREE_MONTHLY_STAGINGS} free)`
       : 'Start a marketing campaign'
 
   return (
@@ -67,12 +67,12 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
           <p className="text-xs font-semibold uppercase tracking-wide text-[#52525b]">
             Virtual staging credits ({usage.unlimited ? 'UNLIMITED' : usage.plan})
           </p>
-          <p className="mt-1 text-sm font-medium text-ink">
+          <p className="mt-1 text-sm font-medium text-ink tabular-nums">
             {usage.unlimited ? (
               <>Unlimited staging credits enabled</>
             ) : usage.isTrial ? (
               <>
-                {usage.remaining} of {usage.limit} free trial credit left
+                {usage.remaining} of {usage.limit} free trial {usage.remaining === 1 ? 'credit' : 'credits'} left
               </>
             ) : (
               <>
@@ -94,15 +94,15 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
       {campaigns.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-2xl bg-[#f5f5f7] p-4 text-center">
-            <p className="text-2xl font-bold text-ink">{totalViews}</p>
+            <p className="text-2xl font-bold text-ink tabular-nums">{totalViews}</p>
             <p className="text-xs text-[#52525b]">Listing views</p>
           </div>
           <div className="rounded-2xl bg-[#f5f5f7] p-4 text-center">
-            <p className="text-2xl font-bold text-ink">{totalStaged}</p>
+            <p className="text-2xl font-bold text-ink tabular-nums">{totalStaged}</p>
             <p className="text-xs text-[#52525b]">Staged photos</p>
           </div>
           <div className="rounded-2xl bg-[#f5f5f7] p-4 text-center">
-            <p className="text-2xl font-bold text-ink">{totalLeads}</p>
+            <p className="text-2xl font-bold text-ink tabular-nums">{totalLeads}</p>
             <p className="text-xs text-[#52525b]">Enquiries</p>
           </div>
         </div>

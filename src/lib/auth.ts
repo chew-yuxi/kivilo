@@ -63,6 +63,13 @@ export async function agentFromBearer(authorization: string | null): Promise<Sta
 /// Turns a verified Auth user into the Stakeholder row the rest of the app scopes
 /// by. Shared by both transports so a Flutter sign-in and a browser sign-in land on the
 /// same person rather than creating two.
+export async function resolveStakeholderForVerifiedUser(
+  user: VerifiedAuthUser,
+  entryPoint: 'WEB' | 'NATIVE',
+): Promise<Stakeholder> {
+  return resolveAgent(user, entryPoint)
+}
+
 async function resolveAgent(user: VerifiedAuthUser, entryPoint: 'WEB' | 'NATIVE'): Promise<Stakeholder> {
   const linked = await db.stakeholder.findUnique({ where: { authUserId: user.id } })
   if (linked) return linked

@@ -371,6 +371,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
           email: null,
           phone: null,
           idNumber: null,
+          referralCode: null,
           name: signedReferences || sharedUnsigned || documentReferences || confirmedClauseReferences ? person.name : 'Deleted user',
         },
       })

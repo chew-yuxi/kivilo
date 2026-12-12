@@ -15,7 +15,9 @@ import '../services/external_url.dart';
 import '../services/play_billing.dart';
 import '../services/store_billing.dart';
 import '../services/watermark_exporter.dart';
+import '../services/whatsapp_share.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_skeleton.dart';
@@ -87,7 +89,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
         content: Text(plainError(error)),
         action: canUpgrade
             ? SnackBarAction(
-                label: 'Upgrade',
+                label: t.upgradeShort,
                 onPressed: () => unawaited(_openUpgrade()),
               )
             : null,
@@ -501,6 +503,27 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     }
   }
 
+  Future<void> _shareListingWhatsApp(
+    PropertyListingWorkspace data,
+    String url,
+  ) async {
+    try {
+      await shareOnWhatsApp(
+        whatsappListingMessage(
+          address: data.propertyAddress,
+          listingLink: url,
+          headline: _title.text,
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
+  }
+
   Future<void> _openExternal(String rawUrl) async {
     final uri = Uri.tryParse(rawUrl);
     if (uri == null) return;
@@ -684,6 +707,22 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                     ),
                 ],
               ),
+              if (listing.published && listing.publicUrl != null) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    final whatsappUrl =
+                        data.channels
+                            .where((c) => c.key == 'whatsapp')
+                            .firstOrNull
+                            ?.trackedUrl ??
+                        listing.publicUrl!;
+                    unawaited(_shareListingWhatsApp(data, whatsappUrl));
+                  },
+                  icon: const KiviloWhatsAppIcon(size: 18),
+                  label: Text(t.shareOnWhatsApp),
+                ),
+              ],
               if (listing.slug != null) ...[
                 const SizedBox(height: 16),
                 const KiviloSectionHeading(title: 'Analytics'),
@@ -848,6 +887,18 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                                           size: 16,
                                         ),
                                         label: const Text('Copy text'),
+                                      ),
+                                    if (data.channels[i].key == 'whatsapp' &&
+                                        data.channels[i].trackedUrl != null)
+                                      OutlinedButton.icon(
+                                        onPressed: () => _shareListingWhatsApp(
+                                          data,
+                                          data.channels[i].trackedUrl!,
+                                        ),
+                                        icon: const KiviloWhatsAppIcon(
+                                          size: 16,
+                                        ),
+                                        label: Text(t.whatsappLabel),
                                       ),
                                   ],
                                 ),

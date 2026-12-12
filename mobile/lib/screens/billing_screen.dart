@@ -2,12 +2,17 @@ import '../l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 import '../models/agency.dart';
 import '../models/billing.dart';
+import '../models/referral_summary.dart';
 import '../services/api.dart';
+import '../services/error_reporter.dart';
 import '../services/external_url.dart';
 import '../services/store_billing.dart';
+import '../services/whatsapp_share.dart';
+import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_theme.dart';
@@ -32,6 +37,7 @@ class _BillingScreenState extends State<BillingScreen>
   List<AgencySummary> _teams = [];
   String _workspace = 'personal';
   StoreBillingStatus? _status;
+  ReferralSummary? _referrals;
   List<ProductDetails> _products = [];
   String? _selectedProduct;
   String? _error;
@@ -61,6 +67,19 @@ class _BillingScreenState extends State<BillingScreen>
     if (state == AppLifecycleState.resumed) unawaited(_load());
   }
 
+  Future<ReferralSummary?> _fetchReferralsSafely() async {
+    try {
+      return await widget.api.fetchReferrals();
+    } catch (error, stackTrace) {
+      if (error is! ApiFailure) {
+        ErrorReporter.report(error, stackTrace, 'billing_referrals');
+      } else {
+        debugPrint('BillingScreen fetchReferrals failed: ${error.message}');
+      }
+      return _referrals;
+    }
+  }
+
   Future<void> _initialize() async {
     if (!mounted) return;
     setState(() {
@@ -68,12 +87,14 @@ class _BillingScreenState extends State<BillingScreen>
       _error = null;
     });
     try {
-      final (teams, preference) = await (
+      final (teams, preference, referrals) = await (
         widget.api.agencies(),
         widget.api.workspacePreference(),
+        _fetchReferralsSafely(),
       ).wait;
       if (!mounted) return;
       _teams = teams.agencies;
+      _referrals = referrals;
       final preferred = widget.initialWorkspace ?? preference;
       _workspace = preferred == 'personal'
           ? 'personal'
@@ -102,9 +123,12 @@ class _BillingScreenState extends State<BillingScreen>
     });
     try {
       final status = await widget.billing.status(_workspace);
-      final products = status.canPurchase
-          ? await widget.billing.products(status.products)
-          : <ProductDetails>[];
+      final (products, referrals) = await (
+        status.canPurchase
+            ? widget.billing.products(status.products)
+            : Future.value(<ProductDetails>[]),
+        refreshing ? _fetchReferralsSafely() : Future.value(_referrals),
+      ).wait;
       if (!mounted || generation != _generation) return;
       final selected = products.any((product) => product.id == _selectedProduct)
           ? _selectedProduct
@@ -115,6 +139,7 @@ class _BillingScreenState extends State<BillingScreen>
                 products.firstOrNull?.id;
       setState(() {
         _status = status;
+        _referrals = referrals ?? _referrals;
         _products = products;
         _selectedProduct = selected;
       });
@@ -283,10 +308,20 @@ class _BillingScreenState extends State<BillingScreen>
                             ? t.proForYourPersonalWork
                             : t.billingProForTeam(team.name),
                         note: team != null
-                            ? '${t.storePlanUnavailable(widget.billing.storeName)} Team plans are managed on the web by a team owner or manager.'
+                            ? '${t.storePlanUnavailable(widget.billing.storeName)} ${t.billingTeamManagedOnWeb}'
                             : t.storePlanUnavailable(widget.billing.storeName),
                       ),
                     ],
+                  ],
+                  if (_referrals case final referrals?) ...[
+                    const SizedBox(height: 16),
+                    _ReferralCard(
+                      summary: referrals,
+                      api: widget.api,
+                      onSummaryUpdated: (updated) {
+                        if (mounted) setState(() => _referrals = updated);
+                      },
+                    ),
                   ],
                   if (widget.billing.errorMessage != null) ...[
                     const SizedBox(height: kiviloHeadingGap),
@@ -322,7 +357,7 @@ class _BillingScreenState extends State<BillingScreen>
                   Text(
                     widget.billing.provider == 'apple'
                         ? t.paymentIsChargedToYourAppleAccount
-                        : 'Payment is charged to your Google Play account. Subscriptions renew monthly until canceled in Google Play subscriptions.',
+                        : t.billingGooglePlayTerms,
                   ),
                   const SizedBox(height: kiviloButtonGap),
                   TextButton(
@@ -352,13 +387,13 @@ class _BillingScreenState extends State<BillingScreen>
   );
 }
 
-const _proUnlocks = [
-  '100 AI virtual staging credits every month (including 2K Studio HD)',
-  'Unlimited active properties and renewals',
-  '60-second room walkthrough videos',
-  'Unlimited verified listing copy',
-  'Unlimited client due diligence checks',
-  '50 GB workspace storage',
+List<String> _proUnlocks() => [
+  t.billingProUnlockStaging,
+  t.billingProUnlockProperties,
+  t.billingProUnlockVideos,
+  t.billingProUnlockListingCopy,
+  t.billingProUnlockChecks,
+  t.billingProUnlockStorage,
 ];
 
 class _PlanSummaryCard extends StatelessWidget {
@@ -467,8 +502,8 @@ class _PlanSummaryCard extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               status.provider == 'apple'
-                  ? 'This subscription is managed in the App Store.'
-                  : 'This subscription is managed in Google Play.',
+                  ? t.billingManagedInAppStore
+                  : t.billingManagedInGooglePlay,
               style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
             ),
           ],
@@ -684,10 +719,11 @@ class _ProUnlockList extends StatelessWidget {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
+    final unlocks = _proUnlocks();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < _proUnlocks.length; i++) ...[
+        for (var i = 0; i < unlocks.length; i++) ...[
           if (i > 0) const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -703,13 +739,329 @@ class _ProUnlockList extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  _proUnlocks[i],
+                  unlocks[i],
                   style: text.bodyMedium?.copyWith(color: kivilo.ink),
                 ),
               ),
             ],
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _ReferralCard extends StatefulWidget {
+  const _ReferralCard({
+    required this.summary,
+    required this.api,
+    required this.onSummaryUpdated,
+  });
+
+  final ReferralSummary summary;
+  final Api api;
+  final ValueChanged<ReferralSummary> onSummaryUpdated;
+
+  @override
+  State<_ReferralCard> createState() => _ReferralCardState();
+}
+
+class _ReferralCardState extends State<_ReferralCard> {
+  final _codeController = TextEditingController();
+  bool _claimExpanded = false;
+  bool _claiming = false;
+  String? _claimError;
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _copyLink() async {
+    await Clipboard.setData(ClipboardData(text: widget.summary.shareUrl));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(t.referralLinkCopied)));
+  }
+
+  Future<void> _shareWhatsApp() async {
+    final summary = widget.summary;
+    try {
+      await shareOnWhatsApp(
+        whatsappReferralMessage(
+          shareUrl: summary.shareUrl,
+          welcomeCredits: summary.welcomeCredits,
+          rewardCredits: summary.rewardCredits,
+          customText: summary.whatsappText,
+        ),
+        failureMessage: t.whatsappOpenFailed,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
+  }
+
+  Future<void> _claimCode() async {
+    final code = _codeController.text.trim().toUpperCase();
+    if (code.isEmpty || _claiming) return;
+    setState(() {
+      _claiming = true;
+      _claimError = null;
+    });
+    try {
+      final result = await widget.api.claimReferralCode(code);
+      if (!mounted) return;
+      final refreshed = result.summary ?? await widget.api.fetchReferrals();
+      if (!mounted) return;
+      if (refreshed != null) {
+        widget.onSummaryUpdated(refreshed);
+      }
+      _codeController.clear();
+      setState(() => _claimExpanded = false);
+      final appliedCode = result.code.isNotEmpty ? result.code : code;
+      final message = !result.alreadyClaimed && result.creditsGranted > 0
+          ? t.referralClaimedWithCredits(appliedCode, result.creditsGranted)
+          : t.referralClaimedAlready(appliedCode);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    } catch (error) {
+      if (mounted) {
+        setState(() => _claimError = plainError(error));
+      }
+    } finally {
+      if (mounted) setState(() => _claiming = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    final summary = widget.summary;
+    final claimedCode = summary.claimedCode;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: kivilo.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: kivilo.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              KiviloGiftIcon(size: 18, color: kivilo.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  t.referralCardEyebrow,
+                  style: text.labelLarge?.copyWith(
+                    color: kivilo.accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            t.referralCardHeadline(
+              summary.welcomeCredits,
+              summary.rewardCredits,
+            ),
+            style: text.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            t.referralCardBody(
+              summary.welcomeCredits,
+              summary.rewardCredits,
+              summary.maxRewarded,
+            ),
+            style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: kivilo.surfaceRaised,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: kivilo.hairline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        t.referralYourCode,
+                        style: text.bodySmall?.copyWith(
+                          color: kivilo.inkSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      summary.code,
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Divider(height: 1, color: kivilo.hairline),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _ReferralMetric(
+                        value: '${summary.totalEarnedCredits}',
+                        label: t.referralCreditsEarned,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _ReferralMetric(
+                        value: '${summary.rewardedCount}/${summary.maxRewarded}',
+                        label: t.referralRewarded,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _ReferralMetric(
+                        value: '${summary.pendingCount}',
+                        label: t.referralPending,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: _copyLink,
+            icon: const KiviloCopyIcon(size: 18),
+            label: Text(t.referralCopyLink),
+          ),
+          const SizedBox(height: kiviloButtonGap),
+          OutlinedButton.icon(
+            onPressed: _shareWhatsApp,
+            icon: const KiviloWhatsAppIcon(size: 18),
+            label: Text(t.shareOnWhatsApp),
+          ),
+          if (claimedCode != null && claimedCode.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(
+                    Icons.check_circle_outline,
+                    size: 18,
+                    color: kivilo.green,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    t.referralAppliedStatus(claimedCode),
+                    style: text.bodySmall?.copyWith(color: kivilo.green),
+                  ),
+                ),
+              ],
+            ),
+          ] else if (summary.canClaim) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                style: kiviloTertiaryStyle(context),
+                onPressed: _claiming
+                    ? null
+                    : () => setState(() {
+                        _claimExpanded = !_claimExpanded;
+                        _claimError = null;
+                      }),
+                child: Text(t.referralHaveCode),
+              ),
+            ),
+            if (_claimExpanded) ...[
+              const SizedBox(height: 8),
+              TextField(
+                controller: _codeController,
+                enabled: !_claiming,
+                maxLength: 16,
+                autocorrect: false,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) {
+                  if (_claimError != null) setState(() => _claimError = null);
+                  setState(() {});
+                },
+                onSubmitted: (_) => unawaited(_claimCode()),
+                decoration: InputDecoration(
+                  labelText: t.referralCodeLabel,
+                  hintText: t.referralCodeHint,
+                  errorText: _claimError,
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: kiviloButtonGap),
+              FilledButton(
+                onPressed: _claiming || _codeController.text.trim().isEmpty
+                    ? null
+                    : _claimCode,
+                child: Text(_claiming ? t.referralApplying : t.referralApply),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReferralMetric extends StatelessWidget {
+  const _ReferralMetric({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: text.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+        ),
       ],
     );
   }

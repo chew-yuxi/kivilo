@@ -21,7 +21,7 @@ export function publicPageUrl(value) {
   if (typeof value !== 'string' || value.length > 2048) throw Error('Invalid public page URL.')
   const url = new URL(value)
   if (url.origin !== ORIGIN || url.username || url.password || url.search || url.hash ||
-      value !== url.href || !/^\/(?:app|product|virtual-staging|compare(?:\/[a-z0-9-]+)?|guides(?:\/[a-z0-9-]+)?)?$/.test(url.pathname)) {
+      value !== url.href || !/^\/(?:app|product|virtual-staging|tools(?:\/[a-z0-9-]+)?|compare(?:\/[a-z0-9-]+)?|guides(?:\/[a-z0-9-]+)?)?$/.test(url.pathname)) {
     throw Error('Only canonical Kivilo marketing HTML URLs may be submitted.')
   }
   return value
@@ -56,7 +56,7 @@ export function parseSitemap(xml) {
     entries.push({ url, lastmod })
   }
   if (!entries.length || entries.length > MAX_URLS || entries.length !== [...xml.matchAll(/<loc>/g)].length) {
-    throw Error('Sitemap must contain 1–1000 valid public URLs; nothing submitted.')
+    throw Error('Sitemap must contain 1 to 1000 valid public URLs; nothing submitted.')
   }
   return entries
 }
