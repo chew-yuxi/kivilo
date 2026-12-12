@@ -787,6 +787,8 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                 for (final style in marketingStagingStyles) ...[
                   () {
                     final sheetKivilo = sheetContext.kivilo;
+                    final isDark =
+                        Theme.of(sheetContext).brightness == Brightness.dark;
                     final isSelected = chosenStyle == style;
                     final reduceMotion = MediaQuery.disableAnimationsOf(
                       sheetContext,
@@ -797,14 +799,18 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                           : const Duration(milliseconds: 160),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? sheetKivilo.roseBlush
-                            : sheetKivilo.surfaceRaised,
-                        borderRadius: BorderRadius.circular(12),
+                            ? (isDark
+                                  ? sheetKivilo.surfaceRaised
+                                  : sheetKivilo.canvas)
+                            : isDark
+                            ? sheetKivilo.surfaceRaised
+                            : sheetKivilo.surface,
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isSelected
                               ? sheetKivilo.accent
-                              : sheetKivilo.hairline,
-                          width: isSelected ? 1.5 : 1,
+                              : Colors.transparent,
+                          width: 1.5,
                         ),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -2195,6 +2201,7 @@ class MarketingQualityOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final text = Theme.of(context).textTheme;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedContainer(
@@ -2203,14 +2210,14 @@ class MarketingQualityOptionCard extends StatelessWidget {
           : const Duration(milliseconds: 160),
       decoration: BoxDecoration(
         color: selected
-            ? kivilo.roseBlush
-            : enabled
+            ? (isDark ? kivilo.surfaceRaised : kivilo.canvas)
+            : isDark
             ? kivilo.surfaceRaised
             : kivilo.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: selected ? kivilo.accent : kivilo.hairline,
-          width: selected ? 1.5 : 1,
+          color: selected ? kivilo.accent : Colors.transparent,
+          width: 1.5,
         ),
       ),
       clipBehavior: Clip.antiAlias,

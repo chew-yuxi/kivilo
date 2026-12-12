@@ -368,7 +368,6 @@ class _BillingScreenState extends State<BillingScreen>
                       decoration: BoxDecoration(
                         color: context.kivilo.surface,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: context.kivilo.hairline),
                       ),
                       child: Row(
                         children: [
@@ -499,7 +498,6 @@ class _PlanSummaryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: kivilo.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: kivilo.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -630,17 +628,12 @@ class _ProConversionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: kivilo.surfaceRaised,
+        color: isDark ? kivilo.surfaceRaised : kivilo.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: status.pro
-              ? kivilo.hairline
-              : kivilo.accent.withValues(alpha: 0.4),
-          width: status.pro ? 1 : 1.5,
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -759,12 +752,12 @@ class _ProInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: kivilo.surfaceRaised,
+        color: isDark ? kivilo.surfaceRaised : kivilo.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: kivilo.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -925,7 +918,6 @@ class _ReferralCardState extends State<_ReferralCard> {
       decoration: BoxDecoration(
         color: kivilo.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: kivilo.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -962,77 +954,74 @@ class _ReferralCardState extends State<_ReferralCard> {
             ),
             style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
           ),
+          const SizedBox(height: 16),
+          Divider(height: 1, color: kivilo.hairline),
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: kivilo.surfaceRaised,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: kivilo.hairline),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.referralYourCode,
-                        style: text.bodySmall?.copyWith(
-                          color: kivilo.inkSecondary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      summary.code,
-                      style: text.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t.referralYourCode,
+                  style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
                 ),
-                const SizedBox(height: 12),
-                Divider(height: 1, color: kivilo.hairline),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _ReferralMetric(
-                        value: '${summary.totalEarnedCredits}',
-                        label: t.referralCreditsEarned,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _ReferralMetric(
-                        value: '${summary.rewardedCount}/${summary.maxRewarded}',
-                        label: t.referralRewarded,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _ReferralMetric(
-                        value: '${summary.pendingCount}',
-                        label: t.referralPending,
-                      ),
-                    ),
-                  ],
+              ),
+              const SizedBox(width: 8),
+              Text(
+                summary.code,
+                style: text.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _ReferralMetric(
+                  value: '${summary.totalEarnedCredits}',
+                  label: t.referralCreditsEarned,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _ReferralMetric(
+                  value: '${summary.rewardedCount}/${summary.maxRewarded}',
+                  label: t.referralRewarded,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _ReferralMetric(
+                  value: '${summary.pendingCount}',
+                  label: t.referralPending,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           OutlinedButton.icon(
+            style: Theme.of(context).brightness == Brightness.light
+                ? OutlinedButton.styleFrom(
+                    backgroundColor: kivilo.surfaceRaised,
+                    foregroundColor: kivilo.accent,
+                  )
+                : null,
             onPressed: _copyLink,
             icon: const KiviloCopyIcon(size: 18),
             label: Text(t.referralCopyLink),
           ),
           const SizedBox(height: kiviloButtonGap),
           OutlinedButton.icon(
+            style: Theme.of(context).brightness == Brightness.light
+                ? OutlinedButton.styleFrom(
+                    backgroundColor: kivilo.surfaceRaised,
+                    foregroundColor: kivilo.accent,
+                  )
+                : null,
             onPressed: _shareWhatsApp,
             icon: const KiviloWhatsAppIcon(size: 18),
             label: Text(t.shareOnWhatsApp),
@@ -1108,6 +1097,7 @@ class _ReferralCardState extends State<_ReferralCard> {
                 }),
                 onSubmitted: (_) => unawaited(_claimCode()),
                 decoration: InputDecoration(
+                  fillColor: kivilo.surfaceRaised,
                   labelText: t.referralCodeLabel,
                   hintText: t.referralCodeHint,
                   errorText: _claimError,
