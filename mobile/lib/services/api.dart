@@ -22,6 +22,7 @@ import '../models/support.dart';
 import '../models/listing.dart';
 import '../models/maintenance.dart';
 import '../models/marketing_asset.dart';
+import '../models/referral_summary.dart';
 import '../models/report.dart';
 import '../models/renewal.dart';
 import '../models/tenancy_access.dart';
@@ -2292,6 +2293,32 @@ class Api {
       data: {'round': round},
     );
   });
+
+  /// Loads the signed-in agent's referral summary (`GET /api/v1/referrals`).
+  /// Returns null only on 404 (older servers without the referrals endpoint) so
+  /// unexpected server or parse failures surface cleanly to callers.
+  Future<ReferralSummary?> fetchReferrals() async {
+    try {
+      final response = await _get<Map<String, dynamic>>('/api/v1/referrals');
+      final data = response.data;
+      if (data == null) return null;
+      final summary = ReferralSummary.fromJson(data);
+      return summary.code.isEmpty ? null : summary;
+    } on ApiFailure catch (error) {
+      if (error.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Claims an agent referral code (`POST /api/v1/referrals/claim`).
+  Future<ReferralClaimResult> claimReferralCode(String code) =>
+      _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>(
+          '/api/v1/referrals/claim',
+          data: {'code': code.trim()},
+        );
+        return ReferralClaimResult.fromJson(response.data ?? const {});
+      });
 }
 
 const _savedOnlyKey = #kiviloSavedOnly;

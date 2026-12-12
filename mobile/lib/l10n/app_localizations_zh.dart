@@ -6031,4 +6031,252 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get newPropertyLandlordHelp =>
       '现在不会发送任何信息。房东用这个电邮登录 Kivilo 后，就能看到这个房产。';
+
+  @override
+  String get whatsappLabel => 'WhatsApp';
+
+  @override
+  String get shareOnWhatsApp => '通过 WhatsApp 分享';
+
+  @override
+  String get shareSigningLinkOnWhatsApp => '通过 WhatsApp 发送签署链接';
+
+  @override
+  String get whatsappOpenFailed => '无法在此设备上打开 WhatsApp。';
+
+  @override
+  String get referralCardEyebrow => '邀请中介';
+
+  @override
+  String referralCardHeadline(int welcome, int reward) {
+    return '送出 $welcome 次虚拟软装额度，赚取 $reward 次';
+  }
+
+  @override
+  String referralCardBody(int welcome, int reward, int max) {
+    return '将链接分享给中介。对方注册即可获赠 $welcome 次免费虚拟软装额度，完成首次交房报告或虚拟软装后，您即可获得 $reward 次额度（最多 $max 次推荐奖励）。';
+  }
+
+  @override
+  String get referralYourCode => '您的推荐码';
+
+  @override
+  String get referralCreditsEarned => '已赚额度';
+
+  @override
+  String get referralRewarded => '已发奖励';
+
+  @override
+  String get referralPending => '待完成';
+
+  @override
+  String get referralCopyLink => '复制链接';
+
+  @override
+  String get referralLinkCopied => '推荐链接已复制。';
+
+  @override
+  String get referralHaveCode => '有推荐码？';
+
+  @override
+  String get referralCodeLabel => '推荐码';
+
+  @override
+  String get referralCodeHint => '输入推荐码，例如 KVL8H2M9';
+
+  @override
+  String get referralApply => '使用';
+
+  @override
+  String get referralApplying => '正在应用...';
+
+  @override
+  String referralClaimedWithCredits(String code, int credits) {
+    return '已使用推荐码 $code，已到账 $credits 次虚拟软装额度。';
+  }
+
+  @override
+  String referralClaimedAlready(String code) {
+    return '已使用推荐码 $code。';
+  }
+
+  @override
+  String referralAppliedStatus(String code) {
+    return '已使用推荐码：$code';
+  }
+
+  @override
+  String get billingTeamManagedOnWeb => '团队套餐由团队所有者或管理员在网页端管理。';
+
+  @override
+  String get billingGooglePlayTerms =>
+      '费用将从您的 Google Play 账户扣除。订阅每月自动续费，直至您在 Google Play 订阅管理中取消。';
+
+  @override
+  String get billingManagedInAppStore => '此订阅在 App Store 中管理。';
+
+  @override
+  String get billingManagedInGooglePlay => '此订阅在 Google Play 中管理。';
+
+  @override
+  String get billingProUnlockStaging => '每月 100 次 AI 虚拟软装额度（含 2K 工作室高清）';
+
+  @override
+  String get billingProUnlockProperties => '不限活跃房源与续约数量';
+
+  @override
+  String get billingProUnlockVideos => '60 秒房间实拍巡检视频';
+
+  @override
+  String get billingProUnlockListingCopy => '不限次数生成核实房源文案';
+
+  @override
+  String get billingProUnlockChecks => '不限次数客户尽职调查';
+
+  @override
+  String get billingProUnlockStorage => '50 GB 工作区云端存储空间';
+
+  @override
+  String get upgradeToPro => '升级至专业版';
+
+  @override
+  String get upgradeShort => '升级';
+
+  @override
+  String get dismissLabel => '关闭';
+
+  @override
+  String get upgradeProStagingBanner => '升级专业版，享每月 100 次虚拟软装额度';
+
+  @override
+  String get stagingTrialUsedUpgradeBanner => '免费软装试用已用完，升级专业版（每月 100 次）';
+
+  @override
+  String get stagingUnlimitedSummary => '不限虚拟软装额度，HDR 免费';
+
+  @override
+  String get stagingTeamSeatsNeededSummary => '为活跃团队成员添加专业版席位即可解锁软装，HDR 免费';
+
+  @override
+  String stagingFreeRemainingSummary(int remaining) {
+    return '剩余 $remaining 次免费软装额度，HDR 免费';
+  }
+
+  @override
+  String stagingMonthlyRemainingSummary(int remaining, int limit) {
+    return '本月剩余 $remaining/$limit 次额度，HDR 免费';
+  }
+
+  @override
+  String stagingTryOwnPhotoFree(int remaining) {
+    return '用您的照片试一试（$remaining 次免费）';
+  }
+
+  @override
+  String get stagingUnlimitedEditorNote => '已开启不限虚拟软装额度。墙面、天花板与房间尺寸保持不变。';
+
+  @override
+  String stagingHdNeedsMoreCredits(int cost, int remaining) {
+    return '高清 (2K) 需要 $cost 次额度，您当前剩余 $remaining 次。可改用标准版（1 次额度）。';
+  }
+
+  @override
+  String stagingTrialUsedEditorPrompt(int limit) {
+    return '您已用完 $limit 次免费虚拟软装额度。专业版每月包含 100 次额度并支持高清 (2K)。';
+  }
+
+  @override
+  String stagingMonthlyUsedPrompt(int limit) {
+    return '您本月 $limit 次虚拟软装额度已全部用完，额度将于下月 1 日重置。';
+  }
+
+  @override
+  String stagingTrialRemainingNote(int remaining, int limit) {
+    return '剩余 $remaining/$limit 次免费试用额度。墙面、天花板与房间尺寸保持不变。';
+  }
+
+  @override
+  String get stagingNotEnoughCredits => '额度不足';
+
+  @override
+  String get stagingQualityStandardSubtitle => '快速出图，1 次额度';
+
+  @override
+  String get stagingQualityHdSubtitle => '2K 高清细节，2 次额度';
+
+  @override
+  String get stagingQualityHdProOnly => '2 次额度，专业版专属';
+
+  @override
+  String get stagingQualityHdNeedsCredits => '需要 2 次额度';
+
+  @override
+  String stagingTrialUsedBatchPrompt(int limit) {
+    return '您已用完 $limit 次免费虚拟软装额度。升级专业版即可享每月 100 次额度。';
+  }
+
+  @override
+  String stagingBatchNeedsCredits(int total, int remaining) {
+    return '需要 $total 次额度，您当前剩余 $remaining 次。';
+  }
+
+  @override
+  String stagingBatchNeedsPerPhoto(int cost, int remaining) {
+    return '每张照片需要 $cost 次额度，您本月剩余 $remaining 次。';
+  }
+
+  @override
+  String stagingBatchStageFirst(int count) {
+    return '改为先软装前 $count 张照片';
+  }
+
+  @override
+  String get stagingBatchAddSeatsNote => '请先在“方案与付款”中为活跃团队成员添加专业版席位，再进行虚拟软装。';
+
+  @override
+  String stagingFreeTrialCreditsBadge(int remaining) {
+    return '$remaining 次免费试用额度';
+  }
+
+  @override
+  String stagingCreditsLeftBadge(int remaining, int limit) {
+    return '剩余 $remaining/$limit 次额度';
+  }
+
+  @override
+  String get cddUpgradeToProBody =>
+      '升级至 Kivilo 专业版，享不限活跃房源、每月 100 次虚拟软装额度、50 GB 存储空间及不限次客户尽职调查。';
+
+  @override
+  String get errorReferralNotFound => '未找到该推荐码，请核对后再试。';
+
+  @override
+  String get errorReferralInvalidCode => '请输入有效的推荐码。';
+
+  @override
+  String get errorReferralSelf => '不能使用自己的推荐码。';
+
+  @override
+  String get errorReferralAlreadyClaimed => '您的账户已使用过推荐码。';
+
+  @override
+  String get errorReferralIneligible => '推荐码仅适用于尚未完成首次交房或虚拟软装的新账户。';
+
+  @override
+  String stagingMonthlyRemainingEditorNote(
+    int remaining,
+    int limit,
+    String plan,
+  ) {
+    return '本月剩余 $remaining/$limit 次额度（$plan）。墙面、天花板与房间尺寸保持不变。';
+  }
+
+  @override
+  String get stagingQualityStandardTitle => '标准';
+
+  @override
+  String get stagingQualityHdTitle => '高清 (2K)';
+
+  @override
+  String get stagingTrialUsedBadge => '试用已用完';
 }

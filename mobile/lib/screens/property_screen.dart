@@ -10,7 +10,9 @@ import '../services/apple_billing.dart';
 import '../services/lidar_scanner.dart';
 import '../services/play_billing.dart';
 import '../services/store_billing.dart';
+import '../services/whatsapp_share.dart';
 import '../ui/kivilo_components.dart';
+import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_layout.dart';
 import '../ui/kivilo_routes.dart';
@@ -359,6 +361,31 @@ class _PropertyScreenState extends State<PropertyScreen> {
     await SharePlus.instance.share(ShareParams(text: message));
   }
 
+  Future<void> _sharePartyInviteWhatsApp(
+    PropertyOverview property, {
+    required bool isLandlord,
+    required String partyName,
+    required String partyEmail,
+  }) async {
+    try {
+      await shareOnWhatsApp(
+        whatsappPartyInviteMessage(
+          address: property.address,
+          isLandlord: isLandlord,
+          inviteLink: kiviloPublicWebUri('/login').toString(),
+          partyName: partyName,
+          partyEmail: partyEmail,
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(plainError(error))));
+      }
+    }
+  }
+
   Future<void> _startNewCheckIn(PropertyOverview property) async {
     final current = property.terms.firstOrNull;
     final id = await Navigator.of(context).push<String>(
@@ -602,6 +629,24 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                               ),
                                               label: const Text('Share invite'),
                                             ),
+                                            OutlinedButton.icon(
+                                              onPressed: _invitingLandlord
+                                                  ? null
+                                                  : () =>
+                                                        _sharePartyInviteWhatsApp(
+                                                          property,
+                                                          isLandlord: true,
+                                                          partyName:
+                                                              landlordName ??
+                                                              'there',
+                                                          partyEmail:
+                                                              landlordEmail,
+                                                        ),
+                                              icon: const KiviloWhatsAppIcon(
+                                                size: 18,
+                                              ),
+                                              label: Text(t.whatsappLabel),
+                                            ),
                                           ],
                                         ),
                                       ],
@@ -665,6 +710,25 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                                   label: const Text(
                                                     'Share tenant invite',
                                                   ),
+                                                ),
+                                                OutlinedButton.icon(
+                                                  onPressed: _invitingTenant
+                                                      ? null
+                                                      : () =>
+                                                            _sharePartyInviteWhatsApp(
+                                                              property,
+                                                              isLandlord: false,
+                                                              partyName:
+                                                                  tenantName ??
+                                                                  'there',
+                                                              partyEmail:
+                                                                  tenantEmail,
+                                                            ),
+                                                  icon:
+                                                      const KiviloWhatsAppIcon(
+                                                        size: 18,
+                                                      ),
+                                                  label: Text(t.whatsappLabel),
                                                 ),
                                               ],
                                             ),

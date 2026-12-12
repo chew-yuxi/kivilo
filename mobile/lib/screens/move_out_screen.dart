@@ -1119,7 +1119,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                 const SizedBox(height: 12),
                                 FilledButton(
                                   onPressed: busy ? null : _openUpgrade,
-                                  child: const Text('Upgrade to Pro'),
+                                  child: Text(t.upgradeToPro),
                                 ),
                               ],
                             ],
