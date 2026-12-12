@@ -5,6 +5,15 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('@/lib/storage', () => ({
   captureExists: vi.fn(async () => true),
+  captureInfo: vi.fn(async (path: string) => ({
+    size: 120,
+    contentType: path.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg',
+  })),
+  downloadCapturePrefix: vi.fn(async (path: string) =>
+    path.endsWith('.pdf')
+      ? new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34])
+      : new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]),
+  ),
   createDownloadUrl: vi.fn(async (path: string) => `https://storage.test/${path}`),
   createDownloadUrls: vi.fn(async (paths: string[]) => new Map(paths.map((path) => [path, `https://storage.test/${path}`]))),
   createUploadUrl: vi.fn(async () => ({ token: 'test', signedUrl: 'https://storage.test/upload' })),

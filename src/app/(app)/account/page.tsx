@@ -106,13 +106,22 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
 
       <div className="mt-6 space-y-3">
         <Link href="/account/profile" className="nav-row">
-          <span>Profile &amp; report branding</span><span aria-hidden="true">›</span>
+          <span>Profile &amp; report branding</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-4 w-4 shrink-0 text-gray-500">
+            <path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </Link>
         <Link href="/team" className="nav-row">
-          <span>{w.teamMembersInvitations}</span><span aria-hidden="true">›</span>
+          <span>{w.teamMembersInvitations}</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-4 w-4 shrink-0 text-gray-500">
+            <path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </Link>
         <Link href="/properties" className="nav-row">
-          <span>{w.propertiesArchived}</span><span aria-hidden="true">›</span>
+          <span>{w.propertiesArchived}</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-4 w-4 shrink-0 text-gray-500">
+            <path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </Link>
       </div>
 

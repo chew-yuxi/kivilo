@@ -5709,7 +5709,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recallCheckOutBody =>
-      'Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place.';
+      'Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place. Previously emailed signing links will stop working.';
 
   @override
   String get optionalCheckOutSignatures =>
@@ -6704,7 +6704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billingTeamManagedOnWeb =>
-      'Team plans are managed on the web by a team owner or manager.';
+      'Team plans are managed by a team owner or manager.';
 
   @override
   String get billingGooglePlayTerms =>
@@ -6775,7 +6775,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String stagingMonthlyRemainingSummary(int remaining, int limit) {
-    return '$remaining of $limit credits left this month, HDR free';
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining of $limit credits left this month, HDR free',
+      one: '1 monthly credit left, HDR free',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6811,14 +6817,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String stagingTrialRemainingNote(int remaining, int limit) {
+  String stagingTrialRemainingNote(int remaining) {
     String _temp0 = intl.Intl.pluralLogic(
-      limit,
+      remaining,
       locale: localeName,
       other:
-          '$remaining of $limit free trial credits left. Walls, ceiling & room size stay locked.',
-      one:
-          '$remaining of 1 free trial credit left. Walls, ceiling & room size stay locked.',
+          '$remaining free trial credits left. Walls, ceiling & room size stay locked.',
+      one: '1 free trial credit left. Walls, ceiling & room size stay locked.',
     );
     return '$_temp0';
   }
@@ -6889,7 +6894,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String stagingCreditsLeftBadge(int remaining, int limit) {
-    return '$remaining/$limit credits left';
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining/$limit credits left',
+      one: '1 credit left',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6912,15 +6923,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorReferralIneligible =>
-      'Referral codes are only available for new accounts before their first handover or staging.';
+      'Referral codes apply to new accounts within 14 days before their first handover or staging.';
 
   @override
-  String stagingMonthlyRemainingEditorNote(
-    int remaining,
-    int limit,
-    String plan,
-  ) {
-    return '$remaining of $limit credits left this month ($plan). Walls, ceiling & room size stay locked.';
+  String stagingMonthlyRemainingEditorNote(int remaining, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other:
+          '$remaining of $limit monthly staging credits left. Walls, ceiling & room size stay locked.',
+      one:
+          '1 monthly staging credit left. Walls, ceiling & room size stay locked.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6931,4 +6946,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stagingTrialUsedBadge => 'Trial used';
+
+  @override
+  String stagingTotalRemainingSummary(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining staging credits left, HDR free',
+      one: '1 staging credit left, HDR free',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stagingTotalRemainingEditorNote(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other:
+          '$remaining staging credits left. Walls, ceiling & room size stay locked.',
+      one: '1 staging credit left. Walls, ceiling & room size stay locked.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stagingTotalCreditsLeftBadge(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining credits left',
+      one: '1 credit left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get referralLoadFailed => 'Could not load referral details.';
+
+  @override
+  String changesRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes recorded',
+      one: '1 change recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewCheckInReport => 'View check-in report';
+
+  @override
+  String get viewCheckOutReport => 'View check-out report';
+
+  @override
+  String get viewCheckInSignatures => 'View check-in signatures';
+
+  @override
+  String get viewCheckOutSignatures => 'View check-out signatures';
+
+  @override
+  String get continueCheckIn => 'Continue check-in';
+
+  @override
+  String get continueCheckOut => 'Continue check-out';
 }

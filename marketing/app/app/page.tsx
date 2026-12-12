@@ -21,7 +21,7 @@ import styles from './app-page.module.css'
 // The link to share. A store URL previews as Apple's or Google's own card, which is only
 // the app icon; this page previews as Kivilo's card and sends each phone to its store.
 const title = 'Get Kivilo for iPhone and Android'
-const description = `Virtual staging, signed handovers, and tenant repairs on iPhone and Android. ${FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, and ${FREE_MONTHLY_STAGINGS} free staging credits.`
+const description = `Virtual staging, signed handovers, and tenant repairs on iPhone and Android. ${FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, and ${FREE_MONTHLY_STAGINGS} one-time trial staging credits.`
 const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 export const metadata: Metadata = {
@@ -64,7 +64,7 @@ const structuredData = {
       name: 'Free',
       price: '0',
       priceCurrency: 'SGD',
-      description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free staging credits, unlimited free HDR.`,
+      description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} one-time trial staging credits, unlimited free HDR.`,
     },
     {
       '@type': 'Offer',
@@ -91,6 +91,7 @@ export default function AppPage() {
         <nav className={landing.navPill} aria-label="Main navigation">
           <Link href="/#how-it-works">Handovers</Link>
           <Link href="/virtual-staging">Virtual staging</Link>
+          <Link href="/#pricing">Pricing</Link>
           <Link href="/tools">Tools</Link>
           <Link href="/compare">Compare</Link>
           <Link href="/guides">Guides</Link>
@@ -107,6 +108,7 @@ export default function AppPage() {
 
       <nav className={landing.mobileNavBar} aria-label="Quick navigation">
         <Link href="/">Home</Link>
+        <Link href="/#pricing">Pricing</Link>
         <Link href="/virtual-staging">Virtual staging</Link>
         <Link href="/tools">Tools</Link>
         <Link href="/guides">Guides</Link>
@@ -124,7 +126,7 @@ export default function AppPage() {
           <p className={styles.lead}>
             Virtual staging, signed handovers, and tenant repairs on iPhone and Android.
             <br />
-            {FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, {FREE_MONTHLY_STAGINGS} free staging credits.
+            {FREE_ACTIVE_PROPERTIES} active properties free, unlimited HDR, {FREE_MONTHLY_STAGINGS} one-time trial staging credits.
           </p>
 
           <div className={styles.storeRow}>

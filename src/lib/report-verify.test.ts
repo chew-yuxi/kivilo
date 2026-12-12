@@ -34,7 +34,7 @@ describe('report verification', () => {
     expect(match).not.toBeNull()
     expect(match).toMatchObject({
       isSample: true,
-      property: 'Apartment 08-12, Linden Court',
+      property: 'Apartment 08-12, Linden Court, Singapore',
       kind: 'Check-in condition report (Sample)',
       sha256: SAMPLE_REPORT_SHA256,
       newerCopyIssuedAt: null,
@@ -43,12 +43,12 @@ describe('report verification', () => {
     expect(match?.signatures[0]).toMatchObject({
       role: 'Landlord',
       name: 'Alex Lim',
-      fingerprint: '9E63 72F0 8D24 683B',
+      fingerprint: '1725 27DA ECF4 A4F5',
     })
     expect(match?.signatures[1]).toMatchObject({
       role: 'Tenant',
       name: 'Jim Tan',
-      fingerprint: '9E63 72F0 8D24 683B',
+      fingerprint: '1725 27DA ECF4 A4F5',
     })
   })
 
@@ -63,7 +63,7 @@ describe('report verification', () => {
     const verified = await verifyReportFile(SAMPLE_REPORT_SHA256)
     expect(verified).toMatchObject({
       isSample: true,
-      property: 'Apartment 08-12, Linden Court',
+      property: 'Apartment 08-12, Linden Court, Singapore',
       kind: 'Check-in condition report (Sample)',
       sha256: SAMPLE_REPORT_SHA256,
     })

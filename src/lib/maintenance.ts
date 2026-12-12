@@ -5,7 +5,7 @@ import { inRecipientLanguage, type Messages } from '@/lib/i18n'
 import { db } from '@/lib/db'
 import { annotationInputSchema, toAnnotations, type AnnotationInput } from '@/lib/annotations'
 import { actsAsAgent, authorizeTenancy, tenancyScope, notificationScope, type TenancyRole } from '@/lib/auth'
-import { captureExists, createDownloadUrl, createUploadUrl } from '@/lib/storage'
+import { captureExists, captureInfo, createDownloadUrl, createUploadUrl, downloadCapturePrefix } from '@/lib/storage'
 import { posterUrls } from '@/lib/poster-urls'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import { Prisma, type Country } from '@/generated/prisma'
@@ -574,11 +574,25 @@ export async function listPortfolioMaintenanceCases(
   if (filters.tenancyId) scope.push({ id: filters.tenancyId })
   if (filters.agencyId) {
     scope.push({
-      agencyId: filters.agencyId,
-      agency: { members: { some: { stakeholderId, status: 'ACTIVE' } } },
+      OR: [
+        {
+          agencyId: filters.agencyId,
+          agency: { members: { some: { stakeholderId, status: 'ACTIVE' } } },
+        },
+        { landlordId: stakeholderId },
+        { tenantId: stakeholderId },
+      ],
     })
   }
-  if (filters.personal) scope.push({ agencyId: null })
+  if (filters.personal) {
+    scope.push({
+      OR: [
+        { agencyId: null },
+        { landlordId: stakeholderId },
+        { tenantId: stakeholderId },
+      ],
+    })
+  }
   if (filters.mine) {
     scope.push({
       OR: [
@@ -711,19 +725,25 @@ export async function listMaintenanceCases(tenancyId: string, stakeholderId: str
 export async function maintenanceCaseDetail(caseId: string, stakeholderId: string) {
   const { maintenanceCase, role } = await authorizeMaintenanceCase(caseId, stakeholderId)
   const posters = await posterUrls(maintenanceCase.evidence.map((item) => item.storagePath))
-  const evidence = await Promise.all(maintenanceCase.evidence.map(async (item) => ({
-    id: item.id,
-    visitId: item.visitId,
-    purpose: item.purpose,
-    mimeType: item.mimeType,
-    sizeBytes: item.sizeBytes,
-    note: item.note,
-    annotations: toAnnotations(item.annotations),
-    canMark: item.uploadedById === stakeholderId && MARKABLE_EVIDENCE.includes(item.mimeType),
-    createdAt: item.createdAt.toISOString(),
-    url: await createDownloadUrl(item.storagePath),
-    posterUrl: posters.get(item.storagePath) ?? null,
-  })))
+  const evidence = await Promise.all(maintenanceCase.evidence.map(async (item) => {
+    const ext = evidenceExtension(item.mimeType) ?? 'bin'
+    const downloadAs = item.mimeType.startsWith('image/')
+      ? undefined
+      : `repair-evidence-${item.id}.${ext}`
+    return {
+      id: item.id,
+      visitId: item.visitId,
+      purpose: item.purpose,
+      mimeType: item.mimeType,
+      sizeBytes: item.sizeBytes,
+      note: item.note,
+      annotations: toAnnotations(item.annotations),
+      canMark: item.uploadedById === stakeholderId && MARKABLE_EVIDENCE.includes(item.mimeType),
+      createdAt: item.createdAt.toISOString(),
+      url: await createDownloadUrl(item.storagePath, 3600, downloadAs),
+      posterUrl: posters.get(item.storagePath) ?? null,
+    }
+  }))
   const { tenancy } = maintenanceCase
   const proposals = maintenanceCase.responsibilityProposals.map((proposal) => ({
     id: proposal.id,
@@ -974,10 +994,13 @@ export async function deleteMaintenanceCase(caseId: string, stakeholderId: strin
 
 export async function addMaintenanceComment(caseId: string, stakeholderId: string, raw: unknown) {
   const input = commentInput.parse(raw)
-  await authorizeMaintenanceCase(caseId, stakeholderId)
-  return db.maintenanceEvent.create({
-    data: { caseId, actorId: stakeholderId, kind: 'COMMENT', body: input.body },
-    select: { id: true, createdAt: true },
+  const { maintenanceCase } = await authorizeMaintenanceCase(caseId, stakeholderId)
+  return db.$transaction(async (tx) => {
+    await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
+    return tx.maintenanceEvent.create({
+      data: { caseId, actorId: stakeholderId, kind: 'COMMENT', body: input.body },
+      select: { id: true, createdAt: true },
+    })
   })
 }
 
@@ -1292,9 +1315,25 @@ export async function updateTenancyTerms(tenancyId: string, stakeholderId: strin
     await lockAgencyTenancy(tenancyId, tx)
     const current = await tx.tenancy.findFirst({
       where: { id: tenancyId, AND: [tenancyScope(stakeholderId)] },
-      select: { id: true, minorRepairCap: true, agentMayAgreeCosts: true, defectWindowDays: true },
+      select: {
+        id: true,
+        landlordId: true,
+        tenantId: true,
+        minorRepairCap: true,
+        agentMayAgreeCosts: true,
+        defectWindowDays: true,
+      },
     })
     if (!current) throw new Error('Tenancy not found')
+    const currentRole: TenancyRole =
+      current.landlordId === stakeholderId
+        ? 'LANDLORD'
+        : current.tenantId === stakeholderId
+          ? 'TENANT'
+          : 'AGENT'
+    if (input.minorRepairCap !== undefined && !canManage(currentRole)) throw new Error('Tenancy not found')
+    if (input.agentMayAgreeCosts !== undefined && currentRole !== 'LANDLORD') throw new Error('Tenancy not found')
+    if (input.defectWindowDays !== undefined && !canManage(currentRole)) throw new Error('Tenancy not found')
     if (input.defectWindowDays !== undefined) {
       await tx.$queryRaw`SELECT "id" FROM "Inspection" WHERE "tenancyId" = ${tenancyId} AND "kind" = 'CHECK_IN' ORDER BY "id" FOR UPDATE`
       const tenancy = await tx.tenancy.findUniqueOrThrow({ where: { id: tenancyId }, select: { tenantId: true, defectWindowDays: true } })
@@ -1351,12 +1390,34 @@ export async function requestMaintenanceEvidenceUpload(caseId: string, stakehold
   return { storagePath, token: upload.token, signedUrl: upload.signedUrl }
 }
 
+export const MAINTENANCE_EVIDENCE_MAX_BYTES = 250_000_000
+
+export function maintenanceEvidenceMagicMatches(bytes: Uint8Array, mimeType: string): boolean {
+  const matchesAt = (signature: number[], offset = 0) =>
+    bytes.length >= offset + signature.length &&
+    signature.every((byte, index) => bytes[offset + index] === byte)
+  if (mimeType === 'image/jpeg') return matchesAt([0xff, 0xd8, 0xff])
+  if (mimeType === 'image/png') return matchesAt([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  if (mimeType === 'image/webp') return matchesAt([0x52, 0x49, 0x46, 0x46]) && matchesAt([0x57, 0x45, 0x42, 0x50], 8)
+  if (mimeType === 'application/pdf') return matchesAt([0x25, 0x50, 0x44, 0x46, 0x2d])
+  if (mimeType === 'video/mp4') return matchesAt([0x66, 0x74, 0x79, 0x70], 4)
+  return false
+}
+
 export async function registerMaintenanceEvidence(caseId: string, stakeholderId: string, raw: unknown) {
   const input = evidenceInput.parse(raw)
   const { maintenanceCase } = await authorizeMaintenanceCase(caseId, stakeholderId)
   const expectedPath = `maintenance/${caseId}/${input.clientId}.${evidenceExtension(input.mimeType)}`
   if (input.storagePath !== expectedPath) throw new Error('Maintenance evidence path is invalid')
-  if (!await captureExists(input.storagePath)) throw new Error('Maintenance evidence has not reached storage')
+  const info = await captureInfo(input.storagePath)
+  if (!info || info.size <= 0) throw new Error('Maintenance evidence has not reached storage')
+  if (info.size > MAINTENANCE_EVIDENCE_MAX_BYTES) {
+    throw new Error('Uploaded file exceeds the maximum allowed size.')
+  }
+  const headerBytes = await downloadCapturePrefix(input.storagePath, 64)
+  if (!maintenanceEvidenceMagicMatches(headerBytes, input.mimeType)) {
+    throw new Error('Uploaded file does not match its declared type.')
+  }
   if (input.visitId && !maintenanceCase.visits.some((visit) => visit.id === input.visitId)) {
     throw new Error('Maintenance visit not found')
   }
@@ -1392,7 +1453,10 @@ export async function registerMaintenanceEvidence(caseId: string, stakeholderId:
       if (inTx) return existingResult(inTx)
       const created = await tx.maintenanceEvidence.create({
         data: {
-          ...input, caseId, uploadedById: stakeholderId,
+          ...input,
+          sizeBytes: info.size,
+          caseId,
+          uploadedById: stakeholderId,
           annotations: evidenceAnnotations(input.annotations, input.mimeType, stakeholderId),
         },
       })
@@ -1417,12 +1481,15 @@ export async function annotateMaintenanceEvidence(
 ) {
   const input = evidenceAnnotationsInput.parse(raw)
   const { maintenanceCase } = await authorizeMaintenanceCase(caseId, stakeholderId)
-  const evidence = maintenanceCase.evidence.find((item) =>
-    item.id === evidenceId && item.uploadedById === stakeholderId)
-  if (!evidence) throw new Error('Maintenance evidence not found')
-  await db.maintenanceEvidence.update({
-    where: { id: evidence.id },
-    data: { annotations: evidenceAnnotations(input.annotations, evidence.mimeType, stakeholderId) },
+  await db.$transaction(async (tx) => {
+    const { maintenanceCase: current } = await lockMaintenanceCase(tx, caseId, stakeholderId, maintenanceCase.tenancyId)
+    const evidence = current.evidence.find((item) =>
+      item.id === evidenceId && item.uploadedById === stakeholderId)
+    if (!evidence) throw new Error('Maintenance evidence not found')
+    await tx.maintenanceEvidence.update({
+      where: { id: evidence.id },
+      data: { annotations: evidenceAnnotations(input.annotations, evidence.mimeType, stakeholderId) },
+    })
   })
   return { ok: true }
 }

@@ -1215,6 +1215,7 @@ exports.Prisma.AgentReferralScalarFieldEnum = {
   id: 'id',
   referrerId: 'referrerId',
   refereeId: 'refereeId',
+  refereeCanonicalEmailHash: 'refereeCanonicalEmailHash',
   referralCode: 'referralCode',
   status: 'status',
   refereeCredits: 'refereeCredits',

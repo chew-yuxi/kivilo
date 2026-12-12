@@ -206,6 +206,18 @@ export async function downloadCapture(storagePath: string): Promise<Uint8Array> 
   return res.Body.transformToByteArray()
 }
 
+/// Reads only the leading bytes of a stored object (for magic-byte inspection without
+/// pulling large videos or receipts into serverless memory).
+export async function downloadCapturePrefix(storagePath: string, maxBytes = 64): Promise<Uint8Array> {
+  const { bucket } = storageConfig()
+  const end = Math.max(0, maxBytes - 1)
+  const res = await s3Client().send(
+    new GetObjectCommand({ Bucket: bucket, Key: storagePath, Range: `bytes=0-${end}` }),
+  )
+  if (!res.Body) throw new Error(`Object ${storagePath} has no body`)
+  return res.Body.transformToByteArray()
+}
+
 export async function uploadBytes(storagePath: string, bytes: Uint8Array, contentType: string) {
   const { bucket } = storageConfig()
   await s3Client().send(

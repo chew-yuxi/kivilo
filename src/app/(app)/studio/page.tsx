@@ -4,12 +4,12 @@ import { getStudioOverview } from '@/lib/listings'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
 import { MarketingDemoShowcase, NewCampaignPicker } from '@/components/marketing-demo-showcase'
 import { DeleteCampaignButton } from '@/components/delete-campaign-button'
-import { FREE_MONTHLY_STAGINGS, PRO_MONTHLY_STAGINGS } from '@/lib/plan-limits'
+import { PRO_MONTHLY_STAGINGS, STAGING_CREDIT_PACKS } from '@/lib/plan-limits'
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Marketing' }
+export const metadata = { title: 'Studio' }
 
 export default async function StudioPage({ searchParams }: PageProps<'/studio'>) {
   const agent = await requireAgent()
@@ -29,19 +29,28 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
   const totalStaged = campaigns.reduce((sum, item) => sum + item.stagedCount, 0)
   const totalLeads = campaigns.reduce((sum, item) => sum + (item.listing?.enquiries ?? 0), 0)
   const usage = studio.stagingUsage
+  const allowanceRemaining = usage.needsMoreSeats ? 0 : Math.max(0, usage.limit - usage.used)
+  const topupRemaining = usage.topupRemaining
+  const lowestPackPrice = Math.min(...Object.values(STAGING_CREDIT_PACKS).map((pack) => pack.priceSgd))
+  const billingHref = chosen.filters.agencyId
+    ? `/account?agencyId=${encodeURIComponent(chosen.filters.agencyId)}#billing`
+    : '/account#billing'
+  const seatsHref = chosen.filters.agencyId
+    ? `/account?agencyId=${encodeURIComponent(chosen.filters.agencyId)}#plans`
+    : '/account#plans'
 
   const ctaLabel = usage.unlimited
     ? 'Start a marketing campaign'
     : usage.isTrial && usage.remaining > 0
-      ? `Try on your own photo (${FREE_MONTHLY_STAGINGS} free)`
+      ? `Try on your own photo (${usage.remaining} ${usage.remaining === 1 ? 'credit' : 'credits'} left)`
       : 'Start a marketing campaign'
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Marketing</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-semibold tracking-tight">{w.studio}</h1>
+          <p className="mt-1 text-sm text-gray-600">
             Stage rooms virtually, generate portal copy with nearby MRT and schools, and prove every landlord lead.
           </p>
         </div>
@@ -70,13 +79,29 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
           <p className="mt-1 text-sm font-medium text-ink tabular-nums">
             {usage.unlimited ? (
               <>Unlimited staging credits enabled</>
+            ) : usage.needsMoreSeats ? (
+              <>Add team seats to unlock monthly staging credits</>
             ) : usage.isTrial ? (
+              allowanceRemaining > 0 && topupRemaining > 0 ? (
+                <>
+                  {allowanceRemaining} trial + {topupRemaining} pack credits left ({usage.remaining} total)
+                </>
+              ) : allowanceRemaining === 0 && topupRemaining > 0 ? (
+                <>
+                  {topupRemaining} credit-pack {topupRemaining === 1 ? 'credit' : 'credits'} left (never expire)
+                </>
+              ) : (
+                <>
+                  {allowanceRemaining} of {usage.limit} free trial {allowanceRemaining === 1 ? 'credit' : 'credits'} left
+                </>
+              )
+            ) : topupRemaining > 0 ? (
               <>
-                {usage.remaining} of {usage.limit} free trial {usage.remaining === 1 ? 'credit' : 'credits'} left
+                {allowanceRemaining} monthly + {topupRemaining} pack credits left (pack credits never expire)
               </>
             ) : (
               <>
-                {usage.remaining} of {usage.limit} remaining this month
+                {allowanceRemaining} of {usage.limit} monthly {allowanceRemaining === 1 ? 'credit' : 'credits'} left
               </>
             )}
             <span className="ml-2 text-xs font-normal text-[#52525b]">
@@ -84,10 +109,22 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
             </span>
           </p>
         </div>
-        {!usage.unlimited && usage.plan === 'FREE' && (
-          <Link href="/account" className="action-secondary text-xs">
-            Upgrade to Pro ({PRO_MONTHLY_STAGINGS}/mo)
-          </Link>
+        {!usage.unlimited && (
+          <div className="flex flex-wrap items-center gap-2">
+            {usage.needsMoreSeats && (
+              <Link href={seatsHref} className="action-primary min-h-11 w-auto px-4 py-2 text-xs">
+                Add team seats
+              </Link>
+            )}
+            {usage.plan === 'FREE' && !usage.needsMoreSeats && (
+              <Link href={seatsHref} className="action-secondary min-h-11 px-4 py-2 text-xs">
+                Upgrade to Pro ({PRO_MONTHLY_STAGINGS}/mo)
+              </Link>
+            )}
+            <Link href={billingHref} className="action-secondary min-h-11 px-4 py-2 text-xs">
+              Buy credit pack (from S${lowestPackPrice})
+            </Link>
+          </div>
         )}
       </div>
 
@@ -159,12 +196,12 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-[#71717a]">
+                      <div className="flex h-full items-center justify-center text-xs text-zinc-600">
                         No marketing photos yet
                       </div>
                     )}
                     {property.listing?.published && (
-                      <span className="absolute left-3 top-3 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      <span className="absolute left-3 top-3 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         Listing live
                       </span>
                     )}

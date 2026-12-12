@@ -365,6 +365,9 @@ class _StudioScreenState extends State<StudioScreen> {
     if (usage.needsMoreSeats) {
       return t.stagingTeamSeatsNeededSummary;
     }
+    if (usage.hasBonusCredits) {
+      return t.stagingTotalRemainingSummary(usage.remaining);
+    }
     if (usage.isTrial) {
       if (usage.remaining > 0) {
         return t.stagingFreeRemainingSummary(usage.remaining);

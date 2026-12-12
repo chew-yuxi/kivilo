@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto'
+import { createHash, randomInt } from 'node:crypto'
 import { db } from '@/lib/db'
 import type { Prisma } from '@/generated/prisma'
 import {
@@ -108,6 +108,12 @@ export function canonicalEmail(email: string | null | undefined): string | null 
   return `${local}@${domain}`
 }
 
+export function canonicalEmailHash(email: string | null | undefined): string | null {
+  const canonical = canonicalEmail(email)
+  if (!canonical) return null
+  return createHash('sha256').update(canonical).digest('hex')
+}
+
 export function isDisposableEmail(email: string | null | undefined): boolean {
   if (!email) return false
   const normalized = email.trim().toLowerCase()
@@ -200,6 +206,20 @@ async function checkRefereeEligibility(
     return {
       eligible: false,
       message: 'Disposable email addresses are not eligible for referral credits.',
+    }
+  }
+
+  const emailHash = canonicalEmailHash(referee.email)
+  if (emailHash) {
+    const existingByEmail = await client.agentReferral.findFirst({
+      where: { refereeCanonicalEmailHash: emailHash },
+      select: { id: true },
+    })
+    if (existingByEmail) {
+      return {
+        eligible: false,
+        message: 'A referral code has already been used for this email address.',
+      }
     }
   }
 
@@ -330,16 +350,18 @@ export async function getReferralSummary(
 
   let rewardedFromRows = 0
   let pendingCount = 0
-  let totalEarnedCredits = 0
+  let earnedFromRows = 0
   for (const row of sent) {
     if (row.status === 'REWARDED') {
       rewardedFromRows += 1
-      totalEarnedCredits += row.referrerCredits
+      earnedFromRows += row.referrerCredits
     } else if (row.status === 'PENDING') {
       pendingCount += 1
     }
   }
   const rewardedCount = Math.max(rewardedFromRows, rewardLedgerCount)
+  const totalEarnedCredits =
+    earnedFromRows + Math.max(0, rewardedCount - rewardedFromRows) * REFERRAL_REWARD_CREDITS
 
   let canClaim = false
   if (!received && stakeholder) {
@@ -429,6 +451,12 @@ export async function claimReferralCode(
       )
     }
 
+    const refereeCanonical = canonicalEmail(referee.email)
+    const refereeEmailHash = canonicalEmailHash(referee.email)
+    if (refereeEmailHash) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`referral-email:${refereeEmailHash}`}))`
+    }
+
     const eligibility = await checkRefereeEligibility(tx, referee, now, options)
     if (!eligibility.eligible) {
       throw new ReferralError('referral_ineligible', eligibility.message, 409)
@@ -456,7 +484,18 @@ export async function claimReferralCode(
       )
     }
 
-    const refereeCanonical = canonicalEmail(referee.email)
+    const referrerAuthUser = await tx.authUser.findUnique({
+      where: { id: referrer.authUserId },
+      select: { reviewerTrack: true },
+    })
+    if (referrerAuthUser?.reviewerTrack) {
+      throw new ReferralError(
+        'referral_not_found',
+        'That referral code was not found. Check the code and try again.',
+        404,
+      )
+    }
+
     const referrerCanonical = canonicalEmail(referrer.email)
     if (
       referrer.id === referee.id ||
@@ -465,16 +504,29 @@ export async function claimReferralCode(
       throw new ReferralError('referral_self', 'You cannot use your own referral code.', 400)
     }
 
-    const referral = await tx.agentReferral.create({
-      data: {
-        referrerId: referrer.id,
-        refereeId,
-        referralCode: code,
-        status: 'PENDING',
-        refereeCredits: REFERRAL_WELCOME_CREDITS,
-        referrerCredits: REFERRAL_REWARD_CREDITS,
-      },
-    })
+    let referral
+    try {
+      referral = await tx.agentReferral.create({
+        data: {
+          referrerId: referrer.id,
+          refereeId,
+          refereeCanonicalEmailHash: refereeEmailHash,
+          referralCode: code,
+          status: 'PENDING',
+          refereeCredits: REFERRAL_WELCOME_CREDITS,
+          referrerCredits: REFERRAL_REWARD_CREDITS,
+        },
+      })
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ReferralError(
+          'referral_already_claimed',
+          'A referral code has already been used for this email address.',
+          409,
+        )
+      }
+      throw error
+    }
 
     await ensureReferralLedgerCredit(tx, {
       stakeholderId: refereeId,

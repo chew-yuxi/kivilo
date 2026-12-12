@@ -1259,7 +1259,7 @@ class _ReportScreenState extends State<ReportScreen> {
     );
     final claim = liable.fold<double>(
       0,
-      (sum, finding) => sum + double.parse(finding.estimatedCost ?? '0'),
+      (sum, finding) => sum + (double.tryParse(finding.estimatedCost ?? '') ?? 0),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1438,8 +1438,9 @@ class _ReportScreenState extends State<ReportScreen> {
   }
 }
 
-String _titleCase(String value) =>
-    value[0] + value.substring(1).toLowerCase().replaceAll('_', ' ');
+String _titleCase(String value) => value.isEmpty
+    ? ''
+    : value[0] + value.substring(1).toLowerCase().replaceAll('_', ' ');
 
 String _verdict(String verdict) => switch (verdict) {
   'TENANT_LIABLE' => t.verdictTenantLiable,

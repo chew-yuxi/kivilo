@@ -24,7 +24,7 @@ export function WhatsAppShareButton({
 }) {
   const resolvedClass =
     className ??
-    (compact ? 'action-secondary shrink-0 px-3 text-xs' : 'action-secondary')
+    (compact ? 'action-secondary min-h-11 shrink-0 px-3 py-2 text-xs' : 'action-secondary')
 
   return (
     <a

@@ -59,7 +59,38 @@ const structuredData = {
       dateModified: TOOLS_UPDATED,
       description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'SGD' },
-      publisher: { '@type': 'Organization', name: 'Kivilo', url: 'https://kivilo.app' },
+      publisher: { '@id': 'https://kivilo.app/#organization' },
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to write a CEA-aligned virtual staging disclosure for Singapore property portals',
+      description: 'Generate an accurate virtual staging disclosure footer and listing caption for PropertyGuru, 99.co, EdgeProp, or WhatsApp in four steps.',
+      step: [
+        {
+          '@type': 'HowToStep',
+          position: 1,
+          name: 'Select the target portal or channel',
+          text: 'Choose PropertyGuru, 99.co, or EdgeProp / WhatsApp so the caption structure matches how buyers and tenants scan that channel.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 2,
+          name: 'Choose the exact virtual staging scope',
+          text: 'Pick whether the listing uses virtual furniture, declutter and restyle, or twilight sky enhancement so the disclosure states accurately what was edited.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 3,
+          name: 'Add unit highlights and CEA registration details',
+          text: 'Enter factual unit details, your name, CEA registration number, and agency licence, and confirm that unedited actual-condition photos are available.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 4,
+          name: 'Copy or share with labeled and unedited photos',
+          text: 'Copy the generated caption or share directly to WhatsApp, pair staged images with clear "Virtually staged" labels, and include unedited originals in the listing gallery.',
+        },
+      ],
     },
     {
       '@type': 'BreadcrumbList',

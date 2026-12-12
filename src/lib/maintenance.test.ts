@@ -7,6 +7,7 @@ import {
   createCaseInput,
   describeProposal,
   evidenceInput,
+  maintenanceEvidenceMagicMatches,
   proposalAnswerInput,
   proposalInput,
   repairBucket,
@@ -139,5 +140,29 @@ describe('maintenance rules', () => {
       'routine-open',
       'resolved-new',
     ])
+  })
+
+  it('validates maintenance evidence magic bytes for JPEG, PNG, WebP, PDF, and MP4', () => {
+    expect(maintenanceEvidenceMagicMatches(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), 'image/jpeg')).toBe(true)
+    expect(maintenanceEvidenceMagicMatches(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), 'image/png')).toBe(true)
+    expect(
+      maintenanceEvidenceMagicMatches(
+        new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50]),
+        'image/webp',
+      ),
+    ).toBe(true)
+    expect(maintenanceEvidenceMagicMatches(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31]), 'application/pdf')).toBe(true)
+    expect(
+      maintenanceEvidenceMagicMatches(
+        new Uint8Array([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32]),
+        'video/mp4',
+      ),
+    ).toBe(true)
+
+    // Spoofed HTML or mismatched MIME types must fail
+    const html = new TextEncoder().encode('<!doctype html><script>alert(1)</script>')
+    expect(maintenanceEvidenceMagicMatches(html, 'application/pdf')).toBe(false)
+    expect(maintenanceEvidenceMagicMatches(html, 'image/jpeg')).toBe(false)
+    expect(maintenanceEvidenceMagicMatches(new Uint8Array([0xff, 0xd8, 0xff]), 'application/pdf')).toBe(false)
   })
 })

@@ -791,3 +791,271 @@ export function RepairNoteForm({ caseId }: { caseId: string }) {
     </form>
   )
 }
+
+const ALLOWED_EVIDENCE_MIMES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+  'video/mp4',
+])
+
+export function RepairEvidenceUpload({
+  caseId,
+  completedVisits,
+}: {
+  caseId: string
+  completedVisits: { id: string; label: string }[]
+}) {
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const [purpose, setPurpose] = useState<'BEFORE' | 'AFTER' | 'RECEIPT'>('RECEIPT')
+  const [visitId, setVisitId] = useState(completedVisits[0]?.id ?? '')
+  const [note, setNote] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [stage, setStage] = useState<'idle' | 'uploading' | 'saving'>('idle')
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const busy = stage !== 'idle'
+
+  async function handleUpload(event: React.FormEvent) {
+    event.preventDefault()
+    if (!file) {
+      setError('Choose a photo, PDF receipt, or MP4 video to attach.')
+      return
+    }
+    if (!ALLOWED_EVIDENCE_MIMES.has(file.type)) {
+      setError('Supported files: JPEG, PNG, WebP, PDF receipt, or MP4 video.')
+      return
+    }
+    if (file.size <= 0 || file.size > 250_000_000) {
+      setError('File must be smaller than 250 MB.')
+      return
+    }
+    if (purpose === 'AFTER' && !visitId) {
+      setError('Select the completed visit for this after photo.')
+      return
+    }
+
+    setError(null)
+    setNotice(null)
+    setStage('uploading')
+
+    try {
+      const clientId = crypto.randomUUID()
+      const selectedVisitId = purpose === 'AFTER' ? visitId : null
+      const urlRes = await fetch(`/api/v1/maintenance/${encodeURIComponent(caseId)}/upload-url`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          clientId,
+          purpose,
+          mimeType: file.type,
+          visitId: selectedVisitId,
+        }),
+      })
+      if (!urlRes.ok) {
+        const body = (await urlRes.json().catch(() => null)) as { error?: string } | null
+        throw new Error(body?.error || 'Could not prepare upload. Please try again.')
+      }
+      const uploadMeta = (await urlRes.json()) as {
+        storagePath: string
+        signedUrl?: string
+        alreadyUploaded?: boolean
+        alreadyRegistered?: boolean
+      }
+
+      if (!uploadMeta.alreadyUploaded) {
+        if (!uploadMeta.signedUrl) {
+          throw new Error('Could not prepare upload URL. Please try again.')
+        }
+        const putRes = await fetch(uploadMeta.signedUrl, {
+          method: 'PUT',
+          headers: { 'content-type': file.type },
+          body: file,
+        })
+        if (!putRes.ok) {
+          throw new Error('Upload failed while sending file bytes. Please try again.')
+        }
+      }
+
+      if (!uploadMeta.alreadyRegistered) {
+        setStage('saving')
+        const regRes = await fetch(`/api/v1/maintenance/${encodeURIComponent(caseId)}/evidence`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            clientId,
+            purpose,
+            mimeType: file.type,
+            visitId: selectedVisitId,
+            storagePath: uploadMeta.storagePath,
+            sizeBytes: file.size,
+            note: note.trim() || null,
+          }),
+        })
+        if (!regRes.ok) {
+          const body = (await regRes.json().catch(() => null)) as { error?: string } | null
+          throw new Error(body?.error || 'Could not save uploaded file. Please try again.')
+        }
+      }
+
+      setFile(null)
+      setNote('')
+      setOpen(false)
+      setNotice('Photo or receipt attached.')
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed. Please try again.')
+    } finally {
+      setStage('idle')
+    }
+  }
+
+  return (
+    <div className="space-y-3 pt-3 border-t border-black/[0.06]">
+      {notice && (
+        <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900">
+          {notice}
+        </p>
+      )}
+      {!open ? (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(true)
+              setNotice(null)
+              setError(null)
+            }}
+            className="action-secondary"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              className="mr-1.5 h-4 w-4 shrink-0"
+            >
+              <path
+                d="M8 10.75V3.25m0 0L4.75 6.5M8 3.25l3.25 3.25M3 12.75h10"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Attach photo or receipt
+          </button>
+        </div>
+      ) : (
+        <form
+          onSubmit={handleUpload}
+          className="space-y-3 rounded-xl border border-black/[0.08] bg-[#f8f8fa] p-4"
+        >
+          <h3 className="text-sm font-semibold text-ink">Attach photo or receipt</h3>
+          {error && (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+              {error}
+            </p>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="evidence-purpose" className="block text-sm font-medium text-ink">
+                Attachment type
+              </label>
+              <select
+                id="evidence-purpose"
+                value={purpose}
+                disabled={busy}
+                onChange={(e) => setPurpose(e.target.value as 'BEFORE' | 'AFTER' | 'RECEIPT')}
+                className="field mt-1 bg-white"
+              >
+                <option value="RECEIPT">Contractor receipt or invoice</option>
+                <option value="BEFORE">Before photo or video</option>
+                {completedVisits.length > 0 && (
+                  <option value="AFTER">After repair photo</option>
+                )}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="evidence-file" className="block text-sm font-medium text-ink">
+                File (JPEG, PNG, WebP, PDF, or MP4)
+              </label>
+              <input
+                id="evidence-file"
+                type="file"
+                required
+                disabled={busy}
+                accept="image/jpeg,image/png,image/webp,application/pdf,video/mp4"
+                onChange={(e) => {
+                  setFile(e.target.files?.[0] ?? null)
+                  if (error) setError(null)
+                }}
+                className="field mt-1 bg-white text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#f5f5f7] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink"
+              />
+            </div>
+          </div>
+
+          {purpose === 'AFTER' && completedVisits.length > 0 && (
+            <div>
+              <label htmlFor="evidence-visit" className="block text-sm font-medium text-ink">
+                Completed visit
+              </label>
+              <select
+                id="evidence-visit"
+                value={visitId}
+                disabled={busy}
+                onChange={(e) => setVisitId(e.target.value)}
+                className="field mt-1 bg-white"
+              >
+                {completedVisits.map((visit) => (
+                  <option key={visit.id} value={visit.id}>
+                    {visit.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="evidence-note" className="block text-sm font-medium text-ink">
+              Caption or invoice note (optional)
+            </label>
+            <input
+              id="evidence-note"
+              type="text"
+              maxLength={1000}
+              disabled={busy}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="e.g. Aircon servicing receipt S$120"
+              className="field mt-1 bg-white"
+            />
+          </div>
+
+          <div className="action-group">
+            <button type="submit" disabled={busy || !file} className="action-primary sm:w-auto">
+              {stage === 'uploading'
+                ? 'Uploading file...'
+                : stage === 'saving'
+                  ? 'Saving...'
+                  : 'Upload attachment'}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setOpen(false)
+                setError(null)
+              }}
+              className="action-secondary"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  )
+}

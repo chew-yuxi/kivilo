@@ -1,7 +1,7 @@
 .page {
   --ink: #141118;
   --muted: #52525b;
-  --pink: #db2777;
+  --pink: #be185d;
   --wrap-max: min(1360px, 92vw);
   color: var(--ink);
   background: var(--page-bg, #f7f5fa);
@@ -116,6 +116,9 @@
 }
 
 .navPill a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 8px 14px;
   border-radius: 999px;
   white-space: nowrap;
@@ -416,6 +419,28 @@
   width: 19px;
   height: 20px;
   flex-shrink: 0;
+}
+
+.heroMobileWebBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #141118;
+  border: 1px solid rgba(20, 17, 24, 0.16);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.heroMobileWebBtn:hover {
+  background: #fdf2f8;
+  border-color: #be185d;
+  color: #be185d;
 }
 
 .heroPrimaryBtn {
@@ -853,6 +878,14 @@
   text-underline-offset: 4px;
 }
 
+.pricingTaxNote {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
 .faq {
   max-width: var(--wrap-max);
   margin: auto;
@@ -907,10 +940,11 @@
 }
 
 .faqList summary > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--pink);
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 1;
+  flex-shrink: 0;
   transition: transform 0.2s;
 }
 
@@ -994,7 +1028,10 @@
 }
 
 .resources nav a span {
+  display: inline-flex;
+  align-items: center;
   color: var(--pink);
+  flex-shrink: 0;
 }
 
 .closingRose {
@@ -1085,6 +1122,9 @@
 }
 
 .footerEmail a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: #be185d;
   font-weight: 600;
   text-decoration: underline;
@@ -1095,19 +1135,29 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px 24px;
+  gap: 2px 24px;
   align-items: flex-start;
   font-size: 16px;
   font-weight: 500;
-  padding-top: 6px;
+  padding-top: 2px;
   max-width: 540px;
 }
 
-.footerTop nav a {
+.footerTop nav a,
+.footerTop nav button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 6px 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
 }
 
-.footerTop nav a:hover {
+.footerTop nav a:hover,
+.footerTop nav button:hover {
   color: var(--pink);
 }
 
@@ -1286,7 +1336,10 @@
   }
   .heroMobileAction {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
+    gap: 10px;
     margin-top: 20px;
   }
   .heroPlatformNote {

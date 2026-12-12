@@ -88,6 +88,33 @@ describe('Airwallex billing gateway & pricing invariants', () => {
     expect(() => gateway.verifyWebhook(payload, staleTimestamp, sig, now)).toThrow(
       'airwallex_signature_invalid',
     )
+
+    // Accept prior or future non-empty webhook schema versions because we always re-fetch via pinned x-api-version.
+    const priorPayload = JSON.stringify({
+      id: 'evt_prior_version',
+      name: 'invoice.payment.paid',
+      org_id: TEST_ENV.AIRWALLEX_ORGANIZATION_ID,
+      version: '2026-07-17',
+      data: { object: { id: 'inv_789' } },
+    })
+    const priorSig = createHmac('sha256', TEST_ENV.AIRWALLEX_WEBHOOK_SECRET)
+      .update(timestamp + priorPayload)
+      .digest('hex')
+    expect(gateway.verifyWebhook(priorPayload, timestamp, priorSig, now).id).toBe('evt_prior_version')
+
+    const missingVersionPayload = JSON.stringify({
+      id: 'evt_no_version',
+      name: 'invoice.payment.paid',
+      org_id: TEST_ENV.AIRWALLEX_ORGANIZATION_ID,
+      version: '',
+      data: { object: { id: 'inv_789' } },
+    })
+    const missingSig = createHmac('sha256', TEST_ENV.AIRWALLEX_WEBHOOK_SECRET)
+      .update(timestamp + missingVersionPayload)
+      .digest('hex')
+    expect(() => gateway.verifyWebhook(missingVersionPayload, timestamp, missingSig, now)).toThrow(
+      'airwallex_event_invalid',
+    )
   })
 
   it('creates Airwallex subscription and credit pack checkouts via Hosted Billing API', async () => {

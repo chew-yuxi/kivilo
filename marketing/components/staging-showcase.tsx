@@ -118,6 +118,7 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
   return (
     <section
       className={`${styles.console} ${compact ? styles.compact : ''}`}
+      data-dark-surface="true"
       aria-label="Interactive virtual staging playground"
     >
       <div className={styles.toolbar}>
@@ -127,9 +128,11 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
             return (
               <button
                 key={room.id}
+                id={`staging-tab-${room.id}`}
                 type="button"
                 role="tab"
                 aria-selected={selected}
+                aria-controls="staging-tabpanel"
                 className={`${styles.roomTab} ${selected ? styles.roomTabActive : ''}`}
                 onClick={() => {
                   setActiveId(room.id)
@@ -168,14 +171,19 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div
-        ref={stageRef}
-        className={styles.stage}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
-        onLostPointerCapture={handlePointerEnd}
+        id="staging-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`staging-tab-${activeRoom.id}`}
       >
+        <div
+          ref={stageRef}
+          className={styles.stage}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          onLostPointerCapture={handlePointerEnd}
+        >
         <Image
           src={activeRoom.afterSrc}
           alt={activeRoom.afterAlt}
@@ -265,13 +273,14 @@ export function StagingShowcase({ compact = false }: { compact?: boolean }) {
           <dd>S${PRO_COST_PER_PHOTO} / photo</dd>
         </div>
       </dl>
+      </div>
 
       <div className={styles.playgroundFooter}>
         <a
           href="https://my.kivilo.app/login?next=/studio"
           className={styles.playgroundPrimaryCta}
         >
-          Stage your own room free ({FREE_MONTHLY_STAGINGS} trial credits)
+          Try on your own room ({FREE_MONTHLY_STAGINGS} one-time trial credits)
         </a>
         <AppInstallTrigger className={styles.playgroundSecondaryCta}>
           Or get the mobile app

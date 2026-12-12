@@ -14,6 +14,7 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
           <nav className={styles.navPill} aria-label="Main navigation">
             <Link href="/#how-it-works">Handovers</Link>
             <Link href="/virtual-staging">Virtual staging</Link>
+            <Link href="/#pricing">Pricing</Link>
             <Link href="/tools">Tools</Link>
             <Link href="/compare">Compare</Link>
             <Link href="/guides">Guides</Link>
@@ -26,6 +27,7 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
       </div>
       <nav className={styles.mobileNavBar} aria-label="Quick navigation">
         <Link href="/">Home</Link>
+        <Link href="/#pricing">Pricing</Link>
         <Link href="/virtual-staging">Virtual staging</Link>
         <Link href="/tools">Tools</Link>
         <Link href="/guides">Guides</Link>

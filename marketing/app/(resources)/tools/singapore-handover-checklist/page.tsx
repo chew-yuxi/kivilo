@@ -59,7 +59,7 @@ const structuredData = {
       dateModified: TOOLS_UPDATED,
       description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'SGD' },
-      publisher: { '@type': 'Organization', name: 'Kivilo', url: 'https://kivilo.app' },
+      publisher: { '@id': 'https://kivilo.app/#organization' },
     },
     {
       '@type': 'BreadcrumbList',

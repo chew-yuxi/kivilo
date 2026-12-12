@@ -5,7 +5,7 @@
  * Requires Poppler's pdftoppm for the previews.
  *
  * All identities, dates, property details and signatures below are fictional.
- * The room photographs are Kivilo's public Singapore condominium showcase photos.
+ * The room photographs are unedited Singapore residential photographs.
  * No database query, storage request, customer data or production-issued report
  * is used here. This file never calls the production issue/store/verification pipeline.
  */
@@ -76,13 +76,13 @@ const { ReportDocument, notedEntries, pdfPageTexts, shortFingerprint } = rendere
 const inspectedAt = '2026-10-24T02:00:00.000Z'
 
 const [livingRaw, bedroomRaw, kitchenRaw, yardRaw] = await Promise.all([
-  readFile(join(stagingDir, 'living-after.jpg')),
-  readFile(join(stagingDir, 'bedroom-after.jpg')),
-  readFile(join(stagingDir, 'kitchen-after.jpg')),
-  readFile(join(stagingDir, 'yard-after.jpg')),
+  readFile(join(stagingDir, 'living-before.jpg')),
+  readFile(join(stagingDir, 'bedroom-before.jpg')),
+  readFile(join(stagingDir, 'kitchen-before.jpg')),
+  readFile(join(stagingDir, 'yard-before.jpg')),
 ])
 
-// Encode crisp, compact JPEGs (kept well under 2 MB total) from real SG condo photos.
+// Encode crisp, compact JPEGs (kept well under 2 MB total) from real unedited SG unit photos.
 const encodeRoomPhoto = (input) =>
   sharp(input).resize(960, 720).jpeg({ quality: 84, mozjpeg: true }).toBuffer()
 
@@ -100,11 +100,11 @@ const [
   yardWasherDetail,
 ] = await Promise.all([
   encodeRoomPhoto(livingRaw),
-  encodeDetailCrop(livingRaw, { left: 20, top: 410, width: 360, height: 270 }),
+  encodeDetailCrop(livingRaw, { left: 40, top: 430, width: 340, height: 255 }),
   encodeRoomPhoto(bedroomRaw),
   encodeDetailCrop(bedroomRaw, { left: 560, top: 0, width: 400, height: 300 }),
   encodeRoomPhoto(kitchenRaw),
-  encodeDetailCrop(kitchenRaw, { left: 560, top: 360, width: 400, height: 300 }),
+  encodeDetailCrop(kitchenRaw, { left: 560, top: 380, width: 400, height: 300 }),
   encodeRoomPhoto(yardRaw),
   encodeDetailCrop(yardRaw, { left: 90, top: 325, width: 400, height: 300 }),
 ])
@@ -116,7 +116,7 @@ const livingPhotos = [
     storagePath: 'public-report/living-room.jpg',
     note: null,
     annotations: null,
-    shows: ['Balcony sliding doors', 'Sofa & coffee table', 'TV console'],
+    shows: ['Balcony sliding doors', 'Navy fabric sofa', 'TV console'],
   },
   {
     ref: '1.2',
@@ -132,10 +132,10 @@ const livingPhotos = [
       h: 480,
       marks: [{
         shape: 'ring',
-        cx: 0.48,
-        cy: 0.56,
-        rx: 0.13,
-        ry: 0.16,
+        cx: 0.49,
+        cy: 0.57,
+        rx: 0.12,
+        ry: 0.15,
         note: 'Existing scuff recorded at move-in.',
       }],
     },
@@ -149,7 +149,7 @@ const bedroomPhotos = [
     storagePath: 'public-report/master-bedroom.jpg',
     note: null,
     annotations: null,
-    shows: ['Split aircon unit', 'Built-in wardrobe', 'Queen bed frame & mattress'],
+    shows: ['Split aircon unit', 'Built-in wardrobe', 'Queen divan bed & bedside table'],
   },
   {
     ref: '2.2',
@@ -184,10 +184,10 @@ const kitchenPhotos = [
       h: 480,
       marks: [{
         shape: 'ring',
-        cx: 0.78,
-        cy: 0.53,
-        rx: 0.12,
-        ry: 0.15,
+        cx: 0.82,
+        cy: 0.56,
+        rx: 0.10,
+        ry: 0.13,
         note: 'Light glass scratch noted at check-in.',
       }],
     },
@@ -259,10 +259,10 @@ const rooms = [
         photoRefs: [refOf(livingPhotos[0])],
       },
       {
-        name: 'Sofa & coffee table',
+        name: 'Navy fabric sofa',
         quantity: 1,
         condition: 'GOOD',
-        notes: 'Three-seat L-shaped fabric sofa and timber coffee table clean and sturdy.',
+        notes: 'Three-seat dark navy fabric sofa sturdy with intact seat cushions and armrests.',
         photoRefs: [refOf(livingPhotos[0])],
       },
       {
@@ -296,17 +296,17 @@ const rooms = [
         photoRefs: [refOf(bedroomPhotos[0])],
       },
       {
-        name: 'Queen bed frame & mattress',
+        name: 'Queen divan bed & bedside table',
         quantity: 1,
         condition: 'GOOD',
-        notes: 'Timber frame sturdy, clean mattress protector fitted, 2 bedside tables and lamps working.',
+        notes: 'Divan bed base, mattress, and dark timber bedside table sturdy and clean.',
         photoRefs: [refOf(bedroomPhotos[0])],
       },
       {
-        name: 'Sliding windows & curtains',
+        name: 'Sliding windows',
         quantity: 1,
         condition: 'GOOD',
-        notes: 'Aluminium tracks and locks working. Full-length sheer curtains clean with no tears.',
+        notes: 'Three-panel grey aluminium tracks and locks working smoothly. No curtains fitted.',
         photoRefs: [refOf(bedroomPhotos[0])],
       },
       {
@@ -353,10 +353,10 @@ const rooms = [
         photoRefs: [refOf(kitchenPhotos[0])],
       },
       {
-        name: 'Engineered parquet flooring',
+        name: 'Timber-look flooring',
         quantity: 1,
         condition: 'GOOD',
-        notes: 'Timber planks level and clean at dining transition with no water swelling or gaps.',
+        notes: 'Floor tiles level and clean at kitchen entrance with no water swelling or loose joints.',
         photoRefs: [refOf(kitchenPhotos[0])],
       },
       {
@@ -450,21 +450,21 @@ const report = {
   inspectionId: 'public-report-ET102426',
   reference: 'ET102426',
   kind: 'CHECK_IN',
-  address: 'Apartment 08-12, Linden Court',
+  address: 'Apartment 08-12, Linden Court, Singapore',
   unit: '08-12',
   line1: 'Linden Court',
   conductedAt: inspectedAt,
-  inspector: 'Morgan Lee',
+  inspector: 'Rachel Tan',
   landlord: 'Alex Lim',
   tenant: 'Jim Tan',
   tenancyStart: '2026-10-24T00:00:00.000Z',
   tenancyEnd: '2027-10-23T00:00:00.000Z',
   deposit: '4200',
-  preparer: { name: 'Morgan Lee', email: 'morgan@example.com' },
+  preparer: { name: 'Rachel Tan', email: 'rachel.tan@example.com' },
   branding: {
-    agencyName: 'Elm & Tide',
-    agencyLicence: null,
-    ceaRegistration: null,
+    agencyName: 'Harbourline Realty Pte Ltd',
+    agencyLicence: 'L3000000X (Sample)',
+    ceaRegistration: 'R000000X (Sample)',
     phone: null,
     logoPath: null,
     updatedAt: inspectedAt,
@@ -515,16 +515,15 @@ const document = cloneElement(ReportDocument({ model: report, assets }), {
 const pdf = await renderToBuffer(document)
 const pageTexts = await pdfPageTexts(pdf)
 assert.equal(pageTexts.length, 7, `Expected 7 pages (cover, noted condition, 4 rooms, agreement), got ${pageTexts.length}`)
-assert.match(pageTexts[0], /Elm & Tide.*Condition report.*Apartment 08-12, Linden Court/)
+assert.match(pageTexts[0], /Harbourline Realty Pte Ltd.*Agency licence L3000000X \(Sample\).*Rachel Tan.*CEA registration R000000X \(Sample\).*Condition report.*Apartment 08-12, Linden Court, Singapore/)
 assert.match(pageTexts[1], /Noted condition.*TV console.*Gas hob & cooker hood/)
 assert.match(pageTexts[2], /Living room.*Main door & digital lock.*TV console.*Light scuff on lower cabinet door/)
 assert.match(pageTexts[3], /Master bedroom.*Split aircon unit.*Built-in wardrobe/)
-assert.match(pageTexts[4], /Kitchen.*Gas hob & cooker hood.*Engineered parquet flooring/)
+assert.match(pageTexts[4], /Kitchen.*Gas hob & cooker hood.*Timber-look flooring/)
 assert.match(pageTexts[5], /Service yard & utilities.*SP Group electricity meter.*14,826 kWh/)
 assert.match(pageTexts[6], /Alex Lim.*Jim Tan/)
 assert.ok(pageTexts.every((text, index) => text.includes(`Page ${index + 1} of 7`)))
 assert.ok(!pageTexts.join(' ').includes('Photo unavailable'))
-assert.ok(!pageTexts.join(' ').includes('CEA registration'))
 assert.ok(pdf.length < 2 * 1024 * 1024, `Expected PDF under 2 MB, got ${pdf.length} bytes`)
 
 await mkdir(output, { recursive: true })

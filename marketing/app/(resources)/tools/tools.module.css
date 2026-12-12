@@ -1,7 +1,7 @@
 .wrap {
-  max-width: 1180px;
+  max-width: var(--wrap-max, min(1360px, 92vw));
   margin: 0 auto;
-  padding: 40px 32px 84px;
+  padding: 40px 0 84px;
 }
 
 .breadcrumb {
@@ -352,6 +352,31 @@
 .secondaryBtn:hover {
   background: #fce7f3;
   color: #be185d;
+}
+
+.whatsappBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(4, 120, 87, 0.24);
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.whatsappBtn:hover {
+  background: #d1fae5;
+  border-color: rgba(4, 120, 87, 0.42);
+  color: #065f46;
 }
 
 .ghostBtn {
@@ -779,6 +804,13 @@
   gap: 10px;
 }
 
+.disputeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .clauseTag {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 12px;
@@ -860,6 +892,31 @@
   color: #ffffff;
 }
 
+.darkWhatsappBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.darkWhatsappBtn:hover {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(110, 231, 183, 0.6);
+  color: #a7f3d0;
+}
+
 .checklistGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -937,6 +994,7 @@
 
 @media (max-width: 760px) {
   .wrap {
+    max-width: none;
     padding: 28px 18px 56px;
   }
 
@@ -959,10 +1017,25 @@
     padding: 22px 20px;
   }
 
+  .actionButtons,
+  .confirmActions,
+  .disputeActions,
+  .consoleActions {
+    width: 100%;
+  }
+
   .primaryBtn,
   .secondaryBtn,
-  .darkGhostBtn {
+  .ghostBtn,
+  .whatsappBtn,
+  .darkGhostBtn,
+  .darkWhatsappBtn {
     width: 100%;
+  }
+
+  .addItemRow .ghostBtn {
+    width: auto;
+    flex-shrink: 0;
   }
 }
 

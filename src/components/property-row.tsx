@@ -158,7 +158,20 @@ export function PropertyRow({
           )}
         </div>
 
-        <span aria-hidden="true" className="text-xl text-gray-400">›</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+          className="h-4 w-4 shrink-0 text-gray-400"
+        >
+          <path
+            d="M6 3.5L10.5 8 6 12.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </Link>
     </li>
   )

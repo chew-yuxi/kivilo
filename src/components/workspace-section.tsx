@@ -36,6 +36,11 @@ export function WorkspaceSection({
   chosen: Awaited<ReturnType<typeof chosenWorkspace>>
   path: string
 }) {
+  // Keep solo agents focused on their properties/repairs/studio above the fold;
+  // team creation lives in a quiet footer link instead of a giant card on top.
+  if (directory.agencies.length === 0 && directory.invitations.length === 0) {
+    return null
+  }
   const selectedTeam = directory.agencies.find((team) => team.id === workspace)
   return (
     <section className="mb-6 rounded-lg border border-gray-200 bg-white p-4" aria-label={w.chooseWorkspace}>
@@ -53,13 +58,30 @@ export function WorkspaceSection({
             ? w.workspacePersonalNote
             : w.workspaceAllNote}
       </p>
-      {directory.agencies.length === 0 && (
-        <p className="mt-2 text-sm text-gray-600">{w.noTeamsHint}</p>
-      )}
       {directory.invitations.length > 0 && (
         <Link href="/team" className="text-link mt-3 inline-flex min-h-11 items-center text-sm">{w.viewInvitations(directory.invitations.length)}
         </Link>
       )}
     </section>
+  )
+}
+
+export function WorkspaceTeamFooter({
+  w,
+  chosen: { directory },
+}: {
+  w: Messages['pwa']
+  chosen: Awaited<ReturnType<typeof chosenWorkspace>>
+}) {
+  if (directory.agencies.length > 0 || directory.invitations.length > 0) {
+    return null
+  }
+  return (
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-4 text-sm text-gray-600">
+      <span>{w.noTeamsHint}</span>
+      <Link href="/team" className="text-link inline-flex min-h-11 items-center font-medium">
+        {w.createOrJoinTeam}
+      </Link>
+    </div>
   )
 }

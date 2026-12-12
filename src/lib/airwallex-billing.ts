@@ -147,92 +147,119 @@ export async function createAirwallexProCheckout(input: {
     input.interval === 'YEAR' ? PRO_ANNUAL_PRICE_SGD_PER_SEAT : PRO_PRICE_SGD_PER_SEAT
   const kind = input.interval === 'YEAR' ? 'PRO_ANNUAL' : 'PRO_MONTHLY'
 
-  const prepared = await db.$transaction(async (tx) => {
-    await assertAccountNotDeleting(input.agent.id, tx)
-    if (input.agencyId) {
-      await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${input.agencyId} FOR SHARE`
-    }
-    const target = await resolveBillingWorkspace(input.agent, input.agencyId, tx)
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${target.lockKey}, 0))`
-    const workspace = await workspacePlan(input.agent, input.agencyId, tx)
+  let prepared:
+    | {
+        order: Awaited<ReturnType<typeof db.airwallexOrder.create>>
+        target: Awaited<ReturnType<typeof resolveBillingWorkspace>>
+        seats: number
+        reused: true | false
+      }
+    | undefined
 
-    if (
-      (workspace.subscription?.googlePlayPurchaseId ||
-        workspace.subscription?.applePurchaseId ||
-        workspace.subscription?.stripeSubscriptionId ||
-        workspace.subscription?.airwallexSubscriptionId) &&
-      subscriptionCanResume(workspace.subscription)
-    ) {
-      throw new Error('Manage your existing subscription before changing billing providers')
-    }
-    if (workspace.plan === 'PRO') {
-      throw new Error('This workspace is already on Pro')
-    }
-    if (!workspace.isManager) {
-      throw new Error('Only a team owner or manager can subscribe')
-    }
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    prepared = await db.$transaction(async (tx) => {
+      await assertAccountNotDeleting(input.agent.id, tx)
+      if (input.agencyId) {
+        await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${input.agencyId} FOR SHARE`
+      }
+      const target = await resolveBillingWorkspace(input.agent, input.agencyId, tx)
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${target.lockKey}, 0))`
+      const workspace = await workspacePlan(input.agent, input.agencyId, tx)
 
-    const seats = input.seats ?? target.seatsNeeded
-    if (
-      !Number.isInteger(seats) ||
-      seats < target.seatsNeeded ||
-      seats > 500 ||
-      (target.kind === 'stakeholder' && seats !== 1)
-    ) {
-      throw new Error('Choose enough seats for every active team member')
-    }
+      if (
+        (workspace.subscription?.googlePlayPurchaseId ||
+          workspace.subscription?.applePurchaseId ||
+          workspace.subscription?.stripeSubscriptionId ||
+          workspace.subscription?.airwallexSubscriptionId) &&
+        subscriptionCanResume(workspace.subscription)
+      ) {
+        throw new Error('Manage your existing subscription before changing billing providers')
+      }
+      if (workspace.plan === 'PRO') {
+        throw new Error('This workspace is already on Pro')
+      }
+      if (!workspace.isManager) {
+        throw new Error('Only a team owner or manager can subscribe')
+      }
 
-    // Reuse an existing recent pending order for the exact same workspace/kind/seats.
-    const existingPending = await tx.airwallexOrder.findFirst({
-      where: {
-        workspaceKey: target.workspaceKey,
-        stakeholderId: input.agent.id,
-        kind,
-        seats,
-        status: 'PENDING',
-        checkoutId: { not: null },
-        checkoutUrl: { not: null },
-        createdAt: { gte: new Date(Date.now() - 45 * 60_000) },
-      },
-      orderBy: { createdAt: 'desc' },
+      const seats = input.seats ?? target.seatsNeeded
+      if (
+        !Number.isInteger(seats) ||
+        seats < target.seatsNeeded ||
+        seats > 500 ||
+        (target.kind === 'stakeholder' && seats !== 1)
+      ) {
+        throw new Error('Choose enough seats for every active team member')
+      }
+
+      // Reuse an existing recent pending order for the exact same workspace/kind/seats.
+      const existingPending = await tx.airwallexOrder.findFirst({
+        where: {
+          workspaceKey: target.workspaceKey,
+          stakeholderId: input.agent.id,
+          kind,
+          seats,
+          status: 'PENDING',
+          checkoutId: { not: null },
+          checkoutUrl: { not: null },
+          createdAt: { gte: new Date(Date.now() - 45 * 60_000) },
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+      if (existingPending?.checkoutId && existingPending.checkoutUrl) {
+        return { order: existingPending, target, seats, reused: true as const }
+      }
+
+      const order = await tx.airwallexOrder.create({
+        data: {
+          kind,
+          workspaceKey: target.workspaceKey,
+          stakeholderId: input.agent.id,
+          agencyId: target.kind === 'agency' ? target.id : null,
+          teamId: target.kind === 'team' ? target.id : null,
+          seats,
+          credits: 0,
+          amountMinor: unitAmountSgd * seats * 100,
+          currency: 'SGD',
+          status: 'PENDING',
+        },
+      })
+      return { order, target, seats, reused: false as const }
     })
-    if (existingPending?.checkoutId && existingPending.checkoutUrl) {
-      return { order: existingPending, target, seats, reused: true as const }
+
+    if (!prepared.reused || !prepared.order.checkoutId || !prepared.order.checkoutUrl) {
+      break
     }
 
-    const order = await tx.airwallexOrder.create({
-      data: {
-        kind,
-        workspaceKey: target.workspaceKey,
-        stakeholderId: input.agent.id,
-        agencyId: target.kind === 'agency' ? target.id : null,
-        teamId: target.kind === 'team' ? target.id : null,
-        seats,
-        credits: 0,
-        amountMinor: unitAmountSgd * seats * 100,
-        currency: 'SGD',
-        status: 'PENDING',
-      },
-    })
-    return { order, target, seats, reused: false as const }
-  })
-
-  if (prepared.reused && prepared.order.checkoutId && prepared.order.checkoutUrl) {
-    const liveCheckout = await gateway
-      .retrieve('billing_checkouts', prepared.order.checkoutId)
-      .catch(() => null)
-    if (liveCheckout && awString(liveCheckout.status) === 'ACTIVE') {
+    // Never swallow gateway errors into EXPIRED; transient errors must rethrow so we do not double-bill.
+    const liveCheckout = await gateway.retrieve('billing_checkouts', prepared.order.checkoutId)
+    const liveStatus = awString(liveCheckout.status)
+    if (liveStatus === 'ACTIVE') {
       return {
         orderId: prepared.order.id,
         checkoutId: prepared.order.checkoutId,
         url: prepared.order.checkoutUrl,
       }
     }
-    await db.airwallexOrder.updateMany({
-      where: { id: prepared.order.id, status: 'PENDING' },
-      data: { status: 'EXPIRED' },
-    })
-    return createAirwallexProCheckout(input)
+    if (liveStatus === 'COMPLETED') {
+      await reconcileAirwallexOrder(prepared.order.id, input.agent.id, gateway)
+      throw new Error('Your Pro checkout has already been completed. Refresh to see your active plan.')
+    }
+    if (liveStatus === 'EXPIRED' || liveStatus === 'CANCELLED') {
+      await db.airwallexOrder.updateMany({
+        where: { id: prepared.order.id, status: 'PENDING' },
+        data: { status: liveStatus },
+      })
+      if (attempt === 1) {
+        throw new Error('Unable to start a new checkout right now. Please try again.')
+      }
+      continue
+    }
+    throw new Error('An existing Pro checkout is still being processed. Please refresh in a moment.')
+  }
+
+  if (!prepared || prepared.reused) {
+    throw new Error('Unable to start a new checkout right now. Please try again.')
   }
 
   const sku =
@@ -581,13 +608,16 @@ export async function fulfilAirwallexInvoice(
 
   if (awString(invoice.payment_status) !== 'PAID') return order
 
+  const isRenewal = isSub && order.fulfilledAt !== null
+  const creditNoteMinor = airwallexSgdMinor(Number(invoice.credit_note_amount_before_payment ?? 0))
+
   if (
     awString(invoice.id) !== invoiceId ||
     awString(invoice.status) !== 'FINALIZED' ||
     invoice.paid_out_of_band !== false ||
     awString(invoice.linked_payment_account_id) !== gateway.env.AIRWALLEX_LINKED_PAYMENT_ACCOUNT_ID ||
     awString(invoice.legal_entity_id) !== gateway.env.AIRWALLEX_LEGAL_ENTITY_ID ||
-    airwallexSgdMinor(Number(invoice.credit_note_amount_before_payment ?? 0)) !== 0
+    (!isRenewal && creditNoteMinor !== 0)
   ) {
     throw new Error('airwallex_payment_unverified')
   }
@@ -595,7 +625,9 @@ export async function fulfilAirwallexInvoice(
   const currency = awString(invoice.currency).toUpperCase()
   if (currency !== order.currency) throw new Error('airwallex_currency_mismatch')
   const amountMinor = airwallexSgdMinor(invoice.total_amount)
-  if (amountMinor <= 0) throw new Error('airwallex_amount_invalid')
+  if (amountMinor < 0 || (!isRenewal && amountMinor === 0)) {
+    throw new Error('airwallex_amount_invalid')
+  }
 
   // Bind invoice/subscription to the server-created checkout on initial fulfillment,
   // or to the recorded subscription on renewals.
@@ -637,15 +669,61 @@ export async function fulfilAirwallexInvoice(
   const refundedMinor = succeeded
     .filter((row) => awString(row.type) === 'REFUND')
     .reduce((sum, row) => sum + airwallexSgdMinor(row.amount), 0)
-  if (paidMinor !== amountMinor || refundedMinor > 0) {
+
+  if (refundedMinor > 0) {
+    if (isPack) {
+      await db.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`staging-quota:${order.stakeholderId}`}))`
+        const current = await tx.airwallexOrder.findUnique({ where: { id: order.id } })
+        if (!current?.fulfilledAt) return
+        const refundReason = `AIRWALLEX_REFUND:${invoiceId}`
+        const existingRefund = await tx.stagingCreditLedger.findFirst({
+          where: { stakeholderId: order.stakeholderId, reason: refundReason },
+          select: { id: true },
+        })
+        if (existingRefund) return
+        const topupAgg = await tx.stagingCreditLedger.aggregate({
+          _sum: { delta: true },
+          where: {
+            stakeholderId: order.stakeholderId,
+            bucket: 'TOPUP',
+            status: { in: ['RESERVED', 'COMMITTED'] },
+          },
+        })
+        const unspentTopup = Math.max(0, topupAgg._sum.delta ?? 0)
+        const revokeCredits = Math.min(current.credits, unspentTopup)
+        await tx.stagingCreditLedger.create({
+          data: {
+            stakeholderId: order.stakeholderId,
+            agencyId: order.agencyId,
+            delta: -revokeCredits,
+            bucket: 'TOPUP',
+            status: 'COMMITTED',
+            reason: refundReason,
+          },
+        })
+      })
+    } else if (isSub && subscriptionId) {
+      await syncAirwallexSubscription(subscriptionId, gateway)
+    }
+    return db.airwallexOrder.findUnique({ where: { id: order.id } })
+  }
+
+  const paidMatchesInvoice =
+    paidMinor === amountMinor ||
+    (isRenewal && creditNoteMinor > 0 && paidMinor + creditNoteMinor === amountMinor)
+  if (!paidMatchesInvoice) {
     throw new Error('airwallex_payment_unverified')
   }
+
+  await assertAccountNotDeleting(order.stakeholderId)
 
   const paidAt = parseIsoDate(invoice.paid_at) ?? new Date()
   const livemode = gateway.env.AIRWALLEX_ENVIRONMENT === 'production'
 
   if (isPack) {
     await db.$transaction(async (tx) => {
+      await assertAccountNotDeleting(order.stakeholderId, tx)
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`staging-quota:${order.stakeholderId}`}))`
       const current = await tx.airwallexOrder.findUniqueOrThrow({ where: { id: order.id } })
       if (current.fulfilledAt) return
@@ -815,7 +893,7 @@ export async function retireAirwallexBilling(
   }
   for (const order of pendingOrders) {
     if (order.checkoutId) {
-      await gateway!.cancelCheckout(order.checkoutId).catch(() => null)
+      await gateway!.cancelCheckout(order.checkoutId)
     }
   }
   await db.airwallexOrder.updateMany({
@@ -837,12 +915,22 @@ export async function processAirwallexWebhook(
     skipDuplicates: true,
   })
   if (created.count === 0) {
+    const staleBefore = new Date(Date.now() - 120_000)
     const reclaimed = await db.airwallexWebhookEvent.updateMany({
-      where: { id: event.id, status: 'FAILED' },
+      where: {
+        id: event.id,
+        OR: [
+          { status: 'FAILED' },
+          { status: 'RECEIVED', processedAt: { lt: staleBefore } },
+        ],
+      },
       data: { status: 'RECEIVED', error: null, processedAt: new Date() },
     })
     if (reclaimed.count === 0) {
       const existing = await db.airwallexWebhookEvent.findUnique({ where: { id: event.id } })
+      if (existing?.status === 'RECEIVED') {
+        return { status: 'IN_FLIGHT' as const }
+      }
       return { status: existing?.status ?? 'PROCESSED' }
     }
   }

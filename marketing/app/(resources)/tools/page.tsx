@@ -58,7 +58,7 @@ const structuredData = {
       dateModified: TOOLS_UPDATED,
       description,
       inLanguage: 'en-SG',
-      publisher: { '@type': 'Organization', name: 'Kivilo', url: 'https://kivilo.app' },
+      publisher: { '@id': 'https://kivilo.app/#organization' },
       mainEntity: {
         '@type': 'ItemList',
         itemListElement: AGENT_TOOLS.map((tool, index) => ({
@@ -133,7 +133,7 @@ export default function ToolsHubPage() {
         <div>
           <h2 id="tools-kivilo-cta">Need timestamped photos, signatures, and window-locked staging?</h2>
           <p>
-            Run signed check-in and check-out reports, track tenant repairs, and batch virtual staging in one workspace. Free for up to {FREE_ACTIVE_PROPERTIES} active properties with {FREE_MONTHLY_STAGINGS} free staging credits.
+            Run signed check-in and check-out reports, track tenant repairs, and batch virtual staging in one workspace. Free for up to {FREE_ACTIVE_PROPERTIES} active properties with {FREE_MONTHLY_STAGINGS} one-time trial staging credits.
           </p>
         </div>
         <a href="https://my.kivilo.app/login" className={styles.primaryBtn}>

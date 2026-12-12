@@ -2288,16 +2288,17 @@ model AirwallexWebhookEvent {
 /// Agent-to-agent referral ("Give 3 credits, get 5 credits").
 /// refereeId is unique so each new agent can claim a referral at most once.
 model AgentReferral {
-  id              String    @id @default(cuid())
-  referrerId      String
-  refereeId       String    @unique
-  referralCode    String
-  status          String    @default("PENDING") /// PENDING | REWARDED | CAPPED
-  refereeCredits  Int       @default(3)
-  referrerCredits Int       @default(5)
-  qualifiedReason String?   /// STAGING | INSPECTION
-  qualifiedAt     DateTime?
-  createdAt       DateTime  @default(now())
+  id                        String    @id @default(cuid())
+  referrerId                String
+  refereeId                 String    @unique
+  refereeCanonicalEmailHash String?   @unique
+  referralCode              String
+  status                    String    @default("PENDING") /// PENDING | REWARDED | CAPPED
+  refereeCredits            Int       @default(3)
+  referrerCredits           Int       @default(5)
+  qualifiedReason           String?   /// STAGING | INSPECTION
+  qualifiedAt               DateTime?
+  createdAt                 DateTime  @default(now())
 
   referrer Stakeholder @relation("ReferralReferrer", fields: [referrerId], references: [id], onDelete: Cascade)
   referee  Stakeholder @relation("ReferralReferee", fields: [refereeId], references: [id], onDelete: Cascade)

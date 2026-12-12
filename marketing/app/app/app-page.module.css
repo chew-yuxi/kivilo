@@ -1,7 +1,7 @@
 .main {
-  max-width: 1200px;
+  max-width: var(--wrap-max, min(1360px, 92vw));
   margin: auto;
-  padding: 32px 24px 64px;
+  padding: 32px 0 64px;
 }
 
 .heroCard {

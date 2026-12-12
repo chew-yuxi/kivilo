@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
+import { WhatsAppIcon } from '../icons'
 import {
   CEA_DISCLOSURE_CHECKLIST,
   CEA_STAGING_SCOPES,
@@ -188,6 +189,15 @@ export function CeaDisclosureTool() {
           <button type="button" className={styles.primaryBtn} onClick={() => copyContent('full')}>
             {copiedMode === 'full' ? 'Copied full text' : 'Copy text'}
           </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(fullText)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.darkWhatsappBtn}
+          >
+            <WhatsAppIcon />
+            <span>Share on WhatsApp</span>
+          </a>
           <button type="button" className={styles.darkGhostBtn} onClick={() => copyContent('footer')}>
             {copiedMode === 'footer' ? 'Copied disclosure footer' : 'Copy disclosure footer only'}
           </button>

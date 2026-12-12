@@ -1,7 +1,10 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
+import { WhatsAppIcon } from '../icons'
 import styles from '../../app/(resources)/tools/tools.module.css'
+
+const STORAGE_KEY = 'kivilo.sg_handover_checklist.v1'
 
 type PropertyTypeId =
   | 'hdb-3'
@@ -179,17 +182,142 @@ type PendingPreset = {
   isReset: boolean
 }
 
+type SavedChecklistState = {
+  propertyType: PropertyTypeId
+  furnishing: FurnishingId
+  unitAddress: string
+  handoverDate: string
+  rooms: ChecklistRoom[]
+  isDirty: boolean
+}
+
+function isValidPropertyType(value: unknown): value is PropertyTypeId {
+  return PROPERTY_TYPES.some((item) => item.id === value)
+}
+
+function isValidFurnishing(value: unknown): value is FurnishingId {
+  return FURNISHINGS.some((item) => item.id === value)
+}
+
+function isValidRooms(value: unknown): value is ChecklistRoom[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every(
+      (room) =>
+        room &&
+        typeof room === 'object' &&
+        typeof (room as ChecklistRoom).id === 'string' &&
+        typeof (room as ChecklistRoom).name === 'string' &&
+        Array.isArray((room as ChecklistRoom).items) &&
+        (room as ChecklistRoom).items.every(
+          (item) =>
+            item &&
+            typeof item === 'object' &&
+            typeof (item as ChecklistItem).id === 'string' &&
+            typeof (item as ChecklistItem).text === 'string' &&
+            typeof (item as ChecklistItem).checked === 'boolean',
+        ),
+    )
+  )
+}
+
+const DEFAULT_CHECKLIST_STATE: SavedChecklistState = {
+  propertyType: 'hdb-4',
+  furnishing: 'fully',
+  unitAddress: '',
+  handoverDate: '',
+  rooms: buildChecklist('hdb-4', 'fully'),
+  isDirty: false,
+}
+
+let memoryChecklistState: SavedChecklistState | null = null
+let cachedStorageRaw: string | null = null
+let cachedStorageParsed: SavedChecklistState = DEFAULT_CHECKLIST_STATE
+const checklistListeners = new Set<() => void>()
+
+function emitChecklistChange() {
+  for (const listener of checklistListeners) {
+    listener()
+  }
+}
+
+function subscribeChecklist(listener: () => void) {
+  checklistListeners.add(listener)
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) {
+      memoryChecklistState = null
+      cachedStorageRaw = null
+      emitChecklistChange()
+    }
+  }
+  window.addEventListener('storage', onStorage)
+  return () => {
+    checklistListeners.delete(listener)
+    window.removeEventListener('storage', onStorage)
+  }
+}
+
+function getChecklistSnapshot(): SavedChecklistState {
+  if (memoryChecklistState) return memoryChecklistState
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return DEFAULT_CHECKLIST_STATE
+    if (raw === cachedStorageRaw) return cachedStorageParsed
+    const parsed = JSON.parse(raw) as Partial<SavedChecklistState>
+    if (
+      isValidPropertyType(parsed.propertyType) &&
+      isValidFurnishing(parsed.furnishing) &&
+      isValidRooms(parsed.rooms)
+    ) {
+      cachedStorageRaw = raw
+      cachedStorageParsed = {
+        propertyType: parsed.propertyType,
+        furnishing: parsed.furnishing,
+        unitAddress: typeof parsed.unitAddress === 'string' ? parsed.unitAddress : '',
+        handoverDate: typeof parsed.handoverDate === 'string' ? parsed.handoverDate : '',
+        rooms: parsed.rooms,
+        isDirty: Boolean(parsed.isDirty),
+      }
+      return cachedStorageParsed
+    }
+  } catch {
+    // Ignore storage access errors in private browsing or restricted contexts.
+  }
+  return DEFAULT_CHECKLIST_STATE
+}
+
+function getServerChecklistSnapshot(): SavedChecklistState {
+  return DEFAULT_CHECKLIST_STATE
+}
+
+function updateChecklistState(updater: (prev: SavedChecklistState) => SavedChecklistState) {
+  const prev = getChecklistSnapshot()
+  const next = updater(prev)
+  memoryChecklistState = next
+  try {
+    const serialized = JSON.stringify(next)
+    window.localStorage.setItem(STORAGE_KEY, serialized)
+    cachedStorageRaw = serialized
+    cachedStorageParsed = next
+  } catch {
+    // Ignore quota or storage restriction errors; in-memory state still updates.
+  }
+  emitChecklistChange()
+}
+
 export function HandoverChecklistTool() {
-  const [propertyType, setPropertyType] = useState<PropertyTypeId>('hdb-4')
-  const [furnishing, setFurnishing] = useState<FurnishingId>('fully')
-  const [unitAddress, setUnitAddress] = useState('')
-  const [handoverDate, setHandoverDate] = useState('')
-  const [rooms, setRooms] = useState<ChecklistRoom[]>(() => buildChecklist('hdb-4', 'fully'))
+  const checklist = useSyncExternalStore(
+    subscribeChecklist,
+    getChecklistSnapshot,
+    getServerChecklistSnapshot,
+  )
+  const { propertyType, furnishing, unitAddress, handoverDate, rooms, isDirty } = checklist
   const [draftItems, setDraftItems] = useState<Record<string, string>>({})
   const [copied, setCopied] = useState(false)
   const [copyFallbackText, setCopyFallbackText] = useState<string | null>(null)
-  const [isDirty, setIsDirty] = useState(false)
   const [pendingPreset, setPendingPreset] = useState<PendingPreset | null>(null)
+  const hasSavedDraft = isDirty || unitAddress.length > 0 || handoverDate.length > 0
 
   const currentTypeLabel =
     PROPERTY_TYPES.find((item) => item.id === propertyType)?.label ?? 'Singapore Unit'
@@ -197,12 +325,15 @@ export function HandoverChecklistTool() {
     FURNISHINGS.find((item) => item.id === furnishing)?.label ?? 'Fully furnished'
 
   function commitPreset(nextType: PropertyTypeId, nextFurnishing: FurnishingId) {
-    setPropertyType(nextType)
-    setFurnishing(nextFurnishing)
-    setRooms(buildChecklist(nextType, nextFurnishing))
+    updateChecklistState((prev) => ({
+      ...prev,
+      propertyType: nextType,
+      furnishing: nextFurnishing,
+      rooms: buildChecklist(nextType, nextFurnishing),
+      isDirty: false,
+    }))
     setCopied(false)
     setCopyFallbackText(null)
-    setIsDirty(false)
     setPendingPreset(null)
   }
 
@@ -229,10 +360,11 @@ export function HandoverChecklistTool() {
   }, [rooms])
 
   function toggleItem(roomId: string, itemId: string) {
-    setIsDirty(true)
     setPendingPreset(null)
-    setRooms((prev) =>
-      prev.map((room) =>
+    updateChecklistState((prev) => ({
+      ...prev,
+      isDirty: true,
+      rooms: prev.rooms.map((room) =>
         room.id !== roomId
           ? room
           : {
@@ -242,15 +374,16 @@ export function HandoverChecklistTool() {
               ),
             },
       ),
-    )
+    }))
   }
 
   function updateItemText(roomId: string, itemId: string, rawText: string) {
     const text = rawText.replace(/\r?\n/g, ' ')
-    setIsDirty(true)
     setPendingPreset(null)
-    setRooms((prev) =>
-      prev.map((room) =>
+    updateChecklistState((prev) => ({
+      ...prev,
+      isDirty: true,
+      rooms: prev.rooms.map((room) =>
         room.id !== roomId
           ? room
           : {
@@ -260,28 +393,30 @@ export function HandoverChecklistTool() {
               ),
             },
       ),
-    )
+    }))
   }
 
   function removeItem(roomId: string, itemId: string) {
-    setIsDirty(true)
     setPendingPreset(null)
-    setRooms((prev) =>
-      prev.map((room) =>
+    updateChecklistState((prev) => ({
+      ...prev,
+      isDirty: true,
+      rooms: prev.rooms.map((room) =>
         room.id !== roomId
           ? room
           : { ...room, items: room.items.filter((item) => item.id !== itemId) },
       ),
-    )
+    }))
   }
 
   function addItem(roomId: string) {
     const text = (draftItems[roomId] ?? '').trim()
     if (!text) return
-    setIsDirty(true)
     setPendingPreset(null)
-    setRooms((prev) =>
-      prev.map((room) =>
+    updateChecklistState((prev) => ({
+      ...prev,
+      isDirty: true,
+      rooms: prev.rooms.map((room) =>
         room.id !== roomId
           ? room
           : {
@@ -289,11 +424,11 @@ export function HandoverChecklistTool() {
               items: [...room.items, { id: `${roomId}-custom-${Date.now()}`, text, checked: false }],
             },
       ),
-    )
+    }))
     setDraftItems((prev) => ({ ...prev, [roomId]: '' }))
   }
 
-  function formatPlainText() {
+  const plainText = useMemo(() => {
     const headerLines = [
       `SINGAPORE RENTAL HANDOVER CHECKLIST (${currentTypeLabel}, ${currentFurnishingLabel})`,
       ...(unitAddress.trim() ? [`Unit: ${unitAddress.trim()}`] : []),
@@ -306,10 +441,14 @@ export function HandoverChecklistTool() {
       '',
     ])
     return [...headerLines, ...bodyLines, 'Generated with kivilo.app/tools/singapore-handover-checklist'].join('\n')
-  }
+  }, [currentFurnishingLabel, currentTypeLabel, handoverDate, rooms, unitAddress])
+
+  const whatsappHref = useMemo(
+    () => `https://wa.me/?text=${encodeURIComponent(plainText)}`,
+    [plainText],
+  )
 
   async function handleCopy() {
-    const plainText = formatPlainText()
     try {
       if (!navigator.clipboard?.writeText) {
         throw new Error('Clipboard unavailable')
@@ -409,7 +548,10 @@ export function HandoverChecklistTool() {
               className={styles.input}
               placeholder="e.g. #12-08, 2 Martin Place, Singapore 237988"
               value={unitAddress}
-              onChange={(event) => setUnitAddress(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                updateChecklistState((prev) => ({ ...prev, unitAddress: value }))
+              }}
             />
           </div>
 
@@ -422,7 +564,10 @@ export function HandoverChecklistTool() {
               type="date"
               className={styles.input}
               value={handoverDate}
-              onChange={(event) => setHandoverDate(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                updateChecklistState((prev) => ({ ...prev, handoverDate: value }))
+              }}
             />
           </div>
         </div>
@@ -456,11 +601,21 @@ export function HandoverChecklistTool() {
         <div className={styles.actionRow}>
           <div className={styles.statReadout}>
             {stats.rooms} sections, {stats.checked} of {stats.total} items checked
+            {hasSavedDraft ? ' (autosaved in browser)' : ''}
           </div>
           <div className={styles.actionButtons}>
             <button type="button" className={styles.primaryBtn} onClick={handleCopy}>
               {copied ? 'Checklist copied' : 'Copy checklist'}
             </button>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.whatsappBtn}
+            >
+              <WhatsAppIcon />
+              <span>Share on WhatsApp</span>
+            </a>
             <button type="button" className={styles.secondaryBtn} onClick={() => window.print()}>
               Print / Save PDF
             </button>

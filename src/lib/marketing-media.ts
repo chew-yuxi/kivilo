@@ -1631,7 +1631,6 @@ export async function enhanceMarketingAsset(
     throw error
   }
 
-  await rewardReferralIfEligible(actorId, 'STAGING')
   const [view] = await signAssets([created])
   return view
 }

@@ -1,10 +1,13 @@
 import Link from 'next/link'
-import { requireAgent } from '@/lib/auth'
+import { requireAgent, tenancyScope } from '@/lib/auth'
+import { db } from '@/lib/db'
 import { shortMoney } from '@/lib/country'
+import { propertyLabel } from '@/lib/format'
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 import { listPortfolioMaintenanceCases, type PortfolioMaintenanceCase } from '@/lib/maintenance'
 import { propertyDisplayAddress } from '@/lib/property-display'
+import { CreateRepairForm } from '@/components/create-repair-form'
 import { ViewTabs } from '@/components/view-tabs'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
 
@@ -98,12 +101,34 @@ export default async function RepairsPage({ searchParams }: PageProps<'/repairs'
   const tenancyId = typeof query.tenancy === 'string' && query.tenancy.trim() ? query.tenancy.trim() : undefined
 
   const now = new Date()
-  const allCases = await listPortfolioMaintenanceCases(agent.id, {
-    agencyId: 'agencyId' in chosen.filters ? chosen.filters.agencyId : undefined,
-    personal: 'personal' in chosen.filters ? chosen.filters.personal : undefined,
-    mine: 'mine' in chosen.filters ? chosen.filters.mine : undefined,
-    tenancyId,
-  }, now)
+  const [allCases, activeTenancies] = await Promise.all([
+    listPortfolioMaintenanceCases(agent.id, {
+      agencyId: 'agencyId' in chosen.filters ? chosen.filters.agencyId : undefined,
+      personal: 'personal' in chosen.filters ? chosen.filters.personal : undefined,
+      mine: 'mine' in chosen.filters ? chosen.filters.mine : undefined,
+      tenancyId,
+    }, now),
+    db.tenancy.findMany({
+      where: {
+        AND: [
+          tenancyScope(agent.id),
+          { property: { archivedAt: null } },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        tenant: { select: { name: true } },
+        property: { select: { line1: true, unit: true, postalCode: true, country: true } },
+      },
+    }),
+  ])
+
+  const repairTenancies = activeTenancies.map((item) => ({
+    id: item.id,
+    address: propertyDisplayAddress(propertyLabel(item.property)),
+    tenantName: item.tenant.name,
+  }))
 
   const counts: Record<RepairFilterKey, number> = {
     open: allCases.filter((item) => item.bucket === 'open').length,
@@ -146,6 +171,8 @@ export default async function RepairsPage({ searchParams }: PageProps<'/repairs'
       </div>
 
       <WorkspaceSection w={w} agentId={agent.id} chosen={chosen} path="/repairs" />
+
+      <CreateRepairForm tenancies={repairTenancies} defaultTenancyId={tenancyId} />
 
       {tenancyId && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/[0.08] bg-[#f8f8fa] px-4 py-2.5 text-sm">
@@ -270,7 +297,20 @@ export default async function RepairsPage({ searchParams }: PageProps<'/repairs'
                       </p>
                     )}
                   </div>
-                  <span aria-hidden="true" className="mt-1 text-xl text-gray-400">›</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    className="mt-1.5 h-4 w-4 shrink-0 text-gray-400"
+                  >
+                    <path
+                      d="M6 3.5L10.5 8 6 12.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </Link>
               </li>
             )

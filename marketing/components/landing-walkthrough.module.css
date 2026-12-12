@@ -1,4 +1,4 @@
-.sandbox { max-width:min(1560px, 92vw); margin:48px auto 0; padding:0; display:grid; grid-template-columns:minmax(0,1.22fr) minmax(0,.88fr); gap:clamp(18px, 2vw, 28px); align-items:stretch; }
+.sandbox { max-width:var(--wrap-max, min(1360px, 92vw)); margin:48px auto 0; padding:0; display:grid; grid-template-columns:minmax(0,1.22fr) minmax(0,.88fr); gap:clamp(18px, 2vw, 28px); align-items:stretch; }
 .sandboxLeft { min-width:0; }
 .captureFrame { height:100%; background:#121116; border-radius:28px; padding:18px; display:flex; flex-direction:column; }
 .captureBar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 6px 14px; color:#f4f4f5; font-size:15px; font-weight:500; }
@@ -9,14 +9,14 @@
 .drawingSurface { cursor:crosshair; }
 .photoControls { margin-top:16px; padding:12px 14px; border-radius:20px; background:rgba(255,255,255,.06); }
 .markTools { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-.markTools button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:8px 12px; border:0; border-radius:999px; background:rgba(255,255,255,.08); color:#e4e4e7; font-size:15px; font-weight:550; line-height:1.3; transition:background .15s, color .15s; }
+.markTools button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 12px; border:0; border-radius:999px; background:rgba(255,255,255,.08); color:#e4e4e7; font-size:15px; font-weight:550; line-height:1.3; transition:background .15s, color .15s; }
 .markTools button[aria-pressed="true"] { background:#db2777; color:#fff; }
 .markTools button:hover { background:rgba(255,255,255,.16); color:#fff; }
 .markTools button[aria-pressed="true"]:hover { background:#be185d; }
 .markTools svg { width:17px; height:17px; flex-shrink:0; }
 .photoActions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; padding:8px 4px 0; }
 .photoActions p { margin:0; color:#a1a1aa; font-size:14px; line-height:1.45; }
-.photoActions button { min-height:40px; padding:4px 6px; color:#f59bc0; font-size:15px; font-weight:550; }
+.photoActions button { min-height:44px; padding:6px 8px; color:#f59bc0; font-size:15px; font-weight:550; }
 .photoActions button:hover { text-decoration:underline; text-underline-offset:4px; }
 
 .sandboxRight { display:flex; flex-direction:column; gap:18px; min-width:0; }

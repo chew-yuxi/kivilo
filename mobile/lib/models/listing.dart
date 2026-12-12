@@ -10,7 +10,14 @@ class StagingUsage {
     this.unlimited = false,
     this.needsMoreSeats = false,
     this.topupRemaining = 0,
-  });
+    int? allowanceRemaining,
+  }) : allowanceRemaining =
+           allowanceRemaining ??
+           (unlimited
+               ? remaining
+               : needsMoreSeats
+               ? 0
+               : (limit > used ? limit - used : 0));
 
   final int used;
   final int limit;
@@ -20,6 +27,15 @@ class StagingUsage {
   final bool unlimited;
   final bool needsMoreSeats;
   final int topupRemaining;
+  final int allowanceRemaining;
+
+  /// True when referral or top-up credits are present, or total remaining exceeds
+  /// the base plan allowance so a "remaining of limit" fraction would be misleading.
+  bool get hasBonusCredits => topupRemaining > 0 || remaining > limit;
+
+  /// Whether this workspace is eligible for an in-app Pro upgrade prompt.
+  bool get canUpgrade =>
+      !unlimited && !needsMoreSeats && (isTrial || plan != 'PRO');
 
   factory StagingUsage.fromJson(Map<String, dynamic> json) {
     final plan = json['plan'] as String? ?? 'FREE';
@@ -37,6 +53,7 @@ class StagingUsage {
       unlimited: unlimited,
       needsMoreSeats: needsMoreSeats,
       topupRemaining: (json['topupRemaining'] as num?)?.toInt() ?? 0,
+      allowanceRemaining: (json['allowanceRemaining'] as num?)?.toInt(),
     );
   }
 }

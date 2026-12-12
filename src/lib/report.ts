@@ -67,6 +67,10 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
   const party = tenancy.landlordId === stakeholderId
     ? 'LANDLORD' as const
     : tenancy.tenantId === stakeholderId ? 'TENANT' as const : null
+  const viewerRole: 'AGENT' | 'LANDLORD' | 'TENANT' = party ?? 'AGENT'
+  const isAgent = viewerRole === 'AGENT'
+  const shareToken = isAgent ? inspection.shareToken : null
+  const shareUrl = isAgent && shareToken ? `https://my.kivilo.app/reports/${shareToken}` : null
   const signed = inspection.signatures.some((signature) => signature.stakeholderId === stakeholderId)
   const published = inspection.assessments[0] ?? null
   const assessment = published ? assessmentSnapshotSchema.parse(published.snapshot) : null
@@ -133,6 +137,10 @@ export async function signedReport(inspectionId: string, stakeholderId: string) 
     signingClosedByAgent: inspection.signingClosedByAgent,
     // The role this viewer signs as, while the report still waits for their signature.
     signAs: inspection.status === 'AWAITING_SIGNATURE' && !signed ? party : null,
+    viewerRole,
+    isAgent,
+    shareToken,
+    shareUrl,
     property: propertyLabel(tenancy.property),
     landlord: tenancy.landlord.name,
     tenant: tenancy.tenant.name,

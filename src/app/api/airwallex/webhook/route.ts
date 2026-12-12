@@ -27,6 +27,9 @@ export async function POST(request: Request) {
 
   try {
     const result = await processAirwallexWebhook(event, gateway)
+    if (result.status === 'IN_FLIGHT') {
+      return NextResponse.json({ error: 'in_flight' }, { status: 503 })
+    }
     return NextResponse.json({ received: true, status: result.status })
   } catch (error) {
     console.error('[airwallex-webhook]', error)

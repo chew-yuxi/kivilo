@@ -39,7 +39,7 @@ import { fieldChanges, inspectionPlace, recordBurst, recordEvent, tenancyPlace }
 import { AgencyActionError } from '@/lib/agency-errors'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import { propertyLabel } from '@/lib/format'
-import { rewardReferralIfEligible } from '@/lib/referrals'
+import { canonicalEmail, rewardReferralIfEligible } from '@/lib/referrals'
 import { inRecipientLanguage, type Messages } from '@/lib/i18n'
 import type {
   ChangeType,
@@ -1507,7 +1507,7 @@ export async function signInspection(
   if (authorized.status !== 'AWAITING_SIGNATURE' && authorized.status !== 'COMPLETED') {
     throw new Error('Report is not awaiting signature')
   }
-  await recordSignature(inspectionId, authorized.tenancyId, stakeholderId, imageData, round, agent.id)
+  await recordSignature(inspectionId, authorized.tenancyId, stakeholderId, imageData, round, agent.id, false)
   revalidate(inspectionId)
 }
 
@@ -1516,7 +1516,7 @@ export async function signInspection(
 export async function signOwnReport(inspectionId: string, imageData: string, round = 0) {
   const signer = await requireStakeholder()
   const authorized = await authorizeOwnSignature(inspectionId, signer.id)
-  await recordSignature(inspectionId, authorized.tenancyId, signer.id, imageData, round)
+  await recordSignature(inspectionId, authorized.tenancyId, signer.id, imageData, round, undefined, true)
   revalidate(inspectionId)
 }
 
@@ -1527,6 +1527,7 @@ async function recordSignature(
   imageData: string,
   round: number,
   agentId?: string,
+  isRemoteVerified = false,
 ) {
   if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(imageData) || imageData.length > 2_000_000) {
     throw new Error('Invalid signature image')
@@ -1597,8 +1598,49 @@ async function recordSignature(
         : completed.conductedById ?? tenancy.agentId
       await creditCompletedReport(tx, responsibleAgentId)
       await queueSignedCopies(tx, inspectionId)
-      if (signed.size >= 2 && responsibleAgentId) {
-        completedReferralAgentId = responsibleAgentId
+      const referralCandidateAgentId = completed.conductedById ?? completed.reportAgentId
+      if (signed.size >= 2 && referralCandidateAgentId) {
+        const hasRemoteVerifiedSignature =
+          isRemoteVerified ||
+          Boolean(
+            await tx.propertyEvent.findFirst({
+              where: {
+                inspectionId,
+                kind: 'REPORT_SIGNED',
+                NOT: { summary: { endsWith: "on the agent's device" } },
+              },
+              select: { id: true },
+            }),
+          )
+        if (hasRemoteVerifiedSignature) {
+          const [signingParties, candidateAgent, pendingReferral] = await Promise.all([
+            tx.stakeholder.findMany({
+              where: { id: { in: required } },
+              select: { id: true, email: true },
+            }),
+            tx.stakeholder.findUnique({
+              where: { id: referralCandidateAgentId },
+              select: { email: true },
+            }),
+            tx.agentReferral.findFirst({
+              where: { refereeId: referralCandidateAgentId, status: 'PENDING' },
+              select: { referrer: { select: { email: true } } },
+            }),
+          ])
+          const agentCanonical = canonicalEmail(candidateAgent?.email)
+          const referrerCanonical = canonicalEmail(pendingReferral?.referrer?.email)
+          const partySharesEmailWithAgentOrReferrer = signingParties.some((party) => {
+            const partyCanonical = canonicalEmail(party.email)
+            if (!partyCanonical) return false
+            return (
+              (agentCanonical !== null && partyCanonical === agentCanonical) ||
+              (referrerCanonical !== null && partyCanonical === referrerCanonical)
+            )
+          })
+          if (!partySharesEmailWithAgentOrReferrer) {
+            completedReferralAgentId = referralCandidateAgentId
+          }
+        }
       }
     }
   })

@@ -23,7 +23,7 @@ export function SignOut({ email, then = '/login', locale }: { email: string | nu
           // and Back would show them from that cache.
           window.location.replace(then)
         }}
-        className="action-secondary px-3 text-xs"
+        className="action-secondary min-h-11 px-3 py-2 text-xs"
       >
         {messages(locale ?? contextLocale).web.signOut}
       </button>

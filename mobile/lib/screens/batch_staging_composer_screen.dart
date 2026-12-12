@@ -128,6 +128,19 @@ class _BatchStagingComposerScreenState
       widget.initialFiles != null && widget.initialFiles!.isNotEmpty;
 
   @override
+  void didUpdateWidget(covariant BatchStagingComposerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final usage = _usageOverride ?? widget.workspace.stagingUsage;
+    if (_quality == 'STUDIO_HD' &&
+        usage != null &&
+        !usage.unlimited &&
+        usage.remaining < 2 &&
+        usage.remaining >= 1) {
+      _quality = 'STANDARD';
+    }
+  }
+
+  @override
   void dispose() {
     for (final slot in _slots) {
       slot.previewBytes = null;
@@ -481,7 +494,17 @@ class _BatchStagingComposerScreenState
       return;
     }
 
+    final usage = _usageOverride ?? widget.workspace.stagingUsage;
+    final submitQuality =
+        (_quality == 'STUDIO_HD' &&
+            usage != null &&
+            !usage.unlimited &&
+            usage.remaining < 2 &&
+            usage.remaining >= 1)
+        ? 'STANDARD'
+        : _quality;
     setState(() {
+      _quality = submitQuality;
       _submitting = true;
       _autoSubmitArmed = false;
     });
@@ -489,7 +512,7 @@ class _BatchStagingComposerScreenState
       final result = await widget.api.stageMarketingBatch(
         widget.propertyId,
         items: items,
-        quality: _quality,
+        quality: submitQuality,
       );
       if (!mounted) return;
       Navigator.pop(
@@ -498,7 +521,7 @@ class _BatchStagingComposerScreenState
           batchResult: result,
           uploadedDetections: Map.of(_uploadedDetections),
           defaultStyle: _defaultStyle,
-          quality: _quality,
+          quality: submitQuality,
         ),
       );
     } catch (error) {
@@ -508,15 +531,22 @@ class _BatchStagingComposerScreenState
         try {
           final fresh = await widget.api.marketingAssets(widget.propertyId);
           if (mounted && fresh.stagingUsage != null) {
-            setState(() => _usageOverride = fresh.stagingUsage);
+            final nextUsage = fresh.stagingUsage!;
+            setState(() {
+              _usageOverride = nextUsage;
+              if (_quality == 'STUDIO_HD' &&
+                  !nextUsage.unlimited &&
+                  nextUsage.remaining < 2 &&
+                  nextUsage.remaining >= 1) {
+                _quality = 'STANDARD';
+              }
+            });
           }
         } catch (_) {}
         if (!mounted) return;
       }
-      final usage = _usageOverride ?? widget.workspace.stagingUsage;
-      final canUpgrade =
-          usage == null ||
-          (!usage.needsMoreSeats && (usage.isTrial || usage.plan != 'PRO'));
+      final latestUsage = _usageOverride ?? widget.workspace.stagingUsage;
+      final canUpgrade = latestUsage?.canUpgrade ?? false;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(plainError(error)),
@@ -549,7 +579,11 @@ class _BatchStagingComposerScreenState
     final canHd = usage == null || usage.unlimited || usage.remaining >= 2;
     final unlimited = usage == null || usage.unlimited;
     final remaining = usage?.remaining ?? 999;
-    final costPerPhoto = marketingQualityCreditCost(_quality);
+    final effectiveQuality =
+        (_quality == 'STUDIO_HD' && !canHd && canStandard)
+            ? 'STANDARD'
+            : _quality;
+    final costPerPhoto = marketingQualityCreditCost(effectiveQuality);
 
     final uploadingCount = _slots
         .where((s) => s.uploadState == _UploadState.uploading)
@@ -622,7 +656,7 @@ class _BatchStagingComposerScreenState
                             ? t.stagingBatchAddSeatsNote
                             : maxAffordable > 0
                             ? t.stagingBatchNeedsCredits(totalCost, remaining)
-                            : usage.isTrial
+                            : usage.isTrial && remaining <= 0
                             ? t.stagingTrialUsedBatchPrompt(usage.limit)
                             : t.stagingBatchNeedsPerPhoto(
                                 costPerPhoto,
@@ -866,7 +900,7 @@ class _BatchStagingComposerScreenState
                   child: MarketingQualityOptionCard(
                     title: t.stagingQualityStandardTitle,
                     subtitle: t.stagingQualityStandardSubtitle,
-                    selected: _quality == 'STANDARD' && canStandard,
+                    selected: effectiveQuality == 'STANDARD' && canStandard,
                     enabled: canStandard,
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -883,7 +917,7 @@ class _BatchStagingComposerScreenState
                         : usage.isTrial
                         ? t.stagingQualityHdProOnly
                         : t.stagingQualityHdNeedsCredits,
-                    selected: _quality == 'STUDIO_HD' && canHd,
+                    selected: effectiveQuality == 'STUDIO_HD' && canHd,
                     enabled: canHd,
                     onTap: () {
                       HapticFeedback.selectionClick();

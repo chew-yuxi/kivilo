@@ -65,6 +65,17 @@ export function LoginForm({ locale }: { locale?: Locale }) {
   const words = messages(locale ?? contextLocale).web.login
   const params = useSearchParams()
   const next = params.get('next') || '/properties'
+  let nextPathname = '/properties'
+  try {
+    nextPathname = new URL(next, 'https://my.kivilo.app').pathname
+  } catch {
+    nextPathname = '/properties'
+  }
+  const isNonAgentFlow =
+    nextPathname.startsWith('/sign/') ||
+    nextPathname.startsWith('/cdd/') ||
+    nextPathname.startsWith('/handover/') ||
+    nextPathname.startsWith('/updates/')
   const urlRefCode = normalizeReferralCode(params.get('ref'))
 
   const [stage, setStage] = useState<'email' | 'code'>('email')
@@ -151,7 +162,7 @@ export function LoginForm({ locale }: { locale?: Locale }) {
           code: code.trim(),
           entryPoint: 'WEB',
           next,
-          ...(referralCode ? { referralCode } : {}),
+          ...(referralCode && !isNonAgentFlow ? { referralCode } : {}),
         }),
       })
       if (!response.ok) {
@@ -198,7 +209,7 @@ export function LoginForm({ locale }: { locale?: Locale }) {
             ? words.identityIntro
             : words.intro}
       </p>
-      {referralCode && (
+      {referralCode && !isNonAgentFlow && (
         <div
           role="status"
           className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700"

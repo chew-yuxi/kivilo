@@ -51,6 +51,12 @@ export function HeroStoreActions() {
             Get the app
           </AppInstallTrigger>
         )}
+        <a
+          href="https://my.kivilo.app/login"
+          className={styles.heroMobileWebBtn}
+        >
+          Start free on web
+        </a>
       </div>
     </>
   )

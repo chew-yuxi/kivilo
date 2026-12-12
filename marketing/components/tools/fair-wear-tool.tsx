@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { WhatsAppIcon } from '../icons'
 import {
   FAIR_WEAR_DISPUTES,
   type DisputeArea,
@@ -8,6 +9,9 @@ import {
   type Verdict,
 } from '../../content/tools'
 import styles from '../../app/(resources)/tools/tools.module.css'
+
+const tabIdFor = (option: 'All' | Verdict) =>
+  `fair-wear-tab-${option.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
 const VERDICTS: readonly ('All' | Verdict)[] = ['All', 'Fair wear', 'Tenant cost', 'Depends on clause']
 const AREAS: readonly DisputeArea[] = [
@@ -115,9 +119,11 @@ export function FairWearTool() {
             return (
               <button
                 key={option}
+                id={tabIdFor(option)}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls="fair-wear-tabpanel"
                 className={`${styles.tabBtn} ${active ? styles.tabBtnActive : ''}`}
                 onClick={() => setVerdict(option)}
               >
@@ -129,6 +135,11 @@ export function FairWearTool() {
         </div>
       </section>
 
+      <div
+        id="fair-wear-tabpanel"
+        role="tabpanel"
+        aria-labelledby={tabIdFor(verdict)}
+      >
       {visible.length === 0 ? (
         <div className={styles.tray} style={{ marginTop: 18, textAlign: 'center' }}>
           <p className={styles.disputeTitle}>No matching check-out disputes</p>
@@ -184,13 +195,24 @@ export function FairWearTool() {
 
                 <div className={styles.disputeFoot}>
                   <span className={styles.clauseTag}>{item.clauseRef}</span>
-                  <button
-                    type="button"
-                    className={isCopied ? styles.primaryBtn : styles.secondaryBtn}
-                    onClick={() => copyWhatsApp(item)}
-                  >
-                    {isCopied ? 'Copied for WhatsApp' : 'Copy explanation for WhatsApp'}
-                  </button>
+                  <div className={styles.disputeActions}>
+                    <button
+                      type="button"
+                      className={isCopied ? styles.primaryBtn : styles.secondaryBtn}
+                      onClick={() => copyWhatsApp(item)}
+                    >
+                      {isCopied ? 'Copied for WhatsApp' : 'Copy explanation'}
+                    </button>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(item.whatsappCopy)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.whatsappBtn}
+                    >
+                      <WhatsAppIcon />
+                      <span>Share on WhatsApp</span>
+                    </a>
+                  </div>
                 </div>
 
                 {showFallback && (
@@ -220,6 +242,7 @@ export function FairWearTool() {
           })}
         </div>
       )}
+      </div>
 
       <p className={styles.disclaimer}>
         Reference guide based on common Singapore residential tenancy agreement practice (not legal advice). Always check the signed tenancy agreement wording, itemized invoices, and dated check-in evidence.

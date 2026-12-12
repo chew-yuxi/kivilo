@@ -259,6 +259,8 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
     listingType: _loading.latest?.listingType ?? 'RENT',
     listingAskingPrice: _loading.latest?.listingAskingPrice,
     hasListingDescription: _loading.latest?.hasListingDescription ?? false,
+    floorPlans: _loading.latest?.floorPlans ?? const [],
+    canEditFloorPlans: _loading.latest?.canEditFloorPlans ?? false,
   );
 
   Future<void> _silentPoll() async {
@@ -910,6 +912,9 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
     if (usage.needsMoreSeats) {
       return 'Seats needed';
     }
+    if (usage.hasBonusCredits) {
+      return t.stagingTotalCreditsLeftBadge(usage.remaining);
+    }
     if (usage.isTrial) {
       return usage.remaining > 0
           ? t.stagingFreeTrialCreditsBadge(usage.remaining)
@@ -1289,19 +1294,30 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                       Icons.add_photo_alternate_outlined,
                                       size: 18,
                                     ),
-                                    label: Text(_uploadButtonLabel),
+                                    label: Text(
+                                      _uploadButtonLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: kiviloButtonGap),
-                                OutlinedButton.icon(
-                                  onPressed: (_uploading || _savingAll)
-                                      ? null
-                                      : () => _pickAndUpload(camera: true),
-                                  icon: const Icon(
-                                    Icons.camera_alt_outlined,
-                                    size: 18,
+                                Flexible(
+                                  flex: 5,
+                                  child: OutlinedButton.icon(
+                                    onPressed: (_uploading || _savingAll)
+                                        ? null
+                                        : () => _pickAndUpload(camera: true),
+                                    icon: const Icon(
+                                      Icons.camera_alt_outlined,
+                                      size: 18,
+                                    ),
+                                    label: const Text(
+                                      'Take photo',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                  label: const Text('Take photo'),
                                 ),
                               ],
                             ),

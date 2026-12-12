@@ -2,7 +2,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { LandingHeader } from '../../components/landing-header'
+import { ScrollScene } from '../../components/scroll-scene'
 import { KiviloMark } from '../../components/kivilo-mark'
+import { ArrowRightIcon, PlusIcon } from '../../components/icons'
 import { StagingShowcase } from '../../components/staging-showcase'
 import { StoreButtons } from '../../components/app-downloads'
 import { AppInstallTrigger } from '../../components/app-install-drawer'
@@ -30,7 +32,7 @@ const unitPack = STAGING_CREDIT_PACKS.CREDITS_25
 const proCreditRate = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
 
 const title = 'Virtual Staging for Singapore Agents | Batch 30 Photos | Kivilo'
-const description = `Stage up to 30 property photos at once with pixel-locked windows, unlimited free HDR, CEA labels, and tracked listing links. ${FREE_MONTHLY_STAGINGS} free staging credits, pay-as-you-go packs from S$${starterPack.priceSgd}, or ${PRO_MONTHLY_STAGINGS} credits/mo on Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly).`
+const description = `Stage up to 30 property photos at once with pixel-locked windows, unlimited free HDR, CEA labels, and tracked listing links. ${FREE_MONTHLY_STAGINGS} one-time trial staging credits, pay-as-you-go packs from S$${starterPack.priceSgd}, or ${PRO_MONTHLY_STAGINGS} credits/mo on Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly).`
 const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 export const metadata: Metadata = {
@@ -84,7 +86,7 @@ const structuredData = {
           name: 'Kivilo Free',
           price: '0',
           priceCurrency: 'SGD',
-          description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited free HDR.`,
+          description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} one-time trial virtual staging credits, unlimited free HDR.`,
         },
         {
           '@type': 'Offer',
@@ -141,7 +143,7 @@ const structuredData = {
 
 export default function VirtualStagingPage() {
   return (
-    <div className={landing.page}>
+    <ScrollScene className={landing.page}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
@@ -189,12 +191,12 @@ export default function VirtualStagingPage() {
             </p>
             <div className={styles.heroCtas}>
               <a href="https://my.kivilo.app/login?next=/studio" className={landing.primaryButton}>
-                Stage your own room free ({FREE_MONTHLY_STAGINGS} trial credits)
+                Stage your own room free ({FREE_MONTHLY_STAGINGS} one-time trial credits)
               </a>
               <a href="#pricing" className={styles.secondaryButton}>Compare pricing</a>
             </div>
             <p className={styles.heroNote}>
-              {FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited instant HDR lighting polish. Pro is S${PRO_PRICE_SGD_PER_SEAT}/mo (or S${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) for {PRO_MONTHLY_STAGINGS} credits, or pay-as-you-go packs from S${starterPack.priceSgd}.
+              {FREE_MONTHLY_STAGINGS} one-time trial staging credits, unlimited instant HDR lighting polish. Pro is S${PRO_PRICE_SGD_PER_SEAT}/mo (or S${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) for {PRO_MONTHLY_STAGINGS} credits, or pay-as-you-go packs from S${starterPack.priceSgd}.
             </p>
           </div>
 
@@ -256,21 +258,6 @@ export default function VirtualStagingPage() {
               </article>
             ))}
           </div>
-
-          <div className={styles.styleRoster}>
-            {STAGING_STYLES.filter((s) => ['luxury-landed', 'minimalist'].includes(s.id)).map((style) => (
-              <article key={style.id} className={styles.styleNoteCard}>
-                <h3>{style.name}</h3>
-                <span>{style.tag}</span>
-                <p>{style.summary}</p>
-              </article>
-            ))}
-            <article className={styles.styleNoteCard}>
-              <h3>Smart mixed-style batches</h3>
-              <span>All 6 styles</span>
-              <p>Combine Modern Condo living rooms, Japandi bedrooms, Declutter Only kitchens, and Blue Sky balconies in one queue.</p>
-            </article>
-          </div>
         </section>
 
         <section id="drop-and-go" className={styles.bandMuted} aria-labelledby="batch-title">
@@ -295,7 +282,7 @@ export default function VirtualStagingPage() {
         </section>
 
         <section className={styles.section} aria-labelledby="lock-title">
-          <div className={styles.lockPanel}>
+          <div className={styles.lockPanel} data-dark-surface="true">
             <div className={styles.lockCopy}>
               <h2 id="lock-title">Windows and scale stay locked. Automatically verified.</h2>
               <p>
@@ -348,7 +335,7 @@ export default function VirtualStagingPage() {
                 <ul className={styles.portalBullets}>
                   <li><strong>Clear CEA labeling:</strong> Export ZIP bundles or publish links with a crisp &ldquo;Virtually staged&rdquo; badge and your agency watermark while keeping unedited originals grouped beside every render.</li>
                   <li><strong>One-tap Singapore listing copy:</strong> Generate headlines, unit summaries, nearby MRT stations, 1 km primary schools, and local amenities grounded to the property address.</li>
-                  <li><strong>Channel-tracked microsites:</strong> Publish a branded listing page and track real views, WhatsApp clicks, and enquiries across PropertyGuru, 99.co, PropNex, EdgeProp, Instagram, and Facebook.</li>
+                  <li><strong>Channel-tracked microsites:</strong> Publish a branded listing page and track real views, WhatsApp clicks, and enquiries across PropertyGuru, 99.co, EdgeProp, SRX, Instagram, and Facebook.</li>
                   <li><strong>Ready for handover:</strong> When your listing signs a lease, keep floor plans and move straight into human-written check-in reports in the same property record.</li>
                 </ul>
               </div>
@@ -424,6 +411,10 @@ export default function VirtualStagingPage() {
             </a>
           </aside>
 
+          <p className={landing.pricingTaxNote}>
+            All prices in SGD, GST included. PayNow and Card for credit packs; Card, Apple Pay, and Google Pay for Pro subscriptions.
+          </p>
+
           <div className={styles.compareLinks}>
             <Link href="/compare/kivilo-vs-virtual-staging-ai">Kivilo vs Virtual Staging AI</Link>
             <Link href="/compare/kivilo-vs-apply-design">Kivilo vs Apply Design</Link>
@@ -440,7 +431,12 @@ export default function VirtualStagingPage() {
           <div className={landing.faqList}>
             {virtualStagingArticle.questions.map(({ question, answer }) => (
               <details key={question} name="staging-faq">
-                <summary>{question}<span aria-hidden="true">+</span></summary>
+                <summary>
+                  {question}
+                  <span aria-hidden="true">
+                    <PlusIcon size={20} />
+                  </span>
+                </summary>
                 <p>{answer}</p>
               </details>
             ))}
@@ -455,13 +451,13 @@ export default function VirtualStagingPage() {
           <nav aria-label="Virtual staging guides">
             {virtualStagingArticle.related.map((link) => (
               <Link key={link.href} href={link.href}>
-                {link.label} <span aria-hidden="true">→</span>
+                {link.label} <span aria-hidden="true"><ArrowRightIcon /></span>
               </Link>
             ))}
           </nav>
         </section>
 
-        <section id="get-started" className={styles.closingDark} aria-labelledby="staging-start-title">
+        <section id="get-started" className={styles.closingDark} data-dark-surface="true" aria-labelledby="staging-start-title">
           <div className={landing.closingInner}>
             <p className={styles.closingEyebrow}>Stage every room. Keep every handover tight.</p>
             <h2 id="staging-start-title">
@@ -470,10 +466,10 @@ export default function VirtualStagingPage() {
             </h2>
             <div className={landing.closingActions}>
               <a href="https://my.kivilo.app/login?next=/studio" className={landing.closingWhiteBtn}>
-                Stage your own room free ({FREE_MONTHLY_STAGINGS} trial credits)
+                Stage your own room free ({FREE_MONTHLY_STAGINGS} one-time trial credits)
               </a>
               <span className={styles.closingSubNote}>
-                {FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited instant HDR, and {FREE_ACTIVE_PROPERTIES} active properties free.
+                {FREE_MONTHLY_STAGINGS} one-time trial staging credits, unlimited instant HDR, and {FREE_ACTIVE_PROPERTIES} active properties free.
               </span>
               <StoreButtons dark campaign="kivilo_web_staging" />
             </div>
@@ -511,6 +507,6 @@ export default function VirtualStagingPage() {
           </footer>
         </section>
       </main>
-    </div>
+    </ScrollScene>
   )
 }

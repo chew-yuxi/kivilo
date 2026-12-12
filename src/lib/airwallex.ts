@@ -461,7 +461,7 @@ export class AirwallexBillingGateway {
       !awString(parsed.id) ||
       !awString(parsed.name) ||
       !owned ||
-      parsed.version !== AIRWALLEX_API_VERSION ||
+      !awString(parsed.version) ||
       !awString(object.id)
     ) {
       throw new Error('airwallex_event_invalid')

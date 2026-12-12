@@ -6,7 +6,7 @@ import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 import { maintenanceCaseDetail } from '@/lib/maintenance'
 import { propertyDisplayAddress } from '@/lib/property-display'
-import { RepairCaseActions, RepairNoteForm } from '@/components/repair-case-actions'
+import { RepairCaseActions, RepairEvidenceUpload, RepairNoteForm } from '@/components/repair-case-actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -112,6 +112,12 @@ export default async function RepairDetailPage({ params }: PageProps<'/repairs/[
   const pendingVisit = [...detail.visits]
     .reverse()
     .find((visit) => visit.completedAt !== null && visit.verification === null)
+  const completedVisits = detail.visits
+    .filter((visit) => visit.completedAt !== null)
+    .map((visit) => ({
+      id: visit.id,
+      label: `Completed ${formatDateTime(visit.completedAt!, m.intl)}`,
+    }))
 
   return (
     <div className="space-y-6">
@@ -256,6 +262,7 @@ export default async function RepairDetailPage({ params }: PageProps<'/repairs/[
             )}
           </div>
         )}
+        <RepairEvidenceUpload caseId={detail.id} completedVisits={completedVisits} />
       </section>
 
       <section className="rounded-2xl border border-black/[0.08] bg-white p-5 space-y-4">
@@ -346,7 +353,7 @@ export default async function RepairDetailPage({ params }: PageProps<'/repairs/[
                     </div>
                   ) : (
                     <div className="flex aspect-[4/3] items-center justify-center bg-[#ececf0] px-4 text-center text-sm font-medium text-ink">
-                      Open {item.mimeType === 'application/pdf' ? 'PDF receipt' : 'video'}
+                      Download {item.mimeType === 'application/pdf' ? 'PDF receipt' : 'video'}
                     </div>
                   )}
                   <div className="p-3 space-y-1">
@@ -365,6 +372,7 @@ export default async function RepairDetailPage({ params }: PageProps<'/repairs/[
             })}
           </div>
         )}
+        <RepairEvidenceUpload caseId={detail.id} completedVisits={completedVisits} />
       </section>
 
       <section className="rounded-2xl border border-black/[0.08] bg-white p-5 space-y-4">

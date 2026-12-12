@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { ArrowRightIcon } from '../../../components/icons'
 import { comparisons } from '../../../content/comparisons'
 import {
   PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
@@ -56,7 +57,7 @@ export default function ComparePage() {
           <article className={styles.card} key={article.slug}>
             <h3><Link href={`/compare/${article.slug}`}>{article.title}</Link></h3>
             <p>{article.description}</p>
-            <Link href={`/compare/${article.slug}`}>Read the comparison <span aria-hidden="true">→</span></Link>
+            <Link href={`/compare/${article.slug}`}>Read the comparison <ArrowRightIcon size={16} /></Link>
           </article>
         ))}
       </div>
@@ -68,7 +69,7 @@ export default function ComparePage() {
           <article className={styles.card} key={article.slug}>
             <h3><Link href={`/compare/${article.slug}`}>{article.title}</Link></h3>
             <p>{article.description}</p>
-            <Link href={`/compare/${article.slug}`}>Read the comparison <span aria-hidden="true">→</span></Link>
+            <Link href={`/compare/${article.slug}`}>Read the comparison <ArrowRightIcon size={16} /></Link>
           </article>
         ))}
       </div>

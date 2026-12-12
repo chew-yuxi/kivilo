@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { AGENT_TOOLS, TOOLS_UPDATED } from '../../../../content/tools'
+import { AGENT_TOOLS, FAIR_WEAR_DISPUTES, TOOLS_UPDATED } from '../../../../content/tools'
 import { FairWearTool } from '../../../../components/tools/fair-wear-tool'
 import styles from '../tools.module.css'
 
@@ -59,7 +59,18 @@ const structuredData = {
       dateModified: TOOLS_UPDATED,
       description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'SGD' },
-      publisher: { '@type': 'Organization', name: 'Kivilo', url: 'https://kivilo.app' },
+      publisher: { '@id': 'https://kivilo.app/#organization' },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAIR_WEAR_DISPUTES.slice(0, 8).map((item) => ({
+        '@type': 'Question',
+        name: `In Singapore rentals, is ${item.title.toLowerCase()} fair wear or tenant damage?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `${item.verdict} (${item.clauseRef}). ${item.sgNorm} Key check-in proof: ${item.checkInProof}`,
+        },
+      })),
     },
     {
       '@type': 'BreadcrumbList',

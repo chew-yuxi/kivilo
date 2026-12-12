@@ -108321,6 +108321,7 @@ export namespace Prisma {
     id: string | null
     referrerId: string | null
     refereeId: string | null
+    refereeCanonicalEmailHash: string | null
     referralCode: string | null
     status: string | null
     refereeCredits: number | null
@@ -108334,6 +108335,7 @@ export namespace Prisma {
     id: string | null
     referrerId: string | null
     refereeId: string | null
+    refereeCanonicalEmailHash: string | null
     referralCode: string | null
     status: string | null
     refereeCredits: number | null
@@ -108347,6 +108349,7 @@ export namespace Prisma {
     id: number
     referrerId: number
     refereeId: number
+    refereeCanonicalEmailHash: number
     referralCode: number
     status: number
     refereeCredits: number
@@ -108372,6 +108375,7 @@ export namespace Prisma {
     id?: true
     referrerId?: true
     refereeId?: true
+    refereeCanonicalEmailHash?: true
     referralCode?: true
     status?: true
     refereeCredits?: true
@@ -108385,6 +108389,7 @@ export namespace Prisma {
     id?: true
     referrerId?: true
     refereeId?: true
+    refereeCanonicalEmailHash?: true
     referralCode?: true
     status?: true
     refereeCredits?: true
@@ -108398,6 +108403,7 @@ export namespace Prisma {
     id?: true
     referrerId?: true
     refereeId?: true
+    refereeCanonicalEmailHash?: true
     referralCode?: true
     status?: true
     refereeCredits?: true
@@ -108498,6 +108504,7 @@ export namespace Prisma {
     id: string
     referrerId: string
     refereeId: string
+    refereeCanonicalEmailHash: string | null
     referralCode: string
     status: string
     refereeCredits: number
@@ -108530,6 +108537,7 @@ export namespace Prisma {
     id?: boolean
     referrerId?: boolean
     refereeId?: boolean
+    refereeCanonicalEmailHash?: boolean
     referralCode?: boolean
     status?: boolean
     refereeCredits?: boolean
@@ -108545,6 +108553,7 @@ export namespace Prisma {
     id?: boolean
     referrerId?: boolean
     refereeId?: boolean
+    refereeCanonicalEmailHash?: boolean
     referralCode?: boolean
     status?: boolean
     refereeCredits?: boolean
@@ -108560,6 +108569,7 @@ export namespace Prisma {
     id?: boolean
     referrerId?: boolean
     refereeId?: boolean
+    refereeCanonicalEmailHash?: boolean
     referralCode?: boolean
     status?: boolean
     refereeCredits?: boolean
@@ -108575,6 +108585,7 @@ export namespace Prisma {
     id?: boolean
     referrerId?: boolean
     refereeId?: boolean
+    refereeCanonicalEmailHash?: boolean
     referralCode?: boolean
     status?: boolean
     refereeCredits?: boolean
@@ -108584,7 +108595,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type AgentReferralOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "referrerId" | "refereeId" | "referralCode" | "status" | "refereeCredits" | "referrerCredits" | "qualifiedReason" | "qualifiedAt" | "createdAt", ExtArgs["result"]["agentReferral"]>
+  export type AgentReferralOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "referrerId" | "refereeId" | "refereeCanonicalEmailHash" | "referralCode" | "status" | "refereeCredits" | "referrerCredits" | "qualifiedReason" | "qualifiedAt" | "createdAt", ExtArgs["result"]["agentReferral"]>
   export type AgentReferralInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     referrer?: boolean | StakeholderDefaultArgs<ExtArgs>
     referee?: boolean | StakeholderDefaultArgs<ExtArgs>
@@ -108608,6 +108619,7 @@ export namespace Prisma {
       id: string
       referrerId: string
       refereeId: string
+      refereeCanonicalEmailHash: string | null
       referralCode: string
       /**
        * PENDING | REWARDED | CAPPED
@@ -109049,6 +109061,7 @@ export namespace Prisma {
     readonly id: FieldRef<"AgentReferral", 'String'>
     readonly referrerId: FieldRef<"AgentReferral", 'String'>
     readonly refereeId: FieldRef<"AgentReferral", 'String'>
+    readonly refereeCanonicalEmailHash: FieldRef<"AgentReferral", 'String'>
     readonly referralCode: FieldRef<"AgentReferral", 'String'>
     readonly status: FieldRef<"AgentReferral", 'String'>
     readonly refereeCredits: FieldRef<"AgentReferral", 'Int'>
@@ -110824,6 +110837,7 @@ export namespace Prisma {
     id: 'id',
     referrerId: 'referrerId',
     refereeId: 'refereeId',
+    refereeCanonicalEmailHash: 'refereeCanonicalEmailHash',
     referralCode: 'referralCode',
     status: 'status',
     refereeCredits: 'refereeCredits',
@@ -119019,6 +119033,7 @@ export namespace Prisma {
     id?: StringFilter<"AgentReferral"> | string
     referrerId?: StringFilter<"AgentReferral"> | string
     refereeId?: StringFilter<"AgentReferral"> | string
+    refereeCanonicalEmailHash?: StringNullableFilter<"AgentReferral"> | string | null
     referralCode?: StringFilter<"AgentReferral"> | string
     status?: StringFilter<"AgentReferral"> | string
     refereeCredits?: IntFilter<"AgentReferral"> | number
@@ -119034,6 +119049,7 @@ export namespace Prisma {
     id?: SortOrder
     referrerId?: SortOrder
     refereeId?: SortOrder
+    refereeCanonicalEmailHash?: SortOrderInput | SortOrder
     referralCode?: SortOrder
     status?: SortOrder
     refereeCredits?: SortOrder
@@ -119048,6 +119064,7 @@ export namespace Prisma {
   export type AgentReferralWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     refereeId?: string
+    refereeCanonicalEmailHash?: string
     AND?: AgentReferralWhereInput | AgentReferralWhereInput[]
     OR?: AgentReferralWhereInput[]
     NOT?: AgentReferralWhereInput | AgentReferralWhereInput[]
@@ -119061,12 +119078,13 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AgentReferral"> | Date | string
     referrer?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
     referee?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
-  }, "id" | "refereeId">
+  }, "id" | "refereeId" | "refereeCanonicalEmailHash">
 
   export type AgentReferralOrderByWithAggregationInput = {
     id?: SortOrder
     referrerId?: SortOrder
     refereeId?: SortOrder
+    refereeCanonicalEmailHash?: SortOrderInput | SortOrder
     referralCode?: SortOrder
     status?: SortOrder
     refereeCredits?: SortOrder
@@ -119088,6 +119106,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"AgentReferral"> | string
     referrerId?: StringWithAggregatesFilter<"AgentReferral"> | string
     refereeId?: StringWithAggregatesFilter<"AgentReferral"> | string
+    refereeCanonicalEmailHash?: StringNullableWithAggregatesFilter<"AgentReferral"> | string | null
     referralCode?: StringWithAggregatesFilter<"AgentReferral"> | string
     status?: StringWithAggregatesFilter<"AgentReferral"> | string
     refereeCredits?: IntWithAggregatesFilter<"AgentReferral"> | number
@@ -127161,6 +127180,7 @@ export namespace Prisma {
 
   export type AgentReferralCreateInput = {
     id?: string
+    refereeCanonicalEmailHash?: string | null
     referralCode: string
     status?: string
     refereeCredits?: number
@@ -127176,6 +127196,7 @@ export namespace Prisma {
     id?: string
     referrerId: string
     refereeId: string
+    refereeCanonicalEmailHash?: string | null
     referralCode: string
     status?: string
     refereeCredits?: number
@@ -127187,6 +127208,7 @@ export namespace Prisma {
 
   export type AgentReferralUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number
@@ -127202,6 +127224,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     referrerId?: StringFieldUpdateOperationsInput | string
     refereeId?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number
@@ -127215,6 +127238,7 @@ export namespace Prisma {
     id?: string
     referrerId: string
     refereeId: string
+    refereeCanonicalEmailHash?: string | null
     referralCode: string
     status?: string
     refereeCredits?: number
@@ -127226,6 +127250,7 @@ export namespace Prisma {
 
   export type AgentReferralUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number
@@ -127239,6 +127264,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     referrerId?: StringFieldUpdateOperationsInput | string
     refereeId?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number
@@ -133178,6 +133204,7 @@ export namespace Prisma {
     id?: SortOrder
     referrerId?: SortOrder
     refereeId?: SortOrder
+    refereeCanonicalEmailHash?: SortOrder
     referralCode?: SortOrder
     status?: SortOrder
     refereeCredits?: SortOrder
@@ -133196,6 +133223,7 @@ export namespace Prisma {
     id?: SortOrder
     referrerId?: SortOrder
     refereeId?: SortOrder
+    refereeCanonicalEmailHash?: SortOrder
     referralCode?: SortOrder
     status?: SortOrder
     refereeCredits?: SortOrder
@@ -133209,6 +133237,7 @@ export namespace Prisma {
     id?: SortOrder
     referrerId?: SortOrder
     refereeId?: SortOrder
+    refereeCanonicalEmailHash?: SortOrder
     referralCode?: SortOrder
     status?: SortOrder
     refereeCredits?: SortOrder
@@ -144834,6 +144863,7 @@ export namespace Prisma {
 
   export type AgentReferralCreateWithoutReferrerInput = {
     id?: string
+    refereeCanonicalEmailHash?: string | null
     referralCode: string
     status?: string
     refereeCredits?: number
@@ -144847,6 +144877,7 @@ export namespace Prisma {
   export type AgentReferralUncheckedCreateWithoutReferrerInput = {
     id?: string
     refereeId: string
+    refereeCanonicalEmailHash?: string | null
     referralCode: string
     status?: string
     refereeCredits?: number
@@ -144868,6 +144899,7 @@ export namespace Prisma {
 
   export type AgentReferralCreateWithoutRefereeInput = {
     id?: string
+    refereeCanonicalEmailHash?: string | null
     referralCode: string
     status?: string
     refereeCredits?: number
@@ -144881,6 +144913,7 @@ export namespace Prisma {
   export type AgentReferralUncheckedCreateWithoutRefereeInput = {
     id?: string
     referrerId: string
+    refereeCanonicalEmailHash?: string | null
     referralCode: string
     status?: string
     refereeCredits?: number
@@ -146452,6 +146485,7 @@ export namespace Prisma {
     id?: StringFilter<"AgentReferral"> | string
     referrerId?: StringFilter<"AgentReferral"> | string
     refereeId?: StringFilter<"AgentReferral"> | string
+    refereeCanonicalEmailHash?: StringNullableFilter<"AgentReferral"> | string | null
     referralCode?: StringFilter<"AgentReferral"> | string
     status?: StringFilter<"AgentReferral"> | string
     refereeCredits?: IntFilter<"AgentReferral"> | number
@@ -146474,6 +146508,7 @@ export namespace Prisma {
 
   export type AgentReferralUpdateWithoutRefereeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number
@@ -146487,6 +146522,7 @@ export namespace Prisma {
   export type AgentReferralUncheckedUpdateWithoutRefereeInput = {
     id?: StringFieldUpdateOperationsInput | string
     referrerId?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number
@@ -177522,6 +177558,7 @@ export namespace Prisma {
   export type AgentReferralCreateManyReferrerInput = {
     id?: string
     refereeId: string
+    refereeCanonicalEmailHash?: string | null
     referralCode: string
     status?: string
     refereeCredits?: number
@@ -179816,6 +179853,7 @@ export namespace Prisma {
 
   export type AgentReferralUpdateWithoutReferrerInput = {
     id?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number
@@ -179829,6 +179867,7 @@ export namespace Prisma {
   export type AgentReferralUncheckedUpdateWithoutReferrerInput = {
     id?: StringFieldUpdateOperationsInput | string
     refereeId?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number
@@ -179841,6 +179880,7 @@ export namespace Prisma {
   export type AgentReferralUncheckedUpdateManyWithoutReferrerInput = {
     id?: StringFieldUpdateOperationsInput | string
     refereeId?: StringFieldUpdateOperationsInput | string
+    refereeCanonicalEmailHash?: NullableStringFieldUpdateOperationsInput | string | null
     referralCode?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     refereeCredits?: IntFieldUpdateOperationsInput | number

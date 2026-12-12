@@ -63,7 +63,8 @@ export function ScrollScene({
       }
 
       let targetRose = 0
-      if (startEl) {
+      const hasRoseStart = Boolean(startEl?.hasAttribute('data-rose-surface'))
+      if (startEl && hasRoseStart) {
         const startRect = startEl.getBoundingClientRect()
         targetRose = clamp((vh * 0.88 - startRect.top) / (vh * 0.32))
       }
@@ -89,11 +90,13 @@ export function ScrollScene({
       root.style.setProperty('--hero-p', curHero.toFixed(4))
       document.documentElement.style.backgroundColor = bgCss
 
-      // Adaptive navbar theme over dark hero, dark trust band, or rose closing band
+      // Adaptive navbar theme over dark hero, dark sections, or rose closing band
       let navTheme: 'dark' | 'rose' | 'light' = curDark > 0.45 ? 'dark' : 'light'
       if (navTheme === 'light') {
-        const darkHeroSurfaces = root.querySelectorAll<HTMLElement>('[data-hero-surface="true"]')
-        for (const el of darkHeroSurfaces) {
+        const darkSurfaces = root.querySelectorAll<HTMLElement>(
+          '[data-hero-surface="true"], [data-dark-surface="true"]',
+        )
+        for (const el of darkSurfaces) {
           const r = el.getBoundingClientRect()
           if (r.top <= navProbeY && r.bottom >= navProbeY) {
             navTheme = 'dark'
@@ -101,7 +104,7 @@ export function ScrollScene({
           }
         }
       }
-      if (navTheme === 'light' && startEl) {
+      if (navTheme === 'light' && startEl && hasRoseStart) {
         const sr = startEl.getBoundingClientRect()
         if (curRose > 0.55 || (sr.top <= navProbeY && sr.bottom >= navProbeY)) {
           navTheme = 'rose'

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { ReferralSummary } from '@/lib/referral-code'
+import { WhatsAppShareButton } from '@/components/whatsapp-share-button'
 
 type ReferralCardProps = {
   initialSummary: ReferralSummary
@@ -104,21 +105,18 @@ export function ReferralCard({ initialSummary }: ReferralCardProps) {
       </p>
 
       <div className="mt-4 rounded-xl border border-gray-200 bg-[#f5f5f7] px-3.5 py-2.5">
-        <p className="text-xs font-medium text-gray-500">Your referral link</p>
+        <p className="text-xs font-medium text-gray-600">Your referral link</p>
         <p className="mt-0.5 break-all font-mono text-xs text-ink select-all">
           {summary.shareUrl}
         </p>
       </div>
 
       <div className="action-group mt-4">
-        <a
+        <WhatsAppShareButton
           href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
+          label="Share on WhatsApp"
           className="action-primary sm:flex-1"
-        >
-          Share on WhatsApp
-        </a>
+        />
         <button
           type="button"
           onClick={() => void handleCopyLink()}

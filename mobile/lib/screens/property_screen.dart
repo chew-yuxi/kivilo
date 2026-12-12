@@ -348,23 +348,23 @@ class _PropertyScreenState extends State<PropertyScreen> {
   Future<void> _sharePartyInvite(
     PropertyOverview property, {
     required bool isLandlord,
-    required String partyName,
+    String? partyName,
     required String partyEmail,
   }) async {
-    final message = isLandlord
-        ? 'Hi $partyName, I added ${property.address} on Kivilo. '
-              'Sign in with $partyEmail on the Kivilo app (https://kivilo.app) '
-              'or at https://my.kivilo.app/login to see it under Homes I own.'
-        : 'Hi $partyName, I added your tenancy at ${property.address} on Kivilo. '
-              'Sign in with $partyEmail on the Kivilo app (https://kivilo.app) '
-              'or at https://my.kivilo.app/login to see it under Homes I rent.';
+    final message = whatsappPartyInviteMessage(
+      address: property.address,
+      isLandlord: isLandlord,
+      inviteLink: kiviloPublicWebUri('/login').toString(),
+      partyName: partyName,
+      partyEmail: partyEmail,
+    );
     await SharePlus.instance.share(ShareParams(text: message));
   }
 
   Future<void> _sharePartyInviteWhatsApp(
     PropertyOverview property, {
     required bool isLandlord,
-    required String partyName,
+    String? partyName,
     required String partyEmail,
   }) async {
     try {
@@ -618,9 +618,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                                   : () => _sharePartyInvite(
                                                       property,
                                                       isLandlord: true,
-                                                      partyName:
-                                                          landlordName ??
-                                                          'there',
+                                                      partyName: landlordName,
                                                       partyEmail: landlordEmail,
                                                     ),
                                               icon: const Icon(
@@ -637,8 +635,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                                           property,
                                                           isLandlord: true,
                                                           partyName:
-                                                              landlordName ??
-                                                              'there',
+                                                              landlordName,
                                                           partyEmail:
                                                               landlordEmail,
                                                         ),
@@ -697,9 +694,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                                       : () => _sharePartyInvite(
                                                           property,
                                                           isLandlord: false,
-                                                          partyName:
-                                                              tenantName ??
-                                                              'there',
+                                                          partyName: tenantName,
                                                           partyEmail:
                                                               tenantEmail,
                                                         ),
@@ -719,8 +714,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
                                                               property,
                                                               isLandlord: false,
                                                               partyName:
-                                                                  tenantName ??
-                                                                  'there',
+                                                                  tenantName,
                                                               partyEmail:
                                                                   tenantEmail,
                                                             ),
@@ -1274,11 +1268,17 @@ class _PropertyScreenState extends State<PropertyScreen> {
           ),
           title: Text(
             report.status == 'COMPLETED'
-                ? 'View ${report.kind == 'CHECK_OUT' ? t.checkOutLabel : t.checkInLabel} report'
+                ? (report.kind == 'CHECK_OUT'
+                      ? t.viewCheckOutReport
+                      : t.viewCheckInReport)
                 : report.status == 'AWAITING_SIGNATURE'
-                ? 'View ${report.kind == 'CHECK_OUT' ? t.checkOutLabel : t.checkInLabel} signatures'
+                ? (report.kind == 'CHECK_OUT'
+                      ? t.viewCheckOutSignatures
+                      : t.viewCheckInSignatures)
                 : report.id == property.nextInspectionId
-                ? 'Continue ${report.kind == 'CHECK_OUT' ? t.checkOutLabel : t.checkInLabel}'
+                ? (report.kind == 'CHECK_OUT'
+                      ? t.continueCheckOut
+                      : t.continueCheckIn)
                 : report.kindLabel,
           ),
           subtitle: Padding(

@@ -98,6 +98,7 @@ vi.mock('@/lib/db', () => ({
 
 import {
   canonicalEmail,
+  canonicalEmailHash,
   claimReferralCode,
   ensureReferralCode,
   generateReferralCode,
@@ -222,6 +223,7 @@ describe('referrals', () => {
         { status: 'PENDING', referrerCredits: 5 },
       ])
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
       ledgerCountMock
         .mockResolvedValueOnce(2) // rewardLedgerCount
         .mockResolvedValueOnce(0) // stagingDebits inside checkRefereeEligibility
@@ -247,6 +249,25 @@ describe('referrals', () => {
       })
       expect(summary.whatsappText).not.toMatch(/[\u2014\u2013\u00B7]|--/)
     })
+
+    it('keeps totalEarnedCredits consistent with rewardedCount when a referred account was deleted', async () => {
+      stakeholderFindUniqueMock
+        .mockResolvedValueOnce({ referralCode: 'KVL7X9M2' })
+        .mockResolvedValueOnce(activeReferee({ id: 'agent-1' }))
+      agentReferralFindManyMock.mockResolvedValueOnce([{ status: 'REWARDED', referrerCredits: 5 }])
+      agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
+      ledgerCountMock
+        .mockResolvedValueOnce(3) // 2 deleted referee rows still exist in ledger
+        .mockResolvedValueOnce(0)
+      authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
+      inspectionCountMock.mockResolvedValueOnce(0)
+      stagingJobCountMock.mockResolvedValueOnce(0)
+
+      const summary = await getReferralSummary('agent-1', NOW)
+      expect(summary.rewardedCount).toBe(3)
+      expect(summary.totalEarnedCredits).toBe(15)
+    })
   })
 
   describe('claimReferralCode', () => {
@@ -264,7 +285,10 @@ describe('referrals', () => {
         .mockResolvedValueOnce(activeReferee())
         .mockResolvedValueOnce(activeReferrer())
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
-      authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
+      authUserFindUniqueMock
+        .mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
+        .mockResolvedValueOnce({ reviewerTrack: null })
       inspectionCountMock.mockResolvedValueOnce(0)
       stagingJobCountMock.mockResolvedValueOnce(0)
       ledgerCountMock.mockResolvedValueOnce(0)
@@ -284,6 +308,7 @@ describe('referrals', () => {
         data: {
           referrerId: 'referrer-1',
           refereeId: 'referee-1',
+          refereeCanonicalEmailHash: canonicalEmailHash('new.agent@agency.sg'),
           referralCode: 'KVL7X9M2',
           status: 'PENDING',
           refereeCredits: 3,
@@ -309,7 +334,10 @@ describe('referrals', () => {
         .mockResolvedValueOnce(activeReferee({ id: 'agent-1', email: 'alex.lim+farm@googlemail.com' }))
         .mockResolvedValueOnce(activeReferrer({ id: 'agent-2', email: 'alexlim@gmail.com' }))
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
-      authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
+      authUserFindUniqueMock
+        .mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
+        .mockResolvedValueOnce({ reviewerTrack: null })
       inspectionCountMock.mockResolvedValueOnce(0)
       stagingJobCountMock.mockResolvedValueOnce(0)
       ledgerCountMock.mockResolvedValueOnce(0)
@@ -321,6 +349,43 @@ describe('referrals', () => {
       })
       expect(agentReferralCreateMock).not.toHaveBeenCalled()
       expect(ledgerCreateManyMock).not.toHaveBeenCalled()
+    })
+
+    it('blocks a Gmail +alias referee if the same canonical inbox already claimed a referral', async () => {
+      stakeholderFindUniqueMock.mockResolvedValueOnce(
+        activeReferee({ id: 'alias-agent-2', email: 'a.lex+second@gmail.com' }),
+      )
+      agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce({ id: 'existing-ref-1' })
+
+      await expect(claimReferralCode('alias-agent-2', 'KVL7X9M2', NOW)).rejects.toMatchObject({
+        name: 'ReferralError',
+        code: 'referral_ineligible',
+        status: 409,
+      })
+      expect(stakeholderFindUniqueMock).toHaveBeenCalledTimes(1)
+      expect(agentReferralCreateMock).not.toHaveBeenCalled()
+    })
+
+    it('blocks reviewerTrack referrers with referral_not_found (404)', async () => {
+      stakeholderFindUniqueMock
+        .mockResolvedValueOnce(activeReferee())
+        .mockResolvedValueOnce(activeReferrer())
+      agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
+      authUserFindUniqueMock
+        .mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
+        .mockResolvedValueOnce({ reviewerTrack: 'apple' })
+      inspectionCountMock.mockResolvedValueOnce(0)
+      stagingJobCountMock.mockResolvedValueOnce(0)
+      ledgerCountMock.mockResolvedValueOnce(0)
+
+      await expect(claimReferralCode('referee-1', 'KVL7X9M2', NOW)).rejects.toMatchObject({
+        name: 'ReferralError',
+        code: 'referral_not_found',
+        status: 404,
+      })
+      expect(agentReferralCreateMock).not.toHaveBeenCalled()
     })
 
     it('rejects disposable email addresses before querying referrer', async () => {
@@ -384,6 +449,7 @@ describe('referrals', () => {
         }),
       )
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
       authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: OLD_DATE })
 
       await expect(claimReferralCode('old-agent', 'KVL7X9M2', NOW)).rejects.toMatchObject({
@@ -396,6 +462,7 @@ describe('referrals', () => {
     it('rejects store reviewerTrack accounts', async () => {
       stakeholderFindUniqueMock.mockResolvedValueOnce(activeReferee())
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
       authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: 'apple', emailConfirmedAt: RECENT_DATE })
 
       await expect(claimReferralCode('referee-1', 'KVL7X9M2', NOW)).rejects.toMatchObject({
@@ -408,6 +475,7 @@ describe('referrals', () => {
     it('rejects accounts with prior single-photo staging ledger debits', async () => {
       stakeholderFindUniqueMock.mockResolvedValueOnce(activeReferee())
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
       authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
       inspectionCountMock.mockResolvedValueOnce(0)
       stagingJobCountMock.mockResolvedValueOnce(0)
@@ -423,6 +491,7 @@ describe('referrals', () => {
     it('rejects accounts with existing completed inspections or batch staging jobs', async () => {
       stakeholderFindUniqueMock.mockResolvedValueOnce(activeReferee({ id: 'active-agent' }))
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
       authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
       inspectionCountMock.mockResolvedValueOnce(1)
       stagingJobCountMock.mockResolvedValueOnce(0)
@@ -434,6 +503,7 @@ describe('referrals', () => {
 
       stakeholderFindUniqueMock.mockResolvedValueOnce(activeReferee({ id: 'staging-agent' }))
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
       authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
       inspectionCountMock.mockResolvedValueOnce(0)
       stagingJobCountMock.mockResolvedValueOnce(1)
@@ -462,6 +532,7 @@ describe('referrals', () => {
         .mockResolvedValueOnce(activeReferee())
         .mockResolvedValueOnce(activeReferrer({ authUserId: null }))
       agentReferralFindUniqueMock.mockResolvedValueOnce(null)
+      agentReferralFindFirstMock.mockResolvedValueOnce(null)
       authUserFindUniqueMock.mockResolvedValueOnce({ reviewerTrack: null, emailConfirmedAt: RECENT_DATE })
       inspectionCountMock.mockResolvedValueOnce(0)
       stagingJobCountMock.mockResolvedValueOnce(0)

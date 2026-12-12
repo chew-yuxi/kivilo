@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { KiviloMark } from '@/components/kivilo-mark'
 import { VerifyReport } from '@/components/verify-report'
 import { SAMPLE_REPORT_URL } from '@/lib/report-verify'
 
@@ -20,17 +22,7 @@ export default function VerifyPage() {
             className="inline-flex min-h-11 items-center gap-2.5 text-[22px] font-bold tracking-tight text-[#141118] hover:opacity-80"
             aria-label="Kivilo home"
           >
-            <svg
-              viewBox="0 0 40 40"
-              width="28"
-              height="28"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <rect width="40" height="40" rx="11" fill="#db2777" />
-              <rect x="12" y="9" width="16" height="22" rx="3" fill="#ffffff" />
-              <circle cx="24" cy="20" r="1.8" fill="#db2777" />
-            </svg>
+            <KiviloMark size={28} className="shrink-0" />
             <span>kivilo</span>
           </a>
 
@@ -101,6 +93,23 @@ export default function VerifyPage() {
               their signature on the last page.
             </p>
           </div>
+        </section>
+
+        <section className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-black/[0.08] bg-white p-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight text-[#141118]">
+              Need tamper-proof handover reports for your next tenancy?
+            </h2>
+            <p className="mt-1 text-sm text-zinc-600">
+              Issue SHA-256 verified check-in and check-out PDFs in minutes on iPhone, Android, or web.
+            </p>
+          </div>
+          <Link
+            href="/login"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-[#db2777] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#be185d]"
+          >
+            Start free
+          </Link>
         </section>
       </main>
     </div>

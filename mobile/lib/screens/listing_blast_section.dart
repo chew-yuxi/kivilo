@@ -507,12 +507,48 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
     PropertyListingWorkspace data,
     String url,
   ) async {
+    var currentData = data;
+    var shareUrl = url;
+    if (_hasUnsavedEdits(data)) {
+      final choice = await showKiviloDrawer<String>(
+        context: context,
+        builder: (sheetContext) => KiviloDrawer(
+          title: const Text('Unsaved listing changes'),
+          content: const Text(
+            'You have unsaved edits. Save your listing first so the shared link shows your latest price, date and description.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(sheetContext, 'share_only'),
+              child: const Text('Share saved listing'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(sheetContext, 'save_and_share'),
+              child: const Text('Save & share'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || choice == null) return;
+      if (choice == 'save_and_share') {
+        final refreshed = await _save(data, publish: data.listing.published);
+        if (!mounted || refreshed == null) return;
+        currentData = refreshed;
+        shareUrl =
+            refreshed.channels
+                .where((c) => c.key == 'whatsapp')
+                .firstOrNull
+                ?.trackedUrl ??
+            refreshed.listing.publicUrl ??
+            url;
+      }
+    }
     try {
       await shareOnWhatsApp(
         whatsappListingMessage(
-          address: data.propertyAddress,
-          listingLink: url,
-          headline: _title.text,
+          address: currentData.propertyAddress,
+          listingLink: shareUrl,
+          headline: currentData.listing.title,
         ),
       );
     } catch (error) {
@@ -675,7 +711,11 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: kiviloScreenPadding,
             children: [
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -698,7 +738,6 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                       ),
                     ),
                   ),
-                  const Spacer(),
                   if (listing.published && listing.publicUrl != null)
                     TextButton.icon(
                       onPressed: () => _openExternal(listing.publicUrl!),
@@ -727,33 +766,42 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 const SizedBox(height: 16),
                 const KiviloSectionHeading(title: 'Analytics'),
                 const SizedBox(height: 8),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 2.1,
-                  children: [
-                    _StatBox(
-                      label: 'Views',
-                      value: '${stats.totalViews}',
-                      sub: '${stats.uniqueVisitors} unique',
-                    ),
-                    _StatBox(
-                      label: 'Enquiries',
-                      value: '${stats.enquiriesCount}',
-                      highlight: true,
-                    ),
-                    _StatBox(
-                      label: 'WhatsApp & Calls',
-                      value: '${stats.whatsappClicks + stats.callClicks}',
-                    ),
-                    _StatBox(
-                      label: 'Photo clicks',
-                      value: '${stats.photoClicks}',
-                    ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const spacing = 8.0;
+                    final columns = constraints.maxWidth >= 240 ? 2 : 1;
+                    final tileWidth =
+                        (constraints.maxWidth - spacing * (columns - 1)) /
+                        columns;
+                    final boxes = [
+                      _StatBox(
+                        label: 'Views',
+                        value: '${stats.totalViews}',
+                        sub: '${stats.uniqueVisitors} unique',
+                      ),
+                      _StatBox(
+                        label: 'Enquiries',
+                        value: '${stats.enquiriesCount}',
+                        highlight: true,
+                      ),
+                      _StatBox(
+                        label: 'WhatsApp & Calls',
+                        value: '${stats.whatsappClicks + stats.callClicks}',
+                      ),
+                      _StatBox(
+                        label: 'Photo clicks',
+                        value: '${stats.photoClicks}',
+                      ),
+                    ];
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: [
+                        for (final box in boxes)
+                          SizedBox(width: tileWidth, child: box),
+                      ],
+                    );
+                  },
                 ),
                 if (stats.bySource.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -1111,13 +1159,19 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 icon: const Icon(Icons.description_outlined, size: 18),
                 label: Text(
                   _generating
-                      ? 'Checking OneMap and MOE data...'
-                      : 'Generate verified description (free)',
+                      ? (data.country == 'SG'
+                            ? 'Checking OneMap and MOE data...'
+                            : 'Drafting listing description...')
+                      : (data.country == 'SG'
+                            ? 'Generate verified description (free)'
+                            : 'Generate listing description (free)'),
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Verified via OneMap and MOE data. Free: 3/day, Pro: unlimited.',
+                data.country == 'SG'
+                    ? 'Verified via OneMap and MOE data. Free: 3/day, Pro: unlimited.'
+                    : 'Free: 3/day, Pro: unlimited.',
                 style: text.labelSmall?.copyWith(color: kivilo.inkSecondary),
               ),
               if (_verificationNote != null) ...[
@@ -1286,10 +1340,12 @@ class _StatBox extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: text.labelSmall?.copyWith(
               color: highlight ? kivilo.accent : kivilo.inkSecondary,
             ),
@@ -1299,16 +1355,28 @@ class _StatBox extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                value,
-                style: text.titleLarge?.copyWith(
-                  color: highlight ? kivilo.accent : kivilo.ink,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                flex: 0,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleLarge?.copyWith(
+                    color: highlight ? kivilo.accent : kivilo.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               if (sub != null) ...[
                 const SizedBox(width: 6),
-                Text(sub!, style: text.labelSmall),
+                Flexible(
+                  child: Text(
+                    sub!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelSmall,
+                  ),
+                ),
               ],
             ],
           ),

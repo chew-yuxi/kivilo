@@ -42,8 +42,14 @@ export async function proxy(request: NextRequest) {
   const destination = request.nextUrl.clone()
   destination.search = ''
   const workspace = request.nextUrl.searchParams.get('workspace')
-  if (workspace && ['/inspections', '/inspections/new'].includes(destination.pathname)) {
+  if (workspace && ['/inspections', '/inspections/new', '/repairs'].includes(destination.pathname)) {
     destination.searchParams.set('workspace', workspace)
+  }
+  if (destination.pathname === '/repairs') {
+    for (const key of ['tenancy', 'filter']) {
+      const value = request.nextUrl.searchParams.get(key)
+      if (value) destination.searchParams.set(key, value)
+    }
   }
   const documentRequest = request.nextUrl.searchParams.get('requestId')
   if (documentRequest && /^\/tenancies\/[^/]+\/documents$/.test(destination.pathname)) {
@@ -76,5 +82,5 @@ export const config = {
   /// signing a report, opening their handover and acknowledging an update to it. Those need the same session
   /// refresh and the same redirect when signed out. Shared reports are deliberately
   /// outside it: the token in the URL is the credential there.
-  matcher: ['/inspections/:path*', '/renewals/:path*', '/team/:path*', '/properties/:path*', '/studio/:path*', '/tenancies/:path*', '/account/:path*', '/admin/:path*', '/sign/:path*', '/cdd/:path*', '/updates/:path*', '/handover/:path*'],
+  matcher: ['/inspections/:path*', '/renewals/:path*', '/team/:path*', '/properties/:path*', '/repairs/:path*', '/studio/:path*', '/tenancies/:path*', '/account/:path*', '/admin/:path*', '/sign/:path*', '/cdd/:path*', '/updates/:path*', '/handover/:path*'],
 }

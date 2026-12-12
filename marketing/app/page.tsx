@@ -17,6 +17,7 @@ import { AppInstallTrigger } from '../components/app-install-drawer'
 import { AppQr } from '../components/app-qr'
 import { AppShowcase } from '../components/app-showcase'
 import { KiviloMark } from '../components/kivilo-mark'
+import { ArrowRightIcon, PlusIcon } from '../components/icons'
 import {
   FREE_ACTIVE_PROPERTIES,
   FREE_CLIENT_CHECKS,
@@ -98,7 +99,7 @@ const faqs: LandingFaq[] = [
   },
   {
     question: 'How does virtual staging work?',
-    answer: `Instant HDR lighting polish is free and unlimited. Free accounts include ${FREE_MONTHLY_STAGINGS} free staging credits, pay-as-you-go Credit Packs start at S$${starterPack.priceSgd} (${starterPack.credits} credits, never expire), and Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) includes ${PRO_MONTHLY_STAGINGS} credits a month across 6 styles with 30-photo Drop & Go batches.`,
+    answer: `Instant HDR lighting polish is free and unlimited. Free accounts include ${FREE_MONTHLY_STAGINGS} one-time trial staging credits, pay-as-you-go Credit Packs start at S$${starterPack.priceSgd} (${starterPack.credits} credits, never expire), and Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) includes ${PRO_MONTHLY_STAGINGS} credits a month across 6 styles with 30-photo Drop & Go batches.`,
     figure: {
       src: '/guides/marketing-virtual-staging.jpg',
       alt: 'Before and staged bedroom comparison beside Kivilo Marketing campaign metrics.',
@@ -180,7 +181,7 @@ const structuredData = {
           name: 'Free',
           price: '0',
           priceCurrency: 'SGD',
-          description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited free HDR, ${FREE_DAILY_LISTING_COPIES} verified listing copies/day, ${FREE_CLIENT_CHECKS} CEA client checks, 1 GB storage.`,
+          description: `${FREE_ACTIVE_PROPERTIES} active properties, ${FREE_MONTHLY_STAGINGS} one-time trial virtual staging credits, unlimited free HDR, ${FREE_DAILY_LISTING_COPIES} verified listing copies/day, ${FREE_CLIENT_CHECKS} CEA client checks, 1 GB storage.`,
         },
         {
           '@type': 'Offer',
@@ -301,7 +302,7 @@ export default function LandingPage() {
               </p>
               <HeroStoreActions />
               <p className={styles.heroPlatformNote}>
-                Free for {FREE_ACTIVE_PROPERTIES} properties and {FREE_MONTHLY_STAGINGS} staging credits
+                Free for {FREE_ACTIVE_PROPERTIES} properties and {FREE_MONTHLY_STAGINGS} one-time trial staging credits
                 <span className={styles.heroPlatformDesktop}>
                   {' '}on web, iPhone, and Android. <AppInstallTrigger>Scan QR code</AppInstallTrigger>
                 </span>
@@ -552,7 +553,7 @@ export default function LandingPage() {
               <p className={styles.planTagline}>Real tenancies, signed PDFs, no card needed.</p>
               <ul className={styles.planFeatures}>
                 <li>{FREE_ACTIVE_PROPERTIES} active properties</li>
-                <li>{FREE_MONTHLY_STAGINGS} free virtual staging credits (try 2K HD or a 3-room batch)</li>
+                <li>{FREE_MONTHLY_STAGINGS} one-time trial staging credits (try 2K HD or a 3-room batch)</li>
                 <li>Unlimited free HDR lighting polish</li>
                 <li>{FREE_DAILY_LISTING_COPIES} verified listing copies/day &amp; {FREE_CLIENT_CHECKS} CEA client checks</li>
                 <li>1 GB storage &amp; offline photo queue</li>
@@ -618,6 +619,9 @@ export default function LandingPage() {
             <Link href="/virtual-staging#pricing">the full pricing breakdown</Link> or{' '}
             <Link href="/compare/kivilo-vs-boxbrownie">Kivilo vs BoxBrownie</Link>.
           </p>
+          <p className={styles.pricingTaxNote}>
+            All prices in SGD, GST included. PayNow and Card for credit packs; Card, Apple Pay, and Google Pay for Pro subscriptions.
+          </p>
         </section>
 
         <section id="questions" className={styles.faq} aria-labelledby="faq-title">
@@ -632,7 +636,9 @@ export default function LandingPage() {
               <details key={question} name="landing-faq">
                 <summary>
                   {question}
-                  <span aria-hidden="true">+</span>
+                  <span aria-hidden="true">
+                    <PlusIcon size={20} />
+                  </span>
                 </summary>
                 <p>{answer}</p>
                 {figure && (
@@ -659,25 +665,25 @@ export default function LandingPage() {
           </div>
           <nav aria-label="Staging and inspection guides">
             <Link href="/guides/rental-handover-checklist-singapore">
-              Singapore rental handover checklist <span aria-hidden="true">→</span>
+              Singapore rental handover checklist <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/virtual-staging">
-              Kivilo Virtual Staging &amp; Drop &amp; Go <span aria-hidden="true">→</span>
+              Kivilo Virtual Staging &amp; Drop &amp; Go <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/compare/kivilo-vs-virtual-staging-ai">
-              Kivilo vs Virtual Staging AI <span aria-hidden="true">→</span>
+              Kivilo vs Virtual Staging AI <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/compare/kivilo-vs-boxbrownie">
-              Kivilo vs BoxBrownie <span aria-hidden="true">→</span>
+              Kivilo vs BoxBrownie <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/guides/cea-virtual-staging-rules-singapore">
-              CEA virtual staging rules in Singapore <span aria-hidden="true">→</span>
+              CEA virtual staging rules in Singapore <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/tools">
-              Free Singapore agent tools (checklist, fair wear &amp; CEA copy) <span aria-hidden="true">→</span>
+              Free Singapore agent tools (checklist, fair wear &amp; CEA copy) <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/compare">
-              Compare all staging &amp; inspection apps <span aria-hidden="true">→</span>
+              Compare all staging &amp; inspection apps <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
           </nav>
         </section>

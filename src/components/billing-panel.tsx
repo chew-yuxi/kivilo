@@ -45,20 +45,21 @@ type BillingPanelProps = {
   stagingTopupRemaining: number
 }
 
-const PRO_BENEFITS = [
-  `${PRO_MONTHLY_STAGINGS} AI virtual staging credits every month (S$0.49/credit, 1 credit Standard, 2 credits 2K Studio HD)`,
-  'Unlimited active properties, check-ins, check-outs, and renewals',
-  '60-second room walkthrough videos for every inspection',
-  'Unlimited verified MRT and 1 km school listing copy',
-  'Unlimited CEA client due diligence checks',
-  '50 GB workspace storage per seat and 30-day Bin restore',
-]
-
 export function BillingPanel(props: BillingPanelProps) {
   const [interval, setInterval] = useState<'MONTH' | 'YEAR'>('MONTH')
   const [seats, setSeats] = useState(Math.max(1, props.seatsNeeded, props.currentSeats))
   const [pendingAction, setPendingAction] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const proPricePerCredit = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
+  const proBenefits = [
+    `${PRO_MONTHLY_STAGINGS} AI virtual staging credits every month (S$${proPricePerCredit}/credit, 1 credit Standard, 2 credits 2K Studio HD)`,
+    'Unlimited active properties, check-ins, check-outs, and renewals',
+    '60-second room walkthrough videos for every inspection',
+    'Unlimited verified MRT and 1 km school listing copy',
+    'Unlimited CEA client due diligence checks',
+    `${props.proStorageGib} GB workspace storage per seat and 30-day Bin restore`,
+  ]
 
   const unitMonthly =
     interval === 'YEAR' ? PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD : PRO_PRICE_SGD_PER_SEAT
@@ -105,13 +106,13 @@ export function BillingPanel(props: BillingPanelProps) {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
           <div className="rounded-xl bg-[#f5f5f7] px-3.5 py-3">
-            <p className="text-gray-500">{props.pro ? 'Monthly Pro allowance' : 'Free trial credits'}</p>
+            <p className="text-gray-600">{props.pro ? 'Monthly Pro allowance' : 'Free trial credits'}</p>
             <p className="mt-1 text-base font-semibold tabular-nums text-gray-900">
               {props.stagingAllowanceLeft} / {props.stagingLimit}
             </p>
           </div>
           <div className="rounded-xl bg-[#f5f5f7] px-3.5 py-3">
-            <p className="text-gray-500">Top-up packs (never expire)</p>
+            <p className="text-gray-600">Top-up packs (never expire)</p>
             <p className="mt-1 text-base font-semibold tabular-nums text-gray-900">
               {props.stagingTopupRemaining}
             </p>
@@ -285,9 +286,22 @@ export function BillingPanel(props: BillingPanelProps) {
           )}
 
           <ul className="mt-5 space-y-2.5 text-sm text-gray-200">
-            {PRO_BENEFITS.map((item) => (
+            {proBenefits.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
-                <span className="mt-0.5 text-[#f59bc0]" aria-hidden="true">✓</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  className="mt-1 h-4 w-4 shrink-0 text-[#f59bc0]"
+                >
+                  <path
+                    d="M3.25 8.5l3 3 6.5-6.5"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
                 <span>{item}</span>
               </li>
             ))}
@@ -295,7 +309,8 @@ export function BillingPanel(props: BillingPanelProps) {
 
           <p className="mt-4 text-xs text-gray-400">
             Free plan caps at {FREE_ACTIVE_PROPERTIES} active properties and {FREE_CLIENT_CHECKS} client checks.
-            Pro unlocks everything in one workspace and cuts staging to S$0.49/credit.
+            Pro unlocks everything in one workspace and cuts staging to S${proPricePerCredit}/credit. Prices include GST.
+            Card, Apple Pay, and Google Pay accepted for Pro subscriptions.
           </p>
 
           {props.airwallexSubCheckoutOpen ? (
@@ -330,15 +345,15 @@ export function BillingPanel(props: BillingPanelProps) {
       )}
 
       {/* Pay-As-You-Go Staging Credit Packs */}
-      <section className="rounded-2xl border border-gray-200 bg-white p-5">
+      <section id="billing" className="rounded-2xl border border-gray-200 bg-white p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-gray-900">
               Need AI staging without a subscription?
             </h2>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-gray-600">
               One-off credit packs never expire and work on Standard (1 credit) or Studio HD 2K (2 credits).
-              Card and PayNow accepted.
+              Prices include GST. Card, Apple Pay, Google Pay, and PayNow accepted for credit packs; Card, Apple Pay, and Google Pay for Pro subscriptions.
             </p>
           </div>
         </div>

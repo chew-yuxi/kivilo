@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { ArrowRightIcon } from '../../../components/icons'
 import { guides } from '../../../content/guides'
 import styles from '../resources.module.css'
 
@@ -60,7 +61,7 @@ export default function GuidesPage() {
               )}
               <h3><Link href={`/guides/${article.slug}`}>{article.title}</Link></h3>
               <p>{article.description}</p>
-              <Link href={`/guides/${article.slug}`}>Read the guide <span aria-hidden="true">→</span></Link>
+              <Link href={`/guides/${article.slug}`}>Read the guide <ArrowRightIcon size={16} /></Link>
             </article>
           )
         })}
@@ -88,7 +89,7 @@ export default function GuidesPage() {
               )}
               <h3><Link href={`/guides/${article.slug}`}>{article.title}</Link></h3>
               <p>{article.description}</p>
-              <Link href={`/guides/${article.slug}`}>Read the guide <span aria-hidden="true">→</span></Link>
+              <Link href={`/guides/${article.slug}`}>Read the guide <ArrowRightIcon size={16} /></Link>
             </article>
           )
         })}

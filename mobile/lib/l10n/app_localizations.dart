@@ -9574,7 +9574,7 @@ abstract class AppLocalizations {
   /// No description provided for @recallCheckOutBody.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place.'**
+  /// **'Withdraw this signing request and return to the walkthrough. Your notes and photos stay in place. Previously emailed signing links will stop working.'**
   String get recallCheckOutBody;
 
   /// No description provided for @optionalCheckOutSignatures.
@@ -11146,7 +11146,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingTeamManagedOnWeb.
   ///
   /// In en, this message translates to:
-  /// **'Team plans are managed on the web by a team owner or manager.'**
+  /// **'Team plans are managed by a team owner or manager.'**
   String get billingTeamManagedOnWeb;
 
   /// No description provided for @billingGooglePlayTerms.
@@ -11254,7 +11254,7 @@ abstract class AppLocalizations {
   /// No description provided for @stagingMonthlyRemainingSummary.
   ///
   /// In en, this message translates to:
-  /// **'{remaining} of {limit} credits left this month, HDR free'**
+  /// **'{remaining, plural, =1{1 monthly credit left, HDR free} other{{remaining} of {limit} credits left this month, HDR free}}'**
   String stagingMonthlyRemainingSummary(int remaining, int limit);
 
   /// No description provided for @stagingTryOwnPhotoFree.
@@ -11290,8 +11290,8 @@ abstract class AppLocalizations {
   /// No description provided for @stagingTrialRemainingNote.
   ///
   /// In en, this message translates to:
-  /// **'{limit, plural, =1{{remaining} of 1 free trial credit left. Walls, ceiling & room size stay locked.} other{{remaining} of {limit} free trial credits left. Walls, ceiling & room size stay locked.}}'**
-  String stagingTrialRemainingNote(int remaining, int limit);
+  /// **'{remaining, plural, =1{1 free trial credit left. Walls, ceiling & room size stay locked.} other{{remaining} free trial credits left. Walls, ceiling & room size stay locked.}}'**
+  String stagingTrialRemainingNote(int remaining);
 
   /// No description provided for @stagingNotEnoughCredits.
   ///
@@ -11362,7 +11362,7 @@ abstract class AppLocalizations {
   /// No description provided for @stagingCreditsLeftBadge.
   ///
   /// In en, this message translates to:
-  /// **'{remaining}/{limit} credits left'**
+  /// **'{remaining, plural, =1{1 credit left} other{{remaining}/{limit} credits left}}'**
   String stagingCreditsLeftBadge(int remaining, int limit);
 
   /// No description provided for @cddUpgradeToProBody.
@@ -11398,18 +11398,14 @@ abstract class AppLocalizations {
   /// No description provided for @errorReferralIneligible.
   ///
   /// In en, this message translates to:
-  /// **'Referral codes are only available for new accounts before their first handover or staging.'**
+  /// **'Referral codes apply to new accounts within 14 days before their first handover or staging.'**
   String get errorReferralIneligible;
 
   /// No description provided for @stagingMonthlyRemainingEditorNote.
   ///
   /// In en, this message translates to:
-  /// **'{remaining} of {limit} credits left this month ({plan}). Walls, ceiling & room size stay locked.'**
-  String stagingMonthlyRemainingEditorNote(
-    int remaining,
-    int limit,
-    String plan,
-  );
+  /// **'{remaining, plural, =1{1 monthly staging credit left. Walls, ceiling & room size stay locked.} other{{remaining} of {limit} monthly staging credits left. Walls, ceiling & room size stay locked.}}'**
+  String stagingMonthlyRemainingEditorNote(int remaining, int limit);
 
   /// No description provided for @stagingQualityStandardTitle.
   ///
@@ -11428,6 +11424,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trial used'**
   String get stagingTrialUsedBadge;
+
+  /// No description provided for @stagingTotalRemainingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining, plural, =1{1 staging credit left, HDR free} other{{remaining} staging credits left, HDR free}}'**
+  String stagingTotalRemainingSummary(int remaining);
+
+  /// No description provided for @stagingTotalRemainingEditorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining, plural, =1{1 staging credit left. Walls, ceiling & room size stay locked.} other{{remaining} staging credits left. Walls, ceiling & room size stay locked.}}'**
+  String stagingTotalRemainingEditorNote(int remaining);
+
+  /// No description provided for @stagingTotalCreditsLeftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining, plural, =1{1 credit left} other{{remaining} credits left}}'**
+  String stagingTotalCreditsLeftBadge(int remaining);
+
+  /// No description provided for @referralLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load referral details.'**
+  String get referralLoadFailed;
+
+  /// No description provided for @changesRecordedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change recorded} other{{count} changes recorded}}'**
+  String changesRecordedCount(int count);
+
+  /// No description provided for @viewCheckInReport.
+  ///
+  /// In en, this message translates to:
+  /// **'View check-in report'**
+  String get viewCheckInReport;
+
+  /// No description provided for @viewCheckOutReport.
+  ///
+  /// In en, this message translates to:
+  /// **'View check-out report'**
+  String get viewCheckOutReport;
+
+  /// No description provided for @viewCheckInSignatures.
+  ///
+  /// In en, this message translates to:
+  /// **'View check-in signatures'**
+  String get viewCheckInSignatures;
+
+  /// No description provided for @viewCheckOutSignatures.
+  ///
+  /// In en, this message translates to:
+  /// **'View check-out signatures'**
+  String get viewCheckOutSignatures;
+
+  /// No description provided for @continueCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue check-in'**
+  String get continueCheckIn;
+
+  /// No description provided for @continueCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue check-out'**
+  String get continueCheckOut;
 }
 
 class _AppLocalizationsDelegate

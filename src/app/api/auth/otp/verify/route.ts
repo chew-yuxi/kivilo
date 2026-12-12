@@ -15,8 +15,17 @@ const schema = z.object({
   code: z.string().trim().min(1),
   entryPoint: z.enum(['WEB', 'NATIVE']).optional(),
   referralCode: z.string().trim().max(32).optional(),
-  next: z.string().trim().max(512).optional(),
+  next: z.string().optional(),
 })
+
+function safeNextPathname(raw: string | undefined): string {
+  if (!raw) return ''
+  try {
+    return new URL(raw, 'https://my.kivilo.app').pathname
+  } catch {
+    return ''
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -27,13 +36,19 @@ export async function POST(request: Request) {
     const cookieStore = await cookies()
     const cookieRef = cookieStore.get(REFERRAL_COOKIE)?.value
     const normalizedCookieRef = normalizeReferralCode(cookieRef)
-    const normalizedRef = normalizeReferralCode(body.referralCode) ?? normalizedCookieRef
+    const normalizedBodyRef = normalizeReferralCode(body.referralCode)
+    const normalizedRef = normalizedBodyRef ?? normalizedCookieRef
+    const cookieCodeAttempted = Boolean(normalizedCookieRef && normalizedRef === normalizedCookieRef)
 
-    const nextPath = body.next ?? ''
-    const isNonAgentFlow = nextPath.startsWith('/sign/') || nextPath.startsWith('/cdd/')
+    const nextPathname = safeNextPathname(body.next)
+    const isNonAgentFlow =
+      nextPathname.startsWith('/sign/') ||
+      nextPathname.startsWith('/cdd/') ||
+      nextPathname.startsWith('/handover/') ||
+      nextPathname.startsWith('/updates/')
 
     // Clear malformed cookies immediately, and clear valid cookies only after a
-    // successful claim or a terminal ReferralError (never on transient DB errors).
+    // successful claim or when the cookie's own code hits a terminal ReferralError.
     let shouldClearReferralCookie = Boolean(cookieRef && !normalizedCookieRef)
 
     if (normalizedRef && !isNonAgentFlow) {
@@ -56,7 +71,7 @@ export async function POST(request: Request) {
         if (cookieRef) shouldClearReferralCookie = true
       } catch (error) {
         if (error instanceof ReferralError) {
-          if (cookieRef) shouldClearReferralCookie = true
+          if (cookieCodeAttempted) shouldClearReferralCookie = true
         } else {
           console.error('Auto-claim referral on sign-in failed:', error)
         }

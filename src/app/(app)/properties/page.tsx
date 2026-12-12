@@ -7,7 +7,7 @@ import { propertyWork, type PropertyStage } from '@/lib/property-work'
 import { dueRenewals } from '@/lib/renewals'
 import { RenewalCards } from '@/components/renewal-cards'
 import { PropertyRow } from '@/components/property-row'
-import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
+import { chosenWorkspace, WorkspaceSection, WorkspaceTeamFooter } from '@/components/workspace-section'
 import { PartyHomesSection } from '@/components/party-homes-section'
 import { listTenancies } from '@/lib/maintenance'
 import { listOwnedProperties } from '@/lib/owned-properties'
@@ -196,6 +196,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<'/prope
           />
         </div>
       )}
+      <WorkspaceTeamFooter w={w} chosen={chosen} />
     </div>
   )
 }

@@ -160,7 +160,7 @@ export function ResourcePage({ article, path, collection }: {
           <h2>{isStaging ? 'Stage your next listing free in Kivilo.' : 'Try your next handover in Kivilo.'}</h2>
           <p>
             {isStaging
-              ? `${FREE_MONTHLY_STAGINGS} free virtual staging credits, unlimited HDR polish, and ${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`
+              ? `${FREE_MONTHLY_STAGINGS} one-time trial staging credits, unlimited HDR polish, and ${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`
               : `${FREE_ACTIVE_PROPERTIES} active properties free. No credit card required.`}
           </p>
           <a

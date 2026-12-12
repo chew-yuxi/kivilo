@@ -1,6 +1,6 @@
 .console {
   width: 100%;
-  max-width: 1140px;
+  max-width: var(--wrap-max, min(1360px, 92vw));
   margin: 0 auto;
   background: #0d0d12;
   color: #ffffff;
@@ -272,17 +272,17 @@
   min-height: 48px;
   padding: 11px 22px;
   border-radius: 999px;
-  background: #db2777;
-  color: #ffffff;
+  background: #ffffff;
+  color: #111114;
   font-size: 15px;
   font-weight: 650;
   line-height: 1.25;
-  transition: background 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
 
 .playgroundPrimaryCta:hover {
-  background: #be185d;
-  color: #ffffff;
+  background: #f4f3f8;
+  color: #111114;
 }
 
 .playgroundSecondaryCta {

@@ -32,18 +32,15 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
               <KiviloMark size={26} />
               <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
             </Link>
-            <span className="hidden text-sm text-gray-400 sm:inline">{w.checkInCheckOut}</span>
+            <span className="hidden text-sm text-gray-600 sm:inline">{w.checkInCheckOut}</span>
             <div className="ml-auto flex items-center gap-3">
               <QueueStatus />
-              <Link href="/inspections" className="hidden min-h-11 items-center text-xs font-medium text-[#52525b] transition-colors hover:text-ink sm:inline-flex">
-                {w.myWork}
-              </Link>
               <Link href="/team" className="inline-flex min-h-11 items-center text-xs font-medium text-[#52525b] transition-colors hover:text-ink">
                 {w.team}
               </Link>
               {isAdmin(agent.email) && <Link href="/admin" className="text-link inline-flex min-h-11 items-center text-xs">{w.admin}</Link>}
               <ServiceWorker />
-              <Link href="/account" className="action-secondary px-3 text-xs">
+              <Link href="/account" className="action-secondary min-h-11 px-3 py-2 text-xs">
                 {w.account}
               </Link>
               {/* A phone header has room for the way home, Teams and Account; signing out,
@@ -54,7 +51,13 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
             </div>
           </div>
         </header>
-        <MainNavigation label={w.workspaceNav} properties={w.properties} repairs={w.repairs} studio={w.studio} />
+        <MainNavigation
+          label={w.workspaceNav}
+          properties={w.properties}
+          repairs={w.repairs}
+          studio={w.studio}
+          myWork={w.myWork}
+        />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10">{children}</main>
       </div>
     </UploadQueueProvider>
