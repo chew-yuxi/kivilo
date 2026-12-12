@@ -281,7 +281,9 @@ class KiviloDrawer extends StatelessWidget {
             ),
           ),
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
+            const Divider(height: 1),
+            const SizedBox(height: 14),
             if (actions.length <= 2)
               Row(
                 children: [
@@ -703,31 +705,17 @@ class KiviloNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final (fill, border) = switch (tone) {
-      KiviloTone.info => (
-        kivilo.roseBlush,
-        dark ? Colors.transparent : KiviloColors.pinkBorder,
-      ),
-      KiviloTone.warning => (
-        kivilo.amberSoft,
-        dark ? Colors.transparent : KiviloColors.amberBorder,
-      ),
-      KiviloTone.error => (
-        kivilo.redSoft,
-        dark ? Colors.transparent : KiviloColors.redBorder,
-      ),
-      KiviloTone.success => (
-        kivilo.greenSoft,
-        dark ? Colors.transparent : KiviloColors.greenBorder,
-      ),
+    final fill = switch (tone) {
+      KiviloTone.info => kivilo.roseBlush,
+      KiviloTone.warning => kivilo.amberSoft,
+      KiviloTone.error => kivilo.redSoft,
+      KiviloTone.success => kivilo.greenSoft,
     };
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(16),
-        border: dark ? null : Border.all(color: border),
       ),
       child: child,
     );

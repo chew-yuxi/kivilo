@@ -97,6 +97,8 @@ void main() {
     expect(find.text('Resend'), findsOneWidget);
     expect(find.text('Email signing link'), findsNothing);
 
+    await tester.ensureVisible(find.text('Resend'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Resend'));
     await tester.pumpAndSettle();
 
