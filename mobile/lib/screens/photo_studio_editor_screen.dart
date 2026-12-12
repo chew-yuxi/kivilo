@@ -870,7 +870,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                                 'Created',
                                                 style: TextStyle(
                                                   color: sheetKivilo.green,
-                                                  fontSize: 10,
+                                                  fontSize: 11,
                                                   fontWeight: FontWeight.w700,
                                                 ),
                                               ),
@@ -2048,7 +2048,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                           'HD',
                                           style: TextStyle(
                                             color: Colors.white,
-                                            fontSize: 8,
+                                            fontSize: 10,
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
@@ -2147,7 +2147,7 @@ class _StudioDockTool extends StatelessWidget {
                     color: primary
                         ? KiviloColors.ink.withValues(alpha: 0.78)
                         : Colors.white54,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -2269,7 +2269,7 @@ class MarketingQualityOptionCard extends StatelessWidget {
                         : selected
                         ? kivilo.ink
                         : kivilo.inkSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],

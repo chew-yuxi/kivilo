@@ -333,11 +333,12 @@ class _CampaignCopyKickoffSheetState extends State<CampaignCopyKickoffSheet> {
           ),
         const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kivilo.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: kivilo.hairline),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? kivilo.surfaceRaised
+                : kivilo.surface,
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,7 +351,7 @@ class _CampaignCopyKickoffSheetState extends State<CampaignCopyKickoffSheet> {
                 const SizedBox(height: 8),
                 Text(
                   'MRT: ${result.mrt.first}',
-                  style: text.bodySmall?.copyWith(
+                  style: text.bodyMedium?.copyWith(
                     color: kivilo.ink,
                     fontWeight: FontWeight.w500,
                   ),
@@ -360,18 +361,23 @@ class _CampaignCopyKickoffSheetState extends State<CampaignCopyKickoffSheet> {
                 const SizedBox(height: 4),
                 Text(
                   'Schools: ${result.schools.take(2).join(', ')}',
-                  style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+                  style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 190),
+                constraints: BoxConstraints(
+                  maxHeight: (MediaQuery.sizeOf(context).height * 0.25).clamp(
+                    130.0,
+                    260.0,
+                  ),
+                ),
                 child: SingleChildScrollView(
                   child: Text(
                     result.description,
-                    style: text.bodySmall?.copyWith(
-                      color: kivilo.inkSecondary,
-                      height: 1.45,
+                    style: text.bodyLarge?.copyWith(
+                      color: kivilo.ink,
+                      height: 1.5,
                     ),
                   ),
                 ),

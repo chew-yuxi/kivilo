@@ -358,12 +358,12 @@ void main() {
       expect(text.titleSmall?.fontSize, 15);
       expect(text.bodyLarge?.fontSize, 16);
       expect(text.bodyMedium?.fontSize, 14);
-      expect(text.bodySmall?.fontSize, 12);
+      expect(text.bodySmall?.fontSize, 13);
       expect(text.labelLarge?.fontSize, 14);
       expect(text.labelMedium?.fontSize, 12);
-      expect(text.labelSmall?.fontSize, 11);
+      expect(text.labelSmall?.fontSize, 12);
       expect(theme.listTileTheme.titleTextStyle?.fontSize, 16);
-      expect(theme.listTileTheme.subtitleTextStyle?.fontSize, 12);
+      expect(theme.listTileTheme.subtitleTextStyle?.fontSize, 13);
     }
   });
 

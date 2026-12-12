@@ -212,7 +212,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         ? t.signInCodeLabel
                         : t.signInEmailLabel,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1,
                       color: kivilo.inkSecondary,
@@ -277,7 +277,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     Text(
                       'PASSWORD',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1,
                         color: kivilo.inkSecondary,
