@@ -41,11 +41,13 @@ class _ReferralBillingApi extends Api {
 
   ReferralSummary? referralSummary;
   bool failReferrals = false;
+  bool failAgencies = false;
   final bool claimAlreadyClaimed;
   final int claimCreditsGranted;
   final List<AgencySummary> extraAgencies;
   final claimedCodes = <String>[];
   int fetchReferralsCalls = 0;
+  int agenciesCalls = 0;
 
   @override
   String? get currentOwnerId => 'agent-1';
@@ -54,8 +56,13 @@ class _ReferralBillingApi extends Api {
   Future<String?> workspacePreference() async => 'personal';
 
   @override
-  Future<AgencyIndex> agencies() async =>
-      AgencyIndex(agencies: extraAgencies, invitations: const []);
+  Future<AgencyIndex> agencies() async {
+    agenciesCalls++;
+    if (failAgencies) {
+      throw ApiFailure.noConnection;
+    }
+    return AgencyIndex(agencies: extraAgencies, invitations: const []);
+  }
 
   @override
   Future<StoreBillingStatus> playBillingStatus(String agencyId) async =>
@@ -175,6 +182,7 @@ class _ShareApi extends Api {
     this.shareUrl,
     this.inspectionShareToken = 'tok-123',
     this.inspectionShareUrl = 'https://my.kivilo.app/reports/tok-123',
+    this.mintedShareUrl = 'https://my.kivilo.app/reports/tok-123',
     this.failSecondInspectionFetch = false,
     this.shareFailsWith404 = false,
     this.signingParties = const [],
@@ -188,10 +196,11 @@ class _ShareApi extends Api {
   final String? signAs;
   final String? viewerRole;
   final bool? isAgent;
-  final String? shareToken;
-  final String? shareUrl;
-  final String? inspectionShareToken;
-  final String? inspectionShareUrl;
+  String? shareToken;
+  String? shareUrl;
+  String? inspectionShareToken;
+  String? inspectionShareUrl;
+  String mintedShareUrl;
   final bool failSecondInspectionFetch;
   final bool shareFailsWith404;
   final List<Map<String, dynamic>> signingParties;
@@ -262,7 +271,9 @@ class _ShareApi extends Api {
     if (shareFailsWith404) {
       throw const ApiFailure('Not found', 404);
     }
-    return 'https://my.kivilo.app/reports/tok-123';
+    inspectionShareUrl = mintedShareUrl;
+    shareUrl = mintedShareUrl;
+    return mintedShareUrl;
   }
 
   @override
@@ -865,6 +876,38 @@ void main() {
       expect(find.text('Give 3 staging credits, get 5'), findsOneWidget);
       expect(find.text('Could not load referral details.'), findsNothing);
     });
+
+    testWidgets('BillingScreen pull-to-refresh retries _initialize() after cold-start failure', (
+      tester,
+    ) async {
+      api.failAgencies = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: BillingScreen(api: api, billing: billing),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(api.agenciesCalls, 1);
+      expect(find.text(t.tryAgain), findsOneWidget);
+      expect(find.text(t.billingPlanFree), findsNothing);
+
+      // Pull-to-refresh must call _initialize(), not _load(), so teams and status load.
+      api.failAgencies = false;
+      unawaited(
+        tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(api.agenciesCalls, 2);
+      expect(find.text(t.billingPlanFree), findsOneWidget);
+      expect(find.text(t.tryAgain), findsNothing);
+
+      await tester.tap(find.text('Personal'));
+      await tester.pumpAndSettle();
+      expect(find.text('Marina Team'), findsOneWidget);
+    });
   });
 
   group('1-tap WhatsApp actions on ReportScreen, InspectionScreen, and ListingBlastSection', () {
@@ -1354,6 +1397,115 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.textContaining('OneMap'), findsNothing);
     });
+
+    testWidgets('InspectionScreen and ReportScreen clear stale cached share URL after refresh when server revokes link', (
+      tester,
+    ) async {
+      final launched = <Uri>[];
+      debugUrlLauncherOverride = (uri, {mode = LaunchMode.platformDefault}) async {
+        launched.add(uri);
+        return true;
+      };
+
+      tester.view.physicalSize = const Size(1179, 4000);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      // 1. InspectionScreen: mint link, then server revokes it, then refresh clears _sharedUrl.
+      final inspApi = _ShareApi(
+        inspectionStatus: 'COMPLETED',
+        inspectionShareToken: null,
+        inspectionShareUrl: null,
+        mintedShareUrl: 'https://my.kivilo.app/reports/tok-old',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('insp-revoke'),
+          theme: buildKiviloTheme(),
+          home: InspectionScreen(id: 'insp-revoke', api: inspApi),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Share on WhatsApp'), 200);
+      await tester.ensureVisible(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share on WhatsApp').last);
+      await tester.pumpAndSettle();
+      expect(inspApi.shareCalls, 1);
+      expect(
+        launched.last.queryParameters['text'],
+        contains('https://my.kivilo.app/reports/tok-old'),
+      );
+
+      // Server revokes link; pull-to-refresh must drop stale cached URL so next tap prompts and mints fresh link.
+      inspApi.inspectionShareToken = null;
+      inspApi.inspectionShareUrl = null;
+      inspApi.mintedShareUrl = 'https://my.kivilo.app/reports/tok-fresh';
+      unawaited(
+        tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Share on WhatsApp'), 200);
+      await tester.ensureVisible(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.cancel), findsOneWidget);
+      await tester.tap(find.text('Share on WhatsApp').last);
+      await tester.pumpAndSettle();
+      expect(inspApi.shareCalls, 2);
+      expect(
+        launched.last.queryParameters['text'],
+        contains('https://my.kivilo.app/reports/tok-fresh'),
+      );
+
+      // 2. ReportScreen: initialShareUrl is cleared after explicit refresh when server returns null shareUrl.
+      final reportApi = _ShareApi(
+        reportStatus: 'COMPLETED',
+        isAgent: true,
+        shareToken: null,
+        shareUrl: null,
+        mintedShareUrl: 'https://my.kivilo.app/reports/tok-report-new',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('rep-revoke'),
+          theme: buildKiviloTheme(),
+          home: ReportScreen(
+            id: 'insp-rep-revoke',
+            api: reportApi,
+            canShare: true,
+            initialShareUrl: 'https://my.kivilo.app/reports/tok-revoked',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Pull-to-refresh fetches fresh report (shareUrl: null) and clears _shareUrl.
+      unawaited(
+        tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.shareLinkWarning), findsOneWidget);
+      await tester.tap(find.text('Share on WhatsApp').last);
+      await tester.pumpAndSettle();
+      expect(reportApi.shareCalls, 1);
+      expect(
+        launched.last.queryParameters['text'],
+        contains('https://my.kivilo.app/reports/tok-report-new'),
+      );
+      expect(
+        launched.last.queryParameters['text'],
+        isNot(contains('tok-revoked')),
+      );
+    });
   });
 
   group('Referral/top-up credit math and HD fallback', () {
@@ -1550,6 +1702,153 @@ void main() {
         find.textContaining('You have used your 1 free staging credit'),
         findsNothing,
       );
+    });
+
+    test('ApiFailure filters "Add a credit pack" 403 copy to localized errorStagingLimit in en/zh/th', () {
+      for (final locale in const [Locale('en'), Locale('zh'), Locale('th')]) {
+        AppLanguage.resolve([locale]);
+        final failure = ApiFailure.fromDio(
+          _dioError(403, {
+            'error': 'staging_limit_reached',
+            'message':
+                'You have used all monthly staging credits. Add a credit pack to continue.',
+          }),
+        );
+        expect(failure.message, t.errorStagingLimit);
+        expect(failure.message.toLowerCase(), isNot(contains('credit pack')));
+      }
+    });
+
+    test('StagingUsage and StudioOverview default Free fallback to 3 credits', () {
+      final usage = StagingUsage.fromJson(const {'plan': 'FREE'});
+      expect(usage.limit, 3);
+
+      final overview = StudioOverview.fromJson(const {'stagingEnabled': true});
+      expect(overview.stagingUsage.limit, 3);
+      expect(overview.stagingUsage.remaining, 3);
+    });
+
+    testWidgets('Free trial with 1 credit left shows stagingQualityHdNeedsCredits (not Pro-only) and 0 credits downgrades HD to STANDARD', (
+      tester,
+    ) async {
+      const original = MarketingAsset(
+        id: 'orig-1',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        sortOrder: 0,
+        createdAt: '2026-12-12T00:00:00.000Z',
+        url: 'https://kivilo.test/orig.jpg',
+      );
+      const group = StudioPhotoGroup(original: original, variants: []);
+      const trialOneLeft = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: StagingUsage(
+          used: 2,
+          limit: 3,
+          remaining: 1,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+        assets: [original],
+      );
+      final api = _ShareApi(
+        refreshedMarketingWorkspace: const MarketingWorkspace(
+          propertyId: 'prop-1',
+          propertyAddress: '12 Marina Way',
+          country: 'SG',
+          stagingEnabled: true,
+          stagingUsage: StagingUsage(
+            used: 3,
+            limit: 3,
+            remaining: 0,
+            plan: 'FREE',
+            isTrial: true,
+          ),
+          assets: [original],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('editor-trial-one-left'),
+          theme: buildKiviloTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: trialOneLeft,
+            groups: const [group],
+            initialIndex: 0,
+            api: api,
+            imageFor: (_) => MemoryImage(_tinyPng),
+            bytesFor: (_) async => _tinyPng,
+            onWorkspaceChanged: () async => trialOneLeft,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stage room'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.stagingQualityHdNeedsCredits), findsOneWidget);
+      expect(find.text(t.stagingQualityHdProOnly), findsNothing);
+      await tester.tap(find.text(t.cancel));
+      await tester.pumpAndSettle();
+
+      // BatchStagingComposerScreen at 1 credit left also shows needs-credits copy.
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('composer-trial-one-left'),
+          theme: buildKiviloTheme(),
+          home: BatchStagingComposerScreen(
+            propertyId: 'prop-1',
+            workspace: trialOneLeft,
+            api: api,
+            imageFor: (_) => MemoryImage(_tinyPng),
+            initialGroups: const [group],
+            initialQuality: 'STUDIO_HD',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(t.stagingQualityHdNeedsCredits), findsOneWidget);
+      expect(find.text(t.stagingQualityHdProOnly), findsNothing);
+
+      // Submitting HD when credits drop to 0 downgrades quality to STANDARD (1 credit/photo, not 2).
+      const startHdWorkspace = MarketingWorkspace(
+        propertyId: 'prop-1',
+        propertyAddress: '12 Marina Way',
+        country: 'SG',
+        stagingEnabled: true,
+        stagingUsage: StagingUsage(
+          used: 1,
+          limit: 3,
+          remaining: 2,
+          plan: 'FREE',
+          isTrial: true,
+        ),
+        assets: [original],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('composer-drop-to-zero'),
+          theme: buildKiviloTheme(),
+          home: BatchStagingComposerScreen(
+            propertyId: 'prop-1',
+            workspace: startHdWorkspace,
+            api: api,
+            imageFor: (_) => MemoryImage(_tinyPng),
+            initialGroups: const [group],
+            initialQuality: 'STUDIO_HD',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stage 1 photo (2 credits)'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 photo, 1 credit'), findsOneWidget);
     });
   });
 }

@@ -43,7 +43,7 @@ class StagingUsage {
     final needsMoreSeats = json['needsMoreSeats'] == true;
     return StagingUsage(
       used: (json['used'] as num?)?.toInt() ?? 0,
-      limit: (json['limit'] as num?)?.toInt() ?? (plan == 'PRO' ? 100 : 1),
+      limit: (json['limit'] as num?)?.toInt() ?? (plan == 'PRO' ? 100 : 3),
       remaining: (json['remaining'] as num?)?.toInt() ?? 0,
       plan: plan,
       isTrial:
@@ -167,8 +167,8 @@ class StudioOverview {
     stagingUsage: json['stagingUsage'] == null
         ? const StagingUsage(
             used: 0,
-            limit: 1,
-            remaining: 1,
+            limit: 3,
+            remaining: 3,
             plan: 'FREE',
             isTrial: true,
           )

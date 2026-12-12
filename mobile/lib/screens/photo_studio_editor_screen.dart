@@ -767,8 +767,6 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                         title: t.stagingQualityHdTitle,
                         subtitle: canHd
                             ? t.stagingQualityHdSubtitle
-                            : usage.isTrial
-                            ? t.stagingQualityHdProOnly
                             : t.stagingQualityHdNeedsCredits,
                         selected: chosenQuality == 'STUDIO_HD' && canHd,
                         enabled: canHd,
@@ -1863,9 +1861,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                 !busy &&
                 selected.isStaged &&
                 usage != null &&
-                !usage.unlimited &&
-                !usage.needsMoreSeats &&
-                (usage.isTrial || usage.plan != 'PRO') &&
+                usage.canUpgrade &&
                 _billing != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
