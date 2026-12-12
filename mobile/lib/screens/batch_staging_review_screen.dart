@@ -509,14 +509,16 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Wrap(
+            child: KiviloButtonRow(
               spacing: 10,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
               children: [
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                     side: BorderSide(
                       color: isIncluded ? kivilo.green : Colors.white38,
                       width: isIncluded ? 1.5 : 1,
@@ -540,17 +542,29 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
                     size: 18,
                     color: isIncluded ? kivilo.green : Colors.white70,
                   ),
-                  label: Text(isIncluded ? 'Included' : 'Excluded'),
+                  label: Text(
+                    isIncluded ? 'Included' : 'Excluded',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                     side: const BorderSide(color: Colors.white38),
                     backgroundColor: Colors.white.withValues(alpha: 0.06),
                   ),
                   onPressed: isRestaging ? null : _regenerateCurrent,
                   icon: const Icon(Icons.refresh, size: 18),
-                  label: Text(isRestaging ? 'Staging...' : 'Regenerate'),
+                  label: Text(
+                    isRestaging ? 'Staging...' : 'Regenerate',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

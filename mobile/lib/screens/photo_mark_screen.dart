@@ -1305,22 +1305,26 @@ class _MarkEditorDrawerState extends State<_MarkEditorDrawer> {
             child: Text(t.saveMark),
           ),
           const SizedBox(height: 6),
-          Row(
+          KiviloButtonRow(
+            spacing: 10,
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _close(_MarkEditAction.redraw),
-                  icon: const Icon(Icons.gesture),
-                  label: Text(t.redraw),
+              OutlinedButton.icon(
+                onPressed: () => _close(_MarkEditAction.redraw),
+                icon: const Icon(Icons.gesture, size: 18),
+                label: Text(
+                  t.redraw,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: kiviloDangerOutlinedStyle(context),
-                  onPressed: () => _close(_MarkEditAction.delete),
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(t.delete),
+              OutlinedButton.icon(
+                style: kiviloDangerOutlinedStyle(context),
+                onPressed: () => _close(_MarkEditAction.delete),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: Text(
+                  t.delete,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

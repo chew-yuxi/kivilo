@@ -611,54 +611,64 @@ class _AddendaScreenState extends State<AddendaScreen>
               ),
             ],
             const SizedBox(height: kiviloHeadingGap),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final twoColumns =
-                    constraints.maxWidth >= 320 &&
-                    MediaQuery.textScalerOf(context).scale(15) <= 20;
-                final width = twoColumns
-                    ? (constraints.maxWidth - kiviloButtonGap) / 2
-                    : constraints.maxWidth;
-                final actions = [
-                  TextButton.icon(
-                    onPressed: _busy
-                        ? null
-                        : () => _addPhoto(draft, entry, ImageSource.camera),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    label: Text(t.takePhotoShort),
+            KiviloButtonRow(
+              spacing: kiviloButtonGap,
+              stackBelowWidth: 320,
+              children: [
+                TextButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => _addPhoto(draft, entry, ImageSource.camera),
+                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                  label: Text(
+                    t.takePhotoShort,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  TextButton.icon(
-                    onPressed: _busy
-                        ? null
-                        : () => _addPhoto(draft, entry, ImageSource.gallery),
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    label: Text(t.choosePhoto),
+                ),
+                TextButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => _addPhoto(draft, entry, ImageSource.gallery),
+                  icon: const Icon(
+                    Icons.add_photo_alternate_outlined,
+                    size: 18,
                   ),
-                  TextButton.icon(
-                    onPressed: _busy
-                        ? null
-                        : () => _editEntry(workspace, draft, entry),
-                    icon: const Icon(Icons.edit_outlined),
-                    label: Text(t.editChange),
+                  label: Text(
+                    t.choosePhoto,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  OutlinedButton.icon(
-                    onPressed: _busy
-                        ? null
-                        : () => _deleteEntry(draft, entry),
-                    style: kiviloDangerOutlinedStyle(context),
-                    icon: const Icon(Icons.delete_outline),
-                    label: Text(t.deleteChange),
+                ),
+              ],
+            ),
+            const SizedBox(height: kiviloButtonGap),
+            KiviloButtonRow(
+              spacing: kiviloButtonGap,
+              stackBelowWidth: 320,
+              children: [
+                TextButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => _editEntry(workspace, draft, entry),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text(
+                    t.editChange,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ];
-                return Wrap(
-                  spacing: kiviloButtonGap,
-                  runSpacing: kiviloButtonGap,
-                  children: [
-                    for (final action in actions)
-                      SizedBox(width: width, child: action),
-                  ],
-                );
-              },
+                ),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _deleteEntry(draft, entry),
+                  style: kiviloDangerOutlinedStyle(context),
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: Text(
+                    t.deleteChange,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

@@ -509,39 +509,28 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
         color: BottomNavigationBarTheme.of(context).backgroundColor,
         elevation: BottomNavigationBarTheme.of(context).elevation ?? 8.0,
         child: KiviloActionFooter(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
-              final buttonWidth = width < 270 * scale ? width : (width - kiviloButtonGap) / 2;
-              return Wrap(
-                spacing: kiviloButtonGap,
-                runSpacing: kiviloButtonGap,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  SizedBox(
-                    width: buttonWidth,
-                    child: FilledButton(
-                      onPressed: _creating ? null : _createProperty,
-                      child: const Text(
-                        'New property',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: buttonWidth,
-                    child: OutlinedButton(
-                      onPressed: _creating ? null : _openHandoverChoices,
-                      child: const Text(
-                        'Handover',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
+          child: KiviloButtonRow(
+            stackBelowWidth: 270,
+            children: [
+              FilledButton(
+                onPressed: _creating ? null : _createProperty,
+                child: const Text(
+                  'New property',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              OutlinedButton(
+                onPressed: _creating ? null : _openHandoverChoices,
+                child: const Text(
+                  'Handover',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ),
       ),

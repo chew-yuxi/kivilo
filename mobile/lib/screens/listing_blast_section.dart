@@ -909,44 +909,75 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                               ),
                               if (listing.published) ...[
                                 const SizedBox(height: 6),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 6,
-                                  children: [
-                                      if (data.channels[i].trackedUrl != null)
+                                Builder(
+                                  builder: (context) {
+                                    final channel = data.channels[i];
+                                    final copyActions = <Widget>[
+                                      if (channel.trackedUrl != null)
                                         OutlinedButton.icon(
                                           onPressed: () => _copy(
-                                            data.channels[i].trackedUrl!,
-                                            'Copied ${data.channels[i].label} tracked link',
+                                            channel.trackedUrl!,
+                                            'Copied ${channel.label} tracked link',
                                           ),
                                           icon: const Icon(
                                             Icons.link_outlined,
                                             size: 16,
                                           ),
-                                          label: Text(t.listingCopyLink),
-                                        ),
-                                      if (data.channels[i].portalCopy != null)
-                                        OutlinedButton.icon(
-                                          onPressed: () => _copyPortalText(
-                                            data,
-                                            data.channels[i],
+                                          label: Text(
+                                            t.listingCopyLink,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
+                                        ),
+                                      if (channel.portalCopy != null)
+                                        OutlinedButton.icon(
+                                          onPressed: () =>
+                                              _copyPortalText(data, channel),
                                           icon: const KiviloCopyIcon(size: 16),
-                                          label: Text(t.listingCopyText),
+                                          label: Text(
+                                            t.listingCopyText,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
-                                    if (data.channels[i].key == 'whatsapp' &&
-                                        data.channels[i].trackedUrl != null)
-                                      OutlinedButton.icon(
-                                        onPressed: () => _shareListingWhatsApp(
-                                          data,
-                                          data.channels[i].trackedUrl!,
-                                        ),
-                                        icon: const KiviloWhatsAppIcon(
-                                          size: 16,
-                                        ),
-                                        label: Text(t.whatsappLabel),
-                                      ),
-                                  ],
+                                    ];
+                                    final hasWhatsApp =
+                                        channel.key == 'whatsapp' &&
+                                        channel.trackedUrl != null;
+                                    if (copyActions.isEmpty && !hasWhatsApp) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        if (copyActions.isNotEmpty)
+                                          KiviloButtonRow(
+                                            spacing: 8,
+                                            children: copyActions,
+                                          ),
+                                        if (copyActions.isNotEmpty &&
+                                            hasWhatsApp)
+                                          const SizedBox(height: 8),
+                                        if (hasWhatsApp)
+                                          OutlinedButton.icon(
+                                            onPressed: () =>
+                                                _shareListingWhatsApp(
+                                                  data,
+                                                  channel.trackedUrl!,
+                                                ),
+                                            icon: const KiviloWhatsAppIcon(
+                                              size: 16,
+                                            ),
+                                            label: Text(
+                                              t.whatsappLabel,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  },
                                 ),
                               ],
                             ],
@@ -981,25 +1012,29 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 ])
                   if (imagePlan != null) ...[
                     const SizedBox(height: kiviloButtonGap),
-                    Row(
+                    KiviloButtonRow(
+                      stackBelowWidth: 300,
                       children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _exportingFloorPlan
-                                ? null
-                                : () => _shareFloorPlan(data, imagePlan),
-                            icon: const Icon(Icons.share_outlined, size: 18),
-                            label: Text(t.shareFloorPlan),
+                        OutlinedButton.icon(
+                          onPressed: _exportingFloorPlan
+                              ? null
+                              : () => _shareFloorPlan(data, imagePlan),
+                          icon: const Icon(Icons.share_outlined, size: 18),
+                          label: Text(
+                            t.shareFloorPlan,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(width: kiviloButtonGap),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _exportingFloorPlan
-                                ? null
-                                : () => _saveFloorPlanToPhotos(data, imagePlan),
-                            icon: const Icon(Icons.photo_outlined, size: 18),
-                            label: Text(t.saveFloorPlanToPhotos),
+                        OutlinedButton.icon(
+                          onPressed: _exportingFloorPlan
+                              ? null
+                              : () => _saveFloorPlanToPhotos(data, imagePlan),
+                          icon: const Icon(Icons.photo_outlined, size: 18),
+                          label: Text(
+                            t.saveFloorPlanToPhotos,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],

@@ -1275,32 +1275,66 @@ class _RoomScreenState extends State<RoomScreen> {
                           ? null
                           : t.itemsInRoom(room.items.length),
                       action: widget.editable
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (room.items.length > 1 || _selecting) ...[
-                                  TextButton(
-                                    onPressed: _busy
-                                        ? null
-                                        : () {
-                                            HapticFeedback.selectionClick();
-                                            setState(() {
-                                              _selecting = !_selecting;
-                                              _selected.clear();
-                                            });
-                                          },
-                                    child: Text(_selecting ? t.done : t.select),
+                          ? LayoutBuilder(
+                              builder: (context, constraints) {
+                                final compactStyle = TextButton.styleFrom(
+                                  minimumSize: const Size(0, 40),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
                                   ),
-                                  const SizedBox(width: 8),
-                                ],
-                                TextButton.icon(
-                                  onPressed: _busy || _addingItem || _selecting
-                                      ? null
-                                      : _addItem,
-                                  icon: const Icon(Icons.add),
-                                  label: Text(t.add),
-                                ),
-                              ],
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                );
+                                final buttons = <Widget>[
+                                  if (room.items.length > 1 || _selecting)
+                                    TextButton(
+                                      style: compactStyle,
+                                      onPressed: _busy
+                                          ? null
+                                          : () {
+                                              HapticFeedback.selectionClick();
+                                              setState(() {
+                                                _selecting = !_selecting;
+                                                _selected.clear();
+                                              });
+                                            },
+                                      child: Text(
+                                        _selecting ? t.done : t.select,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  TextButton.icon(
+                                    style: compactStyle,
+                                    onPressed:
+                                        _busy || _addingItem || _selecting
+                                        ? null
+                                        : _addItem,
+                                    icon: const Icon(Icons.add, size: 18),
+                                    label: Text(
+                                      t.add,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ];
+                                if (constraints.hasBoundedWidth) {
+                                  return KiviloButtonRow(
+                                    spacing: 8,
+                                    children: buttons,
+                                  );
+                                }
+                                return Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (var i = 0; i < buttons.length; i++) ...[
+                                      if (i > 0) const SizedBox(width: 8),
+                                      buttons[i],
+                                    ],
+                                  ],
+                                );
+                              },
                             )
                           : null,
                     ),
@@ -1836,28 +1870,43 @@ class _RoomScreenState extends State<RoomScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton(
-                  onPressed: _busy || _selected.isEmpty
-                      ? null
-                      : () => _setCondition(room),
-                  child: Text(t.setCondition),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _busy || _selected.isEmpty
+                    ? null
+                    : () => _setCondition(room),
+                child: Text(
+                  t.setCondition,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            KiviloButtonRow(
+              spacing: 8,
+              children: [
                 OutlinedButton(
                   onPressed: _busy || _selected.isEmpty
                       ? null
                       : () => _setNoteForSelected(room),
-                  child: const Text('Add note'),
+                  child: const Text(
+                    'Add note',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 OutlinedButton(
                   style: kiviloDangerOutlinedStyle(context),
                   onPressed: _busy || _selected.isEmpty
                       ? null
                       : () => _deleteSelectedItems(room),
-                  child: Text(t.delete),
+                  child: Text(
+                    t.delete,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -2056,21 +2105,26 @@ class _RoomScreenState extends State<RoomScreen> {
               const SizedBox(height: 2),
               Text(t.walkthroughStep1Body, style: text.bodyMedium),
               const SizedBox(height: 10),
-              Row(
+              KiviloButtonRow(
+                spacing: 10,
+                stackBelowWidth: 280,
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _busy ? null : () => unawaited(_rename(room)),
-                      child: Text(t.roomRename),
+                  OutlinedButton(
+                    onPressed: _busy ? null : () => unawaited(_rename(room)),
+                    child: Text(
+                      t.roomRename,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _busy
-                          ? null
-                          : () => setState(() => _guideStep = 1),
-                      child: Text(t.walkthroughConfirmRoom),
+                  FilledButton(
+                    onPressed: _busy
+                        ? null
+                        : () => setState(() => _guideStep = 1),
+                    child: Text(
+                      t.walkthroughConfirmRoom,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

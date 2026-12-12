@@ -480,34 +480,38 @@ class _ReportScreenState extends State<ReportScreen> {
                 style: text.labelLarge,
               ),
               const SizedBox(height: 6),
-              Row(
+              KiviloButtonRow(
+                stackBelowWidth: 280,
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _answering
-                          ? null
-                          : () => _answerStatement(
-                              report,
-                              assessment,
-                              agreed: true,
-                              party: party,
-                            ),
-                      icon: const Icon(Icons.handshake_outlined),
-                      label: Text(t.agrees),
+                  OutlinedButton.icon(
+                    onPressed: _answering
+                        ? null
+                        : () => _answerStatement(
+                            report,
+                            assessment,
+                            agreed: true,
+                            party: party,
+                          ),
+                    icon: const Icon(Icons.handshake_outlined, size: 18),
+                    label: Text(
+                      t.agrees,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: kiviloButtonGap),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _answering
-                          ? null
-                          : () => _answerStatement(
-                              report,
-                              assessment,
-                              agreed: false,
-                              party: party,
-                            ),
-                      child: Text(t.disputes),
+                  OutlinedButton(
+                    onPressed: _answering
+                        ? null
+                        : () => _answerStatement(
+                            report,
+                            assessment,
+                            agreed: false,
+                            party: party,
+                          ),
+                    child: Text(
+                      t.disputes,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -690,29 +694,9 @@ class _ReportScreenState extends State<ReportScreen> {
                 ),
                 child: Text(t.tenantHandover, textAlign: TextAlign.center),
               );
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-                  final sideBySide =
-                      constraints.maxWidth >= 340 && textScale <= 1.15;
-                  if (sideBySide) {
-                    return Row(
-                      children: [
-                        Expanded(child: handoverButton),
-                        const SizedBox(width: 10),
-                        Expanded(child: pdfButton),
-                      ],
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      handoverButton,
-                      const SizedBox(height: kiviloButtonGap),
-                      pdfButton,
-                    ],
-                  );
-                },
+              return KiviloButtonRow(
+                stackBelowWidth: 320,
+                children: [handoverButton, pdfButton],
               );
             },
           ),

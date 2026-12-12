@@ -1218,101 +1218,77 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                               ),
                             )
                           : allGroups.isNotEmpty && workspace != null
-                          ? Row(
+                          ? KiviloButtonRow(
                               children: [
-                                Expanded(
-                                  flex: 5,
-                                  child: FilledButton.icon(
-                                    style: FilledButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                      ),
-                                    ),
-                                    onPressed:
-                                        (_uploading ||
-                                            _savingAll ||
-                                            _queueingBatch)
-                                        ? null
-                                        : () => _openBatchComposer(
-                                            workspace,
-                                            allGroups,
-                                          ),
-                                    icon: const Icon(
-                                      Icons.bolt_outlined,
-                                      size: 18,
-                                    ),
-                                    label: Text(
-                                      _queueingBatch
-                                          ? 'Queueing...'
-                                          : 'Stage photos',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                                FilledButton.icon(
+                                  onPressed:
+                                      (_uploading ||
+                                          _savingAll ||
+                                          _queueingBatch)
+                                      ? null
+                                      : () => _openBatchComposer(
+                                          workspace,
+                                          allGroups,
+                                        ),
+                                  icon: const Icon(
+                                    Icons.bolt_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _queueingBatch
+                                        ? 'Queueing...'
+                                        : 'Stage photos',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                const SizedBox(width: kiviloButtonGap),
-                                Expanded(
-                                  flex: 5,
-                                  child: OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                      ),
-                                    ),
-                                    onPressed:
-                                        (_uploading ||
-                                            _savingAll ||
-                                            _queueingBatch)
-                                        ? null
-                                        : () => _pickAndUpload(camera: false),
-                                    icon: const Icon(
-                                      Icons.add_photo_alternate_outlined,
-                                      size: 18,
-                                    ),
-                                    label: Text(
-                                      _uploadButtonLabel,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                                OutlinedButton.icon(
+                                  onPressed:
+                                      (_uploading ||
+                                          _savingAll ||
+                                          _queueingBatch)
+                                      ? null
+                                      : () => _pickAndUpload(camera: false),
+                                  icon: const Icon(
+                                    Icons.add_photo_alternate_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _uploadButtonLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],
                             )
-                          : Row(
+                          : KiviloButtonRow(
                               children: [
-                                Expanded(
-                                  flex: 6,
-                                  child: FilledButton.icon(
-                                    onPressed: (_uploading || _savingAll)
-                                        ? null
-                                        : () => _pickAndUpload(camera: false),
-                                    icon: const Icon(
-                                      Icons.add_photo_alternate_outlined,
-                                      size: 18,
-                                    ),
-                                    label: Text(
-                                      _uploadButtonLabel,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                                FilledButton.icon(
+                                  onPressed: (_uploading || _savingAll)
+                                      ? null
+                                      : () => _pickAndUpload(camera: false),
+                                  icon: const Icon(
+                                    Icons.add_photo_alternate_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _uploadButtonLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                const SizedBox(width: kiviloButtonGap),
-                                Flexible(
-                                  flex: 5,
-                                  child: OutlinedButton.icon(
-                                    onPressed: (_uploading || _savingAll)
-                                        ? null
-                                        : () => _pickAndUpload(camera: true),
-                                    icon: const Icon(
-                                      Icons.camera_alt_outlined,
-                                      size: 18,
-                                    ),
-                                    label: const Text(
-                                      'Take photo',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                                OutlinedButton.icon(
+                                  onPressed: (_uploading || _savingAll)
+                                      ? null
+                                      : () => _pickAndUpload(camera: true),
+                                  icon: const Icon(
+                                    Icons.camera_alt_outlined,
+                                    size: 18,
+                                  ),
+                                  label: const Text(
+                                    'Take photo',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],
@@ -2116,9 +2092,8 @@ class _StagingProgressBanner extends StatelessWidget {
           ),
           if (!summary.hasActive && (onReview != null || onRetryFailed != null)) ...[
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (onReview != null)
                   FilledButton.icon(
@@ -2130,8 +2105,12 @@ class _StagingProgressBanner extends StatelessWidget {
                     icon: const Icon(Icons.compare_arrows_outlined, size: 16),
                     label: Text(
                       'Review & export (${summary.completedSourceIds.length})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                if (onReview != null && onRetryFailed != null)
+                  const SizedBox(height: 8),
                 if (onRetryFailed != null)
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
@@ -2140,7 +2119,11 @@ class _StagingProgressBanner extends StatelessWidget {
                     ),
                     onPressed: busy ? null : onRetryFailed,
                     icon: const Icon(Icons.replay, size: 16),
-                    label: Text('Retry ${summary.failed}'),
+                    label: Text(
+                      'Retry ${summary.failed}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
             ),

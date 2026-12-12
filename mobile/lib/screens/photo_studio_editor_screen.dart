@@ -747,36 +747,39 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                   style: Theme.of(sheetContext).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: MarketingQualityOptionCard(
-                        title: t.stagingQualityStandardTitle,
-                        subtitle: t.stagingQualityStandardSubtitle,
-                        selected: chosenQuality == 'STANDARD' && canStandard,
-                        enabled: canStandard,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setSheetState(() => chosenQuality = 'STANDARD');
-                        },
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: MarketingQualityOptionCard(
+                          title: t.stagingQualityStandardTitle,
+                          subtitle: t.stagingQualityStandardSubtitle,
+                          selected: chosenQuality == 'STANDARD' && canStandard,
+                          enabled: canStandard,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setSheetState(() => chosenQuality = 'STANDARD');
+                          },
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: MarketingQualityOptionCard(
-                        title: t.stagingQualityHdTitle,
-                        subtitle: canHd
-                            ? t.stagingQualityHdSubtitle
-                            : t.stagingQualityHdNeedsCredits,
-                        selected: chosenQuality == 'STUDIO_HD' && canHd,
-                        enabled: canHd,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setSheetState(() => chosenQuality = 'STUDIO_HD');
-                        },
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: MarketingQualityOptionCard(
+                          title: t.stagingQualityHdTitle,
+                          subtitle: canHd
+                              ? t.stagingQualityHdSubtitle
+                              : t.stagingQualityHdNeedsCredits,
+                          selected: chosenQuality == 'STUDIO_HD' && canHd,
+                          enabled: canHd,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setSheetState(() => chosenQuality = 'STUDIO_HD');
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -2261,7 +2264,7 @@ class MarketingQualityOptionCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodySmall?.copyWith(
                     color: !enabled
