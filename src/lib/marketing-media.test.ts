@@ -77,6 +77,7 @@ describe('marketing-media helpers', () => {
       expect(prompt).toContain('ROOM FUNCTION FIDELITY')
       expect(prompt).toContain('WINDOWS, GLASS DOORS, CURTAINS & DAYLIGHT OPENINGS LOCK (ZERO EXCEPTIONS)')
       expect(prompt).toContain('sheer/day curtains')
+      expect(prompt).toContain('SOLID WALL LOCK (NEVER INVENT WINDOWS)')
       expect(prompt).toContain('NEVER place artwork, mirrors, TVs, paneling, or shelving over a window')
       expect(prompt).toContain('TRUE REAL-WORLD SCALE & CLEARANCE (NO MISREPRESENTATION)')
       expect(prompt).toContain('NEVER shrink or miniaturize furniture')
@@ -136,6 +137,35 @@ describe('marketing-media helpers', () => {
     expect(openingFail.windowsPreserved).toBe(true)
     expect(openingFail.openingsPreserved).toBe(false)
     expect(openingFail.violation).toBeTruthy()
+
+    const addedFlagFail = parseArchitectureCheck(
+      JSON.stringify({
+        originalWindowCount: 1,
+        stagedWindowCount: 2,
+        windowsPreserved: true,
+        noAddedWindows: false,
+        openingsPreserved: true,
+        violation: 'A new grilled window was invented on the right solid wall.',
+      }),
+    )
+    expect(addedFlagFail).toEqual({
+      windowsPreserved: false,
+      openingsPreserved: true,
+      violation: 'A new grilled window was invented on the right solid wall.',
+    })
+
+    const countMismatchFail = parseArchitectureCheck(
+      JSON.stringify({
+        originalWindowCount: 1,
+        stagedWindowCount: 2,
+        windowsPreserved: true,
+        noAddedWindows: true,
+        openingsPreserved: true,
+        violation: null,
+      }),
+    )
+    expect(countMismatchFail.windowsPreserved).toBe(false)
+    expect(countMismatchFail.violation).toContain('original had 1, staged has 2')
 
     expect(parseArchitectureCheck('not json')).toEqual({
       windowsPreserved: true,

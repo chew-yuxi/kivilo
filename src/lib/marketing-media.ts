@@ -754,7 +754,7 @@ export async function detectRoomClassificationFromImage(
         ],
         generationConfig: {
           temperature: 0,
-          maxOutputTokens: 180,
+          maxOutputTokens: 512,
           responseMimeType: 'application/json',
           thinkingConfig: { thinkingLevel: 'minimal' },
         },
@@ -817,7 +817,7 @@ export function buildVirtualStagingPrompt(
   return [
     ...(trimmedCorrection
       ? [
-          `CORRECTION REQUIRED (PREVIOUS RENDER REJECTED): ${trimmedCorrection} Fix this strictly: keep every original window, glass door, curtain, sheer drape, blind, and structural opening in its exact original pixel position without covering, walling over, or replacing it.`,
+          `CORRECTION REQUIRED (PREVIOUS RENDER REJECTED): ${trimmedCorrection} Fix this strictly: keep every original window, glass door, curtain, sheer drape, blind, and structural opening in its exact original pixel position without covering, walling over, or replacing it, AND remove any invented window, grille, or opening on walls that were solid in the input photo.`,
         ]
       : []),
     intro,
@@ -825,16 +825,18 @@ export function buildVirtualStagingPrompt(
     'CRITICAL GEOMETRY, DIMENSION & SCALE LOCK (DO NOT VIOLATE):',
     '0. ROOM FUNCTION FIDELITY: First inspect the actual room shown in the photograph. Preserve its true room type from visual evidence (e.g., if a bed frame or wardrobe is visible, stage strictly as a bedroom; if cabinetry/sink, as a kitchen; if shower/vanity, as a bathroom). Use any agent label only as a hint for completely bare, ambiguous rooms.',
     '1. Keep the EXACT camera position, lens focal length, field of view, and framing of the input photo. Do NOT zoom in, crop, widen, pan, tilt, or shift perspective.',
-    '2. WINDOWS, GLASS DOORS, CURTAINS & DAYLIGHT OPENINGS LOCK (ZERO EXCEPTIONS): Every window, sliding glass door, balcony glass, bay window, casement, transom, glass partition, and every window opening covered by translucent sheer/day curtains, blackout curtains, roller blinds, or Venetian blinds MUST remain in its exact original pixel position, width, height, and natural daylight glow. Translucent white or sheer day curtains and blinds indicate a real window behind them: keep the sheer curtains/blinds and the exterior daylight shining through them intact across the exact same span. NEVER remove, erase, shrink, shift, narrow, wall over, brick over, plaster over, or replace any window, sliding glass door, or curtained/blinded window opening with a solid wall, drywall, feature wall, paneling, headboard, mirror, cabinetry, TV, or framed artwork. NEVER block a window or glass door with tall solid furniture or opaque wall decor, and NEVER invent new fake windows where a solid wall exists. If a loose foreground item (such as a standing fan, chair, or clutter) partially overlaps a window or curtain and is removed, reconstruct the continuous window glass, frame, or sheer curtain behind it matching the rest of the opening, NEVER solid wall.',
+    '2. WINDOWS, GLASS DOORS, CURTAINS & DAYLIGHT OPENINGS LOCK (ZERO EXCEPTIONS):',
+    '2a. PRESERVE EXISTING OPENINGS: Every window, sliding glass door, balcony glass, bay window, casement, transom, glass partition, and every window opening covered by translucent sheer/day curtains, blackout curtains, roller blinds, or Venetian blinds MUST remain in its exact original pixel position, width, height, and natural daylight glow. Translucent white or sheer day curtains and blinds indicate a real window behind them: keep the sheer curtains/blinds and the exterior daylight shining through them intact across the exact same span. NEVER remove, erase, shrink, shift, narrow, wall over, brick over, plaster over, or replace any window, sliding glass door, or curtained/blinded window opening with a solid wall, drywall, feature wall, paneling, headboard, mirror, cabinetry, TV, or framed artwork. NEVER block a window or glass door with tall solid furniture or opaque wall decor. If a loose foreground item (such as a standing fan, chair, or clutter) partially overlaps an existing window or curtain and is removed, reconstruct the continuous window glass, frame, or sheer curtain behind it matching the rest of that existing opening.',
+    '2b. SOLID WALL LOCK (NEVER INVENT WINDOWS): Count the exact windows and glass openings visible in the input photo. Every solid blank wall (including any wall surface occluded behind people, chairs, tables, shelves, or clutter that you remove) MUST be reconstructed strictly as a plain solid painted wall matching the surrounding plaster tone. NEVER invent, add, copy, mirror, or extend a new window, window grille, glass door, glass panel, or exterior daylight view onto any wall that did not clearly show a window in the input photo.',
     '3. Every wall corner, wall-to-floor seam, wall-to-ceiling junction, doorway, window edge, column, and beam MUST stay in the exact same pixel position as the input photo. Never pull walls closer or make the room appear smaller or larger.',
     '4. Keep the exact flooring material, tile/wood grid lines, skirting boards, windows, window frames, exterior view (except sky tone if Day-to-Dusk), and doors unchanged.',
     '5. Keep all permanent fixtures intact in their exact positions: air-conditioning units, ceiling fans, recessed lights, power sockets, switches, built-in wardrobes, and kitchen cabinetry.',
     '6. TRUE REAL-WORLD SCALE & CLEARANCE (NO MISREPRESENTATION): Match every added piece to real standard Singapore furniture dimensions calibrated against visible doors (~85-90 cm wide), ceiling height, floor tiles, skirting boards, power sockets, and any existing bed frame or built-in wardrobe. NEVER shrink or miniaturize furniture (no undersized beds, narrow toy sofas, or tiny tables) to make a compact room look falsely bigger, and NEVER oversize furniture. Keep at least 80-90 cm of clear unobstructed walking space around beds, doorways, sliding glass doors, and swing-open wardrobe doors. NEVER add a foot-of-bed bench, ottoman, pouf, extra accent chair, oversized rug, or side console unless there is at least 1.5 metres of wide open floor space beyond it.',
     '7. LESS IS MORE, STYLE EXISTING FURNITURE FIRST: Across every style, furnish with restraint using only the core essential pieces for the room; never cram corners or walkways with extra chairs, benches, consoles, dense decor, or multiple plants. When the room already contains a bed frame, desk, wardrobe, or sofa, dress and elevate those exact pieces (crisp hotel bedding, pillows, throw, table or floor lamp) instead of adding extra bulky items. Only place optional framed art on a clearly bare, solid, windowless drywall wall; NEVER place artwork, mirrors, TVs, paneling, or shelving over a window, glass door, curtain, sheer drape, or blind. Leave clear bare floor visible so the photo stays honest, natural, and faithful to the real unit.',
-    '8. Do not add watermarks, text overlays, logos, or borders. Output a realistic, natural-light architectural photograph faithful to the real unit, keeping all original windows, curtained window openings, and exterior daylight positions completely intact.',
+    '8. Do not add watermarks, text overlays, logos, or borders. Output a realistic, natural-light architectural photograph faithful to the real unit, keeping the exact same count and position of windows, solid walls, and exterior daylight openings as the input photo.',
     ...(trimmedCorrection
       ? [
-          `FINAL CHECK BEFORE OUTPUT: Verify against "${trimmedCorrection}" that every window, glass door, sheer curtain span, and exterior light opening from the input photo is preserved in its exact original pixel span.`,
+          `FINAL CHECK BEFORE OUTPUT: Verify against "${trimmedCorrection}" that every original window, glass door, and sheer curtain span is preserved in its exact original pixel span AND that ZERO new windows, grilles, or openings were added onto any solid wall.`,
         ]
       : []),
   ].join('\n')
@@ -865,14 +867,32 @@ export function parseArchitectureCheck(
     return { windowsPreserved: true, openingsPreserved: true, violation: null }
   }
 
-  const windowsPreserved = parsed.windowsPreserved !== false
+  const noAddedWindows = parsed.noAddedWindows !== false
+  const origCount =
+    typeof parsed.originalWindowCount === 'number' &&
+    Number.isFinite(parsed.originalWindowCount) &&
+    parsed.originalWindowCount >= 0
+      ? Math.round(parsed.originalWindowCount)
+      : null
+  const stagedCount =
+    typeof parsed.stagedWindowCount === 'number' &&
+    Number.isFinite(parsed.stagedWindowCount) &&
+    parsed.stagedWindowCount >= 0
+      ? Math.round(parsed.stagedWindowCount)
+      : null
+  const addedWindowCount =
+    origCount !== null && stagedCount !== null && stagedCount > origCount
+  const windowsPreserved =
+    parsed.windowsPreserved !== false && noAddedWindows && !addedWindowCount
   const openingsPreserved = parsed.openingsPreserved !== false
   const rawViolation =
     typeof parsed.violation === 'string' ? parsed.violation.trim() : ''
   const violation =
     !windowsPreserved || !openingsPreserved
       ? rawViolation ||
-        'Windows or structural openings from the original photo were altered or removed.'
+        (!noAddedWindows || addedWindowCount
+          ? `A new window or opening was added on a solid wall that did not exist in the original photo${origCount !== null && stagedCount !== null ? ` (original had ${origCount}, staged has ${stagedCount})` : ''}.`
+          : 'Windows or structural openings from the original photo were altered or removed.')
       : null
 
   return { windowsPreserved, openingsPreserved, violation }
@@ -918,13 +938,15 @@ export const verifyStagingArchitectureWithGemini: StagingArchitectureVerifier = 
               {
                 text: [
                   `Compare Image 1 (ORIGINAL real estate room photo) and Image 2 (AI-STAGED photo, requested style: ${input.style}).`,
-                  'Verify whether all windows and structural openings from Image 1 remain preserved in Image 2.',
+                  'Perform a strict wall-by-wall architectural check (left wall, center/back wall, and right wall) to verify ZERO windows were removed AND ZERO new windows were added.',
                   'CRITICAL RULES:',
-                  '- Translucent white sheer/day curtains, closed roller or Venetian blinds, and bright daylight spans framed by side drapes ARE real window openings.',
-                  '- Set "windowsPreserved": false if ANY window, sliding glass door, balcony glass, or sheer-curtained/blinded window span from Image 1 was removed, erased, walled/plastered/paneled over, replaced with a solid wall, feature wall, framed artwork, mirror, TV, headboard, or cabinetry, noticeably shrunk/narrowed/shifted, blocked by tall solid furniture or opaque wall decor, OR if a brand-new fake window was invented on a solid wall.',
-                  '- Set "openingsPreserved": false if ANY structural doorway, archway, column, or major wall boundary from Image 1 was removed, moved, or drastically reshaped.',
-                  '- Do NOT fail for valid staging edits: replacing, adding, or removing loose furniture or clutter (such as removing a standing fan, boxes, or chairs), dressing a bed or sofa, changing rugs or lamps, hanging art on a clearly solid windowless drywall wall, minor neatening of curtain folds while keeping the same window/sheer span and daylight glow in the same position, low sofa backs or bed headboards sitting below an intact window sill without covering the window, or exterior sky/lighting shifts for DAY_TO_DUSK.',
-                  'Reply strictly with JSON matching {"windowsPreserved": boolean, "openingsPreserved": boolean, "violation": string | null}. When either boolean is false, set "violation" to one short plain sentence describing what changed.',
+                  '1. Count every distinct window, grilled window, sliding glass door, balcony glass, or curtained/blinded window opening visible in Image 1 ("originalWindowCount") and in Image 2 ("stagedWindowCount").',
+                  '2. Translucent white sheer/day curtains, closed roller or Venetian blinds, and bright daylight spans framed by side drapes ARE real window openings.',
+                  '3. Set "windowsPreserved": false if ANY window, sliding glass door, balcony glass, or sheer-curtained/blinded window span from Image 1 was removed, erased, walled/plastered/paneled over, replaced with a solid wall, feature wall, framed artwork, mirror, TV, headboard, or cabinetry, noticeably shrunk/narrowed/shifted, or blocked by tall solid furniture.',
+                  '4. Set "noAddedWindows": false if Image 2 adds, invents, copies, mirrors, or opens ANY new window, window grille, glass door, or exterior daylight view on a wall that was solid, blank, or hidden behind people/furniture/clutter in Image 1 (for example, inventing a second grilled window on the right wall when Image 1 only had a solid plaster wall behind people or chairs).',
+                  '5. Set "openingsPreserved": false if ANY structural doorway, archway, column, or major wall boundary from Image 1 was removed, moved, or drastically reshaped.',
+                  '6. Do NOT fail for valid staging edits: removing people or loose furniture/clutter, replacing or adding furniture, dressing a bed or sofa, changing rugs or lamps, hanging art on a clearly solid windowless drywall wall, minor neatening of curtain folds while keeping the same window span, low furniture below an intact window sill, or sky/lighting shifts for DAY_TO_DUSK.',
+                  'Reply strictly with JSON matching {"originalWindowCount": number, "stagedWindowCount": number, "windowsPreserved": boolean, "noAddedWindows": boolean, "openingsPreserved": boolean, "violation": string | null}. When any boolean is false or stagedWindowCount != originalWindowCount, set "violation" to one short plain sentence naming which wall changed (e.g. "A new grilled window was invented on the right solid wall.").',
                 ].join('\n'),
               },
               {
@@ -944,9 +966,9 @@ export const verifyStagingArchitectureWithGemini: StagingArchitectureVerifier = 
         ],
         generationConfig: {
           temperature: 0,
-          maxOutputTokens: 220,
+          maxOutputTokens: 2048,
           responseMimeType: 'application/json',
-          thinkingConfig: { thinkingLevel: 'low' },
+          thinkingConfig: { thinkingLevel: 'medium' },
         },
       }),
     })

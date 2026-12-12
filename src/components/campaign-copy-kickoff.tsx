@@ -272,18 +272,18 @@ export function CampaignCopyKickoff({
                 )}
 
                 <div className="space-y-2 rounded-xl bg-[#f5f5f7] p-4">
-                  <p className="text-sm font-semibold text-ink">{result.headline}</p>
+                  <p className="text-base font-semibold text-ink">{result.headline}</p>
                   {result.amenities.mrt.length > 0 && (
-                    <p className="text-xs font-medium text-gray-800">
+                    <p className="text-sm font-medium text-gray-800">
                       MRT: {result.amenities.mrt[0]}
                     </p>
                   )}
                   {result.amenities.schools.length > 0 && (
-                    <p className="text-xs text-gray-600">
+                    <p className="text-sm text-gray-600">
                       Schools: {result.amenities.schools.slice(0, 2).join(', ')}
                     </p>
                   )}
-                  <pre className="max-h-44 overflow-y-auto whitespace-pre-wrap pt-1 font-sans text-xs leading-relaxed text-gray-700">
+                  <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap pt-1 font-sans text-[15px] leading-relaxed text-gray-800">
                     {result.description}
                   </pre>
                 </div>

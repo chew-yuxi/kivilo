@@ -355,7 +355,7 @@ export function ListingPublicView({
               {listing.description && (
                 <div className="mt-5 border-t border-gray-100 pt-4">
                   <h2 className="text-sm font-semibold text-gray-900">About this property</h2>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-700">
+                  <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-gray-700">
                     {listing.description}
                   </p>
                 </div>

@@ -1184,6 +1184,7 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                 controller: _description,
                 minLines: 4,
                 maxLines: 8,
+                style: text.bodyLarge?.copyWith(height: 1.5),
                 decoration: const InputDecoration(
                   labelText: 'Highlights & description',
                   hintText: 'High floor, 5 min to MRT, unblocked view...',
