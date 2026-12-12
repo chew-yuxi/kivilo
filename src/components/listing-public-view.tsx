@@ -287,7 +287,7 @@ export function ListingPublicView({
                       className="h-full w-full object-cover"
                     />
                     {photo.isVirtuallyStaged && (
-                      <span className="absolute bottom-0.5 right-0.5 rounded bg-black/70 px-1 text-[9px] font-semibold text-white">
+                      <span className="absolute bottom-0.5 right-0.5 rounded bg-black/70 px-1 text-[11px] font-semibold text-white">
                         Staged
                       </span>
                     )}

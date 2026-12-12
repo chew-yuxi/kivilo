@@ -237,18 +237,18 @@ export function BatchComposerModal({
                         className="h-full w-full object-cover"
                       />
                     )}
-                    <span className="absolute top-2 left-2 max-w-[75%] truncate rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-semibold text-white">
+                    <span className="absolute top-2 left-2 max-w-[75%] truncate rounded-full bg-black/75 px-2 py-0.5 text-xs font-semibold text-white">
                       {isUploading ? 'Detecting room...' : isError ? 'Upload failed' : slot.roomLabel}
                     </span>
                     {slot.reason && !isUploading && !isError && (
-                      <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-gray-800 shadow-sm">
+                      <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-xs font-semibold text-gray-800 shadow-sm">
                         {slot.reason}
                       </span>
                     )}
                   </div>
                   <div className="p-2.5">
                     {isError ? (
-                      <p className="text-[11px] text-red-700">{slot.uploadError ?? 'Failed'}</p>
+                      <p className="text-xs text-red-700">{slot.uploadError ?? 'Failed'}</p>
                     ) : (
                       <select
                         aria-label={`Action for ${slot.roomLabel}`}
@@ -617,7 +617,7 @@ export function BatchReviewModal({
                       alt={pair.root.roomLabel}
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute right-1 bottom-1 rounded bg-black/75 px-1 text-[9px] font-semibold text-white">
+                    <span className="absolute right-1 bottom-1 rounded bg-black/75 px-1 text-[11px] font-semibold text-white">
                       {isExcluded ? 'Off' : 'ZIP'}
                     </span>
                   </button>

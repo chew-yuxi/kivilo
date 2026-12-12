@@ -317,7 +317,7 @@ export function ListingBlastPanel({
             placeholder="Bright corner unit, 5 min walk to MRT, unblocked city view..."
             className="field mt-1 w-full"
           />
-          <p className="mt-1 text-[11px] text-gray-500">
+          <p className="mt-1 text-xs text-gray-500">
             Verified via OneMap and MOE data. Free: 3/day (0 staging credits), Pro: unlimited.
           </p>
         </div>
@@ -492,7 +492,7 @@ export function ListingBlastPanel({
             <div className="rounded-xl bg-gray-50 p-3.5">
               <p className="text-xs text-gray-500">Views</p>
               <p className="mt-1 text-xl font-bold text-gray-900">{data.analytics.totalViews}</p>
-              <p className="text-[11px] text-gray-500">{data.analytics.uniqueVisitors} unique</p>
+              <p className="text-xs text-gray-500">{data.analytics.uniqueVisitors} unique</p>
             </div>
             <div className="rounded-xl bg-gray-50 p-3.5">
               <p className="text-xs text-gray-500">Photo clicks</p>
@@ -549,7 +549,7 @@ export function ListingBlastPanel({
                       <p className="font-semibold text-gray-900">
                         {e.name} <span className="font-normal text-gray-500">({e.contact})</span>
                       </p>
-                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-700">
+                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
                         {e.sourceLabel}
                       </span>
                     </div>

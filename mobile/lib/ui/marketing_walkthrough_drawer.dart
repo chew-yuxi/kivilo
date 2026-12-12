@@ -178,10 +178,10 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
       top: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.90,
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -246,7 +246,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
               BeforeAfterComparisonViewer(
                 beforeImage: _imageFor(beforeUrl, cacheWidth: heroCacheWidth),
                 afterImage: _imageFor(afterUrl, cacheWidth: heroCacheWidth),
@@ -255,7 +255,7 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                 split: _split,
                 onSplitChanged: (next) => setState(() => _split = next),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               AnimatedSwitcher(
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
@@ -269,9 +269,12 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: kivilo.surfaceRaised,
                   borderRadius: BorderRadius.circular(16),
@@ -284,14 +287,14 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                       body:
                           'Free HDR lighting polish, 4 SG furnishing styles, plus Declutter and Blue sky & twilight.',
                     ),
-                    SizedBox(height: 10),
+                    SizedBox(height: 8),
                     _MiniBenefitRow(
                       icon: Icons.notes_outlined,
                       title: 'Auto-write copy, MRT & 1 km schools',
                       body:
                           'Portal-ready headlines, amenities, CEA mark, and tracked listing links.',
                     ),
-                    SizedBox(height: 10),
+                    SizedBox(height: 8),
                     _MiniBenefitRow(
                       icon: Icons.share_outlined,
                       title: 'Prove every landlord lead',
@@ -301,12 +304,12 @@ class _MarketingWalkthroughSheetState extends State<MarketingWalkthroughSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               FilledButton(
                 onPressed: () => _finish(true),
                 child: Text(ctaLabel),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               TextButton(
                 onPressed: () => _finish(false),
                 child: Text(

@@ -409,9 +409,9 @@ ThemeData buildKiviloTheme() {
       ),
       bodySmall: TextStyle(
         color: palette.inkSecondary,
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: FontWeight.w400,
-        height: 1.35,
+        height: 1.4,
       ),
       labelLarge: TextStyle(
         color: palette.ink,
@@ -425,7 +425,7 @@ ThemeData buildKiviloTheme() {
       ),
       labelSmall: TextStyle(
         color: palette.inkSecondary,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.2,
       ),
@@ -439,9 +439,9 @@ ThemeData buildKiviloTheme() {
       ),
       subtitleTextStyle: TextStyle(
         color: palette.inkSecondary,
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: FontWeight.w400,
-        height: 1.35,
+        height: 1.4,
       ),
     ),
     appBarTheme: AppBarTheme(
@@ -630,9 +630,9 @@ ThemeData buildKiviloDarkTheme() {
       ),
       bodySmall: TextStyle(
         color: palette.inkSecondary,
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: FontWeight.w400,
-        height: 1.35,
+        height: 1.4,
       ),
       labelLarge: TextStyle(
         color: palette.ink,
@@ -646,7 +646,7 @@ ThemeData buildKiviloDarkTheme() {
       ),
       labelSmall: TextStyle(
         color: palette.inkSecondary,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.2,
       ),
@@ -660,9 +660,9 @@ ThemeData buildKiviloDarkTheme() {
       ),
       subtitleTextStyle: TextStyle(
         color: palette.inkSecondary,
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: FontWeight.w400,
-        height: 1.35,
+        height: 1.4,
       ),
     ),
     appBarTheme: AppBarTheme(

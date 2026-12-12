@@ -1208,7 +1208,7 @@ class _ComposerTile extends StatelessWidget {
                             'Uploading...',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -1229,7 +1229,7 @@ class _ComposerTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                     const SizedBox(height: 1),
@@ -1244,7 +1244,7 @@ class _ComposerTile extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: isStage ? kivilo.accent : kivilo.inkSecondary,
                         fontWeight: FontWeight.w600,
-                        fontSize: 10,
+                        fontSize: 12,
                       ),
                     ),
                   ],

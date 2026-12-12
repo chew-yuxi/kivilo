@@ -97,7 +97,8 @@ void main() {
     expect(find.text('Repaired: Cracked basin'), findsOneWidget);
     expect(find.text('S\$420.00'), findsOneWidget);
     expect(find.text('10 Oct 2026'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('February 2025'), 300);
+    await tester.scrollUntilVisible(find.text('Tenancy began'), 300);
+    expect(find.text('February 2025'), findsOneWidget);
     expect(find.text('Tenancy began'), findsOneWidget);
     // Only the three maintenance rows can be opened by this viewer.
     expect(find.byIcon(Icons.chevron_right), findsNWidgets(3));

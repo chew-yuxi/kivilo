@@ -2289,7 +2289,7 @@ class _GalleryTile extends StatelessWidget {
                                   : 'Skipped',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -2315,7 +2315,7 @@ class _GalleryTile extends StatelessWidget {
                         statusLabel,
                         style: TextStyle(
                           color: hero.isStaged ? kivilo.ctaFg : Colors.white,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -2338,7 +2338,7 @@ class _GalleryTile extends StatelessWidget {
                           '$lookCount looks',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
