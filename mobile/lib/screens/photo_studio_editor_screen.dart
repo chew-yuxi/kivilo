@@ -1257,44 +1257,98 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
             color: _darkSurface,
             border: Border(top: BorderSide(color: _darkBorder)),
           ),
-          padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: _StudioDockTool(
-                  icon: Icons.flash_on,
-                  label: 'Lighting',
-                  badge: 'Free',
-                  onTap: busy ? null : _enhance,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StudioDockTool(
+                      icon: Icons.flash_on,
+                      label: 'Lighting',
+                      onTap: busy ? null : _enhance,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _StudioDockTool(
+                      icon: Icons.share_outlined,
+                      label: 'Export',
+                      onTap: busy ? null : _exportWatermark,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _StudioDockTool(
+                      icon: Icons.delete_outline,
+                      label: 'Delete',
+                      danger: true,
+                      onTap: busy ? null : _confirmDelete,
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: _StudioDockTool(
-                  icon: Icons.home_outlined,
-                  label: activeBgJob != null ? 'Staging...' : 'Stage room',
-                  badge: usage == null
-                      ? null
-                      : usage.unlimited
-                      ? 'Unlimited'
-                      : '${usage.remaining} left',
-                  primary: true,
-                  onTap: (busy || activeBgJob != null) ? null : _openStageSheet,
+              const SizedBox(height: 8),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: KiviloColors.darkRose,
+                  foregroundColor: KiviloColors.ink,
+                  disabledBackgroundColor: KiviloColors.darkRose.withValues(
+                    alpha: 0.35,
+                  ),
+                  disabledForegroundColor: KiviloColors.ink.withValues(
+                    alpha: 0.5,
+                  ),
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  shape: const StadiumBorder(),
                 ),
-              ),
-              Expanded(
-                child: _StudioDockTool(
-                  icon: Icons.share_outlined,
-                  label: 'Export',
-                  onTap: busy ? null : _exportWatermark,
-                ),
-              ),
-              Expanded(
-                child: _StudioDockTool(
-                  icon: Icons.delete_outline,
-                  label: 'Delete',
-                  danger: true,
-                  onTap: busy ? null : _confirmDelete,
+                onPressed: (busy || activeBgJob != null)
+                    ? null
+                    : _openStageSheet,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.home_outlined, size: 18),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        activeBgJob != null ? 'Staging...' : 'Stage room',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (usage != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: KiviloColors.ink.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          usage.unlimited
+                              ? 'Unlimited'
+                              : '${usage.remaining} left',
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: KiviloColors.ink,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -2097,15 +2151,11 @@ class _StudioDockTool extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.badge,
-    this.primary = false,
     this.danger = false,
   });
 
   final IconData icon;
   final String label;
-  final String? badge;
-  final bool primary;
   final bool danger;
   final VoidCallback? onTap;
 
@@ -2113,49 +2163,38 @@ class _StudioDockTool extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = onTap == null
         ? Colors.white30
-        : primary
-        ? KiviloColors.ink
         : danger
         ? const Color(0xFFFCA5A5)
         : Colors.white;
     return Material(
-      color: primary ? KiviloColors.darkRose : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
+      color: const Color(0xFF1A1B20),
+      shape: const StadiumBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: fg, size: 22),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (badge != null) ...[
-                const SizedBox(height: 1),
-                Text(
-                  badge!,
-                  maxLines: 1,
-                  style: TextStyle(
-                    color: primary
-                        ? KiviloColors.ink.withValues(alpha: 0.78)
-                        : Colors.white54,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+        child: SizedBox(
+          height: 40,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: fg, size: 16),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
       ),
