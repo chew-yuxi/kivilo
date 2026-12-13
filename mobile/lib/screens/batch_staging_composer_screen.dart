@@ -986,8 +986,7 @@ class _StylePillButton extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Material(
       color: selected ? kivilo.roseBlush : kivilo.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+      shape: StadiumBorder(
         side: BorderSide(
           color: selected ? kivilo.accent : kivilo.hairline,
           width: selected ? 1.5 : 1,
@@ -997,7 +996,7 @@ class _StylePillButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Text(
             label,
             style: text.labelLarge?.copyWith(
