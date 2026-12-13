@@ -228,8 +228,9 @@ class KiviloProgressBar extends StatelessWidget {
 }
 
 /// Lays out sibling action buttons at equal width and equal height with centered
-/// labels and compact horizontal padding, stacking full-width when narrow or at
-/// large text scales.
+/// labels and compact horizontal padding, automatically stacking full-width when
+/// narrow, at large text scales, or when a button label would wrap onto multiple
+/// lines (such as dynamic credit CTAs like "Regenerate (+1 credit)").
 class KiviloButtonRow extends StatelessWidget {
   const KiviloButtonRow({
     super.key,
@@ -237,12 +238,67 @@ class KiviloButtonRow extends StatelessWidget {
     this.spacing = kiviloButtonGap,
     this.stackBelowWidth = 0,
     this.stackAboveTextScale = 1.35,
+    this.autoStackWhenLong = true,
+    this.reverseWhenStacked = false,
   });
 
   final List<Widget> children;
   final double spacing;
   final double stackBelowWidth;
   final double stackAboveTextScale;
+  final bool autoStackWhenLong;
+  final bool reverseWhenStacked;
+
+  static Text? _extractDirectLabel(Widget widget) {
+    Widget? current = widget;
+    if (current is ButtonStyleButton) {
+      current = current.child;
+    }
+    if (current is Text) return current;
+    return null;
+  }
+
+  static bool _anyLabelTooWide({
+    required BuildContext context,
+    required List<Widget> children,
+    required double maxWidth,
+    required double spacing,
+  }) {
+    if (!maxWidth.isFinite || children.length < 2) return false;
+    final perButtonWidth =
+        (maxWidth - spacing * (children.length - 1)) / children.length;
+    final availableTextWidth = perButtonWidth - 26;
+    if (availableTextWidth <= 0) return true;
+    final theme = Theme.of(context);
+    final baseStyle =
+        theme.filledButtonTheme.style?.textStyle?.resolve(const {}) ??
+        const TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
+    final textDirection = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+
+    for (final child in children) {
+      final label = _extractDirectLabel(child);
+      if (label == null || label.data == null || label.data!.isEmpty) continue;
+      if (label.maxLines == 1 && label.overflow == TextOverflow.ellipsis) {
+        continue;
+      }
+      final painter = TextPainter(
+        text: TextSpan(
+          text: label.data,
+          style: label.style != null
+              ? baseStyle.merge(label.style)
+              : baseStyle,
+        ),
+        maxLines: 1,
+        textDirection: textDirection,
+        textScaler: textScaler,
+      )..layout();
+      if (painter.width > availableTextWidth) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -261,17 +317,27 @@ class KiviloButtonRow extends StatelessWidget {
         final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
         final stack =
             (stackBelowWidth > 0 && constraints.maxWidth < stackBelowWidth) ||
-            textScale > stackAboveTextScale;
+            textScale > stackAboveTextScale ||
+            (autoStackWhenLong &&
+                _anyLabelTooWide(
+                  context: context,
+                  children: children,
+                  maxWidth: constraints.maxWidth,
+                  spacing: spacing,
+                ));
         if (stack) {
+          final ordered = reverseWhenStacked
+              ? children.reversed.toList(growable: false)
+              : children;
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < children.length; i++) ...[
+              for (var i = 0; i < ordered.length; i++) ...[
                 if (i > 0) SizedBox(height: spacing),
                 DefaultTextStyle.merge(
                   textAlign: TextAlign.center,
-                  child: children[i],
+                  child: ordered[i],
                 ),
               ],
             ],
@@ -388,7 +454,12 @@ class KiviloDrawer extends StatelessWidget {
                 ],
               )
             else if (actions.length == 2)
-              KiviloButtonRow(spacing: 10, children: actions)
+              KiviloButtonRow(
+                spacing: 10,
+                reverseWhenStacked:
+                    actions.first is TextButton && actions.last is FilledButton,
+                children: actions,
+              )
             else
               LayoutBuilder(
                 builder: (context, constraints) {
