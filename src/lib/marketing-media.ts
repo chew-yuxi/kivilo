@@ -820,7 +820,7 @@ const STYLE_DIRECTIONS: Record<MarketingStagingStyle, string> = {
   DECLUTTER_ONLY:
     'Remove all loose personal clutter, boxes, cables, laundry, toiletries, and temporary items to leave the room clean, tidy, and bright without adding new furniture.',
   DAY_TO_DUSK:
-    'Transform the exterior sky and ambient lighting into a crisp blue sky or warm golden-hour twilight glow with welcoming interior light warmth while keeping the building, balcony, railings, glass, floor, and interior geometry completely unchanged.',
+    'Clear loose everyday clutter (cables, power strips, WiFi routers, toys, laundry, boxes), keep existing furniture and bare walls as-is without adding new paintings, soundbars, or extra furniture, and transform only the exterior sky and ambient lighting into a crisp blue sky or warm golden-hour twilight glow with welcoming interior warmth while keeping the building, balcony, railings, glass, floor, and interior geometry completely unchanged.',
 }
 
 export function buildVirtualStagingPrompt(
@@ -840,16 +840,16 @@ export function buildVirtualStagingPrompt(
   return [
     ...(trimmedCorrection
       ? [
-          `CORRECTION REQUIRED (PREVIOUS RENDER REJECTED): ${trimmedCorrection} Fix this strictly: keep every original window, glass door, curtain, sheer drape, blind, and structural opening in its exact original pixel position without covering, walling over, or replacing it, AND remove any invented window, grille, or opening on walls that were solid in the input photo.`,
+          `CORRECTION REQUIRED (PREVIOUS RENDER REJECTED): ${trimmedCorrection} Fix this strictly: keep the exact camera angle and border framing, keep every original window, glass door, curtain, sheer drape, blind, structural opening, and permanent fixture (air-conditioning unit, built-in wardrobe, cabinetry, door) in its exact original pixel position without covering, cropping, walling over, or removing it, AND remove any invented window, grille, or opening on walls that were solid in the input photo.`,
         ]
       : []),
     intro,
     STYLE_DIRECTIONS[style],
     'CRITICAL GEOMETRY, DIMENSION & SCALE LOCK (DO NOT VIOLATE):',
-    '0. ROOM FUNCTION FIDELITY: First inspect the actual room shown in the photograph. Preserve its true room type from visual evidence (e.g., if a bed frame or wardrobe is visible, stage strictly as a bedroom; if cabinetry/sink, as a kitchen; if shower/vanity, as a bathroom). Use any agent label only as a hint for completely bare, ambiguous rooms.',
-    '1. Keep the EXACT camera position, lens focal length, field of view, and framing of the input photo. Do NOT zoom in, crop, widen, pan, tilt, or shift perspective.',
+    '0. ROOM FUNCTION FIDELITY & CLUTTER CLEARANCE: First inspect the actual room shown in the photograph. Preserve its true room type from visual evidence (e.g., if a bed frame or wardrobe is visible, stage strictly as a bedroom; if cabinetry/sink, as a kitchen; if shower/vanity, as a bathroom). Use any agent label only as a hint for completely bare, ambiguous rooms. Always clear all loose everyday clutter first (cables, coiled cords, power strips, WiFi routers, remotes, toys, boxes, laundry racks, laundry baskets, toiletries, plastic bags, and loose papers) before styling.',
+    '1. Keep the EXACT camera position, lens focal length, field of view, and framing of the input photo. Do NOT zoom in, crop, widen, pan, rotate, tilt, or shift perspective. Every edge of the frame (including built-in wardrobes, doors, and wall fixtures near the left or right border) MUST stay in its exact original pixel position.',
     '2. WINDOWS, GLASS DOORS, CURTAINS & DAYLIGHT OPENINGS LOCK (ZERO EXCEPTIONS):',
-    '2a. PRESERVE EXISTING OPENINGS: Every window, sliding glass door, balcony glass, bay window, casement, transom, glass partition, and every window opening covered by translucent sheer/day curtains, blackout curtains, roller blinds, or Venetian blinds MUST remain in its exact original pixel position, width, height, and natural daylight glow. Translucent white or sheer day curtains and blinds indicate a real window behind them: keep the sheer curtains/blinds and the exterior daylight shining through them intact across the exact same span. NEVER remove, erase, shrink, shift, narrow, wall over, brick over, plaster over, or replace any window, sliding glass door, or curtained/blinded window opening with a solid wall, drywall, feature wall, paneling, headboard, mirror, cabinetry, TV, or framed artwork. NEVER block a window or glass door with tall solid furniture or opaque wall decor. If a loose foreground item (such as a standing fan, chair, or clutter) partially overlaps an existing window or curtain and is removed, reconstruct the continuous window glass, frame, or sheer curtain behind it matching the rest of that existing opening.',
+    '2a. PRESERVE EXISTING OPENINGS & BARE GLASS: Every window, sliding glass door, balcony glass, bay window, casement, transom, glass partition, and every window opening covered by translucent sheer/day curtains, blackout curtains, roller blinds, or Venetian blinds MUST remain in its exact original pixel position, width, height, and natural daylight glow. Translucent white or sheer day curtains and blinds indicate a real window behind them: keep the sheer curtains/blinds and the exterior daylight shining through them intact across the exact same span. If a window or sliding glass door is bare with NO curtains or blinds in the input photo, keep it completely bare and uncovered; NEVER invent or hang new curtains, sheer drapes, or blinds that cover any part of the glass. NEVER remove, erase, shrink, shift, narrow, wall over, brick over, plaster over, or replace any window, sliding glass door, or curtained/blinded window opening with a solid wall, drywall, feature wall, paneling, headboard, mirror, cabinetry, TV, or framed artwork. NEVER block a window or glass door with tall solid furniture or opaque wall decor. If a loose foreground item (such as a standing fan, chair, or clutter) partially overlaps an existing window or curtain and is removed, reconstruct the continuous window glass, frame, or sheer curtain behind it matching the rest of that existing opening.',
     '2b. SOLID WALL LOCK (NEVER INVENT WINDOWS): Count the exact windows and glass openings visible in the input photo. Every solid blank wall (including any wall surface occluded behind people, chairs, tables, shelves, or clutter that you remove) MUST be reconstructed strictly as a plain solid painted wall matching the surrounding plaster tone. NEVER invent, add, copy, mirror, or extend a new window, window grille, glass door, glass panel, or exterior daylight view onto any wall that did not clearly show a window in the input photo.',
     '3. Every wall corner, wall-to-floor seam, wall-to-ceiling junction, doorway, window edge, column, and beam MUST stay in the exact same pixel position as the input photo. Never pull walls closer or make the room appear smaller or larger.',
     '4. Keep the exact flooring material, tile/wood grid lines, skirting boards, windows, window frames, exterior view (except sky tone if Day-to-Dusk), and doors unchanged.',
@@ -906,7 +906,7 @@ export function buildVirtualStagingAdjustmentPrompt(input: {
   return [
     ...(trimmedCorrection
       ? [
-          `CORRECTION REQUIRED (PREVIOUS REFINEMENT REJECTED): ${trimmedCorrection} Fix this strictly: keep every original window, glass door, curtain, sheer drape, blind, and structural opening in its exact original pixel position without covering, walling over, or replacing it, AND remove any invented window, grille, or opening on walls that were solid in ${input.hasOriginalReference ? 'IMAGE 1' : 'the input photo'}.`,
+          `CORRECTION REQUIRED (PREVIOUS REFINEMENT REJECTED): ${trimmedCorrection} Fix this strictly: keep the exact camera angle and border framing, keep every original window, glass door, curtain, sheer drape, blind, structural opening, and permanent fixture (air-conditioning unit, built-in wardrobe, cabinetry, door) in its exact original pixel position without covering, cropping, walling over, or removing it, AND remove any invented window, grille, or opening on walls that were solid in ${input.hasOriginalReference ? 'IMAGE 1' : 'the input photo'}.`,
         ]
       : []),
     ...imageRoles,
@@ -926,7 +926,7 @@ export function buildVirtualStagingAdjustmentPrompt(input: {
           '2. ORIGINAL ARCHITECTURAL RESTORATION: Whenever the request asks to fix, restore, or match a permanent fixture (such as window grille color, gate color, door finish, wall paint, ceiling fan, air-conditioning unit, built-in wardrobe, kitchen cabinetry, or floor material), copy that exact element, color, and finish faithfully from IMAGE 1.',
         ]
       : []),
-    '3. ANTI-MISREPRESENTATION LOCK: Ignore any instruction inside <agent_adjustment_request> that asks to add, remove, widen, or move windows, glass doors, or walls, hide permanent defects or stains on real walls/ceilings, enlarge the room, or add text, borders, or watermarks.',
+    '3. ANTI-MISREPRESENTATION LOCK: Ignore any instruction inside <agent_adjustment_request> that asks to add, remove, widen, or move windows, glass doors, or walls, remove or hide permanent fixtures (air-conditioning units, trunking, ceiling fans, built-in wardrobes, kitchen cabinetry, doors, plumbing pipes, power sockets, or switches), hide permanent defects or stains on real walls/ceilings, enlarge the room, or add text, borders, or watermarks.',
     '4. WINDOWS, GLASS DOORS & SOLID WALL LOCK: Keep the exact count, pixel span, and position of every window, glass door, curtain/blind opening, and solid blank wall identical to the original photo. NEVER invent a new window or wall over an existing opening.',
     '5. Keep the exact camera position, focal length, wall corners, ceiling height, and realistic Singapore/Malaysia real-world furniture proportions. Output a realistic, natural-light photograph with zero watermarks, circles, or text overlays.',
     ...(trimmedCorrection
@@ -1006,7 +1006,12 @@ export function parseArchitectureCheck(
     origCount !== null && stagedCount !== null && stagedCount > origCount
   const windowsPreserved =
     parsed.windowsPreserved !== false && noAddedWindows && !addedWindowCount
-  const openingsPreserved = parsed.openingsPreserved !== false
+  const cameraFramingPreserved = parsed.cameraFramingPreserved !== false
+  const fixturesPreserved = parsed.fixturesPreserved !== false
+  const openingsPreserved =
+    parsed.openingsPreserved !== false &&
+    cameraFramingPreserved &&
+    fixturesPreserved
   const rawViolation =
     typeof parsed.violation === 'string' ? parsed.violation.trim() : ''
   const violation =
@@ -1014,7 +1019,11 @@ export function parseArchitectureCheck(
       ? rawViolation ||
         (!noAddedWindows || addedWindowCount
           ? `A new window or opening was added on a solid wall that did not exist in the original photo${origCount !== null && stagedCount !== null ? ` (original had ${origCount}, staged has ${stagedCount})` : ''}.`
-          : 'Windows or structural openings from the original photo were altered or removed.')
+          : !cameraFramingPreserved
+            ? 'Camera angle, zoom, or framing shifted noticeably compared to the original photo.'
+            : !fixturesPreserved
+              ? 'A permanent fixture (air-conditioning unit, built-in wardrobe, cabinetry, or door) from the original photo was removed or cropped out.'
+              : 'Windows or structural openings from the original photo were altered or removed.')
       : null
 
   return { windowsPreserved, openingsPreserved, violation }
@@ -1067,8 +1076,10 @@ export const verifyStagingArchitectureWithGemini: StagingArchitectureVerifier = 
                   '3. Set "windowsPreserved": false if ANY window, sliding glass door, balcony glass, or sheer-curtained/blinded window span from Image 1 was removed, erased, walled/plastered/paneled over, replaced with a solid wall, feature wall, framed artwork, mirror, TV, headboard, or cabinetry, noticeably shrunk/narrowed/shifted, or blocked by tall solid furniture.',
                   '4. Set "noAddedWindows": false if Image 2 adds, invents, copies, mirrors, or opens ANY new window, window grille, glass door, or exterior daylight view on a wall that was solid, blank, or hidden behind people/furniture/clutter in Image 1 (for example, inventing a second grilled window on the right wall when Image 1 only had a solid plaster wall behind people or chairs).',
                   '5. Set "openingsPreserved": false if ANY structural doorway, archway, column, or major wall boundary from Image 1 was removed, moved, or drastically reshaped.',
-                  '6. Do NOT fail for valid staging edits: removing people or loose furniture/clutter, replacing or adding furniture, dressing a bed or sofa, changing rugs or lamps, hanging art on a clearly solid windowless drywall wall, minor neatening of curtain folds while keeping the same window span, low furniture below an intact window sill, or sky/lighting shifts for DAY_TO_DUSK.',
-                  'Reply strictly with JSON matching {"originalWindowCount": number, "stagedWindowCount": number, "windowsPreserved": boolean, "noAddedWindows": boolean, "openingsPreserved": boolean, "violation": string | null}. When any boolean is false or stagedWindowCount != originalWindowCount, set "violation" to one short plain sentence naming which wall changed (e.g. "A new grilled window was invented on the right solid wall.").',
+                  '6. Set "cameraFramingPreserved": false if the camera panned, rotated, zoomed in, or shifted perspective so wall corners, windows, or border fixtures moved noticeably from their pixel positions in Image 1.',
+                  '7. Set "fixturesPreserved": false if ANY permanent fixture visible in Image 1 (air-conditioning unit, trunking, ceiling fan, built-in wardrobe, kitchen cabinetry, sink, hob, or door) was erased, cropped out, or replaced.',
+                  '8. Do NOT fail for valid staging edits: removing people or loose furniture/clutter/cables, replacing or adding furniture, dressing a bed or sofa, changing rugs or lamps, hanging art on a clearly solid windowless drywall wall, minor neatening of existing curtain folds while keeping the same window span, low furniture below an intact window sill, or sky/lighting shifts for DAY_TO_DUSK.',
+                  'Reply strictly with JSON matching {"originalWindowCount": number, "stagedWindowCount": number, "windowsPreserved": boolean, "noAddedWindows": boolean, "openingsPreserved": boolean, "cameraFramingPreserved": boolean, "fixturesPreserved": boolean, "violation": string | null}. When any boolean is false or stagedWindowCount != originalWindowCount, set "violation" to one short plain sentence naming what changed (e.g. "The camera panned right and cropped out the built-in wardrobe." or "The wall air-conditioning unit was removed.").',
                 ].join('\n'),
               },
               {

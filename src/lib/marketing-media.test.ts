@@ -77,7 +77,9 @@ describe('marketing-media helpers', () => {
       const prompt = buildVirtualStagingPrompt(style, 'Living room')
       expect(prompt).toContain('Living room')
       expect(prompt).toContain('CRITICAL GEOMETRY, DIMENSION & SCALE LOCK')
-      expect(prompt).toContain('ROOM FUNCTION FIDELITY')
+      expect(prompt).toContain('ROOM FUNCTION FIDELITY & CLUTTER CLEARANCE')
+      expect(prompt).toContain('power strips, WiFi routers')
+      expect(prompt).toContain('NEVER invent or hang new curtains, sheer drapes, or blinds')
       expect(prompt).toContain('WINDOWS, GLASS DOORS, CURTAINS & DAYLIGHT OPENINGS LOCK (ZERO EXCEPTIONS)')
       expect(prompt).toContain('sheer/day curtains')
       expect(prompt).toContain('SOLID WALL LOCK (NEVER INVENT WINDOWS)')
@@ -169,6 +171,40 @@ describe('marketing-media helpers', () => {
     )
     expect(countMismatchFail.windowsPreserved).toBe(false)
     expect(countMismatchFail.violation).toContain('original had 1, staged has 2')
+
+    const framingFail = parseArchitectureCheck(
+      JSON.stringify({
+        originalWindowCount: 1,
+        stagedWindowCount: 1,
+        windowsPreserved: true,
+        noAddedWindows: true,
+        openingsPreserved: true,
+        cameraFramingPreserved: false,
+        fixturesPreserved: true,
+        violation: 'The camera panned right and cropped out the built-in wardrobe.',
+      }),
+    )
+    expect(framingFail).toEqual({
+      windowsPreserved: true,
+      openingsPreserved: false,
+      violation: 'The camera panned right and cropped out the built-in wardrobe.',
+    })
+
+    const fixtureFail = parseArchitectureCheck(
+      JSON.stringify({
+        originalWindowCount: 1,
+        stagedWindowCount: 1,
+        windowsPreserved: true,
+        noAddedWindows: true,
+        openingsPreserved: true,
+        cameraFramingPreserved: true,
+        fixturesPreserved: false,
+        violation: null,
+      }),
+    )
+    expect(fixtureFail.windowsPreserved).toBe(true)
+    expect(fixtureFail.openingsPreserved).toBe(false)
+    expect(fixtureFail.violation).toContain('permanent fixture')
 
     expect(parseArchitectureCheck('not json')).toEqual({
       windowsPreserved: true,
@@ -420,6 +456,7 @@ describe('marketing-media helpers', () => {
     )
     expect(dualPrompt).toContain('ORIGINAL ARCHITECTURAL RESTORATION')
     expect(dualPrompt).toContain('ANTI-MISREPRESENTATION LOCK')
+    expect(dualPrompt).toContain('remove or hide permanent fixtures (air-conditioning units')
 
     const orphanPrompt = buildVirtualStagingAdjustmentPrompt({
       style: 'JAPANDI',
