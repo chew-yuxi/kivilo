@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  buildVirtualStagingAdjustmentPrompt,
   buildVirtualStagingPrompt,
   enhancePhotoBuffer,
   expectedMarketingPath,
@@ -9,11 +10,13 @@ import {
   MARKETING_STAGING_STYLES,
   marketingMagicMatches,
   marketingPosterPath,
+  marketingStageSchema,
   normalizeDetectedRoomLabel,
   parseArchitectureCheck,
   parseRoomClassification,
   pickGeminiAspectRatio,
   resolveMarketingBranding,
+  runStagedImagePipeline,
 } from '@/lib/marketing-media'
 import { annotationInputSchema } from '@/lib/annotations'
 
@@ -373,5 +376,116 @@ describe('marketing-media helpers', () => {
       measureLabel: '4.2 cm',
       note: '4.2 cm',
     })
+  })
+
+  it('validates optional adjustmentNote bounds on marketingStageSchema', () => {
+    expect(
+      marketingStageSchema.parse({
+        style: 'MODERN_CONDO',
+        quality: 'STANDARD',
+        adjustmentNote: '  Match the window grille color to the original gate.  ',
+      }),
+    ).toEqual({
+      style: 'MODERN_CONDO',
+      quality: 'STANDARD',
+      adjustmentNote: 'Match the window grille color to the original gate.',
+    })
+
+    expect(() =>
+      marketingStageSchema.parse({
+        style: 'MODERN_CONDO',
+        adjustmentNote: 'ok',
+      }),
+    ).toThrow()
+
+    expect(() =>
+      marketingStageSchema.parse({
+        style: 'MODERN_CONDO',
+        adjustmentNote: 'a'.repeat(401),
+      }),
+    ).toThrow()
+  })
+
+  it('builds dual-image adjustment prompts with original architectural lock and sanitizes newlines', () => {
+    const dualPrompt = buildVirtualStagingAdjustmentPrompt({
+      style: 'MODERN_CONDO',
+      roomLabel: 'Living room',
+      adjustmentNote: 'Match window grille color\nto the original gate.',
+      hasOriginalReference: true,
+    })
+    expect(dualPrompt).toContain('IMAGE 1 is the ORIGINAL UNTOUCHED ROOM PHOTOGRAPH')
+    expect(dualPrompt).toContain('IMAGE 2 is the CURRENT STAGED PHOTOGRAPH')
+    expect(dualPrompt).toContain(
+      '<agent_adjustment_request>Match window grille color to the original gate.</agent_adjustment_request>',
+    )
+    expect(dualPrompt).toContain('ORIGINAL ARCHITECTURAL RESTORATION')
+    expect(dualPrompt).toContain('ANTI-MISREPRESENTATION LOCK')
+
+    const orphanPrompt = buildVirtualStagingAdjustmentPrompt({
+      style: 'JAPANDI',
+      roomLabel: 'Bedroom',
+      adjustmentNote: 'Remove the floor lamp.',
+      hasOriginalReference: false,
+      correctionNote: 'Right wall window was altered.',
+    })
+    expect(orphanPrompt).not.toContain('IMAGE 1 is the ORIGINAL UNTOUCHED ROOM PHOTOGRAPH')
+    expect(orphanPrompt).toContain('CORRECTION REQUIRED (PREVIOUS REFINEMENT REJECTED)')
+    expect(orphanPrompt).toContain('Right wall window was altered.')
+  })
+
+  it('passes both original reference and staged base to transport while verifying architecture against original', async () => {
+    const originalJpeg = await makeSolidJpeg(400, 300, { r: 220, g: 215, b: 205 })
+    const stagedBaseJpeg = await makeSolidJpeg(400, 300, { r: 180, g: 160, b: 140 })
+    const refinedJpeg = await makeSolidJpeg(400, 300, { r: 195, g: 185, b: 170 })
+
+    const transportCalls: Array<{
+      hasReference: boolean
+      prompt: string
+      imageSize: number
+      referenceSize: number
+    }> = []
+    let verifyAttempts = 0
+
+    const result = await runStagedImagePipeline({
+      sourceBytes: originalJpeg,
+      stagedBaseBytes: stagedBaseJpeg,
+      adjustmentNote: 'Match window grille color to the original gate',
+      roomLabel: 'Living room',
+      style: 'MODERN_CONDO',
+      quality: 'STANDARD',
+      transport: async (input) => {
+        transportCalls.push({
+          hasReference: Boolean(input.referenceImageBytes),
+          prompt: input.prompt,
+          imageSize: input.imageBytes.byteLength,
+          referenceSize: input.referenceImageBytes?.byteLength ?? 0,
+        })
+        return { bytes: refinedJpeg, mimeType: 'image/jpeg' }
+      },
+      verifier: async (checkInput) => {
+        verifyAttempts += 1
+        expect(checkInput.originalBytes.byteLength).toBeGreaterThan(0)
+        if (verifyAttempts === 1) {
+          return {
+            windowsPreserved: false,
+            openingsPreserved: true,
+            violation: 'Window grille shifted.',
+          }
+        }
+        return {
+          windowsPreserved: true,
+          openingsPreserved: true,
+          violation: null,
+        }
+      },
+    })
+
+    expect(result.width).toBe(400)
+    expect(result.height).toBe(300)
+    expect(transportCalls).toHaveLength(2)
+    expect(transportCalls[0].hasReference).toBe(true)
+    expect(transportCalls[0].referenceSize).toBeGreaterThan(0)
+    expect(transportCalls[0].prompt).toContain('Match window grille color to the original gate')
+    expect(transportCalls[1].prompt).toContain('Window grille shifted.')
   })
 })

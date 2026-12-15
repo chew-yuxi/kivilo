@@ -491,10 +491,17 @@ class Api {
     String assetId, {
     required String style,
     String quality = 'STANDARD',
+    String? adjustmentNote,
   }) => _call(() async {
+    final trimmedNote = adjustmentNote?.trim();
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/properties/$propertyId/marketing/$assetId/stage',
-      data: {'style': style, 'quality': quality},
+      data: {
+        'style': style,
+        'quality': quality,
+        if (trimmedNote != null && trimmedNote.isNotEmpty)
+          'adjustmentNote': trimmedNote,
+      },
       options: Options(receiveTimeout: const Duration(seconds: 130)),
     );
     return MarketingAsset.fromJson(response.data!);

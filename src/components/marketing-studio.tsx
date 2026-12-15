@@ -50,6 +50,25 @@ const ROOM_PRESETS = [
   'Exterior',
 ] as const
 
+const STAGING_ADJUSTMENT_PRESETS = [
+  {
+    label: 'Match original fixtures',
+    note: 'Match the window grilles, door gates, and permanent fixtures to the exact colors and finishes in the original photo.',
+  },
+  {
+    label: 'Less furniture',
+    note: 'Use lighter, more minimal furniture with wider open floor space and remove extra decor.',
+  },
+  {
+    label: 'Fix lighting & shadows',
+    note: 'Make the natural daylight and furniture shadows more realistic and evenly balanced.',
+  },
+  {
+    label: 'Keep flooring exact',
+    note: 'Restore the exact flooring material, grain, and color from the original photo.',
+  },
+] as const
+
 type StagingQuality = StagingQualityTier
 
 function effectiveQualityFallback(q: StagingQuality, u: StagingUsageView): StagingQuality {
@@ -112,6 +131,12 @@ export function MarketingStudio({
   const [compareGroupId, setCompareGroupId] = useState<string | null>(null)
   const [compareTargetId, setCompareTargetId] = useState<string | null>(null)
   const [sliderPercent, setSliderPercent] = useState(50)
+  const [adjustTarget, setAdjustTarget] = useState<{
+    variant: MarketingAssetView
+    rootId: string
+  } | null>(null)
+  const [adjustNote, setAdjustNote] = useState('')
+  const [adjustQuality, setAdjustQuality] = useState<StagingQuality>('STANDARD')
   const [dragActive, setDragActive] = useState(false)
   const [composerOpen, setComposerOpen] = useState(false)
   const [composerSlots, setComposerSlots] = useState<ComposerSlot[]>([])
@@ -593,6 +618,66 @@ export function MarketingStudio({
       setError(err instanceof Error ? err.message : 'Could not rename this room.')
       return null
     } finally {
+      setBusyId(null)
+    }
+  }
+
+  function openAdjustModal(variant: MarketingAssetView, rootId: string) {
+    const preferredQuality: StagingQuality =
+      variant.qualityTier === 'STUDIO_HD' ? 'STUDIO_HD' : 'STANDARD'
+    setAdjustTarget({ variant, rootId })
+    setAdjustNote('')
+    setAdjustQuality(effectiveQualityFallback(preferredQuality, usage))
+    setError(null)
+  }
+
+  async function handleSubmitAdjustment() {
+    if (!adjustTarget) return
+    const trimmed = adjustNote.trim()
+    if (trimmed.length < 3 || actionLockRef.current) return
+    actionLockRef.current = true
+    const target = adjustTarget
+    const qualityToUse = effectiveQualityFallback(adjustQuality, usage)
+    setBusyId(`adjust:${target.variant.id}`)
+    setError(null)
+    setNotice(null)
+    try {
+      const response = await fetch(
+        `/api/v1/properties/${propertyId}/marketing/${target.variant.id}/stage`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            style: target.variant.stagingStyle ?? stagingStyle,
+            quality: qualityToUse,
+            adjustmentNote: trimmed,
+          }),
+        },
+      )
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        throw new Error(data.message ?? 'Could not adjust this staged photo.')
+      }
+      const created = data as MarketingAssetView
+      const freshRes = await fetch(`/api/v1/properties/${propertyId}/marketing`)
+      if (freshRes.ok) {
+        const fresh = (await freshRes.json()) as MarketingWorkspaceView
+        setAssets(fresh.assets)
+        setStagingJobs(fresh.stagingJobs)
+        setUsage(fresh.stagingUsage)
+      } else {
+        setAssets((current) => [...current, created])
+      }
+      setAdjustTarget(null)
+      setAdjustNote('')
+      setCompareGroupId(target.rootId)
+      setCompareTargetId(created.id)
+      setSliderPercent(50)
+      setNotice('Adjusted look saved alongside your previous version.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not adjust this staged photo.')
+    } finally {
+      actionLockRef.current = false
       setBusyId(null)
     }
   }
@@ -1578,7 +1663,159 @@ export function MarketingStudio({
             onChange={(event) => setSliderPercent(Number(event.target.value))}
             className="w-full"
           />
+          {comparePair.target.variant === 'STAGED' && stagingEnabled && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
+              <p className="text-xs text-gray-600">
+                Spot a detail to fix? Request an adjustment while keeping the rest of this look intact.
+              </p>
+              <button
+                type="button"
+                disabled={busyId !== null}
+                onClick={() => openAdjustModal(comparePair.target, comparePair.root.id)}
+                className="action-secondary"
+              >
+                Adjust this look
+              </button>
+            </div>
+          )}
         </section>
+      )}
+
+      {adjustTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Adjust staged photo"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
+        >
+          <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <img
+                  src={adjustTarget.variant.posterUrl ?? adjustTarget.variant.url}
+                  alt=""
+                  className="h-12 w-16 shrink-0 rounded-lg object-cover"
+                />
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold text-ink">Adjust this look</h2>
+                  <p className="truncate text-xs text-gray-600">
+                    {adjustTarget.variant.roomLabel}
+                    {adjustTarget.variant.stagingStyle
+                      ? ` (${styleLabel(adjustTarget.variant.stagingStyle, country)})`
+                      : ''}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={busyId !== null}
+                onClick={() => setAdjustTarget(null)}
+                className="text-link text-sm"
+              >
+                Cancel
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-gray-700">Quick fixes</p>
+              <div className="flex flex-wrap gap-1.5">
+                {STAGING_ADJUSTMENT_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    disabled={busyId !== null}
+                    onClick={() =>
+                      setAdjustNote((cur) => {
+                        const existing = cur.trim()
+                        if (!existing) return preset.note
+                        if (existing.toLowerCase().includes(preset.note.toLowerCase())) {
+                          return existing
+                        }
+                        const combined = `${existing} ${preset.note}`
+                        return combined.slice(0, 400)
+                      })
+                    }
+                    className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-800 hover:border-brand-400 hover:text-brand-700"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="staging-adjustment-note" className="block text-xs font-medium text-gray-700">
+                What should we adjust?
+              </label>
+              <textarea
+                id="staging-adjustment-note"
+                rows={3}
+                maxLength={400}
+                disabled={busyId !== null}
+                value={adjustNote}
+                onChange={(event) => setAdjustNote(event.target.value)}
+                placeholder="e.g. Match the window grille color to the original gate, or swap the dark sofa for a lighter beige one."
+                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-ink placeholder:text-gray-400 focus:border-brand-600 focus:outline-none"
+              />
+              <div className="flex items-center justify-between text-xs text-gray-500">
+                <span>Original walls, windows, and fixtures stay locked as ground truth.</span>
+                <span>{adjustNote.trim().length}/400</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(['STANDARD', 'STUDIO_HD'] as const).map((tier) => {
+                const cost = STAGING_CREDIT_COST[tier]
+                const affordable = usage.unlimited || usage.remaining >= cost
+                const active = adjustQuality === tier
+                return (
+                  <button
+                    key={tier}
+                    type="button"
+                    disabled={busyId !== null || !affordable}
+                    onClick={() => setAdjustQuality(tier)}
+                    className={`flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                      active
+                        ? 'border-brand-600 bg-brand-50 text-brand-700'
+                        : 'border-gray-200 bg-white text-gray-700'
+                    } ${!affordable ? 'opacity-50' : ''}`}
+                  >
+                    {tier === 'STUDIO_HD' ? `Studio HD (2K, ${cost} credits)` : `Standard (${cost} credit)`}
+                  </button>
+                )
+              })}
+            </div>
+
+            <p className="text-xs text-gray-600">
+              Saved as a new look beside your current version. No credit is used if the adjustment fails.
+            </p>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={busyId !== null}
+                onClick={() => setAdjustTarget(null)}
+                className="action-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={
+                  busyId !== null ||
+                  adjustNote.trim().length < 3 ||
+                  (!usage.unlimited && usage.remaining < STAGING_CREDIT_COST[adjustQuality])
+                }
+                onClick={() => void handleSubmitAdjustment()}
+                className="action-primary"
+              >
+                {busyId === `adjust:${adjustTarget.variant.id}`
+                  ? 'Applying adjustment...'
+                  : `Apply adjustment (${STAGING_CREDIT_COST[adjustQuality]} ${STAGING_CREDIT_COST[adjustQuality] === 1 ? 'credit' : 'credits'})`}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Room-grouped gallery */}
@@ -1831,6 +2068,16 @@ export function MarketingStudio({
                                 </span>
                               </button>
                               <div className="flex flex-wrap items-center gap-2">
+                                {variant.variant === 'STAGED' && stagingEnabled && (
+                                  <button
+                                    type="button"
+                                    disabled={busyId !== null}
+                                    onClick={() => openAdjustModal(variant, root.id)}
+                                    className="text-link text-xs font-medium"
+                                  >
+                                    Adjust
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   disabled={busyId !== null}
