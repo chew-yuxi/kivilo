@@ -31,15 +31,22 @@ const marketingQualityTiers = <String>['STANDARD', 'STUDIO_HD'];
 int marketingQualityCreditCost(String quality) =>
     quality == 'STUDIO_HD' ? 2 : 1;
 
-String marketingStagingStyleLabel(String style) => switch (style) {
-  'MODERN_CONDO' => t.marketingStyleModernCondo,
-  'JAPANDI' => t.marketingStyleJapandi,
-  'LUXURY_GCB' => t.marketingStyleLuxuryGcb,
-  'MINIMALIST' => t.marketingStyleMinimalist,
-  'DECLUTTER_ONLY' => t.marketingStyleDeclutterOnly,
-  'DAY_TO_DUSK' => 'Blue sky & twilight',
-  _ => style,
-};
+String marketingStagingStyleLabel(String style, {String country = 'SG'}) {
+  if (style == 'LUXURY_GCB' &&
+      country == 'MY' &&
+      AppLanguage.locale.languageCode == 'en') {
+    return 'Luxury bungalow';
+  }
+  return switch (style) {
+    'MODERN_CONDO' => t.marketingStyleModernCondo,
+    'JAPANDI' => t.marketingStyleJapandi,
+    'LUXURY_GCB' => t.marketingStyleLuxuryGcb,
+    'MINIMALIST' => t.marketingStyleMinimalist,
+    'DECLUTTER_ONLY' => t.marketingStyleDeclutterOnly,
+    'DAY_TO_DUSK' => 'Blue sky & twilight',
+    _ => style,
+  };
+}
 
 class MarketingUploadTarget {
   const MarketingUploadTarget({
@@ -408,8 +415,9 @@ Map<String, SmartBatchRoomAction> buildSmartBatchPlan(
   return plan;
 }
 
-String shortMarketingStyleLabel(String style) => switch (style) {
-  'DAY_TO_DUSK' => 'Blue sky',
-  'DECLUTTER_ONLY' => 'Declutter',
-  _ => marketingStagingStyleLabel(style),
-};
+String shortMarketingStyleLabel(String style, {String country = 'SG'}) =>
+    switch (style) {
+      'DAY_TO_DUSK' => 'Blue sky',
+      'DECLUTTER_ONLY' => 'Declutter',
+      _ => marketingStagingStyleLabel(style, country: country),
+    };

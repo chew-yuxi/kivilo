@@ -11,6 +11,8 @@ export type AirwallexEvent = {
   data: { object: AirwallexObject }
 }
 
+export type AirwallexCurrency = 'SGD' | 'MYR'
+
 export type AirwallexEnv = {
   AIRWALLEX_ENABLED?: string
   AIRWALLEX_ENVIRONMENT?: string
@@ -22,6 +24,8 @@ export type AirwallexEnv = {
   AIRWALLEX_LINKED_PAYMENT_ACCOUNT_ID?: string
   AIRWALLEX_PAYMENT_METHODS?: string
   AIRWALLEX_SUBSCRIPTION_METHODS?: string
+  AIRWALLEX_MYR_PAYMENT_METHODS?: string
+  AIRWALLEX_MYR_SUBSCRIPTION_METHODS?: string
 }
 
 export type AirwallexCatalogStore = {
@@ -65,8 +69,8 @@ export function airwallexUrl(value: unknown, environment?: string): string {
   return url.toString()
 }
 
-/// Converts an Airwallex SGD major decimal amount (e.g. 49 or 24.0) to integer cents.
-export function airwallexSgdMinor(value: unknown): number {
+/// Converts an Airwallex major decimal amount (e.g. 49 or 149.9) to integer minor cents.
+export function airwallexMinor(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
     throw new Error('airwallex_amount_invalid')
   }
@@ -77,6 +81,8 @@ export function airwallexSgdMinor(value: unknown): number {
   }
   return rounded
 }
+
+export const airwallexSgdMinor = airwallexMinor
 
 const ALLOWED_RECURRING_METHODS = new Set(['card', 'applepay', 'googlepay'])
 
@@ -91,6 +97,8 @@ export class AirwallexBillingGateway {
   readonly origin: string
   readonly paymentMethods: string[]
   readonly subscriptionMethods: string[]
+  readonly myrPaymentMethods: string[]
+  readonly myrSubscriptionMethods: string[]
   private readonly fetcher: typeof fetch
 
   constructor(
@@ -107,10 +115,27 @@ export class AirwallexBillingGateway {
     this.subscriptionMethods = parseMethods(env.AIRWALLEX_SUBSCRIPTION_METHODS, ['card']).filter(
       (method) => ALLOWED_RECURRING_METHODS.has(method),
     )
+    this.myrPaymentMethods = parseMethods(env.AIRWALLEX_MYR_PAYMENT_METHODS, [
+      'card',
+      'applepay',
+      'googlepay',
+    ])
+    this.myrSubscriptionMethods = parseMethods(env.AIRWALLEX_MYR_SUBSCRIPTION_METHODS, [
+      'card',
+      'applepay',
+      'googlepay',
+    ]).filter((method) => ALLOWED_RECURRING_METHODS.has(method))
   }
 
-  available(recurring: boolean): boolean {
-    return this.enabled && (recurring ? this.subscriptionMethods : this.paymentMethods).length > 0
+  methodsFor(recurring: boolean, currency: AirwallexCurrency = 'SGD'): string[] {
+    if (currency === 'MYR') {
+      return recurring ? this.myrSubscriptionMethods : this.myrPaymentMethods
+    }
+    return recurring ? this.subscriptionMethods : this.paymentMethods
+  }
+
+  available(recurring: boolean, currency: AirwallexCurrency = 'SGD'): boolean {
+    return this.enabled && this.methodsFor(recurring, currency).length > 0
   }
 
   private async login(): Promise<string> {
@@ -207,7 +232,9 @@ export class AirwallexBillingGateway {
       name: string
       description: string
       interval: 'MONTH' | 'YEAR'
-      unitAmountSgd: number
+      currency?: AirwallexCurrency
+      unitAmount?: number
+      unitAmountSgd?: number
       seats: number
       email: string
       customerName: string
@@ -217,7 +244,12 @@ export class AirwallexBillingGateway {
     },
     cache: AirwallexCatalogStore,
   ): Promise<{ id: string; url: string }> {
-    if (!this.available(true)) throw new Error('airwallex_checkout_unavailable')
+    const currency = input.currency ?? 'SGD'
+    const unitAmount = input.unitAmount ?? input.unitAmountSgd
+    if (typeof unitAmount !== 'number' || !Number.isFinite(unitAmount) || unitAmount <= 0) {
+      throw new Error('airwallex_amount_invalid')
+    }
+    if (!this.available(true, currency)) throw new Error('airwallex_checkout_unavailable')
     const productId = await this.cachedCatalogId(cache, 'products', input.sku, {
       name: input.name,
       description: input.description,
@@ -226,13 +258,13 @@ export class AirwallexBillingGateway {
     const priceId = await this.cachedCatalogId(
       cache,
       'prices',
-      `${input.sku}:SGD:${input.unitAmountSgd}:${input.interval}`,
+      `${input.sku}:${currency}:${unitAmount}:${input.interval}`,
       {
         product_id: productId,
-        currency: 'SGD',
+        currency,
         type: 'RECURRING',
         pricing_model: 'PER_UNIT',
-        unit_amount: input.unitAmountSgd,
+        unit_amount: unitAmount,
         tax_included: true,
         recurring: { period: 1, period_unit: input.interval },
       },
@@ -254,7 +286,7 @@ export class AirwallexBillingGateway {
       metadata: input.metadata,
       enable_automatic_tax: false,
       payment_options: {
-        payment_method_types: this.subscriptionMethods,
+        payment_method_types: this.methodsFor(true, currency),
       },
       subscription_data: {
         metadata: input.metadata,
@@ -273,14 +305,21 @@ export class AirwallexBillingGateway {
     sku: string
     name: string
     description: string
-    amountSgd: number
+    currency?: AirwallexCurrency
+    amount?: number
+    amountSgd?: number
     email: string
     customerName: string
     metadata: Record<string, string>
     successUrl: string
     backUrl: string
   }): Promise<{ id: string; url: string }> {
-    if (!this.available(false)) throw new Error('airwallex_checkout_unavailable')
+    const currency = input.currency ?? 'SGD'
+    const amount = input.amount ?? input.amountSgd
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+      throw new Error('airwallex_amount_invalid')
+    }
+    if (!this.available(false, currency)) throw new Error('airwallex_checkout_unavailable')
     const result = await this.request('/billing/billing_checkouts/create', {
       request_id: airwallexRequestId(`checkout:${input.orderId}`),
       mode: 'PAYMENT',
@@ -298,9 +337,9 @@ export class AirwallexBillingGateway {
         {
           quantity: 1,
           price: {
-            currency: 'SGD',
+            currency,
             pricing_model: 'PER_UNIT',
-            unit_amount: input.amountSgd,
+            unit_amount: amount,
             tax_included: true,
             product: {
               name: input.name,
@@ -314,7 +353,7 @@ export class AirwallexBillingGateway {
       enable_automatic_tax: false,
       payment_options: {
         pay_by_invoice_enabled: false,
-        payment_method_types: this.paymentMethods,
+        payment_method_types: this.methodsFor(false, currency),
       },
       invoice_data: { metadata: input.metadata },
       success_url: input.successUrl,
@@ -502,7 +541,10 @@ export function getAirwallexGateway(
   return gateway
 }
 
-export function airwallexCheckoutOpen(recurring: boolean): boolean {
+export function airwallexCheckoutOpen(
+  recurring: boolean,
+  currency: AirwallexCurrency = 'SGD',
+): boolean {
   const gateway = getAirwallexGateway()
-  return gateway !== null && gateway.available(recurring)
+  return gateway !== null && gateway.available(recurring, currency)
 }

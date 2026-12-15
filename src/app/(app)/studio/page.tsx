@@ -4,7 +4,12 @@ import { getStudioOverview } from '@/lib/listings'
 import { chosenWorkspace, WorkspaceSection } from '@/components/workspace-section'
 import { MarketingDemoShowcase, NewCampaignPicker } from '@/components/marketing-demo-showcase'
 import { DeleteCampaignButton } from '@/components/delete-campaign-button'
-import { PRO_MONTHLY_STAGINGS, STAGING_CREDIT_PACKS } from '@/lib/plan-limits'
+import {
+  PRO_MONTHLY_STAGINGS,
+  STAGING_CREDIT_PACKS,
+  billingCurrencyForCountry,
+  formatBillingAmount,
+} from '@/lib/plan-limits'
 import { messages } from '@/lib/i18n'
 import { requestLocale } from '@/lib/i18n/request'
 
@@ -31,7 +36,13 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
   const usage = studio.stagingUsage
   const allowanceRemaining = usage.needsMoreSeats ? 0 : Math.max(0, usage.limit - usage.used)
   const topupRemaining = usage.topupRemaining
-  const lowestPackPrice = Math.min(...Object.values(STAGING_CREDIT_PACKS).map((pack) => pack.priceSgd))
+  const billingCurrency = billingCurrencyForCountry(agent.country)
+  const lowestPackPrice = Math.min(
+    ...Object.values(STAGING_CREDIT_PACKS).map((pack) =>
+      billingCurrency === 'MYR' ? pack.priceMyr : pack.priceSgd,
+    ),
+  )
+  const lowestPackPriceLabel = formatBillingAmount(lowestPackPrice, billingCurrency)
   const billingHref = chosen.filters.agencyId
     ? `/account?agencyId=${encodeURIComponent(chosen.filters.agencyId)}#billing`
     : '/account#billing'
@@ -51,7 +62,9 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{w.studio}</h1>
           <p className="mt-1 text-sm text-gray-600">
-            Stage rooms virtually, generate portal copy with nearby MRT and schools, and prove every landlord lead.
+            {agent.country === 'MY'
+              ? 'Stage rooms virtually, generate portal copy with nearby MRT/LRT and amenities, and prove every landlord lead.'
+              : 'Stage rooms virtually, generate portal copy with nearby MRT and schools, and prove every landlord lead.'}
           </p>
         </div>
         <div className="action-group w-full sm:w-auto">
@@ -122,7 +135,7 @@ export default async function StudioPage({ searchParams }: PageProps<'/studio'>)
               </Link>
             )}
             <Link href={billingHref} className="action-secondary min-h-11 px-4 py-2 text-xs">
-              Buy credit pack (from S${lowestPackPrice})
+              Buy credit pack (from {lowestPackPriceLabel})
             </Link>
           </div>
         )}

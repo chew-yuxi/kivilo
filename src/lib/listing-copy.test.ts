@@ -35,9 +35,13 @@ vi.mock('@/lib/plan', () => ({
   workspacePlan: (...args: unknown[]) => workspacePlanMock(...args),
 }))
 
-vi.mock('@/lib/sg-nearby', () => ({
-  resolveSingaporeNearbyLandmarks: (...args: unknown[]) => resolveNearbyMock(...args),
-}))
+vi.mock('@/lib/sg-nearby', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/sg-nearby')>()
+  return {
+    ...actual,
+    resolveSingaporeNearbyLandmarks: (...args: unknown[]) => resolveNearbyMock(...args),
+  }
+})
 
 vi.mock('@/lib/listings', () => ({
   upsertPropertyListing: (...args: unknown[]) => upsertListingMock(...args),
@@ -314,7 +318,89 @@ describe('generatePropertyListingCopy grounding, fallback, and draft persistence
     expect(resolveNearbyMock).not.toHaveBeenCalled()
     expect(myRes.verified).toBe(false)
     expect(myRes.amenities).toEqual({ mrt: [], schools: [], shopping: [], conveniences: [] })
-    expect(myRes.verificationNote).toContain('Singapore addresses')
+    expect(myRes.sources).toEqual(['Pos Malaysia Postcodes'])
+    expect(myRes.verificationNote).toContain('Verified postcode area: Kuala Lumpur, Kuala Lumpur.')
+    const mySentPrompt = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body ?? '{}')).contents[0].parts[0].text as string
+    expect(mySentPrompt).toContain('PropertyGuru Malaysia, iProperty, EdgeProp.my, Mudah.my and WhatsApp')
+    expect(mySentPrompt).toContain('Verified area: Kuala Lumpur, Kuala Lumpur.')
+    expect(mySentPrompt).not.toContain('99.co')
+  })
+
+  it('rejects hallucinated Malaysia stations, line codes, and schools while accepting verified KL facts', async () => {
+    const { resolveMalaysiaNearbyLandmarks } = await import('./my-nearby')
+    const verifiedKlcc = await resolveMalaysiaNearbyLandmarks({
+      postalCode: '50088',
+      coordinates: { lat: 3.1579, lng: 101.7116 },
+      building: 'The Troika',
+    })
+
+    expect(
+      validateCopyAgainstFacts(
+        'KLCC 2BR near KLCC LRT (KJ10)',
+        'Steps from Suria KLCC with easy access to Persiaran KLCC MRT (PY21).',
+        verifiedKlcc,
+        '19 Persiaran KLCC',
+        null,
+      ),
+    ).toBe(true)
+
+    expect(
+      validateCopyAgainstFacts(
+        'MK 2BR near Mont\'Kiara International School',
+        'Close to KLCC LRT (KJ10) and Persiaran KLCC MRT.',
+        {
+          ...verifiedKlcc,
+          schoolNames: ["Mont'Kiara International School"],
+        },
+        '10 Jalan Kiara',
+        null,
+      ),
+    ).toBe(true)
+
+    for (const badCode of ['KG16', 'KJ12', 'PY20', 'SA1', 'ERL']) {
+      expect(
+        validateCopyAgainstFacts(
+          `Bright KLCC Suite (${badCode})`,
+          'Move-in ready home in the heart of KL.',
+          verifiedKlcc,
+          '19 Persiaran KLCC',
+          null,
+        ),
+      ).toBe(false)
+    }
+
+    for (const badStation of [
+      'Mid Valley KTM',
+      'Bukit Bintang Monorail',
+      'Subang Jaya BRT',
+      'KL Sentral ERL',
+    ]) {
+      expect(
+        validateCopyAgainstFacts(
+          'KLCC 2BR Residence',
+          `Quick commute via ${badStation}.`,
+          verifiedKlcc,
+          '19 Persiaran KLCC',
+          null,
+        ),
+      ).toBe(false)
+    }
+
+    for (const badSchool of [
+      'Garden International School',
+      "Taylor's University",
+      'Universiti Malaya',
+    ]) {
+      expect(
+        validateCopyAgainstFacts(
+          'KLCC Family Residence',
+          `Popular with families near ${badSchool}.`,
+          verifiedKlcc,
+          '19 Persiaran KLCC',
+          null,
+        ),
+      ).toBe(false)
+    }
   })
 
   it('includes floor plan details in prompt and saves draft with agent branding when saveDraft is true', async () => {

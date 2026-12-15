@@ -11,6 +11,10 @@ import {
   resolveSingaporeNearbyLandmarks,
   type VerifiedNearbyContext,
 } from '@/lib/sg-nearby'
+import {
+  lookupMalaysiaPostcode,
+  resolveMalaysiaNearbyLandmarks,
+} from '@/lib/my-nearby'
 import type { GeneratedAmenities, GeneratedListingCopy } from '@/lib/listing-copy-types'
 
 export type { GeneratedAmenities, GeneratedListingCopy }
@@ -171,17 +175,22 @@ export function validateCopyAgainstFacts(
   const allowedUserText = normalizeMatchText(`${propertyLine1} ${highlights ?? ''} ${nearby.building ?? ''}`)
   const allowedCodes = new Set(nearby.mrtCodes.map((c) => c.toUpperCase()))
   const allowedStationBases = nearby.mrtStationNames.map((n) =>
-    normalizeMatchText(n.replace(/\b(MRT|LRT)(\/LRT)?$/i, '')),
+    normalizeMatchText(n.replace(/\b(MRT|LRT|Monorail|KTM|ERL|BRT)(?:\/(?:MRT|LRT|Monorail|KTM|ERL|BRT))*$/i, '')),
   )
   const allowedSchools = nearby.schoolNames.map((n) => normalizeMatchText(n))
   const allowedMinutes = new Set(nearby.allowedWalkMinutes)
 
-  // 1. Check transit line codes (e.g. NS22, TE14, EW23, PW7, STC)
-  const codeMatches = combined.match(/\b(?:NS|EW|NE|CC|DT|TE|CG|CE|BP|STC|SE|SW|PTC|PE|PW|JS|JE|JW|CR|CP)\d{0,2}\b/gi) ?? []
+  // 1. Check transit line codes (SG: NS22, TE14, EW23, STC; MY: AG, SP, KJ, KG18A, PY, MR, BRT, SA, KB, KC, KA, KD, ERL)
+  const codeMatches = combined.match(/\b(?:NS|EW|NE|CC|DT|TE|CG|CE|BP|STC|SE|SW|PTC|PE|PW|JS|JE|JW|CR|CP|AG|SP|KJ|KG|PY|MR|BRT|SA|KB|KC|KA|KD|ERL)\d{0,2}[A-Z]?\b/gi) ?? []
   const highlightsUpper = (highlights ?? '').toUpperCase()
   for (const rawCode of codeMatches) {
     const code = rawCode.toUpperCase()
-    if (!/^(?:NS|EW|NE|CC|DT|TE|CG|CE|BP|PE|PW|SE|SW|JS|JE|JW|CR|CP)\d+$/.test(code) && code !== 'STC' && code !== 'PTC') {
+    const isValidStationCode =
+      /^(?:NS|EW|NE|CC|DT|TE|CG|CE|BP|PE|PW|SE|SW|JS|JE|JW|CR|CP|AG|SP|KJ|KG|PY|MR|BRT|SA|KB|KC|KA|KD|ERL)\d+[A-Z]?$/.test(code) ||
+      code === 'STC' ||
+      code === 'PTC' ||
+      code === 'ERL'
+    if (!isValidStationCode) {
       continue
     }
     if (!allowedCodes.has(code) && !highlightsUpper.includes(code)) {
@@ -189,8 +198,8 @@ export function validateCopyAgainstFacts(
     }
   }
 
-  // 2. Check named MRT / LRT station mentions
-  const stationRegex = /\b([A-Z][A-Za-z0-9'-]+(?:\s+[A-Z][A-Za-z0-9'-]+){0,3})\s+(?:MRT|LRT)\b/g
+  // 2. Check named MRT / LRT / KTM / Monorail / ERL / BRT station mentions
+  const stationRegex = /\b([A-Z][A-Za-z0-9'-]+(?:\s+[A-Z][A-Za-z0-9'-]+){0,3})\s+(?:MRT|LRT|KTM|Monorail|ERL|BRT)\b/g
   let stationMatch: RegExpExecArray | null
   while ((stationMatch = stationRegex.exec(combined)) !== null) {
     const mention = normalizeMatchText(stationMatch[1])
@@ -198,12 +207,16 @@ export function validateCopyAgainstFacts(
     const matchesAllowed =
       allowedStationBases.some((base) => base === mention || mention.endsWith(base)) ||
       allowedUserText.includes(`${mention} mrt`) ||
-      allowedUserText.includes(`${mention} lrt`)
+      allowedUserText.includes(`${mention} lrt`) ||
+      allowedUserText.includes(`${mention} ktm`) ||
+      allowedUserText.includes(`${mention} monorail`) ||
+      allowedUserText.includes(`${mention} erl`) ||
+      allowedUserText.includes(`${mention} brt`)
     if (!matchesAllowed) return false
   }
 
-  // 3. Check named school mentions across all MOE school naming patterns (Primary/Secondary/JC/High/Girls'/Boys'/Methodist/Convent/Institution/Institute/CHIJ/SOTA/SST).
-  const schoolSuffixRegex = /\b([A-Z][A-Za-z0-9'.()-]+(?:\s+(?:of|the|at|and|for|[A-Z][A-Za-z0-9'.()-]+)){0,6})\s+(Primary School\b|Secondary School\b|High School(?:\s+of\s+Mathematics\s+and\s+Science)?\b|Junior College\b|Girls'\s+School\b|Boys'\s+School\b|Methodist School(?:\s*\([^)]+\))?(?!\w)|Convent\b|Institution(?:\s+Junior)?\b|Institute\b|School\s*\((?:Primary|Secondary|Main|Yishun|Junior|Independent|Barker Road|Katong|Kellock|Toa Payoh)\)(?!\w)|School\b)/g
+  // 3. Check named school and university mentions across SG MOE and MY international school / university patterns.
+  const schoolSuffixRegex = /\b([A-Z][A-Za-z0-9'.()-]+(?:\s+(?:of|the|at|and|for|[A-Z][A-Za-z0-9'.()-]+)){0,6})\s+(International School\b|Primary School\b|Secondary School\b|High School(?:\s+of\s+Mathematics\s+and\s+Science)?\b|Junior College\b|Girls'\s+School\b|Boys'\s+School\b|Methodist School(?:\s*\([^)]+\))?(?!\w)|Convent\b|Institution(?:\s+Junior)?\b|Institute\b|University(?:\s+(?:Malaysia|of\s+[A-Z][A-Za-z'-]+))?\b|School\s*\((?:Primary|Secondary|Main|Yishun|Junior|Independent|Barker Road|Katong|Kellock|Toa Payoh)\)(?!\w)|School\b)/g
   let schoolMatch: RegExpExecArray | null
   while ((schoolMatch = schoolSuffixRegex.exec(combined)) !== null) {
     const fullMention = normalizeMatchText(`${schoolMatch[1]} ${schoolMatch[2]}`)
@@ -212,7 +225,7 @@ export function validateCopyAgainstFacts(
       allowedUserText.includes(fullMention)
     if (!matchesAllowed) return false
   }
-  const specialSchoolRegex = /\b(CHIJ\s+[A-Z][A-Za-z0-9'.()-]+(?:\s+(?:of|the|at|and|Queen|[A-Z][A-Za-z0-9'.()-]+)){0,6}\b|CHIJ\s*\([^)]+\)(?:\s*(?:Primary|Secondary)\b)?(?!\w)|School\s+of\s+(?:Science\s+and\s+Technology|the\s+Arts)(?:,\s*Singapore)?\b)/g
+  const specialSchoolRegex = /\b(CHIJ\s+[A-Z][A-Za-z0-9'.()-]+(?:\s+(?:of|the|at|and|Queen|[A-Z][A-Za-z0-9'.()-]+)){0,6}\b|CHIJ\s*\([^)]+\)(?:\s*(?:Primary|Secondary)\b)?(?!\w)|School\s+of\s+(?:Science\s+and\s+Technology|the\s+Arts)(?:,\s*Singapore)?\b|Universiti\s+[A-Z][A-Za-z0-9'.()-]+(?:\s+[A-Z][A-Za-z0-9'.()-]+){0,3}\b)/g
   while ((schoolMatch = specialSchoolRegex.exec(combined)) !== null) {
     const fullMention = normalizeMatchText(schoolMatch[1])
     const matchesAllowed =
@@ -478,31 +491,16 @@ export async function generatePropertyListingCopy(
   const address = propertyLabel(property)
 
   const nearby: VerifiedNearbyContext =
-    property.country === 'SG'
-      ? await resolveSingaporeNearbyLandmarks({
+    property.country === 'MY'
+      ? await resolveMalaysiaNearbyLandmarks({
           postalCode: property.postalCode,
           line1: property.line1,
         })
-      : {
-          verified: false,
-          building: null,
-          coordinates: null,
-          amenities: { mrt: [], schools: [], shopping: [], conveniences: [] },
-          mrtStationNames: [],
-          mrtCodes: [],
-          schoolNames: [],
-          mallNames: [],
-          hawkerNames: [],
-          supermarketNames: [],
-          parkNames: [],
-          civicNames: [],
-          allowedWalkMinutes: [],
-          allowedDistances: [],
-          hasPrimaryWithin1Km: false,
-          sources: [],
-          verificationNote:
-            'Nearby transit and school verification is currently available for Singapore addresses. Add local landmarks in highlights if needed.',
-        }
+      : await resolveSingaporeNearbyLandmarks({
+          postalCode: property.postalCode,
+          line1: property.line1,
+        })
+  const myPostcode = property.country === 'MY' ? lookupMalaysiaPostcode(property.postalCode) : null
 
   const specs = [
     propertyTypeLabel(property.type),
@@ -530,9 +528,15 @@ export async function generatePropertyListingCopy(
     nearby.amenities.conveniences.length > 0 ? `Verified conveniences: ${nearby.amenities.conveniences.join('; ')}` : null,
   ].filter(Boolean)
 
+  const portalLine =
+    property.country === 'MY'
+      ? 'You are an experienced Malaysia real estate listing copywriter writing for PropertyGuru Malaysia, iProperty, EdgeProp.my, Mudah.my and WhatsApp.'
+      : 'You are an experienced Singapore real estate listing copywriter writing for PropertyGuru, 99.co, EdgeProp and WhatsApp.'
+
   const prompt = [
-    `You are an experienced ${countryName} real estate listing copywriter writing for PropertyGuru, 99.co, PropNex and WhatsApp.`,
+    portalLine,
     `Property address: ${address}, ${countryName} (Postal code: ${property.postalCode}).`,
+    myPostcode ? `Verified area: ${myPostcode.city}, ${myPostcode.state}.` : null,
     `Unit details: ${specs.join(', ')}.`,
     floorPlanParts.length > 0 ? `Floor plan layout: ${floorPlanParts.join('; ')}.` : null,
     input.highlights ? `Agent notes to weave in: ${sanitizeListingText(input.highlights)}` : null,

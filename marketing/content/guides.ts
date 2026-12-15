@@ -3,6 +3,7 @@ import {
   FREE_MONTHLY_STAGINGS,
   PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
   PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_MYR_PER_SEAT,
   PRO_PRICE_SGD_PER_SEAT,
   STAGING_CREDIT_PACKS,
 } from '../../src/lib/plan-limits'
@@ -473,6 +474,79 @@ export const guides: ResourceArticle[] = [
       { label: 'Kivilo vs Report and Run', href: '/compare/kivilo-vs-report-and-run' },
       { label: 'Kivilo vs InventoryBase', href: '/compare/kivilo-vs-inventorybase' },
       { label: 'Kivilo vs Inventory Hive', href: '/compare/kivilo-vs-inventory-hive' },
+    ],
+  },
+  {
+    slug: 'malaysia-rental-handover-checklist-guide',
+    category: 'inspection',
+    title: 'Malaysia rental handover checklist: 2 + 1 + 0.5 deposits, meters and LHDN stamping',
+    description:
+      'How Klang Valley RENs and landlords structure a defensible check-in report in MYR: utility deposits, TNB and Air Selangor meters, access cards, fair wear vs damage, and 30-day LHDN stamping.',
+    published: '2026-12-15',
+    updated: '2026-12-15',
+    summary:
+      'A clean Malaysia tenancy handover records room condition photos before releasing keys against the 2 + 1 + 0.5 deposit, captures final TNB, Air Selangor, and Indah Water meter readings, logs every access card and car park bay number, clarifies tenant maintenance vs landlord structural repairs, and stamps the Tenancy Agreement via LHDN STAMPS within 30 days under updated Finance Act 2024 Item 49(a) rates.',
+    introduction: [
+      'In Kuala Lumpur and Selangor, most residential deposit disputes begin at key collection when neither side photographed hairline cabinet chips, existing wall hooks, or the opening TNB and Air Selangor meter figures. Because Klang Valley landlords typically hold two months security deposit plus a half-month utility deposit under a 2 + 1 + 0.5 move-in structure, clear day-one proof protects both the landlord and the tenant when the tenancy ends.',
+      'This guide walks through what Malaysia RENs, landlords, and tenants should document on handover day and how to calculate 2025/2026 LHDN stamp duty accurately.',
+    ],
+    sections: [
+      {
+        id: 'deposits-and-stamping',
+        title: '1. Verify 2 + 1 + 0.5 deposits and LHDN Item 49(a) stamp duty before key handover',
+        paragraphs: [
+          'Confirm cleared payment or scheduled escrow receipts for the 1st month advance rent, 2 months security deposit, and 0.5 month utility deposit before releasing keys. Never rely on verbal deposit receipts or screenshots without dates.',
+          'Under Finance Act 2024 amendments effective 1 January 2025, Malaysia removed the historic exemption on the first RM 2,400 of annual rent. Stamp duty under Stamp Act 1949 Item 49(a) applies across all annual rent at RM 1 (up to 1 year), RM 3 (over 1 to 3 years), RM 5 (over 3 to 5 years), or RM 7 (over 5 years) per RM 250 or part thereof, subject to an RM 10 minimum duty plus RM 10 per duplicate stamped copy. Stamp within 30 days of execution on LHDN STAMPS to avoid RM 50 or RM 100+ late penalties.',
+        ],
+        sources: [
+          {
+            label: 'Malaysia Tenancy Stamp Duty & Deposit Calculator',
+            url: 'https://kivilo.app/tools/malaysia-stamp-duty-calculator',
+          },
+        ],
+      },
+      {
+        id: 'utilities-and-cards',
+        title: '2. Photograph TNB, Air Selangor, Indah Water, keys and car park allocations',
+        paragraphs: [
+          'Klang Valley high-rise condos and gated landed homes often impose steep replacement fees for RFID transponders, resident access cards, and lift fobs. Photograph every key set, remote gate clicker, intercom handset, and access card laid beside its label so counts cannot be disputed at check-out.',
+        ],
+        bullets: [
+          'Electrical and water meters: photograph TNB smart meter / kWh readout, Air Selangor sub-meter serial number and dial reading, and confirm Indah Water (IWK) billing account status on handover date.',
+          'Car park bays: record exact bay numbers (e.g. Level B2, Lot 114 and Lot 115), tandem constraints, and season-pass windshield stickers.',
+          'Mailboxes, wet/dry kitchen hoods, water heaters, ceiling fans, and inverter aircon condensers: test cooling, drainage, and exhaust fan switches on site.',
+        ],
+      },
+      {
+        id: 'fair-wear-and-addenda',
+        title: '3. Separate normal fair wear from tenant damage at check-out',
+        paragraphs: [
+          'Distinguish ordinary ageing (subtle sun-fade near floor-to-ceiling condo windows, minor door-hinge squeaks, paint scuffing from normal furniture clearance) from chargeable damage (oil-stained quartz tops, broken wardrobe runners, missing aircon servicing records, unapproved drilling).',
+          `Record condition room by room in Kivilo with MYR deposits, REN registration numbers, and timestamps signed by landlord and tenant. Kivilo includes Free for up to ${FREE_ACTIVE_PROPERTIES} active properties and ${FREE_MONTHLY_STAGINGS} trial virtual stagings, with Pro at S$49 / RM ${PRO_PRICE_MYR_PER_SEAT.toFixed(2)} per month (${PRO_MONTHLY_STAGINGS} monthly AI staging credits, unlimited properties, and verified KL MRT/LRT and portal copy tools).`,
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Does the first RM 2,400 of annual rent still reduce Malaysia tenancy stamp duty?',
+        answer:
+          'No. Effective 1 January 2025 under Finance Act 2024, the exemption for the first RM 2,400 of annual rent was abolished. Stamp duty under Item 49(a) is computed on full annual rent at RM 1 (up to 1 year), RM 3 (over 1 to 3 years), RM 5 (over 3 to 5 years), or RM 7 (over 5 years) per RM 250 or part thereof, with a minimum principal duty of RM 10.',
+      },
+      {
+        question: 'When must a Malaysian tenancy agreement be stamped with LHDN?',
+        answer:
+          'Within 30 days of execution via the LHDN STAMPS portal. Late stamping triggers a statutory penalty of RM 50 or 10% of deficient duty (whichever is higher) within 3 months late, or RM 100 or 20% after 3 months.',
+      },
+      {
+        question: 'What does 2 + 1 + 0.5 deposit mean in Malaysian rentals?',
+        answer:
+          '2 months refundable security deposit, 1 month advance rent for the first rental month, and 0.5 month refundable utility deposit held against unpaid electricity (TNB), water (Air Selangor / state water board), or sewerage (Indah Water) charges.',
+      },
+    ],
+    related: [
+      { label: 'Malaysia Tenancy Stamp Duty Calculator', href: '/tools/malaysia-stamp-duty-calculator' },
+      { label: 'Kivilo virtual staging showcase', href: '/virtual-staging' },
+      { label: 'All free property agent tools', href: '/tools' },
     ],
   },
 ]

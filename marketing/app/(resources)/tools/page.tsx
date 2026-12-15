@@ -7,9 +7,9 @@ import {
 } from '../../../../src/lib/plan-limits'
 import styles from './tools.module.css'
 
-const title = 'Free Singapore Property Agent Tools | Handover, Fair Wear & CEA Copy | Kivilo'
+const title = 'Free Property Agent Tools for Singapore & Malaysia | Handover & Stamp Duty | Kivilo'
 const description =
-  'Free browser tools for Singapore rental and sales agents with no login required: HDB and condo inventory checklist builder, 20-case fair wear vs tenant damage checker, and CEA virtual staging disclosure copy helper.'
+  'Free browser tools for Singapore and Malaysia property agents with no login required: HDB and condo inventory checklist builder, 20-case fair wear checker, CEA staging copy helper, and 2025/2026 Malaysia LHDN tenancy stamp duty calculator.'
 const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 export const metadata: Metadata = {
@@ -53,7 +53,7 @@ const structuredData = {
   '@graph': [
     {
       '@type': 'CollectionPage',
-      name: 'Free Singapore Property Agent Tools',
+      name: 'Free Singapore & Malaysia Property Agent Tools',
       url: 'https://kivilo.app/tools',
       dateModified: TOOLS_UPDATED,
       description,
@@ -94,22 +94,24 @@ export default function ToolsHubPage() {
       </nav>
 
       <header className={styles.headerBlock}>
-        <p className={styles.eyebrow}>Free Singapore agent utilities</p>
-        <h1>Practical handover and listing tools. Zero sign-in wall.</h1>
+        <p className={styles.eyebrow}>Free property agent utilities</p>
+        <h1>Practical handover, stamp duty, and listing tools. Zero sign-in wall.</h1>
         <p className={styles.lead}>
-          Built for Singapore HDB and condo agents handling check-ins, deposit check-outs, and portal listings. Use every tool directly in your browser, copy clean text for WhatsApp or portals, or print to PDF.
+          Built for Singapore and Malaysia property agents handling check-ins, deposit check-outs, LHDN STAMPS math, and portal listings. Use every tool directly in your browser, copy clean text for WhatsApp or portals, or print to PDF.
         </p>
       </header>
 
       <div className={styles.hubGrid}>
         {AGENT_TOOLS.map((tool) => (
           <article key={tool.slug} className={styles.hubCard}>
-            <div className={styles.hubIndex} aria-hidden="true">{tool.index}</div>
-            <div>
+            <div className={styles.hubCardTop}>
+              <div className={styles.hubIndex} aria-hidden="true">{tool.index}</div>
               <div className={styles.hubMeta}>
                 <span>{tool.category}</span>
                 <span className={styles.hubStat}>{tool.statLabel}</span>
               </div>
+            </div>
+            <div className={styles.hubCardBody}>
               <h2>
                 <Link href={tool.href}>{tool.name}</Link>
               </h2>

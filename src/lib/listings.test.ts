@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  LISTING_CHANNELS,
+  MALAYSIA_LISTING_CHANNELS,
   buildListingSlug,
   formatPortalCopy,
+  listingChannelLabel,
+  listingChannelsForCountry,
   sanitizeListingSource,
   submitListingEnquirySchema,
   upsertListingSchema,
@@ -151,5 +155,43 @@ describe('listings and property-first helpers', () => {
     expect(sgCopy).not.toContain('\u00b7')
     expect(sgCopy).not.toContain('\u2014')
     expect(sgCopy).not.toContain('\u2013')
+  })
+
+  it('selects country-specific Listing Blast portals and resolves channel labels', () => {
+    const sg = listingChannelsForCountry('SG')
+    expect(sg).toBe(LISTING_CHANNELS)
+    expect(sg.map((c) => c.key)).toEqual([
+      'propertyguru',
+      '99co',
+      'propnex',
+      'edgeprop',
+      'whatsapp',
+      'instagram',
+      'facebook',
+      'direct',
+    ])
+
+    const my = listingChannelsForCountry('MY')
+    expect(my).toBe(MALAYSIA_LISTING_CHANNELS)
+    expect(my.map((c) => c.key)).toEqual([
+      'propertyguru_my',
+      'iproperty',
+      'edgeprop_my',
+      'mudah',
+      'whatsapp',
+      'instagram',
+      'facebook',
+      'direct',
+    ])
+    expect(my.some((c) => c.key === '99co' || c.key === 'propnex')).toBe(false)
+
+    expect(listingChannelLabel('propertyguru')).toBe('PropertyGuru')
+    expect(listingChannelLabel('99co')).toBe('99.co')
+    expect(listingChannelLabel('propertyguru_my')).toBe('PropertyGuru MY')
+    expect(listingChannelLabel('iproperty')).toBe('iProperty')
+    expect(listingChannelLabel('edgeprop_my')).toBe('EdgeProp MY')
+    expect(listingChannelLabel('mudah')).toBe('Mudah.my')
+    expect(listingChannelLabel('whatsapp')).toBe('WhatsApp')
+    expect(listingChannelLabel('custom_portal')).toBe('custom_portal')
   })
 })

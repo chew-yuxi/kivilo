@@ -9,7 +9,7 @@ import { reconcileAirwallexCardUpdateOrder, reconcileAirwallexOrder } from '@/li
 import { stagingUsageForActor } from '@/lib/marketing-media'
 import { getReferralSummary } from '@/lib/referrals'
 import { subscriptionCanResume, workspacePlan } from '@/lib/plan'
-import { PRO_STORAGE_BYTES_PER_SEAT } from '@/lib/plan-limits'
+import { PRO_STORAGE_BYTES_PER_SEAT, billingCurrencyForCountry } from '@/lib/plan-limits'
 import { SignOut } from '@/components/sign-out'
 import { languagePilotEnabled, formatDate, messages } from '@/lib/i18n'
 import { LanguageSelect } from '@/components/language-select'
@@ -88,6 +88,7 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
             : null
 
   const stagingAllowanceLeft = Math.max(0, stagingUsage.limit - stagingUsage.used)
+  const billingCurrency = billingCurrencyForCountry(agent.country)
 
   return (
     <div className="mx-auto max-w-xl">
@@ -212,7 +213,8 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
       </section>
 
       <BillingPanel
-        key={agencyId ?? 'personal'}
+        key={`${agencyId ?? 'personal'}:${agent.country ?? 'SG'}`}
+        country={agent.country ?? 'SG'}
         agencyId={agencyId}
         isTeam={Boolean(workspace.team)}
         teamName={workspace.team?.name ?? null}
@@ -226,8 +228,8 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
         canManageOwnWebSub={workspace.isManager && subscription?.managedById === agent.id}
         cancelAtPeriodEnd={subscription?.cancelAtPeriodEnd ?? false}
         billingInterval={subscription?.billingInterval ?? null}
-        airwallexSubCheckoutOpen={airwallexCheckoutOpen(true)}
-        airwallexPackCheckoutOpen={airwallexCheckoutOpen(false)}
+        airwallexSubCheckoutOpen={airwallexCheckoutOpen(true, billingCurrency)}
+        airwallexPackCheckoutOpen={airwallexCheckoutOpen(false, billingCurrency)}
         stripePortalAvailable={stripe && workspace.isManager && subscription?.managedById === agent.id && Boolean(subscription?.stripeCustomerId)}
         playCanResume={playCanResume}
         appleCanResume={appleCanResume}

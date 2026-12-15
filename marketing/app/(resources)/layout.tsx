@@ -12,11 +12,10 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
         <header className={styles.header}>
           <Link className={styles.wordmark} href="/" aria-label="Kivilo home"><KiviloMark size={30} />kivilo</Link>
           <nav className={styles.navPill} aria-label="Main navigation">
-            <Link href="/#how-it-works">Handovers</Link>
             <Link href="/virtual-staging">Virtual staging</Link>
+            <Link href="/#how-it-works">Handovers</Link>
             <Link href="/#pricing">Pricing</Link>
             <Link href="/tools">Tools</Link>
-            <Link href="/compare">Compare</Link>
             <Link href="/guides">Guides</Link>
           </nav>
           <div className={styles.headerActions}>
@@ -27,16 +26,15 @@ export default function ResourcesLayout({ children }: { children: ReactNode }) {
       </div>
       <nav className={styles.mobileNavBar} aria-label="Quick navigation">
         <Link href="/">Home</Link>
+        <Link href="/virtual-staging">Staging</Link>
         <Link href="/#pricing">Pricing</Link>
-        <Link href="/virtual-staging">Virtual staging</Link>
         <Link href="/tools">Tools</Link>
         <Link href="/guides">Guides</Link>
-        <Link href="/compare">Compare</Link>
       </nav>
       <main id="main">{children}</main>
       <footer className={styles.footer}>
         <p>
-          © {new Date().getFullYear()} Kivilo. Property condition records and virtual staging for Singapore agents.
+          © {new Date().getFullYear()} Kivilo. Property condition records and virtual staging for Singapore and Malaysia agents.
           <br />
           <a href="mailto:support@kivilo.app">support@kivilo.app</a>
         </p>

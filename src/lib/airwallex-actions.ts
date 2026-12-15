@@ -13,7 +13,11 @@ import {
   syncAirwallexSubscription,
 } from '@/lib/airwallex-billing'
 import { subscriptionCanResume, subscriptionIsLive, workspacePlan } from '@/lib/plan'
-import { STAGING_CREDIT_PACKS, type StagingCreditPackId } from '@/lib/plan-limits'
+import {
+  billingCurrencyForCountry,
+  STAGING_CREDIT_PACKS,
+  type StagingCreditPackId,
+} from '@/lib/plan-limits'
 
 /// Web-only billing actions. Native mobile apps never link here (store rules forbid
 /// steering app users to external checkout).
@@ -46,6 +50,7 @@ export async function startAirwallexProCheckout(formData: FormData) {
     agencyId,
     interval,
     seats,
+    currency: billingCurrencyForCountry(agent.country),
     returnUrl: accountReturnUrl(base, agencyId),
   })
   redirect(session.url)
@@ -63,6 +68,7 @@ export async function startAirwallexCreditPackCheckout(formData: FormData) {
     agent,
     agencyId,
     packId: rawPack as StagingCreditPackId,
+    currency: billingCurrencyForCountry(agent.country),
     returnUrl: accountReturnUrl(base, agencyId),
   })
   redirect(session.url)

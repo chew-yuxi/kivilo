@@ -20,6 +20,7 @@ export const ACQUISITION_LANDINGS = [
   '/tools/singapore-handover-checklist',
   '/tools/fair-wear-vs-damage',
   '/tools/cea-staging-disclosure',
+  '/tools/malaysia-stamp-duty-calculator',
   '/compare/kivilo-vs-virtual-staging-ai',
   '/compare/kivilo-vs-apply-design',
   '/compare/kivilo-vs-boxbrownie',
@@ -37,6 +38,7 @@ export const ACQUISITION_LANDINGS = [
   '/guides/cea-virtual-staging-rules-singapore',
   '/guides/batch-virtual-staging-property-listings',
   '/guides/rental-handover-checklist-singapore',
+  '/guides/malaysia-rental-handover-checklist-guide',
   '/guides/rental-inspection-app-singapore',
 ] as const
 
@@ -81,7 +83,7 @@ export function parseAcquisitionCookie(raw: string | undefined, now = Date.now()
 }
 
 const referrers = [
-  { source: 'google', medium: 'organic', hosts: ['google.com', 'google.com.sg', 'google.co.uk', 'google.com.au', 'google.co.in'] },
+  { source: 'google', medium: 'organic', hosts: ['google.com', 'google.com.sg', 'google.com.my', 'google.co.uk', 'google.com.au', 'google.co.in'] },
   { source: 'bing', medium: 'organic', hosts: ['bing.com'] },
   { source: 'duckduckgo', medium: 'organic', hosts: ['duckduckgo.com'] },
   { source: 'yahoo', medium: 'organic', hosts: ['search.yahoo.com'] },

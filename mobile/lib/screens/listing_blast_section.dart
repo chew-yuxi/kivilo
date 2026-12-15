@@ -711,59 +711,81 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: kiviloScreenPadding,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: listing.published
-                          ? kivilo.greenSoft
-                          : kivilo.surface,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      listing.published
-                          ? t.listingStatusPublished
-                          : t.listingStatusDraft,
-                      style: text.labelMedium?.copyWith(
-                        color: listing.published
-                            ? kivilo.green
-                            : kivilo.inkSecondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  if (listing.published && listing.publicUrl != null)
-                    TextButton.icon(
-                      onPressed: () => _openExternal(listing.publicUrl!),
-                      icon: const Icon(Icons.visibility_outlined, size: 16),
-                      label: Text(t.listingPreview),
-                    ),
-                ],
-              ),
-              if (listing.published && listing.publicUrl != null) ...[
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed: () {
-                    final whatsappUrl =
-                        data.channels
-                            .where((c) => c.key == 'whatsapp')
-                            .firstOrNull
-                            ?.trackedUrl ??
-                        listing.publicUrl!;
-                    unawaited(_shareListingWhatsApp(data, whatsappUrl));
-                  },
-                  icon: const KiviloWhatsAppIcon(size: 18),
-                  label: Text(t.shareOnWhatsApp),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: kivilo.surface,
+                  borderRadius: BorderRadius.circular(16),
                 ),
-              ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: listing.published
+                                ? kivilo.greenSoft
+                                : kivilo.surfaceRaised,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            listing.published
+                                ? t.listingStatusPublished
+                                : t.listingStatusDraft,
+                            style: text.labelMedium?.copyWith(
+                              color: listing.published
+                                  ? kivilo.green
+                                  : kivilo.inkSecondary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (listing.published && listing.publicUrl != null)
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () => _openExternal(listing.publicUrl!),
+                            icon: const Icon(
+                              Icons.visibility_outlined,
+                              size: 16,
+                            ),
+                            label: Text(t.listingPreview),
+                          ),
+                      ],
+                    ),
+                    if (listing.published && listing.publicUrl != null) ...[
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () {
+                          final whatsappUrl =
+                              data.channels
+                                  .where((c) => c.key == 'whatsapp')
+                                  .firstOrNull
+                                  ?.trackedUrl ??
+                              listing.publicUrl!;
+                          unawaited(_shareListingWhatsApp(data, whatsappUrl));
+                        },
+                        icon: const KiviloWhatsAppIcon(size: 18),
+                        label: Text(t.shareOnWhatsApp),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
               if (listing.slug != null) ...[
                 const SizedBox(height: 16),
                 KiviloSectionHeading(title: t.listingAnalyticsHeading),
@@ -1370,7 +1392,7 @@ class _StatBox extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: highlight ? kivilo.roseBlush : kivilo.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1382,36 +1404,38 @@ class _StatBox extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: text.labelSmall?.copyWith(
               color: highlight ? kivilo.accent : kivilo.inkSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 6,
+            runSpacing: 2,
             children: [
-              Flexible(
-                flex: 0,
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleLarge?.copyWith(
-                    color: highlight ? kivilo.accent : kivilo.ink,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleLarge?.copyWith(
+                  color: highlight ? kivilo.accent : kivilo.ink,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              if (sub != null) ...[
-                const SizedBox(width: 6),
-                Flexible(
+              if (sub != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
                   child: Text(
                     sub!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.labelSmall,
+                    style: text.labelSmall?.copyWith(
+                      color: kivilo.inkSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
-              ],
             ],
           ),
         ],

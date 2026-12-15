@@ -209,7 +209,9 @@ export function ListingBlastPanel({
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Shareable listing &amp; portal blast</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Publish a Kivilo listing link, copy tracked links for PropertyGuru, 99.co, PropNex and WhatsApp, and see which channel brings enquiries.
+            {data.country === 'MY'
+              ? 'Publish a Kivilo listing link, copy tracked links for PropertyGuru MY, iProperty, EdgeProp MY, Mudah.my and WhatsApp, and see which channel brings enquiries.'
+              : 'Publish a Kivilo listing link, copy tracked links for PropertyGuru, 99.co, EdgeProp and WhatsApp, and see which channel brings enquiries.'}
           </p>
         </div>
         <span

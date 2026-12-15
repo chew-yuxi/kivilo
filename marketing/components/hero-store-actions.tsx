@@ -53,9 +53,9 @@ export function HeroStoreActions() {
         )}
         <a
           href="https://my.kivilo.app/login"
-          className={styles.heroMobileWebBtn}
+          className={styles.heroMobileWebLink}
         >
-          Start free on web
+          or start free on web
         </a>
       </div>
     </>

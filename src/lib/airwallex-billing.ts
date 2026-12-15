@@ -4,16 +4,19 @@ import { db } from '@/lib/db'
 import {
   AirwallexBillingGateway,
   type AirwallexCatalogStore,
+  type AirwallexCurrency,
   type AirwallexEvent,
   type AirwallexObject,
-  airwallexSgdMinor,
+  airwallexMinor,
   awRecord,
   awString,
   getAirwallexGateway,
 } from '@/lib/airwallex'
 import { resolveBillingWorkspace, subscriptionCanResume, workspacePlan } from '@/lib/plan'
 import {
+  PRO_ANNUAL_PRICE_MYR_PER_SEAT,
   PRO_ANNUAL_PRICE_SGD_PER_SEAT,
+  PRO_PRICE_MYR_PER_SEAT,
   PRO_PRICE_SGD_PER_SEAT,
   STAGING_CREDIT_PACKS,
   type StagingCreditPackId,
@@ -61,17 +64,19 @@ function isLiveAirwallexStatus(status: string): boolean {
 
 function assertValidAirwallexSubscriptionPayload(
   subscription: AirwallexObject,
-  order: { kind: string; seats: number },
+  order: { kind: string; seats: number; currency?: string },
   gateway: AirwallexBillingGateway,
 ) {
   if (!SUBSCRIPTION_KINDS.has(order.kind)) {
     throw new Error('airwallex_order_kind_mismatch')
   }
+  const expectedCurrency = (order.currency ?? 'SGD').toUpperCase()
   if (
+    (expectedCurrency !== 'SGD' && expectedCurrency !== 'MYR') ||
     awString(subscription.legal_entity_id) !== gateway.env.AIRWALLEX_LEGAL_ENTITY_ID ||
     awString(subscription.linked_payment_account_id) !==
       gateway.env.AIRWALLEX_LINKED_PAYMENT_ACCOUNT_ID ||
-    awString(subscription.currency).toUpperCase() !== 'SGD'
+    awString(subscription.currency).toUpperCase() !== expectedCurrency
   ) {
     throw new Error('airwallex_subscription_unverified')
   }
@@ -84,9 +89,15 @@ function assertValidAirwallexSubscriptionPayload(
   }
   const price = awRecord(first.price)
   const expectedUnit =
-    order.kind === 'PRO_ANNUAL' ? PRO_ANNUAL_PRICE_SGD_PER_SEAT : PRO_PRICE_SGD_PER_SEAT
+    expectedCurrency === 'MYR'
+      ? order.kind === 'PRO_ANNUAL'
+        ? PRO_ANNUAL_PRICE_MYR_PER_SEAT
+        : PRO_PRICE_MYR_PER_SEAT
+      : order.kind === 'PRO_ANNUAL'
+        ? PRO_ANNUAL_PRICE_SGD_PER_SEAT
+        : PRO_PRICE_SGD_PER_SEAT
   if (typeof price.unit_amount === 'number') {
-    if (airwallexSgdMinor(price.unit_amount) !== expectedUnit * 100) {
+    if (airwallexMinor(price.unit_amount) !== airwallexMinor(expectedUnit)) {
       throw new Error('airwallex_subscription_price_mismatch')
     }
   }
@@ -134,17 +145,25 @@ export async function createAirwallexProCheckout(input: {
   agencyId: string | null
   interval: 'MONTH' | 'YEAR'
   seats?: number
+  currency?: AirwallexCurrency
   returnUrl: string
   gateway?: AirwallexBillingGateway
   catalogStore?: AirwallexCatalogStore
 }) {
+  const currency: AirwallexCurrency = input.currency ?? 'SGD'
   const gateway = input.gateway ?? getAirwallexGateway()
-  if (!gateway || !gateway.available(true)) {
+  if (!gateway || !gateway.available(true, currency)) {
     throw new Error('Web checkout is not configured yet')
   }
   const catalog = input.catalogStore ?? prismaCatalogStore
-  const unitAmountSgd =
-    input.interval === 'YEAR' ? PRO_ANNUAL_PRICE_SGD_PER_SEAT : PRO_PRICE_SGD_PER_SEAT
+  const unitAmount =
+    currency === 'MYR'
+      ? input.interval === 'YEAR'
+        ? PRO_ANNUAL_PRICE_MYR_PER_SEAT
+        : PRO_PRICE_MYR_PER_SEAT
+      : input.interval === 'YEAR'
+        ? PRO_ANNUAL_PRICE_SGD_PER_SEAT
+        : PRO_PRICE_SGD_PER_SEAT
   const kind = input.interval === 'YEAR' ? 'PRO_ANNUAL' : 'PRO_MONTHLY'
 
   let prepared:
@@ -199,6 +218,7 @@ export async function createAirwallexProCheckout(input: {
           stakeholderId: input.agent.id,
           kind,
           seats,
+          currency,
           status: 'PENDING',
           checkoutId: { not: null },
           checkoutUrl: { not: null },
@@ -219,8 +239,8 @@ export async function createAirwallexProCheckout(input: {
           teamId: target.kind === 'team' ? target.id : null,
           seats,
           credits: 0,
-          amountMinor: unitAmountSgd * seats * 100,
-          currency: 'SGD',
+          amountMinor: airwallexMinor(unitAmount) * seats,
+          currency,
           status: 'PENDING',
         },
       })
@@ -286,7 +306,8 @@ export async function createAirwallexProCheckout(input: {
             ? 'Unlimited active properties, 100 monthly virtual staging credits per seat, room walkthrough videos, and 50 GB storage per seat (billed yearly).'
             : 'Unlimited active properties, 100 monthly virtual staging credits per seat, room walkthrough videos, and 50 GB storage per seat.',
         interval: input.interval,
-        unitAmountSgd,
+        currency,
+        unitAmount,
         seats: prepared.seats,
         email: input.agent.email ?? `${input.agent.id}@kivilo.app`,
         customerName: input.agent.name || input.agent.email || 'Kivilo Agent',
@@ -321,15 +342,18 @@ export async function createAirwallexCreditPackCheckout(input: {
   agent: Pick<Stakeholder, 'id' | 'teamId' | 'email' | 'name'>
   agencyId: string | null
   packId: StagingCreditPackId
+  currency?: AirwallexCurrency
   returnUrl: string
   gateway?: AirwallexBillingGateway
 }) {
+  const currency: AirwallexCurrency = input.currency ?? 'SGD'
   const gateway = input.gateway ?? getAirwallexGateway()
-  if (!gateway || !gateway.available(false)) {
+  if (!gateway || !gateway.available(false, currency)) {
     throw new Error('Web checkout is not configured yet')
   }
   const pack = STAGING_CREDIT_PACKS[input.packId]
   if (!pack) throw new Error('Unknown credit pack')
+  const amount = currency === 'MYR' ? pack.priceMyr : pack.priceSgd
 
   const order = await db.$transaction(async (tx) => {
     await assertAccountNotDeleting(input.agent.id, tx)
@@ -345,8 +369,8 @@ export async function createAirwallexCreditPackCheckout(input: {
         agencyId: target.kind === 'agency' ? target.id : null,
         seats: 1,
         credits: pack.credits,
-        amountMinor: pack.priceSgd * 100,
-        currency: 'SGD',
+        amountMinor: airwallexMinor(amount),
+        currency,
         status: 'PENDING',
       },
     })
@@ -359,7 +383,8 @@ export async function createAirwallexCreditPackCheckout(input: {
       sku: `kivilo-${pack.id.toLowerCase()}`,
       name: `Kivilo ${pack.name} (${pack.credits} Staging Credits)`,
       description: `${pack.credits} pay-as-you-go virtual staging credits. Never expire. Works on Standard (1 credit) and Studio HD 2K (2 credits).`,
-      amountSgd: pack.priceSgd,
+      currency,
+      amount,
       email: input.agent.email ?? `${input.agent.id}@kivilo.app`,
       customerName: input.agent.name || input.agent.email || 'Kivilo Agent',
       metadata: {
@@ -609,7 +634,7 @@ export async function fulfilAirwallexInvoice(
   if (awString(invoice.payment_status) !== 'PAID') return order
 
   const isRenewal = isSub && order.fulfilledAt !== null
-  const creditNoteMinor = airwallexSgdMinor(Number(invoice.credit_note_amount_before_payment ?? 0))
+  const creditNoteMinor = airwallexMinor(Number(invoice.credit_note_amount_before_payment ?? 0))
 
   if (
     awString(invoice.id) !== invoiceId ||
@@ -624,7 +649,7 @@ export async function fulfilAirwallexInvoice(
 
   const currency = awString(invoice.currency).toUpperCase()
   if (currency !== order.currency) throw new Error('airwallex_currency_mismatch')
-  const amountMinor = airwallexSgdMinor(invoice.total_amount)
+  const amountMinor = airwallexMinor(invoice.total_amount)
   if (amountMinor < 0 || (!isRenewal && amountMinor === 0)) {
     throw new Error('airwallex_amount_invalid')
   }
@@ -665,10 +690,10 @@ export async function fulfilAirwallexInvoice(
   }
   const paidMinor = succeeded
     .filter((row) => awString(row.type) === 'PAYMENT')
-    .reduce((sum, row) => sum + airwallexSgdMinor(row.amount), 0)
+    .reduce((sum, row) => sum + airwallexMinor(row.amount), 0)
   const refundedMinor = succeeded
     .filter((row) => awString(row.type) === 'REFUND')
-    .reduce((sum, row) => sum + airwallexSgdMinor(row.amount), 0)
+    .reduce((sum, row) => sum + airwallexMinor(row.amount), 0)
 
   if (refundedMinor > 0) {
     if (isPack) {

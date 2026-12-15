@@ -10,16 +10,22 @@ import {
 } from '@/lib/airwallex-actions'
 import { openBillingPortal } from '@/lib/billing-actions'
 import {
+  billingCurrencyForCountry,
+  formatBillingAmount,
   FREE_ACTIVE_PROPERTIES,
   FREE_CLIENT_CHECKS,
+  PRO_ANNUAL_MONTHLY_EQUIVALENT_MYR,
   PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD,
+  PRO_ANNUAL_PRICE_MYR_PER_SEAT,
   PRO_ANNUAL_PRICE_SGD_PER_SEAT,
   PRO_MONTHLY_STAGINGS,
+  PRO_PRICE_MYR_PER_SEAT,
   PRO_PRICE_SGD_PER_SEAT,
   STAGING_CREDIT_PACKS,
 } from '@/lib/plan-limits'
 
 type BillingPanelProps = {
+  country?: 'SG' | 'MY' | null
   agencyId: string | null
   isTeam: boolean
   teamName: string | null
@@ -51,25 +57,40 @@ export function BillingPanel(props: BillingPanelProps) {
   const [pendingAction, setPendingAction] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const proPricePerCredit = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
+  const billingCurrency = billingCurrencyForCountry(props.country)
+  const proMonthly =
+    billingCurrency === 'MYR' ? PRO_PRICE_MYR_PER_SEAT : PRO_PRICE_SGD_PER_SEAT
+  const proAnnualMonthly =
+    billingCurrency === 'MYR'
+      ? PRO_ANNUAL_MONTHLY_EQUIVALENT_MYR
+      : PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD
+  const proAnnualPrice =
+    billingCurrency === 'MYR'
+      ? PRO_ANNUAL_PRICE_MYR_PER_SEAT
+      : PRO_ANNUAL_PRICE_SGD_PER_SEAT
+  const perCreditFormatted = formatBillingAmount(
+    proMonthly / PRO_MONTHLY_STAGINGS,
+    billingCurrency,
+  )
   const proBenefits = [
-    `${PRO_MONTHLY_STAGINGS} AI virtual staging credits every month (S$${proPricePerCredit}/credit, 1 credit Standard, 2 credits 2K Studio HD)`,
+    `${PRO_MONTHLY_STAGINGS} AI virtual staging credits every month (${perCreditFormatted}/credit, 1 credit Standard, 2 credits 2K Studio HD)`,
     'Unlimited active properties, check-ins, check-outs, and renewals',
     '60-second room walkthrough videos for every inspection',
-    'Unlimited verified MRT and 1 km school listing copy',
-    'Unlimited CEA client due diligence checks',
+    billingCurrency === 'MYR'
+      ? 'Unlimited listing copy with KL MRT/LRT and amenities'
+      : 'Unlimited verified MRT and 1 km school listing copy',
+    ...(billingCurrency === 'MYR' ? [] : ['Unlimited CEA client due diligence checks']),
     `${props.proStorageGib} GB workspace storage per seat and 30-day Bin restore`,
   ]
 
   const effectiveSeats = props.isTeam ? Math.max(props.seatsNeeded, seats) : 1
-  const unitMonthly =
-    interval === 'YEAR' ? PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD : PRO_PRICE_SGD_PER_SEAT
+  const unitMonthly = interval === 'YEAR' ? proAnnualMonthly : proMonthly
   const totalToday =
-    interval === 'YEAR'
-      ? PRO_ANNUAL_PRICE_SGD_PER_SEAT * effectiveSeats
-      : PRO_PRICE_SGD_PER_SEAT * effectiveSeats
+    Math.round(
+      (interval === 'YEAR' ? proAnnualPrice : proMonthly) * effectiveSeats * 100,
+    ) / 100
   const annualSavings =
-    (PRO_PRICE_SGD_PER_SEAT * 12 - PRO_ANNUAL_PRICE_SGD_PER_SEAT) * effectiveSeats
+    Math.round((proMonthly * 12 - proAnnualPrice) * effectiveSeats * 100) / 100
 
   async function runAction(key: string, fn: (fd: FormData) => Promise<void>, fd: FormData) {
     setError(null)
@@ -234,7 +255,7 @@ export function BillingPanel(props: BillingPanelProps) {
                 {props.isTeam ? `Kivilo Pro for ${props.teamName}` : 'Kivilo Pro'}
               </p>
               <h2 className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
-                S${unitMonthly}
+                {formatBillingAmount(unitMonthly, billingCurrency)}
                 <span className="text-sm font-normal text-gray-400">
                   /month{props.isTeam ? ' per seat' : ''}
                 </span>
@@ -269,8 +290,8 @@ export function BillingPanel(props: BillingPanelProps) {
 
           <p className="mt-2 text-xs text-gray-300 tabular-nums">
             {interval === 'YEAR'
-              ? `Billed S$${totalToday}/year for ${effectiveSeats} ${effectiveSeats === 1 ? 'seat' : 'seats'} (save S$${annualSavings}/year). Cancel renewal anytime.`
-              : `Billed S$${totalToday}/month for ${effectiveSeats} ${effectiveSeats === 1 ? 'seat' : 'seats'}. Cancel anytime.`}
+              ? `Billed ${formatBillingAmount(totalToday, billingCurrency)}/year for ${effectiveSeats} ${effectiveSeats === 1 ? 'seat' : 'seats'} (save ${formatBillingAmount(annualSavings, billingCurrency)}/year). Cancel renewal anytime.`
+              : `Billed ${formatBillingAmount(totalToday, billingCurrency)}/month for ${effectiveSeats} ${effectiveSeats === 1 ? 'seat' : 'seats'}. Cancel anytime.`}
           </p>
 
           {props.isTeam && (
@@ -313,9 +334,9 @@ export function BillingPanel(props: BillingPanelProps) {
           </ul>
 
           <p className="mt-4 text-xs text-gray-400">
-            Free plan caps at {FREE_ACTIVE_PROPERTIES} active properties and {FREE_CLIENT_CHECKS} client checks.
-            Pro unlocks everything in one workspace and cuts staging to S${proPricePerCredit}/credit. Prices include GST.
-            Card, Apple Pay, and Google Pay accepted for Pro subscriptions.
+            {billingCurrency === 'MYR'
+              ? `Free plan caps at ${FREE_ACTIVE_PROPERTIES} active properties. Pro unlocks everything in one workspace and cuts staging to ${perCreditFormatted}/credit. Card, Apple Pay, and Google Pay accepted on web checkout.`
+              : `Free plan caps at ${FREE_ACTIVE_PROPERTIES} active properties and ${FREE_CLIENT_CHECKS} client checks. Pro unlocks everything in one workspace and cuts staging to ${perCreditFormatted}/credit. Prices include GST. Card, Apple Pay, and Google Pay accepted for Pro subscriptions.`}
           </p>
 
           {props.airwallexSubCheckoutOpen ? (
@@ -334,8 +355,8 @@ export function BillingPanel(props: BillingPanelProps) {
               {pendingAction === 'pro-checkout'
                 ? 'Redirecting to checkout...'
                 : interval === 'YEAR'
-                  ? `Upgrade to Pro Yearly (S$${totalToday}/yr)`
-                  : `Upgrade to Pro (S$${totalToday}/mo)`}
+                  ? `Upgrade to Pro Yearly (${formatBillingAmount(totalToday, billingCurrency)}/yr)`
+                  : `Upgrade to Pro (${formatBillingAmount(totalToday, billingCurrency)}/mo)`}
             </button>
           ) : (
             <p className="mt-5 rounded-xl bg-white/10 px-4 py-3 text-xs text-gray-300">
@@ -358,56 +379,65 @@ export function BillingPanel(props: BillingPanelProps) {
             </h2>
             <p className="mt-1 text-xs text-gray-600">
               One-off credit packs never expire and work on Standard (1 credit) or Studio HD 2K (2 credits).
-              Prices include GST. Card, Apple Pay, Google Pay, and PayNow accepted for credit packs; Card, Apple Pay, and Google Pay for Pro subscriptions.
+              {billingCurrency === 'MYR'
+                ? ' Card, Apple Pay, and Google Pay accepted on web checkout.'
+                : ' Prices include GST. Card, Apple Pay, Google Pay, and PayNow accepted for credit packs; Card, Apple Pay, and Google Pay for Pro subscriptions.'}
             </p>
           </div>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {Object.values(STAGING_CREDIT_PACKS).map((pack) => (
-            <div
-              key={pack.id}
-              className="flex flex-col justify-between rounded-xl border border-gray-200 bg-[#f5f5f7] p-4"
-            >
-              <div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-semibold text-gray-900">{pack.name}</p>
-                  <p className="text-lg font-semibold tabular-nums text-gray-900">
-                    S${pack.priceSgd}
+          {Object.values(STAGING_CREDIT_PACKS).map((pack) => {
+            const packPrice = billingCurrency === 'MYR' ? pack.priceMyr : pack.priceSgd
+            const packPerCredit =
+              billingCurrency === 'MYR' ? pack.pricePerCreditMyr : pack.pricePerCreditSgd
+            const packPriceLabel = formatBillingAmount(packPrice, billingCurrency)
+            const packPerCreditLabel = formatBillingAmount(packPerCredit, billingCurrency)
+            return (
+              <div
+                key={pack.id}
+                className="flex flex-col justify-between rounded-xl border border-gray-200 bg-[#f5f5f7] p-4"
+              >
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold text-gray-900">{pack.name}</p>
+                    <p className="text-lg font-semibold tabular-nums text-gray-900">
+                      {packPriceLabel}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-600 tabular-nums">
+                    {pack.credits} credits ({packPerCreditLabel}/credit), never expire
                   </p>
                 </div>
-                <p className="mt-1 text-xs text-gray-600 tabular-nums">
-                  {pack.credits} credits (S${pack.pricePerCreditSgd.toFixed(2)}/credit), never expire
-                </p>
+                {props.airwallexPackCheckoutOpen ? (
+                  <button
+                    type="button"
+                    disabled={pendingAction !== null}
+                    className="action-secondary mt-4 w-full"
+                    onClick={() => {
+                      const fd = new FormData()
+                      if (props.agencyId) fd.set('agencyId', props.agencyId)
+                      fd.set('packId', pack.id)
+                      void runAction(`pack:${pack.id}`, startAirwallexCreditPackCheckout, fd)
+                    }}
+                  >
+                    {pendingAction === `pack:${pack.id}`
+                      ? 'Redirecting...'
+                      : `Buy ${pack.credits} credits (${packPriceLabel})`}
+                  </button>
+                ) : (
+                  <p className="mt-4 text-xs text-gray-600">
+                    Available once web checkout is enabled.
+                  </p>
+                )}
               </div>
-              {props.airwallexPackCheckoutOpen ? (
-                <button
-                  type="button"
-                  disabled={pendingAction !== null}
-                  className="action-secondary mt-4 w-full"
-                  onClick={() => {
-                    const fd = new FormData()
-                    if (props.agencyId) fd.set('agencyId', props.agencyId)
-                    fd.set('packId', pack.id)
-                    void runAction(`pack:${pack.id}`, startAirwallexCreditPackCheckout, fd)
-                  }}
-                >
-                  {pendingAction === `pack:${pack.id}`
-                    ? 'Redirecting...'
-                    : `Buy ${pack.credits} credits (S$${pack.priceSgd})`}
-                </button>
-              ) : (
-                <p className="mt-4 text-xs text-gray-600">
-                  Available once web checkout is enabled.
-                </p>
-              )}
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         {!props.pro && (
           <p className="mt-3 text-xs text-gray-500">
-            Tip: Pro costs the same S${PRO_PRICE_SGD_PER_SEAT}/month as one Unit Pack, and gives you{' '}
+            Tip: Pro costs the same {formatBillingAmount(proMonthly, billingCurrency)}/month as one Unit Pack, and gives you{' '}
             {PRO_MONTHLY_STAGINGS} staging credits every month (4x cheaper per photo) plus unlimited active properties.
           </p>
         )}

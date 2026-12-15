@@ -89,11 +89,10 @@ export default function AppPage() {
           <span>kivilo</span>
         </Link>
         <nav className={landing.navPill} aria-label="Main navigation">
-          <Link href="/#how-it-works">Handovers</Link>
           <Link href="/virtual-staging">Virtual staging</Link>
+          <Link href="/#how-it-works">Handovers</Link>
           <Link href="/#pricing">Pricing</Link>
           <Link href="/tools">Tools</Link>
-          <Link href="/compare">Compare</Link>
           <Link href="/guides">Guides</Link>
         </nav>
         <div className={landing.headerActions}>
@@ -108,11 +107,10 @@ export default function AppPage() {
 
       <nav className={landing.mobileNavBar} aria-label="Quick navigation">
         <Link href="/">Home</Link>
+        <Link href="/virtual-staging">Staging</Link>
         <Link href="/#pricing">Pricing</Link>
-        <Link href="/virtual-staging">Virtual staging</Link>
         <Link href="/tools">Tools</Link>
         <Link href="/guides">Guides</Link>
-        <Link href="/compare">Compare</Link>
       </nav>
 
       <main className={styles.main}>

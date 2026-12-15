@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   AIRWALLEX_API_VERSION,
   AirwallexBillingGateway,
+  airwallexMinor,
   airwallexRequestId,
   airwallexSgdMinor,
   airwallexUrl,
@@ -12,9 +13,14 @@ import { subscriptionCanResume, subscriptionIsLive } from '@/lib/plan'
 import {
   FREE_ACTIVE_PROPERTIES,
   FREE_MONTHLY_STAGINGS,
+  PRO_ANNUAL_MONTHLY_EQUIVALENT_MYR,
+  PRO_ANNUAL_PRICE_MYR_PER_SEAT,
   PRO_ANNUAL_PRICE_SGD_PER_SEAT,
+  PRO_PRICE_MYR_PER_SEAT,
   PRO_PRICE_SGD_PER_SEAT,
   STAGING_CREDIT_PACKS,
+  billingCurrencyForCountry,
+  formatBillingAmount,
 } from '@/lib/plan-limits'
 
 const TEST_ENV = {
@@ -273,5 +279,125 @@ describe('Airwallex billing gateway & pricing invariants', () => {
   it('returns null gateway when Airwallex env vars are incomplete', () => {
     expect(getAirwallexGateway({})).toBeNull()
     expect(getAirwallexGateway(TEST_ENV)).not.toBeNull()
+  })
+
+  it('enforces MYR S$49 / RM 149.90 parity constants and creates MYR checkouts', async () => {
+    expect(PRO_PRICE_MYR_PER_SEAT).toBe(149.9)
+    expect(PRO_ANNUAL_MONTHLY_EQUIVALENT_MYR).toBe(119.9)
+    expect(PRO_ANNUAL_PRICE_MYR_PER_SEAT).toBe(1438.8)
+    expect(STAGING_CREDIT_PACKS.CREDITS_10.priceMyr).toBe(74.9)
+    expect(STAGING_CREDIT_PACKS.CREDITS_25.priceMyr).toBe(149.9)
+    expect(airwallexMinor(149.9)).toBe(14990)
+    expect(airwallexMinor(1438.8)).toBe(143880)
+    expect(airwallexMinor(74.9)).toBe(7490)
+    expect(billingCurrencyForCountry('MY')).toBe('MYR')
+    expect(billingCurrencyForCountry('SG')).toBe('SGD')
+    expect(billingCurrencyForCountry(null)).toBe('SGD')
+    expect(formatBillingAmount(149.9, 'MYR')).toBe('RM 149.90')
+    expect(formatBillingAmount(1438.8, 'MYR')).toBe('RM 1,438.80')
+    expect(formatBillingAmount(49, 'SGD')).toBe('S$49')
+    expect(formatBillingAmount(2.4, 'SGD')).toBe('S$2.40')
+
+    const calls: { url: string; body?: unknown }[] = []
+    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined
+      calls.push({ url, body })
+      if (url.endsWith('/authentication/login')) {
+        return new Response(
+          JSON.stringify({ token: 'tok_my', expires_at: new Date(Date.now() + 600_000).toISOString() }),
+          { status: 201 },
+        )
+      }
+      if (url.endsWith('/billing/products/create')) {
+        return new Response(JSON.stringify({ id: 'prod_my_1' }), { status: 201 })
+      }
+      if (url.endsWith('/billing/prices/create')) {
+        return new Response(JSON.stringify({ id: 'price_my_1' }), { status: 201 })
+      }
+      if (url.endsWith('/billing/billing_checkouts/create')) {
+        return new Response(
+          JSON.stringify({ id: 'bco_my_1', url: 'https://checkout.sandbox.airwallex.com/bco_my_1' }),
+          { status: 201 },
+        )
+      }
+      return new Response('{}', { status: 404 })
+    }) as unknown as typeof fetch
+
+    const cacheMap = new Map<string, string>()
+    const cache = {
+      get: async (k: string) => cacheMap.get(k),
+      put: async (k: string, v: string) => {
+        cacheMap.set(k, v)
+      },
+    }
+    const gateway = new AirwallexBillingGateway(
+      {
+        ...TEST_ENV,
+        AIRWALLEX_MYR_PAYMENT_METHODS: 'card,applepay,googlepay,fpx',
+        AIRWALLEX_MYR_SUBSCRIPTION_METHODS: 'card,applepay',
+      },
+      fetcher,
+    )
+
+    const myrSub = await gateway.createSubscriptionCheckout(
+      {
+        orderId: 'ord_my_sub',
+        sku: 'kivilo-pro-personal-annual',
+        name: 'Kivilo Pro (Annual)',
+        description: 'Malaysia Pro parity',
+        interval: 'YEAR',
+        currency: 'MYR',
+        unitAmount: PRO_ANNUAL_PRICE_MYR_PER_SEAT,
+        seats: 1,
+        email: 'aina@example.my',
+        customerName: 'Aina',
+        metadata: { kivilo_order_id: 'ord_my_sub' },
+        successUrl: 'https://my.kivilo.app/account?billing=success',
+        backUrl: 'https://my.kivilo.app/account?billing=cancelled',
+      },
+      cache,
+    )
+    expect(myrSub.id).toBe('bco_my_1')
+    const priceCall = calls.find((c) => c.url.endsWith('/billing/prices/create'))!.body as Record<
+      string,
+      unknown
+    >
+    expect(priceCall.currency).toBe('MYR')
+    expect(priceCall.unit_amount).toBe(1438.8)
+    const subReq = calls.find((c) => c.url.endsWith('/billing/billing_checkouts/create'))!.body as Record<
+      string,
+      unknown
+    >
+    expect((subReq.payment_options as { payment_method_types: string[] }).payment_method_types).toEqual([
+      'card',
+      'applepay',
+    ])
+
+    await gateway.createCreditPackCheckout({
+      orderId: 'ord_my_pack',
+      sku: 'kivilo-credits_10',
+      name: 'Kivilo Starter Pack',
+      description: '10 credits',
+      currency: 'MYR',
+      amount: STAGING_CREDIT_PACKS.CREDITS_10.priceMyr,
+      email: 'aina@example.my',
+      customerName: 'Aina',
+      metadata: { kivilo_order_id: 'ord_my_pack' },
+      successUrl: 'https://my.kivilo.app/account?billing=credits_success',
+      backUrl: 'https://my.kivilo.app/account?billing=cancelled',
+    })
+    const packCall = calls.at(-1)!.body as {
+      line_items: Array<{ price: { currency: string; unit_amount: number } }>
+      payment_options: { payment_method_types: string[] }
+    }
+    expect(packCall.line_items[0].price.currency).toBe('MYR')
+    expect(packCall.line_items[0].price.unit_amount).toBe(74.9)
+    expect(packCall.payment_options.payment_method_types).toEqual([
+      'card',
+      'applepay',
+      'googlepay',
+      'fpx',
+    ])
   })
 })

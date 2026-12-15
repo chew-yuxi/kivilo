@@ -11,7 +11,7 @@ export type ToolSummary = {
   highlights: readonly string[]
 }
 
-export const TOOLS_UPDATED = '2026-12-12'
+export const TOOLS_UPDATED = '2026-12-15'
 
 export const AGENT_TOOLS: readonly ToolSummary[] = [
   {
@@ -66,6 +66,24 @@ export const AGENT_TOOLS: readonly ToolSummary[] = [
       'Covers virtual furniture, declutter + restyle, and twilight sky edits',
       'Live character counter and one-tap copy for full text or footer',
       'Built-in CEA advertising compliance verification checklist',
+    ],
+  },
+  {
+    slug: 'malaysia-stamp-duty-calculator',
+    index: '04',
+    name: 'Malaysia Tenancy Stamp Duty & 2+1+0.5 Deposit Calculator',
+    shortName: 'Malaysia stamp duty',
+    href: '/tools/malaysia-stamp-duty-calculator',
+    category: 'Malaysia Rentals & LHDN',
+    statLabel: '2025/2026 Item 49(a)',
+    description:
+      'Calculate updated 2025/2026 Malaysia LHDN tenancy stamp duty under Finance Act 2024 Item 49(a) (abolished RM 2,400 annual exemption, RM 10 minimum duty), duplicate copy fees, late penalties, and 2 + 1 + 0.5 move-in cash.',
+    updated: TOOLS_UPDATED,
+    highlights: [
+      'Uses post-1 Jan 2025 Stamp Act 1949 Item 49(a) rates (RM 1, RM 3, RM 5, RM 7 per RM 250)',
+      'Accounts for removal of the old RM 2,400 annual rent exemption and RM 10 minimum duty',
+      'Calculates 2 + 1 + 0.5 security, advance rent, and utility deposits plus admin fees',
+      'One-tap copy or WhatsApp breakdown showing 30-day STAMPS deadline and late penalties',
     ],
   },
 ] as const

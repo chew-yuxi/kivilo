@@ -44,12 +44,14 @@ export function NewPropertyForm({
       return
     }
     const trimmed = query.trim()
-    if (country !== 'SG' || trimmed.length < 2) return
+    if (trimmed.length < 2) return
     const seq = ++searchSeq.current
     const timer = setTimeout(async () => {
       setSearching(true)
       try {
-        const response = await fetch(`/api/v1/addresses?q=${encodeURIComponent(trimmed)}`)
+        const response = await fetch(
+          `/api/v1/addresses?q=${encodeURIComponent(trimmed)}&country=${country}`,
+        )
         if (!response.ok) return
         const data = (await response.json()) as AddressMatch[]
         if (searchSeq.current === seq) setSuggestions(Array.isArray(data) ? data : [])
@@ -64,7 +66,7 @@ export function NewPropertyForm({
 
   function handleSearchChange(value: string) {
     setQuery(value)
-    if (country !== 'SG' || value.trim().length < 2) {
+    if (value.trim().length < 2) {
       searchSeq.current++
       setSuggestions([])
       setSearching(false)
@@ -178,40 +180,44 @@ export function NewPropertyForm({
         </div>
       )}
 
-      {country === 'SG' && (
-        <div>
-          <label htmlFor="prop-search" className="block text-sm font-medium text-gray-700">
-            Find Singapore address or postal code
-          </label>
-          <input
-            id="prop-search"
-            type="text"
-            value={query}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="e.g. 8 Scotts Road or 228238"
-            className="field mt-1 w-full"
-          />
-          {searching && <p className="mt-1 text-xs text-gray-500">Searching...</p>}
-          {suggestions.length > 0 && (
-            <ul className="mt-1 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm">
-              {suggestions.slice(0, 5).map((item, idx) => (
-                <li key={`${item.postalCode}-${idx}`}>
-                  <button
-                    type="button"
-                    onClick={() => pickSuggestion(item)}
-                    className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-50"
-                  >
-                    <span className="font-medium text-gray-900">{item.line1}</span>
-                    <span className="text-xs text-gray-500">
-                      {[item.building, item.suggestionReason, item.postalCode].filter(Boolean).join(', ')}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      <div>
+        <label htmlFor="prop-search" className="block text-sm font-medium text-gray-700">
+          {country === 'MY'
+            ? 'Find Malaysia postcode, area, or residence'
+            : 'Find Singapore address or postal code'}
+        </label>
+        <input
+          id="prop-search"
+          type="text"
+          value={query}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          placeholder={
+            country === 'MY'
+              ? 'e.g. 50480, Subang Jaya, or Mont Kiara'
+              : 'e.g. 8 Scotts Road or 228238'
+          }
+          className="field mt-1 w-full"
+        />
+        {searching && <p className="mt-1 text-xs text-gray-500">Searching...</p>}
+        {suggestions.length > 0 && (
+          <ul className="mt-1 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm">
+            {suggestions.slice(0, 5).map((item, idx) => (
+              <li key={`${item.postalCode}-${idx}`}>
+                <button
+                  type="button"
+                  onClick={() => pickSuggestion(item)}
+                  className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-50"
+                >
+                  <span className="font-medium text-gray-900">{item.line1}</span>
+                  <span className="text-xs text-gray-500">
+                    {[item.building, item.suggestionReason, item.postalCode].filter(Boolean).join(', ')}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <div>
         <label htmlFor="prop-line1" className="block text-sm font-medium text-gray-700">
@@ -223,7 +229,11 @@ export function NewPropertyForm({
           required
           value={line1}
           onChange={(e) => setLine1(e.target.value)}
-          placeholder="8 Scotts Road"
+          placeholder={
+            country === 'MY'
+              ? 'e.g. Residensi Sentral, Jalan Tun Sambanthan, Kuala Lumpur'
+              : '8 Scotts Road'
+          }
           className="field mt-1 w-full"
         />
       </div>
@@ -238,7 +248,7 @@ export function NewPropertyForm({
             type="text"
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
-            placeholder="#16-06"
+            placeholder={country === 'MY' ? 'e.g. A-12-03' : '#16-06'}
             className="field mt-1 w-full"
           />
         </div>
@@ -269,7 +279,9 @@ export function NewPropertyForm({
           className="field mt-1 w-full"
         >
           {PROPERTY_TYPES.filter((t) => country === 'SG' || t.value !== 'HDB').map((t) => (
-            <option key={t.value} value={t.value}>{t.label}</option>
+            <option key={t.value} value={t.value}>
+              {country === 'MY' && t.value === 'LANDED' ? 'Landed' : t.label}
+            </option>
           ))}
         </select>
         {suggestedNote && (

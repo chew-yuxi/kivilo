@@ -12,31 +12,14 @@ import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import type { Prisma } from '@/generated/prisma'
 
-export const LISTING_CHANNELS = [
-  {
-    key: 'propertyguru',
-    label: 'PropertyGuru',
-    portalUrl: 'https://agentnet.propertyguru.com.sg/',
-    portalCta: 'Open AgentNet',
-  },
-  {
-    key: '99co',
-    label: '99.co',
-    portalUrl: 'https://www.99.co/agent',
-    portalCta: 'Open 99.co Agent',
-  },
-  {
-    key: 'propnex',
-    label: 'PropNex',
-    portalUrl: 'https://investment.propnex.com/',
-    portalCta: 'Open PropNex',
-  },
-  {
-    key: 'edgeprop',
-    label: 'EdgeProp',
-    portalUrl: 'https://www.edgeprop.sg/',
-    portalCta: 'Open EdgeProp',
-  },
+export type ListingChannelDef = {
+  key: string
+  label: string
+  portalUrl: string | null
+  portalCta: string | null
+}
+
+const SHARED_SOCIAL_CHANNELS: readonly ListingChannelDef[] = [
   {
     key: 'whatsapp',
     label: 'WhatsApp',
@@ -61,7 +44,75 @@ export const LISTING_CHANNELS = [
     portalUrl: null,
     portalCta: null,
   },
-] as const
+]
+
+export const LISTING_CHANNELS: readonly ListingChannelDef[] = [
+  {
+    key: 'propertyguru',
+    label: 'PropertyGuru',
+    portalUrl: 'https://agentnet.propertyguru.com.sg/',
+    portalCta: 'Open AgentNet',
+  },
+  {
+    key: '99co',
+    label: '99.co',
+    portalUrl: 'https://www.99.co/agent',
+    portalCta: 'Open 99.co Agent',
+  },
+  {
+    key: 'propnex',
+    label: 'PropNex',
+    portalUrl: 'https://investment.propnex.com/',
+    portalCta: 'Open PropNex',
+  },
+  {
+    key: 'edgeprop',
+    label: 'EdgeProp',
+    portalUrl: 'https://www.edgeprop.sg/',
+    portalCta: 'Open EdgeProp',
+  },
+  ...SHARED_SOCIAL_CHANNELS,
+]
+
+export const MALAYSIA_LISTING_CHANNELS: readonly ListingChannelDef[] = [
+  {
+    key: 'propertyguru_my',
+    label: 'PropertyGuru MY',
+    portalUrl: 'https://agentnet.propertyguru.com.my/',
+    portalCta: 'Open AgentNet MY',
+  },
+  {
+    key: 'iproperty',
+    label: 'iProperty',
+    portalUrl: 'https://www.iproperty.com.my/',
+    portalCta: 'Open iProperty',
+  },
+  {
+    key: 'edgeprop_my',
+    label: 'EdgeProp MY',
+    portalUrl: 'https://www.edgeprop.my/',
+    portalCta: 'Open EdgeProp MY',
+  },
+  {
+    key: 'mudah',
+    label: 'Mudah.my',
+    portalUrl: 'https://www.mudah.my/',
+    portalCta: 'Open Mudah.my',
+  },
+  ...SHARED_SOCIAL_CHANNELS,
+]
+
+const CHANNEL_LABELS = new Map<string, string>(
+  [...LISTING_CHANNELS, ...MALAYSIA_LISTING_CHANNELS].map((ch) => [ch.key, ch.label]),
+)
+
+export function listingChannelsForCountry(country: string): readonly ListingChannelDef[] {
+  return country === 'MY' ? MALAYSIA_LISTING_CHANNELS : LISTING_CHANNELS
+}
+
+export function listingChannelLabel(source: string): string {
+  return CHANNEL_LABELS.get(source) ?? source
+}
 
 export const ALLOWED_LISTING_EVENT_KINDS = [
   'VIEW',
@@ -509,7 +560,7 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
           publishedAt: null,
           publicUrl: null,
         },
-    channels: LISTING_CHANNELS.map((ch) => ({
+    channels: listingChannelsForCountry(property.country).map((ch) => ({
       ...ch,
       trackedUrl: slug ? `${origin}/l/${slug}?src=${ch.key}` : null,
       portalCopy: slug
@@ -544,7 +595,7 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
       bySource: [...channelStatsMap.values()]
         .map((row) => ({
           source: row.source,
-          label: LISTING_CHANNELS.find((c) => c.key === row.source)?.label ?? row.source,
+          label: listingChannelLabel(row.source),
           views: row.views,
           uniqueVisitors: row.uniqueVisitors,
           photoClicks: row.photoClicks,
@@ -557,7 +608,7 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
     enquiries: (listing?.enquiries ?? []).map((e) => ({
       id: e.id,
       source: e.source,
-      sourceLabel: LISTING_CHANNELS.find((c) => c.key === e.source)?.label ?? e.source,
+      sourceLabel: listingChannelLabel(e.source),
       name: e.name,
       contact: e.contact,
       message: e.message,

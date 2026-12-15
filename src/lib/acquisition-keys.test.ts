@@ -72,6 +72,7 @@ describe('marketing entry categories', () => {
   it.each([
     ['https://www.google.com/search?q=private+search', 'google', 'organic'],
     ['https://www.google.com.sg/search?q=private+search', 'google', 'organic'],
+    ['https://www.google.com.my/search?q=private+search', 'google', 'organic'],
     ['https://www.bing.com/search?q=private+search', 'bing', 'organic'],
     ['https://search.brave.com/search?q=private+search', 'brave', 'organic'],
     ['https://chatgpt.com/c/private-conversation', 'chatgpt', 'ai'],

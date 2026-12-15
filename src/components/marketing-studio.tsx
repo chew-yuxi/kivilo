@@ -10,7 +10,7 @@ import { buildStoreZip } from '@/lib/zip'
 import {
   BatchComposerModal,
   BatchReviewModal,
-  STAGING_STYLE_OPTIONS,
+  stagingStyleOptions,
   styleLabel,
   type ComposerSlot,
   type ReviewPair,
@@ -49,8 +49,6 @@ const ROOM_PRESETS = [
   'Study',
   'Exterior',
 ] as const
-
-const STAGING_STYLES = STAGING_STYLE_OPTIONS
 
 type StagingQuality = StagingQualityTier
 
@@ -141,6 +139,7 @@ export function MarketingStudio({
 
   const effectiveQuality = effectiveQualityFallback(stagingQuality, usage)
   const composerQuality = effectiveQuality
+  const styleOptions = stagingStyleOptions(country)
   const canAffordActive =
     usage.unlimited || usage.remaining >= STAGING_CREDIT_COST[effectiveQuality]
 
@@ -1192,7 +1191,7 @@ export function MarketingStudio({
                 onChange={(event) => setStagingStyle(event.target.value as MarketingStagingStyle)}
                 className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-ink"
               >
-                {STAGING_STYLES.map((option) => (
+                {styleOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </select>
@@ -1318,10 +1317,10 @@ export function MarketingStudio({
                 </p>
                 <p className="text-xs text-gray-600">
                   {latestBatchSummary.hasActive
-                    ? `${latestBatchSummary.mixedStyles ? 'Mixed styles' : styleLabel(latestBatchSummary.style)}. Runs in the background. Safe to leave this page and come back later.`
+                    ? `${latestBatchSummary.mixedStyles ? 'Mixed styles' : styleLabel(latestBatchSummary.style, country)}. Runs in the background. Safe to leave this page and come back later.`
                     : latestBatchSummary.mixedStyles
                       ? 'Mixed styles'
-                      : styleLabel(latestBatchSummary.style)}
+                      : styleLabel(latestBatchSummary.style, country)}
                 </p>
               </div>
               <div className="action-group w-full sm:w-auto">
@@ -1386,6 +1385,7 @@ export function MarketingStudio({
 
       <BatchComposerModal
         open={composerOpen}
+        country={country}
         slots={composerSlots}
         defaultStyle={stagingStyle}
         quality={composerQuality}
@@ -1474,6 +1474,7 @@ export function MarketingStudio({
 
       <BatchReviewModal
         open={reviewOpen}
+        country={country}
         pairs={visibleReviewPairs}
         latestJobBySource={latestJobBySource}
         stagingEnabled={stagingEnabled}
@@ -1512,7 +1513,7 @@ export function MarketingStudio({
                   className={variant.id === comparePair.target.id ? 'action-secondary' : 'rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-700'}
                 >
                   {variant.variant === 'STAGED'
-                    ? `${w.marketingStaged}${variant.stagingStyle ? ` (${STAGING_STYLES.find((s) => s.value === variant.stagingStyle)?.label ?? variant.stagingStyle})` : ''}`
+                    ? `${w.marketingStaged}${variant.stagingStyle ? ` (${styleLabel(variant.stagingStyle, country)})` : ''}`
                     : w.marketingEnhanced}
                 </button>
               ))}
@@ -1825,7 +1826,7 @@ export function MarketingStudio({
                                 />
                                 <span className="truncate">
                                   {variant.variant === 'STAGED'
-                                    ? `${w.marketingStaged}${variant.stagingStyle ? ` (${STAGING_STYLES.find((s) => s.value === variant.stagingStyle)?.label ?? variant.stagingStyle})` : ''}`
+                                    ? `${w.marketingStaged}${variant.stagingStyle ? ` (${styleLabel(variant.stagingStyle, country)})` : ''}`
                                     : w.marketingEnhanced}
                                 </span>
                               </button>

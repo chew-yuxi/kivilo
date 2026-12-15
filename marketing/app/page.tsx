@@ -13,6 +13,7 @@ import {
   StoreButtons,
 } from '../components/app-downloads'
 import { HeroStoreActions } from '../components/hero-store-actions'
+import { PricingShowcase } from '../components/pricing-showcase'
 import { AppInstallTrigger } from '../components/app-install-drawer'
 import { AppQr } from '../components/app-qr'
 import { AppShowcase } from '../components/app-showcase'
@@ -33,7 +34,6 @@ import styles from './landing.module.css'
 
 const starterPack = STAGING_CREDIT_PACKS.CREDITS_10
 const unitPack = STAGING_CREDIT_PACKS.CREDITS_25
-const proCreditRate = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed(2)
 
 const title = 'Rental Handovers, Repairs & Virtual Staging for Agents | Kivilo'
 const description = `Close the lease and let Kivilo handle the rest. Virtual staging, signed check-in and check-out reports, and mediated tenant repairs for Singapore rental agents. Free for up to ${FREE_ACTIVE_PROPERTIES} active properties.`
@@ -242,12 +242,11 @@ export default function LandingPage() {
           <span>kivilo</span>
         </Link>
         <nav className={styles.navPill} aria-label="Main navigation">
-          <a href="#whole-tenancy">Repairs</a>
-          <a href="#how-it-works">Handovers &amp; staging</a>
+          <Link href="/virtual-staging">Virtual staging</Link>
+          <a href="#how-it-works">Handovers</a>
           <a href="#pricing">Pricing</a>
           <Link href="/tools">Tools</Link>
           <Link href="/guides">Guides</Link>
-          <Link href="/virtual-staging">Virtual staging</Link>
         </nav>
         <div className={styles.headerActions}>
           <Link className={styles.loginPill} href="https://my.kivilo.app/login">
@@ -260,11 +259,10 @@ export default function LandingPage() {
       </LandingHeader>
 
       <nav className={styles.mobileNavBar} aria-label="Quick sections">
-        <a href="#pricing">Pricing</a>
-        <Link href="/virtual-staging">Virtual staging</Link>
-        <Link href="/tools">Tools</Link>
+        <Link href="/virtual-staging">Staging</Link>
         <a href="#how-it-works">Handovers</a>
-        <a href="#whole-tenancy">Repairs</a>
+        <a href="#pricing">Pricing</a>
+        <Link href="/tools">Tools</Link>
         <Link href="/guides">Guides</Link>
       </nav>
 
@@ -310,6 +308,13 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
+
+          <ul className={styles.heroProofBar} aria-label="Key product guarantees">
+            <li>Built for Singapore &amp; Malaysia</li>
+            <li>Window-locked virtual staging</li>
+            <li>SHA-256 signed handover PDFs</li>
+            <li>Works offline on iPhone, Android &amp; web</li>
+          </ul>
         </section>
 
         <section id="whole-tenancy" className={styles.chapter} aria-labelledby="tenancy-title">
@@ -538,91 +543,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="pricing" className={styles.pricingBand} aria-labelledby="pricing-title">
-          <div className={styles.pricingIntro}>
-            <h2 id="pricing-title">Simple pricing in SGD.</h2>
-            <p>Start free. Landlords and tenants never pay.</p>
-          </div>
-
-          <div className={styles.pricingGrid}>
-            <article className={styles.planCard}>
-              <h3 className={styles.planName}>Free</h3>
-              <p className={styles.planPrice}>
-                S$0 <span>forever</span>
-              </p>
-              <p className={styles.planTagline}>Real tenancies, signed PDFs, no card needed.</p>
-              <ul className={styles.planFeatures}>
-                <li>{FREE_ACTIVE_PROPERTIES} active properties</li>
-                <li>{FREE_MONTHLY_STAGINGS} one-time trial staging credits (try 2K HD or a 3-room batch)</li>
-                <li>Unlimited free HDR lighting polish</li>
-                <li>{FREE_DAILY_LISTING_COPIES} verified listing copies/day &amp; {FREE_CLIENT_CHECKS} CEA client checks</li>
-                <li>1 GB storage &amp; offline photo queue</li>
-              </ul>
-              <a href="https://my.kivilo.app/login" className={styles.secondaryButton}>
-                Start free on web
-              </a>
-              <p className={styles.planSubLink}>
-                Also on iPhone &amp; Android. <AppInstallTrigger>Get the mobile app</AppInstallTrigger>
-              </p>
-            </article>
-
-            <article className={`${styles.planCard} ${styles.planPro}`}>
-              <div className={styles.planHeadRow}>
-                <h3 className={styles.planName}>Pro</h3>
-                <span className={styles.proBadge}>Most popular</span>
-              </div>
-              <p className={styles.planPrice}>
-                S${PRO_PRICE_SGD_PER_SEAT} <span>/ month per seat</span>
-              </p>
-              <p className={styles.planAnnualNote}>
-                Or S${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo billed yearly (S${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/seat/year)
-              </p>
-              <p className={styles.planTagline}>Everything for an active rental and staging portfolio.</p>
-              <ul className={styles.planFeatures}>
-                <li>Unlimited active properties &amp; renewals</li>
-                <li>
-                  <strong>{PRO_MONTHLY_STAGINGS} monthly staging credits</strong> (S${proCreditRate}{' '}
-                  each; 1 credit Standard, 2 credits 2K HD)
-                </li>
-                <li>30-photo Drop &amp; Go batches &amp; 60-second room walkthrough videos</li>
-                <li>Unlimited verified listing copy &amp; CEA client checks</li>
-                <li>50 GB storage per seat &amp; Teams billed on web</li>
-              </ul>
-              <a href="https://my.kivilo.app/account" className={styles.primaryButton}>
-                Start Pro on web
-              </a>
-              <p className={`${styles.planSubLink} ${styles.planSubLinkDark}`}>
-                Works on web, iPhone &amp; Android. <AppInstallTrigger>Get the mobile app</AppInstallTrigger>
-              </p>
-            </article>
-          </div>
-
-          <aside className={styles.creditPackStrip} aria-label="Pay-as-you-go staging credit packs">
-            <div className={styles.creditPackCopy}>
-              <h3>Need virtual staging without a subscription?</h3>
-              <p>
-                {starterPack.name}: {starterPack.credits} credits for S${starterPack.priceSgd} (S$
-                {starterPack.pricePerCreditSgd.toFixed(2)}/photo) or {unitPack.name}:{' '}
-                {unitPack.credits} credits for S${unitPack.priceSgd} (S$
-                {unitPack.pricePerCreditSgd.toFixed(2)}/photo), never expire. Pro gives{' '}
-                {PRO_MONTHLY_STAGINGS} credits/mo plus unlimited properties for the same S$
-                {PRO_PRICE_SGD_PER_SEAT}.
-              </p>
-            </div>
-            <a href="https://my.kivilo.app/account" className={styles.creditPackBtn}>
-              Buy credit pack on web
-            </a>
-          </aside>
-
-          <p className={styles.pricingCompareNote}>
-            Comparing per-photo staging cost? Read{' '}
-            <Link href="/virtual-staging#pricing">the full pricing breakdown</Link> or{' '}
-            <Link href="/compare/kivilo-vs-boxbrownie">Kivilo vs BoxBrownie</Link>.
-          </p>
-          <p className={styles.pricingTaxNote}>
-            All prices in SGD, GST included. PayNow and Card for credit packs; Card, Apple Pay, and Google Pay for Pro subscriptions.
-          </p>
-        </section>
+        <PricingShowcase />
 
         <section id="questions" className={styles.faq} aria-labelledby="faq-title">
           <div>
@@ -657,30 +578,37 @@ export default function LandingPage() {
               </details>
             ))}
           </div>
+
+          <ul className={styles.heroProofBar} aria-label="Key product guarantees">
+            <li>Built for Singapore &amp; Malaysia</li>
+            <li>Window-locked virtual staging</li>
+            <li>SHA-256 signed handover PDFs</li>
+            <li>Works offline on iPhone, Android &amp; web</li>
+          </ul>
         </section>
 
-        <section className={styles.resources} aria-labelledby="resources-title">
+        <section id="resources" className={styles.resources} aria-labelledby="resources-title">
           <div>
-            <h2 id="resources-title">Guides &amp; comparisons.</h2>
+            <h2 id="resources-title">Guides &amp; tools.</h2>
           </div>
-          <nav aria-label="Staging and inspection guides">
-            <Link href="/guides/rental-handover-checklist-singapore">
-              Singapore rental handover checklist <span aria-hidden="true"><ArrowRightIcon /></span>
-            </Link>
+          <nav aria-label="Staging, handover, and stamp duty guides">
             <Link href="/virtual-staging">
               Kivilo Virtual Staging &amp; Drop &amp; Go <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
-            <Link href="/compare/kivilo-vs-virtual-staging-ai">
-              Kivilo vs Virtual Staging AI <span aria-hidden="true"><ArrowRightIcon /></span>
+            <Link href="/tools/malaysia-stamp-duty-calculator">
+              Malaysia 2026 tenancy stamp duty &amp; 2+1+0.5 calculator <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
-            <Link href="/compare/kivilo-vs-boxbrownie">
-              Kivilo vs BoxBrownie <span aria-hidden="true"><ArrowRightIcon /></span>
+            <Link href="/guides/rental-handover-checklist-singapore">
+              Singapore rental handover checklist <span aria-hidden="true"><ArrowRightIcon /></span>
+            </Link>
+            <Link href="/guides/malaysia-rental-handover-checklist-guide">
+              Malaysia rental handover &amp; deposit checklist guide <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/guides/cea-virtual-staging-rules-singapore">
               CEA virtual staging rules in Singapore <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/tools">
-              Free Singapore agent tools (checklist, fair wear &amp; CEA copy) <span aria-hidden="true"><ArrowRightIcon /></span>
+              Free SG &amp; MY agent tools (checklist, fair wear, CEA &amp; stamp duty) <span aria-hidden="true"><ArrowRightIcon /></span>
             </Link>
             <Link href="/compare">
               Compare all staging &amp; inspection apps <span aria-hidden="true"><ArrowRightIcon /></span>
@@ -716,7 +644,7 @@ export default function LandingPage() {
                   <span>kivilo</span>
                 </Link>
                 <p>
-                  Property condition records and virtual staging for Singapore agents.
+                  Property condition records and virtual staging for Singapore and Malaysia agents.
                 </p>
                 <p className={styles.footerEmail}>
                   <a href="mailto:support@kivilo.app">support@kivilo.app</a>

@@ -7,7 +7,7 @@ import { virtualStagingArticle } from '../content/virtual-staging'
 
 export const dynamic = 'force-static'
 
-const UPDATED_TODAY = '2026-12-12'
+const UPDATED_TODAY = '2026-12-15'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

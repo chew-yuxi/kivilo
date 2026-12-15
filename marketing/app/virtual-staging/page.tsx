@@ -155,11 +155,10 @@ export default function VirtualStagingPage() {
           <KiviloMark size={30} />kivilo
         </Link>
         <nav className={landing.navPill} aria-label="Main navigation">
-          <Link href="/#how-it-works">Handovers</Link>
           <Link href="/virtual-staging" aria-current="page">Virtual staging</Link>
-          <Link href="/tools">Tools</Link>
+          <Link href="/#how-it-works">Handovers</Link>
           <a href="#pricing">Pricing</a>
-          <Link href="/compare">Compare</Link>
+          <Link href="/tools">Tools</Link>
           <Link href="/guides">Guides</Link>
         </nav>
         <div className={landing.headerActions}>
@@ -170,7 +169,7 @@ export default function VirtualStagingPage() {
 
       <nav className={landing.mobileNavBar} aria-label="Quick sections">
         <a href="#pricing">Pricing</a>
-        <a href="#drop-and-go">Batch staging</a>
+        <a href="#drop-and-go">Batch</a>
         <Link href="/tools">Tools</Link>
         <Link href="/compare">Compare</Link>
         <Link href="/guides">Guides</Link>
@@ -187,27 +186,27 @@ export default function VirtualStagingPage() {
           <div className={styles.heroCopy}>
             <h1 id="staging-hero-title">Virtual staging that respects every wall and window.</h1>
             <p className={styles.heroLead}>
-              Built for Singapore and Malaysia property listings. Stage up to 30 photos in one Drop &amp; Go batch, lock windows and room scale automatically, and publish CEA-ready listings straight into signed handovers.
+              Built for Singapore and Malaysia listings. Stage up to 30 photos in one Drop &amp; Go batch, lock windows automatically, and publish straight into signed handovers.
             </p>
             <div className={styles.heroCtas}>
               <a href="https://my.kivilo.app/login?next=/studio" className={landing.primaryButton}>
-                Stage your own room free ({FREE_MONTHLY_STAGINGS} one-time trial credits)
+                Stage {FREE_MONTHLY_STAGINGS} rooms free
               </a>
               <a href="#pricing" className={styles.secondaryButton}>Compare pricing</a>
             </div>
             <p className={styles.heroNote}>
-              {FREE_MONTHLY_STAGINGS} one-time trial staging credits, unlimited instant HDR lighting polish. Pro is S${PRO_PRICE_SGD_PER_SEAT}/mo (or S${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) for {PRO_MONTHLY_STAGINGS} credits, or pay-as-you-go packs from S${starterPack.priceSgd}.
+              {FREE_MONTHLY_STAGINGS} trial credits + unlimited free HDR. Pro from S${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo (RM 119.90/mo) yearly, or packs from S${starterPack.priceSgd}.
             </p>
           </div>
 
           <StagingShowcase compact />
         </section>
 
-        <section className={styles.section} aria-labelledby="styles-title">
+        <section id="styles" className={styles.section} aria-labelledby="styles-title">
           <div className={styles.sectionIntro}>
             <h2 id="styles-title">Six residential styles.<br />Unlimited free HDR.</h2>
             <p>
-              Brighten dark interiors with instant HDR lighting polish for 0 credits, or choose six looks calibrated for real Singapore HDB flats, condominiums, and landed homes.
+              Brighten dark interiors with instant HDR lighting polish for 0 credits, or choose six looks calibrated for real Singapore and Malaysia condos, HDB flats, and landed homes.
             </p>
           </div>
 
@@ -255,6 +254,18 @@ export default function VirtualStagingPage() {
                   </div>
                   <p>{style.summary}</p>
                 </div>
+              </article>
+            ))}
+          </div>
+
+          <div className={styles.styleExtraGrid}>
+            {STAGING_STYLES.filter((s) => ['luxury-landed', 'minimalist'].includes(s.id)).map((style) => (
+              <article key={style.id} className={styles.styleExtraCard}>
+                <div className={styles.styleHead}>
+                  <h3>{style.name}</h3>
+                  <span>{style.tag}</span>
+                </div>
+                <p>{style.summary}</p>
               </article>
             ))}
           </div>
@@ -334,8 +345,8 @@ export default function VirtualStagingPage() {
                 <h2 id="portals-title">CEA disclosure, MRT copy, and tracked portal links.</h2>
                 <ul className={styles.portalBullets}>
                   <li><strong>Clear CEA labeling:</strong> Export ZIP bundles or publish links with a crisp &ldquo;Virtually staged&rdquo; badge and your agency watermark while keeping unedited originals grouped beside every render.</li>
-                  <li><strong>One-tap Singapore listing copy:</strong> Generate headlines, unit summaries, nearby MRT stations, 1 km primary schools, and local amenities grounded to the property address.</li>
-                  <li><strong>Channel-tracked microsites:</strong> Publish a branded listing page and track real views, WhatsApp clicks, and enquiries across PropertyGuru, 99.co, EdgeProp, SRX, Instagram, and Facebook.</li>
+                  <li><strong>One-tap SG &amp; MY listing copy:</strong> Generate headlines, unit summaries, nearby MRT/LRT stations, schools, expressways, and local amenities grounded to the property address.</li>
+                  <li><strong>Channel-tracked microsites:</strong> Publish a branded listing page and track real views, WhatsApp clicks, and enquiries across PropertyGuru, 99.co, EdgeProp, iProperty, Mudah.my, Instagram, and Facebook.</li>
                   <li><strong>Ready for handover:</strong> When your listing signs a lease, keep floor plans and move straight into human-written check-in reports in the same property record.</li>
                 </ul>
               </div>
@@ -412,7 +423,7 @@ export default function VirtualStagingPage() {
           </aside>
 
           <p className={landing.pricingTaxNote}>
-            All prices in SGD, GST included. PayNow and Card for credit packs; Card, Apple Pay, and Google Pay for Pro subscriptions.
+            Prices in SGD (GST included) or MYR parity (RM 149.90/mo or RM 119.90/mo yearly; packs RM 74.90 / RM 149.90). PayNow, Card, Apple Pay, and Google Pay on web.
           </p>
 
           <div className={styles.compareLinks}>
@@ -481,7 +492,7 @@ export default function VirtualStagingPage() {
                 <Link className={landing.footerWordmark} href="/" aria-label="Kivilo home">
                   <KiviloMark size={30} />kivilo
                 </Link>
-                <p>Property condition records and virtual staging for Singapore agents.</p>
+                <p>Property condition records and virtual staging for Singapore and Malaysia agents.</p>
                 <p className={landing.footerEmail}>
                   <a href="mailto:support@kivilo.app">support@kivilo.app</a>
                 </p>

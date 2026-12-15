@@ -41,12 +41,24 @@ export type ReviewPair = {
   staged: MarketingAssetView
 }
 
-export function styleLabel(style: MarketingStagingStyle): string {
-  return STAGING_STYLE_OPTIONS.find((item) => item.value === style)?.label ?? style
+export function stagingStyleOptions(
+  country?: string,
+): Array<{ value: MarketingStagingStyle; label: string }> {
+  if (country !== 'MY') return STAGING_STYLE_OPTIONS
+  return STAGING_STYLE_OPTIONS.map((item) =>
+    item.value === 'LUXURY_GCB' ? { ...item, label: 'Luxury bungalow' } : item,
+  )
+}
+
+export function styleLabel(style: MarketingStagingStyle, country?: string): string {
+  return (
+    stagingStyleOptions(country).find((item) => item.value === style)?.label ?? style
+  )
 }
 
 export function BatchComposerModal({
   open,
+  country,
   slots,
   defaultStyle,
   quality,
@@ -66,6 +78,7 @@ export function BatchComposerModal({
   onClose,
 }: {
   open: boolean
+  country?: string
   slots: ComposerSlot[]
   defaultStyle: MarketingStagingStyle
   quality: StagingQualityTier
@@ -105,6 +118,7 @@ export function BatchComposerModal({
   const hasShortfall = !usage.unlimited && effectiveCount > 0 && totalCredits > usage.remaining
   const tooManySelected = enabledSlots.length > 30
 
+  const styleOptions = stagingStyleOptions(country)
   const photoWord = effectiveCount === 1 ? 'photo' : 'photos'
   const creditWord = totalCredits === 1 ? 'credit' : 'credits'
 
@@ -149,7 +163,7 @@ export function BatchComposerModal({
                 }
                 className="field mt-1"
               >
-                {STAGING_STYLE_OPTIONS.map((opt) => (
+                {styleOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
@@ -264,7 +278,7 @@ export function BatchComposerModal({
                         }}
                         className="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-medium text-ink"
                       >
-                        {STAGING_STYLE_OPTIONS.map((opt) => (
+                        {styleOptions.map((opt) => (
                           <option key={opt.value} value={opt.value}>
                             {opt.label}
                           </option>
@@ -381,6 +395,7 @@ export function BatchComposerModal({
 
 export function BatchReviewModal({
   open,
+  country,
   pairs,
   latestJobBySource,
   stagingEnabled,
@@ -392,6 +407,7 @@ export function BatchReviewModal({
   onClose,
 }: {
   open: boolean
+  country?: string
   pairs: ReviewPair[]
   latestJobBySource: Map<string, StagingJobView>
   stagingEnabled: boolean
@@ -458,7 +474,7 @@ export function BatchReviewModal({
               Review staged: {current.root.roomLabel}
             </h2>
             <p className="text-xs text-gray-400 tabular-nums">
-              {safeIndex + 1} of {pairs.length} staged ({styleLabel(currentStyle)})
+              {safeIndex + 1} of {pairs.length} staged ({styleLabel(currentStyle, country)})
             </p>
           </div>
           <div
@@ -549,7 +565,7 @@ export function BatchReviewModal({
               Original
             </span>
             <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white">
-              {styleLabel(currentStyle)}
+              {styleLabel(currentStyle, country)}
             </span>
           </div>
 

@@ -114,7 +114,9 @@ export function CampaignCopyKickoff({
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f5f5f7] px-5 py-4">
           <div>
             <p className="text-sm font-semibold text-ink">
-              Draft verified listing copy &amp; nearby MRT (free)
+              {isSg
+                ? 'Draft verified listing copy & nearby MRT (free)'
+                : 'Draft listing copy (free)'}
             </p>
             <p className="mt-0.5 text-xs text-[#52525b]">
               {isSg

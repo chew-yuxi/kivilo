@@ -8,6 +8,7 @@ import {
   FAIR_WEAR_DISPUTES,
   TOOLS_UPDATED,
 } from '../../content/tools'
+import { MALAYSIA_STAMP_DUTY_TIERS } from '../../../src/lib/malaysia-stamp-duty'
 import { virtualStagingArticle } from '../../content/virtual-staging'
 import { articleMarkdown } from '../../lib/article-markdown'
 
@@ -15,12 +16,12 @@ export const dynamic = 'force-static'
 
 export function GET() {
   const toolsSection = [
-    '# Free Singapore property agent tools',
+    '# Free Singapore & Malaysia property agent tools',
     '',
     'Canonical URL: https://kivilo.app/tools',
     `Updated: ${TOOLS_UPDATED}`,
     '',
-    'Browser utilities for Singapore HDB and condo property agents with no sign-in required:',
+    'Browser utilities for Singapore and Malaysia property agents with no sign-in required:',
     '',
     ...AGENT_TOOLS.flatMap((tool) => [
       `## ${tool.name}`,
@@ -57,6 +58,16 @@ export function GET() {
     ...CEA_STAGING_SCOPES.map(
       (scope) => `- ${scope.label} (Suggested label: "${scope.badgeText}"): ${scope.scopeSentence}`,
     ),
+    '',
+    '## Malaysia tenancy stamp duty & 2 + 1 + 0.5 deposit rules (LHDN Item 49(a), Finance Act 2024)',
+    'Canonical URL: https://kivilo.app/tools/malaysia-stamp-duty-calculator',
+    '',
+    'Effective 1 January 2025 under Finance Act 2024, the old exemption on the first RM 2,400 of annual rent was abolished. Stamp duty applies on full annual rent (monthly rent x 12) divided into ceiling RM 250 units, subject to an RM 10 minimum principal duty plus RM 10 per duplicate copy:',
+    '',
+    ...MALAYSIA_STAMP_DUTY_TIERS.map(
+      (tier) => `- ${tier.label}: RM ${tier.ratePer250Rm.toFixed(2)} per RM 250 (or part) of annual rent`,
+    ),
+    '- Late stamping penalties (over 30 days): RM 50 or 10% (whichever is higher) within 3 months late; RM 100 or 20% after 3 months.',
     '',
   ].join('\n')
 
