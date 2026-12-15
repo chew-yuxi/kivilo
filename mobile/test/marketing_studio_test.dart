@@ -144,7 +144,8 @@ class _FakeMarketingApi extends Api {
   onStageBatch;
   final List<String> enhancedIds = [];
   final List<(String, String, String)> stagedCalls = [];
-  final List<(String, String, String, String?)> stagedAdjustmentCalls = [];
+  final List<(String, String, String, String?, double?, double?)>
+  stagedAdjustmentCalls = [];
   final List<(List<String>, String, String)> batchStageCalls = [];
   final List<(List<BatchStagingItem>, String)> batchStageItemCalls = [];
   final List<(String, String?)> renamedCalls = [];
@@ -408,13 +409,22 @@ class _FakeMarketingApi extends Api {
     required String style,
     String quality = 'STANDARD',
     String? adjustmentNote,
+    double? focusX,
+    double? focusY,
   }) async {
     final err = stageError;
     if (err != null) {
       throw err;
     }
     stagedCalls.add((assetId, style, quality));
-    stagedAdjustmentCalls.add((assetId, style, quality, adjustmentNote));
+    stagedAdjustmentCalls.add((
+      assetId,
+      style,
+      quality,
+      adjustmentNote,
+      focusX,
+      focusY,
+    ));
     final target = assets.where((a) => a.id == assetId).firstOrNull;
     final resolvedSourceId = target?.sourceAssetId ?? assetId;
     final created = MarketingAsset(
@@ -4487,12 +4497,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Staged view opens on the latest look (staged) and shows Adjust this look pill.
-      expect(find.text('Adjust this look'), findsOneWidget);
-      await tester.tap(find.text('Adjust this look'));
+      // Staged view opens on the latest look (staged) and shows slim 2-up Adjust + Stage room row.
+      expect(find.widgetWithText(FilledButton, 'Adjust'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Adjust'));
       await tester.pumpAndSettle();
 
-      // Quick-fix chip populates the adjustment note and enables CTA.
+      // Tap staged preview to pin a focus spot and toggle quick-fix chip without dumping text.
+      await tester.tap(find.byKey(const ValueKey('adjust-pin-canvas')));
+      await tester.pumpAndSettle();
+      expect(find.text('Spot pinned'), findsOneWidget);
+
       await tester.tap(find.text('Match original fixtures'));
       await tester.pumpAndSettle();
       await tester.tap(
@@ -4501,12 +4515,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.stagedAdjustmentCalls, hasLength(1));
-      final (calledAssetId, calledStyle, calledQuality, calledNote) =
-          api.stagedAdjustmentCalls.single;
+      final (
+        calledAssetId,
+        calledStyle,
+        calledQuality,
+        calledNote,
+        calledFocusX,
+        calledFocusY,
+      ) = api.stagedAdjustmentCalls.single;
       expect(calledAssetId, 'stg-adj-1');
       expect(calledStyle, 'MODERN_CONDO');
       expect(calledQuality, 'STANDARD');
       expect(calledNote, contains('window grilles'));
+      expect(calledFocusX, isNotNull);
+      expect(calledFocusY, isNotNull);
+      expect(find.text('Modern condo 2'), findsOneWidget);
       expect(
         find.text('Adjusted look saved alongside your previous version.'),
         findsOneWidget,
